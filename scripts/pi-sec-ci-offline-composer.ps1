@@ -45,6 +45,10 @@ try{
  foreach($name in @('composer.json','vendor','app','database','tests')){
   Copy-Item -LiteralPath (Join-Path $root $name) -Destination (Join-Path $work $name) -Recurse
  }
+ # Prove the copy contains installed metadata before invoking Composer.
+ Equal $before (Inventory (Join-Path $work 'vendor'))
+ $installedPath=Join-Path $work 'vendor\composer\installed.json'
+ if(-not (Test-Path -LiteralPath $installedPath -PathType Leaf)){throw 'PI_SEC_BASELINE_METADATA_MISSING'}
  # This fixture contains synthetic source only; never copy owner database or .env.
  Copy-Item -LiteralPath (Join-Path $Stage 'payload\composer.lock') -Destination (Join-Path $work 'composer.lock')
  $cache=Join-Path $Stage 'cache'
@@ -60,13 +64,18 @@ try{
   Copy-Item -LiteralPath (Join-Path $Stage ('payload\'+$n+'.zip')) -Destination (Join-Path $d ($key+'.zip'))
  }
  $saved=@{}
- $vars=@{COMPOSER_HOME=$composerHome;COMPOSER_CACHE_DIR=$cache;COMPOSER_DISABLE_NETWORK='1';COMPOSER_NO_INTERACTION='1';COMPOSER=$null;COMPOSER_VENDOR_DIR=$null;COMPOSER_AUTH=$null}
+ $vars=@{COMPOSER_HOME=$composerHome;COMPOSER_CACHE_DIR=$cache;COMPOSER_DISABLE_NETWORK='1';COMPOSER_NO_INTERACTION='1';COMPOSER=$null;COMPOSER_VENDOR_DIR=(Join-Path $work 'vendor');COMPOSER_AUTH=$null}
  Push-Location -LiteralPath $work
  try{
   foreach($k in $vars.Keys){$saved[$k]=[Environment]::GetEnvironmentVariable($k,'Process');[Environment]::SetEnvironmentVariable($k,$vars[$k],'Process')}
-  & $Php $ComposerPhar --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress --no-autoloader
+  # Explicit working directory and vendor path defeat inherited runner Composer configuration.
+  $plan=@(& $Php $ComposerPhar --working-dir=$work --no-plugins --no-scripts install --prefer-dist --no-interaction --dry-run 2>&1)
+  $rc=$LASTEXITCODE
+  $plan|ForEach-Object {Write-Host $_}
+  if($rc -ne 0 -or ($plan -join "`n") -notmatch '0 installs, 4 updates, 0 removals'){throw 'PI_SEC_OFFLINE_PLAN_SCOPE_HOLD'}
+  & $Php $ComposerPhar --working-dir=$work --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress --no-autoloader
   if($LASTEXITCODE -ne 0){throw 'PI_SEC_OFFLINE_INSTALL_HOLD'}
-  & $Php $ComposerPhar --no-plugins --no-scripts dump-autoload --optimize
+  & $Php $ComposerPhar --working-dir=$work --no-plugins --no-scripts dump-autoload --optimize
   if($LASTEXITCODE -ne 0){throw 'PI_SEC_AUTOLOAD_HOLD'}
  }finally{
   foreach($k in $saved.Keys){[Environment]::SetEnvironmentVariable($k,$saved[$k],'Process')}
