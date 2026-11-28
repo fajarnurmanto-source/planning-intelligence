@@ -2,11 +2,21 @@
 [CmdletBinding()]
 param(
  [Parameter(Mandatory=$true)][string]$Payload,
- [string]$StageParent='D:\Research\PlanningIntelligence\PI_SECURITY_STAGING'
+ [string]$StageParent='D:\Research\PlanningIntelligence\PI_SECURITY_STAGING',
+ [string]$CiFixtureRoot=''
 )
 Set-StrictMode -Version 2
 $ErrorActionPreference='Stop'
 $root='D:\Research\PlanningIntelligence\planning-intelligence-v0.0-starter\planning-intelligence-v0.0\laravel'
+$ci=$CiFixtureRoot -ne ''
+if($ci){
+ if($env:GITHUB_ACTIONS -cne 'true' -or -not $env:RUNNER_TEMP){throw 'PI_SEC_CI_FIXTURE_FORBIDDEN'}
+ $tmp=[IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')
+ $fixture=[IO.Path]::GetFullPath($CiFixtureRoot).TrimEnd('\')
+ if(-not $fixture.StartsWith($tmp+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'PI_SEC_CI_SCOPE_HOLD'}
+ $root=Join-Path $fixture 'laravel'
+ $StageParent=Join-Path $fixture 'staging'
+}
 $outer='9a49351acd489142e11eea547687523772ebd7925b461866540baaaba0a7635f'
 $pins=[ordered]@{
  'composer.lock'='765234ec24730ef195e6169b3679ebf0b45d5a73dd9354de430894dd53b3cddc'
@@ -65,12 +75,16 @@ function Expand-PinnedZip($zip,$target,[bool]$strip){
 }
 if((Sha $Payload) -cne $outer){throw 'PI_SEC_PAYLOAD_HASH_HOLD'}
 $StageParent=[IO.Path]::GetFullPath($StageParent).TrimEnd('\')
-if($StageParent -ine 'D:\Research\PlanningIntelligence\PI_SECURITY_STAGING'){throw 'PI_SEC_STAGE_SCOPE_HOLD'}
+if(-not $ci -and $StageParent -ine 'D:\Research\PlanningIntelligence\PI_SECURITY_STAGING'){throw 'PI_SEC_STAGE_SCOPE_HOLD'}
+$ancestor=$root
+while($ancestor){Assert-NoReparse $ancestor;$parent=Split-Path $ancestor -Parent;if($parent -eq $ancestor){break};$ancestor=$parent}
 foreach($p in @($root,(Join-Path $root 'vendor'),(Join-Path $root 'vendor\composer'),(Join-Path $root 'vendor\symfony'))){Assert-NoReparse $p}
 $base=Get-Content -LiteralPath (Join-Path $root 'composer.lock') -Raw|ConvertFrom-Json
 $stage=Join-Path $StageParent ([guid]::NewGuid().ToString('N'))
+if(Test-Path -LiteralPath $StageParent){Assert-NoReparse $StageParent}
 New-Item -ItemType Directory -Path $stage -Force|Out-Null
 Assert-NoReparse $StageParent
+Assert-NoReparse $stage
 $payloadDir=Join-Path $stage 'payload'
 New-Item -ItemType Directory -Path $payloadDir|Out-Null
 Expand-PinnedZip $Payload $payloadDir $false
