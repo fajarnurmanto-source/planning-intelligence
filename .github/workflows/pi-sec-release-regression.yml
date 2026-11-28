@@ -21,6 +21,20 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Enable bundled Windows fileinfo extension
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $php = (Get-Command php.exe -ErrorAction Stop).Source
+          $ini = & $php -r 'echo php_ini_loaded_file();'
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $ini -PathType Leaf)) { throw 'PI_SEC_PHP_INI_HOLD' }
+          if (-not (Test-Path -LiteralPath (Join-Path (Split-Path $php) 'ext\php_fileinfo.dll') -PathType Leaf)) { throw 'PI_SEC_BUNDLED_FILEINFO_HOLD' }
+          & $php -r 'exit(extension_loaded("fileinfo")?0:1);'
+          if ($LASTEXITCODE -ne 0) { Add-Content -LiteralPath $ini -Value "`nextension=fileinfo" -Encoding ascii }
+          & $php -r 'exit(extension_loaded("fileinfo")?0:2);'
+          if ($LASTEXITCODE -ne 0) { throw 'PI_SEC_FILEINFO_ENABLE_HOLD' }
+          Write-Host 'PI_SEC_HOSTED_WINDOWS_FILEINFO=PASS'
       - name: Verify platform and audit committed lock before installing
         run: |
           php -v
