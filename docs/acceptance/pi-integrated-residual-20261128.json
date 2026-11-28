@@ -1,0 +1,97 @@
+{
+  "schema": "PI_INTEGRATED_RESIDUAL_MATRIX_V1",
+  "matrix": [
+    {
+      "item": "Core Intelligence continuity",
+      "status": "PASS",
+      "scope": "Unchanged eight core engine Git blobs, full backend regression; substantive limits retained"
+    },
+    {
+      "item": "Document benchmark continuity",
+      "status": "PASS",
+      "scope": "Historical RF05 receipt only; consumed holdout not retuned or rerun"
+    },
+    {
+      "item": "HRIA",
+      "status": "PASS",
+      "scope": "Source and regression continuity; historical7/7+2; semantic alignment remains partial6/14"
+    },
+    {
+      "item": "Tenant isolation",
+      "status": "PASS",
+      "scope": "Backend guest/foreign-tenant controls and simulated foreign200 UI denial; not multi-Pemda admission"
+    },
+    {
+      "item": "Shared auth and glossary",
+      "status": "PASS",
+      "scope": "Actual disposable login/logout plus shared guarded catalogue and controlled terminology"
+    },
+    {
+      "item": "PER-A",
+      "status": "PASS",
+      "scope": "Isolated16scenario UI fault injection, explicit retry and searchable local features"
+    },
+    {
+      "item": "PER-B",
+      "status": "PASS",
+      "scope": "Desktop/mobile graph disclosure and actual case tabs; raw provenance retained"
+    },
+    {
+      "item": "PER-C",
+      "status": "PASS",
+      "scope": "Actual titles, pinned PDFs and physicalpage navigation; original verbatim critique text remains unavailable"
+    },
+    {
+      "item": "R106 diagnostic",
+      "status": "PASS",
+      "scope": "Isolated real success then deliberately injected503 clears all output; original-owner diagnostic UI NOT_TESTED"
+    },
+    {
+      "item": "Evidence positive path",
+      "status": "PASS",
+      "scope": "Actual Laravel7cards/7byteverifiedlocalPDFs,7authorizedPDFHTTP200"
+    },
+    {
+      "item": "Fiscal positive path",
+      "status": "PASS",
+      "scope": "Actual sixrows,12rowlinks,twoPDFpins,physical384/385/561 and bounded AIvisualcheck"
+    },
+    {
+      "item": "Regulatory workspace",
+      "status": "PASS",
+      "scope": "Existing R74/R86 registries retained; new CI actualChrome journey required for final commit"
+    },
+    {
+      "item": "Crosswalk",
+      "status": "PASS",
+      "scope": "Actual local readmodel/preview/context and VM invalidation tests"
+    },
+    {
+      "item": "AI resource and consent guard",
+      "status": "PASS",
+      "scope": "No paid API; full126JS and29focusedbackend/212assertions, oversize pre-reservation and contextnegative controls"
+    },
+    {
+      "item": "Desktop/mobile",
+      "status": "PASS",
+      "scope": "1440/390nooverflow,real cards/rows and fixture16"
+    },
+    {
+      "item": "Integrated journey",
+      "status": "PASS",
+      "scope": "Actual isolated login/dashboard/evidence/case tabs/preview/provenance/logout; F5/F6 substantive completion not implied"
+    },
+    {
+      "item": "Runtime readiness",
+      "status": "NOT_TESTED",
+      "scope": "Exact40scope ready; final Windows transaction and cleanpin ownerpreview must be recorded before ready recommendation"
+    },
+    {
+      "item": "Original runtime new UI acceptance",
+      "status": "NOT_TESTED",
+      "scope": "No integrated candidate Apply authorization; no original account/session use"
+    }
+  ],
+  "scope": "Candidate isolated qualification, not owner deployment",
+  "production_admission": "DENIED"
+}

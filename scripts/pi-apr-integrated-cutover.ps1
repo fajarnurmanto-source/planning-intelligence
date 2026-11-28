@@ -10,7 +10,8 @@ param(
  [Parameter(Mandatory=$true)][string]$CandidateRepo,
  [Parameter(Mandatory=$true)][ValidatePattern('^[a-fA-F0-9]{40}$')][string]$ExpectedCommit,
  [switch]$Apply,
- [ValidateSet('Integrated56','Gemini6','R106Diagnostic1')][string]$ReleaseProfile='Integrated56',
+ [ValidateSet('Integrated56','Gemini6','R106Diagnostic1','IntegratedCandidate')][string]$ReleaseProfile='Integrated56',
+ [string]$ReleaseManifestSha256='',
  [string]$CiFixtureRoot,
  [switch]$CiFailAfterSecondWrite,
  [int]$CiFailAfterWrite=0
@@ -21,6 +22,7 @@ $baseline='a71bac9836654ecc9f313b19f7142ea7bc0aa0c8'
 $release='49d07c955add998d40693f5d4139a3fe0268def1'
 . (Join-Path $PSScriptRoot 'pi-apr-tinker-contract.ps1')
 . (Join-Path $PSScriptRoot 'pi-apr-laravel-prerequisites.ps1')
+. (Join-Path $PSScriptRoot 'pi-apr-integrated-release-contract.ps1')
 $root='D:\Research\PlanningIntelligence\planning-intelligence-v0.0-starter\planning-intelligence-v0.0\laravel'
 $launcher='D:\Research\PlanningIntelligence\PI_UNIFIED_LAUNCHER_R74_20261111'
 $ci=($CiFixtureRoot -ne '')
@@ -122,6 +124,15 @@ if($ReleaseProfile -eq 'R106Diagnostic1'){
  $replace=@('public\native-annex-r106.js')
  $add=@()
 }
+$integratedRelease=$null
+if($ReleaseProfile -eq 'IntegratedCandidate'){
+ $baseline='4c7adadc7b15421a3afea570302c348f3aeb54c8'
+ $release=$ExpectedCommit.ToLowerInvariant()
+ $integratedRelease=Get-PiAprIntegratedRelease -Repo $repo -Commit $release -ExpectedManifestSha $ReleaseManifestSha256
+ $add=@($integratedRelease.Add);$replace=@($integratedRelease.Replace)
+ $expectedFiles=$integratedRelease.Manifest.file_count
+ Write-Output ('PI_APR_INTEGRATED_MANIFEST_SHA='+$integratedRelease.Sha)
+}elseif($ReleaseManifestSha256 -ne ''){throw 'PI_APR_INTEGRATED_MANIFEST_WRONG_PROFILE_HOLD'}
 Write-Output ('PI_APR_CUTOVER_RELEASE_PROFILE='+$ReleaseProfile)
 # Add dependencies first, route registrations last. No removals outside rollback.
 $allow=@($add)+@($replace|Where-Object {$_ -notlike 'routes\*'})+@($replace|Where-Object {$_ -like 'routes\*'})
@@ -142,6 +153,11 @@ $protected=@(
  'public\robots.txt',
  'public\uu12-2011-r70a.pdf'
 )
+if($ReleaseProfile -eq 'IntegratedCandidate'){
+ # Only reviewed login source leaves the historical protected-code list.
+ # Data, environment, dependencies, auth configuration and launcher stay protected.
+ $protected=@($protected|Where-Object {$_ -cnotin @('public\login.html','public\login.js') -or $allow -cnotcontains $_})
+}
 foreach($rel in $protected){
  if(-not (Test-Path -LiteralPath (Join-Path $root $rel) -PathType Leaf)){
   throw ('PI_APR_CUTOVER_PROTECTED_FILE_MISSING='+$rel)
@@ -165,6 +181,10 @@ if($LASTEXITCODE -ne 0 -or $dirty.Count -gt 0){
 if($LASTEXITCODE -ne 0){throw 'PI_APR_CUTOVER_APPROVED_W3C_ANCESTOR_NOT_FOUND'}
 function Read-GitUtf8([string]$relative){
  $path='laravel/'+$relative.Replace([char]92,[char]47)
+ if($ReleaseProfile -eq 'IntegratedCandidate'){
+  $row=$integratedRelease.Rows[$relative.Replace([char]92,[char]47).ToLowerInvariant()]
+  return [Text.UTF8Encoding]::new($false,$true).GetString((Read-PiAprGitBlob $repo $row.before_ref $path))
+ }
  $psi=New-Object Diagnostics.ProcessStartInfo
  $psi.FileName=$git
  $psi.Arguments='-C "'+$repo+'" show "'+$baseline+':'+$path+'"'
@@ -228,6 +248,12 @@ foreach($rel in $allow){
  $exists=Test-Path -LiteralPath $dst -PathType Leaf
  $oldHash=if($exists){(Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash}else{$null}
  $newHash=(Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash
+ if($ReleaseProfile -eq 'IntegratedCandidate'){
+  $entry=$integratedRelease.Rows[$rel.Replace([char]92,[char]47).ToLowerInvariant()]
+  if(($entry.operation -ceq 'REPLACE' -and $oldHash -cne $entry.before_sha256 -and $oldHash -cne $newHash) -or ($entry.operation -ceq 'ADD' -and $exists -and $oldHash -cne $newHash)){
+   throw ('PI_APR_CUTOVER_UNKNOWN_LOCAL_DRIFT_HOLD='+$rel)
+  }
+ }
  if($replace -contains $rel){
   if(-not $exists){throw ('PI_APR_CUTOVER_APPROVED_W3C_BASELINE_REPLACEMENT_MISSING='+$rel)}
   $actual=Normalize ([IO.File]::ReadAllText($dst,[Text.UTF8Encoding]::new($false,$true)))
@@ -394,7 +420,7 @@ try{
   }
   $hasher=[Security.Cryptography.SHA256]::Create()
   try{
-   foreach($rel in @($replace|Where-Object {$_ -like 'public\*'})){
+   foreach($rel in @($allow|Where-Object {$_ -like 'public\*'})){
     $path=$rel.Substring(7).Replace([char]92,[char]47)
     $url='http://127.0.0.1:8820/'+$path+'?apr='+[guid]::NewGuid().ToString('N')
     $r=Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 12 -Headers @{'Cache-Control'='no-cache'}
