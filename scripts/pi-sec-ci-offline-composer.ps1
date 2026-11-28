@@ -48,8 +48,8 @@ try{
  # This fixture contains synthetic source only; never copy owner database or .env.
  Copy-Item -LiteralPath (Join-Path $Stage 'payload\composer.lock') -Destination (Join-Path $work 'composer.lock')
  $cache=Join-Path $Stage 'cache'
- $home=Join-Path $Stage 'composer-home'
- New-Item -ItemType Directory -Path $cache,$home|Out-Null
+ $composerHome=Join-Path $Stage 'composer-home'
+ New-Item -ItemType Directory -Path $cache,$composerHome|Out-Null
  $lock=Get-Content -LiteralPath (Join-Path $work 'composer.lock') -Raw|ConvertFrom-Json
  foreach($n in $names){
   $p=@($lock.packages|Where-Object {$_.name -ceq ('symfony/'+$n)})[0]
@@ -60,7 +60,7 @@ try{
   Copy-Item -LiteralPath (Join-Path $Stage ('payload\'+$n+'.zip')) -Destination (Join-Path $d ($key+'.zip'))
  }
  $saved=@{}
- $vars=@{COMPOSER_HOME=$home;COMPOSER_CACHE_DIR=$cache;COMPOSER_DISABLE_NETWORK='1';COMPOSER_NO_INTERACTION='1';COMPOSER=$null;COMPOSER_VENDOR_DIR=$null;COMPOSER_AUTH=$null}
+ $vars=@{COMPOSER_HOME=$composerHome;COMPOSER_CACHE_DIR=$cache;COMPOSER_DISABLE_NETWORK='1';COMPOSER_NO_INTERACTION='1';COMPOSER=$null;COMPOSER_VENDOR_DIR=$null;COMPOSER_AUTH=$null}
  Push-Location -LiteralPath $work
  try{
   foreach($k in $vars.Keys){$saved[$k]=[Environment]::GetEnvironmentVariable($k,'Process');[Environment]::SetEnvironmentVariable($k,$vars[$k],'Process')}
