@@ -77,6 +77,20 @@ final class R106NativePdfAnnexIntelligenceTest extends TestCase
   (new NativePdfAnnexIntelligence)->parseLayout(str_replace('  0,00','  1.000,00',$this->fixture(true)),'12','2026',true);
  }
 
+ public function test_fractional_amount_is_not_silently_truncated_or_inflated(): void
+ {
+  $this->expectException(RuntimeException::class);
+  $this->expectExceptionMessage('PI_R106_FRACTIONAL_RUPIAH_HOLD');
+  (new NativePdfAnnexIntelligence)->parseLayout(str_replace('18.000.000,00','18.000.000,50',$this->fixture(false)),'74','2025',false);
+ }
+
+ public function test_oversized_amount_is_held_before_arithmetic(): void
+ {
+  $this->expectException(RuntimeException::class);
+  $this->expectExceptionMessage('PI_R106_AMOUNT_RANGE_HOLD');
+  (new NativePdfAnnexIntelligence)->parseLayout(str_replace('18.000.000,00','9.999.999.999.999.999,00',$this->fixture(false)),'74','2025',false);
+ }
+
  public function test_api_auth_tenant_disabled_and_pdf_source_safety(): void
  {
   $url='/api/qa-superior-r106/annex-fiscal-review';
