@@ -255,7 +255,19 @@ final class NativePdfAnnexIntelligence
     private function money(string $text): array
     {
         preg_match_all('/(?<![\d.])\-?\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)/u', $text, $m);
-        return array_map(static fn($value) => (int)str_replace(['.', ',00'], '', $value), $m[0]);
+        // This receipt exposes whole rupiah, never fractional minor units.
+        // Reject rather than silently truncate or inflate fractional values.
+        return array_map(static function (string $value): int {
+            if (!str_ends_with($value, ',00')) {
+                throw new RuntimeException('PI_R106_FRACTIONAL_RUPIAH_HOLD');
+            }
+            $digits = str_replace('.', '', substr($value, 0, -3));
+            // Six rows and their deltas must remain within exact native integer range.
+            if (PHP_INT_SIZE < 8 || strlen(ltrim($digits, '-')) > 15) {
+                throw new RuntimeException('PI_R106_AMOUNT_RANGE_HOLD');
+            }
+            return (int) $digits;
+        }, $m[0]);
     }
 
     private function excerpt(string $chunk): string
