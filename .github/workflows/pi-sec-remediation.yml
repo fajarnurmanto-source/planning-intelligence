@@ -1,0 +1,53 @@
+name: PI SEC-001 targeted remediation candidate
+on:
+  push:
+    branches: [codex/pi-oss-qualification-20261129]
+    paths:
+      - '.github/workflows/pi-sec-remediation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Record platform
+        run: |
+          php -v
+          composer --version
+      - name: Resolve three affected packages without installation
+        run: >-
+          composer --no-plugins --no-scripts update
+          symfony/http-kernel:8.1.12 symfony/mailer:8.1.12 symfony/routing:8.1.12
+          --no-install --minimal-changes --no-interaction --no-progress
+      - name: Check candidate lock diff
+        run: |
+          git diff --stat -- composer.json composer.lock
+          git diff --exit-code -- composer.json
+          python3 - <<'PY'
+          import json, subprocess
+          old=json.loads(subprocess.check_output(['git','show','HEAD:laravel/composer.lock']))
+          new=json.load(open('composer.lock'))
+          def packages(x):
+              return {p['name']:(p['version'],p.get('source',{}).get('reference'),p.get('dist',{}).get('reference')) for k in ('packages','packages-dev') for p in x[k]}
+          a,b=packages(old),packages(new)
+          assert a.keys()==b.keys(), 'PACKAGE_SET_DRIFT'
+          changed={k for k in a if a[k]!=b[k]}
+          expected={'symfony/http-kernel','symfony/mailer','symfony/routing'}
+          print('CHANGED',sorted(changed))
+          assert changed==expected, 'UNEXPECTED_PACKAGE_DRIFT'
+          assert all(b[k][0].lstrip('v')=='8.1.12' for k in expected)
+          print('PI_SEC_TARGETED_LOCK_SCOPE=PASS')
+          PY
+      - name: Candidate known vulnerability gate
+        run: composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+      - name: Boundary
+        if: always()
+        run: echo 'PI_SEC_CANDIDATE_ONLY=YES; NO_INSTALL; NO_PUSH; NO_PC_CHANGE'
