@@ -1,0 +1,44 @@
+name: PI SEC-001 verified security release payload
+on:
+  push:
+    branches: [codex/pi-oss-qualification-20261129]
+    paths: ['.github/workflows/pi-sec-release-payload.yml']
+permissions:
+  contents: read
+jobs:
+  payload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            laravel/composer.lock
+            docs/acceptance/pi-sec-release-evidence-20261129.json
+      - name: Build exact hash-pinned security-only payload without executing packages
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, pathlib, subprocess, shutil
+          evidence=json.load(open('docs/acceptance/pi-sec-release-evidence-20261129.json'))
+          lock=pathlib.Path('laravel/composer.lock')
+          assert subprocess.check_output(['git','hash-object',str(lock)]).decode().strip()=='327c8106f4c9d92e44598c37edde8b265a9e9e49'
+          out=pathlib.Path('pi-sec-payload'); out.mkdir()
+          shutil.copyfile(lock,out/'composer.lock')
+          for p in evidence['packages']:
+              name=p['name']; ref=p['ref']
+              dest=out/(name+'.zip')
+              subprocess.run(['curl','--fail','--silent','--show-error','--location','--proto','=https','--proto-redir','=https','--connect-timeout','15','--max-time','90','--max-filesize','25000000','-o',str(dest),'https://api.github.com/repos/symfony/'+name+'/zipball/'+ref],check=True)
+              assert hashlib.sha256(dest.read_bytes()).hexdigest()==p['zip'], 'ZIP_BYTES_CHANGED:'+name
+          manifest={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.iterdir())}
+          (out/'SHA256SUMS.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          print(json.dumps(manifest,indent=2))
+          print('PI_SEC_PAYLOAD=PASS_SECURITY_ONLY_NO_EXECUTION')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-sec-verified-payload
+          path: pi-sec-payload/
+          if-no-files-found: error
+          retention-days: 7
