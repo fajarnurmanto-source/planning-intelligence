@@ -1,0 +1,2250 @@
+{
+  "schema": "PI_INTEGRATED_QUALIFICATION_V1",
+  "as_of": "2026-11-28",
+  "starting_head": "34841163ad3a570217624f538876f888e9a1f535",
+  "source_freeze": "9c18fbf1c6f2d4f9412d53d6c150f89a878e8252",
+  "final_head": "RESOLVE_FROM_COMMIT_CONTAINING_THIS_RECEIPT",
+  "pr": 80,
+  "historical_baselines": {
+    "pr78": "2996b3b2da0749c9a4b795e8b77c649cafb8f349",
+    "pr79": "eda7b03b36f6f546877034a7798df409d8339d0e"
+  },
+  "source_continuity": {
+    "schema": "PI_INTEGRATED_SOURCE_CONTINUITY_V1",
+    "baseline": "fed19ebfec6d65d96b0802a01eb5d9a59304a712",
+    "core": "2996b3b2da0749c9a4b795e8b77c649cafb8f349",
+    "pxt": "eda7b03b36f6f546877034a7798df409d8339d0e",
+    "start": "34841163ad3a570217624f538876f888e9a1f535",
+    "core_paths": 34,
+    "pxt_paths": 41,
+    "union": 72,
+    "overlap": [
+      "docs/PI_MASTER_ROADMAP_CANONICAL_20261108.md",
+      "laravel/public/pi-auth-shell.js",
+      "laravel/tests/frontend/pi_per01_initial.test.cjs"
+    ],
+    "starting_core_identical": 31,
+    "starting_core_denominator": 31,
+    "starting_pxt_identical": 38,
+    "starting_pxt_denominator": 38,
+    "engine_continuity": [
+      {
+        "path": "laravel/app/Services/Pi/Development/FullDocumentInventory.php",
+        "unchanged_from_core": true
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentLayoutReconstructor.php",
+        "unchanged_from_core": true
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/RegulatoryAnnexBenchmarkProfile.php",
+        "unchanged_from_core": true
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/RegulatoryAnnexReviewBenchmark.php",
+        "unchanged_from_core": true
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/GeminiSemanticBudget.php",
+        "unchanged_from_core": true
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/SemanticProviderRecovery.php",
+        "unchanged_from_core": true
+      },
+      {
+        "path": "laravel/app/Services/Pi/Regulatory/R82ProvisionTextScanner.php",
+        "unchanged_from_core": true
+      },
+      {
+        "path": "laravel/app/Services/Pi/Regulatory/HybridPrimaryLegalReasoner.php",
+        "unchanged_from_core": true
+      }
+    ],
+    "legacy_benchmark": "NOT_RERUN_UNCHANGED_ENGINE_AND_PINS_CONSUMED_HOLDOUT_PRESERVED",
+    "production_admission": "DENIED"
+  },
+  "tests": {
+    "backend": {
+      "tool": "phpunit",
+      "result": "passed",
+      "tests": 245,
+      "passed": 245,
+      "assertions": 2234,
+      "duration_ms": 9621
+    },
+    "javascript": {
+      "tests": 126,
+      "pass": 126,
+      "fail": 0,
+      "raw": "qualification/integrated-20261128/frontend-full.txt"
+    },
+    "contract_backend": {
+      "tests": 29,
+      "assertions": 212,
+      "classification": "FAKE_HTTP_IN_MEMORY_DB"
+    },
+    "regulatory_bundle": "CHECK_PASS_STATIC_REFS_6"
+  },
+  "actual_browser": {
+    "source_tree": "0db38b726ed42e38e13abd24b79ec6f2d8ce2b7d",
+    "source_hashes": {
+      "/login.html": "48A62D800E460181E9FC04D3CD2252338F8A330A220D3C65244582D6035924E1",
+      "/pi-design-tokens.css": "BE30E7078E11724F4C24593A079E602FD43DB20ACBA035698AABE850A100D725",
+      "/login.css": "1A896AE623A829A55D1CE0EB1AC1849E2E4316FD7E9C23EEC3D713EA47344BD4",
+      "/pi-brand.svg": "813CB3FD37698220277A397841AB2964C64F01346DF1838F92F076F0D5142501",
+      "/login.js": "A2B8F11D113F0D9F84A1FFFFC808C1AAC550669733D1F46D4E8F27BD7053FC28",
+      "/index.html": "CB586C69CC901A01D7C27205FA84A9201304A31E9F772C85F74C01D170705A4E",
+      "/institution-home.css": "9603D5566970EE398E77AAE5F009E9DD77B4E08324C9089C23757B78428AFEF2",
+      "/pi-ia-r69e.css": "BEF21599D682B87809EF1F241CBB00F6518BC65A430678590C9B3B42B9EEEEA8",
+      "/planner-workflow-r108.css": "0AE3638A3BBA12B45909C2E91F9B479AC56A1DE0587982F3B4427FC06427317C",
+      "/pi-pxt-dashboard.css": "D96AFDA1D391BA483FED8D9837C33E87D8989B0F408B1D452F20E11A052E12B2",
+      "/institution-home.js": "297EDDEB995FDBEA4073CA7D933AF0DF31AEA36B83BC4B1EAEAD970C9886438D",
+      "/pi-glossary.js": "42EACBBE0163615A2FF64B23B2459A1807E721D2BBDB8231AA42A3B860B4C82B",
+      "/pi-pxt-shell.js": "648DD437E9CF930B878FC0341F8CEDAB3A4285D9BABCD533F1EA28E81DA0EB30",
+      "/pi-ia-r69e.js": "86172D137B28C852FE2BEAF431046F530396BB03586A31F4F90BB194FF965FBB",
+      "/planner-workflow-r108.js": "726A2F301D56AF9F328470EE3981DF0F8DD2AF2D47920BFC853A8D7F25398FAF",
+      "/pi-auth-shell.js": "A39B059DF5D5A88786D1661564D8F9A71CA60876001E727A142F5D1F843C5553",
+      "/overview-r69c.json": "039BD94A4B457AAD04FF9847C4CEF19AB5C474548264C15DD0D881481F3C0B21",
+      "/regulatory-sources-r70b.html": "0C7B727BCB1AD1A4744BEAED00F82ECA84D56425C7658C27B9CEDE78651922B1",
+      "/regulatory-r69e.css": "5667BDCE0E843F510EC6DA0116C68BD102F2FC7E14E6FA70A1576A8E926866A2",
+      "/regulatory-trace-r70a.css": "19257C7368E26035F8485CF026DB99D75BA0481597A72979BC1AEAC0B9A16DAF",
+      "/regulatory-sources-r70b.css": "B8B2FC2676377D648EBE23B5F8090DFDEA2DAD3EEEC28D43599EF7B01A21AD6F",
+      "/regulatory-sources-r70b.js": "66081A1CD6D41CFFD87C743A6F748763B3EE5F03B524135FBD386B751348DAC2",
+      "/development-case-r85.html": "656785DEEC51D3B38E458C9E9B52E56B485A9E2A733C4283098B7FCCB575B530",
+      "/development-case-r85.css": "ED5F322639E948CCED1B16C5BCEB05D88FC180FDED32D14EA9A00D0AB893A9C2",
+      "/regulatory-lifecycle-r86.css": "2A7D6600F09459CEA70407F8E3FEF4B7A5D51D5DA06DE61C2410939875332A32",
+      "/official-sources-r100.css": "A91323F0FA8773FAF10E4DAFBEFB184533363894C9DB8CBD01367B0424FEF1E8",
+      "/native-annex-r106.css": "06F8CD928E5730165A30ABFDD74BCFCF2395F5DCC23EAA2DA5CE2CC3D60EA64B",
+      "/pi-pxt-workspace.css": "D9AE18E2DC7E8485367238FCF56797050B9EF08A76AFDA475F7499731B600460",
+      "/regulatory-lifecycle-r86.js": "B3A768B5C70FBFE52E2AB52C9E89F90A032D6BE543EB9AB0375CAED148D81E96",
+      "/development-case-r85.js": "6C9DB1AFBC782A194E5E3CF01689DD79018F51E72E7CFCA304671E5745559DDE",
+      "/official-sources-r100.js": "AA990D130EEF81E042908DA48B78415F6A2EB007C575DAE50A75D08A5F44711D",
+      "/native-annex-r106.js": "611F1D1F8D2698E2EF13D0A9B397E9AF838A33625BA8DC5D3ADEEEFA17742884",
+      "/regulatory-planning-r88.js": "B1E5D7F40E8C1E923B1F923B96EC41E03EE668AD26871039D13107BEEDC63FFB"
+    },
+    "schema": "PI_INTEGRATED_ACTUAL_LARAVEL_BROWSER_V1",
+    "classification": "ACTUAL_ISOLATED_LARAVEL_WITH_REAL_PINNED_PDFS_DISPOSABLE_AUTH",
+    "started_at": "2026-11-28T15:49:24.208Z",
+    "original_8820": "NOT_ACCESSED",
+    "provider_requests": 0,
+    "external_requests": [],
+    "api": [
+      {
+        "path": "/api/auth/setup-status",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/auth/login",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/auth/session",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-subscription-r69e/entitlements",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/auth/session",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-regulatory-r70b/sources",
+        "status": 200
+      },
+      {
+        "path": "/api/qa-superior-r106/annex-fiscal-review",
+        "status": 200
+      },
+      {
+        "path": "/api/qa-subscription-r69e/entitlements",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/auth/session",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-regulatory-r70b/sources",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-subscription-r69e/entitlements",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/auth/session",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r85/development-case",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r86/regulatory-lifecycle",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r100/official-sources",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r106/annex-fiscal-review",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r106/annex-fiscal-review",
+        "status": 503,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r88/planning-crosswalk",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r89/semantic-preview",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-subscription-r69e/entitlements",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/auth/session",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-regulatory-r70b/sources",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-subscription-r69e/entitlements",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/auth/session",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r85/development-case",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r86/regulatory-lifecycle",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r106/annex-fiscal-review",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/qa-superior-r100/official-sources",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/auth/logout",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      },
+      {
+        "path": "/api/auth/setup-status",
+        "status": 200,
+        "classification": "BROWSER_HTTP"
+      }
+    ],
+    "viewports": [
+      {
+        "width": 1440,
+        "evidence_cards": 7,
+        "evidence_state": "7 dari 7 salinan lokal cocok dengan hash arsip. Pemeriksaan hukum dan angka tetap ditahan.",
+        "verified": "7",
+        "evidence_width": 1440,
+        "evidence_pdf_links": 7,
+        "fiscal_rows": 6,
+        "fiscal_status": "Enam rekening kandidat ditemukan. Perubahan lanjutan, kewenangan dan angka belum disahkan.",
+        "fiscal_summary": "Jumlah enam rekening kandidat: Rp1.020.366.250. Hasil rekonsiliasi ekstraksi pada dua naskah; bukan total anggaran yang berlaku atau angka realisasi.",
+        "fiscal_links": [
+          "/api/qa-superior-r106/annex-pdf?source=base#page=384",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=384",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=384",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=384",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=385",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=385",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561"
+        ],
+        "fiscal_width": 1440
+      },
+      {
+        "width": 390,
+        "evidence_cards": 7,
+        "evidence_state": "7 dari 7 salinan lokal cocok dengan hash arsip. Pemeriksaan hukum dan angka tetap ditahan.",
+        "verified": "7",
+        "evidence_width": 390,
+        "evidence_pdf_links": 7,
+        "fiscal_rows": 6,
+        "fiscal_status": "Enam rekening kandidat ditemukan. Perubahan lanjutan, kewenangan dan angka belum disahkan.",
+        "fiscal_summary": "Jumlah enam rekening kandidat: Rp1.020.366.250. Hasil rekonsiliasi ekstraksi pada dua naskah; bukan total anggaran yang berlaku atau angka realisasi.",
+        "fiscal_links": [
+          "/api/qa-superior-r106/annex-pdf?source=base#page=384",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=384",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=384",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=384",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=385",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+          "/api/qa-superior-r106/annex-pdf?source=base#page=385",
+          "/api/qa-superior-r106/annex-pdf?source=change3#page=561"
+        ],
+        "fiscal_width": 390
+      }
+    ],
+    "source_paths": {
+      "PI_REGULATORY_LEDGER_PATH": "D:/Research/PlanningIntelligence/PI_DEVELOPMENT_ARTIFACTS/PI_R69E_SUPERIOR_SPECIALIZED_LAUNCHER_QA_20261104/_qa_regulatory_r70c/amendment_ledger.json",
+      "PI_REGULATORY_SCOPE_PATH": "D:/Research/PlanningIntelligence/PI_DEVELOPMENT_ARTIFACTS/PI_R69E_SUPERIOR_SPECIALIZED_LAUNCHER_QA_20261104/_qa_regulatory_r70d/operative_scope.json",
+      "PI_REGULATORY_PDF_ROOT": "D:/Research/PlanningIntelligence/08_RUNTIME/R78_PDF_REGISTRY/pdf",
+      "PI_REGULATORY_PDF_MANIFEST_PATH": "D:/Research/PlanningIntelligence/08_RUNTIME/R78_PDF_REGISTRY/manifest-canonical.json"
+    },
+    "origin": "http://127.0.0.1:54817",
+    "server_pid": 16888,
+    "authentication": "PASS_DISPOSABLE_ACCOUNT",
+    "evidence_pdf_access": [
+      {
+        "path": "/api/qa-regulatory-r70b/pdf?source_id=PERDA11_2025",
+        "status": 200,
+        "sha256": "F1B0656BFC594ABBAEC954BE2A3F7C2294827F526920B4578E4FB9BEFE8D346E",
+        "bytes": 14754381
+      },
+      {
+        "path": "/api/qa-regulatory-r70b/pdf?source_id=PERWALI74_2025",
+        "status": 200,
+        "sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+        "bytes": 17018238
+      },
+      {
+        "path": "/api/qa-regulatory-r70b/pdf?source_id=PERWALI1_2026",
+        "status": 200,
+        "sha256": "302229A88A736638E53697EB43DC19B205024CE7B9796C96241199DE450F698C",
+        "bytes": 7995592
+      },
+      {
+        "path": "/api/qa-regulatory-r70b/pdf?source_id=PERWALI4_2026",
+        "status": 200,
+        "sha256": "320D1A5551EB7E09322059809D3D0E1D3F2BF2757AA2A9F8DCB6861F7EB5B9AD",
+        "bytes": 5184434
+      },
+      {
+        "path": "/api/qa-regulatory-r70b/pdf?source_id=PERWALI12_2026",
+        "status": 200,
+        "sha256": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+        "bytes": 5083310
+      },
+      {
+        "path": "/api/qa-regulatory-r70b/pdf?source_id=PERWALI13_2026",
+        "status": 200,
+        "sha256": "780863F921B7973E2C8BA25BACAC67A186AC9AD71182F7C575BD8AA813A7B14A",
+        "bytes": 5686205
+      },
+      {
+        "path": "/api/qa-regulatory-r70b/pdf?source_id=PERWALI15_2026",
+        "status": 200,
+        "sha256": "1F6080A0E3993A788181D7D0F02ADD6E5C4826CF8F5AFC4D2C617FF178A3A60C",
+        "bytes": 5291451
+      }
+    ],
+    "fiscal_pdf_access": [
+      {
+        "source": "base",
+        "status": 200,
+        "sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+        "bytes": 17018238
+      },
+      {
+        "source": "change3",
+        "status": 200,
+        "sha256": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+        "bytes": 5083310
+      }
+    ],
+    "pdf_page_navigation": [
+      {
+        "expected": "/api/qa-superior-r106/annex-pdf?source=base#page=384",
+        "observed_url": "http://127.0.0.1:54817/api/qa-superior-r106/annex-pdf?source=base#page=384",
+        "pass": true,
+        "viewer": {
+          "title": "",
+          "embeds": [
+            {
+              "type": "application/pdf",
+              "src": "about:blank"
+            }
+          ],
+          "frames": 1
+        }
+      },
+      {
+        "expected": "/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+        "observed_url": "http://127.0.0.1:54817/api/qa-superior-r106/annex-pdf?source=change3#page=561",
+        "pass": true,
+        "viewer": {
+          "title": "",
+          "embeds": [
+            {
+              "type": "application/pdf",
+              "src": "about:blank"
+            }
+          ],
+          "frames": 1
+        }
+      },
+      {
+        "expected": "/api/qa-superior-r106/annex-pdf?source=base#page=385",
+        "observed_url": "http://127.0.0.1:54817/api/qa-superior-r106/annex-pdf?source=base#page=385",
+        "pass": true,
+        "viewer": {
+          "title": "",
+          "embeds": [
+            {
+              "type": "application/pdf",
+              "src": "about:blank"
+            }
+          ],
+          "frames": 1
+        }
+      }
+    ],
+    "fiscal_reload_failure": {
+      "classification": "SIMULATED_HTTP_AFTER_REAL_SUCCESS",
+      "rows": 0,
+      "links": 0,
+      "status": "Bukti PDF lokal atau pemeriksa belum tersedia. Hasil ditahan (HTTP 503)."
+    },
+    "journey": [
+      {
+        "section": "dokumen",
+        "hash": "#pi-view=dokumen",
+        "case": "Kota Yogyakarta 2026 — Pengelolaan Persampahan",
+        "guards": "Harmonisasi hukum: Belum dinilai\nKeselarasan substansi: Belum dinilai\nPerbandingan angka: Belum diizinkan\nKeputusan pemeriksa: Belum ada keputusan pemeriksa\nPenggunaan resmi: Tidak diizinkan"
+      },
+      {
+        "section": "kewenangan",
+        "hash": "#pi-view=kewenangan",
+        "case": "Kota Yogyakarta 2026 — Pengelolaan Persampahan",
+        "guards": "Harmonisasi hukum: Belum dinilai\nKeselarasan substansi: Belum dinilai\nPerbandingan angka: Belum diizinkan\nKeputusan pemeriksa: Belum ada keputusan pemeriksa\nPenggunaan resmi: Tidak diizinkan"
+      },
+      {
+        "section": "rencana",
+        "hash": "#pi-view=rencana",
+        "case": "Kota Yogyakarta 2026 — Pengelolaan Persampahan",
+        "guards": "Harmonisasi hukum: Belum dinilai\nKeselarasan substansi: Belum dinilai\nPerbandingan angka: Belum diizinkan\nKeputusan pemeriksa: Belum ada keputusan pemeriksa\nPenggunaan resmi: Tidak diizinkan"
+      }
+    ],
+    "ai_preview": {
+      "visible": true,
+      "consent": false,
+      "run_disabled": true
+    },
+    "evaluation_boundary": {
+      "provenance_open": 1,
+      "guards": "Harmonisasi hukum: Belum dinilai\nKeselarasan substansi: Belum dinilai\nPerbandingan angka: Belum diizinkan\nKeputusan pemeriksa: Belum ada keputusan pemeriksa\nPenggunaan resmi: Tidak diizinkan",
+      "findings": "Sumber ditemukan · hubungan perlu pemeriksaanMengapa dokumen pembangunan ini ada?RKPD 2026 adalah artefak perencanaan tahunan yang menjadi penghubung menuju proses anggaran. Untuk kasus persampahan, regulasi nasional yang sudah dipin menyediakan akar bukti tematik; hubungan substantif ke dokumen daerah masih kandidat review.Lihat jejak bukti teknisRelasi: E01 · E06 · E15Status sistem: MIXED_VERIFIED_SOURCE_AND_CANDIDATE_RELATIONHubungan perlu pemeriksaan hukumSiapa yang memiliki kewenangan?Wali Kota terverifikasi sebagai penerbit Perwali RKPD. Pemerintah Kota dan DLH ditampilkan sebagai kandidat pelaksana urusan persampahan berdasarkan sumber yang tersedia; dasar kewenangan pada tingkat ketentuan belum diputuskan.Lihat jejak bukti teknisRelasi: E02 · E03 · E04Status sistem: CANDIDATE_REQUIRES_LEGAL_REVIEWUrutan dokumen perlu diperiksaBagaimana urutan prosesnya?Jejak yang tersedia bergerak dari pedoman normatif, RPJMD/RKPD, Renstra/Renja, program dan indikator, lalu artefak anggaran. Urutan ini adalah jejak dokumen dan bukan klaim bahwa seluruh tahapan telah patuh.Lihat jejak bukti teknisRelasi: E07 · E08 · E09 · E14 · E16 · E17Status sistem: DOCUMENTARY_SEQUENCE_REVIEW_REQUIREDJejak keluaran ditemukan · angka belum boleh dibandingkanKeluaran apa yang harus tersedia?Keluaran minimum yang dapat ditelusuri adalah artefak rencana, program/subkegiatan, indikator keluaran, dan artefak anggaran beserta lokator bukti. Kecukupan dan konsistensi angka belum dinilai.Lihat jejak bukti teknisRelasi: E10 · E11 · E12 · E13Status sistem: OUTPUT_TRACE_CANDIDATE_NUMERIC_BLOCKEDJejak tersedia · keputusan belum dapat diambilDapatkah jejak pembangunan dibaca dua arah?Ya untuk navigasi bukti: dari regulasi menuju rencana/program/anggaran dan dari program kembali ke artefak serta sumber. Ini bukan pengesahan otomatis atas penerapan norma, keselarasan substantif, atau keputusan reviewer.Lihat jejak bukti teknisRelasi: E01 · E05 · E10 · E11 · E13 · E18Status sistem: TRACE_AVAILABLE_DECISION_ABSTAIN"
+    },
+    "logout": {
+      "redirect": "login.html",
+      "protected_status": 401
+    },
+    "page_errors": [],
+    "success": true,
+    "ended_at": "2026-11-28T15:50:46.727Z"
+  },
+  "actual_models": {
+    "evidence": {
+      "schema": "PI_R70B_OFFICIAL_SOURCE_SNAPSHOTS_QA_V1",
+      "tenant_id": "ID-DIY-YOG",
+      "total": 7,
+      "verified": 7,
+      "metadata_anomalies": 2,
+      "sources": [
+        {
+          "id": "PERDA11_2025",
+          "title": "Perda Kota Yogyakarta 11/2025 · APBD 2026",
+          "sequence": null,
+          "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2025pd3405011.pdf",
+          "metadata_url": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3827",
+          "status": "ACQUIRED_IDENTITY_VERIFIED",
+          "has_local_pdf": true,
+          "sha256": "F1B0656BFC594ABBAEC954BE2A3F7C2294827F526920B4578E4FB9BEFE8D346E",
+          "metadata_warning": null,
+          "identity": "PDF_SHA256_MATCHES_LEDGER",
+          "review_status": "REVIEW_REQUIRED"
+        },
+        {
+          "id": "PERWALI74_2025",
+          "title": "Perwali Yogyakarta 74/2025 · Penjabaran APBD 2026 (dasar)",
+          "sequence": 0,
+          "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405074.pdf",
+          "metadata_url": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3828",
+          "status": "ACQUIRED_IDENTITY_VERIFIED",
+          "has_local_pdf": true,
+          "sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+          "metadata_warning": null,
+          "identity": "PDF_SHA256_MATCHES_LEDGER",
+          "review_status": "REVIEW_REQUIRED"
+        },
+        {
+          "id": "PERWALI1_2026",
+          "title": "Perwali Yogyakarta 1/2026 · Perubahan pertama",
+          "sequence": 1,
+          "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405001.pdf",
+          "metadata_url": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3832",
+          "status": "ACQUIRED_IDENTITY_VERIFIED",
+          "has_local_pdf": true,
+          "sha256": "302229A88A736638E53697EB43DC19B205024CE7B9796C96241199DE450F698C",
+          "metadata_warning": "Daftar relasi JDIH menyebut 'Perubahan Kedua', sementara judul naskah menyebut perubahan pertama; cek silang.",
+          "identity": "PDF_SHA256_MATCHES_LEDGER",
+          "review_status": "REVIEW_REQUIRED"
+        },
+        {
+          "id": "PERWALI4_2026",
+          "title": "Perwali Yogyakarta 4/2026 · Perubahan kedua",
+          "sequence": 2,
+          "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405004.pdf",
+          "metadata_url": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3833",
+          "status": "ACQUIRED_IDENTITY_VERIFIED",
+          "has_local_pdf": true,
+          "sha256": "320D1A5551EB7E09322059809D3D0E1D3F2BF2757AA2A9F8DCB6861F7EB5B9AD",
+          "metadata_warning": null,
+          "identity": "PDF_SHA256_MATCHES_LEDGER",
+          "review_status": "REVIEW_REQUIRED"
+        },
+        {
+          "id": "PERWALI12_2026",
+          "title": "Perwali Yogyakarta 12/2026 · Perubahan ketiga",
+          "sequence": 3,
+          "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405012.pdf",
+          "metadata_url": "https://jdih.jogjakota.go.id/produk_hukum_result/index/20?jenis=9&key=&nomor=&tahun=&view=",
+          "status": "ACQUIRED_IDENTITY_VERIFIED",
+          "has_local_pdf": true,
+          "sha256": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+          "metadata_warning": null,
+          "identity": "PDF_SHA256_MATCHES_LEDGER",
+          "review_status": "REVIEW_REQUIRED"
+        },
+        {
+          "id": "PERWALI13_2026",
+          "title": "Perwali Yogyakarta 13/2026 · Perubahan keempat",
+          "sequence": 4,
+          "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405013.pdf",
+          "metadata_url": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3869",
+          "status": "ACQUIRED_IDENTITY_VERIFIED",
+          "has_local_pdf": true,
+          "sha256": "780863F921B7973E2C8BA25BACAC67A186AC9AD71182F7C575BD8AA813A7B14A",
+          "metadata_warning": "Judul JDIH menyebut perubahan Perwali 74/2025, kolom 'Mengubah' menyebut Perwali 75/2025; audit dokumen wajib.",
+          "identity": "PDF_SHA256_MATCHES_LEDGER",
+          "review_status": "REVIEW_REQUIRED"
+        },
+        {
+          "id": "PERWALI15_2026",
+          "title": "Perwali Yogyakarta 15/2026 · Perubahan kelima",
+          "sequence": 5,
+          "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405015.pdf",
+          "metadata_url": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3871",
+          "status": "ACQUIRED_IDENTITY_VERIFIED",
+          "has_local_pdf": true,
+          "sha256": "1F6080A0E3993A788181D7D0F02ADD6E5C4826CF8F5AFC4D2C617FF178A3A60C",
+          "metadata_warning": null,
+          "identity": "PDF_SHA256_MATCHES_LEDGER",
+          "review_status": "REVIEW_REQUIRED"
+        }
+      ],
+      "legal_harmonization": "NOT_ASSESSED",
+      "numeric_comparison": "BLOCKED",
+      "production_admission": "DENIED"
+    },
+    "fiscal": {
+      "schema": "PI_R106_NATIVE_PDF_ANNEX_REVIEW_V1",
+      "case_id": "YOG-2026-PERSAMPAHAN",
+      "subactivity_code": "2.11.11.2.01.0004",
+      "source_documents": {
+        "base": {
+          "instrument": "PERWAL-74-2025",
+          "source_pdf_page": 384,
+          "printed_appendix_page": 335,
+          "pdf_page_count": 1155,
+          "subactivity_code": "2.11.11.2.01.0004",
+          "rows": {
+            "5.1.02.01.001.00025": {
+              "code": "5.1.02.01.001.00025",
+              "amount_idr": 18000000,
+              "page": 384,
+              "excerpt": "5.1.02.01.001.00025 Belanja Alat/Bahan untuk Kegiatan Kantor- Kertas dan Cover 18.000.000,00"
+            },
+            "5.1.02.01.001.00026": {
+              "code": "5.1.02.01.001.00026",
+              "amount_idr": 48432250,
+              "page": 384,
+              "excerpt": "5.1.02.01.001.00026 Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak 48.432.250,00"
+            },
+            "5.1.02.01.001.00052": {
+              "code": "5.1.02.01.001.00052",
+              "amount_idr": 27060000,
+              "page": 384,
+              "excerpt": "5.1.02.01.001.00052 Belanja Makanan dan Minuman Rapat 27.060.000,00 5.1.02.02 Belanja Jasa Belanja jasa Pegawai Pemerintah dengan Perjanjian Kerja (PPPK)"
+            },
+            "5.1.02.02.001.00086": {
+              "code": "5.1.02.02.001.00086",
+              "amount_idr": 48324000,
+              "page": 384,
+              "excerpt": "5.1.02.02.001.00086 48.324.000,00 Paruh Waktu pada jabatan tenaga teknis Halaman 335 Belanja Jasa Konsultansi Berorientasi Layanan-Jasa Konsultansi"
+            },
+            "5.1.02.02.009.00013": {
+              "code": "5.1.02.02.009.00013",
+              "amount_idr": 75000000,
+              "page": 385,
+              "excerpt": "5.1.02.02.009.00013 75.000.000,00 Manajemen Belanja Uang dan/atau Jasa untuk Diberikan kepada Pihak 5.1.02.05 Ketiga/Pihak Lain/Masyarakat"
+            },
+            "5.1.02.05.002.00001": {
+              "code": "5.1.02.05.002.00001",
+              "amount_idr": 803550000,
+              "page": 385,
+              "excerpt": "5.1.02.05.002.00001 Belanja Jasa yang Diberikan kepada Pihak Ketiga/Pihak Lain 803.550.000,00"
+            }
+          },
+          "text_layer": "AVAILABLE_LOCAL",
+          "legal_identity": "HEADER_TEXT_MATCH_ONLY_NOT_AUTHENTICATED",
+          "sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+          "pdf_bytes": 17018238
+        },
+        "third_amendment": {
+          "instrument": "PERWAL-12-2026",
+          "source_pdf_page": 561,
+          "printed_appendix_page": 520,
+          "pdf_page_count": 1596,
+          "subactivity_code": "2.11.11.2.01.0004",
+          "rows": {
+            "5.1.02.01.001.00025": {
+              "code": "5.1.02.01.001.00025",
+              "before_idr": 18000000,
+              "after_idr": 18000000,
+              "delta_idr": 0,
+              "page": 561,
+              "excerpt": "5.1.02.01.001.000 Belanja Alat/Bahan untuk 18.000.000,00 18.000.000,00 0,00 25 Kegiatan Kantor- Kertas dan Cover"
+            },
+            "5.1.02.01.001.00026": {
+              "code": "5.1.02.01.001.00026",
+              "before_idr": 48432250,
+              "after_idr": 48432250,
+              "delta_idr": 0,
+              "page": 561,
+              "excerpt": "5.1.02.01.001.000 Belanja Alat/Bahan untuk 48.432.250,00 48.432.250,00 0,00 26 Kegiatan Kantor- Bahan Cetak"
+            },
+            "5.1.02.01.001.00052": {
+              "code": "5.1.02.01.001.00052",
+              "before_idr": 27060000,
+              "after_idr": 27060000,
+              "delta_idr": 0,
+              "page": 561,
+              "excerpt": "5.1.02.01.001.000 Belanja Makanan dan 27.060.000,00 27.060.000,00 0,00 52 Minuman Rapat 5.1.02.02 Belanja Jasa 5.1.02.02.001 Belanja Jasa Kantor Belanja jasa Pegawai"
+            },
+            "5.1.02.02.001.00086": {
+              "code": "5.1.02.02.001.00086",
+              "before_idr": 48324000,
+              "after_idr": 48324000,
+              "delta_idr": 0,
+              "page": 561,
+              "excerpt": "5.1.02.02.001.000 Pemerintah dengan Perjanjian Kerja 48.324.000,00 48.324.000,00 0,00 86 (PPPK) Paruh Waktu pada jabatan tenaga teknis Belanja Jasa Konsultansi Non 5.1.02.02.009 Konstruksi Belanja Jasa Konsultansi"
+            },
+            "5.1.02.02.009.00013": {
+              "code": "5.1.02.02.009.00013",
+              "before_idr": 75000000,
+              "after_idr": 75000000,
+              "delta_idr": 0,
+              "page": 561,
+              "excerpt": "5.1.02.02.009.000 Berorientasi Layanan-Jasa 75.000.000,00 75.000.000,00 0,00 13 Konsultansi Manajemen Belanja Uang dan/atau Jasa 5.1.02.05 untuk Diberikan kepada Pihak Ketiga/Pihak Lain/Masyarakat Belanja Jasa yang Diberikan 5.1.02.05.002 kepada Pihak Ketiga/Pihak Lain/Masyarakat"
+            },
+            "5.1.02.05.002.00001": {
+              "code": "5.1.02.05.002.00001",
+              "before_idr": 803550000,
+              "after_idr": 803550000,
+              "delta_idr": 0,
+              "page": 561,
+              "excerpt": "5.1.02.05.002.000 Belanja Jasa yang Diberikan 803.550.000,00 803.550.000,00 0,00 01 kepada Pihak Ketiga/Pihak Lain"
+            }
+          },
+          "text_layer": "AVAILABLE_LOCAL",
+          "legal_identity": "HEADER_TEXT_MATCH_ONLY_NOT_AUTHENTICATED",
+          "sha256": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+          "pdf_bytes": 5083310
+        }
+      },
+      "rows": [
+        {
+          "account_code": "5.1.02.01.001.00025",
+          "base_idr": 18000000,
+          "third_amendment_before_idr": 18000000,
+          "third_amendment_after_idr": 18000000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 384,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.01.001.00025 Belanja Alat/Bahan untuk Kegiatan Kantor- Kertas dan Cover 18.000.000,00",
+          "change_excerpt": "5.1.02.01.001.000 Belanja Alat/Bahan untuk 18.000.000,00 18.000.000,00 0,00 25 Kegiatan Kantor- Kertas dan Cover",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        {
+          "account_code": "5.1.02.01.001.00026",
+          "base_idr": 48432250,
+          "third_amendment_before_idr": 48432250,
+          "third_amendment_after_idr": 48432250,
+          "third_amendment_delta_idr": 0,
+          "base_page": 384,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.01.001.00026 Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak 48.432.250,00",
+          "change_excerpt": "5.1.02.01.001.000 Belanja Alat/Bahan untuk 48.432.250,00 48.432.250,00 0,00 26 Kegiatan Kantor- Bahan Cetak",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        {
+          "account_code": "5.1.02.01.001.00052",
+          "base_idr": 27060000,
+          "third_amendment_before_idr": 27060000,
+          "third_amendment_after_idr": 27060000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 384,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.01.001.00052 Belanja Makanan dan Minuman Rapat 27.060.000,00 5.1.02.02 Belanja Jasa Belanja jasa Pegawai Pemerintah dengan Perjanjian Kerja (PPPK)",
+          "change_excerpt": "5.1.02.01.001.000 Belanja Makanan dan 27.060.000,00 27.060.000,00 0,00 52 Minuman Rapat 5.1.02.02 Belanja Jasa 5.1.02.02.001 Belanja Jasa Kantor Belanja jasa Pegawai",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        {
+          "account_code": "5.1.02.02.001.00086",
+          "base_idr": 48324000,
+          "third_amendment_before_idr": 48324000,
+          "third_amendment_after_idr": 48324000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 384,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.02.001.00086 48.324.000,00 Paruh Waktu pada jabatan tenaga teknis Halaman 335 Belanja Jasa Konsultansi Berorientasi Layanan-Jasa Konsultansi",
+          "change_excerpt": "5.1.02.02.001.000 Pemerintah dengan Perjanjian Kerja 48.324.000,00 48.324.000,00 0,00 86 (PPPK) Paruh Waktu pada jabatan tenaga teknis Belanja Jasa Konsultansi Non 5.1.02.02.009 Konstruksi Belanja Jasa Konsultansi",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        {
+          "account_code": "5.1.02.02.009.00013",
+          "base_idr": 75000000,
+          "third_amendment_before_idr": 75000000,
+          "third_amendment_after_idr": 75000000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 385,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.02.009.00013 75.000.000,00 Manajemen Belanja Uang dan/atau Jasa untuk Diberikan kepada Pihak 5.1.02.05 Ketiga/Pihak Lain/Masyarakat",
+          "change_excerpt": "5.1.02.02.009.000 Berorientasi Layanan-Jasa 75.000.000,00 75.000.000,00 0,00 13 Konsultansi Manajemen Belanja Uang dan/atau Jasa 5.1.02.05 untuk Diberikan kepada Pihak Ketiga/Pihak Lain/Masyarakat Belanja Jasa yang Diberikan 5.1.02.05.002 kepada Pihak Ketiga/Pihak Lain/Masyarakat",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        {
+          "account_code": "5.1.02.05.002.00001",
+          "base_idr": 803550000,
+          "third_amendment_before_idr": 803550000,
+          "third_amendment_after_idr": 803550000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 385,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.05.002.00001 Belanja Jasa yang Diberikan kepada Pihak Ketiga/Pihak Lain 803.550.000,00",
+          "change_excerpt": "5.1.02.05.002.000 Belanja Jasa yang Diberikan 803.550.000,00 803.550.000,00 0,00 01 kepada Pihak Ketiga/Pihak Lain",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        }
+      ],
+      "row_count": 6,
+      "derived_leaf_total_idr": 1020366250,
+      "reconciliation": "SIX_LEAF_ACCOUNTS_AND_NUMBERS_MATCH_ONLY",
+      "origin_signature_and_complete_annex": "REVIEW_REQUIRED",
+      "later_amendments_13_15_2026": "NOT_RECONCILED",
+      "rka_dpa_realization": "NOT_VERIFIED",
+      "human_review": "NOT_REQUESTED",
+      "2027_indicator_equivalence": "ABSTAIN",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "writes_performed": false
+    }
+  },
+  "browser_visual_inspection": {
+    "physical384": "PASS_VISIBLE_EDGE_PAGE_SELECTOR_AND_TARGET_SUBACTIVITY",
+    "physical385": "PASS_VISIBLE_EDGE_PAGE_SELECTOR_AND_CONTINUATION",
+    "physical561": "PASS_VISIBLE_EDGE_PAGE_SELECTOR_AND_SIX_ROWS",
+    "note": "Initial immediate screenshots were gray before paint; bounded3second wait then screenshots inspected. Signature verification is not claimed."
+  },
+  "residual16": {
+    "schema": "PI_RESIDUAL_UI_INTERCEPTION_V1",
+    "started_at": "2026-11-28T10:03:53.192Z",
+    "scope": "REAL_PRODUCT_HTML_JS_BROWSER_WITH_ISOLATED_HTTP_FIXTURES_NOT_OWNER_AUTH_ACCEPTANCE",
+    "browser_sandbox": true,
+    "original_8820": "UNTOUCHED",
+    "external_requests": [],
+    "tests": [
+      {
+        "viewport": 1440,
+        "scenario": "available",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutup\n\n1 hasil ditampilkan · indeks awal, bukan seluruh isi PDF\n\nPerwal 74/2025 tentang Dokumen katalog pengujian · Metadata resmi · UI-LOCAL-CATALOG",
+        "pass": true,
+        "layout": {
+          "viewport": 1440,
+          "document": 1440,
+          "dialog": 640
+        }
+      },
+      {
+        "viewport": 1440,
+        "scenario": "temporary-503-reload",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutupMuat ulang katalog\n\n0 hasil ditampilkan · katalog tidak tersedia",
+        "after_reload": "Cari di PI\nTutup\n\n1 hasil ditampilkan · indeks awal, bukan seluruh isi PDF\n\nPerwal 74/2025 tentang Dokumen katalog pengujian · Metadata resmi · UI-LOCAL-CATALOG",
+        "pass": true,
+        "feature_search_available": true,
+        "layout": {
+          "viewport": 1440,
+          "document": 1440,
+          "dialog": 640
+        }
+      },
+      {
+        "viewport": 1440,
+        "scenario": "invalid-contract-reload",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutupMuat ulang katalog\n\n0 hasil ditampilkan · katalog tidak tersedia",
+        "after_reload": "Cari di PI\nTutup\n\n1 hasil ditampilkan · indeks awal, bukan seluruh isi PDF\n\nPerwal 74/2025 tentang Dokumen katalog pengujian · Metadata resmi · UI-LOCAL-CATALOG",
+        "pass": true,
+        "feature_search_available": true,
+        "layout": {
+          "viewport": 1440,
+          "document": 1440,
+          "dialog": 640
+        }
+      },
+      {
+        "viewport": 1440,
+        "scenario": "session-expired-initial",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 401
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/setup-status",
+            "status": 503
+          }
+        ],
+        "errors": [],
+        "pass": true,
+        "observed": "Redirected to login before search",
+        "layout": {
+          "viewport": 1440,
+          "document": 1440
+        }
+      },
+      {
+        "viewport": 1440,
+        "scenario": "session-expired-catalog",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 401
+          },
+          {
+            "path": "/api/auth/setup-status",
+            "status": 503
+          }
+        ],
+        "errors": [],
+        "pass": true,
+        "observed": "Catalog401 redirects to login, clearing catalogue",
+        "layout": {
+          "viewport": 1440,
+          "document": 1440
+        }
+      },
+      {
+        "viewport": 1440,
+        "scenario": "tenant-denied",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 403
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutupMuat ulang katalog\n\n0 hasil ditampilkan · katalog tidak tersedia",
+        "pass": true,
+        "feature_search_available": true,
+        "layout": {
+          "viewport": 1440,
+          "document": 1440,
+          "dialog": 640
+        }
+      },
+      {
+        "viewport": 1440,
+        "scenario": "foreign-success-contract",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutupMuat ulang katalog\n\n0 hasil ditampilkan · katalog tidak tersedia",
+        "pass": true,
+        "security_boundary": "Malformed cross-tenant HTTP200 fixture; not proof backend leaks",
+        "feature_search_available": true,
+        "layout": {
+          "viewport": 1440,
+          "document": 1440,
+          "dialog": 640
+        }
+      },
+      {
+        "viewport": 1440,
+        "scenario": "PER-B-planning-journey",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-superior-r85/development-case",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-superior-r86/regulatory-lifecycle",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 503
+          }
+        ],
+        "errors": [],
+        "classification": "PRODUCT_REGISTRY_BROWSER_FIXTURE",
+        "graph_labels_indonesian": true,
+        "provenance_collapsed": true,
+        "raw_audit_visible": true,
+        "evidence_groups": 22,
+        "layout": {
+          "viewport": 1440,
+          "document": 1440
+        },
+        "pass": true
+      },
+      {
+        "viewport": 390,
+        "scenario": "available",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutup\n\n1 hasil ditampilkan · indeks awal, bukan seluruh isi PDF\n\nPerwal 74/2025 tentang Dokumen katalog pengujian · Metadata resmi · UI-LOCAL-CATALOG",
+        "pass": true,
+        "layout": {
+          "viewport": 390,
+          "document": 390,
+          "dialog": 356
+        }
+      },
+      {
+        "viewport": 390,
+        "scenario": "temporary-503-reload",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutupMuat ulang katalog\n\n0 hasil ditampilkan · katalog tidak tersedia",
+        "after_reload": "Cari di PI\nTutup\n\n1 hasil ditampilkan · indeks awal, bukan seluruh isi PDF\n\nPerwal 74/2025 tentang Dokumen katalog pengujian · Metadata resmi · UI-LOCAL-CATALOG",
+        "pass": true,
+        "feature_search_available": true,
+        "layout": {
+          "viewport": 390,
+          "document": 390,
+          "dialog": 356
+        }
+      },
+      {
+        "viewport": 390,
+        "scenario": "invalid-contract-reload",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutupMuat ulang katalog\n\n0 hasil ditampilkan · katalog tidak tersedia",
+        "after_reload": "Cari di PI\nTutup\n\n1 hasil ditampilkan · indeks awal, bukan seluruh isi PDF\n\nPerwal 74/2025 tentang Dokumen katalog pengujian · Metadata resmi · UI-LOCAL-CATALOG",
+        "pass": true,
+        "feature_search_available": true,
+        "layout": {
+          "viewport": 390,
+          "document": 390,
+          "dialog": 356
+        }
+      },
+      {
+        "viewport": 390,
+        "scenario": "session-expired-initial",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 401
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/setup-status",
+            "status": 503
+          }
+        ],
+        "errors": [],
+        "pass": true,
+        "observed": "Redirected to login before search",
+        "layout": {
+          "viewport": 390,
+          "document": 390
+        }
+      },
+      {
+        "viewport": 390,
+        "scenario": "session-expired-catalog",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 401
+          },
+          {
+            "path": "/api/auth/setup-status",
+            "status": 503
+          }
+        ],
+        "errors": [],
+        "pass": true,
+        "observed": "Catalog401 redirects to login, clearing catalogue",
+        "layout": {
+          "viewport": 390,
+          "document": 390
+        }
+      },
+      {
+        "viewport": 390,
+        "scenario": "tenant-denied",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 403
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutupMuat ulang katalog\n\n0 hasil ditampilkan · katalog tidak tersedia",
+        "pass": true,
+        "feature_search_available": true,
+        "layout": {
+          "viewport": 390,
+          "document": 390,
+          "dialog": 356
+        }
+      },
+      {
+        "viewport": 390,
+        "scenario": "foreign-success-contract",
+        "classification": "SIMULATED_UI_INTERCEPTION",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r72/change-trace",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r71/normative-readiness",
+            "status": 503
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r74/taxonomy",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70j/lineage-candidates",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-planning-r70k/program-candidate",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70g/laravel-read-model",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-regulatory-r70l/normative-root",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 200
+          }
+        ],
+        "errors": [],
+        "before_reload": "Cari di PI\nTutupMuat ulang katalog\n\n0 hasil ditampilkan · katalog tidak tersedia",
+        "pass": true,
+        "security_boundary": "Malformed cross-tenant HTTP200 fixture; not proof backend leaks",
+        "feature_search_available": true,
+        "layout": {
+          "viewport": 390,
+          "document": 390,
+          "dialog": 356
+        }
+      },
+      {
+        "viewport": 390,
+        "scenario": "PER-B-planning-journey",
+        "api": [
+          {
+            "path": "/api/qa-subscription-r69e/entitlements",
+            "status": 200
+          },
+          {
+            "path": "/api/auth/session",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-superior-r85/development-case",
+            "status": 200
+          },
+          {
+            "path": "/api/qa-superior-r86/regulatory-lifecycle",
+            "status": 503
+          },
+          {
+            "path": "/api/qa-superior-r100/official-sources",
+            "status": 503
+          }
+        ],
+        "errors": [],
+        "classification": "PRODUCT_REGISTRY_BROWSER_FIXTURE",
+        "graph_labels_indonesian": true,
+        "provenance_collapsed": true,
+        "raw_audit_visible": true,
+        "evidence_groups": 22,
+        "layout": {
+          "viewport": 390,
+          "document": 390
+        },
+        "pass": true
+      }
+    ],
+    "source_sha256": {
+      "regulatory-laravel-r70g.html": "6992a649bc0d0793901052c0d39ea286a1c9802a0f746e31ca38730f76ac3fcd",
+      "development-case-r85.html": "656785deec51d3b38e458c9e9b52e56b485a9e2a733c4283098b7fccb575b530",
+      "pi-brand.svg": "813cb3fd37698220277a397841ab2964c64f01346df1838f92f076f0d5142501",
+      "institution-home.css": "9603d5566970ee398e77aae5f009e9dd77b4e08324c9089c23757b78428afef2",
+      "pi-ia-r69e.css": "bef21599d682b87809ef1f241cbb00f6518bc65a430678590c9b3b42b9eeeea8",
+      "regulatory-workbench-r87.bundle.css": "0d5d6ea33c057f1bad20e2306ca026d804ccca02a722d2b2d2422f9deaf33b03",
+      "pi-auth-shell.js": "a39b059df5d5a88786d1661564d8f9a71ca60876001e727a142f5d1f843c5553",
+      "pi-ia-r69e.js": "86172d137b28c852fe2beaf431046f530396bb03586a31f4f90bb194ff965fbb",
+      "regulatory-workbench-r87.bundle.js": "b7d9d2fc1ee1984a9b5123c55af44729bbb5a21138425ec92e3a22bdacc0f0f7",
+      "development-case-r85.css": "ed5f322639e948cced1b16c5bceb05d88fc180fded32d14ea9a00d0ab893a9c2",
+      "regulatory-lifecycle-r86.css": "2a7d6600f09459cea70407f8e3fef4b7a5d51d5da06de61c2410939875332a32",
+      "official-sources-r100.css": "a91323f0fa8773faf10e4dafbefb184533363894c9db8cbd01367b0424fef1e8",
+      "native-annex-r106.css": "06f8cd928e5730165a30abfdd74bcfcf2395f5dcc23eaa2da5ce2cc3d60ea64b",
+      "pi-glossary.js": "42eacbbe0163615a2ff64b23b2459a1807e721d2bbdb8231aa42a3b860b4c82b",
+      "pi-pxt-shell.js": "648dd437e9cf930b878fc0341f8cedab3a4285d9babcd533f1ea28e81da0eb30",
+      "development-case-r85.js": "6c9db1afbc782a194e5e3cf01689dd79018f51e72e7cfca304671e5745559dde",
+      "regulatory-lifecycle-r86.js": "b3a768b5c70fbfe52e2ab52c9e89f90a032d6be543eb9ab0375caed148d81e96",
+      "regulatory-planning-r88.js": "b1e5d7f40e8c1e923b1f923b96ec41e03ee668ad26871039d13107beedc63ffb",
+      "official-sources-r100.js": "aa990d130eef81e042908da48b78415f6a2eb007c575dae50a75d08a5f44711d",
+      "native-annex-r106.js": "611f1d1f8d2698e2ef13d0a9b397e9af838a33625ba8dc5d3adeeefa17742884",
+      "planner-workflow-r108.css": "0ae3638a3bba12b45909c2e91f9b479ac56a1de0587982f3b4427fc06427317c",
+      "planner-workflow-r108.js": "726a2f301d56af9f328470ee3981df0f8dd2af2d47920bfc853a8d7f25398faf",
+      "pi-design-tokens.css": "be30e7078e11724f4c24593a079e602fd43db20acba035698aabe850a100d725",
+      "pi-pxt-dashboard.css": "d96afda1d391ba483fed8d9837c33e87d8989b0f408b1d452f20e11a052e12b2",
+      "pi-pxt-workspace.css": "d9ae18e2dc7e8485367238fcf56797050b9ef08a76afda475f7499731b600460"
+    },
+    "fixture_origin": "http://127.0.0.1:53468",
+    "ended_at": "2026-11-28T10:04:08.454Z",
+    "source_unchanged_during_run": true
+  },
+  "visual_fiscal": {
+    "schema": "PI_INTEGRATED_FISCAL_AI_VISUAL_CHECK_V1",
+    "reviewed_at": "2026-11-28T15:46:06.419Z",
+    "review_identity": "AI_ASSISTED_NOT_HUMAN_CERTIFIED",
+    "reference_independence": "NOT_BLIND_MODEL_READ_BEFORE_VISUAL_COMPARISON",
+    "scope": "SIX_PILOT_ACCOUNT_CODES_AMOUNTS_COLUMNS_AND_PHYSICAL_LOCATORS_ONLY",
+    "case_id": "YOG-2026-PERSAMPAHAN",
+    "subactivity_code": "2.11.11.2.01.0004",
+    "model_file": "qualification/integrated-20261128/positive-2026-11-28T15-43-21-953Z/fiscal-model.json",
+    "model_sha256": "606256A826D9ED3A1472120F2810532D34EC52964EC3FF5F6C8299C8DE13527F",
+    "source_pins": {
+      "base": {
+        "path": "C:/Users/fajar/AppData/Local/PlanningIntelligence/R104_BPK_PDF_QUARANTINE/YOG-APBD-DETAIL-2026/e4aaa45f33b7254fdb7bbe3a0bc456999fd2ce3e19d8c07b874c640a5e1dee24.pdf",
+        "expected_sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+        "physical_pages_reviewed": [
+          384,
+          385
+        ],
+        "printed_pages": [
+          335,
+          336
+        ],
+        "actual_sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+        "pin_status": "PASS"
+      },
+      "third_amendment": {
+        "path": "C:/Users/fajar/AppData/Local/PlanningIntelligence/R104_BPK_PDF_QUARANTINE/YOG-APBD-DETAIL-CHANGE3-2026/4e5194e6987468e30406911b277bacca73506b3bf93be413c0c19784ae3825ea.pdf",
+        "expected_sha256": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+        "physical_pages_reviewed": [
+          561
+        ],
+        "printed_pages": [
+          520
+        ],
+        "actual_sha256": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+        "pin_status": "PASS"
+      }
+    },
+    "method": "Existing native Poppler pdftoppm150dpi physical-page PNGs, direct full-page image inspection; no OCR/no download/no full corpus rerun",
+    "renders": [
+      {
+        "path": "qualification\\integrated-20261128\\visual\\base-physical384.png",
+        "sha256": "16CEDFBDEF1E962C14791075B4D07854F683496FC68161171CAE2D421CAF7E58",
+        "dpi": 150,
+        "inspected": true
+      },
+      {
+        "path": "qualification\\integrated-20261128\\visual\\base-physical385.png",
+        "sha256": "0C768A28401BB0635C9F6CFFB0F7769D2BC1C79529BF60D12A808A1CD4CC7FB2",
+        "dpi": 150,
+        "inspected": true
+      },
+      {
+        "path": "qualification\\integrated-20261128\\visual\\change3-physical561.png",
+        "sha256": "38DE9142FCFE2EF244CD5215D9B67623339374FC784DB1D4638E3A5D04AB0EDD",
+        "dpi": 150,
+        "inspected": true
+      }
+    ],
+    "row_count": 6,
+    "rows": [
+      {
+        "account_code": "5.1.02.01.001.00025",
+        "visual_observation": {
+          "code": "5.1.02.01.001.00025",
+          "base_page": 384,
+          "base_amount": 18000000,
+          "change_page": 561,
+          "before": 18000000,
+          "after": 18000000,
+          "delta": 0,
+          "label": "Belanja Alat/Bahan untuk Kegiatan Kantor- Kertas dan Cover"
+        },
+        "model_values": {
+          "account_code": "5.1.02.01.001.00025",
+          "base_idr": 18000000,
+          "third_amendment_before_idr": 18000000,
+          "third_amendment_after_idr": 18000000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 384,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.01.001.00025 Belanja Alat/Bahan untuk Kegiatan Kantor- Kertas dan Cover 18.000.000,00",
+          "change_excerpt": "5.1.02.01.001.000 Belanja Alat/Bahan untuk 18.000.000,00 18.000.000,00 0,00 25 Kegiatan Kantor- Kertas dan Cover",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        "code_match": true,
+        "amount_and_column_binding": "PASS",
+        "excerpt_visual_alignment": "PASS_CONTENT_WITH_EXTRA_ADJACENT_CONTEXT",
+        "physical_locator_match": "PASS",
+        "status": "PASS"
+      },
+      {
+        "account_code": "5.1.02.01.001.00026",
+        "visual_observation": {
+          "code": "5.1.02.01.001.00026",
+          "base_page": 384,
+          "base_amount": 48432250,
+          "change_page": 561,
+          "before": 48432250,
+          "after": 48432250,
+          "delta": 0,
+          "label": "Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak"
+        },
+        "model_values": {
+          "account_code": "5.1.02.01.001.00026",
+          "base_idr": 48432250,
+          "third_amendment_before_idr": 48432250,
+          "third_amendment_after_idr": 48432250,
+          "third_amendment_delta_idr": 0,
+          "base_page": 384,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.01.001.00026 Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak 48.432.250,00",
+          "change_excerpt": "5.1.02.01.001.000 Belanja Alat/Bahan untuk 48.432.250,00 48.432.250,00 0,00 26 Kegiatan Kantor- Bahan Cetak",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        "code_match": true,
+        "amount_and_column_binding": "PASS",
+        "excerpt_visual_alignment": "PASS_CONTENT_WITH_EXTRA_ADJACENT_CONTEXT",
+        "physical_locator_match": "PASS",
+        "status": "PASS"
+      },
+      {
+        "account_code": "5.1.02.01.001.00052",
+        "visual_observation": {
+          "code": "5.1.02.01.001.00052",
+          "base_page": 384,
+          "base_amount": 27060000,
+          "change_page": 561,
+          "before": 27060000,
+          "after": 27060000,
+          "delta": 0,
+          "label": "Belanja Makanan dan Minuman Rapat"
+        },
+        "model_values": {
+          "account_code": "5.1.02.01.001.00052",
+          "base_idr": 27060000,
+          "third_amendment_before_idr": 27060000,
+          "third_amendment_after_idr": 27060000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 384,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.01.001.00052 Belanja Makanan dan Minuman Rapat 27.060.000,00 5.1.02.02 Belanja Jasa Belanja jasa Pegawai Pemerintah dengan Perjanjian Kerja (PPPK)",
+          "change_excerpt": "5.1.02.01.001.000 Belanja Makanan dan 27.060.000,00 27.060.000,00 0,00 52 Minuman Rapat 5.1.02.02 Belanja Jasa 5.1.02.02.001 Belanja Jasa Kantor Belanja jasa Pegawai",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        "code_match": true,
+        "amount_and_column_binding": "PASS",
+        "excerpt_visual_alignment": "PASS_CONTENT_WITH_EXTRA_ADJACENT_CONTEXT",
+        "physical_locator_match": "PASS",
+        "status": "PASS"
+      },
+      {
+        "account_code": "5.1.02.02.001.00086",
+        "visual_observation": {
+          "code": "5.1.02.02.001.00086",
+          "base_page": 384,
+          "base_amount": 48324000,
+          "change_page": 561,
+          "before": 48324000,
+          "after": 48324000,
+          "delta": 0,
+          "label": "Belanja jasa Pegawai Pemerintah dengan Perjanjian Kerja (PPPK) Paruh Waktu pada jabatan tenaga teknis"
+        },
+        "model_values": {
+          "account_code": "5.1.02.02.001.00086",
+          "base_idr": 48324000,
+          "third_amendment_before_idr": 48324000,
+          "third_amendment_after_idr": 48324000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 384,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.02.001.00086 48.324.000,00 Paruh Waktu pada jabatan tenaga teknis Halaman 335 Belanja Jasa Konsultansi Berorientasi Layanan-Jasa Konsultansi",
+          "change_excerpt": "5.1.02.02.001.000 Pemerintah dengan Perjanjian Kerja 48.324.000,00 48.324.000,00 0,00 86 (PPPK) Paruh Waktu pada jabatan tenaga teknis Belanja Jasa Konsultansi Non 5.1.02.02.009 Konstruksi Belanja Jasa Konsultansi",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        "code_match": true,
+        "amount_and_column_binding": "PASS",
+        "excerpt_visual_alignment": "PASS_CONTENT_WITH_EXTRA_ADJACENT_CONTEXT",
+        "physical_locator_match": "PASS",
+        "status": "PASS"
+      },
+      {
+        "account_code": "5.1.02.02.009.00013",
+        "visual_observation": {
+          "code": "5.1.02.02.009.00013",
+          "base_page": 385,
+          "base_amount": 75000000,
+          "change_page": 561,
+          "before": 75000000,
+          "after": 75000000,
+          "delta": 0,
+          "label": "Belanja Jasa Konsultansi Berorientasi Layanan-Jasa Konsultansi Manajemen"
+        },
+        "model_values": {
+          "account_code": "5.1.02.02.009.00013",
+          "base_idr": 75000000,
+          "third_amendment_before_idr": 75000000,
+          "third_amendment_after_idr": 75000000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 385,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.02.009.00013 75.000.000,00 Manajemen Belanja Uang dan/atau Jasa untuk Diberikan kepada Pihak 5.1.02.05 Ketiga/Pihak Lain/Masyarakat",
+          "change_excerpt": "5.1.02.02.009.000 Berorientasi Layanan-Jasa 75.000.000,00 75.000.000,00 0,00 13 Konsultansi Manajemen Belanja Uang dan/atau Jasa 5.1.02.05 untuk Diberikan kepada Pihak Ketiga/Pihak Lain/Masyarakat Belanja Jasa yang Diberikan 5.1.02.05.002 kepada Pihak Ketiga/Pihak Lain/Masyarakat",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        "code_match": true,
+        "amount_and_column_binding": "PASS",
+        "excerpt_visual_alignment": "PASS_CONTENT_WITH_EXTRA_ADJACENT_CONTEXT",
+        "physical_locator_match": "PASS",
+        "status": "PASS"
+      },
+      {
+        "account_code": "5.1.02.05.002.00001",
+        "visual_observation": {
+          "code": "5.1.02.05.002.00001",
+          "base_page": 385,
+          "base_amount": 803550000,
+          "change_page": 561,
+          "before": 803550000,
+          "after": 803550000,
+          "delta": 0,
+          "label": "Belanja Jasa yang Diberikan kepada Pihak Ketiga/Pihak Lain"
+        },
+        "model_values": {
+          "account_code": "5.1.02.05.002.00001",
+          "base_idr": 803550000,
+          "third_amendment_before_idr": 803550000,
+          "third_amendment_after_idr": 803550000,
+          "third_amendment_delta_idr": 0,
+          "base_page": 385,
+          "change_page": 561,
+          "base_excerpt": "5.1.02.05.002.00001 Belanja Jasa yang Diberikan kepada Pihak Ketiga/Pihak Lain 803.550.000,00",
+          "change_excerpt": "5.1.02.05.002.000 Belanja Jasa yang Diberikan 803.550.000,00 803.550.000,00 0,00 01 kepada Pihak Ketiga/Pihak Lain",
+          "row_review": "TEXT_LAYER_CANDIDATE_NEEDS_VISUAL_REVIEW"
+        },
+        "code_match": true,
+        "amount_and_column_binding": "PASS",
+        "excerpt_visual_alignment": "PASS_CONTENT_WITH_EXTRA_ADJACENT_CONTEXT",
+        "physical_locator_match": "PASS",
+        "status": "PASS"
+      }
+    ],
+    "total": {
+      "visual_derived_leaf_sum_idr": 1020366250,
+      "model_derived_leaf_sum_idr": 1020366250,
+      "match": true
+    },
+    "scope_binding_checks": [
+      "Base384 target table begins below repeated account rows belonging to prior subactivity; target subactivity2.11.11.2.01.0004 explicitly visible above six-account table",
+      "Base385 top two accounts continue target subactivity, ending before next subactivity2.11.11.2.01.0005",
+      "Change561 target subactivity title and before/after/change column headers visible together; six rows end before next subactivity0005",
+      "Change account codes wrap last two digits onto second line; visually joined complete codes match model"
+    ],
+    "legibility": {
+      "target_codes_and_amounts": "PASS_LEGIBLE",
+      "render_warnings": [
+        "No display font for Symbol",
+        "No display font for ArialUnicode"
+      ],
+      "warning_limit": "Target account codes, Indonesian labels, numeric amounts and column headings remain visibly legible; this does not certify entire PDF font fidelity",
+      "excerpt_limit": "Some extracted snippets retain neighboring headings/footer or following account context; intended target code and amount align visually, not exact cell/line segmentation gold"
+    },
+    "status": "PASS_AI_ASSISTED_BOUNDED_VISUAL_CHECK",
+    "not_assessed": [
+      "Origin signature and complete annex authenticity",
+      "Effective budget or realization",
+      "Later Perwal13/15 amendments",
+      "RKA/DPA/funding source",
+      "Entire corpus cell accuracy",
+      "Human-certified legal/fiscal conclusion"
+    ],
+    "numeric_admission": 0,
+    "legal_harmonization": "NOT_ASSESSED",
+    "fiscal_admission": "ZERO",
+    "production_admission": "DENIED",
+    "source_mutations": 0,
+    "network_requests": 0,
+    "provider_requests": 0
+  },
+  "release": {
+    "manifest": "docs/acceptance/pi-integrated-release-manifest-20261128.json",
+    "manifest_sha256": "3918A73855020E70F6641614BF4ECE23D19F613665FB7984EDA281C9C6044AB5",
+    "file_count": 40,
+    "replace": 32,
+    "add": 8,
+    "fixture": "PENDING_FINAL_CI",
+    "owner_preview": "PENDING_CLEAN_PIN",
+    "apply": "NOT_AUTHORIZED_NOT_PERFORMED"
+  },
+  "ci": {
+    "source": "CHECK_LATEST_PR80_EXACT_COMMIT",
+    "initial": [
+      46108036462,
+      46108036479,
+      46108036558,
+      46108036484
+    ],
+    "final": "PENDING_PUBLICATION"
+  },
+  "provider_request_count": 0,
+  "apr_failure_classes": [
+    {
+      "id": "CROSS_ENDPOINT_THROTTLE_COLLISION",
+      "root": "Unprefixed numeric throttles used same authenticated user key",
+      "proof": {
+        "tool": "phpunit",
+        "result": "failed",
+        "tests": 1,
+        "passed": 0,
+        "assertions": 8,
+        "duration_ms": 743,
+        "failed": 1,
+        "failures": [
+          {
+            "test": "Tests\\Feature\\IntegratedRouteRateLimitTest::test_catalogue_reads_do_not_spend_annex_budget_and_each_limit_is_still_enforced",
+            "file": "C:\\Users\\fajar\\.codex\\worktrees\\pi-r87-lean-runtime\\PI_GITHUB_BRIDGE_20261108\\laravel\\tests\\Feature\\IntegratedRouteRateLimitTest.php",
+            "line": 20,
+            "message": "Expected response status code [503] but received 429.\nFailed asserting that 429 is identical to 503.",
+            "trace": [
+              "C:\\Users\\fajar\\.codex\\worktrees\\pi-r87-lean-runtime\\PI_GITHUB_BRIDGE_20261108\\laravel\\vendor\\laravel\\framework\\src\\Illuminate\\Testing\\TestResponseAssert.php:46",
+              "C:\\Users\\fajar\\.codex\\worktrees\\pi-r87-lean-runtime\\PI_GITHUB_BRIDGE_20261108\\laravel\\tests\\Feature\\IntegratedRouteRateLimitTest.php:20"
+            ]
+          }
+        ]
+      },
+      "recovery": "Per-endpoint prefix, same numeric limits/windows; login unchanged",
+      "after": {
+        "tool": "phpunit",
+        "result": "passed",
+        "tests": 1,
+        "passed": 1,
+        "assertions": 18,
+        "duration_ms": 580
+      },
+      "status": "PRODUCT_RUNTIME_RECOVERY_PASS",
+      "scope": "ISOLATED_LARAVEL_ONLY"
+    },
+    {
+      "id": "STALE_SEMANTIC_EXPORT",
+      "root": "Invalidation cleared DOM but left previous semantic supplement in exportedmodel",
+      "status": "SIMULATED_RECOVERY_PASS",
+      "scope": "VM/fakeHTTP, explicit model invalidation"
+    },
+    {
+      "id": "DIRECT_CATALOG_TENANT_GAP",
+      "root": "DirectR100/R70B renderer bypassed session-equality guard in sharedshell",
+      "status": "SIMULATED_RECOVERY_PASS",
+      "scope": "SharedreadModel/session plus strict page contract; backendauthorizationretained"
+    },
+    {
+      "id": "QA_WINDOWS_CACHE_PATH",
+      "root": "Laravel normalizeCachePath prefixes a drive-letter cache path with appbase",
+      "recovery": "Bounded relativecachepaths inside ephemeral qualification root",
+      "status": "PRODUCT_RUNTIME_RECOVERY_PASS",
+      "scope": "DISPOSABLE_TEST_ENVIRONMENT_ONLY"
+    }
+  ],
+  "residual_matrix": [
+    {
+      "item": "Core Intelligence continuity",
+      "status": "PASS",
+      "scope": "Unchanged eight core engine Git blobs, full backend regression; substantive limits retained"
+    },
+    {
+      "item": "Document benchmark continuity",
+      "status": "PASS",
+      "scope": "Historical RF05 receipt only; consumed holdout not retuned or rerun"
+    },
+    {
+      "item": "HRIA",
+      "status": "PASS",
+      "scope": "Source and regression continuity; historical7/7+2; semantic alignment remains partial6/14"
+    },
+    {
+      "item": "Tenant isolation",
+      "status": "PASS",
+      "scope": "Backend guest/foreign-tenant controls and simulated foreign200 UI denial; not multi-Pemda admission"
+    },
+    {
+      "item": "Shared auth and glossary",
+      "status": "PASS",
+      "scope": "Actual disposable login/logout plus shared guarded catalogue and controlled terminology"
+    },
+    {
+      "item": "PER-A",
+      "status": "PASS",
+      "scope": "Isolated16scenario UI fault injection, explicit retry and searchable local features"
+    },
+    {
+      "item": "PER-B",
+      "status": "PASS",
+      "scope": "Desktop/mobile graph disclosure and actual case tabs; raw provenance retained"
+    },
+    {
+      "item": "PER-C",
+      "status": "PASS",
+      "scope": "Actual titles, pinned PDFs and physicalpage navigation; original verbatim critique text remains unavailable"
+    },
+    {
+      "item": "R106 diagnostic",
+      "status": "PASS",
+      "scope": "Isolated real success then deliberately injected503 clears all output; original-owner diagnostic UI NOT_TESTED"
+    },
+    {
+      "item": "Evidence positive path",
+      "status": "PASS",
+      "scope": "Actual Laravel7cards/7byteverifiedlocalPDFs,7authorizedPDFHTTP200"
+    },
+    {
+      "item": "Fiscal positive path",
+      "status": "PASS",
+      "scope": "Actual sixrows,12rowlinks,twoPDFpins,physical384/385/561 and bounded AIvisualcheck"
+    },
+    {
+      "item": "Regulatory workspace",
+      "status": "PASS",
+      "scope": "Existing R74/R86 registries retained; new CI actualChrome journey required for final commit"
+    },
+    {
+      "item": "Crosswalk",
+      "status": "PASS",
+      "scope": "Actual local readmodel/preview/context and VM invalidation tests"
+    },
+    {
+      "item": "AI resource and consent guard",
+      "status": "PASS",
+      "scope": "No paid API; full126JS and29focusedbackend/212assertions, oversize pre-reservation and contextnegative controls"
+    },
+    {
+      "item": "Desktop/mobile",
+      "status": "PASS",
+      "scope": "1440/390nooverflow,real cards/rows and fixture16"
+    },
+    {
+      "item": "Integrated journey",
+      "status": "PASS",
+      "scope": "Actual isolated login/dashboard/evidence/case tabs/preview/provenance/logout; F5/F6 substantive completion not implied"
+    },
+    {
+      "item": "Runtime readiness",
+      "status": "NOT_TESTED",
+      "scope": "Exact40scope ready; final Windows transaction and cleanpin ownerpreview must be recorded before ready recommendation"
+    },
+    {
+      "item": "Original runtime new UI acceptance",
+      "status": "NOT_TESTED",
+      "scope": "No integrated candidate Apply authorization; no original account/session use"
+    }
+  ],
+  "acceptance": "PENDING_FINAL_CI_AND_RELEASE_PREVIEW",
+  "protected_runtime": {
+    "listener": 8820,
+    "last_observed_pid": 5704,
+    "source_writes": 0,
+    "database_account_env_vault_launcher_mutations": 0,
+    "original_owner_auth_acceptance": "NOT_TESTED"
+  },
+  "governance": {
+    "LEGAL_HARMONIZATION": "NOT_ASSESSED",
+    "LEGAL_EFFECT": "NOT_ASSESSED",
+    "NUMERIC_COMPARISON": "BLOCKED",
+    "FISCAL_ADMISSION": "ZERO",
+    "REVIEW_DECISION": "NO_ACTIVE_DECISION",
+    "RELATION_PROMOTION": "NOT_PERFORMED",
+    "PRODUCTION_ADMISSION": "DENIED",
+    "COMMERCIAL_READY": "NOT_PROVEN",
+    "G1_G7": "OPEN",
+    "provisional_progress": "14/40=35%"
+  }
+}

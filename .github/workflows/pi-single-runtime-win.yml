@@ -35,6 +35,10 @@ on:
       - 'scripts/pi-r108-wave3c-performance-cutover.ps1'
       - 'scripts/pi-r108-wave3c-ci-windows-fixture.ps1'
       - 'scripts/pi-apr-integrated-cutover.ps1'
+      - 'scripts/pi-apr-integrated-release-contract.ps1'
+      - 'scripts/pi-apr-integrated-release-manifest.cjs'
+      - 'scripts/pi-apr-integrated-candidate-ci-windows-fixture.ps1'
+      - 'docs/acceptance/pi-integrated-release-manifest-20261128.json'
       - 'scripts/pi-apr-ci-windows-fixture.ps1'
       - 'scripts/pi-apr-tinker-contract.ps1'
       - 'scripts/pi-apr-gemini-ci-windows-fixture.ps1'
@@ -1671,3 +1675,8 @@ jobs:
         shell: powershell
         run: |
           & scripts/pi-apr-r106-diagnostic-ci-windows-fixture.ps1
+
+      - name: Integrated candidate exact manifest rollback and drift safety
+        shell: powershell
+        run: |
+          & scripts/pi-apr-integrated-candidate-ci-windows-fixture.ps1

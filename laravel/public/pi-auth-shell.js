@@ -12,9 +12,11 @@
       const kinds={PERWAL:'Perwal',PERDA:'Perda',KEPWAL:'Kepwal'}
       return (kinds[doc.instrument]||doc.instrument)+' '+doc.number+'/'+doc.year+' tentang '+doc.title
     },
-    load(){
+    session(){return activeSession()},
+    load(){return this.readModel().then(model=>model.documents)},
+    readModel(){
       if(!cataloguePromise)cataloguePromise=activeSession().then(user=>fetch('/api/qa-superior-r100/official-sources',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}})
-        .then(async r=>{if(!r.ok){if(r.status===401){sessionPromise=null;location.replace('./login.html')}throw Error('Katalog tidak tersedia')}const d=await r.json();if(d.schema!=='PI_R100_OFFICIAL_SOURCE_METADATA_READ_MODEL_V1'||d.tenant_id!==user.tenant_id||d.interpretation?.production_admission!=='DENIED'||!Array.isArray(d.documents)||!d.documents.every(doc=>doc&&['id','instrument','title','official_url'].every(k=>typeof doc[k]==='string'&&doc[k].trim())&&(Number.isInteger(doc.number)&&doc.number>0||typeof doc.number==='string'&&/^[0-9]+$/.test(doc.number))&&Number.isInteger(doc.year)))throw Error('Kontrak katalog tidak sesuai');return d.documents}))
+        .then(async r=>{if(!r.ok){if(r.status===401){sessionPromise=null;location.replace('./login.html')}throw Error('Katalog tidak tersedia')}const d=await r.json();if(d.schema!=='PI_R100_OFFICIAL_SOURCE_METADATA_READ_MODEL_V1'||d.tenant_id!==user.tenant_id||d.interpretation?.production_admission!=='DENIED'||!Array.isArray(d.documents)||!d.documents.every(doc=>doc&&['id','instrument','title','official_url'].every(k=>typeof doc[k]==='string'&&doc[k].trim())&&(Number.isInteger(doc.number)&&doc.number>0||typeof doc.number==='string'&&/^[0-9]+$/.test(doc.number))&&Number.isInteger(doc.year)))throw Error('Kontrak katalog tidak sesuai');return d}))
         .catch(e=>{cataloguePromise=null;throw e})
       return cataloguePromise
     },
@@ -28,7 +30,7 @@
     const menu = document.createElement('div')
     menu.className = 'pi-user-bar'
     const identity = document.createElement('span')
-    identity.textContent = `${user.username} · ${user.role.replace('_',' ')}`
+    identity.textContent = `${user.username} · ${window.PIGlossary?.role(user.role)||user.role.replace('_',' ')}`
     const button = document.createElement('button')
     button.textContent = 'Keluar'
     button.onclick = async () => {
