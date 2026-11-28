@@ -12,8 +12,8 @@
     const a=add(parent,'a','',label);a.href=url
     if(!local){a.target='_blank';a.rel='noopener noreferrer'}
   }
-  function validate(result){
-    if(result?.schema!=='PI_R70B_OFFICIAL_SOURCE_SNAPSHOTS_QA_V1'||result.tenant_id!=='ID-DIY-YOG'||result.legal_harmonization!=='NOT_ASSESSED'||result.numeric_comparison!=='BLOCKED'||result.production_admission!=='DENIED')throw Error('CONTRACT_HOLD')
+  function validate(result,tenant){
+    if(result?.schema!=='PI_R70B_OFFICIAL_SOURCE_SNAPSHOTS_QA_V1'||result.tenant_id!==tenant||tenant!=='ID-DIY-YOG'||result.legal_harmonization!=='NOT_ASSESSED'||result.numeric_comparison!=='BLOCKED'||result.production_admission!=='DENIED')throw Error('CONTRACT_HOLD')
     if(!Array.isArray(result.sources)||result.sources.length!==7||result.total!==result.sources.length)throw Error('CONTRACT_HOLD')
     const seen=new Set()
     for(const item of result.sources){
@@ -32,8 +32,8 @@
     ids.forEach(id=>get(id).textContent='—')
     get('r70b-sources').replaceChildren()
   }
-  function display(raw){
-    const result=validate(raw)
+  function display(raw,tenant){
+    const result=validate(raw,tenant)
     get('r70b-total').textContent=String(result.total)
     get('r70b-verified').textContent=String(result.verified)
     get('r70b-anomalies').textContent=String(result.metadata_anomalies)
@@ -68,11 +68,13 @@
     clear();area.setAttribute('aria-busy','true');button.disabled=true
     state.textContent='Memeriksa daftar sumber…'
     try{
+      const session=await window.PIRegulatoryIdentity.session()
+      if(typeof session?.tenant_id!=='string'||!session.tenant_id.trim())throw Error('SESSION_IDENTITY_HOLD')
       const response=await fetch('/api/qa-regulatory-r70b/sources',{credentials:'same-origin',cache:'no-store'})
       if(response.status===401){state.textContent='Sesi masuk berakhir. Masuk kembali.';location.assign('./login.html');return}
       if(response.status===403){state.textContent='Akses daftar sumber tidak diberikan. Hubungi pengelola akun.';return}
       if(!response.ok)throw Error('SOURCE_UNAVAILABLE')
-      display(await response.json())
+      display(await response.json(),session.tenant_id)
     }catch(error){
       clear()
       state.textContent='Daftar sumber belum dapat diperiksa. Periksa ketersediaan arsip atau pilih Periksa ulang daftar sumber. Belum dapat menyimpulkan hasil.'

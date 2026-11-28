@@ -50,35 +50,35 @@ Route::prefix('api')->group(function (): void {
         Route::get('/ai-r69a/provider-settings', [AiProviderSettingsController::class, 'index'])
             ->name('pi.ai.provider-settings');
         Route::put('/ai-r69a/provider-settings/{provider}', [AiProviderSettingsController::class, 'save'])
-            ->middleware('throttle:5,1')->name('pi.ai.provider-settings.save');
+            ->middleware('throttle:5,1,pi-pi.ai.provider-settings.save-')->name('pi.ai.provider-settings.save');
         Route::delete('/ai-r69a/provider-settings/{provider}', [AiProviderSettingsController::class, 'forget'])
-            ->middleware('throttle:5,1')->name('pi.ai.provider-settings.forget');
+            ->middleware('throttle:5,1,pi-pi.ai.provider-settings.forget-')->name('pi.ai.provider-settings.forget');
         Route::get('/ai-r69a/evidence-context', AiEvidenceContextController::class)
             ->name('pi.ai.evidence-context');
         Route::get('/ai-r69a/review-brief', AiReviewBriefController::class)
             ->name('pi.ai.review-brief');
         Route::post('/ai-r69a/local-inference', AiLocalInferenceController::class)
-            ->middleware('throttle:3,1')->name('pi.ai.local-inference');
+            ->middleware('throttle:3,1,pi-pi.ai.local-inference-')->name('pi.ai.local-inference');
         Route::post('/ai-r69a/cloud-inference', AiCloudInferenceController::class)
-            ->middleware('throttle:2,1')->name('pi.ai.cloud-inference');
+            ->middleware('throttle:2,1,pi-pi.ai.cloud-inference-')->name('pi.ai.cloud-inference');
         Route::post('/auth/logout', [SessionController::class, 'destroy'])->name('auth.logout');
         Route::get('/qa-subscription-r69e/entitlements', EntitlementController::class)
             ->name('pi.entitlements');
         Route::get('/qa-superior-r88/planning-crosswalk', \App\Http\Controllers\Api\RegulatoryPlanningCrosswalkController::class)->name('pi.superior.planning-crosswalk');
         Route::get('/qa-superior-hria/primary-preview', [\App\Http\Controllers\Api\HybridPrimaryLegalController::class, 'preview'])
-            ->middleware('throttle:4,1')->name('pi.superior.hria-preview');
+            ->middleware('throttle:4,1,pi-pi.superior.hria-preview-')->name('pi.superior.hria-preview');
         Route::post('/qa-superior-hria/primary-analysis', [\App\Http\Controllers\Api\HybridPrimaryLegalController::class, 'analyze'])
-            ->middleware('throttle:2,1')->name('pi.superior.hria-analysis');
+            ->middleware('throttle:2,1,pi-pi.superior.hria-analysis-')->name('pi.superior.hria-analysis');
         Route::get('/qa-superior-r89/semantic-preview', [R89SemanticRegulatoryController::class, 'preview'])
-            ->middleware('throttle:10,1')->name('pi.superior.semantic-preview');
+            ->middleware('throttle:10,1,pi-pi.superior.semantic-preview-')->name('pi.superior.semantic-preview');
         Route::post('/qa-superior-r89/semantic-candidates', [R89SemanticRegulatoryController::class, 'analyze'])
-            ->middleware('throttle:2,1')->name('pi.superior.semantic-candidates');
+            ->middleware('throttle:2,1,pi-pi.superior.semantic-candidates-')->name('pi.superior.semantic-candidates');
         Route::get('/qa-superior-r106/annex-fiscal-review', R106NativeAnnexController::class)
-            ->middleware('throttle:3,1')->name('pi.superior.r106-native-annex-review');
+            ->middleware('throttle:3,1,pi-pi.superior.r106-native-annex-review-')->name('pi.superior.r106-native-annex-review');
         Route::get('/qa-superior-r106/annex-pdf', R106AnnexPdfController::class)
-            ->middleware('throttle:10,1')->name('pi.superior.r106-annex-source-pdf');
+            ->middleware('throttle:10,1,pi-pi.superior.r106-annex-source-pdf-')->name('pi.superior.r106-annex-source-pdf');
         Route::get('/qa-superior-r100/official-sources', OfficialSourceMetadataController::class)
-            ->middleware('throttle:20,1')->name('pi.superior.official-source-metadata');
+            ->middleware('throttle:20,1,pi-pi.superior.official-source-metadata-')->name('pi.superior.official-source-metadata');
         Route::get('/qa-superior-r85/development-case', GovernmentDevelopmentCaseController::class)
             ->name('pi.superior.development-case');
         Route::get('/qa-superior-r86/regulatory-lifecycle', RegulatoryLifecycleController::class)
@@ -88,9 +88,9 @@ Route::prefix('api')->group(function (): void {
         Route::get('/qa-regulatory-r70l/normative-root', NormativeRootController::class)
             ->name('pi.regulatory.normative-root');
         Route::get('/qa-regulatory-r70r/auto-ancestry', AutomatedAncestryController::class)
-            ->middleware('throttle:10,1')->name('pi.regulatory.auto-ancestry');
+            ->middleware('throttle:10,1,pi-pi.regulatory.auto-ancestry-')->name('pi.regulatory.auto-ancestry');
         Route::get('/qa-regulatory-r70o/discover', RegulatoryDiscoveryController::class)
-            ->middleware('throttle:10,1')->name('pi.regulatory.discover');
+            ->middleware('throttle:10,1,pi-pi.regulatory.discover-')->name('pi.regulatory.discover');
         Route::get('/qa-planning-r71/normative-readiness', NormativePlanningReadinessController::class)
             ->name('pi.planning.normative-readiness');
         Route::get('/qa-planning-r70j/lineage-candidates', PlanningLineageController::class)
@@ -102,7 +102,7 @@ Route::prefix('api')->group(function (): void {
         Route::get('/qa-regulatory-r70b/sources', [RegulatorySnapshotController::class, 'sources'])
             ->name('pi.regulatory.snapshot-catalog');
         Route::get('/qa-regulatory-r70b/pdf', [RegulatorySnapshotController::class, 'pdf'])
-            ->middleware('throttle:12,1')->name('pi.regulatory.snapshot-pdf');
+            ->middleware('throttle:12,1,pi-pi.regulatory.snapshot-pdf-')->name('pi.regulatory.snapshot-pdf');
         Route::get('/qa-regulatory-r70c/ledger', [RegulatoryLegacyProjectionController::class, 'ledger'])
             ->name('pi.regulatory.legacy-ledger');
         Route::get('/qa-regulatory-r70d/scope', [RegulatoryLegacyProjectionController::class, 'scope'])
@@ -110,19 +110,19 @@ Route::prefix('api')->group(function (): void {
         Route::get('/qa-regulatory-r72/change-trace', RegulatoryChangeTraceController::class)
             ->name('pi.regulatory.change-trace');
         Route::get('/qa-regulatory-r83/national-pdf', R83NationalPdfReviewController::class)
-            ->middleware('throttle:12,1')->name('pi.regulatory.national-pdf-review');
+            ->middleware('throttle:12,1,pi-pi.regulatory.national-pdf-review-')->name('pi.regulatory.national-pdf-review');
         Route::get('/qa-regulatory-r84/evidence-reviews', [R84EvidenceReviewController::class, 'index'])
             ->name('pi.regulatory.evidence-reviews');
         Route::post('/qa-regulatory-r84/evidence-reviews', [R84EvidenceReviewController::class, 'store'])
-            ->middleware('throttle:12,1')->name('pi.regulatory.evidence-reviews.store');
+            ->middleware('throttle:12,1,pi-pi.regulatory.evidence-reviews.store-')->name('pi.regulatory.evidence-reviews.store');
         Route::get('/qa-regulatory-r82/passage-candidates', R82NationalPassageReviewController::class)
-            ->middleware('throttle:8,1')->name('pi.regulatory.national-passage-candidates');
+            ->middleware('throttle:8,1,pi-pi.regulatory.national-passage-candidates-')->name('pi.regulatory.national-passage-candidates');
         Route::get('/qa-regulatory-r80/delegation-coverage', RegulatoryDelegationCoverageController::class)
-            ->middleware('throttle:20,1')->name('pi.regulatory.delegation-coverage');
+            ->middleware('throttle:20,1,pi-pi.regulatory.delegation-coverage-')->name('pi.regulatory.delegation-coverage');
         Route::get('/qa-regulatory-r74/taxonomy', [RegulatoryGenealogyController::class, 'catalogue'])
-            ->middleware('throttle:20,1')->name('pi.regulatory.taxonomy');
+            ->middleware('throttle:20,1,pi-pi.regulatory.taxonomy-')->name('pi.regulatory.taxonomy');
         Route::get('/qa-regulatory-r74/genealogy', [RegulatoryGenealogyController::class, 'trace'])
-            ->middleware('throttle:20,1')->name('pi.regulatory.genealogy');
+            ->middleware('throttle:20,1,pi-pi.regulatory.genealogy-')->name('pi.regulatory.genealogy');
         Route::get('/qa-regulatory-r70h/evidence/{sourceId}/{excerptSha256}', RegulatoryEvidenceController::class)
             ->where(['sourceId' => '[A-Z0-9_]+', 'excerptSha256' => '[A-Fa-f0-9]{64}'])
             ->name('pi.regulatory.evidence');

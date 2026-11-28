@@ -32,9 +32,12 @@
     PROVIDER_REQUEST_UNCERTAIN:'Status permintaan sebelumnya belum pasti. Tunggu untuk mencegah pemanggilan ganda.',
     RECOVERY_GUARD_UNAVAILABLE:'Pengaman operasional tidak tersedia. Pemanggilan AI ditahan.',
     LOCAL_AI_BUDGET_EXHAUSTED:'Batas penggunaan harian internal PI tercapai. Tunggu pergantian hari UTC atau tinjau kebijakan administrator.',
+    LOCAL_AI_CONTEXT_TOO_LARGE:'Konteks bukti melebihi batas. Pilih bukti yang lebih terarah, lalu periksa dan setujui pratinjau baru; tidak ada pengiriman otomatis.',
     LOCAL_AI_BUDGET_UNAVAILABLE:'Pencatatan anggaran AI internal tidak tersedia. Pemanggilan ditahan.'
   }
   const resetSemantic = message => {
+    // Visible invalidation and exported evidence must share the same lifetime.
+    if(data){delete data.semantic_reasoning;delete data.semantic_analysis}
     previewGeneration++
     semanticPreview = null
     get('r89-run').disabled = true

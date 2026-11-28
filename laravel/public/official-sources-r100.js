@@ -3,8 +3,7 @@
  */
 (() => {
   'use strict'
-  const endpoint = '/api/qa-superior-r100/official-sources'
-  const state = {documents:[], expanded:false, lane:'ALL'}
+  const state = {documents:[], expanded:false, lane:'ALL', loaded:false}
   const byId = id => document.getElementById(id)
   const write = (tag, text, className) => {
     const node = document.createElement(tag)
@@ -45,6 +44,7 @@
     const more = byId('r100-more')
     if (!list || !more) return
     list.replaceChildren()
+    if(!state.loaded){more.hidden=true;status('ABSTAIN · Sumber resmi belum dapat dimuat. Jangan gunakan metadata sebagai verifikasi angka.');return}
     const items = state.lane === 'ALL'
       ? state.documents
       : state.documents.filter(doc => doc.lane === state.lane)
@@ -76,14 +76,13 @@
   const init = async () => {
     if (!byId('r100-list')) return
     try {
-      const response = await fetch(endpoint,{
-        credentials:'same-origin',cache:'no-store',
-        headers:{Accept:'application/json'}
-      })
-      if (!response.ok) throw new Error('OFFICIAL_SOURCE_ENDPOINT_UNAVAILABLE')
-      const model = await response.json()
+      // Reuse shared authenticated session, tenant equality and row contract.
+      if (!window.PIRegulatoryIdentity?.readModel) throw new Error('OFFICIAL_SOURCE_SHARED_IDENTITY_UNAVAILABLE')
+      const model = await window.PIRegulatoryIdentity.readModel()
       if (model.schema !== 'PI_R100_OFFICIAL_SOURCE_METADATA_READ_MODEL_V1'
           || !Array.isArray(model.documents)
+          || new Set(model.documents.map(doc=>doc.id)).size !== model.documents.length
+          || model.counts?.displayed !== model.documents.length
           || model.counts?.indexed_official_metadata !== 18
           || model.counts?.new_document_bytes_hash_verified !== 0
           || model.counts?.new_subactivity_budget_amounts_verified !== 0
@@ -91,7 +90,7 @@
           || model.interpretation?.production_admission !== 'DENIED') {
         throw new Error('OFFICIAL_SOURCE_PROVENANCE_GUARDS_NOT_MET')
       }
-      state.documents=model.documents
+      state.documents=model.documents;state.loaded=true
       byId('r100-count-metadata').textContent=String(model.counts.indexed_official_metadata)
       byId('r100-count-hash').textContent='0'
       byId('r100-count-amount').textContent='0'
@@ -104,6 +103,9 @@
       gaps.appendChild(ul)
       render()
     } catch {
+      state.documents=[];state.expanded=false;state.loaded=false
+      for(const id of ['r100-count-metadata','r100-count-hash','r100-count-amount']){if(byId(id))byId(id).textContent='0'}
+      if(byId('r100-more'))byId('r100-more').hidden=true
       status('ABSTAIN · Sumber resmi belum dapat dimuat. Jangan gunakan metadata sebagai verifikasi angka.')
       byId('r100-list')?.replaceChildren()
     }
