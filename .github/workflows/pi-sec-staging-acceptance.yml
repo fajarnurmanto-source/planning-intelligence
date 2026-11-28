@@ -2,7 +2,7 @@ name: PI SEC-001 Windows offline staging acceptance
 on:
   push:
     branches: [codex/pi-oss-qualification-20261129]
-    paths: ['.github/workflows/pi-sec-staging-acceptance.yml','scripts/pi-sec-stage-payload.ps1','scripts/pi-sec-ci-offline-composer.ps1']
+    paths: ['.github/workflows/pi-sec-staging-acceptance.yml','scripts/pi-sec-stage-payload.ps1','scripts/pi-sec-ci-offline-composer.ps1','scripts/pi-sec-ci-cutover-transaction.ps1']
 permissions:
   contents: read
   actions: read
@@ -73,6 +73,7 @@ jobs:
           $stage=($lines|Where-Object {$_ -like 'PI_SEC_STAGE=*'}) -replace '^PI_SEC_STAGE=',''
           if(-not $stage -or $lines -notcontains 'PI_SEC_STAGE_PAYLOAD=PASS'){throw 'STAGE_HOLD'}
           & ./scripts/pi-sec-ci-offline-composer.ps1 -FixtureRoot $env:PI_SEC_FIXTURE -Stage $stage -Php $env:PI_SEC_PHP -ComposerPhar $env:PI_SEC_COMPOSER_PHAR
+          "PI_SEC_STAGED_APP=$(Join-Path $stage 'app')" >> $env:GITHUB_ENV
       - name: Failure isolation negative control
         shell: pwsh
         run: |
@@ -88,3 +89,14 @@ jobs:
           }
           if(-not $caught){throw 'NEGATIVE_CONTROL_HOLD'}
           Write-Host 'PI_SEC_STAGING_FAILURE_ISOLATION=PASS'
+      - name: Verify cutover and rollback at three mutation boundaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach($point in 0..3){
+            $out=@(& ./scripts/pi-sec-ci-cutover-transaction.ps1 -FixtureRoot $env:PI_SEC_FIXTURE -StageApp $env:PI_SEC_STAGED_APP -InjectFailureAfter $point)
+            $out|Write-Host
+            $marker=if($point -eq 0){'PI_SEC_FIXTURE_CUTOVER=PASS'}else{"PI_SEC_FIXTURE_ROLLBACK_$point=PASS"}
+            if($out -notcontains $marker){throw "PI_SEC_TRANSACTION_MARKER_HOLD:$point"}
+          }
+          Write-Host 'PI_SEC_FIXTURE_TRANSACTION_MATRIX=PASS'
