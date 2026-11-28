@@ -1,0 +1,16 @@
+# PI-SEC-001 — Secure Development & Software Supply Chain
+
+Owner directive: prevent introduction of malware and unsafe third-party software into the PC and PI. Mandatory candidate policy; not certification or evidence of implemented controls. Applies alongside APR, single runtime, protected deployment, reuse-first and real-data-first. No runtime mutation authorized by this document.
+
+## Owner preflight, 29 November 2026 WIB
+Owner-reported Windows 11 Home Single Language, Defender service/AV/real-time/behavior enabled, zero returned threat records; Public network profile active and its firewall enabled; Private enabled, Domain disabled. Benchmark SHA matched 7E7E5B67929F7184BD52BAD74BB2E0F17E5A8B380DE3983BEFB964244E8CED15. Custom scan unavailable, reason not established, no clean-scan claim. Windows Sandbox unsupported on Home; no OS changes. Python 3.14 registered; Camelot dependency hold. No package installation, network download or runtime change reported in preflight.
+
+## Admission policy
+1. Verify upstream identity, distribution, exact version, source revision, license and maintenance. Inspect source, build scripts, install hooks, binary/model provenance, transitive dependencies and known vulnerabilities; record SBOM and cryptographic hashes. A clean CVE report is not a malware guarantee.
+2. Use disposable GitHub-hosted or equivalent isolated lab, never self-hosted on owner PC for untrusted code. No private project checkout, production credentials, write tokens, API keys, private PDFs or database in untrusted execution context. Separate acquisition from execution; enforce offline execution where feasible, no privileged execution, bounded resources, no host mounts. A venv or worktree alone is not a sandbox. Avoid pull_request_target and privileged workflows for untrusted code. Pin actions by reviewed full commit. No new paid runner or service without owner consent.
+3. Review resolved dependency locks and artifacts before installation; prefer verified wheels and hash-locked offline installation, no unexpected build hooks. Scan artifacts and observe behavior. Fail closed on missing evidence or unresolved unacceptable risk. Use synthetic/public authorized inputs only; no provider calls or private data transfer without scoped approval.
+4. Qualification requires real functional benefit, independent reviewed evidence, regression and APR tests. Preserve existing legal/numeric/fiscal/reviewer/production gates. No unsupported claims of security or accuracy.
+5. Only separately authorized exact release can enter original 8820 after verified allowlist, integrity, dependency review, backup/rollback and owner acceptance. No automatic global install, Defender/firewall disablement or exclusions, credential changes, migrations or package updates. Record security exceptions and residual risk.
+
+## Immediate decision
+Camelot local installation HOLD; isolated qualification pending. Native existing Laravel/Poppler/Symfony/Brick Math capability work can continue. Audit existing locked dependencies as well. This document is recorded on OSS candidate branch, not merged to canonical roadmap; CI enforcement, malware analysis of dependencies, and real benchmark remain open.
