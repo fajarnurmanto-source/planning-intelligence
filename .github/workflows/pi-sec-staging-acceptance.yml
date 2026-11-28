@@ -1,0 +1,90 @@
+name: PI SEC-001 Windows offline staging acceptance
+on:
+  push:
+    branches: [codex/pi-oss-qualification-20261129]
+    paths: ['.github/workflows/pi-sec-staging-acceptance.yml','scripts/pi-sec-stage-payload.ps1','scripts/pi-sec-ci-offline-composer.ps1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  staging:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare synthetic baseline with existing locked dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $php=(Get-Command php.exe).Source
+          $ini=& $php -r 'echo php_ini_loaded_file();'
+          foreach($ext in @('fileinfo','pdo_sqlite','sqlite3','mbstring','curl','openssl','zip','intl','bcmath')){
+            & $php -r "exit(extension_loaded('$ext')?0:1);"
+            if($LASTEXITCODE -ne 0){
+              if(-not (Test-Path (Join-Path (Split-Path $php) "ext\php_$ext.dll"))){throw "EXTENSION_HOLD:$ext"}
+              Add-Content -LiteralPath $ini -Value "`nextension=$ext" -Encoding ascii
+              & $php -r "exit(extension_loaded('$ext')?0:2);"
+              if($LASTEXITCODE -ne 0){throw "EXTENSION_HOLD:$ext"}
+            }
+          }
+          $fixture=Join-Path $env:RUNNER_TEMP 'pi-sec-fixture'
+          $app=Join-Path $fixture 'laravel'
+          New-Item -ItemType Directory -Path $app -Force|Out-Null
+          foreach($n in @('composer.json','app','database','tests')){
+            Copy-Item -LiteralPath (Join-Path 'laravel' $n) -Destination (Join-Path $app $n) -Recurse
+          }
+          # Fetch only the known baseline lock from the same repository.
+          git cat-file -e 'aced1b86cf10b076bc81705038ea2d340561a8ef:laravel/composer.lock'
+          if($LASTEXITCODE -ne 0){throw 'BASELINE_FETCH_HOLD'}
+          git show aced1b86cf10b076bc81705038ea2d340561a8ef:laravel/composer.lock | Set-Content -LiteralPath (Join-Path $app 'composer.lock') -Encoding utf8
+          if($LASTEXITCODE -ne 0){throw 'BASELINE_LOCK_HOLD'}
+          Push-Location $app
+          try{
+            composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+            if($LASTEXITCODE -ne 0){throw 'BASELINE_INSTALL_HOLD'}
+          }finally{Pop-Location}
+          $composer=(Get-Command composer).Source
+          $phar=Join-Path (Split-Path $composer) 'composer.phar'
+          if(-not (Test-Path $phar)){throw 'COMPOSER_PHAR_HOLD'}
+          "PI_SEC_PHP=$php" >> $env:GITHUB_ENV
+          "PI_SEC_COMPOSER_PHAR=$phar" >> $env:GITHUB_ENV
+          "PI_SEC_FIXTURE=$fixture" >> $env:GITHUB_ENV
+      - name: Retrieve exact release archive without repacking
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:RUNNER_TEMP 'pi-sec-verified-payload.zip'
+          # PowerShell text redirection can corrupt binary output on older hosts.
+          # Use curl directly for the archive bytes, never forward auth on redirects.
+          curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $env:GH_TOKEN" -o $zip "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/15285309664/zip"
+          if($LASTEXITCODE -ne 0){throw 'ARTIFACT_DOWNLOAD_HOLD'}
+          "PI_SEC_PAYLOAD=$zip" >> $env:GITHUB_ENV
+      - name: Verify staging and offline Composer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $lines=@(& ./scripts/pi-sec-stage-payload.ps1 -Payload $env:PI_SEC_PAYLOAD -CiFixtureRoot $env:PI_SEC_FIXTURE)
+          $lines|Write-Host
+          $stage=($lines|Where-Object {$_ -like 'PI_SEC_STAGE=*'}) -replace '^PI_SEC_STAGE=',''
+          if(-not $stage -or $lines -notcontains 'PI_SEC_STAGE_PAYLOAD=PASS'){throw 'STAGE_HOLD'}
+          & ./scripts/pi-sec-ci-offline-composer.ps1 -FixtureRoot $env:PI_SEC_FIXTURE -Stage $stage -Php $env:PI_SEC_PHP -ComposerPhar $env:PI_SEC_COMPOSER_PHAR
+      - name: Failure isolation negative control
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $lines=@(& ./scripts/pi-sec-stage-payload.ps1 -Payload $env:PI_SEC_PAYLOAD -CiFixtureRoot $env:PI_SEC_FIXTURE)
+          $stage=($lines|Where-Object {$_ -like 'PI_SEC_STAGE=*'}) -replace '^PI_SEC_STAGE=',''
+          $caught=$false
+          try{
+            & ./scripts/pi-sec-ci-offline-composer.ps1 -FixtureRoot $env:PI_SEC_FIXTURE -Stage $stage -Php $env:PI_SEC_PHP -ComposerPhar $env:PI_SEC_COMPOSER_PHAR -InjectFailure
+          }catch{
+            if($_.Exception.Message -ne 'PI_SEC_INJECTED_FAILURE'){throw}
+            $caught=$true
+          }
+          if(-not $caught){throw 'NEGATIVE_CONTROL_HOLD'}
+          Write-Host 'PI_SEC_STAGING_FAILURE_ISOLATION=PASS'
