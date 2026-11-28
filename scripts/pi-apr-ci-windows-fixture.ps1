@@ -316,3 +316,13 @@ try{
 }finally{
  foreach($name in $oldCache.Keys){[Environment]::SetEnvironmentVariable($name,$oldCache[$name],'Process')}
 }
+
+# A deliberately rejected native Tinker invocation may leave LASTEXITCODE=1
+# even after its exception is correctly handled. Requalify the real positive
+# path after restoring the baseline environment; do not mask a failed test.
+foreach($name in $cacheNames){
+ if([Environment]::GetEnvironmentVariable($name,'Process') -cne $oldCache[$name]){throw 'PI_APR_TINKER_FIXTURE_BASELINE_ENV_RESTORE_HOLD'}
+}
+$finalResult=@(Invoke-PiAprTinkerProbe -Php $php -AppRoot (Join-Path $repo 'laravel') -Probe (Join-Path $repo 'scripts\pi-r108-wave3c-tinker-readonly.php'))
+if($finalResult -notcontains 'PI_APR_CUTOVER_TINKER_CASE_SIX_RELATIONS_GATES=PASS' -or $LASTEXITCODE -ne 0){throw 'PI_APR_TINKER_FINAL_POSITIVE_REQUALIFICATION_HOLD'}
+Write-Host 'PI_APR_TINKER_FINAL_POSITIVE_AFTER_NEGATIVES=PASS'
