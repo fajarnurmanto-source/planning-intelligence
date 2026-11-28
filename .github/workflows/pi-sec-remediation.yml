@@ -48,6 +48,18 @@ jobs:
           PY
       - name: Candidate known vulnerability gate
         run: composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+      - name: Emit reviewed candidate package records for source-only persistence
+        run: |
+          python3 - <<'PY'
+          import json, hashlib
+          raw=open('composer.lock','rb').read()
+          lock=json.loads(raw)
+          names={'symfony/http-kernel','symfony/mailer','symfony/routing','symfony/http-foundation'}
+          print('PI_SEC_LOCK_SHA256='+hashlib.sha256(raw).hexdigest())
+          print('PI_SEC_RECORDS_BEGIN')
+          print(json.dumps([p for p in lock['packages'] if p['name'] in names], ensure_ascii=False))
+          print('PI_SEC_RECORDS_END')
+          PY
       - name: Boundary
         if: always()
         run: echo 'PI_SEC_CANDIDATE_ONLY=YES; NO_INSTALL; NO_PUSH; NO_PC_CHANGE'
