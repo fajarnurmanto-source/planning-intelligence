@@ -1,0 +1,75 @@
+name: PI SEC-001 upstream distribution verification
+on:
+  push:
+    branches: [codex/pi-oss-qualification-20261129]
+    paths: ['.github/workflows/pi-sec-dist-verify.yml', 'laravel/composer.lock']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: laravel/composer.lock
+          sparse-checkout-cone-mode: false
+      - name: Compare distribution bytes to pinned upstream Git tree without executing package code
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess, tempfile, zipfile, stat
+          lock=json.load(open('laravel/composer.lock'))
+          pins={
+            'http-foundation':('8061f6d6b6ec8fc5075b5f39c8ddca83110da9c6','d9a1ae6a86abe93ba9b784e97cadd2ca1932bc6f'),
+            'http-kernel':('cd6146b67375122b050c25cfb1a49b6fe6fc4adb','dfd232b29f6851896405a177a2cc425dcf6957bc'),
+            'mailer':('535515ab0bdc7efbfb7161fe23c6bf7434e26b93','2d3c5b20badf3afcfc6e66e03d469aeb4e699710'),
+            'routing':('55df7515cdd7769113e46dbeba7942c1ccab8590','4b292b768523c579e3e1a1a00e22e0c7357c66ed')
+          }
+          def git(cwd,*args):
+              return subprocess.check_output(['git','-C',str(cwd),*args])
+          for name,(commit,tree) in pins.items():
+              p=next(p for p in lock['packages'] if p['name']=='symfony/'+name)
+              origin='https://github.com/symfony/'+name+'.git'
+              url='https://api.github.com/repos/symfony/'+name+'/zipball/'+commit
+              assert p['version']=='v8.1.12' and p['source']['reference']==commit and p['dist']['reference']==commit
+              assert p['source']['url']==origin and p['dist']['url']==url
+              with tempfile.TemporaryDirectory() as td:
+                  d=pathlib.Path(td)
+                  git(d,'init','--bare')
+                  git(d,'-c','protocol.file.allow=never','fetch','--no-tags','--depth=1',origin,commit)
+                  assert git(d,'rev-parse','FETCH_HEAD^{tree}').decode().strip()==tree
+                  # git archive respects upstream export-ignore; compare exact exported file set.
+                  expected=d/'expected.zip'
+                  expected.write_bytes(git(d,'archive','--format=zip',commit))
+                  actual=d/'actual.zip'
+                  subprocess.run(['curl','--fail','--silent','--show-error','--location','--proto','=https','--proto-redir','=https','--connect-timeout','15','--max-time','90','--max-filesize','25000000','-o',str(actual),url],check=True)
+                  def inventory(path,strip_root):
+                      out={}; total=0; roots=set()
+                      with zipfile.ZipFile(path) as z:
+                          for e in z.infolist():
+                              parts=e.filename.split('/')
+                              assert not e.filename.startswith('/') and '\\' not in e.filename and ':' not in e.filename and '..' not in parts
+                              if strip_root:
+                                  roots.add(parts[0]); parts=parts[1:]
+                              if e.is_dir(): continue
+                              assert parts and all(parts)
+                              mode=(e.external_attr>>16)&0xffff
+                              assert stat.S_IFMT(mode) in (0,stat.S_IFREG), 'NON_REGULAR_FILE'
+                              key='/'.join(parts)
+                              assert key.casefold() not in {k.casefold() for k in out}, 'DUPLICATE_PATH'
+                              total+=e.file_size
+                              assert total<=100000000 and len(out)<20000
+                              data=z.read(e)
+                              out[key]=hashlib.sha256(data).hexdigest()
+                      if strip_root: assert len(roots)==1
+                      return out
+                  want=inventory(expected,False); got=inventory(actual,True)
+                  assert want==got, 'DISTRIBUTION_CONTENT_MISMATCH:'+name
+                  manifest=json.dumps(got,sort_keys=True,separators=(',',':')).encode()
+                  print('PI_SEC_DIST_VERIFIED',name,'files='+str(len(got)),'zip_sha256='+hashlib.sha256(actual.read_bytes()).hexdigest(),'manifest_sha256='+hashlib.sha256(manifest).hexdigest(),flush=True)
+          print('PI_SEC_DISTRIBUTION_CONTENT=PASS_4_OF_4')
+          PY
+      - name: Boundary
+        if: always()
+        run: echo 'NO_PACKAGE_EXECUTION; NO_INSTALL; NO_OWNER_PC_CHANGE; MALWARE_FREE_CERTIFICATION=NOT_ESTABLISHED'
