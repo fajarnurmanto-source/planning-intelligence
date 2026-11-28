@@ -283,3 +283,36 @@ Write-Host 'PI_APR_LOCKED_INSTALL_DISCOVERY_AUTOLOAD=PASS'
 $result=@(Invoke-PiAprTinkerProbe -Php $php -AppRoot (Join-Path $repo 'laravel') -Probe (Join-Path $repo 'scripts\pi-r108-wave3c-tinker-readonly.php'))
 if($result -notcontains 'PI_APR_CUTOVER_TINKER_CASE_SIX_RELATIONS_GATES=PASS'){throw 'PI_APR_TINKER_REAL_WINDOWS_HOLD'}
 Write-Host 'PI_APR_TINKER_REAL_WINDOWS_RELEASE_CONTRACT=PASS'
+
+
+# Regression for observed owner failure: sibling Laravel absolute cache paths
+# inherited from the shell. Use exact real Tinker and restore process overrides.
+$cacheNames=@('APP_CONFIG_CACHE','APP_EVENTS_CACHE','APP_PACKAGES_CACHE','APP_ROUTES_CACHE','APP_SERVICES_CACHE','APP_BASE_PATH','LARAVEL_STORAGE_PATH')
+$oldCache=@{}
+$foreign=Join-Path $fixture 'Sibling Application\runtime\laravel\bootstrap-cache'
+try{
+ foreach($name in $cacheNames){
+  $oldCache[$name]=[Environment]::GetEnvironmentVariable($name,'Process')
+  [Environment]::SetEnvironmentVariable($name,(Join-Path $foreign ($name+'.php')),'Process')
+ }
+ $recovered=@(Invoke-PiAprTinkerProbe -Php $php -AppRoot (Join-Path $repo 'laravel') -Probe (Join-Path $repo 'scripts\pi-r108-wave3c-tinker-readonly.php'))
+ if($recovered -notcontains 'PI_APR_CUTOVER_TINKER_CASE_SIX_RELATIONS_GATES=PASS' -or $recovered -notcontains 'PI_APR_TINKER_PROCESS_OVERRIDES_ISOLATED=7'){throw 'PI_APR_TINKER_FOREIGN_CACHE_RECOVERY_HOLD'}
+ foreach($name in $cacheNames){
+  if([Environment]::GetEnvironmentVariable($name,'Process') -cne (Join-Path $foreign ($name+'.php'))){throw 'PI_APR_TINKER_ENV_RESTORE_HOLD'}
+ }
+ if(Test-Path -LiteralPath $foreign){throw 'PI_APR_TINKER_FOREIGN_DIRECTORY_CREATED_HOLD'}
+ $badProbe=Join-Path $fixture 'pi-tinker-negative-domain.php'
+ [IO.File]::WriteAllText($badProbe,'<?php throw new \RuntimeException("PI_R108_W3C_TINKER_HOLD_CASE");')
+ $reason=''
+ try{Invoke-PiAprTinkerProbe -Php $php -AppRoot (Join-Path $repo 'laravel') -Probe $badProbe|Out-Null}catch{$reason=$_.Exception.Message}
+ if($reason -cne 'PI_APR_TINKER_DOMAIN_HOLD=PI_R108_W3C_TINKER_HOLD_CASE'){throw 'PI_APR_TINKER_DOMAIN_NEGATIVE_AFTER_ISOLATION_HOLD'}
+ foreach($name in $cacheNames){
+  if([Environment]::GetEnvironmentVariable($name,'Process') -cne (Join-Path $foreign ($name+'.php'))){throw 'PI_APR_TINKER_ENV_RESTORE_AFTER_FAILURE_HOLD'}
+ }
+ $reason=''
+ try{Assert-PiAprTinkerResult -ExitCode 1 -Lines @('In PackageManifest.php line 179:','The synthetic directory must be present and writable.')|Out-Null}catch{$reason=$_.Exception.Message}
+ if($reason -cne 'PI_APR_TINKER_PACKAGE_CACHE_DIRECTORY_HOLD'){throw 'PI_APR_TINKER_CLASSIFICATION_HOLD'}
+ Write-Host 'PI_APR_TINKER_FOREIGN_CACHE_ISOLATION_RESTORE_NEGATIVES=PASS'
+}finally{
+ foreach($name in $oldCache.Keys){[Environment]::SetEnvironmentVariable($name,$oldCache[$name],'Process')}
+}
