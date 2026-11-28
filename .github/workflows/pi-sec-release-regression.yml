@@ -1,0 +1,61 @@
+name: PI SEC-001 persisted release regression
+on:
+  push:
+    branches: [codex/pi-oss-qualification-20261129]
+    paths: ['.github/workflows/pi-sec-release-regression.yml', 'laravel/composer.lock', 'laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php', 'laravel/tests/Feature/R106NativePdfAnnexIntelligenceTest.php']
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify platform and audit committed lock before installing
+        run: |
+          php -v
+          composer --version
+          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+      - name: Locked install in disposable runner only
+        run: |
+          mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          composer --no-plugins --no-scripts check-platform-reqs
+      - name: Verify installed versions and execute isolated Laravel tests
+        env:
+          APP_ENV: testing
+          APP_DEBUG: 'false'
+          APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          PI_R89_CLOUD_ENABLED: 'false'
+          PI_JDIH_BPK_SEARCH_ENABLED: 'false'
+          PI_REGULATORY_AUTO_ANCESTRY_ENABLED: 'false'
+        run: |
+          php -r 'require "vendor/autoload.php"; foreach(["http-foundation","http-kernel","mailer","routing"] as $p){if(ltrim(Composer\InstalledVersions::getPrettyVersion("symfony/".$p),"v")!=="8.1.12")exit(2);} echo "PI_SEC_INSTALLED_VERSIONS=PASS\n";'
+          php artisan package:discover --ansi
+          php vendor/bin/phpunit --filter 'R89SemanticRegulatoryAnalysisTest|HybridSemanticReasonerTest|RegulatoryPlanningCrosswalkTest|GovernmentDevelopmentCaseTest|RegulatoryLifecycleTest|PiAffairsNomenclatureTest|R100OfficialSourceMetadataTest|IntegratedRouteRateLimitTest|R102PrimaryPdfCandidateIntakeTest|R103BpkMirrorAndFiscalEvidenceTest|R105BpkQuarantineReadOnlyReviewTest|R106NativePdfAnnexIntelligenceTest|R106PdfExtractorRecoveryTest|FullDocumentInventoryTest|DocumentStructureProfileTest|DocumentLayoutReconstructorTest|FiscalRecordReconstructionTest|MultilineFiscalTableReconstructorTest|FiscalOrganizationContextTest|FiscalContextDiagnosticsTest|PlanningPageProfileTest|PlanningNomenclatureEvidenceTest|PlanningSemanticCandidatesTest|PlanningFiscalEvidenceCrosswalkTest|AdaptivePlanningTableEvidenceTest|PlanningHeaderColumnEvidenceTest|RegulatorySeriesFoundationTest|RegulatoryRelationGuardTest|RegulatorySeriesSourceQueueTest|RegulatorySeriesMetadataAcceptanceTest|RegulatoryAnnexBenchmarkProfileTest|RegulatoryAnnexReviewBenchmarkTest|RegulatoryAnnexBenchmarkMetricsTest|ResilientRegulatoryAcquisitionTest|RegulatoryAcquisitionRetryPolicyTest|RegulatoryAcquisitionJobTest|RegulatoryAcquisitionDatabaseWorkerTest|RegulatoryFreshnessAssessmentTest|RegulatoryAlternativeSourceDiscoveryTest|RegulatoryFreshnessObserverTest|RegulatoryManifestationIntakeTest|SemanticProviderRecoveryTest|HybridPrimaryLegalReasonerTest|HriaDelegationBenchmarkTest|HriaNegativeControlsTest|R93IntegratedAuthModuleAcceptanceTest'
+          php artisan tinker --execute="require base_path('../scripts/pi-r108-wave3c-tinker-readonly.php');" > "$RUNNER_TEMP/pi-sec-tinker.txt"
+          cat "$RUNNER_TEMP/pi-sec-tinker.txt"
+          grep -Fxq PI_R108_W3C_TINKER_CASE_SIX_RELATIONS_GATES=PASS "$RUNNER_TEMP/pi-sec-tinker.txt"
+      - name: Frontend regression
+        run: |
+          node --test tests/frontend/*.test.cjs tests/js/*.test.cjs
+          node ../scripts/pi-build-regulatory-assets.mjs --check
+      - name: Limits
+        if: always()
+        run: echo 'PI_SEC_HOSTED_CANDIDATE_ONLY; OWNER_RUNTIME_NOT_ACCESSED; NO_PRODUCTION_ADMISSION'
