@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([switch]$Apply)
+param([switch]$Apply,[switch]$SelfTest)
 Set-StrictMode -Version 2
 $ErrorActionPreference='Stop'
 $repo='C:\Users\fajar\.codex\worktrees\pi-r87-lean-runtime\PI_GITHUB_BRIDGE_20261108'
@@ -44,6 +44,58 @@ function ExportBlob($object,$target){
  $p=[Diagnostics.Process]::Start($info);$s=[IO.File]::Create($target)
  try{$p.StandardOutput.BaseStream.CopyTo($s);$p.WaitForExit();if($p.ExitCode -ne 0){throw 'PI_UPE_EXPORT_HOLD'}}
  finally{$s.Dispose();$p.Dispose()}
+}
+function ReplaceAsset($source,$target){
+ $next=Join-Path (Split-Path $target -Parent) ('.'+[IO.Path]::GetFileName($target)+'.'+[guid]::NewGuid().ToString('N')+'.tmp')
+ try{
+  Copy-Item -LiteralPath $source -Destination $next
+  [IO.File]::Replace($next,$target,$null)
+ }finally{if(Test-Path -LiteralPath $next){Remove-Item -LiteralPath $next}}
+}
+function RestoreAssets($changed,$public,$backup,$original,$files){
+ $issues=New-Object 'System.Collections.Generic.List[string]'
+ foreach($n in $changed){
+  try{
+   $target=Join-Path $public $n
+   $old=Join-Path $backup $n
+   if((Blob $old) -cne $original[$n]){throw "BACKUP_DRIFT:$n"}
+   if((Blob $target) -cne $files[$n][1]){throw "CONCURRENT_DRIFT:$n"}
+   ReplaceAsset $old $target
+   if((Blob $target) -cne $original[$n]){throw "RESTORE_HASH:$n"}
+  }catch{$issues.Add($_.Exception.Message)}
+ }
+ if($issues.Count){throw ('PI_UPE_ROLLBACK_HOLD:' + ($issues -join ';'))}
+}
+if($SelfTest){
+ if($Apply){throw 'PI_UPE_TEST_AND_APPLY_MUTUALLY_EXCLUSIVE'}
+ $test=Join-Path ([IO.Path]::GetTempPath()) ('PI_UPE_SELFTEST_'+[guid]::NewGuid().ToString('N'))
+ New-Item -ItemType Directory -Path $test|Out-Null
+ try{
+  $public=Join-Path $test 'public';$backup=Join-Path $test 'backup';$candidate=Join-Path $test 'candidate'
+  New-Item -ItemType Directory -Path $public,$backup,$candidate|Out-Null
+  $pins=[ordered]@{};$original=@{}
+  $utf8=New-Object Text.UTF8Encoding($false,$true)
+  foreach($n in @('a.js','b.css','c.js')){
+   [IO.File]::WriteAllText((Join-Path $public $n),('original '+$n+[char]13+[char]10),$utf8)
+   [IO.File]::WriteAllText((Join-Path $candidate $n),('candidate '+$n+[char]10),$utf8)
+   Copy-Item -LiteralPath (Join-Path $public $n) -Destination (Join-Path $backup $n)
+   $original[$n]=Blob (Join-Path $public $n)
+   $pins[$n]=@($original[$n],(Blob (Join-Path $candidate $n)))
+  }
+  foreach($count in @(1,2,3)){
+   $changed=New-Object 'System.Collections.Generic.List[string]'
+   foreach($n in @($pins.Keys)|Select-Object -First $count){
+    ReplaceAsset (Join-Path $candidate $n) (Join-Path $public $n)
+    if((Blob (Join-Path $public $n)) -cne $pins[$n][1]){throw 'TEST_REPLACE_HOLD'}
+    $changed.Add($n)
+   }
+   RestoreAssets $changed $public $backup $original $pins
+   foreach($n in $pins.Keys){if((Blob (Join-Path $public $n)) -cne $original[$n]){throw 'TEST_ROLLBACK_HOLD'}}
+   Write-Host "PI_UPE_ROLLBACK_MATRIX_CASE=$count PASS"
+  }
+  Write-Output 'PI_UPE_ROLLBACK_MATRIX=3/3_PASS'
+ }finally{Remove-Item -LiteralPath $test -Recurse -Force}
+ return
 }
 SafePath $root;SafePath $repo;SafePath (Join-Path $root 'public')
 $remote=(& $git -C $repo remote get-url origin).Trim()
@@ -94,13 +146,9 @@ try{
   $target=Join-Path $root ('public\'+$n)
   if((Blob $target) -cne $original[$n]){throw "PI_UPE_CONCURRENT_DRIFT:$n"}
   if($original[$n] -ceq $files[$n][1]){continue}
-  $next=Join-Path $root ('public\.'+$n+'.'+[guid]::NewGuid().ToString('N')+'.tmp')
-  Copy-Item -LiteralPath (Join-Path $candidate $n) -Destination $next
-  try{
-   [IO.File]::AppendAllText($journal,"REPLACE $n"+[Environment]::NewLine)
-   [IO.File]::Replace($next,$target,$null)
-   $changed.Add($n)
-  }finally{if(Test-Path -LiteralPath $next){Remove-Item -LiteralPath $next}}
+  [IO.File]::AppendAllText($journal,"REPLACE $n"+[Environment]::NewLine)
+  ReplaceAsset (Join-Path $candidate $n) $target
+  $changed.Add($n)
  }
  foreach($n in $files.Keys){
   if((Blob (Join-Path $root ('public\'+$n))) -cne $files[$n][1]){throw "PI_UPE_DISK_HOLD:$n"}
@@ -119,14 +167,7 @@ try{
  Write-Output 'PI_UPE_DEPLOYMENT=PASS'
 }catch{
  $reason=$_.Exception.Message
- foreach($n in $changed){
-  $target=Join-Path $root ('public\'+$n)
-  if((Blob $target) -cne $files[$n][1]){throw "PI_UPE_ROLLBACK_CONCURRENT_DRIFT:$n"}
-  $next=Join-Path $root ('public\.'+$n+'.'+[guid]::NewGuid().ToString('N')+'.tmp')
-  Copy-Item -LiteralPath (Join-Path $backup $n) -Destination $next
-  [IO.File]::Replace($next,$target,$null)
-  if((Blob $target) -cne $original[$n]){throw "PI_UPE_ROLLBACK_HASH_HOLD:$n"}
- }
+ RestoreAssets $changed (Join-Path $root 'public') $backup $original $files
  [IO.File]::AppendAllText($journal,"ROLLED_BACK"+[Environment]::NewLine)
  Write-Host 'PI_UPE_ROLLBACK=PASS'
  throw $reason
