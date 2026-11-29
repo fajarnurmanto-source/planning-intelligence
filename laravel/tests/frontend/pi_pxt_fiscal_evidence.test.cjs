@@ -9,9 +9,9 @@ function receipt(){
  return {schema:'PI_R106_NATIVE_PDF_ANNEX_REVIEW_V1',case_id:'YOG-2026-PERSAMPAHAN',subactivity_code:code,source_documents:{base,third_amendment:change},rows,row_count:6,derived_leaf_total_idr:1020366250,reconciliation:'SIX_LEAF_ACCOUNTS_AND_NUMBERS_MATCH_ONLY',origin_signature_and_complete_annex:'REVIEW_REQUIRED',later_amendments_13_15_2026:'NOT_RECONCILED',rka_dpa_realization:'NOT_VERIFIED',human_review:'NOT_REQUESTED','2027_indicator_equivalence':'ABSTAIN',numeric_admission:0,production_admission:'DENIED',writes_performed:false};
 }
 function setup(fetch){
- let action;const ids={};const el=tag=>({tag,children:[],textContent:'',disabled:false,append(...n){this.children.push(...n)},replaceChildren(){this.children=[]},addEventListener(_,fn){action=fn}});
+ let action;const ids={};const el=tag=>({tag,children:[],textContent:'',disabled:false,setAttribute(){},append(...n){this.children.push(...n)},replaceChildren(){this.children=[]},addEventListener(_,fn){action=fn}});
  for(const id of ['r106-run','r106-status','r106-summary','r106-rows','r106-source-links'])ids[id]=el(id);
- vm.runInNewContext(source,{document:{getElementById:id=>ids[id],createElement:el,addEventListener(){}},fetch,Intl,window:{}});
+ vm.runInNewContext(source,{document:{getElementById:id=>ids[id],createElement:el,addEventListener(){}},fetch,Intl,window:{},AbortController,setInterval,clearInterval,setTimeout,clearTimeout});
  return {ids,run:()=>action()};
 }
 const ok=d=>({ok:true,json:async()=>d});
