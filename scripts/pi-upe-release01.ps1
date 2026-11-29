@@ -17,6 +17,13 @@ $files=[ordered]@{
  'development-case-r85.js'=@('f3d4bebe34ee9c6bde1e4c2dd3db1e408da4f5f8','2aa4cd7ca93d95897bc20464ea5fcad097494490')
  'development-case-r85.css'=@('8ae4b891bc5c6b71b89dad5ea8ac36170e519a7c','0020028cf7e5f898f3e3049dd5dbe305c2b0a3fd')
 }
+$ownerRaw=@{
+ 'pi-ia-r69e.js'='a76e25905a307943317c515b6c263b94f89afa64'
+ 'pi-ia-r69e.css'='cfa9854e253a6d25863b3d9d8597b978ddbf2118'
+ 'planner-workflow-r108.js'='df1873cc13aa0739f80d556b70b253a483630a04'
+ 'native-annex-r106.js'='905b654a887502d39911daeeef3add2e11bfc51e'
+ 'development-case-r85.js'='5275077a1ac2b876c33a44e35ecf02546e174f07'
+}
 function SafePath($p){
  while($p){
   $i=Get-Item -LiteralPath $p -Force
@@ -48,7 +55,18 @@ $original=@{}
 foreach($n in $files.Keys){
  $target=Join-Path $root ('public\'+$n);SafePath $target
  $original[$n]=Blob $target
- if($original[$n] -cnotin $files[$n]){throw "PI_UPE_BASELINE_DRIFT:$n"}
+ if($original[$n] -cnotin $files[$n]){
+  if(-not $ownerRaw.ContainsKey($n) -or $original[$n] -cne $ownerRaw[$n]){throw "PI_UPE_BASELINE_DRIFT:$n"}
+  $tmp=[IO.Path]::GetTempFileName()
+  try{
+   $utf8=New-Object Text.UTF8Encoding($false,$true)
+   $bytes=[IO.File]::ReadAllBytes($target)
+   $text=$utf8.GetString($bytes)
+   [IO.File]::WriteAllText($tmp,$text.Replace([string][char]13+[char]10,[string][char]10),$utf8)
+   if((Blob $tmp) -cne $files[$n][0]){throw "PI_UPE_NORMALIZED_BASELINE_HOLD:$n"}
+  }finally{Remove-Item -LiteralPath $tmp}
+  Write-Host "PI_UPE_CRLF_RECONCILED=$n"
+ }
  Write-Host "PI_UPE_BASELINE_VERIFIED=$n"
 }
 & $git -C $repo -c core.hooksPath=NUL -c fetch.recurseSubmodules=false fetch --no-tags --no-recurse-submodules origin $commit
