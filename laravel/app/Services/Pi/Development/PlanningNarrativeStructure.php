@@ -21,7 +21,7 @@ final class PlanningNarrativeStructure
             throw new RuntimeException('PI_PLAN_STRUCTURE_INPUT_HOLD');
         }
         $nodes=[];$observations=[];$assignments=[];$counts=[];$seen=[];
-        $page=0;$line=0;$chapter=null;$section=null;$program=null;$zone='UNRESOLVED';$sectionCode=null;
+        $page=0;$line=0;$chapter=null;$section=null;$program=null;$zone='UNRESOLVED';$sectionCode=null;$chapterNumber=null;$sections=[];$firstContent=[];
         foreach($c['records'] as $r){
             $loc=$r['locator']??'';$raw=$r['text']??null;
             if(!is_string($loc)||!preg_match('/\Apdf#page=([1-9]\d*)\/line=([1-9]\d*)\z/D',$loc,$m)
@@ -40,25 +40,37 @@ final class PlanningNarrativeStructure
             elseif($p!==$page+1||$n!==1){throw new RuntimeException('PI_PLAN_STRUCTURE_ORDER_HOLD');}
             else{$program=null;} // no inferred program continuity across page boundaries
             $page=$p;$line=$n;
-            $text=trim($raw);$kind='UNCLASSIFIED_TEXT';$parent=null;$nodeKind=null;$label=null;
+            $text=trim($raw);
+            if($text!==''&&!isset($firstContent[$p])){$firstContent[$p]=$n;}
+            $atPageStart=($firstContent[$p]??null)===$n;$kind='UNCLASSIFIED_TEXT';$parent=null;$nodeKind=null;$label=null;
             $quality=$r['metadata']['page_quality']??'UNKNOWN';
             if($text===''){$kind='BLANK';}
             elseif($quality!=='UNVERIFIED_TEXT_AVAILABLE'){
                 $kind='VISUAL_REVIEW_REQUIRED';$chapter=$section=$program=$sectionCode=null;$zone='UNRESOLVED';
             }elseif(preg_match('/^DAFTAR\h+(?:ISI|TABEL|GAMBAR)$/iu',$text)){
                 $kind='CONTENTS_HEADING';$zone='CONTENTS';$chapter=$section=$program=$sectionCode=null;
-            }elseif(preg_match('/^BAB\h+([IVXLCDM]+|\d+)(?:\h+[^.…]{1,100})?$/iu',$text,$h)
+            }elseif($atPageStart&&preg_match('/^BAB\h+([IVXLCDM]+|\d+)(?:\h+[^.…]{1,100})?$/iu',$text,$h)
                 &&!preg_match('/(?:\.{3,}|…)/u',$text)){
                 $kind='CHAPTER';$nodeKind=$kind;$label=strtoupper($h[1]);$zone='BODY_CANDIDATE';
-                $chapter=$section=$program=$sectionCode=null;
+                $chapter=$section=$program=$sectionCode=null;$sections=[];
+                $chapterNumber=$this->chapterNumber($label);
             }elseif($zone==='CONTENTS'){
                 $kind='CONTENTS_TEXT';
             }elseif(preg_match('/^Rencana Kerja Perangkat Daerah .{1,100} Tahun \d{4}$/iu',$text)
                 &&preg_match('/^ {0,5}\S/u',$raw)){
                 $kind='POSSIBLE_RUNNING_HEADER_FOOTER';
-            }elseif($zone==='BODY_CANDIDATE'&&preg_match('/^(\d{1,2}(?:\.\d{1,2}){1,3})\.?\h+([\p{L}].{1,140})$/u',$text,$h)
+            }elseif($zone==='BODY_CANDIDATE'&&$chapterNumber!==null
+                &&preg_match('/^(\d{1,2}(?:\.\d{1,2}){1,3})\.?\h+([\p{L}].{1,140})$/u',$text,$h)
+                &&(int)explode('.',$h[1])[0]===$chapterNumber
+                &&!preg_match('/^(?:persen|rupiah|orang|unit|kali|tahun|bulan|hari)\b/iu',$h[2])
                 &&!preg_match('/\h{3,}\S+\h{3,}\S/u',$text)){
-                $kind='SECTION';$nodeKind=$kind;$label=$h[1];$parent=$chapter;$section=$program=null;$sectionCode=$label;
+                $kind='SECTION';$nodeKind=$kind;$label=$h[1];
+                $prefix=substr($label,0,strrpos($label,'.'));
+                $parent=str_contains($prefix,'.')?($sections[$prefix]??null):$chapter;
+                $section=$program=null;$sectionCode=$label;
+                if(preg_match('/^Sistematika\s+Penulisan\b/iu',$h[2])){$zone='OUTLINE';}
+            }elseif($zone==='OUTLINE'){
+                $kind='OUTLINE_TEXT';
             }elseif($zone==='BODY_CANDIDATE'&&preg_match('/^[A-Z]\.\h+(Program\h+.{3,180})$/u',$text,$h)){
                 $kind='PROGRAM_HEADING';$nodeKind=$kind;$label=$h[1];$parent=$section??$chapter;$program=null;
             }elseif(preg_match('/^Tabel\h+\d+(?:\.\d+)+\b/iu',$text)){
@@ -77,7 +89,7 @@ final class PlanningNarrativeStructure
                 $nodes[$id]=['id'=>$id,'kind'=>$nodeKind,'label'=>$label,'locator'=>$loc,'text_sha256'=>$r['text_sha256'],
                     'parent_candidate'=>$parent,'state'=>$state];
                 if($nodeKind==='CHAPTER')$chapter=$id;
-                elseif($nodeKind==='SECTION')$section=$id;
+                elseif($nodeKind==='SECTION'){$section=$id;$sections[$label]=$id;}
                 else $program=$id;
             }
             $assignments[]=['evidence_id'=>$id,'locator'=>$loc,'kind'=>$kind,'context_candidate'=>$parent];
@@ -106,4 +118,16 @@ final class PlanningNarrativeStructure
             'observations'=>$observations,'structure_verification'=>'NOT_PERFORMED','table_reconstruction'=>'NOT_PERFORMED',
             'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
+    private function chapterNumber(string $label):?int
+    {
+        if(ctype_digit($label)){return (int)$label;}
+        $roman=['I'=>1,'V'=>5,'X'=>10,'L'=>50,'C'=>100,'D'=>500,'M'=>1000];
+        $sum=0;$last=0;
+        foreach(array_reverse(str_split($label)) as $ch){
+            $v=$roman[$ch]??null;if($v===null)return null;
+            $sum+=$v<$last?-$v:$v;$last=max($last,$v);
+        }
+        return $sum>0&&$sum<=99?$sum:null;
+    }
+
 }
