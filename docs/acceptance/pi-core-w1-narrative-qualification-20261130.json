@@ -1,0 +1,47 @@
+{
+  "schema": "PI_CORE_W1_NARRATIVE_QUALIFICATION_V1",
+  "implementation_sha": "8842fcd97f8c4c60cf4d3f1092e477d8cf2e0b15",
+  "ci": {
+    "run_id": 46288223805,
+    "linux": {
+      "tests": 182,
+      "assertions": 1342,
+      "status": "PASS"
+    },
+    "windows": {
+      "tests": 182,
+      "assertions": 1342,
+      "status": "PASS"
+    },
+    "frontend": {
+      "tests": 138,
+      "status": "PASS"
+    },
+    "tinker": "PASS_BOTH"
+  },
+  "owner_reported_real_document": {
+    "source_sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+    "pages": 141,
+    "native_lines": 9479,
+    "omitted_native_lines": 0,
+    "chapters": 5,
+    "sections": 14,
+    "program_headings": 10,
+    "candidate_parent_edges": 24,
+    "ambiguous_nodes": 0,
+    "observations": 1439,
+    "regression_phrase_hits": 12,
+    "regression_phrase_total": 12,
+    "negative_false_hits": 0,
+    "negative_total": 2
+  },
+  "scope": "Narrative hierarchy candidate qualification on one development document; not general table reconstruction, semantic accuracy, or unseen holdout",
+  "w1_09": "NARRATIVE_SLICE_PASS_FULL_STRUCTURE_OPEN",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "runtime_deployment": "NOT_PERFORMED",
+  "master_roadmap": {
+    "credited": 14,
+    "total": 40
+  }
+}
