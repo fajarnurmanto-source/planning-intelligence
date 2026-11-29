@@ -113,6 +113,22 @@
         return edge
       })
       const note=add(card,'p','r85-graph-note','Pilih hubungan untuk memeriksa arah, status dan sumber. Hubungan kandidat bukan kesimpulan hukum.')
+      const graphTools=add(card,'div','r85-network-tools')
+      const filter=add(graphTools,'select','r85-graph-select')
+      filter.setAttribute('aria-label','Filter jenis hubungan')
+      const all=add(filter,'option','','Semua jenis hubungan');all.value=''
+      for(const relation of new Set(members.map(e=>e.relation))){
+        const option=add(filter,'option','',window.PIGlossary?.relation(relation)||relation)
+        option.value=relation
+      }
+      const zoomLabel=add(graphTools,'label','','Ukuran graf')
+      const zoom=add(zoomLabel,'input','');zoom.type='range';zoom.min='75';zoom.max='200';zoom.value='100'
+      zoom.setAttribute('aria-label','Ukuran graf')
+      const viewport=add(card,'div','r85-network-viewport')
+      viewport.setAttribute('tabindex','0')
+      viewport.setAttribute('aria-label','Graf hubungan bukti; geser untuk melihat bagian lain')
+      const network=add(viewport,'div','r85-network')
+      zoom.addEventListener('input',()=>{network.style.width=zoom.value+'%';network.style.minWidth=Math.round(640*Number(zoom.value)/100)+'px'})
       const grid=add(card,'div','r85-edge-picker')
       const detail=add(card,'div','r85-edge-detail')
       detail.setAttribute('aria-live','polite')
@@ -143,8 +159,47 @@
         btn.type='button';btn.setAttribute('aria-pressed','false')
         btn.addEventListener('click',()=>show(edge));buttons.push([btn,edge.id])
       }
-      if(members.length)show(members[0])
-      else add(detail,'p','','Belum tersedia hubungan pada kelompok ini.')
+      function renderNetwork(){
+        network.replaceChildren()
+        const visible=members.filter(e=>!filter.value||e.relation===filter.value)
+        const ids=[...new Set(visible.flatMap(e=>[e.from,e.to]))]
+        const ns='http://www.w3.org/2000/svg'
+        const svg=document.createElementNS(ns,'svg')
+        const height=Math.max(240,Math.ceil(ids.length/3)*120+40)
+        svg.setAttribute('viewBox','0 0 660 '+height)
+        svg.setAttribute('role','img')
+        svg.setAttribute('aria-label','Arah hubungan kandidat. Pilih hubungan pada daftar untuk melihat sumber.')
+        const point=new Map(ids.map((id,i)=>[id,{x:110+(i%3)*220,y:55+Math.floor(i/3)*120}]))
+        const shape=(tag,attrs,parent=svg)=>{
+          const el=document.createElementNS(ns,tag)
+          for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value))
+          parent.appendChild(el);return el
+        }
+        for(const e of visible){
+          const a=point.get(e.from),b=point.get(e.to)
+          const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1
+          const inset=Math.min(len/3,Math.min(92/Math.max(Math.abs(dx/len),.001),34/Math.max(Math.abs(dy/len),.001)))
+          const x1=a.x+dx/len*inset,y1=a.y+dy/len*inset,x2=b.x-dx/len*inset,y2=b.y-dy/len*inset
+          const line=shape('path',{d:'M'+x1+' '+y1+' L'+x2+' '+y2,stroke:'#527a80','stroke-width':1.8,fill:'none','stroke-dasharray':'5 3'})
+          shape('title',{},line).textContent=e.id+' · '+e.relation+' · '+e.status
+          shape('path',{d:'M'+(x2-dx/len*10-dy/len*5)+' '+(y2-dy/len*10+dx/len*5)+' L'+x2+' '+y2+' L'+(x2-dx/len*10+dy/len*5)+' '+(y2-dy/len*10-dx/len*5),stroke:'#527a80','stroke-width':2,fill:'none'})
+        }
+        for(const id of ids){
+          const p=point.get(id),node=nodes.get(id)
+          const group=shape('g',{})
+          shape('rect',{x:p.x-92,y:p.y-34,width:184,height:68,rx:10,fill:'#ffffff',stroke:'#9dbdb8'},group)
+          shape('title',{},group).textContent=node.label
+          const label=node.label.length>64?node.label.slice(0,61)+'…':node.label
+          const words=label.match(/.{1,22}(?:\s|$)|.{1,22}/g)||[label]
+          words.slice(0,3).forEach((word,i)=>{shape('text',{x:p.x,y:p.y-12+i*16,'text-anchor':'middle','font-size':11,fill:'#142a40'},group).textContent=word.trim()})
+        }
+        network.appendChild(svg)
+        buttons.forEach(([btn,id])=>{btn.hidden=!visible.some(e=>e.id===id)})
+        if(visible.length)show(visible[0])
+        else {detail.replaceChildren();add(detail,'p','','Tidak ada hubungan untuk filter ini.')}
+      }
+      filter.addEventListener('change',renderNetwork)
+      renderNetwork()
     }
     caseData.graphs.forEach((graph,index)=>{
       const option=add(selector,'option','',graph.label+' · '+graph.edge_ids.length+' hubungan')
