@@ -61,10 +61,14 @@ let busy=false;
 button.addEventListener('click',async()=>{
  if(busy)return;
  busy=true;let committing=false;button.disabled=true;status.textContent='Memeriksa bukti PDF lokal...';
+ const controller=new AbortController();const started=Date.now();
+ status.setAttribute('aria-live','polite');button.setAttribute('aria-busy','true');
+ const ticker=setInterval(()=>{status.textContent='Memeriksa bukti PDF lokal… '+Math.floor((Date.now()-started)/1000)+' detik. Menunggu hasil pemeriksa; progres halaman belum tersedia.'},5000);
+ const timeout=setTimeout(()=>controller.abort(),420000);
  summary.textContent='';body.replaceChildren();links.replaceChildren();
  try{
   const response=await fetch('/api/qa-superior-r106/annex-fiscal-review',
-   {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+   {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
   if(!response.ok){
    const messages={401:'Silakan login di PI',403:'Akses pemeriksaan ditolak',419:'Sesi pemeriksaan berakhir',
     422:'Parameter pemeriksaan tidak valid',429:'Batas pemeriksaan sementara tercapai',
@@ -75,6 +79,7 @@ button.addEventListener('click',async()=>{
    throw Error((messages[response.status]||'Pemeriksaan tidak dapat diselesaikan')+' (HTTP '+response.status+').'+delay);
   }
   const data=checked(await response.json());
+  clearInterval(ticker);status.textContent='Memvalidasi enam rekening dan rujukan halaman…';
   // Stage every row before displaying any evidence. No partial output on rejection.
   const stagedLinks=[],stagedRows=[];
   for(const [key,instrument,sha,label,identityId] of sources){
@@ -101,9 +106,10 @@ button.addEventListener('click',async()=>{
   status.textContent='Enam rekening kandidat ditemukan. Perubahan lanjutan, kewenangan dan angka belum disahkan.';
  }catch(error){
   if(committing){summary.textContent='';body.replaceChildren();links.replaceChildren();}
+  if(controller.signal.aborted){status.textContent='Batas tunggu tercapai. Hasil tidak ditampilkan; pemeriksaan server mungkin masih berlangsung. Periksa kembali sebelum mencoba ulang.';return;}
   const msg=error?.message||'';
   status.textContent=/^(Silakan login di PI|Akses pemeriksaan ditolak|Sesi pemeriksaan berakhir|Parameter pemeriksaan tidak valid|Batas pemeriksaan sementara tercapai|Bukti PDF lokal atau pemeriksa belum tersedia|Pemeriksaan tidak dapat diselesaikan|Kontrak bukti R106 tidak sesuai)/.test(msg)?msg:'Bukti belum dapat diperiksa. Periksa arsip atau jalankan pemeriksaan kembali. Tidak ada hasil yang disahkan.';
  }
- finally{busy=false;button.disabled=false;}
+ finally{clearInterval(ticker);clearTimeout(timeout);busy=false;button.disabled=false;button.setAttribute('aria-busy','false');}
 });
 })();
