@@ -96,4 +96,46 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         $ref['expected'][]=$ref['expected'][0];
         $this->expectExceptionMessage('PI_DOC_BENCHMARK_REFERENCE_HOLD');(new DocumentEvidenceBenchmark)->evaluate($c,$ref);
     }
+    public function test_full_pdf_inventory_preserves_every_line_including_blank_and_nonmarkers():void
+    {
+        $text="BAB I\r\n  Landasan Hukum  \r\n\r\nAnggaran Rp 26.322.421.857\r\n\f\f";
+        $i=(new FullDocumentInventory)->inventory($text,2,true)+['source_sha256'=>str_repeat('B',64)];
+        $s=new DocumentEvidenceCatalogue;$c=$s->fromInventory('PDF-01',$i);
+        self::assertSame(6,$c['fragment_count']);
+        self::assertSame(6,$c['coverage']['native_line_count']);
+        self::assertSame(0,$c['coverage']['omitted_native_lines']);
+        self::assertSame('ALL_NATIVE_TEXT_LINES',$c['coverage']['scope']);
+        self::assertSame(['BAB I','  Landasan Hukum  ','','Anggaran Rp 26.322.421.857','',''],array_column($c['records'],'text'));
+        self::assertSame('CHAPTER',$c['records'][0]['metadata']['marker_kind']);
+        self::assertNull($c['records'][1]['metadata']['marker_kind']);
+        self::assertSame(1,$s->search($c,'26.322.421.857')['match_count']);
+        self::assertSame('pdf#page=1/line=4',$s->search($c,'Anggaran')['records'][0]['locator']);
+        self::assertSame(strtoupper(hash('sha256','  Landasan Hukum  ')),$c['records'][1]['text_sha256']);
+        $legacy=(new FullDocumentInventory)->inventory($text,2);
+        self::assertSame($legacy['marker_counts'],$i['marker_counts']);
+        self::assertSame($legacy['pages'][0]['markers'],$i['pages'][0]['markers']);
+    }
+
+    public function test_full_pdf_inventory_rejects_missing_line():void
+    {
+        $i=(new FullDocumentInventory)->inventory("BAB I\nOther line\f",1,true)+['source_sha256'=>str_repeat('B',64)];
+        array_pop($i['pages'][0]['lines']);
+        $this->expectExceptionMessage('PI_DOC_CATALOGUE_LINE_DENOMINATOR_HOLD');
+        (new DocumentEvidenceCatalogue)->fromInventory('PDF-01',$i);
+    }
+
+    public function test_full_pdf_inventory_rejects_modified_line():void
+    {
+        $i=(new FullDocumentInventory)->inventory("BAB I\nOther line\f",1,true)+['source_sha256'=>str_repeat('B',64)];
+        $i['pages'][0]['lines'][1]['text']='Altered';
+        $this->expectExceptionMessage('PI_DOC_CATALOGUE_LINE_INTEGRITY_HOLD');
+        (new DocumentEvidenceCatalogue)->fromInventory('PDF-01',$i);
+    }
+
+    public function test_full_pdf_inventory_holds_instead_of_truncating_oversize_line():void
+    {
+        $this->expectExceptionMessage('PI_RDI_FULL_LINE_LIMIT_HOLD');
+        (new FullDocumentInventory)->inventory(str_repeat('a',65537)."\f",1,true);
+    }
+
 }
