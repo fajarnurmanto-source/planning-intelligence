@@ -2,6 +2,7 @@
 namespace App\Services\Pi\Development;
 
 use RuntimeException;
+use Symfony\Component\Process\Process;
 
 /**
  * R106 deterministic, read-only native PDF annex extraction and fiscal
@@ -12,11 +13,14 @@ final class NativePdfAnnexIntelligence
 {
     public const SUBACTIVITY = '2.11.11.2.01.0004';
 
-    public function review(string $basePdf, string $changePdf, ?string $extractor = null): array
+    public function review(string $basePdf, string $changePdf, ?string $extractor = null, ?callable $stage = null): array
     {
-        $base = $this->read($basePdf, 'E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24', '74', '2025', false, $extractor);
-        $change = $this->read($changePdf, '4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA', '12', '2026', true, $extractor);
-        return $this->reconcileParsed($base, $change);
+        $base = $this->read($basePdf, 'E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24', '74', '2025', false, $extractor, $stage);
+        $change = $this->read($changePdf, '4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA', '12', '2026', true, $extractor, $stage);
+        $stage && $stage('RECONCILING');
+        $result = $this->reconcileParsed($base, $change);
+        $stage && $stage('RECONCILED');
+        return $result;
     }
 
     /** Test seam: parsed text does not bypass actual-PDF SHA guard in review(). */
@@ -74,8 +78,10 @@ final class NativePdfAnnexIntelligence
         ];
     }
 
-    private function read(string $path, string $expectedSha, string $number, string $year, bool $amendment, ?string $extractor): array
+    private function read(string $path, string $expectedSha, string $number, string $year, bool $amendment, ?string $extractor, ?callable $stage = null): array
     {
+        $prefix = $amendment ? 'CHANGE' : 'BASE';
+        $stage && $stage($prefix.'_VERIFYING');
         if (is_link($path) || !is_file($path) || !is_readable($path)
             || filesize($path) < 128 || filesize($path) > 80 * 1024 * 1024) {
             throw new RuntimeException('PI_R106_SOURCE_FILE_UNSAFE');
@@ -83,7 +89,14 @@ final class NativePdfAnnexIntelligence
         if (strtoupper((string)hash_file('sha256', $path)) !== $expectedSha) {
             throw new RuntimeException('PI_R106_OWNER_SOURCE_SHA256_HOLD');
         }
-        $parsed = $this->parseLayout($this->extract($path, $extractor), $number, $year, $amendment);
+        $stage && $stage($prefix.'_EXTRACTING');
+        $text = $this->extract($path, $extractor);
+        $stage && $stage($prefix.'_RECONSTRUCTING');
+        $parsed = $this->parseLayout($text, $number, $year, $amendment);
+        if (strtoupper((string)hash_file('sha256', $path)) !== $expectedSha) {
+            throw new RuntimeException('PI_R106_SOURCE_DRIFT_HOLD');
+        }
+        $stage && $stage($prefix.'_RECONSTRUCTED');
         $parsed['sha256'] = $expectedSha;
         $parsed['pdf_bytes'] = filesize($path);
         return $parsed;
@@ -160,45 +173,48 @@ final class NativePdfAnnexIntelligence
         if (!function_exists('proc_open')) {
             throw new RuntimeException('PI_R106_PHP_PROCESS_EXECUTION_DISABLED');
         }
+        $deadline = hrtime(true) + 150_000_000_000;
         $attempts = [];
         foreach ($this->extractorCommands($file, $extractor) as $candidate) {
-            $pipes = [];
+            $remaining = ($deadline - hrtime(true)) / 1_000_000_000;
+            if ($remaining <= 0) { break; }
             $process = null;
             try {
-                $process = @proc_open($candidate['argv'],
-                    [0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],
-                    $pipes, null, null, ['bypass_shell'=>true]);
-                if (!is_resource($process)) {
-                    $attempts[] = $candidate['label'].'_NOT_FOUND';
+                $process = new Process($candidate['argv']);
+                $process->setTimeout(min(75.0, $remaining));
+                $body = '';
+                $stderrBytes = 0;
+                $process->run(static function (string $type, string $chunk) use (&$body, &$stderrBytes, $process): void {
+                    if ($type === Process::OUT) {
+                        if (strlen($body) + strlen($chunk) > 20_000_000) {
+                            throw new RuntimeException('PI_R106_TEXT_SIZE_HOLD');
+                        }
+                        $body .= $chunk;
+                        $process->clearOutput();
+                    } else {
+                        $stderrBytes += strlen($chunk);
+                        $process->clearErrorOutput();
+                        if ($stderrBytes > 65_536) {
+                            throw new RuntimeException('PI_R106_STDERR_SIZE_HOLD');
+                        }
+                    }
+                });
+                if (!$process->isSuccessful()) {
+                    $attempts[] = $candidate['label'].'_EXIT_'.$process->getExitCode();
                     continue;
                 }
-                fclose($pipes[0]);
-                $body = stream_get_contents($pipes[1], 20_000_001);
-                fclose($pipes[1]);
-                stream_get_contents($pipes[2], 4096);
-                fclose($pipes[2]);
-                $code = proc_close($process);
-                $process = null;
-                if ($code !== 0) {
-                    $attempts[] = $candidate['label'].'_EXIT_'.$code;
-                    continue;
-                }
-                if (!is_string($body) || $body === ''
-                    || strlen($body) > 20_000_000
-                    || !preg_match('//u', $body) || !str_contains($body, "\f")) {
+                if ($body === '' || !preg_match('//u', $body) || !str_contains($body, "\f")) {
                     $attempts[] = $candidate['label'].'_INVALID_TEXT_LAYER';
                     continue;
                 }
                 return $body;
+            } catch (\Symfony\Component\Process\Exception\ProcessTimedOutException) {
+                $attempts[] = $candidate['label'].'_TIMEOUT';
             } catch (\Throwable) {
                 $attempts[] = $candidate['label'].'_PROCESS_ERROR';
             } finally {
-                foreach ($pipes as $pipe) {
-                    if (is_resource($pipe)) { @fclose($pipe); }
-                }
-                if (is_resource($process)) {
-                    @proc_terminate($process);
-                    @proc_close($process);
+                if ($process && $process->isRunning()) {
+                    $process->stop(0.5);
                 }
             }
         }
