@@ -94,26 +94,64 @@
     const edges = new Map(caseData.edges.map(edge => [edge.id, edge]))
     const container = byId('r85-graphs')
     container.replaceChildren()
-    for (const graph of caseData.graphs) {
-      const card = add(container, 'article', 'r85-graph')
-      add(card, 'h3', '', graph.label)
-      const flow = add(card, 'div', 'r85-flow')
-      for (const id of graph.edge_ids) {
-        const edge = edges.get(id)
-        const from = nodes.get(edge.from)
-        const to = nodes.get(edge.to)
-        const row = add(flow, 'div', 'r85-flow-row')
-        const fromBox = add(row, 'div', 'r85-node')
-        add(fromBox, 'small', '', window.PIGlossary?.node(from.type)||'Jenis bukti perlu diperiksa')
-        add(fromBox, 'span', '', from.label)
-        add(row, 'span', 'r85-arrow', '→')
-        const toBox = add(row, 'div', 'r85-node')
-        add(toBox, 'small', '', window.PIGlossary?.node(to.type)||'Jenis bukti perlu diperiksa')
-        add(toBox, 'span', '', to.label)
-        add(row, 'p', 'r85-relation', (window.PIGlossary?.relation(edge.relation)||'Hubungan perlu diperiksa')+' · '+explainStatus(edge.status))
-        technical(row,edge.status,`${id} · ${edge.relation} · ${from.type} → ${to.type}`)
+    // A compact, selectable relationship map, with the original directed edge
+    // and evidence locator retained. No inferred links or legal conclusions.
+    const toolbar=add(container,'div','r85-graph-toolbar')
+    const label=add(toolbar,'label','','Pilih kelompok hubungan')
+    const selector=add(label,'select','r85-graph-select')
+    selector.setAttribute('aria-label','Kelompok hubungan bukti')
+    const stage=add(container,'div','r85-graph-stage')
+    const renderGroup=index=>{
+      stage.replaceChildren()
+      const graph=caseData.graphs[index]
+      if(!graph)return
+      const card=add(stage,'article','r85-graph')
+      add(card,'h3','',graph.label)
+      const members=graph.edge_ids.map(id=>{
+        const edge=edges.get(id)
+        if(!edge||!nodes.has(edge.from)||!nodes.has(edge.to))throw Error('Hubungan bukti tidak lengkap')
+        return edge
+      })
+      const note=add(card,'p','r85-graph-note','Pilih hubungan untuk memeriksa arah, status dan sumber. Hubungan kandidat bukan kesimpulan hukum.')
+      const grid=add(card,'div','r85-edge-picker')
+      const detail=add(card,'div','r85-edge-detail')
+      detail.setAttribute('aria-live','polite')
+      const buttons=[]
+      const show=edge=>{
+        detail.replaceChildren()
+        buttons.forEach(([btn,id])=>btn.setAttribute('aria-pressed',String(id===edge.id)))
+        const from=nodes.get(edge.from),to=nodes.get(edge.to)
+        const row=add(detail,'div','r85-flow-row')
+        const fromBox=add(row,'div','r85-node')
+        add(fromBox,'small','',window.PIGlossary?.node(from.type)||'Jenis bukti perlu diperiksa')
+        add(fromBox,'span','',from.label)
+        add(row,'span','r85-arrow','→')
+        const toBox=add(row,'div','r85-node')
+        add(toBox,'small','',window.PIGlossary?.node(to.type)||'Jenis bukti perlu diperiksa')
+        add(toBox,'span','',to.label)
+        add(row,'p','r85-relation',(window.PIGlossary?.relation(edge.relation)||'Hubungan perlu diperiksa')+' · '+explainStatus(edge.status))
+        technical(row,edge.status,`${edge.id} · ${edge.relation} · ${from.type} → ${to.type}`)
+        const proof=add(detail,'p','r85-graph-note',edge.provenance.locator)
+        const href=allowedSource(edge.provenance.source_url)
+        if(!href)throw Error('Origin sumber tidak diizinkan')
+        const source=add(detail,'a','r85-graph-source','Buka dokumen sumber')
+        source.href=href
+        if(href!=='./overview-r69c.json'){source.target='_blank';source.rel='noopener noreferrer'}
       }
+      for(const edge of members){
+        const btn=add(grid,'button','r85-edge-choice',nodes.get(edge.from).label+' → '+nodes.get(edge.to).label)
+        btn.type='button';btn.setAttribute('aria-pressed','false')
+        btn.addEventListener('click',()=>show(edge));buttons.push([btn,edge.id])
+      }
+      if(members.length)show(members[0])
+      else add(detail,'p','','Belum tersedia hubungan pada kelompok ini.')
     }
+    caseData.graphs.forEach((graph,index)=>{
+      const option=add(selector,'option','',graph.label+' · '+graph.edge_ids.length+' hubungan')
+      option.value=String(index)
+    })
+    selector.addEventListener('change',()=>renderGroup(Number(selector.value)))
+    renderGroup(0)
   }
   const renderEvidence = caseData => {
     const container = byId('r85-evidence')
