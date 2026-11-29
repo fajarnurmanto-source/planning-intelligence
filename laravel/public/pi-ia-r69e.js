@@ -65,6 +65,23 @@
       {label:'Paket dan akses layanan',href:'./subscription-r69e.html',key:'subscription'},
     ]},
   ]
+  // Resolve exactly one canonical active leaf. Duplicate destinations are
+  // intentional shortcuts, not independent current pages.
+  function activeKey() {
+    const page=location.pathname.split('/').pop() || 'index.html'
+    const hash=location.hash || ''
+    const section=new URLSearchParams(location.search).get('pi_section')
+    if(page==='development-case-r85.html'){
+      const match=/^#pi-view=(ringkasan|kewenangan|rencana|anggaran|dokumen|rinci)$/.exec(hash)
+      return match ? match[1] : 'development-case'
+    }
+    if(page==='index.html'||page==='free-home-r69e.html')return hash==='#actions-title'?'temuan':'home'
+    if(page==='workspace.html')return section
+    if(page==='regulatory-trace-r70a.html')return hash==='#r84-review-workspace'?'reviewer':'norma'
+    if(page==='regulatory-laravel-r70g.html')return Object.keys(laravelHashes).find(k=>laravelHashes[k]===hash)||'laravel'
+    const routes={'regulatory-r69e.html':'regulasi','regulatory-sources-r70b.html':'naskah','regulatory-ledger-r70c.html':'perubahan','regulatory-scope-r70d.html':'cakupan','ai-gateway.html':'ai','ai-settings.html':'ai-settings','subscription-r69e.html':'subscription'}
+    return routes[page]||null
+  }
   function create(tag,cls,text,parent) {
     const el=document.createElement(tag)
     if(cls) el.className=cls
@@ -77,6 +94,7 @@
     nav.dataset.piHierarchyReady='true'
     nav.classList.add('pi-app-menu')
     nav.replaceChildren()
+    const current=activeKey()
     for(let i=0;i<spec.length;i++) {
       const group=spec[i]
       const locked=false // task navigation itself never grants domain access
@@ -84,8 +102,9 @@
       if(i===1) create('div','pi-app-group-label','PILIH TAHAP TELAAH',nav)
       const details=create('details','pi-app-group',null,nav)
       details.dataset.piApp=group.id
-      const hasActive=group.items.some(x=>(onDevelopmentCase&&x.href?.includes('#pi-view=')&&location.hash===x.href.slice(x.href.indexOf('#')))||(onWorkspace&&x.key===section)||(onRegulatory&&x.key==='regulasi')||(onTrace&&x.key==='norma')||(onFullSources&&x.key==='naskah')||(onLedger&&x.key==='perubahan')||(onScope&&x.key==='cakupan')||(onDevelopmentCase&&x.key==='development-case')||isLaravelActive(x.key))
-      details.open=!locked && (hasActive || (!onWorkspace&&i===0))
+      const hasActive=group.items.some(x=>x.key===current && (!x.module||modulesAllowed.has(x.module)))
+      details.open=!locked && hasActive
+      if(hasActive)details.classList.add('is-current')
       const summary=create('summary','pi-app-group-summary',null,details)
       create('span','pi-app-group-name',group.label,summary)
       const chevron=create('span','pi-app-group-chevron','⌄',summary)
@@ -105,7 +124,7 @@
         if(item.href && (!item.module || modulesAllowed.has(item.module))) {
           const a=create('a','pi-app-item',item.label,list)
           a.href=item.href
-          if((onDevelopmentCase&&item.href?.includes('#pi-view=')&&location.hash===item.href.slice(item.href.indexOf('#'))) || (onWorkspace&&item.key===section) || (onRegulatory&&item.key==='regulasi') || (onTrace&&item.key==='norma') || (onFullSources&&item.key==='naskah') || (onLedger&&item.key==='perubahan') || (onScope&&item.key==='cakupan') || (onDevelopmentCase&&item.key==='development-case') || isLaravelActive(item.key) || (!onWorkspace&&!onRegulatory&&!onTrace&&!onFullSources&&!onLedger&&!onScope&&!onLaravel&&!onDevelopmentCase&&item.key==='home'&&location.hash==='')) {
+          if(item.key===current) {
             a.classList.add('active')
             a.setAttribute('aria-current','page')
           }
@@ -163,13 +182,15 @@
     }).catch(()=>{ /* default Free; server rejects unauthorized routes */ })
   const root=document.getElementById('root')
   if(root)new MutationObserver(schedule).observe(root,{subtree:true,childList:true,characterData:true})
-  window.addEventListener('hashchange', () => {
+  function refreshActive() {
     // R74 and R75 share one HTML document: a hash-only navigation must
     // refresh the active sidebar item without reloading the page.
     for (const nav of document.querySelectorAll('nav[data-pi-app-nav]')) {
       nav.dataset.piHierarchyReady = ''
       draw(nav)
     }
-  })
+  }
+  window.addEventListener('hashchange',refreshActive)
+  window.addEventListener('popstate',refreshActive)
   document.addEventListener('DOMContentLoaded',schedule)
 })()
