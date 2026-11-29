@@ -18,7 +18,11 @@ function mount(pathname, hash, search = '') {
         contains: name => this.names.has(name)
       }
     }
-    appendChild(child) { this.children.push(child); return child }
+    appendChild(child) { this.children.push(child); child.parentNode=this; return child }
+    get isConnected(){return true}
+    closest(selector){return selector==='details.pi-app-group'?(this.tagName==='details'?this:this.parentNode?.closest(selector)):null}
+    getBoundingClientRect(){return {top:600-sidebar.scrollTop,bottom:640-sidebar.scrollTop}}
+    querySelector(selector){return descendants(this).find(el=>el.tagName==='a'&&el.attributes['aria-current']==='page')||null}
     replaceChildren() { this.children = [] }
     setAttribute(name, value) { this.attributes[name] = value }
     addEventListener() {}
@@ -29,7 +33,9 @@ function mount(pathname, hash, search = '') {
     }
   }
   const descendants = root => [root, ...root.children.flatMap(descendants)]
+  const sidebar={scrollHeight:1200,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:0,bottom:400})}
   const nav = new El('nav')
+  nav.closest=()=>sidebar
   const events = {}
   const location = {pathname, hash, search}
   const document = {
@@ -37,7 +43,7 @@ function mount(pathname, hash, search = '') {
     querySelector: selector => selector === 'nav[data-pi-app-nav]' ? nav : null,
     querySelectorAll: selector => selector === 'nav[data-pi-app-nav]' ? [nav] : [],
     getElementById: () => null,
-    addEventListener: () => {}
+    addEventListener: (event,cb) => {events[event]=cb}
   }
   const context = {
     document, location, URLSearchParams, Set,
@@ -50,7 +56,7 @@ function mount(pathname, hash, search = '') {
   vm.runInNewContext(source, context, {filename: 'pi-ia-r69e.js'})
   const links = () => descendants(nav).filter(el => el.tagName === 'a')
   const item = label => links().find(el => el.textContent === label)
-  return {nav, events, location, links, item, groups:()=>descendants(nav).filter(el=>el.tagName==='details')}
+  return {nav, sidebar, events, location, links, item, groups:()=>descendants(nav).filter(el=>el.tagName==='details')}
 }
 
 test('Genealogy and Review have separate direct links', () => {
@@ -185,4 +191,18 @@ test('Each canonical sidebar destination is unique',()=>{
  const ui=mount('/index.html','')
  const hrefs=ui.links().map(x=>x.href)
  assert.equal(new Set(hrefs).size,hrefs.length)
+})
+
+test('UX09 active specialized submenu is scrolled into sidebar viewport only',()=>{
+ const ui=mount('/development-case-r85.html','#pi-view=anggaran')
+ assert.equal(ui.sidebar.scrollTop,252)
+ assert.deepEqual(ui.groups().filter(x=>x.open).map(x=>x.dataset.piApp),['fiscal'])
+ ui.location.hash='#pi-view=dokumen'
+ ui.events['pi:workspace-view']()
+ assert.equal(ui.item('Katalog dokumen').attributes['aria-current'],'page')
+ assert.deepEqual(ui.groups().filter(x=>x.open).map(x=>x.dataset.piApp),['evidence'])
+ const leaf=ui.item('Katalog dokumen')
+ ui.events.hashchange()
+ assert.equal(ui.item('Katalog dokumen'),leaf)
+ assert.equal(ui.sidebar.scrollTop,252)
 })
