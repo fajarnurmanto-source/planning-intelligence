@@ -24,11 +24,12 @@ final class OfficeDocumentEvidence
     private const LIMIT=16_000_000;
     private int $bytes=0;
     private int $count=0;
+    private int $outputBytes=0;
     private array $seen=[];
 
     public function read(string $path, string $expectedSha): array
     {
-        $this->bytes=0; $this->count=0; $this->seen=[];
+        $this->bytes=0; $this->count=0; $this->outputBytes=0; $this->seen=[];
         $format=strtolower(pathinfo($path,PATHINFO_EXTENSION));
         if (!in_array($format,['docx','xlsx'],true) || !is_file($path) || is_link($path)
             || !is_readable($path) || filesize($path)>80*1024*1024
@@ -118,7 +119,8 @@ final class OfficeDocumentEvidence
 
     private function fragment(string $locator,string $value,array $extra=[]): array
     {
-        if (++$this->count>25000 || strlen($value)>65536) {
+        if (++$this->count>25000 || strlen($value)>65536
+            || ($this->outputBytes+=strlen($value)+strlen($extra['raw_value']??''))>24_000_000) {
             throw new RuntimeException('PI_OFFICE_FRAGMENT_LIMIT_HOLD');
         }
         return ['locator'=>$locator,'text'=>$value,'text_sha256'=>strtoupper(hash('sha256',$value))]+$extra;
@@ -197,6 +199,11 @@ final class OfficeDocumentEvidence
                 $address=$cell->getAttribute('r'); $type=$cell->getAttribute('t')?:'n';
                 if (!preg_match('/\A[A-Z]{1,3}[1-9][0-9]{0,6}\z/D',$address) || isset($cells[$address])) {
                     throw new RuntimeException('PI_OFFICE_CELL_IDENTITY_HOLD');
+                }
+                preg_match('/^([A-Z]+)([0-9]+)$/D',$address,$coords);
+                $column=0;foreach(str_split($coords[1]) as $letter){$column=$column*26+ord($letter)-64;}
+                if($column>16384||(int)$coords[2]>1048576||$cell->parentNode->getAttribute('r')!==$coords[2]){
+                    throw new RuntimeException('PI_OFFICE_CELL_COORDINATE_HOLD');
                 }
                 $cells[$address]=true;
                 $raw=$this->text($xp,'./s:v',$cell); $formula=$xp->query('./s:f',$cell)->length>0;
