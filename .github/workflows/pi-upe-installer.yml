@@ -28,8 +28,9 @@ jobs:
           if($matches.Count -ne 7){throw 'PI_UPE_SCOPE_HOLD'}
           foreach($m in $matches){
             $path='laravel/public/'+$m.Groups[1].Value
-            $actual=(git hash-object --no-filters -- $path).Trim()
+            $actual=(git rev-parse ('HEAD:'+$path)).Trim()
             if($actual -cne $m.Groups[3].Value){throw "PI_UPE_CANDIDATE_HOLD:$path"}
+            if($LASTEXITCODE -ne 0){throw 'PI_UPE_GIT_OBJECT_HOLD'}
             if($path.EndsWith('.js')){node --check $path;if($LASTEXITCODE -ne 0){throw 'PI_UPE_JS_HOLD'}}
           }
           Write-Host 'PI_UPE_INSTALLER_PARSE=PASS'
