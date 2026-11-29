@@ -1,0 +1,18 @@
+{
+  "schema": "PI_SEC_OWNER_RUNTIME_DEPLOYMENT_V1",
+  "date": "2026-11-29",
+  "owner_preflight": "PASS_REPORTED",
+  "owner_cutover_commit": "a910bf3bccfd555de2bf3cd3d04cb8ae23ad5010",
+  "owner_runtime_deployment": "PASS_REPORTED",
+  "transaction": "COMMITTED_PENDING_HTTP",
+  "autoload_smoke": "PASS_REPORTED",
+  "backup_retained": "REPORTED",
+  "package_versions": {
+    "symfony/http-foundation": "8.1.12",
+    "symfony/http-kernel": "8.1.12",
+    "symfony/mailer": "8.1.12",
+    "symfony/routing": "8.1.12"
+  },
+  "operational_acceptance": "PENDING",
+  "evidence_scope": "Owner supplied terminal receipt; no direct machine inspection"
+}
