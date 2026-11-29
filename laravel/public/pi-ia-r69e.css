@@ -85,3 +85,31 @@
 .app-shell:has(> .sidebar nav[data-pi-app-nav]) .topbar b{color:#142a40}
 @media(max-width:1100px){.app-shell:has(> .sidebar nav[data-pi-app-nav]){grid-template-columns:220px minmax(0,1fr)}}
 @media(max-width:850px){.app-shell:has(> .sidebar nav[data-pi-app-nav]){display:block;padding:10px}.app-shell>.sidebar:has(nav[data-pi-app-nav]){position:static;height:auto;margin-bottom:12px;padding:14px}.app-shell:has(> .sidebar nav[data-pi-app-nav]) .topbar{margin:0}}
+
+/* UPE: shared light work area. Scope to institutional static application
+   shells, not login or compiled legacy React screens. Preserve warning colors. */
+body:has(> .app-shell > .sidebar nav[data-pi-app-nav]){
+ color-scheme:light;background:#f4f6f9;color:#172535;
+ --bg:#f4f6f9;--side:#fff;--panel:#fff;--card:#f8fafc;--muted:#526577;--light:#172535;--mint:#106b66;--accent:#106b66;--amber:#80570e;--line:#dce2e9
+}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero{background:linear-gradient(125deg,#fff,#eaf5f2);border:1px solid #dce2e9;border-radius:18px;padding:22px 24px;gap:18px;color:#142a40}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero h1{font-size:clamp(25px,2.6vw,36px)}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero h1 em{color:#106b66}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero p,.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero-side p,.app-shell:has(> .sidebar nav[data-pi-app-nav]) .panel-heading p{color:#526577}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero-side{background:#fff;border-color:#dce2e9}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero-side strong{color:#142a40}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero-side>span:first-child{color:#526577}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.eyebrow,.section-number){color:#106b66}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .panel{background:#fff;color:#172535;border-color:#dce2e9;border-radius:14px}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .notice{background:#fff;color:#526577;border-color:#dce2e9}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .notice :is(strong,.notice-icon,.notice-label){color:#142a40;border-color:#91a3b4}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .primary-btn{background:#106b66;color:white;border-color:#106b66}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .secondary-btn{background:#fff;color:#106b66;border-color:#91b5b0}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .status-pill{background:#fff4df;color:#80570e;border-color:#e2c994}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.reg-kpi,.reg-card,.reg-trace-stats article,.trace-link){background:#f8fafc;color:#172535;border-color:#dce2e9}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.reg-kpi,.reg-card,.reg-trace-stats article,.trace-link) :is(strong,.trace-route){color:#142a40}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.reg-kpi,.reg-card,.reg-trace-stats article,.trace-link) :is(p,small,span){color:#526577}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.reg-card a,.trace-link a,.trace-kind,.trace-arrow,.reg-card .reg-label){color:#106b66}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .reg-warning{background:#fff4df;color:#80570e;border-color:#c6a36b}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .reg-guard{color:#526577}
+@media(max-width:850px){.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero{padding:18px;grid-template-columns:minmax(0,1fr)}}
