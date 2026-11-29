@@ -55,3 +55,18 @@
 #r89-provider { display:block; max-width:300px; width:100%; min-height:42px; border:1px solid #b5c9bf; border-radius:8px; padding:8px; background:white; }
 .r89-preview-data { white-space:pre-wrap; overflow-wrap:anywhere; max-height:310px; overflow-y:auto; border:1px solid #cbd8d3; border-radius:8px; padding:12px; font-size:.78rem; background:white; }
 .r89-panel button { margin:6px 8px 6px 0; }
+
+/* Unified UX: one relationship group, one selected evidence detail. */
+.r85-graph-grid{display:block;min-width:0}
+.r85-graph-toolbar{display:flex;gap:12px;align-items:center;margin:0 0 16px}
+.r85-graph-toolbar label{display:grid;gap:6px;color:#526577;font-weight:650;flex:1;min-width:0}
+.r85-graph-select{width:100%;min-height:44px;border:1px solid #9dbdb8;border-radius:8px;background:#fff;color:#172535;padding:8px 12px;font:inherit}
+.r85-graph h3{background:#eaf5f2;color:#142a40;border-bottom:1px solid #dce2e9}
+.r85-graph-note{margin:12px 16px;color:#526577;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.r85-edge-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;padding:0 16px 12px}
+.r85-edge-choice{min-height:44px;text-align:left;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#172535;padding:10px;cursor:pointer;font:inherit;overflow-wrap:anywhere}
+.r85-edge-choice[aria-pressed=true]{background:#eaf5f2;border-color:#106b66;color:#106b66;box-shadow:inset 3px 0 #106b66}
+.r85-edge-choice:focus-visible{outline:2px solid #106b66;outline-offset:2px}
+.r85-edge-detail{padding:10px 16px 16px;border-top:1px solid #dce2e9;min-width:0}
+.r85-edge-detail .r85-graph-note{margin:8px 0}
+.r85-graph-source{display:inline-flex;color:#106b66;text-decoration:underline;padding:8px 0;font-weight:650}
