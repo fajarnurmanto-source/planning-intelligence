@@ -46,7 +46,7 @@ function Equal($a,$b){
  foreach($k in $a.Keys){if(-not $b.ContainsKey($k) -or $a[$k] -cne $b[$k]){throw "PI_SEC_FILE_DRIFT:$k"}}
 }
 function Assert-Stopped{
- if(@(Get-NetTCPConnection -LocalPort 8820 -State Listen -ErrorAction SilentlyContinue).Count){throw 'PI_SEC_RUNTIME_LISTENING_HOLD'}
+ if(@(Get-NetTCPConnection -State Listen -ErrorAction Stop|Where-Object {$_.LocalPort -eq 8820}).Count){throw 'PI_SEC_RUNTIME_LISTENING_HOLD'}
  $procs=@(Get-CimInstance Win32_Process -Filter "Name='php.exe' OR Name='php-cgi.exe'")
  foreach($p in $procs){
   if($null -eq $p.CommandLine){throw 'PI_SEC_UNINSPECTABLE_PHP_PROCESS_HOLD'}
@@ -135,6 +135,7 @@ $journal=Join-Path $txn 'journal.txt'
 function Mark($s){[IO.File]::AppendAllText($journal,$s+[Environment]::NewLine);Write-Host "PI_SEC_TRANSACTION=$s"}
 $oldMoved=$false;$newMoved=$false;$lockMoved=$false;$lockNew=$false
 try{
+ [IO.File]::WriteAllText((Join-Path $txn 'baseline.json'),(@{vendor=$before;lock=$oldLock}|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false))
  Mark 'PREPARED'
  Move-Item -LiteralPath (Join-Path $root 'vendor') -Destination (Join-Path $backup 'vendor')
  $oldMoved=$true;Mark 'OLD_VENDOR_BACKED_UP'
