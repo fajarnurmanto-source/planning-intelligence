@@ -1,0 +1,36 @@
+name: PI CORE-W1 public corpus qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-core-w1-public-corpus.yml'
+      - 'scripts/pi-core-w1-public-corpus.php'
+      - 'laravel/resources/pi/core-w1-public-corpus.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies in disposable runner
+        working-directory: laravel
+        run: |
+          php -v
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          composer --no-plugins --no-scripts check-platform-reqs
+      - name: Check existing PDF utilities
+        run: |
+          command -v pdfinfo
+          command -v pdftotext
+      - name: Acquire and qualify public original documents
+        run: |
+          mkdir -p "$RUNNER_TEMP/pi-core-w1-public"
+          php -d memory_limit=768M scripts/pi-core-w1-public-corpus.php "$RUNNER_TEMP/pi-core-w1-public"
+      - name: Remove ephemeral original bytes
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/pi-core-w1-public"
