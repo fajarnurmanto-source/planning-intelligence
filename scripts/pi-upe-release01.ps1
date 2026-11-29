@@ -49,7 +49,13 @@ function ReplaceAsset($source,$target){
  $next=Join-Path (Split-Path $target -Parent) ('.'+[IO.Path]::GetFileName($target)+'.'+[guid]::NewGuid().ToString('N')+'.tmp')
  try{
   Copy-Item -LiteralPath $source -Destination $next
-  [IO.File]::Replace($next,$target,$null)
+  # Windows PowerShell 5.1 may bind a null string argument as an empty
+  # path. Use a real same-directory backup path for the atomic replacement.
+  $swapBackup=$next+'.previous'
+  [IO.File]::Replace($next,$target,$swapBackup)
+  # The protected transaction backup remains authoritative. The additional
+  # swap backup is retained if cleanup fails; do not misreport replacement.
+  try{Remove-Item -LiteralPath $swapBackup -ErrorAction Stop}catch{Write-Warning "PI_UPE_SWAP_BACKUP_RETAINED:$swapBackup"}
  }finally{if(Test-Path -LiteralPath $next){Remove-Item -LiteralPath $next}}
 }
 function RestoreAssets($changed,$public,$backup,$original,$files){
@@ -84,7 +90,7 @@ if($SelfTest){
   }
   foreach($count in @(1,2,3)){
    $changed=New-Object 'System.Collections.Generic.List[string]'
-   foreach($n in @($pins.Keys)|Select-Object -First $count){
+   foreach($n in (@($pins.Keys)|Select-Object -First $count)){
     ReplaceAsset (Join-Path $candidate $n) (Join-Path $public $n)
     if((Blob (Join-Path $public $n)) -cne $pins[$n][1]){throw 'TEST_REPLACE_HOLD'}
     $changed.Add($n)
