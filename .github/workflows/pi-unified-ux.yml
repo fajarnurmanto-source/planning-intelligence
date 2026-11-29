@@ -1,7 +1,7 @@
 name: PI Unified UX acceptance
 on:
   push:
-    branches: [codex/pi-oss-qualification-20261129]
+    branches: [codex/pi-oss-qualification-20261129, codex/pi-upe-release02-analytical]
     paths:
       - 'laravel/public/**'
       - 'laravel/tests/frontend/**'
