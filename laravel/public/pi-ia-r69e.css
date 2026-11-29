@@ -71,3 +71,17 @@
 .pi-user-bar .pi-search-icon:hover,.pi-pxt-shell .pi-user-bar .pi-search-icon:hover{background:#eaf5f2!important}
 .pi-user-bar>span{min-width:0;overflow-wrap:anywhere}
 @media(max-width:850px){.sidebar .pi-app-menu{display:flex;flex-direction:column}}
+
+/* UPE Wave 2: common shell even on legacy specialist pages. Keep specialist
+   analysis panels on their original palette until individually migrated. */
+.app-shell:has(> .sidebar nav[data-pi-app-nav]){grid-template-columns:252px minmax(0,1fr);gap:12px;padding:14px 14px 0}
+.app-shell>.sidebar:has(nav[data-pi-app-nav]){background:#fff;color:#172535;border:1px solid #dce2e9;border-radius:22px;top:14px;height:calc(100vh - 28px);padding:20px 14px;box-shadow:0 12px 34px rgba(20,42,64,.08);scrollbar-color:#b7c7cd transparent}
+.sidebar:has(nav[data-pi-app-nav]) .identity strong{color:#142a40;font-size:18px}
+.sidebar:has(nav[data-pi-app-nav]) .identity small,.sidebar:has(nav[data-pi-app-nav]) .institution-card small,.sidebar:has(nav[data-pi-app-nav]) .institution-card span,.sidebar:has(nav[data-pi-app-nav]) .side-foot,.sidebar:has(nav[data-pi-app-nav]) .side-foot small{color:#526577;font-size:11px}
+.sidebar:has(nav[data-pi-app-nav]) .institution-card{background:#eaf5f2;color:#142a40;border:1px solid #dce2e9;border-radius:14px}
+.sidebar:has(nav[data-pi-app-nav]) .pi-app-route,.sidebar:has(nav[data-pi-app-nav]) .pi-app-route strong{color:#526577}
+.sidebar:has(nav[data-pi-app-nav]) .side-foot{border-color:#dce2e9}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .topbar{margin:0 8px;min-height:64px;height:auto;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #dce2e9;border-radius:14px;padding:10px 16px;color:#526577;font-size:13px;box-shadow:0 12px 34px rgba(20,42,64,.08)}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .topbar b{color:#142a40}
+@media(max-width:1100px){.app-shell:has(> .sidebar nav[data-pi-app-nav]){grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:850px){.app-shell:has(> .sidebar nav[data-pi-app-nav]){display:block;padding:10px}.app-shell>.sidebar:has(nav[data-pi-app-nav]){position:static;height:auto;margin-bottom:12px;padding:14px}.app-shell:has(> .sidebar nav[data-pi-app-nav]) .topbar{margin:0}}
