@@ -70,3 +70,13 @@
 .r85-edge-detail{padding:10px 16px 16px;border-top:1px solid #dce2e9;min-width:0}
 .r85-edge-detail .r85-graph-note{margin:8px 0}
 .r85-graph-source{display:inline-flex;color:#106b66;text-decoration:underline;padding:8px 0;font-weight:650}
+
+/* Release 02: native scroll/pan, responsive directed evidence network. */
+.r85-network-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:0 16px 12px}
+.r85-network-tools select{flex:1;min-width:min(100%,180px)}
+.r85-network-tools label{display:flex;gap:8px;align-items:center;color:#526577;font-size:12px}
+.r85-network-viewport{margin:0 16px 16px;max-height:460px;overflow:auto;overscroll-behavior:contain;border:1px solid #dce2e9;border-radius:12px;background:#f4f6f9;scrollbar-color:#9dbdb8 transparent}
+.r85-network-viewport:focus-visible{outline:2px solid #106b66;outline-offset:2px}
+.r85-network{min-width:640px;width:100%}
+.r85-network svg{display:block;width:100%;height:auto}
+.r85-edge-choice[hidden]{display:none!important}
