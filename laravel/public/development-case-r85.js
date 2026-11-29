@@ -133,6 +133,9 @@
       const detail=add(card,'div','r85-edge-detail')
       detail.setAttribute('aria-live','polite')
       const buttons=[]
+      let selectedNode=null
+      const nodeSummary=add(card,'p','r85-graph-note','Pilih objek pada graf untuk melihat hubungan langsungnya.')
+      const resetNode=add(graphTools,'button','r85-edge-choice','Tampilkan semua objek');resetNode.type='button';resetNode.hidden=true
       const show=edge=>{
         detail.replaceChildren()
         buttons.forEach(([btn,id])=>btn.setAttribute('aria-pressed',String(id===edge.id)))
@@ -161,13 +164,16 @@
       }
       function renderNetwork(){
         network.replaceChildren()
-        const visible=members.filter(e=>!filter.value||e.relation===filter.value)
+        const matching=members.filter(e=>!filter.value||e.relation===filter.value)
+        const visible=matching.filter(e=>!selectedNode||e.from===selectedNode||e.to===selectedNode)
+        resetNode.hidden=!selectedNode
+        nodeSummary.textContent=selectedNode?nodes.get(selectedNode).label+' · '+visible.length+' hubungan langsung':'Pilih objek pada graf untuk melihat hubungan langsungnya.'
         const ids=[...new Set(visible.flatMap(e=>[e.from,e.to]))]
         const ns='http://www.w3.org/2000/svg'
         const svg=document.createElementNS(ns,'svg')
         const height=Math.max(240,Math.ceil(ids.length/3)*120+40)
         svg.setAttribute('viewBox','0 0 660 '+height)
-        svg.setAttribute('role','img')
+        svg.setAttribute('role','group')
         svg.setAttribute('aria-label','Arah hubungan kandidat. Pilih hubungan pada daftar untuk melihat sumber.')
         const point=new Map(ids.map((id,i)=>[id,{x:110+(i%3)*220,y:55+Math.floor(i/3)*120}]))
         const shape=(tag,attrs,parent=svg)=>{
@@ -186,8 +192,11 @@
         }
         for(const id of ids){
           const p=point.get(id),node=nodes.get(id)
-          const group=shape('g',{})
-          shape('rect',{x:p.x-92,y:p.y-34,width:184,height:68,rx:10,fill:'#ffffff',stroke:'#9dbdb8'},group)
+          const group=shape('g',{role:'button',tabindex:0,'aria-label':node.label,'aria-pressed':String(selectedNode===id),class:'r85-network-node'})
+          const selectNode=()=>{selectedNode=selectedNode===id?null:id;renderNetwork();network.querySelector?.('[aria-pressed="true"]')?.focus?.()}
+          group.addEventListener('click',selectNode)
+          group.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectNode()}})
+          shape('rect',{x:p.x-92,y:p.y-34,width:184,height:68,rx:10,fill:selectedNode===id?'#eaf5f2':'#ffffff',stroke:selectedNode===id?'#106b66':'#9dbdb8'},group)
           shape('title',{},group).textContent=node.label
           const label=node.label.length>64?node.label.slice(0,61)+'…':node.label
           const words=label.match(/.{1,22}(?:\s|$)|.{1,22}/g)||[label]
@@ -198,7 +207,8 @@
         if(visible.length)show(visible[0])
         else {detail.replaceChildren();add(detail,'p','','Tidak ada hubungan untuk filter ini.')}
       }
-      filter.addEventListener('change',renderNetwork)
+      filter.addEventListener('change',()=>{selectedNode=null;renderNetwork()})
+      resetNode.addEventListener('click',()=>{selectedNode=null;renderNetwork();filter.focus?.()})
       renderNetwork()
     }
     caseData.graphs.forEach((graph,index)=>{
