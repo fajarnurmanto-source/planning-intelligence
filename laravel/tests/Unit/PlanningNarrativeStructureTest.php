@@ -33,12 +33,31 @@ final class PlanningNarrativeStructureTest extends TestCase
         $r=(new PlanningNarrativeStructure)->build($c);
         self::assertSame($r['nodes'][1]['id'],$r['observations'][1]['context_candidate']);
     }
-    public function test_repeated_chapter_invalidates_candidate_descendants():void
+    public function test_inline_chapter_mention_does_not_create_duplicate_root():void
     {
         $c=$this->catalogue("BAB I\n1.1 Latar Belakang\nPemerintah menyusun rencana pembangunan daerah tahunan.\nBAB I\nPemerintah melaksanakan rencana pembangunan daerah tahunan.\n\f",1);
         $r=(new PlanningNarrativeStructure)->build($c);
+        self::assertSame(['CHAPTER','SECTION'],array_column($r['nodes'],'kind'));
+        self::assertSame(['CANDIDATE_ONLY','CANDIDATE_ONLY'],array_column($r['nodes'],'state'));
+        self::assertSame($r['nodes'][0]['id'],$r['nodes'][1]['parent_candidate']);
+        self::assertSame($c['fragment_count'],$r['line_count']);
+    }
+    public function test_duplicate_physical_chapter_invalidates_candidate_descendants():void
+    {
+        $c=$this->catalogue("BAB I\n1.1 Latar Belakang\nPemerintah menyusun rencana pembangunan daerah tahunan.\n\fBAB I\nPemerintah melaksanakan rencana pembangunan daerah tahunan.\n\f",2);
+        $r=(new PlanningNarrativeStructure)->build($c);
         self::assertSame(['AMBIGUOUS_REVIEW_REQUIRED','AMBIGUOUS_REVIEW_REQUIRED','AMBIGUOUS_REVIEW_REQUIRED'],array_column($r['nodes'],'state'));
         self::assertSame([null,null,null],array_column($r['nodes'],'parent_candidate'));
+    }
+    public function test_outline_nested_sections_and_decimal_values_are_distinguished():void
+    {
+        $c=$this->catalogue("BAB I\n1.3 Maksud dan Tujuan\n1.3.1 Maksud\nPemerintah menyusun rencana pembangunan daerah tahunan.\n1.4 Sistematika Penulisan\nBAB II HASIL EVALUASI\n2.1 Evaluasi Pelaksanaan\n\fBAB II\n2.1 Evaluasi Pelaksanaan\nA. Program Pemberdayaan Sosial\n62.98 persen realisasi program pembangunan daerah.\n2.2 persen capaian program pembangunan daerah.\n\f",2);
+        $r=(new PlanningNarrativeStructure)->build($c);
+        self::assertSame(['I','1.3','1.3.1','1.4','II','2.1','Program Pemberdayaan Sosial'],array_column($r['nodes'],'label'));
+        self::assertSame($r['nodes'][1]['id'],$r['nodes'][2]['parent_candidate']);
+        self::assertSame($r['nodes'][5]['id'],$r['nodes'][6]['parent_candidate']);
+        self::assertSame(2,$r['classification_counts']['OUTLINE_TEXT']);
+        self::assertSame($c['fragment_count'],$r['line_count']);
     }
     public function test_line_tampering_holds():void
     {
