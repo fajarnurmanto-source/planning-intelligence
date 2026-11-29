@@ -6,8 +6,8 @@ namespace App\Services\Pi\Development;
 use RuntimeException;
 
 /**
- * Cross-format, read-only candidate evidence catalogue. PDF records are
- * marker excerpts, not complete page transcription. Office records are raw
+ * Cross-format, read-only candidate evidence catalogue. PDF records are complete native text lines when requested;
+ * legacy marker inventories remain supported, but are not full transcription. Office records are raw
  * supported parts. No inference, admission, formula evaluation or DB writes.
  */
 final class DocumentEvidenceCatalogue
@@ -19,7 +19,7 @@ final class DocumentEvidenceCatalogue
     {
         $format=strtolower(pathinfo($path,PATHINFO_EXTENSION));
         $inventory=match($format){
-            'pdf'=>(new FullDocumentInventory)->read($path,strtoupper($sha),$expectedPages??0),
+            'pdf'=>(new FullDocumentInventory)->read($path,strtoupper($sha),$expectedPages??0,null,false,null,true),
             'docx','xlsx'=>(new OfficeDocumentEvidence)->read($path,$sha),
             default=>throw new RuntimeException('PI_DOC_CATALOGUE_FORMAT_HOLD')
         };
@@ -57,11 +57,41 @@ final class DocumentEvidenceCatalogue
                 throw new RuntimeException('PI_DOC_CATALOGUE_PAGE_DENOMINATOR_HOLD');
             }
             $pageHolds=0;
+            $full=($inventory['line_scope']??null)==='ALL_NATIVE_TEXT_LINES';
+            $lineCount=0;
             foreach($pages as $i=>$page){
                 if(($page['pdf_page']??null)!==$i+1||!is_array($page['markers']??null)){
                     throw new RuntimeException('PI_DOC_CATALOGUE_PAGE_ID_HOLD');
                 }
                 if(($page['native_text_quality']['state']??null)!=='UNVERIFIED_TEXT_AVAILABLE'){$pageHolds++;}
+                if($full){
+                    if(!is_array($page['lines']??null)||!array_is_list($page['lines'])||!count($page['lines'])){
+                        throw new RuntimeException('PI_DOC_CATALOGUE_LINE_DENOMINATOR_HOLD');
+                    }
+                    $markers=[];
+                    foreach($page['markers'] as $marker){
+                        $line=$marker['line']??null;
+                        if(!is_int($line)||$line<1||$line>count($page['lines'])||isset($markers[$line])
+                            ||!is_string($marker['kind']??null)){
+                            throw new RuntimeException('PI_DOC_CATALOGUE_MARKER_HOLD');
+                        }
+                        $markers[$line]=$marker;
+                    }
+                    foreach($page['lines'] as $j=>$line){
+                        $n=$j+1;$text=$line['text']??null;
+                        if(($line['line']??null)!==$n||!is_string($text)
+                            ||strtoupper(hash('sha256',$text))!==($line['line_sha256']??null)
+                            ||(isset($markers[$n])&&($markers[$n]['line_sha256']??null)!==$line['line_sha256'])){
+                            throw new RuntimeException('PI_DOC_CATALOGUE_LINE_INTEGRITY_HOLD');
+                        }
+                        $add('pdf#page='.($i+1).'/line='.$n,$text,'pdf_native_text_line',[
+                            'original_line_sha256'=>$line['line_sha256'],
+                            'marker_kind'=>$markers[$n]['kind']??null,
+                            'page_quality'=>$page['native_text_quality']['state']??'UNKNOWN',
+                        ]);
+                        $lineCount++;
+                    }
+                }else{
                 foreach($page['markers'] as $marker){
                     $line=$marker['line']??null;$lineHash=$marker['line_sha256']??null;
                     if(!is_int($line)||$line<1||!is_string($lineHash)||!preg_match('/\A[A-F0-9]{64}\z/D',$lineHash)
@@ -73,9 +103,14 @@ final class DocumentEvidenceCatalogue
                         'page_quality'=>$page['native_text_quality']['state']??'UNKNOWN',
                     ]);
                 }
+                }
+            }
+            if($full&&$lineCount!==($inventory['line_count']??null)){
+                throw new RuntimeException('PI_DOC_CATALOGUE_LINE_DENOMINATOR_HOLD');
             }
             $coverage=['physical_pages'=>count($pages),'pages_requiring_visual_review'=>$pageHolds,
-                'scope'=>'MARKER_EXCERPTS_ONLY'];
+                'scope'=>$full?'ALL_NATIVE_TEXT_LINES':'MARKER_EXCERPTS_ONLY'];
+            if($full){$coverage['native_line_count']=$lineCount;$coverage['omitted_native_lines']=0;}
         }elseif($schema==='PI_OFFICE_EVIDENCE_INVENTORY_V1'){
             $format=$inventory['format']??null;$fragments=$inventory['fragments']??null;
             if(!in_array($format,['docx','xlsx'],true)||!is_array($fragments)||count($fragments)!==($inventory['fragment_count']??null)){
