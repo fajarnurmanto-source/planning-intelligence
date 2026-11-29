@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+namespace Tests\Unit;
+
+use App\Services\Pi\Development\DocumentEvidenceCatalogue;
+use App\Services\Pi\Development\FullDocumentInventory;
+use App\Services\Pi\Development\PlanningNarrativeStructure;
+use PHPUnit\Framework\TestCase;
+
+final class PlanningNarrativeStructureTest extends TestCase
+{
+    private function catalogue(string $text,int $pages):array
+    {
+        return (new DocumentEvidenceCatalogue)->fromInventory('RENJA-TEST',
+            (new FullDocumentInventory)->inventory($text,$pages,true)+['source_sha256'=>str_repeat('A',64)]);
+    }
+    public function test_structure_distinguishes_contents_and_body_and_preserves_all_lines():void
+    {
+        $c=$this->catalogue("DAFTAR ISI\nBAB I PENDAHULUAN......1\n1.1 Latar Belakang.....2\nDaftar rencana kegiatan daerah tahunan\n\fBAB I\n1.1. Latar Belakang\nPemerintah menyusun rencana pembangunan daerah tahunan.\nA. Program Pemberdayaan Sosial\nTarget indikator sebesar 90 persen.\nAnggaran Rp 20.000.000.\n\f",2);
+        $r=(new PlanningNarrativeStructure)->build($c);
+        self::assertSame($c['fragment_count'],$r['line_count']);
+        self::assertSame(3,count($r['nodes']));
+        self::assertSame(['CHAPTER','SECTION','PROGRAM_HEADING'],array_column($r['nodes'],'kind'));
+        self::assertSame($r['nodes'][0]['id'],$r['nodes'][1]['parent_candidate']);
+        self::assertSame($r['nodes'][1]['id'],$r['nodes'][2]['parent_candidate']);
+        self::assertSame(2,count($r['observations']));
+        self::assertSame('DENIED',$r['production_admission']);
+        self::assertSame(0,$r['numeric_admission']);
+    }
+    public function test_program_context_does_not_cross_page_boundary():void
+    {
+        $c=$this->catalogue("BAB II\n2.1 Evaluasi Program\nA. Program Pemberdayaan Sosial\nTarget indikator pembangunan daerah tahun ini.\n\fRealisasi program pembangunan daerah tahun lalu sebesar 90 persen.\n\f",2);
+        $r=(new PlanningNarrativeStructure)->build($c);
+        self::assertSame($r['nodes'][1]['id'],$r['observations'][1]['context_candidate']);
+    }
+    public function test_repeated_chapter_invalidates_candidate_descendants():void
+    {
+        $c=$this->catalogue("BAB I\n1.1 Latar Belakang\nPemerintah menyusun rencana pembangunan daerah tahunan.\nBAB I\nPemerintah melaksanakan rencana pembangunan daerah tahunan.\n\f",1);
+        $r=(new PlanningNarrativeStructure)->build($c);
+        self::assertSame(['AMBIGUOUS_REVIEW_REQUIRED','AMBIGUOUS_REVIEW_REQUIRED','AMBIGUOUS_REVIEW_REQUIRED'],array_column($r['nodes'],'state'));
+        self::assertSame([null,null,null],array_column($r['nodes'],'parent_candidate'));
+    }
+    public function test_line_tampering_holds():void
+    {
+        $c=$this->catalogue("BAB I\nPemerintah menyusun rencana pembangunan daerah tahunan.\n\f",1);
+        $c['records'][1]['text']='Changed';
+        $this->expectExceptionMessage('PI_PLAN_STRUCTURE_LINE_HOLD');
+        (new PlanningNarrativeStructure)->build($c);
+    }
+}
