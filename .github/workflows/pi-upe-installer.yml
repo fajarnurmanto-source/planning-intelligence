@@ -35,3 +35,10 @@ jobs:
           }
           Write-Host 'PI_UPE_INSTALLER_PARSE=PASS'
           Write-Host 'PI_UPE_CANDIDATE_PINS=7/7_PASS'
+      - name: Isolated Windows replacement and rollback matrix
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $receipt=@(& ./scripts/pi-upe-release01.ps1 -SelfTest)
+          $receipt|Write-Host
+          if($receipt -notcontains 'PI_UPE_ROLLBACK_MATRIX=3/3_PASS'){throw 'PI_UPE_ROLLBACK_MATRIX_HOLD'}
