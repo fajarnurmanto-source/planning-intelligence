@@ -11,7 +11,7 @@ function receipt(){
 function setup(fetch){
  let action;const ids={};const el=tag=>({tag,children:[],textContent:'',disabled:false,setAttribute(){},append(...n){this.children.push(...n)},replaceChildren(){this.children=[]},addEventListener(_,fn){action=fn}});
  for(const id of ['r106-run','r106-status','r106-summary','r106-rows','r106-source-links'])ids[id]=el(id);
- vm.runInNewContext(source,{document:{getElementById:id=>ids[id],createElement:el,addEventListener(){}},fetch,Intl,window:{},AbortController,setInterval,clearInterval,setTimeout,clearTimeout});
+ vm.runInNewContext(source,{document:{getElementById:id=>ids[id],createElement:el,addEventListener(){}},fetch,Intl,window:{},TextDecoder,AbortController,setInterval,clearInterval,setTimeout,clearTimeout});
  return {ids,run:()=>action()};
 }
 const ok=d=>({ok:true,json:async()=>d});
@@ -39,4 +39,46 @@ test('F4 failed reload clears previous candidates and explicit retry recovers',a
 test('F4 coalesces repeated click during same request',async()=>{
  let resolve,calls=0;const u=setup(()=>{calls++;return new Promise(r=>resolve=r)});
  const pending=u.run();await u.run();assert.equal(calls,1);resolve(ok(receipt()));await pending;assert.equal(u.ids['r106-rows'].children.length,6);
+});
+
+const orderedStages=['SOURCE_GUARD','BASE_VERIFYING','BASE_EXTRACTING','BASE_RECONSTRUCTING','BASE_RECONSTRUCTED','CHANGE_VERIFYING','CHANGE_EXTRACTING','CHANGE_RECONSTRUCTING','CHANGE_RECONSTRUCTED','RECONCILING','RECONCILED'];
+function stream(events,{truncate=false,chunkSize=37}={}){
+ const bytes=new TextEncoder().encode(events.map(x=>JSON.stringify(x)).join('\n')+(truncate?'':'\n'));
+ let offset=0;
+ return {ok:true,headers:{get:()=> 'application/x-ndjson; charset=UTF-8'},body:{getReader:()=>({
+  async read(){if(offset>=bytes.length)return{done:true};const value=bytes.slice(offset,offset+chunkSize);offset+=value.length;return{done:false,value}},
+  async cancel(){},releaseLock(){}
+ })}};
+}
+const stageEvents=()=>orderedStages.map(stage=>({type:'stage',stage}));
+test('UPE02 fragmented live stream commits only complete verified fiscal evidence',async()=>{
+ const u=setup(async()=>stream([...stageEvents(),{type:'result',data:receipt()}]));
+ await u.run();assert.equal(u.ids['r106-rows'].children.length,6);assert.match(u.ids['r106-summary'].textContent,/1\.020\.366\.250/);
+});
+test('UPE02 rejects missing, repeated, out-of-order, unknown stages, truncated or trailing events',async()=>{
+ const terminal={type:'result',data:receipt()};
+ const sequences=[
+  [...stageEvents().slice(1),terminal],
+  [stageEvents()[0],...stageEvents(),terminal],
+  [stageEvents()[1],stageEvents()[0],...stageEvents().slice(2),terminal],
+  [...stageEvents().slice(0,1),{type:'stage',stage:'UNKNOWN'},terminal],
+  [...stageEvents().slice(0,-1),terminal],
+  stageEvents(),
+  [...stageEvents(),terminal,terminal],
+  [...stageEvents(),terminal,{type:'stage',stage:'RECONCILED'}]
+ ];
+ for(const events of sequences){
+  const u=setup(async()=>stream(events));await u.run();
+  assert.equal(u.ids['r106-rows'].children.length,0);assert.equal(u.ids['r106-source-links'].children.length,0);assert.equal(u.ids['r106-summary'].textContent,'');
+ }
+ const u=setup(async()=>stream([...stageEvents(),terminal],{truncate:true}));await u.run();assert.equal(u.ids['r106-rows'].children.length,0);
+});
+test('UPE02 streamed source hold is not fiscal evidence and does not trigger retry',async()=>{
+ let calls=0;const u=setup(async()=>{calls++;return stream([stageEvents()[0],{type:'hold',code:'R106_LOCAL_VERIFIED_PDF_OR_TEXT_LAYER_UNAVAILABLE',numeric_admission:0,production_admission:'DENIED'}])});
+ await u.run();assert.equal(calls,1);assert.equal(u.ids['r106-rows'].children.length,0);assert.match(u.ids['r106-status'].textContent,/Hasil ditahan/);
+});
+test('UPE02 does not publish result until stream ends and result passes evidence contract',async()=>{
+ const broken=receipt();broken.numeric_admission=1;
+ const u=setup(async()=>stream([...stageEvents(),{type:'result',data:broken}]));
+ await u.run();assert.equal(u.ids['r106-rows'].children.length,0);assert.match(u.ids['r106-status'].textContent,/ditahan/);
 });
