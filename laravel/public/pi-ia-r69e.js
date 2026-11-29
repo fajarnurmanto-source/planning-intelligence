@@ -4,21 +4,10 @@
  */
 (() => {
   'use strict'
-  const section = new URLSearchParams(location.search).get('pi_section')
-  const onWorkspace = location.pathname.endsWith('/workspace.html')
-  const onRegulatory = location.pathname.endsWith('/regulatory-r69e.html')
-  const onTrace = location.pathname.endsWith('/regulatory-trace-r70a.html')
-  const onFullSources = location.pathname.endsWith('/regulatory-sources-r70b.html')
-  const onLedger = location.pathname.endsWith('/regulatory-ledger-r70c.html')
-  const onScope = location.pathname.endsWith('/regulatory-scope-r70d.html')
-  const onLaravel = location.pathname.endsWith('/regulatory-laravel-r70g.html')
-  const onDevelopmentCase = location.pathname.endsWith('/development-case-r85.html')
-  const onFreeHome = location.pathname.endsWith("/free-home-r69e.html")
   let modulesAllowed = new Set(["regulatory"]) // fail-closed until server confirms
   let planName = "FREE"
   // Canonical Laravel equivalents, not claims of complete R70A-D feature parity.
   const laravelHashes = {perubahan:'#r72-title',cakupan:'#r70g-documents',genealogi:'#r74-title',laravel:'#r75-title'}
-  const isLaravelActive = key => onLaravel && (location.hash ? laravelHashes[key] === location.hash : key === 'laravel')
   // R108 work-oriented navigation. "Kasus pembangunan terpadu" is the
   // unchanged legacy route name, not a user-facing developer milestone.
   // Internal module entitlements remain enforced by the existing API.
@@ -43,11 +32,9 @@
     ]},
     {id:'evidence',label:'Dokumen dan dasar hukum',subtitle:'Berkas, sumber dan riwayat bukti',items:[
       {label:'Katalog dokumen',href:'./development-case-r85.html#pi-view=dokumen',key:'dokumen'},
-      {label:'Lampiran APBD',href:'./development-case-r85.html#pi-view=anggaran',key:'lampiran'},
       {label:'Pemeriksaan hukum lanjutan',href:'./regulatory-laravel-r70g.html',key:'regulatory-detail',module:'regulatory'},
     ]},
     {id:'review',label:'Temuan dan tindak lanjut',subtitle:'Pemeriksaan, rekomendasi dan keputusan manusia',items:[
-      {label:'Ringkasan temuan',href:'./index.html#actions-title',key:'reviews'},
       {label:'Meja pemeriksa',href:'./regulatory-trace-r70a.html#r84-review-workspace',key:'reviewer',module:'regulatory'},
       {label:'Rincian hubungan bukti',href:'./development-case-r85.html#pi-view=rinci',key:'rinci'},
     ]},
@@ -73,12 +60,13 @@
     const section=new URLSearchParams(location.search).get('pi_section')
     if(page==='development-case-r85.html'){
       const match=/^#pi-view=(ringkasan|kewenangan|rencana|anggaran|dokumen|rinci)$/.exec(hash)
-      return match ? match[1] : 'development-case'
+      const anchors={'#r106-annex-review':'anggaran','#r88-crosswalk':'rencana','#r86-lifecycle':'kewenangan','#r100-official-sources':'dokumen','#r85-evidence-title':'dokumen','#r85-graphs-title':'rinci','#r85-questions-title':'ringkasan'}
+      return match ? match[1] : anchors[hash] || 'ringkasan'
     }
     if(page==='index.html'||page==='free-home-r69e.html')return hash==='#actions-title'?'temuan':'home'
     if(page==='workspace.html')return section
     if(page==='regulatory-trace-r70a.html')return hash==='#r84-review-workspace'?'reviewer':'norma'
-    if(page==='regulatory-laravel-r70g.html')return Object.keys(laravelHashes).find(k=>laravelHashes[k]===hash)||'laravel'
+    if(page==='regulatory-laravel-r70g.html')return Object.keys(laravelHashes).find(k=>laravelHashes[k]===hash)||'regulatory-detail'
     const routes={'regulatory-r69e.html':'regulasi','regulatory-sources-r70b.html':'naskah','regulatory-ledger-r70c.html':'perubahan','regulatory-scope-r70d.html':'cakupan','ai-gateway.html':'ai','ai-settings.html':'ai-settings','subscription-r69e.html':'subscription'}
     return routes[page]||null
   }
@@ -135,10 +123,8 @@
           row.title='Fitur belum tersedia atau akses modul belum diberikan'
         }
       }
-      details.addEventListener('toggle',() => {
-        if(!details.open)return
-        for(const other of nav.querySelectorAll('details.pi-app-group'))if(other!==details)other.open=false
-      })
+      // Keep the current context visible while another group is explored.
+      // Native details toggles must not race with entitlement redraws.
     }
     const route=create('div','pi-app-route',null,nav)
     create('strong','','CARA MENGGUNAKAN PI',route)
@@ -192,5 +178,6 @@
   }
   window.addEventListener('hashchange',refreshActive)
   window.addEventListener('popstate',refreshActive)
+  window.addEventListener('pageshow',refreshActive)
   document.addEventListener('DOMContentLoaded',schedule)
 })()
