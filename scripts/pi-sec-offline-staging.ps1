@@ -109,15 +109,39 @@ try{
  Push-Location -LiteralPath $work
  try{
   foreach($k in $vars.Keys){$saved[$k]=[Environment]::GetEnvironmentVariable($k,'Process');[Environment]::SetEnvironmentVariable($k,$vars[$k],'Process')}
-  # Explicit working directory and vendor path defeat inherited runner Composer configuration.
-  $plan=@(& $Php $ComposerPhar --working-dir=$work --no-plugins --no-scripts install --prefer-dist --no-interaction --dry-run 2>&1)
-  $rc=$LASTEXITCODE
-  $plan|ForEach-Object {Write-Host $_}
-  if($rc -ne 0 -or ($plan -join "`n") -notmatch '0 installs, 4 updates, 0 removals'){throw 'PI_SEC_OFFLINE_PLAN_SCOPE_HOLD'}
-  & $Php $ComposerPhar --working-dir=$work --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress --no-autoloader
-  if($LASTEXITCODE -ne 0){throw 'PI_SEC_OFFLINE_INSTALL_HOLD'}
-  & $Php $ComposerPhar --working-dir=$work --no-plugins --no-scripts dump-autoload --optimize
-  if($LASTEXITCODE -ne 0){throw 'PI_SEC_AUTOLOAD_HOLD'}
+  # Capture native stdout/stderr as files, not PowerShell error records.
+  # The process exit code, not stderr text, decides success.
+  function Invoke-ScopedComposer([string]$Label,[string[]]$Arguments){
+   $stdout=Join-Path $Stage ($Label+'.stdout.log')
+   $stderr=Join-Path $Stage ($Label+'.stderr.log')
+   $quoted=@($ComposerPhar)+@("--working-dir=$work",'--no-plugins','--no-scripts')+$Arguments
+   $psi=New-Object Diagnostics.ProcessStartInfo
+   $psi.FileName=$Php
+   $psi.WorkingDirectory=$work
+   $psi.Arguments=($quoted|ForEach-Object {'"'+$_+'"'}) -join ' '
+   $psi.UseShellExecute=$false
+   $psi.CreateNoWindow=$true
+   $psi.RedirectStandardOutput=$true
+   $psi.RedirectStandardError=$true
+   $proc=[Diagnostics.Process]::Start($psi)
+   try{
+    $outTask=$proc.StandardOutput.ReadToEndAsync()
+    $errTask=$proc.StandardError.ReadToEndAsync()
+    if(-not $proc.WaitForExit(300000)){$proc.Kill();throw "PI_SEC_COMPOSER_TIMEOUT:$Label"}
+    $out=$outTask.GetAwaiter().GetResult()
+    $err=$errTask.GetAwaiter().GetResult()
+    [IO.File]::WriteAllText($stdout,$out)
+    [IO.File]::WriteAllText($stderr,$err)
+    $combined=$out+[Environment]::NewLine+$err
+    Write-Host $combined
+    if($proc.ExitCode -ne 0){throw "PI_SEC_COMPOSER_EXIT_HOLD:${Label}:$($proc.ExitCode)"}
+    return $combined
+   }finally{$proc.Dispose()}
+  }
+  $plan=Invoke-ScopedComposer 'dry-run' @('install','--prefer-dist','--no-interaction','--dry-run')
+  if($plan -notmatch '0 installs, 4 updates, 0 removals'){throw 'PI_SEC_OFFLINE_PLAN_SCOPE_HOLD'}
+  $null=Invoke-ScopedComposer 'install' @('install','--prefer-dist','--no-interaction','--no-progress','--no-autoloader')
+  $null=Invoke-ScopedComposer 'autoload' @('dump-autoload','--optimize')
  }finally{
   foreach($k in $saved.Keys){[Environment]::SetEnvironmentVariable($k,$saved[$k],'Process')}
   Pop-Location
