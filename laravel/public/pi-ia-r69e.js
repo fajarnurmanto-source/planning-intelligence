@@ -77,12 +77,27 @@
     if(parent) parent.appendChild(el)
     return el
   }
+  // Scroll only the sidebar, never the document or the active work pane.
+  function revealActive(nav, leaf) {
+    if(!leaf)return
+    requestAnimationFrame(()=>{
+      if(!leaf.isConnected || !leaf.closest)return
+      const sidebar=nav.closest('.sidebar, .shell > aside')
+      if(!sidebar || sidebar.scrollHeight<=sidebar.clientHeight)return
+      const bounds=sidebar.getBoundingClientRect(), target=leaf.getBoundingClientRect()
+      const top=bounds.top+12,bottom=bounds.bottom-12
+      if(target.top<top)sidebar.scrollTop+=target.top-top
+      else if(target.bottom>bottom)sidebar.scrollTop+=target.bottom-bottom
+    })
+  }
   function draw(nav) {
     if(nav.dataset.piHierarchyReady==='true') return
     nav.dataset.piHierarchyReady='true'
     nav.classList.add('pi-app-menu')
     nav.replaceChildren()
     const current=activeKey()
+    let activeLeaf=null
+    nav.dataset.piActiveKey=current||''
     for(let i=0;i<spec.length;i++) {
       const group=spec[i]
       const locked=false // task navigation itself never grants domain access
@@ -115,6 +130,7 @@
           if(item.key===current) {
             a.classList.add('active')
             a.setAttribute('aria-current','page')
+            activeLeaf=a
           }
         } else {
           const row=create('div','pi-app-item pi-app-unavailable',null,list)
@@ -126,6 +142,7 @@
       // Keep the current context visible while another group is explored.
       // Native details toggles must not race with entitlement redraws.
     }
+    revealActive(nav,activeLeaf)
     const route=create('div','pi-app-route',null,nav)
     create('strong','','CARA MENGGUNAKAN PI',route)
     create("span","","Pilih pekerjaan, periksa dokumen dan bukti, lalu catat hal yang perlu ditindaklanjuti. Data belum lengkap tidak berarti disetujui.",route)
@@ -172,6 +189,13 @@
     // R74 and R75 share one HTML document: a hash-only navigation must
     // refresh the active sidebar item without reloading the page.
     for (const nav of document.querySelectorAll('nav[data-pi-app-nav]')) {
+      if(nav.dataset.piActiveKey===(activeKey()||'')) {
+        const leaf=nav.querySelector?.('a[aria-current="page"]')
+        const group=leaf?.closest?.('details.pi-app-group')
+        if(group)group.open=true
+        revealActive(nav,leaf)
+        continue
+      }
       nav.dataset.piHierarchyReady = ''
       draw(nav)
     }
@@ -179,5 +203,6 @@
   window.addEventListener('hashchange',refreshActive)
   window.addEventListener('popstate',refreshActive)
   window.addEventListener('pageshow',refreshActive)
+  document.addEventListener('pi:workspace-view',refreshActive)
   document.addEventListener('DOMContentLoaded',schedule)
 })()
