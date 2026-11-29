@@ -1,0 +1,25 @@
+name: PI Unified UX acceptance
+on:
+  push:
+    branches: [codex/pi-oss-qualification-20261129]
+    paths:
+      - 'laravel/public/**'
+      - 'laravel/tests/frontend/**'
+      - '.github/workflows/pi-unified-ux.yml'
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Shared source syntax
+        run: |
+          node --check laravel/public/pi-ia-r69e.js
+          node --check laravel/public/pi-auth-shell.js
+          node --check laravel/public/native-annex-r106.js
+      - name: Full dependency-free frontend regression
+        run: node --test laravel/tests/frontend/*.test.cjs
