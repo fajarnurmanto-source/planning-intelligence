@@ -1,0 +1,109 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services\Pi\Development;
+
+use RuntimeException;
+
+/** Candidate structure of planning narratives, not a legal or numeric interpretation. */
+final class PlanningNarrativeStructure
+{
+    public function build(array $c):array
+    {
+        if(($c['schema']??null)!=='PI_DOCUMENT_EVIDENCE_CATALOGUE_V1'
+            ||($c['format']??null)!=='pdf'||($c['coverage']['scope']??null)!=='ALL_NATIVE_TEXT_LINES'
+            ||($c['numeric_admission']??null)!==0||($c['production_admission']??null)!=='DENIED'
+            ||!preg_match('/\A[A-F0-9]{64}\z/D',$c['source_sha256']??'')
+            ||!is_array($c['records']??null)||!array_is_list($c['records'])
+            ||count($c['records'])>25000||count($c['records'])!==($c['fragment_count']??null)
+            ||count($c['records'])!==($c['coverage']['native_line_count']??null)
+            ||($c['coverage']['omitted_native_lines']??null)!==0){
+            throw new RuntimeException('PI_PLAN_STRUCTURE_INPUT_HOLD');
+        }
+        $nodes=[];$observations=[];$assignments=[];$counts=[];$seen=[];
+        $page=0;$line=0;$chapter=null;$section=null;$program=null;$zone='UNRESOLVED';$sectionCode=null;
+        foreach($c['records'] as $r){
+            $loc=$r['locator']??'';$raw=$r['text']??null;
+            if(!is_string($loc)||!preg_match('/\Apdf#page=([1-9]\d*)\/line=([1-9]\d*)\z/D',$loc,$m)
+                ||!is_string($raw)||strlen($raw)>65536||!preg_match('//u',$raw)
+                ||($r['document_id']??null)!==$c['document_id']
+                ||($r['source_sha256']??null)!==$c['source_sha256']
+                ||($r['status']??null)!=='EXTRACTED_CANDIDATE'
+                ||($r['kind']??null)!=='pdf_native_text_line'
+                ||($r['text_sha256']??null)!==strtoupper(hash('sha256',$raw))
+                ||($r['metadata']['original_line_sha256']??null)!==$r['text_sha256']
+                ||($r['evidence_id']??null)!==strtoupper(hash('sha256',$c['source_sha256']."\0".$loc))){
+                throw new RuntimeException('PI_PLAN_STRUCTURE_LINE_HOLD');
+            }
+            $p=(int)$m[1];$n=(int)$m[2];
+            if($p===$page){if($n!==$line+1)throw new RuntimeException('PI_PLAN_STRUCTURE_ORDER_HOLD');}
+            elseif($p!==$page+1||$n!==1){throw new RuntimeException('PI_PLAN_STRUCTURE_ORDER_HOLD');}
+            else{$program=null;} // no inferred program continuity across page boundaries
+            $page=$p;$line=$n;
+            $text=trim($raw);$kind='UNCLASSIFIED_TEXT';$parent=null;$nodeKind=null;$label=null;
+            $quality=$r['metadata']['page_quality']??'UNKNOWN';
+            if($text===''){$kind='BLANK';}
+            elseif($quality!=='UNVERIFIED_TEXT_AVAILABLE'){
+                $kind='VISUAL_REVIEW_REQUIRED';$chapter=$section=$program=$sectionCode=null;$zone='UNRESOLVED';
+            }elseif(preg_match('/^DAFTAR\h+(?:ISI|TABEL|GAMBAR)$/iu',$text)){
+                $kind='CONTENTS_HEADING';$zone='CONTENTS';$chapter=$section=$program=$sectionCode=null;
+            }elseif(preg_match('/^BAB\h+([IVXLCDM]+|\d+)(?:\h+[^.…]{1,100})?$/iu',$text,$h)
+                &&!preg_match('/(?:\.{3,}|…)/u',$text)){
+                $kind='CHAPTER';$nodeKind=$kind;$label=strtoupper($h[1]);$zone='BODY_CANDIDATE';
+                $chapter=$section=$program=$sectionCode=null;
+            }elseif($zone==='CONTENTS'){
+                $kind='CONTENTS_TEXT';
+            }elseif(preg_match('/^Rencana Kerja Perangkat Daerah .{1,100} Tahun \d{4}$/iu',$text)
+                &&preg_match('/^ {0,5}\S/u',$raw)){
+                $kind='POSSIBLE_RUNNING_HEADER_FOOTER';
+            }elseif($zone==='BODY_CANDIDATE'&&preg_match('/^(\d{1,2}(?:\.\d{1,2}){1,3})\.?\h+([\p{L}].{1,140})$/u',$text,$h)
+                &&!preg_match('/\h{3,}\S+\h{3,}\S/u',$text)){
+                $kind='SECTION';$nodeKind=$kind;$label=$h[1];$parent=$chapter;$section=$program=null;$sectionCode=$label;
+            }elseif($zone==='BODY_CANDIDATE'&&preg_match('/^[A-Z]\.\h+(Program\h+.{3,180})$/u',$text,$h)){
+                $kind='PROGRAM_HEADING';$nodeKind=$kind;$label=$h[1];$parent=$section??$chapter;$program=null;
+            }elseif(preg_match('/^Tabel\h+\d+(?:\.\d+)+\b/iu',$text)){
+                $kind='TABLE_CAPTION_CANDIDATE';$parent=$section??$chapter;
+            }elseif(preg_match('/\S\h{3,}\S\h{3,}\S/u',$raw)){
+                $kind='TABLE_LAYOUT_CANDIDATE'; // never infer cell semantics from whitespace
+            }elseif($zone==='BODY_CANDIDATE'){
+                $kind='NARRATIVE';$parent=$program??$section??$chapter;
+            }
+            $id=$r['evidence_id'];
+            if($nodeKind!==null){
+                $key=($parent??'ROOT').'|'.$nodeKind.'|'.mb_strtolower($label,'UTF-8');
+                $state=isset($seen[$key])||($nodeKind!=='CHAPTER'&&$parent===null)?'AMBIGUOUS_REVIEW_REQUIRED':'CANDIDATE_ONLY';
+                if(isset($seen[$key])){$nodes[$seen[$key]]['state']='AMBIGUOUS_REVIEW_REQUIRED';}
+                $seen[$key]=$id;
+                $nodes[$id]=['id'=>$id,'kind'=>$nodeKind,'label'=>$label,'locator'=>$loc,'text_sha256'=>$r['text_sha256'],
+                    'parent_candidate'=>$parent,'state'=>$state];
+                if($nodeKind==='CHAPTER')$chapter=$id;
+                elseif($nodeKind==='SECTION')$section=$id;
+                else $program=$id;
+            }
+            $assignments[]=['evidence_id'=>$id,'locator'=>$loc,'kind'=>$kind,'context_candidate'=>$parent];
+            $counts[$kind]=($counts[$kind]??0)+1;
+            if(in_array($kind,['NARRATIVE','TABLE_LAYOUT_CANDIDATE'],true)){
+                // Preserve only explicit lexical signals; no association of amounts to roles or years.
+                preg_match_all('/\b(?:indikator|target|realisasi|capaian|anggaran|pendanaan|pagu)\b/iu',$text,$signals);
+                preg_match_all('/\bRp\h*[\d.]+(?:,\d+)?|\b\d+(?:[.,]\d+)?\h*(?:persen|%)/iu',$text,$tokens);
+                if($signals[0]||$tokens[0])$observations[]=['evidence_id'=>$id,'locator'=>$loc,
+                    'text_sha256'=>$r['text_sha256'],'signals'=>$signals[0],'raw_tokens'=>$tokens[0],
+                    'context_candidate'=>$parent,'state'=>'UNINTERPRETED_EVIDENCE'];
+            }
+        }
+        if($page!==($c['coverage']['physical_pages']??null))throw new RuntimeException('PI_PLAN_STRUCTURE_PAGE_HOLD');
+        foreach($nodes as &$node){
+            $parent=$node['parent_candidate'];
+            if($parent!==null&&($nodes[$parent]['state']??null)!=='CANDIDATE_ONLY')$node['state']='AMBIGUOUS_REVIEW_REQUIRED';
+            if($node['state']!=='CANDIDATE_ONLY')$node['parent_candidate']=null;
+        }
+        unset($node);
+        foreach($assignments as &$a){if($a['context_candidate']!==null&&($nodes[$a['context_candidate']]['state']??null)!=='CANDIDATE_ONLY')$a['context_candidate']=null;}unset($a);
+        foreach($observations as &$o){if($o['context_candidate']!==null&&($nodes[$o['context_candidate']]['state']??null)!=='CANDIDATE_ONLY')$o['context_candidate']=null;}unset($o);
+        return ['schema'=>'PI_PLANNING_NARRATIVE_STRUCTURE_V1','source_sha256'=>$c['source_sha256'],
+            'document_id'=>$c['document_id'],'physical_pages'=>$page,'line_count'=>count($assignments),
+            'classification_counts'=>$counts,'nodes'=>array_values($nodes),'line_assignments'=>$assignments,
+            'observations'=>$observations,'structure_verification'=>'NOT_PERFORMED','table_reconstruction'=>'NOT_PERFORMED',
+            'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+}
