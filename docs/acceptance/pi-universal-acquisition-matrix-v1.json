@@ -1,0 +1,351 @@
+{
+  "schema": "PI_UNIVERSAL_ACQUISITION_MATRIX_V1",
+  "baseline_commit": "b070103c2336ea9b345025a16da4ea574e261175",
+  "baseline_ci": 46374257887,
+  "real_renja_baseline": {
+    "pages": 141,
+    "lines": 9479,
+    "table_candidates": 251,
+    "unmapped_tokens": 435
+  },
+  "qualification_policy": {
+    "synthetic_ci_not_real_acceptance": true,
+    "require_positive_negative_and_unseen_real_fixture": true,
+    "require_source_provenance": true,
+    "require_attempt_receipt": true,
+    "require_no_silent_loss": true,
+    "require_conflict_hold": true,
+    "production_admission": "DENIED"
+  },
+  "scenarios": [
+    {
+      "id": "A01",
+      "scenario": "PDF native",
+      "method": "FullDocumentInventory; DocumentEvidenceCatalogue",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A02",
+      "scenario": "PDF layout",
+      "method": "FullDocumentInventory; DocumentLayoutReconstructor",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A03",
+      "scenario": "Scanned PDF",
+      "method": "OCR adapter; page validation",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A04",
+      "scenario": "Hybrid PDF",
+      "method": "Page-level routing; OCR adapter",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A05",
+      "scenario": "Rotation",
+      "method": "Orientation detection; coordinate transform",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A06",
+      "scenario": "Broken encoding",
+      "method": "Native extractor fallback; Unicode integrity",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A07",
+      "scenario": "Overlapping text",
+      "method": "Coordinate extractor; ordering consensus",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A08",
+      "scenario": "XLSX",
+      "method": "OfficeDocumentEvidence",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A09",
+      "scenario": "DOCX",
+      "method": "OfficeDocumentEvidence",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A10",
+      "scenario": "CSV TSV",
+      "method": "Delimited parser; dialect validation",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A11",
+      "scenario": "HTML tables",
+      "method": "DOM parser; span expansion",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A12",
+      "scenario": "JSON XML",
+      "method": "Structured parser; schema guard",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A13",
+      "scenario": "Image tables",
+      "method": "OCR; spatial reconstruction",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A14",
+      "scenario": "External references",
+      "method": "Reference resolution; source rights; pinned acquisition",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A15",
+      "scenario": "Unavailable corrupt source",
+      "method": "Alternative source discovery; integrity verification",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T01",
+      "scenario": "Ruled grid",
+      "method": "Coordinate grid extractor",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T02",
+      "scenario": "Borderless",
+      "method": "Whitespace; AdaptivePlanningTableEvidence",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T03",
+      "scenario": "Single header",
+      "method": "PlanningColumnRecovery",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T04",
+      "scenario": "Multi-level header",
+      "method": "Year-role-span reconstruction",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T05",
+      "scenario": "Column span",
+      "method": "Explicit span or geometry",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T06",
+      "scenario": "Row span",
+      "method": "Explicit span or geometry",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T07",
+      "scenario": "Cross-page table",
+      "method": "Table identity and continuity",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T08",
+      "scenario": "Repeated header",
+      "method": "Header fingerprint",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T09",
+      "scenario": "Missing continuation header",
+      "method": "Validated inheritance",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T10",
+      "scenario": "Multiline cell",
+      "method": "AdaptivePlanningTableEvidence",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T11",
+      "scenario": "Split number",
+      "method": "MultilineFiscalTableReconstructor; locale guards",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T12",
+      "scenario": "Split account code",
+      "method": "MultilineFiscalTableReconstructor",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T13",
+      "scenario": "Shifted columns",
+      "method": "PlanningColumnRecovery",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T14",
+      "scenario": "Alignment variation",
+      "method": "PlanningColumnRecovery",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T15",
+      "scenario": "Blank zero dash",
+      "method": "Explicit missingness classification",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T16",
+      "scenario": "Nested tables",
+      "method": "Container hierarchy",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T17",
+      "scenario": "Footnotes",
+      "method": "Footnote scope and references",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T18",
+      "scenario": "Landscape",
+      "method": "Orientation-aware geometry",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T19",
+      "scenario": "Multiple tables",
+      "method": "DocumentStructureProfile; boundaries",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T20",
+      "scenario": "Scanned tables",
+      "method": "OCR grid and text consensus",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T21",
+      "scenario": "Untitled annex",
+      "method": "DocumentStructureProfile; context",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T22",
+      "scenario": "Schema transition",
+      "method": "Header fingerprint; reset scope",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T23",
+      "scenario": "Numeric locale",
+      "method": "AdaptivePlanningTableEvidence; PlanningEvidenceSelfReview",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T24",
+      "scenario": "Subtotal arithmetic",
+      "method": "FiscalRecordReconstruction; consistency check",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "T25",
+      "scenario": "Separated metadata",
+      "method": "PlanningHeaderColumnEvidence; unit-year binding",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S01",
+      "scenario": "Program activity subactivity",
+      "method": "PlanningNarrativeStructure; nomenclature evidence",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S02",
+      "scenario": "Indicator target actual",
+      "method": "Indicator identity; scoped value binding",
+      "status": "OPEN",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S03",
+      "scenario": "Budget actual absorption",
+      "method": "Fiscal reconciliation; role-unit-year check",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S04",
+      "scenario": "Legal annex article references",
+      "method": "DocumentLayoutReconstructor; RegulatoryAnnexBenchmarkProfile",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S05",
+      "scenario": "Cross-document identity",
+      "method": "PlanningFiscalEvidenceCrosswalk",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S06",
+      "scenario": "Conflicting evidence",
+      "method": "PlanningEvidenceSelfReview",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S07",
+      "scenario": "Uncertain result",
+      "method": "Explicit HOLD; immutable evidence",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN"
+    }
+  ]
+}
