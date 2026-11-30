@@ -65,7 +65,7 @@ final class PlanningIntegratedEvidenceTest extends TestCase
         self::assertCount(1,$r['self_review']['issues']);
         self::assertFalse($r['self_review']['source_mutation']);
         self::assertSame(0,$r['numeric_admission']);
-        self::assertSame($r,(new PlanningIntegratedEvidence)->build($c));
+        self::assertSame(json_encode($r,JSON_THROW_ON_ERROR),json_encode((new PlanningIntegratedEvidence)->build($c),JSON_THROW_ON_ERROR));
     }
 
     public function test_subactivity_boundary_withholds_program_attribution_until_new_program():void
