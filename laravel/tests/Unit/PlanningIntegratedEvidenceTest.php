@@ -54,4 +54,36 @@ final class PlanningIntegratedEvidenceTest extends TestCase
         self::assertSame('HEADER_HOLD',$r['planning_table_candidates'][0]['mapping']['header_status']);
         self::assertSame('BLOCKED',$r['planning_table_candidates'][0]['mapping']['numeric_comparison']);
     }
+
+    public function test_self_review_distinguishes_equivalent_formats_and_withholds_conflicting_values():void
+    {
+        $c=$this->catalogue("BAB II\n2.1 Evaluasi Program\nA. Program Pemberdayaan Sosial\nAnggaran sebesar Rp 20.000.000.\nAnggaran sebesar Rp20.000.000,00.\nRealisasi sebesar 90 persen.\nRealisasi sebesar 91 persen.\n\f");
+        $r=(new PlanningIntegratedEvidence)->build($c);
+        $v=$r['narrative_role_candidates'];
+        self::assertCount(4,$v);
+        self::assertSame(['SOURCE_MATCHED_CONTEXT_UNCERTIFIED','SOURCE_MATCHED_CONTEXT_UNCERTIFIED','HOLD_CONFLICT_OR_DISTINCT_INDICATOR','HOLD_CONFLICT_OR_DISTINCT_INDICATOR'],array_column($v,'review_state'));
+        self::assertCount(1,$r['self_review']['issues']);
+        self::assertFalse($r['self_review']['source_mutation']);
+        self::assertSame(0,$r['numeric_admission']);
+        self::assertSame($r,(new PlanningIntegratedEvidence)->build($c));
+    }
+
+    public function test_subactivity_boundary_withholds_program_attribution_until_new_program():void
+    {
+        $c=$this->catalogue("BAB II\n2.1 Evaluasi Program\nA. Program Pemberdayaan Sosial\nAnggaran sebesar Rp 20.000.000.\n1. Kegiatan Pelayanan Sosial\nRealisasi sebesar Rp 10.000.000.\nB. Program Rehabilitasi Sosial\nAnggaran sebesar Rp 30.000.000.\n\f");
+        $r=(new PlanningIntegratedEvidence)->build($c);
+        self::assertSame(['Rp 20.000.000','Rp 30.000.000'],array_column($r['narrative_role_candidates'],'raw_value'));
+        self::assertSame(['Program Pemberdayaan Sosial','Program Rehabilitasi Sosial'],array_column($r['narrative_role_candidates'],'program_label'));
+    }
+
+    public function test_self_review_rejects_altered_candidate_value():void
+    {
+        $c=$this->catalogue("BAB II\n2.1 Evaluasi Program\nA. Program Pemberdayaan Sosial\nAnggaran sebesar Rp 20.000.000.\n\f");
+        $r=(new PlanningIntegratedEvidence)->build($c);
+        $v=$r['narrative_role_candidates'];
+        self::assertCount(1,$v);
+        $v[0]['raw_value']='Rp 99.000.000';
+        $this->expectExceptionMessage('PI_SELF_REVIEW_SOURCE_HOLD');
+        (new \App\Services\Pi\Development\PlanningEvidenceSelfReview)->review($c,$v);
+    }
 }
