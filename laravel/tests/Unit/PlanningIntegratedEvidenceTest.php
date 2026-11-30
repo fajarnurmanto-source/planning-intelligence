@@ -86,4 +86,55 @@ final class PlanningIntegratedEvidenceTest extends TestCase
         $this->expectExceptionMessage('PI_SELF_REVIEW_SOURCE_HOLD');
         (new \App\Services\Pi\Development\PlanningEvidenceSelfReview)->review($c,$v);
     }
+
+    private function recoveryFixture(string $header,array $positions):array
+    {
+        $h=['line'=>1,'text'=>$header,'sha256'=>strtoupper(hash('sha256',$header)),'truncated'=>false];
+        $row=['line'=>2,'header_signals'=>[$h]];
+        $tokens=[];
+        foreach($positions as [$start,$end])$tokens[]=['line'=>2,'raw'=>'10','start'=>$start,'end'=>$end,'column'=>null,'state'=>'COLUMN_HOLD','numeric_value'=>null];
+        $primary=['header_status'=>'HEADER_HOLD','tokens'=>$tokens,'columns'=>[],'token_counts'=>['COLUMN_HOLD'=>count($tokens)]];
+        return [$row,$primary];
+    }
+
+    public function test_recovery_tries_centered_alignment_after_right_edge_fails():void
+    {
+        [$row,$primary]=$this->recoveryFixture(str_pad('Indikator',20).str_pad('Realisasi',20).'Anggaran',[[22,24],[42,44]]);
+        $r=(new \App\Services\Pi\Development\PlanningColumnRecovery)->recover($row,$primary);
+        self::assertSame('RECOVERED_CANDIDATE',$r['attempt']['state']);
+        self::assertSame('CENTERED_HEADER_ALIGNMENT',$r['attempt']['alignment_method']);
+        self::assertSame(['RIGHT_EDGE_ALIGNMENT','CENTERED_HEADER_ALIGNMENT'],$r['attempt']['methods_tried']);
+        self::assertSame(['REALISASI','ANGGARAN'],array_map(fn($t)=>$t['column']['role'],$r['mapping']['tokens']));
+        self::assertSame([null,null],array_column($r['mapping']['tokens'],'numeric_value'));
+    }
+
+    public function test_recovery_holds_incomplete_and_ambiguous_rows():void
+    {
+        $engine=new \App\Services\Pi\Development\PlanningColumnRecovery;
+        $header=str_pad('Indikator',20).str_pad('Realisasi',20).'Anggaran';
+        [$row,$primary]=$this->recoveryFixture($header,[[27,29]]);
+        $r=$engine->recover($row,$primary);
+        self::assertSame('HOLD',$r['attempt']['state']);
+        self::assertSame($primary,$r['mapping']);
+        [$row,$primary]=$this->recoveryFixture($header,[[27,29],[46,48]]);
+        $other=str_pad('Indikator',20).str_pad('Anggaran',20).'Realisasi';
+        $row['line']=3;
+        $row['header_signals'][]=['line'=>2,'text'=>$other,'sha256'=>strtoupper(hash('sha256',$other)),'truncated'=>false];
+        $r=$engine->recover($row,$primary);
+        self::assertSame('HOLD',$r['attempt']['state']);
+        self::assertSame('NO_UNIQUE_HEADER',$r['attempt']['reason']);
+        self::assertSame($primary,$r['mapping']);
+    }
+
+    public function test_recovery_preserves_primary_and_prefers_right_edge():void
+    {
+        [$row,$primary]=$this->recoveryFixture(str_pad('Indikator',20).str_pad('Realisasi',20).'Anggaran',[[27,29],[46,48]]);
+        $engine=new \App\Services\Pi\Development\PlanningColumnRecovery;
+        $r=$engine->recover($row,$primary);
+        self::assertSame('RIGHT_EDGE_ALIGNMENT',$r['attempt']['alignment_method']);
+        self::assertSame(2,$r['attempt']['mapped_tokens']);
+        $r2=$engine->recover($row,$r['mapping']);
+        self::assertSame('SKIPPED',$r2['attempt']['state']);
+        self::assertSame($r['mapping'],$r2['mapping']);
+    }
 }
