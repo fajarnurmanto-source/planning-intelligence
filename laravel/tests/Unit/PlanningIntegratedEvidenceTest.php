@@ -137,4 +137,38 @@ final class PlanningIntegratedEvidenceTest extends TestCase
         self::assertSame('SKIPPED',$r2['attempt']['state']);
         self::assertSame($r['mapping'],$r2['mapping']);
     }
+
+    public function test_numbered_sipd_recovery_requires_header_roles_and_years():void
+    {
+        $line=static function(array $cells):string{
+            $s='';
+            foreach($cells as $col=>$value){
+                $start=($col-1)*24;
+                $s=str_pad($s,$start).$value;
+            }
+            return $s;
+        };
+        $page=[
+            1=>$line([4=>'INDIKATOR PROGRAM',5=>'RENSTRA',6=>'REALISASI',7=>'PRAKIRAAN',8=>'TARGET',9=>'PAGU INDIKATIF',11=>'SUMBER DANA',15=>'TARGET',16=>'PAGU INDIKATIF',17=>'PENANGGUNG JAWAB']),
+            2=>$line([6=>'2024',7=>'2025',8=>'2026',15=>'2027']),
+            3=>$line(array_combine(range(1,17),array_map('strval',range(1,17)))),
+            4=>$line([2=>'1.06.01',9=>'2.000,00',16=>'0,00']),
+        ];
+        $tokens=[];
+        foreach([9=>'2.000,00',16=>'0,00'] as $col=>$raw){
+            $start=($col-1)*24;
+            $tokens[]=['line'=>4,'raw'=>$raw,'start'=>$start,'end'=>$start+strlen($raw),'column'=>null,'state'=>'COLUMN_HOLD','numeric_value'=>null];
+        }
+        $primary=['header_status'=>'HEADER_HOLD','tokens'=>$tokens,'columns'=>[],'token_counts'=>['COLUMN_HOLD'=>2]];
+        $engine=new \App\Services\Pi\Development\PlanningNumberedColumnRecovery;
+        $r=$engine->recover($page,['line'=>4],$primary);
+        self::assertSame('RECOVERED_CANDIDATE',$r['attempt']['state']);
+        self::assertSame([2026,2027],array_map(fn($t)=>$t['column']['year'],$r['mapping']['tokens']));
+        self::assertSame(['PAGU','PAGU'],array_map(fn($t)=>$t['column']['role'],$r['mapping']['tokens']));
+        self::assertSame([null,null],array_column($r['mapping']['tokens'],'numeric_value'));
+        $page[2]=$line([6=>'2024',7=>'2025',8=>'2026']);
+        $r=$engine->recover($page,['line'=>4],$primary);
+        self::assertSame('HOLD',$r['attempt']['state']);
+        self::assertSame($primary,$r['mapping']);
+    }
 }
