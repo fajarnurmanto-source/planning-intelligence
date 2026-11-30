@@ -54,14 +54,39 @@ final class PlanningColumnRecovery
             if(!$ok||count($used)!==count($columns))continue;
             foreach($hits as $i=>$c){$mapped[$i]['column']=$c;$mapped[$i]['state']='COLUMN_POSITION_CANDIDATE';$accepted++;}
         }
-        if(!$accepted){$attempt['reason']='NO_COMPLETE_ALIGNED_ROW';return ['mapping'=>$primary,'attempt'=>$attempt];}
+        $method='RIGHT_EDGE_ALIGNMENT';
+        if(!$accepted){
+            // Alternative: centered header labels. Require every token to occupy
+            // exactly one disjoint midpoint interval and remain near its label.
+            // Never use mere token order, even if the counts agree.
+            $method='CENTERED_HEADER_ALIGNMENT';
+            foreach($byLine as $tokens){
+                if(count($tokens)!==count($columns))continue;
+                $hits=[];$used=[];$ok=true;
+                foreach($tokens as $i=>$t){
+                    $possible=[];
+                    foreach($columns as $j=>$c){
+                        $center=($c['start']+$c['end'])/2;
+                        $left=$j===0?$c['start']-6:($columns[$j-1]['end']+$c['start'])/2;
+                        $right=$j===count($columns)-1?$c['end']+6:($c['end']+$columns[$j+1]['start'])/2;
+                        if($t['start']>=$left&&$t['end']<=$right
+                            &&abs(($t['start']+$t['end'])/2-$center)<=3)$possible[]=$j;
+                    }
+                    if(count($possible)!==1||isset($used[$possible[0]])){$ok=false;break;}
+                    $j=$possible[0];$used[$j]=true;$hits[$i]=$columns[$j];
+                }
+                if(!$ok||count($used)!==count($columns))continue;
+                foreach($hits as $i=>$c){$mapped[$i]['column']=$c;$mapped[$i]['state']='COLUMN_POSITION_CANDIDATE';$accepted++;}
+            }
+        }
+        if(!$accepted){$attempt['reason']='NO_COMPLETE_ALIGNED_ROW';$attempt['methods_tried']=['RIGHT_EDGE_ALIGNMENT','CENTERED_HEADER_ALIGNMENT'];return ['mapping'=>$primary,'attempt'=>$attempt];}
         $primary['tokens']=$mapped;$primary['columns']=$columns;$primary['role_header_line']=$profile['line'];
         $primary['header_status']='EXPLICIT_ROLE_HEADER_CANDIDATE';
         $counts=[];foreach($mapped as $t){$k=$t['state'];$counts[$k]=($counts[$k]??0)+1;}
         // Preserve tokens skipped by primary mapping because their lines were truncated.
         if(isset($primary['token_counts']['TRUNCATED_LINE_HOLD']))$counts['TRUNCATED_LINE_HOLD']=$primary['token_counts']['TRUNCATED_LINE_HOLD'];
         $primary['token_counts']=$counts;
-        $attempt=['method'=>'EXPLICIT_ROLE_HEADER','state'=>'RECOVERED_CANDIDATE','reason'=>'UNIQUE_HEADER_AND_COMPLETE_ALIGNED_ROW','mapped_tokens'=>$accepted,'header_line'=>$profile['line']];
+        $attempt=['method'=>'EXPLICIT_ROLE_HEADER','state'=>'RECOVERED_CANDIDATE','reason'=>'UNIQUE_HEADER_AND_COMPLETE_ALIGNED_ROW','alignment_method'=>$method,'methods_tried'=>$method==='RIGHT_EDGE_ALIGNMENT'?[$method]:['RIGHT_EDGE_ALIGNMENT',$method],'mapped_tokens'=>$accepted,'header_line'=>$profile['line']];
         return ['mapping'=>$primary,'attempt'=>$attempt];
     }
 }
