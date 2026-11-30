@@ -67,7 +67,7 @@ final class PlanningIntegratedEvidence
             $context=$contexts[$p][$n]??null;
             if($context===null){$holds['PROGRAM_CONTEXT_HOLD']=($holds['PROGRAM_CONTEXT_HOLD']??0)+1;continue;}
             // Restrict to explicit same-clause pairs; preserve raw values and units.
-            preg_match_all('/\b(target|realisasi|capaian|anggaran|pagu)(?:\h+(?:program|anggaran|kinerja|sebesar|adalah|berjumlah|untuk|ini|pada|tahun|20\d{2})){0,6}\h*[:=]?\h*(Rp\h*\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d+(?:[.,]\d+)?\h*(?:persen|%))(?![\d.,])/iu',$raw,$hits,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
+            preg_match_all('/\b(target|realisasi|capaian|anggaran|pagu)(?:\h+(?:program|anggaran|kinerja|sebesar|adalah|berjumlah|untuk|ini|pada|tahun|20\d{2})){0,6}\h*[:=]?\h*(Rp\h*\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d+(?:[.,]\d+)?\h*(?:persen|%))(?!\d|[.,]\d)/iu',$raw,$hits,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
             if(!$hits){$holds['EXPLICIT_PAIR_HOLD']=($holds['EXPLICIT_PAIR_HOLD']??0)+1;continue;}
             preg_match_all('/\b20\d{2}\b/u',$raw,$years);
             $years=array_values(array_unique($years[0]));
