@@ -40,7 +40,9 @@ final class PlanningIntegratedEvidence
             if(!isset($anchors[$p]))continue;
             $batch=$adaptive->scan($body."\f",$p,$p,$baseline,$anchors);
             foreach($batch['records'] as $row){
-                $map=$header->map($row);
+                $primary=$header->map($row);
+                $recovery=(new PlanningColumnRecovery)->recover($row,$primary);
+                $map=$recovery['mapping'];
                 $evidence=[];
                 foreach(array_merge($row['header_signals'],$row['window']) as $w){
                     $r=$lookup[$p][$w['line']]??null;
@@ -48,7 +50,7 @@ final class PlanningIntegratedEvidence
                     $evidence[$r['evidence_id']]=$r['locator'];
                 }
                 $table[]=['anchor'=>$lookup[$p][$row['line']]['locator'],'code'=>$row['code'],
-                    'evidence'=>$evidence,'mapping'=>$map,'state'=>'UNVERIFIED_TABLE_CANDIDATE'];
+                    'evidence'=>$evidence,'mapping'=>$map,'recovery'=>$recovery['attempt'],'state'=>'UNVERIFIED_TABLE_CANDIDATE'];
                 foreach($map['token_counts'] as $k=>$v)$tableCounts[$k]=($tableCounts[$k]??0)+$v;
             }
         }
