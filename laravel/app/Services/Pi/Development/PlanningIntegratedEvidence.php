@@ -11,13 +11,16 @@ final class PlanningIntegratedEvidence
     {
         $structure=(new PlanningNarrativeStructure)->build($catalogue);
         $pages=[];$lookup=[];$anchors=[];$baseline=[];$contexts=[];$relations=[];$holds=[];
-        $nodes=array_column($structure['nodes'],null,'id');
+        $blocked=[];$nodes=array_column($structure['nodes'],null,'id');
         $assignments=array_column($structure['line_assignments'],null,'evidence_id');
         foreach($catalogue['records'] as $r){
             preg_match('/^pdf#page=(\d+)\/line=(\d+)$/D',$r['locator'],$m);
             $p=(int)$m[1];$n=(int)$m[2];$pages[$p][]=$r['text'];$lookup[$p][$n]=$r;
             $a=$assignments[$r['evidence_id']];
-            if($a['kind']==='NARRATIVE'&&$a['context_candidate']!==null
+            if($a['kind']==='PROGRAM_HEADING'){$blocked[$p]=false;}
+            if(preg_match('/^\h*(?:\d+[.)]|[a-z][.)])\h+(?:Kegiatan|Sub\h*Kegiatan)\b/iu',$r['text'])
+                ||preg_match('/\b(?:anggaran|realisasi)\h+(?:pada|untuk)\h+(?:sub\h*)?kegiatan\b/iu',$r['text'])){$blocked[$p]=true;}
+            if(!($blocked[$p]??false)&&in_array($a['kind'],['NARRATIVE','POSSIBLE_RUNNING_HEADER_FOOTER'],true)&&$a['context_candidate']!==null
                 &&($nodes[$a['context_candidate']]['kind']??null)==='PROGRAM_HEADING'){
                 $contexts[$p][$n]=$a['context_candidate'];
             }
@@ -81,12 +84,14 @@ final class PlanningIntegratedEvidence
                     'state'=>'EXPLICIT_ROLE_VALUE_CANDIDATE','numeric_value'=>null];
             }
         }
+        $audit=(new PlanningEvidenceSelfReview)->review($catalogue,$relations);
+        $relations=$audit['relations'];
         return ['schema'=>'PI_PLANNING_INTEGRATED_EVIDENCE_V1','source_sha256'=>$catalogue['source_sha256'],
             'document_id'=>$catalogue['document_id'],'physical_pages'=>count($pages),'native_lines'=>$structure['line_count'],
             'page_hash_basis'=>'RECONSTRUCTED_LF_NATIVE_LINES','structure'=>$structure,'fiscal'=>$fiscal,
             'planning_table_candidates'=>$table,'planning_table_token_counts'=>$tableCounts,
             'narrative_role_candidates'=>$relations,'narrative_hold_counts'=>$holds,
-            'indicator_value_binding'=>'UNRESOLVED','semantic_accuracy'=>'NOT_ASSESSED',
+            'self_review'=>$audit,'indicator_value_binding'=>'UNRESOLVED','semantic_accuracy'=>'NOT_ASSESSED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 }
