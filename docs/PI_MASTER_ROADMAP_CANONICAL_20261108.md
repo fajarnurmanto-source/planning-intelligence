@@ -143,6 +143,28 @@
 - AI boleh menyortir, meringkas, memprioritaskan kandidat dan menyarankan opsi; **tidak** membuat putusan hukum/anggaran atau memperbarui hasil review tanpa keputusan berwenang.
 - Temuan tanpa bukti harus `ABSTAIN`; arsitektur mencatat versi rule/model, tenant, run, reviewer dan riwayat ekspor/reopen.
 
+### 4.5 Public Disclosure–Driven Document Intelligence (PI-PDDI-001; mandat pemilik 2 Desember 2026)
+
+**MANDATORY PRODUCT REQUIREMENT — ACTIVE.** Keterbukaan Informasi Publik merupakan jalur utama penemuan dan akuisisi dokumen PI, bukan sekadar fallback mesin pencari. PI wajib berangkat dari kewajiban publikasi dan katalog informasi resmi (discovery by obligation), menemukan dokumen secara mandiri berdasarkan yurisdiksi, urusan, jenis artefak, tahun, versi dan tahap siklus pemerintahan. Pengguna tidak diwajibkan menyediakan setiap URL. Mandat ini mengikat Superior dan kelima Specialized Apps melalui F1/W1, SDEA-01/SCF-00 dan downstream F2–F7; tidak menggantikan NORMATIVE-ROOT-006, AUTO-ANCESTRY-008 atau gerbang hak data, legal, numeric, reviewer dan produksi.
+
+**Cakupan wajib:** pusat, seluruh provinsi dan kabupaten/kota; lintas OPD, tahun historis dan terkini, versi murni/perubahan serta dokumen penetapan. Katalog prioritas: IPKD/transparansi keuangan, PPID/DIP, JDIH, Bappeda, BPKAD, portal perangkat daerah, BPS/Satu Data, LKPP/SiRUP dan informasi pemeriksaan publik BPK. Jenis artefak: RPJPN/RPJMN/RKP, RPJPD/RPJMD/RKPD, Renstra/Renja, KUA–PPAS, RKA, APBD/penjabaran, DPA, perubahan, RUP, laporan realisasi/LKPD, laporan kinerja/evaluasi dan norma terkait. Daftar ini terbuka terhadap penambahan jenis dokumen yang relevan; bukan klaim semua dokumen wajib diumumkan proaktif tanpa pengecualian.
+
+**Alur wajib:** (1) katalog kewajiban publikasi per jenis dokumen, dasar hukum dan periode yang diverifikasi dari sumber resmi; (2) registry instansi/domain/indeks resmi dan adapter katalog; (3) discovery otomatis berbatas, resolusi landing page dan tautan unduh publik; (4) verifikasi hak akses/penggunaan, jenis file, ukuran, SHA-256, redirect/domain, malware guard dan provenance; (5) deduplikasi berbasis hash dengan semua provenance dipertahankan, metadata tahun fiskal/jenis/versi diperiksa dari isi; (6) antrean Universal Document Acquisition dan rekonstruksi evidence, locator/semantik/review; (7) crosswalk perencanaan–anggaran–pelaksanaan–evaluasi setelah gate terkait lulus; (8) monitoring dan historical backfill berbatas, retry/backoff, fallback sumber resmi, deteksi perubahan dan broken links. Tahun indeks publikasi tidak identik dengan tahun anggaran; publikasi tidak identik dengan tanggal berlaku. Simpan snapshot/URL indeks, label asli, tanggal penetapan/unggah yang dinyatakan sumber, URL akhir, hash dan status akses/hak. Tidak melakukan bypass autentikasi, pembatasan teknis atau informasi dikecualikan. Tidak ada biaya/API berbayar/aktivasi billing tanpa otorisasi baru.
+
+**Status yang wajib dibedakan:** EXPECTED_PUBLICATION (kewajiban terverifikasi pada konteks), DISCOVERY_CANDIDATE, PUBLIC_LINK_FOUND, SOURCE_UNAVAILABLE, ACCESS_RESTRICTED, DOCUMENT_HASH_VERIFIED, RIGHTS_QUALIFIED, CONTENT_IDENTITY_VERIFIED, EXTRACTION_PARTIAL, EVIDENCE_CANDIDATE, REVIEW_REQUIRED. Ketiadaan hasil bukan bukti dokumen tidak ada atau pelanggaran KIP; akses publik bukan otomatis hak penggunaan tak terbatas, keaslian hukum atau kelengkapan. Informasi dikecualikan, data pribadi dan hak pihak ketiga tetap terlindungi.
+
+**Urutan deliverable F1/W1 (sub-workstream PDDI, tidak mengubah denominator milestone):**
+
+| ID | Hasil wajib | Acceptance |
+| --- | --- | --- |
+| PDDI-01 | Publication obligation & source registry | Dasar kewajiban dan ruang lingkup per jenis dokumen tervalidasi; seed IPKD Kota Yogyakarta https://jogjakota.go.id/ipkd |
+| PDDI-02 | Bounded official index adapter | Indeks nyata, label/tanggal/tautan dan provenance; negative controls untuk URL/redirect/format/duplikasi |
+| PDDI-03 | Qualified acquisition & version resolution | KUA/PPAS murni/perubahan dibedakan dari isi; hash, rights, tahun, sumber, retry dan fallback |
+| PDDI-04 | Historical multi-jurisdiction discovery | Korpus nyata lintas wilayah/tahun, denominator cakupan, blind reference, precision/recall/abstention dan gap ledger |
+| PDDI-05 | Monitoring & downstream evidence integration | Perubahan dokumen memicu requalification; antrean persisten dan lintas Specialized Apps; audit dan exception review |
+
+**Bukti awal dan batas:** registry docs/architecture/pi-public-disclosure-discovery-source-20261202.json sudah dibuat (b039067); IPKD Kota Yogyakarta termasuk sumber kandidat KUA–PPAS. Adapter, akuisisi otomatis, census nasional, monitoring dan admission belum terbukti. Pengembangan berikutnya tetap menyelesaikan CORE-W1 rekonstruksi/semantic benchmark, lalu PDDI-01–05 sesuai dependency. Mandat ini bukan tambahan kredit progres dan bukan izin deployment. G1–G7, legal/numeric/fiscal/production gates tetap tertutup sesuai status sebelumnya.
+
 ## 5. Mandat teknik dan efisiensi penyampaian (DELIVERY-003/004, revisi 8 Nov)
 
 1. **Results-first:** satu capability slice bermakna per eksekusi, menunjukkan tugas pengguna selesai atau *blocked* jujur; hentikan rangkaian tes/audit yang tidak mengubah keputusan. Satu regresi terfokus + satu alur fungsional inti lebih bernilai daripada angka tes semata.
