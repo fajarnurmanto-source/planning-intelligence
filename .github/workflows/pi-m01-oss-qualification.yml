@@ -4,9 +4,13 @@ on:
     branches: [codex/pi-core-w1-document-intelligence]
     paths:
       - '.github/workflows/pi-m01-oss-qualification.yml'
-      - 'scripts/pi-m01-oss-lock-check.php'
+      - 'laravel/composer.json'
+      - 'laravel/composer.lock'
       - 'laravel/app/Services/Pi/Discovery/**'
+      - 'laravel/app/Jobs/Pi/DiscoverOfficialPublications.php'
+      - 'laravel/config/pi_discovery.php'
       - 'laravel/tests/Unit/PublicationDiscoveryTest.php'
+      - 'laravel/routes/console.php'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,26 +22,17 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Resolve and qualify exact combined dependencies in disposable directory
+      - name: Locked installation and consolidated acceptance
+        working-directory: laravel
         run: |
           set -eu
-          php -v
-          composer --version
-          qa="$(mktemp -d)"
-          cp -a laravel/. "$qa/"
-          export COMPOSER_HOME="$RUNNER_TEMP/pi-m01-composer-home"
-          export COMPOSER_NO_INTERACTION=1
-          cd "$qa"
           composer --no-plugins --no-scripts validate --no-check-publish --check-lock
           composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
-          composer --no-plugins --no-scripts require spatie/crawler:9.4.3 symfony/dom-crawler:8.1.10 --no-update --no-interaction
-          composer --no-plugins --no-scripts update spatie/crawler symfony/dom-crawler --with-dependencies --minimal-changes --no-install --no-interaction --no-progress
-          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
-          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
-          php "$GITHUB_WORKSPACE/scripts/pi-m01-oss-lock-check.php" "$GITHUB_WORKSPACE/laravel/composer.lock" "$qa/composer.lock"
           composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          composer --no-plugins --no-scripts check-platform-reqs
+          find app/Services/Pi/Discovery -name '*.php' -exec php -l {} \;
           php vendor/bin/phpunit tests/Unit/PublicationDiscoveryTest.php
-          echo 'PI_M01_OSS_RESOLUTION=PASS_DISPOSABLE'
-      - name: Verify tracked source unchanged
+          echo 'PI_M01_LOCKED_ADAPTER_ACCEPTANCE=PASS'
+      - name: Verify dependency files unchanged
         if: always()
         run: git diff --exit-code -- laravel/composer.json laravel/composer.lock

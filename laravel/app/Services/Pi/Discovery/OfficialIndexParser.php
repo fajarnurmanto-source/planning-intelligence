@@ -20,8 +20,9 @@ final class OfficialIndexParser
             $header=[];
             foreach($t->filter('tr') as $row){
                 $r=new Crawler($row);
-                $cells=$r->filterXPath('child::th|child::td');
-                $texts=$cells->each(static fn(Crawler $c)=>trim(preg_replace('/\s+/u',' ',$c->text(''))));
+                $cells=[];
+                foreach($row->childNodes as $node)if($node instanceof \DOMElement&&in_array(strtolower($node->tagName),['th','td'],true))$cells[]=$node;
+                $texts=array_map(static fn(\DOMElement $c)=>trim(preg_replace('/\s+/u',' ',$c->textContent)??''),$cells);
                 if(!$texts)continue;
                 $lower=array_map('mb_strtolower',$texts);
                 if(in_array('dokumen',$lower,true)&&in_array('unduh file',$lower,true)){
@@ -30,7 +31,9 @@ final class OfficialIndexParser
                 if(!$header||!isset($texts[$header['dokumen']]))continue;
                 $label=$texts[$header['dokumen']];
                 if($label==='')continue;
-                $links=$r->filter('a[href]');
+                $downloadCell=$cells[$header['unduh file']]??null;
+                if(!$downloadCell)continue;
+                $links=(new Crawler($downloadCell))->filter('a[href]');
                 foreach($links as $a){
                     $href=trim($a->getAttribute('href'));
                     if($href===''||str_starts_with($href,'#'))continue;
