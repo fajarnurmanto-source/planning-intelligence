@@ -65,17 +65,25 @@ final class OfficialIndexParser
                 }
             }
         }
-        if($profile==='PPID'){
+        if(in_array($profile,['PPID','DIP'],true)){
             $hash=hash('sha256',$html);
             foreach($crawler->filter('a[href]') as $anchor){
                 $label=trim(preg_replace('/\s+/u',' ',$anchor->textContent)??'');
+                if($profile==='DIP'){
+                    // A generic link is eligible only inside an explicitly titled single DIP list item.
+                    $parent=$anchor->parentNode;
+                    for($level=0;$level<3&&$parent instanceof \DOMElement&&strtolower($parent->tagName)!=='li';$level++)$parent=$parent->parentNode;
+                    if(!$parent instanceof \DOMElement||strtolower($parent->tagName)!=='li'||$parent->getElementsByTagName('a')->length!==1)continue;
+                    $label=trim(preg_replace('/\s+/u',' ',$parent->textContent)??'');
+                    if(!preg_match('/\A(?:SK\s+)?Daftar Informasi Publik\s+(?:Tahun\s+)?20\d{2}(?:\s*\([^)]*\))?\z/iu',$label))continue;
+                }
                 if($label===''||strlen($label)>1000)continue;
                 $href=trim($anchor->getAttribute('href'));
                 if($href===''||str_starts_with($href,'#'))continue;
                 try{$uri=UriResolver::resolve(new Uri($source),new Uri($href));}catch(\Throwable){continue;}
                 if($uri->getScheme()!=='https'||$uri->getUserInfo()!==''||$uri->getPort()!==null||!in_array(strtolower($uri->getHost()),$allowedHosts,true))continue;
                 // Explicitly labelled planning/fiscal/evaluation PDFs only.
-                if(!preg_match('~\.pdf$~i',$uri->getPath()))continue;
+                if(!preg_match('~(?:\.pdf$|^/download/hit/[0-9]+(?:/|$))~i',$uri->getPath()))continue;
                 $url=(string)$uri->withFragment('');
                 $hints=(new PublicationIdentityHints)->classify($label,$url);
                 if(!$hints['type_candidates']&&!preg_match('/\b(?:sk\s+)?daftar informasi publik\b/iu',$label))continue;

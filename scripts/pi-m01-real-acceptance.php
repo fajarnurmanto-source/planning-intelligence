@@ -23,7 +23,7 @@ $service=app(PublicationDiscoveryService::class);
 $frontier=app(PublicationFrontier::class);
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
 if($phase==='ppid'){
-    $result=$service->run('yogyakarta-ppid',false,4);
+    $result=$service->run('yogyakarta-ppid',false,5);
     $qualified=array_values(array_filter($result['candidates'],static fn(array $c):bool=>!empty($c['identity_hints']['type_candidates'])));
     $central=array_values(array_filter($qualified,static fn(array $c):bool=>parse_url($c['index_url'],PHP_URL_HOST)==='ppid.jogjakota.go.id'));
     $alternate=array_values(array_filter($qualified,static fn(array $c):bool=>parse_url($c['index_url'],PHP_URL_HOST)==='bpkad.jogjakota.go.id'));

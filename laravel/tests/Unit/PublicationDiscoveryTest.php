@@ -73,6 +73,24 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertSame(0,$empty['diagnostics']['tables']);
         self::assertSame(0,$empty['diagnostics']['anchors']);
     }
+    public function testStaticPpidAndScopedDipLinks():void
+    {
+        $registry=new OfficialSourceRegistry;
+        $parser=new OfficialIndexParser;
+        $seed=$registry->get('yogyakarta-ppid');
+        $source='https://bpkad.jogjakota.go.id/page/index/ppid-pelaksana';
+        $r=$parser->parse('<ol><li><a href="/download/hit/123">Kebijakan Umum APBD Tahun Anggaran 2021</a></li><li><a href="/assets/ppas.pdf">Prioritas dan Plafon Anggaran Sementara Tahun 2021</a></li></ol>',$source,$seed['allowed_hosts'],'PPID');
+        self::assertCount(2,$r['candidates']);
+        self::assertSame(['KUA'],$r['candidates'][0]['identity_hints']['type_candidates']);
+        self::assertSame(['PPAS'],$r['candidates'][1]['identity_hints']['type_candidates']);
+        $dip=$registry->get('yogyakarta-bappeda-dip');
+        $html='<ol><li>SK Daftar Informasi Publik Tahun 2026 (<a href="/assets/dip.pdf">KLIK DISINI</a>)</li><li>Surat Undangan RKPD 2026 (<a href="/assets/undangan.pdf">KLIK DISINI</a>)</li></ol>';
+        $r=$parser->parse($html,$dip['url'],$dip['allowed_hosts'],'DIP');
+        self::assertCount(1,$r['candidates']);
+        self::assertSame(['DIP'],$r['candidates'][0]['identity_hints']['type_candidates']);
+        self::assertNull($r['candidates'][0]['fiscal_year']);
+        self::assertSame('DENIED',$r['production_admission']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;
