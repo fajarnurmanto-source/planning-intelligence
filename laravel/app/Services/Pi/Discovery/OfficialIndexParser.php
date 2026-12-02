@@ -17,13 +17,14 @@ final class OfficialIndexParser
         foreach($crawler->filter('table') as $table){
             if(++$tables>100)throw new \RuntimeException('INDEX_TABLE_LIMIT');
             $t=new Crawler($table);
-            $header=[];
+            $header=[];$indexYear=null;
             foreach($t->filter('tr') as $row){
                 $r=new Crawler($row);
                 $cells=[];
                 foreach($row->childNodes as $node)if($node instanceof \DOMElement&&in_array(strtolower($node->tagName),['th','td'],true))$cells[]=$node;
                 $texts=array_map(static fn(\DOMElement $c)=>trim(preg_replace('/\s+/u',' ',$c->textContent)??''),$cells);
                 if(!$texts)continue;
+                if(count(array_filter($texts,static fn($x)=>$x!==''))===1&&preg_match('/\ATahun\s+(20\d{2})\z/iu',trim(implode(' ',$texts)),$year)){$indexYear=(int)$year[1];$header=[];continue;}
                 $lower=array_map('mb_strtolower',$texts);
                 if(in_array('dokumen',$lower,true)&&in_array('unduh file',$lower,true)){
                     $header=array_flip($lower);continue;
@@ -40,10 +41,10 @@ final class OfficialIndexParser
                     try{$uri=UriResolver::resolve(new Uri($source),new Uri($href));}catch(\Throwable){continue;}
                     if($uri->getScheme()!=='https'||$uri->getUserInfo()!==''||$uri->getPort()!==null||!in_array(strtolower($uri->getHost()),$allowedHosts,true))continue;
                     $url=(string)$uri->withFragment('');
-                    $key=hash('sha256',$source."\0".$label."\0".$url."\0".json_encode($texts));
+                    $key=hash('sha256',$source."\0".($indexYear??'')."\0".$label."\0".$url."\0".json_encode($texts));
                     if(isset($seen[$key]))continue;
                     $seen[$key]=true;
-                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'declared_adoption_date'=>$texts[$header['tanggal penetapan']??-1]??null,'declared_upload_date'=>$texts[$header['tanggal unggah']??-1]??null,'index_sha256'=>hash('sha256',$html),'fiscal_year'=>null,'document_version'=>null,'state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
+                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'declared_adoption_date'=>$texts[$header['tanggal penetapan']??-1]??null,'declared_upload_date'=>$texts[$header['tanggal unggah']??-1]??null,'index_sha256'=>hash('sha256',$html),'index_year'=>$indexYear,'identity_hints'=>(new PublicationIdentityHints)->classify($label,$url),'fiscal_year'=>null,'document_version'=>null,'state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
                     if(count($out)>2000)throw new \RuntimeException('INDEX_LINK_LIMIT');
                 }
             }

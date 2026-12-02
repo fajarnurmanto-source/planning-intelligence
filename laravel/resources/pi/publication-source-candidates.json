@@ -1,0 +1,55 @@
+{
+  "schema": "PI_PUBLICATION_SOURCE_CANDIDATES_V1",
+  "as_of": "2026-12-02",
+  "sources": [
+    {
+      "jurisdiction": "Kota Yogyakarta",
+      "url": "https://bpkad.jogjakota.go.id/page/index/indeks-pengelolaan-keuangan-daerah-ipkd",
+      "kind": "ALTERNATE_INDEX",
+      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "automated_acquisition": "NOT_QUALIFIED"
+    },
+    {
+      "jurisdiction": "Kabupaten Bantul",
+      "url": "https://bantulkab.go.id/ipkd.html",
+      "kind": "DETAIL_PAGE_CATALOGUE",
+      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "automated_acquisition": "NOT_QUALIFIED"
+    },
+    {
+      "jurisdiction": "Kabupaten Gunungkidul",
+      "url": "https://gunungkidulkab.go.id/ipkd/",
+      "kind": "PREVIEW_AND_DOWNLOAD",
+      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "automated_acquisition": "NOT_QUALIFIED"
+    },
+    {
+      "jurisdiction": "Kabupaten Kulon Progo",
+      "url": "https://kulonprogokab.go.id/ipkd/2025/",
+      "kind": "MEASUREMENT_YEAR_INDEX",
+      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "automated_acquisition": "NOT_QUALIFIED"
+    },
+    {
+      "jurisdiction": "Kabupaten Sleman",
+      "url": "https://bkad.slemankab.go.id/informasi-publik/",
+      "kind": "PUBLIC_INFORMATION",
+      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "automated_acquisition": "NOT_QUALIFIED"
+    },
+    {
+      "jurisdiction": "Kota Bengkulu",
+      "url": "https://ipkd.bengkulukota.go.id/2025/listdokumen",
+      "kind": "YEAR_INDEX",
+      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "automated_acquisition": "NOT_QUALIFIED"
+    },
+    {
+      "jurisdiction": "Kabupaten Takalar",
+      "url": "https://takalarkab.go.id/ipkd",
+      "kind": "IPKD",
+      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "automated_acquisition": "NOT_QUALIFIED"
+    }
+  ]
+}

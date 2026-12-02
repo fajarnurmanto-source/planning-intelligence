@@ -1,0 +1,25 @@
+{
+  "schema": "PI_PUBLICATION_OBLIGATION_REGISTRY_V1",
+  "state": "NORMATIVE_VERIFICATION_REQUIRED",
+  "sources": [
+    {
+      "title": "UU 14 Tahun 2008 tentang Keterbukaan Informasi Publik",
+      "url": "https://peraturan.bpk.go.id/Details/39047/uu-no-14-tahun-2008",
+      "scope": "general public information obligations; exemptions and scope require verification"
+    }
+  ],
+  "expected_artifact_families": [
+    "RPJMD",
+    "RKPD",
+    "RENJA",
+    "KUA",
+    "PPAS",
+    "RKA",
+    "APBD",
+    "DPA",
+    "LKPD",
+    "LAKIP",
+    "RUP"
+  ],
+  "policy": "Discovery targets only; no assertion of a specific publication obligation or legal noncompliance without provision, applicability and review."
+}
