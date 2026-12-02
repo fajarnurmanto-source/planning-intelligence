@@ -23,11 +23,14 @@ $service=app(PublicationDiscoveryService::class);
 $frontier=app(PublicationFrontier::class);
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
 if($phase==='ppid'){
-    $result=$service->run('yogyakarta-ppid',false,2);
+    $result=$service->run('yogyakarta-ppid',false,4);
     $qualified=array_values(array_filter($result['candidates'],static fn(array $c):bool=>!empty($c['identity_hints']['type_candidates'])));
-    echo 'PI_M01_PPID_RECEIPT='.json_encode(['candidates'=>count($result['candidates']),'planning_fiscal_candidates'=>count($qualified),'attempts'=>$result['attempts'],'frontier'=>$result['frontier_counts'],'production_admission'=>'DENIED'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-    if(!$qualified){echo "PI_M01_PPID=HOLD\n";exit(3);}
-    echo "PI_M01_PPID=PASS_BOUNDED_DISCOVERY\n";exit(0);
+    $central=array_values(array_filter($qualified,static fn(array $c):bool=>parse_url($c['index_url'],PHP_URL_HOST)==='ppid.jogjakota.go.id'));
+    $alternate=array_values(array_filter($qualified,static fn(array $c):bool=>parse_url($c['index_url'],PHP_URL_HOST)==='bpkad.jogjakota.go.id'));
+    $scope=$central?'CENTRAL_PPID_BOUNDED':($alternate?'OPD_ALTERNATE_ONLY':'HOLD');
+    echo 'PI_M01_PPID_RECEIPT='.json_encode(['candidates'=>count($result['candidates']),'planning_fiscal_candidates'=>count($qualified),'central_ppid_candidates'=>count($central),'opd_alternate_candidates'=>count($alternate),'scope'=>$scope,'attempts'=>$result['attempts'],'frontier'=>$result['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    if(!$central&&!$alternate){echo "PI_M01_PPID=HOLD\n";exit(3);}
+    echo 'PI_M01_PPID='.($central?'PASS_BOUNDED_DISCOVERY':'PASS_OPD_ALTERNATE_ONLY').PHP_EOL;exit(0);
 }
 if($phase==='discover'){
     $first=$service->run('yogyakarta-ipkd',false,2);

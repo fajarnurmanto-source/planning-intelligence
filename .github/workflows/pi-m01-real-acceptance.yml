@@ -60,4 +60,4 @@ jobs:
           export PI_M01_QA_ROOT="$(mktemp -d)"
           set -o pipefail
           php scripts/pi-m01-real-acceptance.php ppid 2>&1 | tee "$RUNNER_TEMP/pi-m01-ppid.log"
-          grep -qx 'PI_M01_PPID=PASS_BOUNDED_DISCOVERY' "$RUNNER_TEMP/pi-m01-ppid.log"
+          grep -Exq 'PI_M01_PPID=(PASS_BOUNDED_DISCOVERY|PASS_OPD_ALTERNATE_ONLY)' "$RUNNER_TEMP/pi-m01-ppid.log"

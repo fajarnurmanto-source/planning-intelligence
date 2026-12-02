@@ -43,6 +43,22 @@ final class PublicationDiscoveryTest extends TestCase
         }
         self::assertSame('DENIED',$r['production_admission']);
     }
+    public function testOpdCatalogueFallbackPreservesDateAndScope():void
+    {
+        $seed=(new OfficialSourceRegistry)->get('yogyakarta-ppid');
+        $source='https://bpkad.jogjakota.go.id/download/index/0/0/180';
+        $html='<table><tr><th>#</th><th>Tentang</th><th>Deskripsi</th><th>Jenis</th><th>Tanggal</th><th>Diunduh</th><th>File / URL</th></tr>'
+            .'<tr><td>1</td><td>Ringkasan DPA 2024</td><td>Ringkasan</td><td>Informasi</td><td>30 Agustus 2024</td><td>2x</td><td><a href="/download/hit/123/dpa.pdf">Unduh</a><a href="https://evil.example/a.pdf">Unduh</a></td></tr>'
+            .'<tr><td>2</td><td>Profil pegawai</td><td></td><td>Informasi</td><td>30 Agustus 2024</td><td>2x</td><td><a href="/download/hit/124/profil.pdf">Unduh</a></td></tr></table>';
+        $r=(new OfficialIndexParser)->parse($html,$source,$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(1,$r['candidates']);
+        $item=$r['candidates'][0];
+        self::assertSame($source,$item['index_url']);
+        self::assertSame('30 Agustus 2024',$item['catalogue_date']);
+        self::assertNull($item['declared_upload_date']);
+        self::assertNull($item['fiscal_year']);
+        self::assertSame('UNASSESSED',$item['rights']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;

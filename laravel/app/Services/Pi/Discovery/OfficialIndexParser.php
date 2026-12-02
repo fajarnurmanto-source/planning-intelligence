@@ -29,10 +29,17 @@ final class OfficialIndexParser
                 if(in_array('dokumen',$lower,true)&&in_array('unduh file',$lower,true)){
                     $header=array_flip($lower);continue;
                 }
-                if(!$header||!isset($texts[$header['dokumen']]))continue;
-                $label=$texts[$header['dokumen']];
+                // OPD public download catalogue: explicit header contract, not arbitrary table scraping.
+                if($profile==='PPID'&&in_array('tentang',$lower,true)&&in_array('file / url',$lower,true)&&in_array('tanggal',$lower,true)){
+                    $header=array_flip($lower);continue;
+                }
+                $opd=$profile==='PPID'&&isset($header['tentang'],$header['file / url']);
+                $labelColumn=$opd?($header['tentang']??-1):($header['dokumen']??-1);
+                if(!$header||!isset($texts[$labelColumn]))continue;
+                $label=$texts[$labelColumn];
+                if($opd&&!(new PublicationIdentityHints)->classify($label,$source)['type_candidates']&&!preg_match('/\b(?:sk\s+)?daftar informasi publik\b/iu',$label))continue;
                 if($label==='')continue;
-                $downloadCell=$cells[$header['unduh file']]??null;
+                $downloadCell=$cells[$opd?($header['file / url']??-1):($header['unduh file']??-1)]??null;
                 if(!$downloadCell)continue;
                 $links=(new Crawler($downloadCell))->filter('a[href]');
                 foreach($links as $a){
@@ -40,11 +47,12 @@ final class OfficialIndexParser
                     if($href===''||str_starts_with($href,'#'))continue;
                     try{$uri=UriResolver::resolve(new Uri($source),new Uri($href));}catch(\Throwable){continue;}
                     if($uri->getScheme()!=='https'||$uri->getUserInfo()!==''||$uri->getPort()!==null||!in_array(strtolower($uri->getHost()),$allowedHosts,true))continue;
+                    if($opd&&!preg_match('~(?:\.pdf$|^/download/hit/[0-9]+(?:/|$))~i',$uri->getPath()))continue;
                     $url=(string)$uri->withFragment('');
                     $key=hash('sha256',$source."\0".($indexYear??'')."\0".$label."\0".$url."\0".json_encode($texts));
                     if(isset($seen[$key]))continue;
                     $seen[$key]=true;
-                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'declared_adoption_date'=>$texts[$header['tanggal penetapan']??-1]??null,'declared_upload_date'=>$texts[$header['tanggal unggah']??-1]??null,'index_sha256'=>hash('sha256',$html),'index_year'=>$indexYear,'identity_hints'=>(new PublicationIdentityHints)->classify($label,$url),'fiscal_year'=>null,'document_version'=>null,'state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
+                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'declared_adoption_date'=>$texts[$header['tanggal penetapan']??-1]??null,'declared_upload_date'=>$texts[$header['tanggal unggah']??-1]??null,'catalogue_date'=>$opd?($texts[$header['tanggal']??-1]??null):null,'index_sha256'=>hash('sha256',$html),'index_year'=>$indexYear,'identity_hints'=>(new PublicationIdentityHints)->classify($label,$url),'fiscal_year'=>null,'document_version'=>null,'state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
                     if(count($out)>2000)throw new \RuntimeException('INDEX_LINK_LIMIT');
                 }
             }
