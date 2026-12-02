@@ -5,7 +5,12 @@ use App\Services\Pi\Discovery\PublicationFrontier;
 use Illuminate\Support\Facades\Storage;
 require dirname(__DIR__).'/laravel/vendor/autoload.php';
 $app=require dirname(__DIR__).'/laravel/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+try {
+    $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+} catch (\Throwable $e) {
+    fwrite(STDERR,'PI_M01_BOOTSTRAP_FAILURE='.get_class($e).': '.$e->getMessage().PHP_EOL);
+    exit(2);
+}
 if(!app()->environment('testing')||!config('pi_discovery.enabled')||config('pi_discovery.scheduled'))throw new RuntimeException('QA_ENV_HOLD');
 $root=getenv('PI_M01_QA_ROOT');
 if(!is_string($root)||!is_dir($root)||count(scandir($root))!==2)throw new RuntimeException('EMPTY_QA_ROOT_REQUIRED');

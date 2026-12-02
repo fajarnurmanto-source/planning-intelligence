@@ -37,4 +37,8 @@ jobs:
         run: |
           set -eu
           export PI_M01_QA_ROOT="$(mktemp -d)"
-          php scripts/pi-m01-real-acceptance.php
+          mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
+          set -o pipefail
+          php scripts/pi-m01-real-acceptance.php 2>&1 | tee "$RUNNER_TEMP/pi-m01-real.log"
+          grep -q '^PI_M01_REAL_RECEIPT={' "$RUNNER_TEMP/pi-m01-real.log"
+          grep -qx 'PI_M01_REAL_IPKD_ACQUISITION=PASS_BOUNDED_SAMPLE' "$RUNNER_TEMP/pi-m01-real.log"
