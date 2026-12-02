@@ -14,16 +14,29 @@ try{
         echo json_encode($g,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;exit(3);
     }
     $r=(new PdfNumberedTableGeometry)->reconstruct($g);
-    $summary=[];$money=[];
-    foreach($r['pages'] as $p){
+    $summary=[];$money=[];$vectorAttempts=[];
+    $vector=new \App\Services\Pi\Development\PdfVectorGridEvidence;
+    $geometry=new \App\Services\Pi\Development\PdfVectorTableGeometry;
+    foreach($r['pages'] as $i=>$p){
+        // Bounded automatic fallback only on pages with a detected numbered header.
+        if($p['reason']==='NO_CODE_ANCHORED_BANDS'){
+            $grid=$vector->readPage($argv[1],$sha,$g['pages'][$i]);
+            $alt=$geometry->reconstruct($g['pages'][$i],$grid);
+            $vectorAttempts[]=['page'=>$p['page'],'attempts'=>$grid['attempts'],'state'=>$alt['state'],'reason'=>$alt['reason']];
+            if($alt['mapped_words']>0){
+                $r['mapped_words']+=$alt['mapped_words']-$p['mapped_words'];
+                $r['held_words']+=$alt['held_words']-$p['held_words'];
+                $p=$alt;
+            }
+        }
         $summary[]=['page'=>$p['page'],'state'=>$p['state'],'reason'=>$p['reason'],'mapped_words'=>$p['mapped_words'],'held_words'=>$p['held_words'],'code_anchored_bands'=>count($p['bands'])];
         foreach($p['bands'] as $band)foreach($band['cells'] as $cell){
-            if(!in_array($cell['column'],[9,16],true)||!preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$cell['text']))continue;
+            if(($cell['column_end']??$cell['column'])!==$cell['column']||!in_array($cell['column'],[9,16],true)||!preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$cell['text']))continue;
             $money[]=['page'=>$p['page'],'code'=>$band['code'],'column'=>$cell['column'],'raw'=>$cell['text'],'word_ids'=>$cell['word_ids']];
         }
     }
     $receipt=['schema'=>'PI_COORDINATE_BENCHMARK_V1','source_sha256'=>$sha,'physical_pages'=>$pages,'engine'=>$g['engine'],
-        'attempts'=>$g['attempts'],'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
+        'attempts'=>$g['attempts'],'vector_attempts'=>$vectorAttempts,'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
         'candidate_money_cells'=>count($money),'money_candidates'=>$money,'page_summary'=>$summary,'semantic_accuracy'=>'NOT_ASSESSED',
         'numeric_admission'=>0,'production_admission'=>'DENIED','qualification'=>'POSITION_CANDIDATES_ONLY'];
     echo json_encode($receipt,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE).PHP_EOL;
