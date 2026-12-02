@@ -74,12 +74,10 @@ final class PublicationDiscoveryService
                         $html=stream_get_contents($spool);
                         if(!is_string($html)||strlen($html)!==$r['size'])throw new \RuntimeException('SPOOL_READ_HOLD');
                         $found=0;
-                        foreach((new LinkUrlParser)->extractUrls($html,$r['final_url']) as $link){
-                            if($found>=16)break;
-                            if($link->malformedReason!==null)continue;
-                            try{$this->http->host($link->url,$allowed);}catch(\RuntimeException){continue;}
-                            if(!preg_match('~\.pdf$~i',parse_url($link->url,PHP_URL_PATH)??''))continue;
-                            $this->frontier->enqueue($next,'DOCUMENT',$link->url,['parent_url'=>$item['url'],'landing_page_sha256'=>$r['sha256'],'parent_provenance'=>array_keys($item['provenance'])],$item['depth']+1);$found++;
+                        foreach($this->parser->landingPdfLinks($html,$r['final_url'],$allowed) as $pdfUrl=>$element){
+                            try{$this->http->host($pdfUrl,$allowed);}catch(\RuntimeException){continue;}
+                            if($pdfUrl===$item['url'])continue;
+                            $this->frontier->enqueue($next,'DOCUMENT',$pdfUrl,['parent_url'=>$item['url'],'landing_page_sha256'=>$r['sha256'],'link_element'=>$element,'parent_provenance'=>array_keys($item['provenance'])],$item['depth']+1);$found++;
                         }
                         if(!$found)throw new \RuntimeException('LANDING_PAGE_NO_QUALIFIED_PDF');
                         $result=['state'=>'LANDING_PAGE_RESOLVED_CANDIDATES','count'=>$found,'sha256'=>$r['sha256'],'final_url'=>$r['final_url']];

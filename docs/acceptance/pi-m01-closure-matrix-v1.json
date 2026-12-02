@@ -12,17 +12,17 @@
     {
       "id": "M01.02",
       "required": "Real PPID/DIP and detail-page adapters",
-      "state": "REAL_OPD_ALTERNATE_123_CANDIDATES_PASS_CENTRAL_HOLD_DIP_REGIONAL_ACCEPTANCE_PENDING"
+      "state": "REAL_DIP_5_INDEX_2_QUARANTINE_BANTUL_1360_DETAIL_INDEX_PASS_DETAIL_ACQUISITION_OPEN"
     },
     {
       "id": "M01.03",
       "required": "Verified provision-level obligation registry",
-      "state": "EIGHT_PROVISION_TEXT_MAPPINGS_IMPLEMENTED_APPLICABILITY_OPEN"
+      "state": "PROVISION_LINKS_REAL_DIP_5_BANTUL_808_PASS_FULL_APPLICABILITY_OPEN"
     },
     {
       "id": "M01.04",
       "required": "Recovery from failed endpoint with independent fallback evidence",
-      "state": "PARTIAL_REAL_INDEX_RECOVERY"
+      "state": "PASS_BOUNDED_YOGYAKARTA_REGIONAL_FALLBACK_IMPLEMENTED"
     },
     {
       "id": "M01.05",
@@ -32,7 +32,7 @@
     {
       "id": "M01.06",
       "required": "Content-bound document identity and version",
-      "state": "OPEN"
+      "state": "NATIVE_CATALOGUE_CONTENT_HEADER_CANDIDATE_IMPLEMENTED_REAL_AUTHORIZED_ACCEPTANCE_OPEN"
     },
     {
       "id": "M01.07",
@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "NATIONAL_ADMINISTRATIVE_AGGREGATE_REFERENCED_REGIONAL_ADAPTER_PENDING_FULL_ROSTER_OPEN"
+      "state": "TWO_JURISDICTIONS_REAL_INDEX_PASS_THIRD_ADAPTER_IMPLEMENTED_FULL_ROSTER_OPEN"
     },
     {
       "id": "M01.09",
@@ -62,29 +62,37 @@
     {
       "id": "M01.12",
       "required": "Annex relationships verified from source",
-      "state": "OPEN"
+      "state": "EXPLICIT_ANNEX_HEADER_CANDIDATE_IMPLEMENTED_REAL_AUTHORIZED_ACCEPTANCE_OPEN"
     }
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
   "latest_evidence": {
-    "commit": "fb6d77663b7307faa059cb38ca1f9273dc5e58eb",
+    "commit": "124a57278bce3febbe5a976f83502f46cb5f0423",
     "ci_runs": [
-      46990862517,
-      46990862589
+      46991669576,
+      46991669621
     ],
-    "unit_tests": 8,
-    "assertions": 49,
+    "unit_tests": 9,
+    "assertions": 56,
     "ipkd": {
       "candidates": 133,
-      "document_urls": 105,
-      "hash_verified": 7,
-      "cross_process": true
+      "urls": 105,
+      "hash_verified": 7
     },
     "ppid": {
-      "scope": "OPD_ALTERNATE_ONLY",
       "candidates": 123,
-      "document_urls": 121,
-      "central": "ROBOTS_HOLD"
+      "urls": 121,
+      "scope": "OPD_ALTERNATE_ONLY"
+    },
+    "dip": {
+      "candidates": 5,
+      "obligation_hints": 5,
+      "quarantined": 2
+    },
+    "bantul": {
+      "candidates": 1360,
+      "obligation_hints": 808,
+      "detail_pdf_acquisition": "HOLD"
     },
     "candidate_acceptance": "PASS_BOUNDED",
     "next_candidate_acceptance": "PENDING",

@@ -5,6 +5,49 @@ namespace App\Services\Pi\Discovery;
 /** Label hints are never promoted to content-verified identity. */
 final class PublicationIdentityHints
 {
+    /**
+     * Reuse native evidence catalogue, not quarantine extraction. Returns textual
+     * identity candidates only. The caller supplies an existing authorized catalogue
+     * and expected source byte hash; never grants rights or extraction authorization.
+     */
+    public function fromCatalogue(array $catalogue,string $expectedSha):array
+    {
+        $sha=strtoupper($expectedSha);
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||($catalogue['source_sha256']??null)!==$sha||($catalogue['format']??null)!=='pdf'||($catalogue['coverage']['scope']??null)!=='ALL_NATIVE_TEXT_LINES')throw new \RuntimeException('IDENTITY_CATALOGUE_HOLD');
+        // Existing search validates fragment hashes, IDs and locator uniqueness, including nonmatches.
+        (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->search($catalogue,'nomor',1);
+        $pages=[];$locators=[];
+        foreach($catalogue['records'] as $r){
+            if(($r['kind']??null)!=='pdf_native_text_line'||!preg_match('~\Apdf#page=([1-9]\d*)/line=([1-9]\d*)\z~D',$r['locator'],$m))throw new \RuntimeException('IDENTITY_LOCATOR_HOLD');
+            if(($r['metadata']['page_quality']??null)!=='UNVERIFIED_TEXT_AVAILABLE')continue;
+            $p=(int)$m[1];$line=(int)$m[2];
+            if($line>30||($p>3&&!preg_match('/^\s*LAMPIRAN\b/iu',$r['text'])))continue;
+            $pages[$p][$line]=$r['text'];$locators[$p][$line]=$r['locator'];
+        }
+        $headings=[];$annexes=[];
+        foreach($pages as $p=>$lines){
+            ksort($lines);$text=trim(preg_replace('/\s+/u',' ',implode(' ',$lines))??'');
+            if(strlen($text)>12000)continue;
+            if(!preg_match('/\A(LAMPIRAN(?:\s+[IVXLCDM0-9]+)?\s+)?(PERATURAN\s+(?:DAERAH|WALI\s*KOTA|BUPATI|GUBERNUR)|KEPUTUSAN\s+(?:WALI\s*KOTA|BUPATI|GUBERNUR|KEPALA\s+[A-Z ]{2,70}))\s+([A-Z][A-Z .-]{2,80}?)\s+NOMOR\s+([0-9][0-9A-Z.\/-]{0,30})\s+TAHUN\s+(20\d{2})\b/iu',$text,$m))continue;
+            $identity=['instrument'=>mb_strtoupper($m[2]),'issuer_text'=>mb_strtoupper(trim($m[3])),'number'=>$m[4],'instrument_year'=>(int)$m[5]];
+            $id=hash('sha256',json_encode($identity,JSON_THROW_ON_ERROR));
+            $row=$identity+['identity_key'=>$id,'source_sha256'=>$sha,'page'=>$p,'locators'=>array_values($locators[$p]),'heading_sha256'=>hash('sha256',$m[0]),'state'=>'CONTENT_TEXT_CANDIDATE'];
+            if(trim($m[1]??'')!==''){$annexes[]=$row+['annex_label'=>trim($m[1])];continue;}
+            $title=preg_split('/\b(?:DENGAN RAHMAT|MENIMBANG|MENGINGAT|MEMUTUSKAN)\b/iu',substr($text,strlen($m[0])))[0]??'';
+            $row['title_hints']=$this->classify($title,'');
+            $row['fiscal_year']=null;
+            if(preg_match('/\bTAHUN\s+ANGGARAN\s+(20\d{2})\b/iu',$title,$fy))$row['fiscal_year']=(int)$fy[1];
+            $headings[$id]=$row;
+        }
+        return ['state'=>count($headings)===1?'CONTENT_HEADER_CANDIDATE':'IDENTITY_REVIEW_HOLD','source_sha256'=>$sha,'headings'=>array_values($headings),'annex_references'=>$annexes,'legal_authenticity'=>'NOT_ASSESSED','rights'=>'UNASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+    /** Match explicit parent identity across different source hashes; no title/filename inference. */
+    public function annexCandidate(array $parent,array $annex):array
+    {
+        $head=$parent['headings']??[];$refs=$annex['annex_references']??[];
+        if(count($head)!==1||count($refs)!==1||($parent['source_sha256']??null)===($annex['source_sha256']??null)||($head[0]['identity_key']??null)!==($refs[0]['identity_key']??null))return ['state'=>'ANNEX_RELATION_HOLD','production_admission'=>'DENIED'];
+        return ['state'=>'EXPLICIT_HEADER_MATCH_CANDIDATE','parent'=>$head[0],'annex'=>$refs[0],'relation_admission'=>'NOT_PERFORMED','production_admission'=>'DENIED'];
+    }
     public function classify(string $label,string $url):array
     {
         $s=mb_strtolower($label);

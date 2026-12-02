@@ -13,14 +13,14 @@
       "jurisdiction": "Kabupaten Bantul",
       "url": "https://bantulkab.go.id/ipkd.html",
       "kind": "DETAIL_PAGE_CATALOGUE",
-      "state": "DETAIL_ADAPTER_CANDIDATE_IMPLEMENTED",
+      "state": "REAL_DETAIL_INDEX_PASS_1360",
       "automated_acquisition": "NOT_QUALIFIED"
     },
     {
       "jurisdiction": "Kabupaten Gunungkidul",
       "url": "https://gunungkidulkab.go.id/ipkd/",
       "kind": "PREVIEW_AND_DOWNLOAD",
-      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "state": "ACTION_TABLE_ADAPTER_IMPLEMENTED",
       "automated_acquisition": "NOT_QUALIFIED"
     },
     {
@@ -63,6 +63,13 @@
       "jurisdiction": "Kota Yogyakarta",
       "url": "https://bappeda.jogjakota.go.id/page/index/daftar-informasi-publik",
       "kind": "DIP",
+      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "automated_acquisition": "NOT_QUALIFIED"
+    },
+    {
+      "jurisdiction": "Kabupaten Bantul",
+      "url": "https://dispusip.bantulkab.go.id/publication/perencanaan/rkpd/rencana-kerja-pemerintahan-daerah",
+      "kind": "OPD_ARCHIVE",
       "state": "OFFICIAL_INDEX_CANDIDATE",
       "automated_acquisition": "NOT_QUALIFIED"
     }

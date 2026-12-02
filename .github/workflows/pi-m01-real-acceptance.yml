@@ -78,7 +78,7 @@ jobs:
           set -o pipefail
           mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
           status=0
-          for phase in dip regional; do
+          for phase in dip regional regional-fallback gunungkidul; do
             export PI_M01_QA_ROOT="$(mktemp -d)"
             php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log" || status=1
           done

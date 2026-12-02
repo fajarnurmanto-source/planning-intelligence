@@ -24,12 +24,19 @@ final class OfficialSourceRegistry
              'alternate_indexes'=>[],
              'allowed_hosts'=>['bantulkab.go.id'],
              'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+            ['id'=>'bantul-archives-rkpd','jurisdiction'=>'Kabupaten Bantul','kind'=>'PPID','url'=>'https://dispusip.bantulkab.go.id/publication/perencanaan/rkpd/rencana-kerja-pemerintahan-daerah',
+             'alternate_indexes'=>[],'allowed_hosts'=>['dispusip.bantulkab.go.id'],
+             'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+            ['id'=>'gunungkidul-ipkd','jurisdiction'=>'Kabupaten Gunungkidul','kind'=>'IPKD_ACTION','url'=>'https://gunungkidulkab.go.id/ipkd/',
+             'alternate_indexes'=>[],'allowed_hosts'=>['gunungkidulkab.go.id'],
+             'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
         ];
     }
+    private ?array $obligations=null;
     public function obligationHints(array $types):array
     {
         $path=dirname(__DIR__,4).'/resources/pi/publication-obligation-registry.json';
-        $data=json_decode(file_get_contents($path),true,64,JSON_THROW_ON_ERROR);
+        $data=$this->obligations??=json_decode(file_get_contents($path),true,64,JSON_THROW_ON_ERROR);
         $result=[];
         foreach($data['provisions']??[] as $row){
             if(array_intersect($types,$row['artifact_hints']))$result[]=['id'=>$row['id'],'source'=>$row['source'],'locator'=>$row['locator'],'mode'=>$row['mode'],'state'=>'DISCOVERY_HINT_ONLY'];

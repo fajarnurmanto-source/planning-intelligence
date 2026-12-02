@@ -107,6 +107,47 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertSame('DISCOVERY_HINT_ONLY',$hints[0]['state']);
         self::assertSame([],$registry->obligationHints(['UNKNOWN']));
     }
+    public function testLandingPassivePdfAndArchiveFallback():void
+    {
+        $p=new OfficialIndexParser;
+        $base='https://bantulkab.go.id/ipkd/rincian/perencanaan/123/rkpd.html';
+        $r=$p->landingPdfLinks('<iframe src="/resource/a.pdf#page=1"></iframe><object data="/resource/b.pdf"></object><iframe src="https://evil.example/x.pdf"></iframe><script>fake.pdf</script>',$base,['bantulkab.go.id']);
+        self::assertSame(['https://bantulkab.go.id/resource/a.pdf'=>'iframe','https://bantulkab.go.id/resource/b.pdf'=>'object'],$r);
+        $seed=(new OfficialSourceRegistry)->get('bantul-archives-rkpd');
+        $r=$p->parse('<a href="/storage/a.pdf">Perubahan-RKPD-Kabupaten-Bantul-2025.pdf</a>',$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(1,$r['candidates']);
+        self::assertSame(['RKPD'],$r['candidates'][0]['identity_hints']['type_candidates']);
+    }
+    public function testActionTableExcludesPreview():void
+    {
+        $seed=(new OfficialSourceRegistry)->get('gunungkidul-ipkd');
+        $html='<table><tr><th>Nama Dokumen</th><th>Waktu Penetapan</th><th>Waktu Unggah</th><th>Aksi</th></tr><tr><td>APBD</td><td>31/12/2024</td><td>15/01/2025</td><td><a href="/preview">Preview</a><a href="/apbd.pdf">Download</a></td></tr></table>';
+        $r=(new OfficialIndexParser)->parse($html,$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(1,$r['candidates']);
+        self::assertSame('31/12/2024',$r['candidates'][0]['declared_adoption_date']);
+        self::assertNull($r['candidates'][0]['fiscal_year']);
+    }
+    public function testContentIdentityAndAnnexCandidateFromNativeRecords():void
+    {
+        $fixture=static function(string $sha,string $text):array{
+            $loc='pdf#page=1/line=1';
+            return ['schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','format'=>'pdf','document_id'=>'qa','source_sha256'=>$sha,'fragment_count'=>1,'coverage'=>['scope'=>'ALL_NATIVE_TEXT_LINES'],'numeric_admission'=>0,'production_admission'=>'DENIED','records'=>[['document_id'=>'qa','source_sha256'=>$sha,'locator'=>$loc,'kind'=>'pdf_native_text_line','status'=>'EXTRACTED_CANDIDATE','text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text)),'evidence_id'=>strtoupper(hash('sha256',$sha.chr(0).$loc)),'metadata'=>['page_quality'=>'UNVERIFIED_TEXT_AVAILABLE']]]];
+        };
+        $i=new \App\Services\Pi\Discovery\PublicationIdentityHints;
+        $a=str_repeat('A',64);$b=str_repeat('B',64);
+        $p=$i->fromCatalogue($fixture($a,'PERATURAN BUPATI BANTUL NOMOR 34 TAHUN 2024 TENTANG RKPD TAHUN 2025'),$a);
+        $q=$i->fromCatalogue($fixture($b,'LAMPIRAN I PERATURAN BUPATI BANTUL NOMOR 34 TAHUN 2024'),$b);
+        self::assertSame('CONTENT_HEADER_CANDIDATE',$p['state']);
+        self::assertSame(2024,$p['headings'][0]['instrument_year']);
+        self::assertNull($p['headings'][0]['fiscal_year']);
+        self::assertSame('EXPLICIT_HEADER_MATCH_CANDIDATE',$i->annexCandidate($p,$q)['state']);
+        self::assertSame('ANNEX_RELATION_HOLD',$i->annexCandidate($p,$p)['state']);
+        self::assertSame('DENIED',$p['production_admission']);
+        $bad=$fixture($a,'PERATURAN BUPATI BANTUL NOMOR 34 TAHUN 2024');
+        $bad['records'][0]['text']='modified';
+        $this->expectException(\RuntimeException::class);
+        $i->fromCatalogue($bad,$a);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;

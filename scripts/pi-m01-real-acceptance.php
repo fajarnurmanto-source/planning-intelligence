@@ -14,7 +14,7 @@ try {
 if(!app()->environment('testing')||!config('pi_discovery.enabled')||config('pi_discovery.scheduled'))throw new RuntimeException('QA_ENV_HOLD');
 $root=getenv('PI_M01_QA_ROOT');
 $phase=$argv[1]??'';
-if(!in_array($phase,['discover','resume','ppid','dip','regional'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
+if(!in_array($phase,['discover','resume','ppid','dip','regional','regional-fallback','gunungkidul'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
 if($phase==='discover'&&count(scandir($root))!==2)throw new RuntimeException('EMPTY_QA_ROOT_REQUIRED');
 config(['filesystems.disks.local.root'=>$root,'cache.default'=>'array','queue.default'=>'sync']);
 Storage::forgetDisk('local');
@@ -22,6 +22,17 @@ $disk=Storage::disk('local');
 $service=app(PublicationDiscoveryService::class);
 $frontier=app(PublicationFrontier::class);
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
+if(in_array($phase,['regional-fallback','gunungkidul'],true)){
+    $seed=$phase==='regional-fallback'?'bantul-archives-rkpd':'gunungkidul-ipkd';
+    $first=$service->run($seed,false,1);
+    $second=$first['candidates']?$service->run($seed,true,2):['downloads'=>[],'frontier_counts'=>[]];
+    $verified=0;
+    foreach($second['downloads'] as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&$disk->exists($d['path'])&&hash_equals($d['sha256'],hash_file('sha256',$disk->path($d['path'])))&&$d['extraction_authorized']===false)$verified++;
+    $marker=$phase==='regional-fallback'?'PI_M01_REGIONAL_FALLBACK':'PI_M01_GUNUNGKIDUL';
+    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($first['candidates']),'attempts'=>$first['attempts'],'hash_verified'=>$verified,'downloads'=>$second['downloads'],'frontier'=>$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    if(!$first['candidates']||($phase==='regional-fallback'&&$verified<1)){echo $marker."=HOLD\n";exit(3);}
+    echo $marker.'='.($verified?'PASS_BOUNDED_ACQUISITION':'PASS_BOUNDED_INDEX_ONLY').PHP_EOL;exit(0);
+}
 if(in_array($phase,['dip','regional'],true)){
     $seed=$phase==='dip'?'yogyakarta-bappeda-dip':'bantul-ipkd';
     $first=$service->run($seed,false,1);
