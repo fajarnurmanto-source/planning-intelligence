@@ -16,6 +16,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Provision missing Poppler from signed Ubuntu package repositories
+        run: |
+          set -eu
+          if ! command -v pdftotext >/dev/null || ! command -v pdftocairo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          pdftotext -v
+          pdftocairo -v
       - name: Verify native tools and locked dependencies
         working-directory: laravel
         run: |
