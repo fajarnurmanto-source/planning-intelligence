@@ -24,13 +24,14 @@ final class PublicationDiscoveryService
             $this->frontier->save($disk,$state);
             foreach($this->frontier->due($state,'INDEX',$budget,$now) as $key=>$item){
                 if(microtime(true)>$deadline)break;
-                $url=$item['url'];$next=$state;
+                $url=$item['url'];$next=$state;$diagnostics=null;$path=null;
                 try{
                     $r=$this->http->get($url,$allowed);
                     if($r['status']!==200||!str_starts_with(strtolower($r['headers']['content-type'][0]??''),'text/html'))throw new \RuntimeException('INDEX_HTTP_OR_MEDIA_HOLD');
                     $receipt=$this->parser->parse($r['body'],$r['final_url'],$allowed,$seed['kind']);
                     $receipt['seed_id']=$seed['id'];$receipt['jurisdiction']=$seed['jurisdiction'];$receipt['requested_url']=$url;$receipt['redirect_trail']=$r['redirect_trail'];
                     $path=$this->catalogue->persist($receipt,$disk);
+                    $diagnostics=['index_sha256'=>$receipt['index_sha256'],'final_url'=>$r['final_url'],'receipt_path'=>$path]+($receipt['diagnostics']??[]);
                     foreach($receipt['candidates'] as $candidate){
                         $this->http->host($candidate['url'],$allowed);
                         $this->frontier->enqueue($next,'DOCUMENT',$candidate['url'],$candidate);
@@ -50,7 +51,7 @@ final class PublicationDiscoveryService
                     $state=$next;$receipts[]=$path;
                     foreach($receipt['candidates'] as $candidate)$candidates[$candidate['id']]=$candidate;
                     $attempts[]=['url'=>$url,'state'=>'INDEX_READ','count'=>count($receipt['candidates'])];
-                }catch(\Throwable $e){$reason=$this->reason($e);$this->frontier->fail($state,$key,$reason,$now);$attempts[]=['url'=>$url,'state'=>'HOLD','reason'=>$reason];}
+                }catch(\Throwable $e){$reason=$this->reason($e);$this->frontier->fail($state,$key,$reason,$now);$attempts[]=['url'=>$url,'state'=>'HOLD','reason'=>$reason]+($diagnostics===null?[]:['index_diagnostics'=>$diagnostics]);}
                 $this->frontier->save($disk,$state);
             }
             if($quarantine)foreach($this->frontier->due($state,'DOCUMENT',$budget,$now) as $key=>$item){

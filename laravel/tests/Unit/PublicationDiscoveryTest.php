@@ -59,6 +59,20 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertNull($item['fiscal_year']);
         self::assertSame('UNASSESSED',$item['rights']);
     }
+    public function testCatalogueHeaderWhitespaceAndEmptyIndexDiagnostics():void
+    {
+        $seed=(new OfficialSourceRegistry)->get('yogyakarta-ppid');
+        $source='https://bpkad.jogjakota.go.id/download/index/0/0/180';
+        $html='<table><tr><th>Tentang</th><th>Tanggal</th><th>File&nbsp;/URL</th></tr><tr><td>Perubahan APBD 2024</td><td>4 September 2024</td><td><a href="/download/hit/14858/apbd.pdf">Unduh</a></td></tr></table>';
+        $parser=new OfficialIndexParser;
+        $r=$parser->parse($html,$source,$seed['allowed_hosts'],'PPID');
+        self::assertCount(1,$r['candidates']);
+        self::assertSame(1,$r['diagnostics']['recognized_headers']);
+        $empty=$parser->parse('<html><p>Empty</p></html>',$source,$seed['allowed_hosts'],'PPID');
+        self::assertSame('INDEX_SCHEMA_OR_EMPTY_HOLD',$empty['state']);
+        self::assertSame(0,$empty['diagnostics']['tables']);
+        self::assertSame(0,$empty['diagnostics']['anchors']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;

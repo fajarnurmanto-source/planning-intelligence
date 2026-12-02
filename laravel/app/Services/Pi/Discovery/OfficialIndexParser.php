@@ -13,25 +13,31 @@ final class OfficialIndexParser
     {
         if(strlen($html)>8000000||!class_exists(Crawler::class))throw new \RuntimeException('INDEX_PARSER_UNAVAILABLE_OR_LIMIT');
         $crawler=new Crawler($html,$source);
-        $out=[];$seen=[];$tables=0;
+        $out=[];$seen=[];$tables=0;$rows=0;$recognized=0;$downloadLinks=0;$relevantRows=0;$headerShapes=[];
         foreach($crawler->filter('table') as $table){
             if(++$tables>100)throw new \RuntimeException('INDEX_TABLE_LIMIT');
             $t=new Crawler($table);
             $header=[];$indexYear=null;
             foreach($t->filter('tr') as $row){
-                $r=new Crawler($row);
+                $rows++;
                 $cells=[];
                 foreach($row->childNodes as $node)if($node instanceof \DOMElement&&in_array(strtolower($node->tagName),['th','td'],true))$cells[]=$node;
                 $texts=array_map(static fn(\DOMElement $c)=>trim(preg_replace('/\s+/u',' ',$c->textContent)??''),$cells);
                 if(!$texts)continue;
                 if(count(array_filter($texts,static fn($x)=>$x!==''))===1&&preg_match('/\ATahun\s+(20\d{2})\z/iu',trim(implode(' ',$texts)),$year)){$indexYear=(int)$year[1];$header=[];continue;}
-                $lower=array_map('mb_strtolower',$texts);
+                $lower=array_map(static function(string $text):string{
+                    $text=mb_strtolower(trim(preg_replace('/[\s\p{Z}\x{200B}\x{FEFF}]+/u',' ',$text)??''));
+                    return preg_replace('~\s*/\s*~u',' / ',$text)??$text;
+                },$texts);
+                // Report only known header tokens, not arbitrary page/user text.
+                $shape=array_values(array_intersect($lower,['#','no','dokumen','unduh file','tanggal penetapan','tanggal unggah','tentang','deskripsi','jenis','tanggal','diunduh','file / url']));
+                if(count($shape)>=2&&count($headerShapes)<12)$headerShapes[]=$shape;
                 if(in_array('dokumen',$lower,true)&&in_array('unduh file',$lower,true)){
-                    $header=array_flip($lower);continue;
+                    $header=array_flip($lower);$recognized++;continue;
                 }
                 // OPD public download catalogue: explicit header contract, not arbitrary table scraping.
                 if($profile==='PPID'&&in_array('tentang',$lower,true)&&in_array('file / url',$lower,true)&&in_array('tanggal',$lower,true)){
-                    $header=array_flip($lower);continue;
+                    $header=array_flip($lower);$recognized++;continue;
                 }
                 $opd=$profile==='PPID'&&isset($header['tentang'],$header['file / url']);
                 $labelColumn=$opd?($header['tentang']??-1):($header['dokumen']??-1);
@@ -39,10 +45,12 @@ final class OfficialIndexParser
                 $label=$texts[$labelColumn];
                 if($opd&&!(new PublicationIdentityHints)->classify($label,$source)['type_candidates']&&!preg_match('/\b(?:sk\s+)?daftar informasi publik\b/iu',$label))continue;
                 if($label==='')continue;
+                $relevantRows++;
                 $downloadCell=$cells[$opd?($header['file / url']??-1):($header['unduh file']??-1)]??null;
                 if(!$downloadCell)continue;
                 $links=(new Crawler($downloadCell))->filter('a[href]');
                 foreach($links as $a){
+                    $downloadLinks++;
                     $href=trim($a->getAttribute('href'));
                     if($href===''||str_starts_with($href,'#'))continue;
                     try{$uri=UriResolver::resolve(new Uri($source),new Uri($href));}catch(\Throwable){continue;}
@@ -78,6 +86,6 @@ final class OfficialIndexParser
                 if(count($out)>2000)throw new \RuntimeException('INDEX_LINK_LIMIT');
             }
         }
-        return ['state'=>$out?'DISCOVERY_CANDIDATES':'INDEX_SCHEMA_OR_EMPTY_HOLD','candidates'=>$out,'index_sha256'=>hash('sha256',$html),'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        return ['state'=>$out?'DISCOVERY_CANDIDATES':'INDEX_SCHEMA_OR_EMPTY_HOLD','candidates'=>$out,'diagnostics'=>['bytes'=>strlen($html),'tables'=>$tables,'rows'=>$rows,'recognized_headers'=>$recognized,'header_shapes'=>$headerShapes,'relevant_rows'=>$relevantRows,'download_links'=>$downloadLinks,'anchors'=>$crawler->filter('a[href]')->count()],'index_sha256'=>hash('sha256',$html),'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 }
