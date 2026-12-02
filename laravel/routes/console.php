@@ -248,3 +248,15 @@ Artisan::command('pi:rai:observe-freshness {document?}', function (): int {
 
 Schedule::command('pi:rai:observe-freshness')->hourly()->withoutOverlapping(10)
     ->when(static fn()=>config('pi_rai.enabled',false)&&config('pi_rai.freshness_enabled',false));
+
+
+// M01: disabled by default; no scheduler activation or runtime deployment here.
+Artisan::command('pi:discovery:run {seed=yogyakarta-ipkd} {--budget=4} {--quarantine}',function():int{
+    if(!config('pi_discovery.enabled',false)){$this->warn('PI_DISCOVERY_DISABLED');return 2;}
+    $result=app(\App\Services\Pi\Discovery\PublicationDiscoveryService::class)->run((string)$this->argument('seed'),(bool)$this->option('quarantine'),(int)$this->option('budget'));
+    $this->line(json_encode(['state'=>$result['state'],'candidates'=>count($result['candidates']),'downloads'=>count($result['downloads']),'receipt_path'=>$result['receipt_path'],'production_admission'=>'DENIED'],JSON_THROW_ON_ERROR));
+    return $result['candidates']?0:3;
+})->purpose('Discover official publication candidates and optionally quarantine PDF bytes');
+if(config('pi_discovery.enabled',false)&&config('pi_discovery.scheduled',false)){
+    Schedule::job(new \App\Jobs\Pi\DiscoverOfficialPublications('yogyakarta-ipkd'))->dailyAt('04:10')->timezone('Asia/Jakarta')->withoutOverlapping();
+}
