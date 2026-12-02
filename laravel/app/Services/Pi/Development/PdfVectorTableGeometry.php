@@ -181,6 +181,8 @@ final class PdfVectorTableGeometry
                 // Require a unique left-origin line, and reject detached numeric
                 // tokens or fiscal-looking fragments anywhere in the title.
                 $tw=array_values(array_filter($page['words'],static fn($w)=>isset($titleWords[$w['evidence_id']])));
+                $extended=(bool)array_filter($tw,static fn($w)=>$w['box'][2]>$header[3]['box'][2]+0.25);
+                if($extended){
                 usort($tw,static fn($a,$b)=>$a['box'][0]<=>$b['box'][0]);
                 if(!$tw||$tw[0]['box'][0]>$header[3]['box'][2]+0.25)continue;
                 $prior=null;
@@ -193,6 +195,7 @@ final class PdfVectorTableGeometry
                         if($overlap<$height*0.5||$gap>max(12.0,$height*2.0)||$gap< -0.5){$blocked=true;break;}
                     }
                     $prior=$w;
+                }
                 }
                 if($blocked)continue;
             }
