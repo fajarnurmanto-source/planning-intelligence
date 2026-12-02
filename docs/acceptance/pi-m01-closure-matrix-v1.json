@@ -1,0 +1,69 @@
+{
+  "schema": "PI_M01_CLOSURE_MATRIX_V1",
+  "baseline": "2cf3c603afa21f423bccfb39f629bcfc9d4c729d",
+  "baseline_ci": 46895901491,
+  "closure": "OPEN",
+  "criteria": [
+    {
+      "id": "M01.01",
+      "required": "Actual IPKD catalogue and download with provenance",
+      "state": "REAL_WORKFLOW_ADDED"
+    },
+    {
+      "id": "M01.02",
+      "required": "Real PPID/DIP and detail-page adapters",
+      "state": "OPEN"
+    },
+    {
+      "id": "M01.03",
+      "required": "Verified provision-level obligation registry",
+      "state": "OPEN"
+    },
+    {
+      "id": "M01.04",
+      "required": "Recovery from failed endpoint with independent fallback evidence",
+      "state": "OPEN"
+    },
+    {
+      "id": "M01.05",
+      "required": "Alternative official sources with verified identity",
+      "state": "OPEN"
+    },
+    {
+      "id": "M01.06",
+      "required": "Content-bound document identity and version",
+      "state": "OPEN"
+    },
+    {
+      "id": "M01.07",
+      "required": "Persisted frontier resume and historical coverage",
+      "state": "REAL_WORKFLOW_ADDED"
+    },
+    {
+      "id": "M01.08",
+      "required": "National jurisdiction denominator and qualified source coverage",
+      "state": "OPEN"
+    },
+    {
+      "id": "M01.09",
+      "required": "Scheduled refresh and verified change detection",
+      "state": "OPEN"
+    },
+    {
+      "id": "M01.10",
+      "required": "Schema variation and recovery",
+      "state": "OPEN"
+    },
+    {
+      "id": "M01.11",
+      "required": "Transport and quarantine safety, independent negative tests",
+      "state": "PARTIAL"
+    },
+    {
+      "id": "M01.12",
+      "required": "Annex relationships verified from source",
+      "state": "OPEN"
+    }
+  ],
+  "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified."
+}
