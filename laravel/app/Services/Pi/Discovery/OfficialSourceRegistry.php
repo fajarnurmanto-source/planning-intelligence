@@ -43,6 +43,33 @@ final class OfficialSourceRegistry
         }
         return $result;
     }
+    /** Local pinned data only; administrative roster does not establish autonomous legal scope. */
+    public function administrativeCoverage():array
+    {
+        $path=dirname(__DIR__,4).'/resources/pi/publication-source-candidates.json';
+        $data=json_decode(file_get_contents($path),true,64,JSON_THROW_ON_ERROR);
+        $roster=$data['national_roster']??[];
+        $provinces=$roster['provinces']??[];$children=$roster['regencies_and_cities']??[];
+        if(count($provinces)!==38||count($children)!==514)throw new \RuntimeException('JURISDICTION_DENOMINATOR_HOLD');
+        $map=[];
+        foreach($provinces as $p){
+            if(!preg_match('/\A\d{2}\z/D',$p['code'])||isset($map[$p['code']])||!is_string($p['name'])||$p['name']==='')throw new \RuntimeException('JURISDICTION_PROVINCE_HOLD');
+            $map[$p['code']]=$p+['scope'=>'PROVINCE'];
+        }
+        foreach($children as $v){
+            if(!preg_match('/\A\d{4}\z/D',$v['code'])||isset($map[$v['code']])||!isset($map[$v['province_code']])||strlen($v['province_code'])!==2||!str_starts_with($v['code'],$v['province_code'])||!is_string($v['name'])||$v['name']==='')throw new \RuntimeException('JURISDICTION_CHILD_HOLD');
+            $map[$v['code']]=$v+['scope'=>'REGENCY_OR_CITY'];
+        }
+        $byName=[];
+        foreach($map as $row)$byName[$row['name']][]=$row['code'];
+        $mapped=[];$unmapped=[];
+        foreach($this->seeds() as $seed){
+            $matches=$byName[$seed['jurisdiction']]??[];
+            if(count($matches)!==1){$unmapped[]=$seed['id'];continue;}
+            $mapped[$matches[0]][]=$seed['id'];
+        }
+        return ['state'=>'DERIVED_ADMINISTRATIVE_ROSTER_ONLY','source_commit'=>$roster['source_commit'],'administrative_units'=>count($map),'registered_jurisdictions'=>count($mapped),'registered_seed_count'=>count($this->seeds()),'registered_seed_map'=>$mapped,'unmapped_seeds'=>$unmapped,'unregistered_administrative_units'=>count($map)-count($mapped),'official_roster_reconciliation'=>'OPEN','autonomous_scope'=>'UNASSESSED','actual_acquisition_coverage'=>'NOT_COMPUTED_FROM_REGISTRATION','production_admission'=>'DENIED'];
+    }
     public function get(string $id):array
     {
         foreach($this->seeds() as $seed)if($seed['id']===$id)return $seed;

@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "TWO_JURISDICTIONS_REAL_INDEX_PASS_THIRD_ADAPTER_IMPLEMENTED_FULL_ROSTER_OPEN"
+      "state": "PINNED_DERIVED_552_CODE_ROSTER_IMPLEMENTED_OFFICIAL_RECONCILIATION_AND_NATIONAL_COVERAGE_OPEN"
     },
     {
       "id": "M01.09",
@@ -96,6 +96,13 @@
     },
     "candidate_acceptance": "PASS_BOUNDED",
     "next_candidate_acceptance": "PENDING",
-    "full_m01_acceptance": "OPEN"
+    "full_m01_acceptance": "OPEN",
+    "next_qualification": {
+      "commit": "f64f1ca91a368b43db106ee5a638b0b9a1d244bf",
+      "run": 46992539859,
+      "tests": 12,
+      "assertions": 69,
+      "status": "PASS"
+    }
   }
 }

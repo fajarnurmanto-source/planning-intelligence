@@ -148,6 +148,17 @@ final class PublicationDiscoveryTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $i->fromCatalogue($bad,$a);
     }
+    public function testPinnedAdministrativeDenominatorIsNotAcquisitionCoverage():void
+    {
+        $r=(new OfficialSourceRegistry)->administrativeCoverage();
+        self::assertSame(552,$r['administrative_units']);
+        self::assertSame(3,$r['registered_jurisdictions']);
+        self::assertSame(6,$r['registered_seed_count']);
+        self::assertSame(549,$r['unregistered_administrative_units']);
+        self::assertSame([], $r['unmapped_seeds']);
+        self::assertSame('NOT_COMPUTED_FROM_REGISTRATION',$r['actual_acquisition_coverage']);
+        self::assertSame('UNASSESSED',$r['autonomous_scope']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;
