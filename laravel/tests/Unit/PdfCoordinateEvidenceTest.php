@@ -198,4 +198,42 @@ final class PdfCoordinateEvidenceTest extends TestCase
         self::assertSame(['1.06.01.2.01.0001','1.06.01.2.01.0002'],$r['subactivity_budget_diagnostics'][1]['unbound_cells'][0]['candidate_codes']);
 
     }
+
+    public function test_logical_continuation_recovers_adjacent_indicator_row_and_holds_unsafe_variants():void
+    {
+        $rect=static fn($l,$t,$r,$b)=>'<path stroke="black" d="M '.$l.' '.$t.' L '.$r.' '.$t.' L '.$r.' '.$b.' L '.$l.' '.$b.' Z"/>';
+        foreach(['VALID','GAP','OCCUPIED','AMBIGUOUS_BLANK','NO_INDICATOR','COMPETING_BUDGET','MISSING_TITLE'] as $variant){
+            $svg='<svg viewBox="0 0 900 600">';$head='';
+            $top=$variant==='GAP'?62:60;
+            for($i=1;$i<=17;$i++){
+                $x=5+($i-1)*50;
+                $svg.=$rect($x,15,$x+50,30).$rect($x,30,$x+50,60).$rect($x,$top,$x+50,110).$rect($x,110,$x+50,150);
+                $head.=$this->word((string)$i,$x+15,20);
+            }
+            $svg.='</svg>';
+            $body=$this->word('1.06.01.2.01.0001',57,35,40).$this->word('1.06.01.2.01.0002',57,115,40)
+                .$this->word('22.392.675,00',407,75,40).$this->word('0,00',757,75,20);
+            if($variant!=='MISSING_TITLE')$body.=$this->word('Penyusunan',107,35,40);
+            if($variant!=='NO_INDICATOR')$body.=$this->word('Jumlah',157,70,25).$this->word('Dokumen',157,80,30);
+            if($variant==='OCCUPIED')$body.=$this->word('Kode',57,70,20);
+            if($variant==='AMBIGUOUS_BLANK')$body.=$this->word('X',53,70,6);
+            if($variant==='COMPETING_BUDGET')$body.=$this->word('100,00',407,35,25);
+            $g=(new PdfCoordinateEvidence)->parse($this->xml([$head,$body]),self::SHA,1);
+            $p=$g['pages'][0];
+            $grid=(new \App\Services\Pi\Development\PdfVectorGridEvidence)->parse($svg,$p);
+            $r=(new \App\Services\Pi\Development\PdfVectorTableGeometry)->reconstruct($p,$grid);
+            self::assertSame($g['word_count'],$r['mapped_words']+$r['held_words'],$variant);
+            self::assertSame($g['word_count'],array_sum($r['word_diagnostic_counts']),$variant);
+            self::assertSame($variant==='VALID'?4:0,$r['logical_recovered_words'],$variant);
+            if($variant==='VALID'){
+                self::assertCount(1,$r['logical_records']);
+                self::assertSame('1.06.01.2.01.0001',$r['logical_records'][0]['code']);
+                self::assertSame([4,9,16],$r['logical_records'][0]['columns']);
+                self::assertSame('MONEY_POSITION_CANDIDATE',$r['subactivity_budget_diagnostics'][0]['state']);
+                self::assertSame('22.392.675,00',$r['subactivity_budget_diagnostics'][0]['bound_cells'][0]['text']);
+                self::assertSame('ADJACENT_EMPTY_CODE_CONTINUATION',$r['subactivity_budget_diagnostics'][0]['bound_cells'][0]['row_binding']);
+                self::assertSame('NO_NONEMPTY_BOUND_CELL',$r['subactivity_budget_diagnostics'][2]['state']);
+            }
+        }
+    }
 }
