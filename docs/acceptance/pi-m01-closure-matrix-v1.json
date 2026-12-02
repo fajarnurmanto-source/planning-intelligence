@@ -12,12 +12,12 @@
     {
       "id": "M01.02",
       "required": "Real PPID/DIP and detail-page adapters",
-      "state": "CENTRAL_PPID_HOLD_STATIC_OPD_AND_DIP_CANDIDATES_IMPLEMENTED_ACCEPTANCE_OPEN"
+      "state": "REAL_OPD_ALTERNATE_123_CANDIDATES_PASS_CENTRAL_HOLD_DIP_REGIONAL_ACCEPTANCE_PENDING"
     },
     {
       "id": "M01.03",
       "required": "Verified provision-level obligation registry",
-      "state": "OPEN"
+      "state": "EIGHT_PROVISION_TEXT_MAPPINGS_IMPLEMENTED_APPLICABILITY_OPEN"
     },
     {
       "id": "M01.04",
@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "OPEN"
+      "state": "NATIONAL_ADMINISTRATIVE_AGGREGATE_REFERENCED_REGIONAL_ADAPTER_PENDING_FULL_ROSTER_OPEN"
     },
     {
       "id": "M01.09",
@@ -52,7 +52,7 @@
     {
       "id": "M01.10",
       "required": "Schema variation and recovery",
-      "state": "REAL_ZERO_TABLE_DIAGNOSTIC_STATIC_ALTERNATIVE_IMPLEMENTED"
+      "state": "REAL_STATIC_SOURCE_RECOVERY_PASS_DYNAMIC_TABLE_HOLD"
     },
     {
       "id": "M01.11",
@@ -67,22 +67,27 @@
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
   "latest_evidence": {
-    "commit": "85bf88ef446a9ee39cfc8a1e3a38213f4b6a8e3d",
+    "commit": "fb6d77663b7307faa059cb38ca1f9273dc5e58eb",
     "ci_runs": [
-      46922039621,
-      46922039624
+      46990862517,
+      46990862589
     ],
-    "scope": "real 133 candidates, 105 URLs, 7/7 hashes, 51,070,234 byte Renja, cross-process checkpoint verified; admission denied",
-    "candidate_commit": "3609156f585e35d4d9c47e4de0e454d739d8b6d7",
-    "candidate_acceptance": "NOT_OBSERVED",
-    "qualification_commit": "66951991c29dae76795599aaa55c3582e40e2994",
-    "qualification_runs": [
-      46988557500
-    ],
-    "central_ppid_failure_run": 46923819886,
-    "central_ppid_failure": "ROBOTS_UNAVAILABLE_OR_RESTRICTED",
-    "new_candidate_acceptance": "PENDING",
-    "real_run": 46988557543,
-    "real_result": "IPKD bounded PASS; central PPID robots HOLD; OPD generic index no DOM tables; full workflow FAIL"
+    "unit_tests": 8,
+    "assertions": 49,
+    "ipkd": {
+      "candidates": 133,
+      "document_urls": 105,
+      "hash_verified": 7,
+      "cross_process": true
+    },
+    "ppid": {
+      "scope": "OPD_ALTERNATE_ONLY",
+      "candidates": 123,
+      "document_urls": 121,
+      "central": "ROBOTS_HOLD"
+    },
+    "candidate_acceptance": "PASS_BOUNDED",
+    "next_candidate_acceptance": "PENDING",
+    "full_m01_acceptance": "OPEN"
   }
 }

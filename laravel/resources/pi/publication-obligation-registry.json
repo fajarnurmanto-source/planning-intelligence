@@ -1,11 +1,30 @@
 {
   "schema": "PI_PUBLICATION_OBLIGATION_REGISTRY_V1",
-  "state": "NORMATIVE_VERIFICATION_REQUIRED",
+  "state": "PROVISION_TEXT_CHECKED_BOUNDED_APPLICABILITY_OPEN",
   "sources": [
     {
-      "title": "UU 14 Tahun 2008 tentang Keterbukaan Informasi Publik",
-      "url": "https://peraturan.bpk.go.id/Details/39047/uu-no-14-tahun-2008",
-      "scope": "general public information obligations; exemptions and scope require verification"
+      "id": "UU14-2008",
+      "title": "UU 14 Tahun 2008",
+      "url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2008/14TAHUN2008UU.htm",
+      "scope": "Article text checked, exceptions and temporal applicability remain subject to review"
+    },
+    {
+      "id": "PERKI1-2021",
+      "title": "Peraturan Komisi Informasi 1 Tahun 2021",
+      "url": "https://komisiinformasi.go.id/pdf/20230306111128-Perki-1-2021.pdf",
+      "scope": "Pages 19–21, periodic information and summary requirements"
+    },
+    {
+      "id": "PP12-2019",
+      "title": "PP 12 Tahun 2019",
+      "url": "https://peraturan.bpk.go.id/Home/Download/94590/PP%20Nomor%2012%20Tahun%202019.pdf",
+      "scope": "Article 214, printed page 138, regional finance information"
+    },
+    {
+      "id": "PMDN2-2026",
+      "title": "Permendagri 2 Tahun 2026",
+      "url": "https://peraturan.bpk.go.id/Details/345979/permendagri-no-2-tahun-2026",
+      "scope": "New public information service regulation; full provision and temporal verification pending; do not rely on superseded 2017 framework"
     }
   ],
   "expected_artifact_families": [
@@ -19,7 +38,122 @@
     "DPA",
     "LKPD",
     "LAKIP",
-    "RUP"
+    "RUP",
+    "RPJPD",
+    "RENSTRA",
+    "DIP",
+    "LRA",
+    "LPPD"
   ],
-  "policy": "Discovery targets only; no assertion of a specific publication obligation or legal noncompliance without provision, applicability and review."
+  "policy": "Artifact hints only; not proof that each complete artifact must be proactively posted or that a specific body is noncompliant. Check exceptions, rights, current/historical applicability and review. No automatic legal or evidence admission.",
+  "as_of": "2026-12-03",
+  "provisions": [
+    {
+      "id": "UU14-9-2-b",
+      "source": "UU14-2008",
+      "locator": "Pasal 9 ayat (1), (2) huruf b",
+      "mode": "PERIODIC_ANNOUNCEMENT",
+      "scope": "Informasi kegiatan dan kinerja badan publik",
+      "artifact_hints": [
+        "RKPD",
+        "RENJA",
+        "RENSTRA",
+        "LAKIP",
+        "LPPD"
+      ]
+    },
+    {
+      "id": "UU14-9-2-c",
+      "source": "UU14-2008",
+      "locator": "Pasal 9 ayat (1), (2) huruf c",
+      "mode": "PERIODIC_ANNOUNCEMENT",
+      "scope": "Informasi laporan keuangan",
+      "artifact_hints": [
+        "LKPD",
+        "LRA"
+      ]
+    },
+    {
+      "id": "UU14-11-1-a",
+      "source": "UU14-2008",
+      "locator": "Pasal 11 ayat (1) huruf a",
+      "mode": "ALWAYS_AVAILABLE",
+      "scope": "Daftar informasi publik selain yang dikecualikan",
+      "artifact_hints": [
+        "DIP"
+      ]
+    },
+    {
+      "id": "UU14-11-1-cd",
+      "source": "UU14-2008",
+      "locator": "Pasal 11 ayat (1) huruf c–d",
+      "mode": "ALWAYS_AVAILABLE",
+      "scope": "Kebijakan dan dokumen pendukung; rencana kerja proyek serta perkiraan pengeluaran tahunan",
+      "artifact_hints": [
+        "RPJPD",
+        "RPJMD",
+        "RKPD",
+        "RENSTRA",
+        "RENJA",
+        "KUA",
+        "PPAS",
+        "RKA",
+        "APBD",
+        "DPA"
+      ]
+    },
+    {
+      "id": "PERKI1-14-15-program",
+      "source": "PERKI1-2021",
+      "locator": "Pasal 14 ayat (2) huruf b dan Pasal 15 ayat (2), hlm. 19–21",
+      "mode": "PERIODIC_SUMMARY",
+      "scope": "Ringkasan program/kegiatan dengan target, jadwal, sumber dan jumlah anggaran",
+      "artifact_hints": [
+        "RKPD",
+        "RENJA",
+        "RENSTRA",
+        "RKA",
+        "DPA"
+      ]
+    },
+    {
+      "id": "PERKI1-14-15-performance",
+      "source": "PERKI1-2021",
+      "locator": "Pasal 14 ayat (2) huruf c dan Pasal 15 ayat (3), hlm. 19,21",
+      "mode": "PERIODIC_SUMMARY",
+      "scope": "Ringkasan realisasi kegiatan dan capaian",
+      "artifact_hints": [
+        "LAKIP",
+        "LPPD"
+      ]
+    },
+    {
+      "id": "PERKI1-14-15-finance",
+      "source": "PERKI1-2021",
+      "locator": "Pasal 14 ayat (2) huruf d dan Pasal 15 ayat (4), hlm. 19,21",
+      "mode": "PERIODIC_AUDITED_SUMMARY",
+      "scope": "Ringkasan laporan keuangan termasuk rencana dan realisasi anggaran",
+      "artifact_hints": [
+        "APBD",
+        "LRA",
+        "LKPD"
+      ]
+    },
+    {
+      "id": "PP12-214",
+      "source": "PP12-2019",
+      "locator": "Pasal 214 ayat (1)–(2), hlm. 138",
+      "mode": "PUBLIC_ANNOUNCEMENT",
+      "scope": "Informasi keuangan daerah minimal penganggaran, pelaksanaan, laporan keuangan",
+      "artifact_hints": [
+        "KUA",
+        "PPAS",
+        "RKA",
+        "APBD",
+        "DPA",
+        "LRA",
+        "LKPD"
+      ]
+    }
+  ]
 }

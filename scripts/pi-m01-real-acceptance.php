@@ -14,7 +14,7 @@ try {
 if(!app()->environment('testing')||!config('pi_discovery.enabled')||config('pi_discovery.scheduled'))throw new RuntimeException('QA_ENV_HOLD');
 $root=getenv('PI_M01_QA_ROOT');
 $phase=$argv[1]??'';
-if(!in_array($phase,['discover','resume','ppid'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
+if(!in_array($phase,['discover','resume','ppid','dip','regional'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
 if($phase==='discover'&&count(scandir($root))!==2)throw new RuntimeException('EMPTY_QA_ROOT_REQUIRED');
 config(['filesystems.disks.local.root'=>$root,'cache.default'=>'array','queue.default'=>'sync']);
 Storage::forgetDisk('local');
@@ -22,6 +22,18 @@ $disk=Storage::disk('local');
 $service=app(PublicationDiscoveryService::class);
 $frontier=app(PublicationFrontier::class);
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
+if(in_array($phase,['dip','regional'],true)){
+    $seed=$phase==='dip'?'yogyakarta-bappeda-dip':'bantul-ipkd';
+    $first=$service->run($seed,false,1);
+    $candidates=$first['candidates'];
+    $qualified=array_values(array_filter($candidates,static fn(array $c):bool=>$phase==='dip'?in_array('DIP',$c['identity_hints']['type_candidates']??[],true):($c['candidate_kind']??null)==='DETAIL_PAGE'));
+    $linked=count(array_filter($qualified,static fn(array $c):bool=>!empty($c['obligation_hints'])&&($c['obligation_assessment']??null)==='UNASSESSED'));
+    $marker=$phase==='dip'?'PI_M01_DIP':'PI_M01_REGIONAL';
+    $second=$qualified?$service->run($seed,true,2):['downloads'=>[],'frontier_counts'=>[]];
+    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($candidates),'qualified'=>count($qualified),'provision_hint_count'=>$linked,'attempts'=>$first['attempts'],'downloads'=>$second['downloads'],'frontier'=>$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    if(!$qualified||($phase==='dip'&&$linked!==count($qualified))){echo $marker."=HOLD\n";exit(3);}
+    echo $marker."=PASS_BOUNDED_INDEX_ONLY\n";exit(0);
+}
 if($phase==='ppid'){
     $result=$service->run('yogyakarta-ppid',false,5);
     $qualified=array_values(array_filter($result['candidates'],static fn(array $c):bool=>!empty($c['identity_hints']['type_candidates'])));

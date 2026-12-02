@@ -20,7 +20,21 @@ final class OfficialSourceRegistry
              'alternate_indexes'=>[],
              'allowed_hosts'=>['bappeda.jogjakota.go.id','ppid-files.jogjakota.go.id'],
              'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+            ['id'=>'bantul-ipkd','jurisdiction'=>'Kabupaten Bantul','kind'=>'IPKD_DETAIL','url'=>'https://bantulkab.go.id/ipkd.html',
+             'alternate_indexes'=>[],
+             'allowed_hosts'=>['bantulkab.go.id'],
+             'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
         ];
+    }
+    public function obligationHints(array $types):array
+    {
+        $path=dirname(__DIR__,4).'/resources/pi/publication-obligation-registry.json';
+        $data=json_decode(file_get_contents($path),true,64,JSON_THROW_ON_ERROR);
+        $result=[];
+        foreach($data['provisions']??[] as $row){
+            if(array_intersect($types,$row['artifact_hints']))$result[]=['id'=>$row['id'],'source'=>$row['source'],'locator'=>$row['locator'],'mode'=>$row['mode'],'state'=>'DISCOVERY_HINT_ONLY'];
+        }
+        return $result;
     }
     public function get(string $id):array
     {

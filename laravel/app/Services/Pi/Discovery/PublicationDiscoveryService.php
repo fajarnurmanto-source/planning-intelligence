@@ -30,6 +30,12 @@ final class PublicationDiscoveryService
                     if($r['status']!==200||!str_starts_with(strtolower($r['headers']['content-type'][0]??''),'text/html'))throw new \RuntimeException('INDEX_HTTP_OR_MEDIA_HOLD');
                     $receipt=$this->parser->parse($r['body'],$r['final_url'],$allowed,$seed['kind']);
                     $receipt['seed_id']=$seed['id'];$receipt['jurisdiction']=$seed['jurisdiction'];$receipt['requested_url']=$url;$receipt['redirect_trail']=$r['redirect_trail'];
+                    // Provision links guide discovery; they are never legal findings.
+                    foreach($receipt['candidates'] as &$candidate){
+                        $candidate['obligation_hints']=$this->registry->obligationHints($candidate['identity_hints']['type_candidates']??[]);
+                        $candidate['obligation_assessment']='UNASSESSED';
+                    }
+                    unset($candidate);
                     $path=$this->catalogue->persist($receipt,$disk);
                     $diagnostics=['index_sha256'=>$receipt['index_sha256'],'final_url'=>$r['final_url'],'receipt_path'=>$path]+($receipt['diagnostics']??[]);
                     foreach($receipt['candidates'] as $candidate){

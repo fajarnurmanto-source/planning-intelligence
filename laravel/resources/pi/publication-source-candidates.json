@@ -1,19 +1,19 @@
 {
   "schema": "PI_PUBLICATION_SOURCE_CANDIDATES_V1",
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "sources": [
     {
       "jurisdiction": "Kota Yogyakarta",
       "url": "https://bpkad.jogjakota.go.id/page/index/indeks-pengelolaan-keuangan-daerah-ipkd",
       "kind": "ALTERNATE_INDEX",
-      "state": "OFFICIAL_INDEX_CANDIDATE",
-      "automated_acquisition": "NOT_QUALIFIED"
+      "state": "REAL_BOUNDED_INDEX_AND_ACQUISITION_PASS",
+      "automated_acquisition": "BOUNDED_QUARANTINE_ONLY"
     },
     {
       "jurisdiction": "Kabupaten Bantul",
       "url": "https://bantulkab.go.id/ipkd.html",
       "kind": "DETAIL_PAGE_CATALOGUE",
-      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "state": "DETAIL_ADAPTER_CANDIDATE_IMPLEMENTED",
       "automated_acquisition": "NOT_QUALIFIED"
     },
     {
@@ -50,6 +50,30 @@
       "kind": "IPKD",
       "state": "OFFICIAL_INDEX_CANDIDATE",
       "automated_acquisition": "NOT_QUALIFIED"
+    },
+    {
+      "jurisdiction": "Kota Yogyakarta",
+      "url": "https://bpkad.jogjakota.go.id/page/index/ppid-pelaksana",
+      "kind": "PPID_PELAKSANA",
+      "state": "REAL_BOUNDED_INDEX_PASS",
+      "automated_acquisition": "NOT_QUALIFIED",
+      "ci_run": 46990862589
+    },
+    {
+      "jurisdiction": "Kota Yogyakarta",
+      "url": "https://bappeda.jogjakota.go.id/page/index/daftar-informasi-publik",
+      "kind": "DIP",
+      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "automated_acquisition": "NOT_QUALIFIED"
     }
-  ]
+  ],
+  "administrative_scope_baseline": {
+    "provinces": 38,
+    "regencies_and_cities": 514,
+    "total_administrative_units": 552,
+    "source": "https://bangda.kemendagri.go.id/berita/baca_kontent/1765/feature.html",
+    "observed": "2026-11-17",
+    "state": "AGGREGATE_ONLY",
+    "limitation": "Not an autonomous-government denominator; exact codes, Jakarta administrative units, special scope and full roster remain unqualified. Do not compute national coverage from candidate count."
+  }
 }

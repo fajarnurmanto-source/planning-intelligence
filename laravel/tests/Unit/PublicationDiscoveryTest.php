@@ -91,6 +91,22 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertNull($r['candidates'][0]['fiscal_year']);
         self::assertSame('DENIED',$r['production_admission']);
     }
+    public function testBantulDetailCatalogueAndProvisionHints():void
+    {
+        $registry=new OfficialSourceRegistry;
+        $seed=$registry->get('bantul-ipkd');
+        $html='<table><tr><th>Nama Dokumen</th><th>Kategori</th><th>Tahun</th><th>Tanggal</th><th>#</th></tr><tr><td>RKPD Kabupaten Bantul 2027</td><td>Perencanaan</td><td>2026</td><td>24 Jul 2026</td><td><a href="/ipkd/rincian/perencanaan/17905684864482/rkpd-kabupaten-bantul-2027.html">rincian</a></td></tr></table>';
+        $r=(new OfficialIndexParser)->parse($html,$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(1,$r['candidates']);
+        $item=$r['candidates'][0];
+        self::assertSame('DETAIL_PAGE',$item['candidate_kind']);
+        self::assertSame('2026',$item['catalogue_year']);
+        self::assertNull($item['fiscal_year']);
+        $hints=$registry->obligationHints(['DIP']);
+        self::assertSame('ALWAYS_AVAILABLE',$hints[0]['mode']);
+        self::assertSame('DISCOVERY_HINT_ONLY',$hints[0]['state']);
+        self::assertSame([],$registry->obligationHints(['UNKNOWN']));
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;

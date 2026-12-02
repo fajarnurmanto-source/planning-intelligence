@@ -61,3 +61,25 @@ jobs:
           set -o pipefail
           php scripts/pi-m01-real-acceptance.php ppid 2>&1 | tee "$RUNNER_TEMP/pi-m01-ppid.log"
           grep -Exq 'PI_M01_PPID=(PASS_BOUNDED_DISCOVERY|PASS_OPD_ALTERNATE_ONLY)' "$RUNNER_TEMP/pi-m01-ppid.log"
+      - name: Independent real DIP and regional detail catalogue acceptance
+        if: success() || failure()
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          PI_DISCOVERY_ENABLED: 'true'
+          PI_DISCOVERY_SCHEDULED: 'false'
+        run: |
+          set -eu
+          set -o pipefail
+          mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
+          status=0
+          for phase in dip regional; do
+            export PI_M01_QA_ROOT="$(mktemp -d)"
+            php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log" || status=1
+          done
+          exit "$status"
