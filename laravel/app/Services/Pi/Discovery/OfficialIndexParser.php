@@ -9,7 +9,7 @@ use GuzzleHttp\Psr7\UriResolver;
 /** Parse official publication indexes as candidates, never as admitted documents. */
 final class OfficialIndexParser
 {
-    public function parse(string $html,string $source,array $allowedHosts):array
+    public function parse(string $html,string $source,array $allowedHosts,string $profile='IPKD'):array
     {
         if(strlen($html)>8000000||!class_exists(Crawler::class))throw new \RuntimeException('INDEX_PARSER_UNAVAILABLE_OR_LIMIT');
         $crawler=new Crawler($html,$source);
@@ -47,6 +47,27 @@ final class OfficialIndexParser
                     $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'declared_adoption_date'=>$texts[$header['tanggal penetapan']??-1]??null,'declared_upload_date'=>$texts[$header['tanggal unggah']??-1]??null,'index_sha256'=>hash('sha256',$html),'index_year'=>$indexYear,'identity_hints'=>(new PublicationIdentityHints)->classify($label,$url),'fiscal_year'=>null,'document_version'=>null,'state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
                     if(count($out)>2000)throw new \RuntimeException('INDEX_LINK_LIMIT');
                 }
+            }
+        }
+        if($profile==='PPID'){
+            $hash=hash('sha256',$html);
+            foreach($crawler->filter('a[href]') as $anchor){
+                $label=trim(preg_replace('/\s+/u',' ',$anchor->textContent)??'');
+                if($label===''||strlen($label)>1000)continue;
+                $href=trim($anchor->getAttribute('href'));
+                if($href===''||str_starts_with($href,'#'))continue;
+                try{$uri=UriResolver::resolve(new Uri($source),new Uri($href));}catch(\Throwable){continue;}
+                if($uri->getScheme()!=='https'||$uri->getUserInfo()!==''||$uri->getPort()!==null||!in_array(strtolower($uri->getHost()),$allowedHosts,true))continue;
+                // Explicitly labelled planning/fiscal/evaluation PDFs only.
+                if(!preg_match('~\.pdf$~i',$uri->getPath()))continue;
+                $url=(string)$uri->withFragment('');
+                $hints=(new PublicationIdentityHints)->classify($label,$url);
+                if(!$hints['type_candidates']&&!preg_match('/\b(?:sk\s+)?daftar informasi publik\b/iu',$label))continue;
+                $key=hash('sha256',$source."\0".$label."\0".$url);
+                if(isset($seen[$key]))continue;
+                $seen[$key]=true;
+                $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'declared_adoption_date'=>null,'declared_upload_date'=>null,'index_sha256'=>$hash,'index_year'=>null,'identity_hints'=>$hints,'fiscal_year'=>null,'document_version'=>null,'state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
+                if(count($out)>2000)throw new \RuntimeException('INDEX_LINK_LIMIT');
             }
         }
         return ['state'=>$out?'DISCOVERY_CANDIDATES':'INDEX_SCHEMA_OR_EMPTY_HOLD','candidates'=>$out,'index_sha256'=>hash('sha256',$html),'numeric_admission'=>0,'production_admission'=>'DENIED'];

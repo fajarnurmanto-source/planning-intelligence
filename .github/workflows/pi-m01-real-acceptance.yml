@@ -44,3 +44,20 @@ jobs:
           php scripts/pi-m01-real-acceptance.php resume 2>&1 | tee "$RUNNER_TEMP/pi-m01-real.log"
           grep -q '^PI_M01_REAL_RECEIPT={' "$RUNNER_TEMP/pi-m01-real.log"
           grep -qx 'PI_M01_REAL_IPKD_ACQUISITION=PASS_BOUNDED_SAMPLE' "$RUNNER_TEMP/pi-m01-real.log"
+      - name: Real PPID catalogue discovery
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          PI_DISCOVERY_ENABLED: 'true'
+          PI_DISCOVERY_SCHEDULED: 'false'
+        run: |
+          set -eu
+          export PI_M01_QA_ROOT="$(mktemp -d)"
+          set -o pipefail
+          php scripts/pi-m01-real-acceptance.php ppid 2>&1 | tee "$RUNNER_TEMP/pi-m01-ppid.log"
+          grep -qx 'PI_M01_PPID=PASS_BOUNDED_DISCOVERY' "$RUNNER_TEMP/pi-m01-ppid.log"

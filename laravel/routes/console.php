@@ -255,7 +255,7 @@ Artisan::command('pi:discovery:run {seed=yogyakarta-ipkd} {--budget=4} {--quaran
     if(!config('pi_discovery.enabled',false)){$this->warn('PI_DISCOVERY_DISABLED');return 2;}
     $result=app(\App\Services\Pi\Discovery\PublicationDiscoveryService::class)->run((string)$this->argument('seed'),(bool)$this->option('quarantine'),(int)$this->option('budget'));
     $this->line(json_encode(['state'=>$result['state'],'candidates'=>count($result['candidates']),'downloads'=>count($result['downloads']),'receipt_path'=>$result['receipt_path'],'production_admission'=>'DENIED'],JSON_THROW_ON_ERROR));
-    return $result['candidates']?0:3;
+    return $result['candidates']||array_filter($result['downloads'],static fn(array $d):bool=>in_array($d['state'],['DOCUMENT_HASH_VERIFIED_QUARANTINE','LANDING_PAGE_RESOLVED_CANDIDATES'],true))?0:3;
 })->purpose('Discover official publication candidates and optionally quarantine PDF bytes');
 if(config('pi_discovery.enabled',false)&&config('pi_discovery.scheduled',false)){
     Schedule::job(new \App\Jobs\Pi\DiscoverOfficialPublications('yogyakarta-ipkd'))->dailyAt('04:10')->timezone('Asia/Jakarta')->withoutOverlapping();

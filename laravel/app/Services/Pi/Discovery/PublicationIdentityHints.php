@@ -8,7 +8,7 @@ final class PublicationIdentityHints
     public function classify(string $label,string $url):array
     {
         $s=mb_strtolower($label);
-        $types=['KUA'=>'\bkua\b|kebijakan umum anggaran','PPAS'=>'\bppas\b|prioritas dan plafon anggaran','RPJMD'=>'\brpjmd\b|rencana pembangunan jangka menengah daerah','RKPD'=>'\brkpd\b|rencana kerja pemerintah daerah','RENJA'=>'\brenja\b|rencana kerja perangkat daerah','RKA'=>'\brka\b','DPA'=>'\bdpa\b','LKPD'=>'\blkpd\b|laporan keuangan pemerintah daerah','APBD'=>'\bapbd\b','LAKIP'=>'\blakip\b|\blkjip\b|laporan akuntabilitas','RUP'=>'\brup\b|rencana umum pengadaan'];
+        $types=['KUA'=>'\bkua\b|kebijakan umum anggaran','PPAS'=>'\bppas\b|prioritas dan plafon anggaran','RPJMD'=>'\brpjmd\b|rencana pembangunan jangka menengah daerah','RKPD'=>'\brkpd\b|rencana kerja pemerintah daerah','RENJA'=>'\brenja\b|rencana kerja perangkat daerah','RKA'=>'\brka\b','DPA'=>'\bdpa\b','LKPD'=>'\blkpd\b|laporan keuangan pemerintah daerah','APBD'=>'\bapbd\b|anggaran pendapatan dan belanja daerah','LRA'=>'\blra\b|laporan realisasi anggaran','LPPD'=>'\blppd\b|laporan penyelenggaraan pemerintah(?:an)? daerah','LAKIP'=>'\blakip\b|\blkjip\b|laporan akuntabilitas','RUP'=>'\brup\b|rencana umum pengadaan'];
         $hits=[];foreach($types as $type=>$pattern)if(preg_match('~'.$pattern.'~u',$s))$hits[]=$type;
         // A KUA/PPAS title can legitimately contain APBD; do not collapse KUA and PPAS.
         if(in_array('KUA',$hits,true)||in_array('PPAS',$hits,true))$hits=array_values(array_diff($hits,['APBD']));

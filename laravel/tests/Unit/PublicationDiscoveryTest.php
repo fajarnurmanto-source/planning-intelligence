@@ -24,6 +24,25 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertNotEmpty((new LinkUrlParser)->extractUrls($html,$seed['url']));
         self::assertFalse((new RobotsTxt("User-agent: *".PHP_EOL."Disallow: /private".PHP_EOL))->allows('https://jogjakota.go.id/private','PlanningIntelligence'));
     }
+    public function testPpidLabelledPdfCandidatesOnly():void
+    {
+        $seed=(new OfficialSourceRegistry)->get('yogyakarta-ppid');
+        $html='<p><a href="https://ppid-files.jogjakota.go.id/apbd.pdf">Penjabaran Anggaran Pendapatan dan Belanja Daerah tahun 2026</a></p>'
+            .'<p><a href="https://ppid-files.jogjakota.go.id/lra.pdf">Laporan Realisasi Anggaran 2025</a></p>'
+            .'<p><a href="https://ppid-files.jogjakota.go.id/dip.pdf">SK Daftar Informasi Publik 2026</a></p>'
+            .'<a href="https://ppid-files.jogjakota.go.id/other.pdf">Profil pegawai</a>'
+            .'<a href="https://unapproved.example/apbd.pdf">APBD</a>'
+            .'<a href="https://ppid.jogjakota.go.id/fo/private">APBD</a>';
+        $r=(new OfficialIndexParser)->parse($html,$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(3,$r['candidates']);
+        self::assertContains('APBD',$r['candidates'][0]['identity_hints']['type_candidates']);
+        self::assertContains('LRA',$r['candidates'][1]['identity_hints']['type_candidates']);
+        foreach($r['candidates'] as $item){
+            self::assertNull($item['fiscal_year']);
+            self::assertSame('UNASSESSED',$item['rights']);
+        }
+        self::assertSame('DENIED',$r['production_admission']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;

@@ -14,7 +14,7 @@ try {
 if(!app()->environment('testing')||!config('pi_discovery.enabled')||config('pi_discovery.scheduled'))throw new RuntimeException('QA_ENV_HOLD');
 $root=getenv('PI_M01_QA_ROOT');
 $phase=$argv[1]??'';
-if(!in_array($phase,['discover','resume'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
+if(!in_array($phase,['discover','resume','ppid'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
 if($phase==='discover'&&count(scandir($root))!==2)throw new RuntimeException('EMPTY_QA_ROOT_REQUIRED');
 config(['filesystems.disks.local.root'=>$root,'cache.default'=>'array','queue.default'=>'sync']);
 Storage::forgetDisk('local');
@@ -22,6 +22,13 @@ $disk=Storage::disk('local');
 $service=app(PublicationDiscoveryService::class);
 $frontier=app(PublicationFrontier::class);
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
+if($phase==='ppid'){
+    $result=$service->run('yogyakarta-ppid',false,2);
+    $qualified=array_values(array_filter($result['candidates'],static fn(array $c):bool=>!empty($c['identity_hints']['type_candidates'])));
+    echo 'PI_M01_PPID_RECEIPT='.json_encode(['candidates'=>count($result['candidates']),'planning_fiscal_candidates'=>count($qualified),'attempts'=>$result['attempts'],'frontier'=>$result['frontier_counts'],'production_admission'=>'DENIED'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    if(!$qualified){echo "PI_M01_PPID=HOLD\n";exit(3);}
+    echo "PI_M01_PPID=PASS_BOUNDED_DISCOVERY\n";exit(0);
+}
 if($phase==='discover'){
     $first=$service->run('yogyakarta-ipkd',false,2);
     $a=$frontier->load($disk,'yogyakarta-ipkd');

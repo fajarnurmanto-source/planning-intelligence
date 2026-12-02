@@ -49,9 +49,10 @@ final class PublicationFrontier
         foreach($state['items'] as $key=>$item){
             if($item['kind']!==$kind||!in_array($item['status'],['PENDING','RETRY','COMPLETE'],true)||$item['next_at']>$now)continue;
             $out[$key]=$item;
-            if(count($out)>=$limit)break;
         }
-        return $out;
+        // Oldest due item first; stable ties preserve discovery order.
+        uasort($out,static fn(array $a,array $b):int=>$a['next_at']<=>$b['next_at']);
+        return array_slice($out,0,$limit,true);
     }
     public function complete(array &$state,string $key,array $result,int $now):void
     {

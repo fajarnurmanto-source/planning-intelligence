@@ -28,7 +28,7 @@ final class PublicationDiscoveryService
                 try{
                     $r=$this->http->get($url,$allowed);
                     if($r['status']!==200||!str_starts_with(strtolower($r['headers']['content-type'][0]??''),'text/html'))throw new \RuntimeException('INDEX_HTTP_OR_MEDIA_HOLD');
-                    $receipt=$this->parser->parse($r['body'],$r['final_url'],$allowed);
+                    $receipt=$this->parser->parse($r['body'],$r['final_url'],$allowed,$seed['kind']);
                     $receipt['seed_id']=$seed['id'];$receipt['jurisdiction']=$seed['jurisdiction'];$receipt['requested_url']=$url;$receipt['redirect_trail']=$r['redirect_trail'];
                     $path=$this->catalogue->persist($receipt,$disk);
                     foreach($receipt['candidates'] as $candidate){
