@@ -42,12 +42,12 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "REAL_DIRECTORY_533_MATCHED_527_HTTPS_BIMA_KULONPROGO_NEW_SEEDS_PENDING"
+      "state": "NATIONAL_533_MATCHED_527_HTTPS_PERSISTENT_PORTAL_PROBE_IMPLEMENTED_ACCEPTANCE_PENDING"
     },
     {
       "id": "M01.09",
       "required": "Scheduled refresh and verified change detection",
-      "state": "FINGERPRINT_AND_REAL_REFRESH_QA_RATE_WINDOW_FIX_PENDING"
+      "state": "REAL_ARCHIVE_REFRESH_UNCHANGED_HASH_AND_FINGERPRINT_PASS_BOUNDED_SCHEDULER_RUNTIME_OPEN"
     },
     {
       "id": "M01.10",
@@ -172,13 +172,22 @@
       "verified": 5,
       "unresolved": 0,
       "scope": "OBSERVED_ARCHIVE_INDEX_ONLY",
-      "refresh": "DOMAIN_RATE_LIMIT_HOLD"
+      "refresh": {
+        "commit": "29143fd5bf694659f14938cd57ae462252365ee3",
+        "ci_run": 46995101974,
+        "state": "REAL_REFRESH_OBSERVED",
+        "natural_rate_cooldown_seconds": 34,
+        "hash_change": false,
+        "candidate_change": "UNCHANGED",
+        "scheduler_runtime": "OPEN"
+      }
     },
     "detail_acquisition": {
       "ci_run": 46993940810,
       "bytes": 48068498,
       "sha256": "4240afbe9a4ea043e428a90fc23fcab481b17704f859c05ce854c4cebc93be91",
-      "scope": "QUARANTINE_ONLY"
+      "scope": "QUARANTINE_ONLY",
+      "second_verified_children": 2
     },
     "latest_source_candidate": {
       "commit": "29143fd5bf694659f14938cd57ae462252365ee3",
@@ -192,6 +201,10 @@
       "bima": "Four exact observed original/amendment parent and annex URLs; quarantine only; no content rights or relation inferred",
       "kulonprogo": "Observed measurement-year 2025 catalogue; preserve fiscal year null",
       "acceptance": "PENDING"
+    },
+    "portal_probe": {
+      "state": "IMPLEMENTED_ACCEPTANCE_PENDING",
+      "scope": "bounded exact-host portal navigation; no acquisition authority"
     }
   }
 }

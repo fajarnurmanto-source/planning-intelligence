@@ -211,6 +211,20 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertNull($a['candidates'][0]['fiscal_year']);
         self::assertSame('5 Agustus 2024',$a['candidates'][0]['declared_upload_date']);
     }
+    public function testPortalNavigationRetainsCrossHostWithoutAuthorizing():void
+    {
+        $r=new OfficialSourceRegistry;
+        $portal=['state'=>'DIRECTORY_PORTAL_CANDIDATE','jurisdiction_code'=>'3402','jurisdiction'=>'Kabupaten Bantul','url'=>'https://bantulkab.go.id'];
+        $html='<title>Pemerintah Kabupaten Bantul</title><a href="/ipkd.html">IPKD</a><a href="https://ppid.bantulkab.go.id/">PPID</a><a href="https://evil.example/">IPKD</a><a href="/other">Berita</a><a href="http://bantulkab.go.id/ppid">PPID</a>';
+        $d=$r->portalIndexCandidates($portal,$html,'https://bantulkab.go.id/');
+        self::assertSame('PORTAL_NAVIGATION_EVIDENCE',$d['qualification']);
+        self::assertSame(1,$d['same_host_links']);
+        self::assertSame(1,$d['cross_host_links']);
+        self::assertSame('NOT_QUALIFIED',$d['candidates'][1]['automated_acquisition']);
+        self::assertSame('DENIED',$d['production_admission']);
+        $d=$r->portalIndexCandidates($portal,'<title>Different publisher</title><a href="/ipkd.html">IPKD</a>','https://bantulkab.go.id/');
+        self::assertSame('REVIEW_REQUIRED',$d['qualification']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;

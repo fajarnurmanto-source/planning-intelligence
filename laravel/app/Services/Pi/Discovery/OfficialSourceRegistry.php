@@ -150,6 +150,95 @@ final class OfficialSourceRegistry
         $missing=array_values(array_map('strval',array_diff(array_keys($roster['map']),array_keys($matched))));
         return ['state'=>$matched?'DIRECTORY_DISCOVERY_PARTIAL':'DIRECTORY_DISCOVERY_HOLD','administrative_units'=>count($roster['map']),'matched_portals'=>count($matched),'https_candidates'=>count($https),'http_only_holds'=>count($matched)-count($https),'unmatched_codes'=>$missing,'portal_candidates'=>array_values($matched),'attempts'=>$attempts,'index_receipts'=>$receipts,'acquisition_coverage'=>'NOT_ASSESSED','official_roster_reconciliation'=>'OPEN','production_admission'=>'DENIED'];
     }
+    /** Portal navigation is a source candidate only. No automatic acquisition permission. */
+    public function portalIndexCandidates(array $portal,string $html,string $source):array
+    {
+        if(strlen($html)>8000000||($portal['state']??null)!=='DIRECTORY_PORTAL_CANDIDATE')throw new \RuntimeException('PORTAL_SCOPE_HOLD');
+        $row=$this->administrativeRoster()['map'][$portal['jurisdiction_code']??'']??null;
+        $host=parse_url($portal['url']??'',PHP_URL_HOST);
+        if(!$row||($portal['jurisdiction']??null)!==$row['name']||!is_string($host)||!preg_match('/\A(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+go\.id\z/D',$host))throw new \RuntimeException('PORTAL_IDENTITY_HOLD');
+        (new SecurePublicationHttp)->host($source,[$host]);
+        $crawler=new \Symfony\Component\DomCrawler\Crawler($html,$source);
+        $sha=hash('sha256',$html);$metadata=[];
+        foreach($crawler->filter('title,h1,meta[property="og:site_name"]') as $node){
+            $value=$node->tagName==='meta'?$node->getAttribute('content'):$node->textContent;
+            if(trim($value)!=='')$metadata[]=mb_substr(trim($value),0,180);
+            if(count($metadata)>=10)break;
+        }
+        $identity=false;$name=$this->normalizedName($row['name']);
+        foreach($metadata as $v){
+            $norm=$this->normalizedName($v);
+            if($row['scope']==='PROVINCE'){
+                if(str_contains($norm,'provinsi'.$name)||str_contains($norm,'pemerintah'.$name))$identity=true;
+            }elseif(str_contains($norm,$name))$identity=true;
+        }
+        $out=[];$seen=0;
+        foreach($crawler->filter('a[href]') as $node){
+            if(++$seen>5000)break;
+            $label=trim(preg_replace('/\s+/u',' ',$node->textContent)??'');
+            if($label===''||strlen($label)>500||!preg_match('/\b(?:IPKD|PPID|JDIH|DIP|transparansi|pengelolaan keuangan daerah|informasi publik|dokumen perencanaan|dokumen penganggaran|anggaran pendapatan dan belanja daerah)\b/iu',$label))continue;
+            try{$u=\GuzzleHttp\Psr7\UriResolver::resolve(new \GuzzleHttp\Psr7\Uri($source),new \GuzzleHttp\Psr7\Uri(trim($node->getAttribute('href'))))->withFragment('');}catch(\Throwable){continue;}
+            $target=(string)$u;$h=strtolower($u->getHost());
+            if($u->getScheme()!=='https'||$u->getUserInfo()!==''||$u->getPort()!==null||!preg_match('/\A(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+go\.id\z/D',$h)||strlen($target)>4096||preg_match('/[\x00-\x20\x7f\\\\]/',$target)||rtrim($target,'/')===rtrim($source,'/'))continue;
+            // Do not automatically add linked subdomains or cross-government hosts to allowlists.
+            $out[$target]=['url'=>$target,'label'=>$label,'jurisdiction_code'=>$row['code'],'index_url'=>$source,'index_sha256'=>$sha,'state'=>$h===$host?'SAME_HOST_PUBLICATION_NAVIGATION_CANDIDATE':'CROSS_HOST_REVIEW_REQUIRED','rights'=>'UNASSESSED','automated_acquisition'=>'NOT_QUALIFIED'];
+            if(count($out)>=24)break;
+        }
+        $same=count(array_filter($out,static fn($r)=>$r['state']==='SAME_HOST_PUBLICATION_NAVIGATION_CANDIDATE'));
+        return ['state'=>$out?'DISCOVERY_CANDIDATES':'INDEX_SCHEMA_OR_EMPTY_HOLD','source_kind'=>'NATIONAL_PORTAL_NAVIGATION','jurisdiction_code'=>$row['code'],'jurisdiction'=>$row['name'],'index_url'=>$source,'index_sha256'=>$sha,'identity_state'=>$identity?'PORTAL_METADATA_NAME_MATCH':'PORTAL_METADATA_IDENTITY_UNRESOLVED','metadata_titles'=>$metadata,'same_host_links'=>$same,'cross_host_links'=>count($out)-$same,'candidates'=>array_values($out),'qualification'=>$identity&&$same>0?'PORTAL_NAVIGATION_EVIDENCE':'REVIEW_REQUIRED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+    /** Resume bounded navigation probes using the existing persistent frontier and immutable receipts. */
+    public function probeDirectoryPortals(array $receiptPaths,SecurePublicationHttp $http,PublicationCandidateCatalogue $catalogue,PublicationFrontier $frontier,\Illuminate\Filesystem\FilesystemAdapter $disk,int $budget=4):array
+    {
+        if($budget<1||$budget>8||count($receiptPaths)>2)throw new \RuntimeException('PORTAL_PROBE_BUDGET_HOLD');
+        return \Illuminate\Support\Facades\Cache::lock('pi-discovery:seed:national-directory-portals',1800)->block(1,function()use($receiptPaths,$http,$catalogue,$frontier,$disk,$budget){
+            $seed='national-directory-portals';$state=$frontier->load($disk,$seed);$roster=$this->administrativeRoster()['map'];$now=time();
+            $allowedListings=['PROVINCE'=>'https://direktori.info.go.id/search/?tipe=Pemerintah+Provinsi','REGENCY_OR_CITY'=>'https://direktori.info.go.id/search/?tipe=Pemerintah+Daerah'];
+            foreach($receiptPaths as $path){
+                if(!is_string($path)||!preg_match('~\Api/discovery/index/([a-f0-9]{64})\.json\z~D',$path,$m)||!$disk->exists($path))throw new \RuntimeException('DIRECTORY_RECEIPT_PATH_HOLD');
+                $bytes=$disk->get($path);
+                if(!is_string($bytes)||strlen($bytes)>8000000||!hash_equals($m[1],hash('sha256',$bytes)))throw new \RuntimeException('DIRECTORY_RECEIPT_HASH_HOLD');
+                $r=json_decode($bytes,true,64,JSON_THROW_ON_ERROR);$scope=$r['scope']??'';
+                if(($r['source_kind']??null)!=='NATIONAL_PPID_DIRECTORY'||($r['requested_url']??null)!==($allowedListings[$scope]??false)||($r['production_admission']??null)!=='DENIED'||!is_array($r['candidates']??null)||count($r['candidates'])>552)throw new \RuntimeException('DIRECTORY_RECEIPT_SCOPE_HOLD');
+                foreach($r['candidates'] as $portal){
+                    if(($portal['state']??null)!=='DIRECTORY_PORTAL_CANDIDATE')continue;
+                    $row=$roster[$portal['jurisdiction_code']??'']??null;$url=$portal['url']??'';
+                    if(!$row||$row['scope']!==$scope||$row['name']!==($portal['jurisdiction']??null)||($portal['index_sha256']??null)!==($r['index_sha256']??null))throw new \RuntimeException('DIRECTORY_CANDIDATE_BINDING_HOLD');
+                    $host=parse_url($url,PHP_URL_HOST);
+                    if(!is_string($host)||!preg_match('/\A(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+go\.id\z/D',$host))throw new \RuntimeException('DIRECTORY_CANDIDATE_HOST_HOLD');
+                    $http->host($url,[$host]);
+                    $frontier->enqueue($state,'INDEX',$url,$portal+['label'=>$row['name'],'catalogue_receipt_path'=>$path]);
+                }
+            }
+            $frontier->save($disk,$state);$attempts=[];$deadline=microtime(true)+180;
+            foreach($frontier->due($state,'INDEX',$budget,$now) as $key=>$item){
+                if(microtime(true)>$deadline)break;
+                try{
+                    $provenance=array_values($item['provenance']);
+                    if(count(array_unique(array_column($provenance,'jurisdiction_code')))!==1)throw new \RuntimeException('PORTAL_JURISDICTION_AMBIGUITY');
+                    $portal=end($provenance);$url=$item['url'];$host=parse_url($url,PHP_URL_HOST);
+                    $r=$http->get($url,[$host]);
+                    if($r['status']!==200||!str_starts_with(strtolower($r['headers']['content-type'][0]??''),'text/html'))throw new \RuntimeException('PORTAL_HTTP_OR_MEDIA_HOLD');
+                    $receipt=$this->portalIndexCandidates($portal,$r['body'],$r['final_url']);
+                    $receipt['directory_receipt_path']=$portal['catalogue_receipt_path'];$receipt['redirect_trail']=$r['redirect_trail'];
+                    $path=$catalogue->persist($receipt,$disk);
+                    $result=['state'=>'PORTAL_READ','qualification'=>$receipt['qualification'],'receipt_path'=>$path,'sha256'=>$r['sha256'],'jurisdiction_code'=>$portal['jurisdiction_code'],'same_host_links'=>$receipt['same_host_links'],'cross_host_links'=>$receipt['cross_host_links']];
+                    $frontier->complete($state,$key,$result,$now);$attempts[]=$result+['url'=>$url];
+                }catch(\Throwable $e){
+                    $reason=preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'PORTAL_PROBE_UNCLASSIFIED_HOLD';
+                    $frontier->fail($state,$key,$reason,$now);$attempts[]=['url'=>$item['url'],'state'=>'HOLD','reason'=>$reason];
+                }
+                $frontier->save($disk,$state);
+            }
+            $counts=[];$qualified=[];
+            foreach($state['items'] as $item){
+                $counts[$item['status']]=($counts[$item['status']]??0)+1;
+                $last=$item['last_success']??[];
+                if(($last['qualification']??null)==='PORTAL_NAVIGATION_EVIDENCE')$qualified[$last['jurisdiction_code']]=$last['receipt_path'];
+            }
+            return ['state'=>'BOUNDED_PORTAL_PROBE','candidate_urls'=>count($state['items']),'frontier_counts'=>$counts,'navigation_evidence_count'=>count($qualified),'navigation_evidence'=>$qualified,'attempts'=>$attempts,'acquisition_coverage'=>'NOT_ASSESSED','production_admission'=>'DENIED'];
+        });
+    }
     public function get(string $id):array
     {
         foreach($this->seeds() as $seed)if($seed['id']===$id)return $seed;

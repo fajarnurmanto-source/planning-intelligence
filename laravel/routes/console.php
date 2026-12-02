@@ -264,13 +264,22 @@ if(config('pi_discovery.enabled',false)&&config('pi_discovery.scheduled',false))
     }
 }
 
-Artisan::command('pi:discovery:directory',function():int{
+Artisan::command('pi:discovery:directory {--probe=0}',function():int{
     if(!config('pi_discovery.enabled',false)){$this->warn('PI_DISCOVERY_DISABLED');return 2;}
     $r=app(\App\Services\Pi\Discovery\OfficialSourceRegistry::class)->discoverDirectory(
         app(\App\Services\Pi\Discovery\SecurePublicationHttp::class),
         app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),
         \Illuminate\Support\Facades\Storage::disk('local')
     );
+    $budget=(int)$this->option('probe');
+    if($budget!==0){
+        if($budget<1||$budget>8){$this->warn('PORTAL_PROBE_BUDGET_HOLD');return 2;}
+        $r['portal_probe']=app(\App\Services\Pi\Discovery\OfficialSourceRegistry::class)->probeDirectoryPortals(
+            $r['index_receipts'],app(\App\Services\Pi\Discovery\SecurePublicationHttp::class),
+            app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),
+            app(\App\Services\Pi\Discovery\PublicationFrontier::class),\Illuminate\Support\Facades\Storage::disk('local'),$budget
+        );
+    }
     unset($r['portal_candidates']);
     $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
     return $r['matched_portals']>0?0:3;
