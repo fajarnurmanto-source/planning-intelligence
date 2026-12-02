@@ -131,4 +131,30 @@ final class PdfCoordinateEvidenceTest extends TestCase
         self::assertCount(1,$r['rectangles']);
         self::assertSame([10.0,480.0,30.0,500.0],$r['rectangles'][0]['box']);
     }
+
+    public function test_vector_split_code_preserves_fragments_and_rejects_unrelated_digits():void
+    {
+        $svg='<svg viewBox="0 0 900 600">';
+        $rect=static fn($l,$t,$r,$b)=>'<path stroke="black" d="M '.$l.' '.$t.' L '.$r.' '.$t.' L '.$r.' '.$b.' L '.$l.' '.$b.' Z"/>';
+        $head='';
+        for($i=1;$i<=17;$i++){
+            $x=5+($i-1)*50;
+            $svg.=$rect($x,15,$x+50,30).$rect($x,30,$x+50,90).$rect($x,90,$x+50,150);
+            $head.=$this->word((string)$i,$x+15,20);
+        }
+        $svg.='</svg>';
+        $body=$this->word('1.06.01.',57,35,40).$this->word('2.01.',57,45,30).$this->word('0001',57,55,25)
+            .$this->word('22.392.675,00',407,65,40)
+            .$this->word('1.06.01.2.01.00',57,95,40).$this->word('02',57,105,15);
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([$head,$body]),self::SHA,1);
+        $p=$g['pages'][0];
+        $grid=(new \App\Services\Pi\Development\PdfVectorGridEvidence)->parse($svg,$p);
+        $r=(new \App\Services\Pi\Development\PdfVectorTableGeometry)->reconstruct($p,$grid);
+        self::assertCount(1,$r['bands']);
+        self::assertSame('1.06.01.2.01.0001',$r['bands'][0]['code']);
+        self::assertCount(3,$r['bands'][0]['code_word_ids']);
+        self::assertSame('1.06.01. 2.01. 0001',$r['bands'][0]['cells'][1]['raw_text']);
+        self::assertSame(4,$r['mapped_words']);
+        self::assertSame($g['word_count']-4,$r['held_words']);
+    }
 }
