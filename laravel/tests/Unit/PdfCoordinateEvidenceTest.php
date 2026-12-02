@@ -188,5 +188,14 @@ final class PdfCoordinateEvidenceTest extends TestCase
         self::assertSame('NOT_ASSESSED',$r['bands'][0]['cells'][1]['semantic_binding']);
         self::assertCount(1,$r['bands'][1]['cells']);
         self::assertSame($g['word_count'],$r['mapped_words']+$r['held_words']);
+        self::assertSame($g['word_count'],array_sum($r['word_diagnostic_counts']));
+        self::assertSame(3,$r['word_diagnostic_counts']['MAPPED']);
+        self::assertSame(2,$r['word_diagnostic_counts']['UNRESOLVED_SINGLE_INTERVAL']);
+        self::assertSame(1,$r['word_diagnostic_counts']['MULTIPLE_CODE_INTERVALS']);
+        self::assertCount(3,$r['unmapped_cells']);
+        self::assertCount(4,$r['subactivity_budget_diagnostics']);
+        self::assertSame(['MONEY_POSITION_CANDIDATE','UNBOUND_CELL_PRESENT','UNBOUND_CELL_PRESENT','UNBOUND_CELL_PRESENT'],array_column($r['subactivity_budget_diagnostics'],'state'));
+        self::assertSame(['1.06.01.2.01.0001','1.06.01.2.01.0002'],$r['subactivity_budget_diagnostics'][1]['unbound_cells'][0]['candidate_codes']);
+
     }
 }
