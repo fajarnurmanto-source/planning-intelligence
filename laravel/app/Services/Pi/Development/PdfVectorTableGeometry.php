@@ -65,7 +65,8 @@ final class PdfVectorTableGeometry
             $positionCells[]=$c;
             if($starts[0]===2&&$ends[0]===2&&preg_match('/\A\d\.\d{2}\.\d{2}(?:\.\d\.\d{2}(?:\.\d{4})?)?\z/D',$c['text']))$rows[]=$c;
         }
-        // Associate exact common vertical cell intervals; never borrow a value from another row.
+        // First preserve exact matches. Recover contained subcells only for a unique code interval.
+        // Never associate a cell spanning two code rows or conflicting with an occupied column.
         $bands=[];$used=[];
         foreach($rows as $code){
             $cs=[];
@@ -77,8 +78,47 @@ final class PdfVectorTableGeometry
             usort($cs,fn($a,$b)=>$a['column']<=>$b['column']);
             $bands[]=['code'=>$code['text'],'code_evidence_id'=>$code['word_ids'][0],'code_word_ids'=>$code['word_ids'],'cells'=>$cs];
         }
+        $recovered=0;$verticalHolds=0;
+        foreach($positionCells as $c){
+            if(!$c['word_ids']||array_filter($c['word_ids'],static fn($id)=>isset($used[$id])))continue;
+            // Only a strict subset of a code interval is eligible, never a shared rowspan.
+            // All code-column rectangles (including unrecognized codes) are barriers.
+            if($c['column']<=2||$c['column']!==$c['column_end'])continue;
+            $owners=[];
+            foreach($positionCells as $anchor){
+                if($anchor['column']!==2||$anchor['column_end']!==2)continue;
+                $overlap=min($c['box'][3],$anchor['box'][3])-max($c['box'][1],$anchor['box'][1]);
+                if($overlap>0.5)$owners[]=$anchor;
+            }
+            if(count($owners)!==1){$verticalHolds++;continue;}
+            $owner=$owners[0];
+            if($c['box'][1]<$owner['box'][1]-0.5||$c['box'][3]>$owner['box'][3]+0.5){$verticalHolds++;continue;}
+            $matches=[];
+            foreach($bands as $i=>$band)if($band['code_word_ids']===$owner['word_ids'])$matches[]=$i;
+            if(count($matches)!==1){$verticalHolds++;continue;}
+            $i=$matches[0];$conflict=false;
+            // A shorter cell can describe a distinct indicator. Preserve the interval
+            // rather than assigning a semantic role or combining multiple amounts.
+            foreach($bands[$i]['cells'] as $existing){
+                if($existing['column']<=$c['column']&&$existing['column_end']>=$c['column']&&$existing['word_ids']){$conflict=true;break;}
+            }
+            // Reject competing nonempty cells in the same column and owner interval.
+            foreach($positionCells as $other){
+                if($other['path_index']===$c['path_index']||!$other['word_ids'])continue;
+                if($other['column']<=$c['column']&&$other['column_end']>=$c['column']
+                    &&min($other['box'][3],$owner['box'][3])-max($other['box'][1],$owner['box'][1])>0.5){$conflict=true;break;}
+            }
+            if($conflict){$verticalHolds++;continue;}
+            $c['row_binding']='UNIQUE_CONTAINED_INTERVAL';
+            $c['semantic_binding']='NOT_ASSESSED';
+            $bands[$i]['cells'][]=$c;
+            foreach($c['word_ids'] as $id)$used[$id]=true;
+            $recovered+=count($c['word_ids']);
+        }
+        foreach($bands as &$band)usort($band['cells'],static fn($a,$b)=>$a['column']<=>$b['column']);
+        unset($band);
         $mapped=count($used);
         return ['page'=>$page['page'],'state'=>$mapped?'POSITION_CANDIDATE':'HOLD','reason'=>$mapped?'VECTOR_EXACT_ROW_INTERVAL':'VECTOR_NO_CODE_ROWS',
-            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'position_cells'=>$positionCells];
+            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'vertical_recovered_words'=>$recovered,'vertical_held_cells'=>$verticalHolds,'position_cells'=>$positionCells];
     }
 }
