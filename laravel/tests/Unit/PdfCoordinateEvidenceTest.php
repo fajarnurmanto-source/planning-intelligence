@@ -157,4 +157,36 @@ final class PdfCoordinateEvidenceTest extends TestCase
         self::assertSame(4,$r['mapped_words']);
         self::assertSame($g['word_count']-4,$r['held_words']);
     }
+
+    public function test_vertical_subcell_recovery_requires_unique_containment_and_no_competing_amount():void
+    {
+        $rect=static fn($l,$t,$r,$b)=>'<path stroke="black" d="M '.$l.' '.$t.' L '.$r.' '.$t.' L '.$r.' '.$b.' L '.$l.' '.$b.' Z"/>';
+        $svg='<svg viewBox="0 0 900 600">';$head='';
+        for($i=1;$i<=17;$i++){
+            $x=5+($i-1)*50;
+            $svg.=$rect($x,15,$x+50,30);
+            $head.=$this->word((string)$i,$x+15,20);
+        }
+        $svg.=$rect(55,30,105,90).$rect(55,90,105,150)
+            .$rect(405,40,455,60).$rect(405,100,455,120).$rect(405,125,455,145)
+            .$rect(755,70,805,110).'</svg>';
+        $body=$this->word('1.06.01.2.01.0001',57,35,40)
+            .$this->word('1.06.01.2.01.0002',57,95,40)
+            .$this->word('22.392.675,00',407,45,40)
+            .$this->word('100,00',407,105,30)
+            .$this->word('200,00',407,130,30)
+            .$this->word('300,00',757,75,30);
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([$head,$body]),self::SHA,1);
+        $p=$g['pages'][0];
+        $grid=(new \App\Services\Pi\Development\PdfVectorGridEvidence)->parse($svg,$p);
+        $r=(new \App\Services\Pi\Development\PdfVectorTableGeometry)->reconstruct($p,$grid);
+        self::assertSame(3,$r['mapped_words']);
+        self::assertSame(1,$r['vertical_recovered_words']);
+        self::assertSame(3,$r['vertical_held_cells']);
+        self::assertSame('22.392.675,00',$r['bands'][0]['cells'][1]['text']);
+        self::assertSame('UNIQUE_CONTAINED_INTERVAL',$r['bands'][0]['cells'][1]['row_binding']);
+        self::assertSame('NOT_ASSESSED',$r['bands'][0]['cells'][1]['semantic_binding']);
+        self::assertCount(1,$r['bands'][1]['cells']);
+        self::assertSame($g['word_count'],$r['mapped_words']+$r['held_words']);
+    }
 }
