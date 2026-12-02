@@ -115,6 +115,74 @@ final class PdfVectorTableGeometry
             foreach($c['word_ids'] as $id)$used[$id]=true;
             $recovered+=count($c['word_ids']);
         }
+        // Logical continuation: one immediately adjacent physical row, with an
+        // explicitly empty code cell and independently evidenced indicator and budget.
+        // Do not infer a continuation across a gap, page boundary, or occupied code cell.
+        $logicalRecovered=0;$logicalRecords=[];
+        $sameInterval=static fn($a,$b)=>abs($a['box'][1]-$b['box'][1])<=0.5&&abs($a['box'][3]-$b['box'][3])<=0.5;
+        $moneyPattern='/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D';
+        foreach($bands as $i=>$band){
+            if(!preg_match('/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D',$band['code']))continue;
+            $anchors=array_values(array_filter($rows,static fn($c)=>$c['word_ids']===$band['code_word_ids']));
+            if(count($anchors)!==1)continue;
+            $anchor=$anchors[0];
+            $next=array_values(array_filter($positionCells,static fn($c)=>$c['column']===2&&$c['column_end']===2&&abs($c['box'][1]-$anchor['box'][3])<=0.5));
+            if(count($next)!==1||$next[0]['word_ids']||$next[0]['text']!=='')continue;
+            $blank=$next[0];
+            // Blank means geometrically empty, not merely no uniquely assigned words.
+            $blocked=false;
+            foreach($page['words'] as $w){
+                $b=$w['box'];$a=$blank['box'];
+                if(min($b[2],$a[2])-max($b[0],$a[0])>0.25&&min($b[3],$a[3])-max($b[1],$a[1])>0.25){$blocked=true;break;}
+            }
+            if($blocked)continue;
+            foreach($positionCells as $c){
+                if($c['path_index']===$blank['path_index']||$c['column']>2||$c['column_end']<2)continue;
+                if(min($c['box'][3],$blank['box'][3])-max($c['box'][1],$blank['box'][1])>0.5){$blocked=true;break;}
+            }
+            if($blocked)continue;
+            $physical=array_values(array_filter($positionCells,static fn($c)=>$sameInterval($c,$blank)));
+            $byColumn=[];
+            foreach($physical as $c){
+                if($c['column']!==$c['column_end'])continue;
+                $byColumn[$c['column']][]=$c;
+            }
+            // Require an explicit indicator (column 4), and an actual amount (9 or 16).
+            $indicator=$byColumn[4]??[];
+            if(count($indicator)!==1||!$indicator[0]['word_ids']||!preg_match('/\p{L}/u',$indicator[0]['text']))continue;
+            $validMoney=false;
+            foreach([9,16] as $col){
+                $m=$byColumn[$col]??[];
+                if(count($m)===1&&preg_match($moneyPattern,$m[0]['text']))$validMoney=true;
+            }
+            if(!$validMoney)continue;
+            // Require the title on the anchor and no existing populated fiscal cells.
+            $title=array_values(array_filter($band['cells'],static fn($c)=>$c['column']===3&&$c['column_end']===3&&$c['word_ids']));
+            if(count($title)!==1)continue;
+            $occupied=[];
+            foreach($band['cells'] as $c)if($c['word_ids'])for($col=$c['column'];$col<=$c['column_end'];$col++)$occupied[$col]=true;
+            $add=[];
+            foreach($physical as $c){
+                if(!$c['word_ids'])continue;
+                if($c['column']<=3||$c['column']!==$c['column_end']||count($byColumn[$c['column']]??[])!==1||isset($occupied[$c['column']])||array_filter($c['word_ids'],static fn($id)=>isset($used[$id]))){$blocked=true;break;}
+                // Overlapping nonempty cells with different row intervals are competing evidence.
+                foreach($positionCells as $other){
+                    if($other['path_index']===$c['path_index']||!$other['word_ids'])continue;
+                    if($other['column']<=$c['column']&&$other['column_end']>=$c['column']&&min($other['box'][3],$c['box'][3])-max($other['box'][1],$c['box'][1])>0.5){$blocked=true;break;}
+                }
+                if($blocked)break;
+                $c['row_binding']='ADJACENT_EMPTY_CODE_CONTINUATION';
+                $c['semantic_binding']='NOT_ASSESSED';
+                $c['continuation_code_cell']=['box'=>$blank['box'],'path_index'=>$blank['path_index'],'svg_sha256'=>$blank['svg_sha256']];
+                $add[]=$c;
+            }
+            if($blocked||!$add)continue;
+            foreach($add as $c){
+                $bands[$i]['cells'][]=$c;
+                foreach($c['word_ids'] as $id){$used[$id]=true;$logicalRecovered++;}
+            }
+            $logicalRecords[]=['code'=>$band['code'],'code_word_ids'=>$band['code_word_ids'],'anchor_box'=>$anchor['box'],'continuation_box'=>$blank['box'],'columns'=>array_column($add,'column')];
+        }
         foreach($bands as &$band)usort($band['cells'],static fn($a,$b)=>$a['column']<=>$b['column']);
         unset($band);
         $cellDiagnostics=[];$budgetDiagnostics=[];
@@ -149,6 +217,6 @@ final class PdfVectorTableGeometry
         }
         $mapped=count($used);
         return ['page'=>$page['page'],'state'=>$mapped?'POSITION_CANDIDATE':'HOLD','reason'=>$mapped?'VECTOR_EXACT_ROW_INTERVAL':'VECTOR_NO_CODE_ROWS',
-            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'vertical_recovered_words'=>$recovered,'vertical_held_cells'=>$verticalHolds,'position_cells'=>$positionCells,'word_diagnostic_counts'=>$counts,'unmapped_cells'=>$cellDiagnostics,'subactivity_budget_diagnostics'=>$budgetDiagnostics];
+            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'logical_recovered_words'=>$logicalRecovered,'logical_records'=>$logicalRecords,'vertical_recovered_words'=>$recovered,'vertical_held_cells'=>$verticalHolds,'position_cells'=>$positionCells,'word_diagnostic_counts'=>$counts,'unmapped_cells'=>$cellDiagnostics,'subactivity_budget_diagnostics'=>$budgetDiagnostics];
     }
 }
