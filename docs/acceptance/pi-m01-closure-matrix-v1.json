@@ -7,7 +7,7 @@
     {
       "id": "M01.01",
       "required": "Actual IPKD catalogue and download with provenance",
-      "state": "REAL_WORKFLOW_ADDED"
+      "state": "BOUNDED_REAL_SAMPLE_PASS"
     },
     {
       "id": "M01.02",
@@ -22,12 +22,12 @@
     {
       "id": "M01.04",
       "required": "Recovery from failed endpoint with independent fallback evidence",
-      "state": "OPEN"
+      "state": "PARTIAL_REAL_INDEX_RECOVERY"
     },
     {
       "id": "M01.05",
       "required": "Alternative official sources with verified identity",
-      "state": "OPEN"
+      "state": "REAL_ALTERNATE_INDEX_PASS_IDENTITY_OPEN"
     },
     {
       "id": "M01.06",
@@ -37,7 +37,7 @@
     {
       "id": "M01.07",
       "required": "Persisted frontier resume and historical coverage",
-      "state": "REAL_WORKFLOW_ADDED"
+      "state": "SAME_PROCESS_FRONTIER_REOPEN_PASS_CROSS_PROCESS_OPEN"
     },
     {
       "id": "M01.08",
@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "PARTIAL"
+      "state": "REAL_QUARANTINE_HASH_PASS_SECURITY_ASSURANCE_OPEN"
     },
     {
       "id": "M01.12",
@@ -65,5 +65,10 @@
       "state": "OPEN"
     }
   ],
-  "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified."
+  "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
+  "latest_evidence": {
+    "commit": "5b5cac80a5e7edc730b7be257b34d93a1932719e",
+    "ci_run": 46908592753,
+    "receipt": "docs/acceptance/pi-m01-real-ipkd-20261202.json"
+  }
 }
