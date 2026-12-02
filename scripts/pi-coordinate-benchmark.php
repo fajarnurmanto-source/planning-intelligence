@@ -14,7 +14,7 @@ try{
         echo json_encode($g,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;exit(3);
     }
     $r=(new PdfNumberedTableGeometry)->reconstruct($g);
-    $summary=[];$money=[];$vectorAttempts=[];
+    $summary=[];$money=[];$vectorAttempts=[];$diagnostics=[];
     $vector=new \App\Services\Pi\Development\PdfVectorGridEvidence;
     $geometry=new \App\Services\Pi\Development\PdfVectorTableGeometry;
     foreach($r['pages'] as $i=>$p){
@@ -23,6 +23,10 @@ try{
             $grid=$vector->readPage($argv[1],$sha,$g['pages'][$i]);
             $alt=$geometry->reconstruct($g['pages'][$i],$grid);
             $vectorAttempts[]=['page'=>$p['page'],'attempts'=>$grid['attempts'],'state'=>$alt['state'],'reason'=>$alt['reason']];
+            $diagnostics[]=['page'=>$p['page'],'state'=>$alt['state'],'reason'=>$alt['reason'],
+                'word_counts'=>$alt['word_diagnostic_counts']??null,'unmapped_cells'=>$alt['unmapped_cells']??[],
+                'subactivity_budgets'=>$alt['subactivity_budget_diagnostics']??[],
+                'vertical_recovered_words'=>$alt['vertical_recovered_words']??0,'vertical_held_cells'=>$alt['vertical_held_cells']??0];
             if($alt['mapped_words']>0){
                 $r['mapped_words']+=$alt['mapped_words']-$p['mapped_words'];
                 $r['held_words']+=$alt['held_words']-$p['held_words'];
@@ -37,7 +41,7 @@ try{
     }
     $receipt=['schema'=>'PI_COORDINATE_BENCHMARK_V1','source_sha256'=>$sha,'physical_pages'=>$pages,'engine'=>$g['engine'],
         'attempts'=>$g['attempts'],'vector_attempts'=>$vectorAttempts,'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
-        'candidate_money_cells'=>count($money),'money_candidates'=>$money,'page_summary'=>$summary,'semantic_accuracy'=>'NOT_ASSESSED',
+        'vector_diagnostics'=>$diagnostics,'candidate_money_cells'=>count($money),'money_candidates'=>$money,'page_summary'=>$summary,'semantic_accuracy'=>'NOT_ASSESSED',
         'numeric_admission'=>0,'production_admission'=>'DENIED','qualification'=>'POSITION_CANDIDATES_ONLY'];
     echo json_encode($receipt,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE).PHP_EOL;
 }catch(Throwable $e){fwrite(STDERR,$e->getMessage().PHP_EOL);exit(1);}
