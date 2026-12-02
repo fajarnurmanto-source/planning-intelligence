@@ -9,14 +9,14 @@ final class PdfVectorTableGeometry
     {
         $n=count($page['words']);$hold=static fn($reason)=>['page'=>$page['page'],'state'=>'HOLD','reason'=>$reason,'mapped_words'=>0,'held_words'=>$n,'bands'=>[]];
         if($page['state']!=='GEOMETRY_CANDIDATE'||$grid['state']!=='GRID_CANDIDATE'||$n>5000)return $hold('VECTOR_NOT_QUALIFIED');
-        $rect=$grid['rectangles'];$cells=[];$held=[];
+        $rect=$grid['rectangles'];$cells=[];$held=[];$wordDiagnostics=[];
         foreach($page['words'] as $w){
             $b=$w['box'];$hits=[];
             foreach($rect as $i=>$r){
                 $a=$r['box'];
                 if($b[0]>=$a[0]-0.25&&$b[1]>=$a[1]-0.25&&$b[2]<=$a[2]+0.25&&$b[3]<=$a[3]+0.25)$hits[]=$i;
             }
-            if(count($hits)!==1){$held[]=$w['evidence_id'];continue;}
+            if(count($hits)!==1){$held[]=$w['evidence_id'];$wordDiagnostics[$w['evidence_id']]=count($hits)===0?'NO_RECTANGLE':'MULTIPLE_RECTANGLES';continue;}
             $cells[$hits[0]][]=$w;
         }
         // Require 17 adjacent numbered header cells with a common vertical extent.
@@ -117,8 +117,38 @@ final class PdfVectorTableGeometry
         }
         foreach($bands as &$band)usort($band['cells'],static fn($a,$b)=>$a['column']<=>$b['column']);
         unset($band);
+        $cellDiagnostics=[];$budgetDiagnostics=[];
+        foreach($positionCells as $c){
+            if(!$c['word_ids'])continue;
+            $owners=[];
+            foreach($rows as $anchor){
+                if(min($c['box'][3],$anchor['box'][3])-max($c['box'][1],$anchor['box'][1])>0.5)$owners[]=$anchor['text'];
+            }
+            $mappedCount=count(array_filter($c['word_ids'],static fn($id)=>isset($used[$id])));
+            if($mappedCount===count($c['word_ids']))continue;
+            $reason=count($owners)===0?'NO_RECOGNIZED_CODE_INTERVAL':(count($owners)>1?'MULTIPLE_CODE_INTERVALS':'UNRESOLVED_SINGLE_INTERVAL');
+            if($c['column']!==$c['column_end'])$reason='MERGED_COLUMN_SPAN';
+            if($c['column']===2)$reason='UNRECOGNIZED_CODE_CELL';
+            $cellDiagnostics[]=['column'=>$c['column'],'column_end'=>$c['column_end'],'box'=>$c['box'],'text'=>$c['text'],'word_ids'=>$c['word_ids'],'candidate_codes'=>$owners,'reason'=>$reason,'path_index'=>$c['path_index'],'svg_sha256'=>$c['svg_sha256']];
+            foreach($c['word_ids'] as $id)if(!isset($used[$id]))$wordDiagnostics[$id]=$reason;
+        }
+        foreach($bands as $band){
+            if(!preg_match('/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D',$band['code']))continue;
+            foreach([9,16] as $column){
+                $found=array_values(array_filter($band['cells'],static fn($c)=>$c['column']===$column&&$c['column_end']===$column&&$c['word_ids']));
+                $valid=count($found)===1&&preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$found[0]['text']);
+                $near=array_values(array_filter($cellDiagnostics,static fn($c)=>$c['column']<=$column&&$c['column_end']>=$column&&in_array($band['code'],$c['candidate_codes'],true)));
+                $budgetDiagnostics[]=['code'=>$band['code'],'code_word_ids'=>$band['code_word_ids'],'column'=>$column,'state'=>$valid?'MONEY_POSITION_CANDIDATE':(count($found)>0?'NONCANONICAL_OR_MULTIPLE_VALUE':($near?'UNBOUND_CELL_PRESENT':'NO_NONEMPTY_BOUND_CELL')),'bound_cells'=>$found,'unbound_cells'=>$near];
+            }
+        }
+        $counts=[];
+        foreach($page['words'] as $w){
+            $id=$w['evidence_id'];
+            $reason=isset($used[$id])?'MAPPED':($wordDiagnostics[$id]??'OUTSIDE_QUALIFIED_BODY_OR_HEADER');
+            $counts[$reason]=($counts[$reason]??0)+1;
+        }
         $mapped=count($used);
         return ['page'=>$page['page'],'state'=>$mapped?'POSITION_CANDIDATE':'HOLD','reason'=>$mapped?'VECTOR_EXACT_ROW_INTERVAL':'VECTOR_NO_CODE_ROWS',
-            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'vertical_recovered_words'=>$recovered,'vertical_held_cells'=>$verticalHolds,'position_cells'=>$positionCells];
+            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'vertical_recovered_words'=>$recovered,'vertical_held_cells'=>$verticalHolds,'position_cells'=>$positionCells,'word_diagnostic_counts'=>$counts,'unmapped_cells'=>$cellDiagnostics,'subactivity_budget_diagnostics'=>$budgetDiagnostics];
     }
 }
