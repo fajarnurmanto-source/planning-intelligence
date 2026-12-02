@@ -2835,5 +2835,15 @@
         "name": "Kota Sorong"
       }
     ]
+  },
+  "national_directory": {
+    "source": "https://direktori.info.go.id/",
+    "listings": [
+      "https://direktori.info.go.id/search/?tipe=Pemerintah+Provinsi",
+      "https://direktori.info.go.id/search/?tipe=Pemerintah+Daerah"
+    ],
+    "publisher": "Kementerian Komunikasi dan Informatika (directory footer 2024)",
+    "scope": "Metadata candidates only; no automatic host trust or admission",
+    "state": "PUBLIC_DIRECTORY_OBSERVED_ADAPTER_IMPLEMENTED_ACCEPTANCE_OPEN"
   }
 }

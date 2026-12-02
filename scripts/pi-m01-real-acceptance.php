@@ -14,7 +14,7 @@ try {
 if(!app()->environment('testing')||!config('pi_discovery.enabled')||config('pi_discovery.scheduled'))throw new RuntimeException('QA_ENV_HOLD');
 $root=getenv('PI_M01_QA_ROOT');
 $phase=$argv[1]??'';
-if(!in_array($phase,['discover','resume','ppid','dip','regional','regional-fallback','gunungkidul'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
+if(!in_array($phase,['discover','resume','ppid','dip','regional','regional-fallback','gunungkidul','directory'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
 if($phase==='discover'&&count(scandir($root))!==2)throw new RuntimeException('EMPTY_QA_ROOT_REQUIRED');
 config(['filesystems.disks.local.root'=>$root,'cache.default'=>'array','queue.default'=>'sync']);
 Storage::forgetDisk('local');
@@ -22,6 +22,21 @@ $disk=Storage::disk('local');
 $service=app(PublicationDiscoveryService::class);
 $frontier=app(PublicationFrontier::class);
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
+if($phase==='directory'){
+    $registry=app(\App\Services\Pi\Discovery\OfficialSourceRegistry::class);
+    $result=$registry->discoverDirectory(app(\App\Services\Pi\Discovery\SecurePublicationHttp::class),app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),$disk);
+    $verified=0;$scopes=[];
+    foreach($result['attempts'] as $attempt)if(($attempt['state']??null)==='DISCOVERY_CANDIDATES'){
+        $path=$attempt['receipt_path'];
+        if($disk->exists($path)&&hash_equals(basename($path,'.json'),hash_file('sha256',$disk->path($path)))){$verified++;$scopes[]=$attempt['scope'];}
+    }
+    $result['verified_receipts']=$verified;$result['verified_scopes']=$scopes;
+    $result['sample_portals']=array_slice($result['portal_candidates'],0,5);
+    unset($result['portal_candidates']);
+    echo 'PI_M01_NATIONAL_DIRECTORY_RECEIPT='.json_encode($result,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    if($verified!==2||$result['https_candidates']<20){echo "PI_M01_NATIONAL_DIRECTORY=HOLD\n";exit(3);}
+    echo "PI_M01_NATIONAL_DIRECTORY=PASS_BOUNDED_DIRECTORY\n";exit(0);
+}
 if(in_array($phase,['regional-fallback','gunungkidul'],true)){
     $seed=$phase==='regional-fallback'?'bantul-archives-rkpd':'gunungkidul-ipkd';
     $first=$service->run($seed,false,1);

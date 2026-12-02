@@ -175,6 +175,24 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertSame(13,$r['embedded_annex_candidates'][0]['annex_page']);
         self::assertSame('NOT_PERFORMED',$r['embedded_annex_candidates'][0]['relation_admission']);
     }
+    public function testNationalDirectoryMatchesRosterAndDoesNotGuessHosts():void
+    {
+        $r=new OfficialSourceRegistry;
+        $html='<div><h5>Kabupaten Gunung Kidul</h5><a href="https://gunungkidulkab.go.id">https://gunungkidulkab.go.id</a></div>'
+            .'<div><h5>Kota Yogyakarta</h5><a href="https://jogjakota.go.id">https://jogjakota.go.id</a></div>'
+            .'<div><h5>Kabupaten Sleman</h5><a href="http://slemankab.go.id">http://slemankab.go.id</a></div>'
+            .'<div><h5>Kabupaten Bantul</h5><a href="https://evil.example">https://evil.example</a></div>'
+            .'<div><h5>Kabupaten Kulon Progo</h5><a href="https://wrong.go.id">https://kulonprogokab.go.id</a></div>';
+        $d=$r->directoryCandidates($html,'REGENCY_OR_CITY','https://direktori.info.go.id/search/?tipe=Pemerintah+Daerah');
+        self::assertCount(3,$d['candidates']);
+        self::assertSame(['3403','3404','3471'],array_column($d['candidates'],'jurisdiction_code'));
+        self::assertSame('HTTP_ONLY_HOLD',$d['candidates'][1]['state']);
+        self::assertSame('NOT_QUALIFIED',$d['candidates'][0]['automated_acquisition']);
+        self::assertArrayHasKey(3402,$d['unresolved_codes']);
+        self::assertArrayHasKey(3401,$d['unresolved_codes']);
+        $p=$r->directoryCandidates('<div><h5>DI Yogyakarta</h5><a href="https://jogjaprov.go.id">https://jogjaprov.go.id</a></div>','PROVINCE','https://direktori.info.go.id/search/?tipe=Pemerintah+Provinsi');
+        self::assertSame('34',$p['candidates'][0]['jurisdiction_code']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;

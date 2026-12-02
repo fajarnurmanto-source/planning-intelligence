@@ -263,3 +263,15 @@ if(config('pi_discovery.enabled',false)&&config('pi_discovery.scheduled',false))
             ->name('pi-discovery:'.$seed['id'])->everyFifteenMinutes()->timezone('Asia/Jakarta')->withoutOverlapping(30);
     }
 }
+
+Artisan::command('pi:discovery:directory',function():int{
+    if(!config('pi_discovery.enabled',false)){$this->warn('PI_DISCOVERY_DISABLED');return 2;}
+    $r=app(\App\Services\Pi\Discovery\OfficialSourceRegistry::class)->discoverDirectory(
+        app(\App\Services\Pi\Discovery\SecurePublicationHttp::class),
+        app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),
+        \Illuminate\Support\Facades\Storage::disk('local')
+    );
+    unset($r['portal_candidates']);
+    $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
+    return $r['matched_portals']>0?0:3;
+})->purpose('Discover official regional portal candidates from national PPID directory without granting crawl access');
