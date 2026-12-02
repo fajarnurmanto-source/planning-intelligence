@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/pi-m01-real-acceptance.yml'
       - 'scripts/pi-m01-real-acceptance.php'
+      - 'scripts/pi-m01-content-acceptance.php'
       - 'laravel/app/Services/Pi/Discovery/**'
   workflow_dispatch:
 permissions:
@@ -12,7 +13,7 @@ permissions:
 jobs:
   real-corpus:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -24,6 +25,7 @@ jobs:
           composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
           composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
       - name: Real official source acquisition in isolated QA storage
+        id: ipkd
         env:
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
@@ -37,6 +39,7 @@ jobs:
         run: |
           set -eu
           export PI_M01_QA_ROOT="$(mktemp -d)"
+          echo "PI_M01_IPKD_QA_ROOT=$PI_M01_QA_ROOT" >> "$GITHUB_ENV"
           mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
           set -o pipefail
           php scripts/pi-m01-real-acceptance.php discover 2>&1 | tee "$RUNNER_TEMP/pi-m01-discover.log"
@@ -83,3 +86,13 @@ jobs:
             php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log" || status=1
           done
           exit "$status"
+      - name: Scoped regulatory rights, malware scan and actual native identity evidence
+        if: (success() || failure()) && steps.ipkd.conclusion == 'success'
+        timeout-minutes: 10
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam poppler-utils
+          sudo systemctl stop clamav-freshclam.service || true
+          timeout 240 sudo freshclam --stdout
+          php scripts/pi-m01-content-acceptance.php "$PI_M01_IPKD_QA_ROOT"

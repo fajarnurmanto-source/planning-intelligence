@@ -32,7 +32,7 @@
     {
       "id": "M01.06",
       "required": "Content-bound document identity and version",
-      "state": "NATIVE_CATALOGUE_CONTENT_HEADER_CANDIDATE_IMPLEMENTED_REAL_AUTHORIZED_ACCEPTANCE_OPEN"
+      "state": "SCOPED_REAL_REGULATION_CONTENT_QA_IMPLEMENTED_ACCEPTANCE_PENDING"
     },
     {
       "id": "M01.07",
@@ -57,12 +57,12 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "13_REAL_QUARANTINE_HASHES_PASS_MALWARE_RIGHTS_AND_NEGATIVE_ASSURANCE_OPEN"
+      "state": "SCOPED_PINNED_REGULATION_RIGHTS_AND_CLAMAV_QA_IMPLEMENTED_ACCEPTANCE_PENDING"
     },
     {
       "id": "M01.12",
       "required": "Annex relationships verified from source",
-      "state": "EXPLICIT_ANNEX_HEADER_CANDIDATE_IMPLEMENTED_REAL_AUTHORIZED_ACCEPTANCE_OPEN"
+      "state": "EMBEDDED_EXPLICIT_HEADER_CANDIDATE_QA_IMPLEMENTED_SEPARATE_ANNEX_OPEN"
     }
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
@@ -101,6 +101,13 @@
     },
     "candidate_acceptance": "PASS_BOUNDED",
     "next_candidate_acceptance": "PENDING",
-    "full_m01_acceptance": "OPEN"
+    "full_m01_acceptance": "OPEN",
+    "security_content_candidate": {
+      "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
+      "sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262",
+      "rights_basis": "UU28/2014 Pasal42(b)",
+      "scope": "specific public regulation native prefix QA only",
+      "acceptance": "PENDING"
+    }
   }
 }

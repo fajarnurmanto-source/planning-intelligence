@@ -159,6 +159,22 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertSame('NOT_COMPUTED_FROM_REGISTRATION',$r['actual_acquisition_coverage']);
         self::assertSame('UNASSESSED',$r['autonomous_scope']);
     }
+    public function testCoverPrefixAndEmbeddedAnnexRespectPhysicalPages():void
+    {
+        $sha=str_repeat('A',64);$records=[];
+        foreach([1=>['SALINAN','WALI KOTA YOGYAKARTA','DAERAH ISTIMEWA YOGYAKARTA','PERATURAN DAERAH KOTA YOGYAKARTA','NOMOR 10 TAHUN 2024','TENTANG APBD TAHUN ANGGARAN 2025'],13=>['LAMPIRAN I','PERATURAN DAERAH KOTA YOGYAKARTA','NOMOR 010 TAHUN 2024']] as $page=>$lines){
+            foreach($lines as $i=>$text){
+                $loc='pdf#page='.$page.'/line='.($i+1);
+                $records[]=['document_id'=>'qa','source_sha256'=>$sha,'locator'=>$loc,'kind'=>'pdf_native_text_line','status'=>'EXTRACTED_CANDIDATE','text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text)),'evidence_id'=>strtoupper(hash('sha256',$sha.chr(0).$loc)),'metadata'=>['page_quality'=>'UNVERIFIED_TEXT_AVAILABLE']];
+            }
+        }
+        $c=['schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','format'=>'pdf','document_id'=>'qa','source_sha256'=>$sha,'fragment_count'=>count($records),'coverage'=>['scope'=>'NATIVE_PREFIX_PAGE_SAMPLE'],'numeric_admission'=>0,'production_admission'=>'DENIED','records'=>$records];
+        $r=(new \App\Services\Pi\Discovery\PublicationIdentityHints)->fromCatalogue($c,$sha);
+        self::assertSame('10',$r['headings'][0]['number']);
+        self::assertSame(2025,$r['headings'][0]['fiscal_year']);
+        self::assertSame(13,$r['embedded_annex_candidates'][0]['annex_page']);
+        self::assertSame('NOT_PERFORMED',$r['embedded_annex_candidates'][0]['relation_admission']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;
