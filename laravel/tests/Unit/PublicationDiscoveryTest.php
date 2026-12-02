@@ -152,9 +152,9 @@ final class PublicationDiscoveryTest extends TestCase
     {
         $r=(new OfficialSourceRegistry)->administrativeCoverage();
         self::assertSame(552,$r['administrative_units']);
-        self::assertSame(3,$r['registered_jurisdictions']);
-        self::assertSame(6,$r['registered_seed_count']);
-        self::assertSame(549,$r['unregistered_administrative_units']);
+        self::assertSame(5,$r['registered_jurisdictions']);
+        self::assertSame(8,$r['registered_seed_count']);
+        self::assertSame(547,$r['unregistered_administrative_units']);
         self::assertSame([], $r['unmapped_seeds']);
         self::assertSame('NOT_COMPUTED_FROM_REGISTRATION',$r['actual_acquisition_coverage']);
         self::assertSame('UNASSESSED',$r['autonomous_scope']);
@@ -192,6 +192,24 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertArrayHasKey(3401,$d['unresolved_codes']);
         $p=$r->directoryCandidates('<div><h5>DI Yogyakarta</h5><a href="https://jogjaprov.go.id">https://jogjaprov.go.id</a></div>','PROVINCE','https://direktori.info.go.id/search/?tipe=Pemerintah+Provinsi');
         self::assertSame('34',$p['candidates'][0]['jurisdiction_code']);
+    }
+    public function testBimaSeparatePublicationAndMeasurementYearAdapters():void
+    {
+        $r=new OfficialSourceRegistry;$p=new OfficialIndexParser;
+        $b=$r->get('bima-planning-budget');
+        $html='<table><tr><th>#</th><th>Dokumen</th><th>Upload</th><th>Aksi</th></tr><tr><td>29</td><td>Konsideran Perda APBD 2025</td><td>Desember 2024</td><td><a href="/home2/download/Konsideran_Perda_APBD_2025.pdf">Unduh</a></td></tr><tr><td>27</td><td>Lampiran I Perda APBD 2025</td><td>Desember 2024</td><td><a href="/home2/download/Lampiran_I_Perda_APBD_2025.pdf">Unduh</a></td></tr><tr><td>26</td><td>APBD 2025</td><td></td><td><a href="https://evil.example/a.pdf">Unduh</a></td></tr></table>';
+        $a=$p->parse($html,$b['url'],$b['allowed_hosts'],$b['kind']);
+        self::assertCount(2,$a['candidates']);
+        self::assertTrue($a['candidates'][1]['identity_hints']['annex_hint']);
+        self::assertNull($a['candidates'][1]['document_version']);
+        self::assertSame('Desember 2024',$a['candidates'][0]['declared_upload_date']);
+        $k=$r->get('kulonprogo-ipkd');
+        $html='<table><tr><th>No</th><th>Nama File</th><th>Tanggal Penetapan</th><th>Tanggal Upload</th><th>Lihat/ Download</th></tr><tr><td>1</td><td>Perubahan RKPD 2024</td><td>19 Juli 2024</td><td>5 Agustus 2024</td><td><a href="/files/rkpd.pdf">Download / Lihat</a></td></tr></table>';
+        $a=$p->parse($html,$k['url'],$k['allowed_hosts'],$k['kind']);
+        self::assertCount(1,$a['candidates']);
+        self::assertSame(2025,$a['candidates'][0]['measurement_year_hint']);
+        self::assertNull($a['candidates'][0]['fiscal_year']);
+        self::assertSame('5 Agustus 2024',$a['candidates'][0]['declared_upload_date']);
     }
     public function testOutgoingUrlPolicy():void
     {

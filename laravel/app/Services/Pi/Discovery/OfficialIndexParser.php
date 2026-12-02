@@ -57,36 +57,44 @@ final class OfficialIndexParser
                 if($profile==='IPKD_ACTION'&&in_array('aksi',$lower,true)&&(in_array('dokumen',$lower,true)||in_array('nama dokumen',$lower,true))){
                     $header=array_flip($lower);$recognized++;continue;
                 }
+                if($profile==='IPKD_BIMA'&&in_array('dokumen',$lower,true)&&in_array('upload',$lower,true)&&in_array('aksi',$lower,true)){
+                    $header=array_flip($lower);$recognized++;continue;
+                }
+                if($profile==='IPKD_MEASUREMENT'&&in_array('nama file',$lower,true)&&in_array('tanggal penetapan',$lower,true)&&in_array('tanggal upload',$lower,true)&&in_array('lihat / download',$lower,true)){
+                    $header=array_flip($lower);$recognized++;continue;
+                }
                 // OPD public download catalogue: explicit header contract, not arbitrary table scraping.
                 if($profile==='PPID'&&in_array('tentang',$lower,true)&&in_array('file / url',$lower,true)&&in_array('tanggal',$lower,true)){
                     $header=array_flip($lower);$recognized++;continue;
                 }
                 $opd=$profile==='PPID'&&isset($header['tentang'],$header['file / url']);
                 $detail=$profile==='IPKD_DETAIL'&&isset($header['nama dokumen'],$header['#']);
-                $action=$profile==='IPKD_ACTION'&&isset($header['aksi']);
-                $labelColumn=$detail?$header['nama dokumen']:($opd?($header['tentang']??-1):($header['dokumen']??$header['nama dokumen']??-1));
+                $action=in_array($profile,['IPKD_ACTION','IPKD_BIMA'],true)&&isset($header['aksi']);
+                $measurement=$profile==='IPKD_MEASUREMENT'&&isset($header['nama file'],$header['lihat / download']);
+                $labelColumn=$detail?$header['nama dokumen']:($opd?($header['tentang']??-1):($header['dokumen']??$header['nama dokumen']??$header['nama file']??-1));
                 if(!$header||!isset($texts[$labelColumn]))continue;
                 $label=$texts[$labelColumn];
                 if($opd&&!(new PublicationIdentityHints)->classify($label,$source)['type_candidates']&&!preg_match('/\b(?:sk\s+)?daftar informasi publik\b/iu',$label))continue;
-                if($label==='')continue;
+                if($label===''||($profile==='IPKD_BIMA'&&!(new PublicationIdentityHints)->classify($label,$source)['type_candidates']&&!preg_match('/\b(?:konsideran|lampiran)\b.*\bperaturan daerah\b/iu',$label)))continue;
                 $relevantRows++;
-                $downloadCell=$cells[$detail?$header['#']:($action?$header['aksi']:($opd?($header['file / url']??-1):($header['unduh file']??-1)))]??null;
+                $downloadCell=$cells[$detail?$header['#']:($action?$header['aksi']:($opd?($header['file / url']??-1):($header['unduh file']??$header['lihat / download']??-1)))]??null;
                 if(!$downloadCell)continue;
                 $links=(new Crawler($downloadCell))->filter('a[href]');
                 foreach($links as $a){
                     $downloadLinks++;
-                    if($action&&mb_strtolower(trim($a->textContent))!=='download')continue;
+                    if($action&&!in_array(mb_strtolower(trim($a->textContent)),$profile==='IPKD_BIMA'?['unduh']:['download'],true))continue;
                     $href=trim($a->getAttribute('href'));
                     if($href===''||str_starts_with($href,'#'))continue;
                     try{$uri=UriResolver::resolve(new Uri($source),new Uri($href));}catch(\Throwable){continue;}
                     if($uri->getScheme()!=='https'||$uri->getUserInfo()!==''||$uri->getPort()!==null||!in_array(strtolower($uri->getHost()),$allowedHosts,true))continue;
+                    if($profile==='IPKD_BIMA'&&!preg_match('~^/home[0-9]+/download/[^/]+\.pdf$~i',$uri->getPath()))continue;
                     if($detail&&!preg_match('~^/ipkd/rincian/[a-z]+/[0-9]+/[^/]+\.html$~i',$uri->getPath()))continue;
                     if($opd&&!preg_match('~(?:\.pdf$|^/download/hit/[0-9]+(?:/|$))~i',$uri->getPath()))continue;
                     $url=(string)$uri->withFragment('');
                     $key=hash('sha256',$source."\0".($indexYear??'')."\0".$label."\0".$url."\0".json_encode($texts));
                     if(isset($seen[$key]))continue;
                     $seen[$key]=true;
-                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'declared_adoption_date'=>$texts[$header['tanggal penetapan']??$header['waktu penetapan']??-1]??null,'declared_upload_date'=>$texts[$header['tanggal unggah']??$header['waktu unggah']??-1]??null,'catalogue_date'=>($opd||$detail)?($texts[$header['tanggal']??-1]??null):null,'catalogue_year'=>$detail?($texts[$header['tahun']]??null):null,'candidate_kind'=>$detail?'DETAIL_PAGE':'PUBLICATION_LINK','index_sha256'=>hash('sha256',$html),'index_year'=>$indexYear,'identity_hints'=>(new PublicationIdentityHints)->classify($label,$url),'fiscal_year'=>null,'document_version'=>null,'state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
+                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'declared_adoption_date'=>$texts[$header['tanggal penetapan']??$header['waktu penetapan']??-1]??null,'declared_upload_date'=>$texts[$header['tanggal unggah']??$header['waktu unggah']??$header['tanggal upload']??$header['upload']??-1]??null,'catalogue_date'=>($opd||$detail)?($texts[$header['tanggal']??-1]??null):null,'catalogue_year'=>$detail?($texts[$header['tahun']]??null):null,'candidate_kind'=>$detail?'DETAIL_PAGE':'PUBLICATION_LINK','measurement_year_hint'=>$measurement&&preg_match('~/ipkd/(20\d{2})/~',parse_url($source,PHP_URL_PATH)??'',$ym)?(int)$ym[1]:null,'index_sha256'=>hash('sha256',$html),'index_year'=>$indexYear,'identity_hints'=>(new PublicationIdentityHints)->classify($label,$url),'fiscal_year'=>null,'document_version'=>null,'state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
                     if(count($out)>2000)throw new \RuntimeException('INDEX_LINK_LIMIT');
                 }
             }

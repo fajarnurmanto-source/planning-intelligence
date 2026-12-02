@@ -29,7 +29,7 @@
       "jurisdiction": "Kabupaten Kulon Progo",
       "url": "https://kulonprogokab.go.id/ipkd/2025/",
       "kind": "MEASUREMENT_YEAR_INDEX",
-      "state": "OFFICIAL_INDEX_CANDIDATE",
+      "state": "MEASUREMENT_YEAR_ADAPTER_IMPLEMENTED_ACCEPTANCE_OPEN",
       "automated_acquisition": "NOT_QUALIFIED"
     },
     {
@@ -76,6 +76,13 @@
       "state": "REAL_BOUNDED_INDEX_AND_ACQUISITION_PASS",
       "automated_acquisition": "BOUNDED_QUARANTINE_ONLY",
       "ci_run": 46992539938
+    },
+    {
+      "jurisdiction": "Kabupaten Bima",
+      "url": "https://bimakab.go.id/halaman/61-dokumen-perencanaan-dan-penganggaran-tahun-2024-2025",
+      "kind": "SEPARATE_REGULATION_ANNEX_CATALOGUE",
+      "state": "OFFICIAL_INDEX_OBSERVED_ADAPTER_IMPLEMENTED",
+      "automated_acquisition": "NOT_QUALIFIED"
     }
   ],
   "administrative_scope_baseline": {

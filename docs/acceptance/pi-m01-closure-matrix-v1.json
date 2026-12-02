@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "REAL_DIRECTORY_533_OF_552_MATCHED_527_HTTPS_OFFICIAL_ROSTER_AND_QUALIFIED_ACQUISITION_OPEN"
+      "state": "REAL_DIRECTORY_533_MATCHED_527_HTTPS_BIMA_KULONPROGO_NEW_SEEDS_PENDING"
     },
     {
       "id": "M01.09",
@@ -62,7 +62,7 @@
     {
       "id": "M01.12",
       "required": "Annex relationships verified from source",
-      "state": "REAL_EMBEDDED_ANNEX_I_II_HEADER_MATCH_PASS_BOUNDED_SEPARATE_ANNEX_OPEN"
+      "state": "REAL_EMBEDDED_PASS_BIMA_SEPARATE_PAIR_ACQUISITION_CANDIDATE_OPEN"
     }
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
@@ -187,6 +187,11 @@
       "real_run": 46995101974,
       "real_state": "in_progress",
       "real_conclusion": null
+    },
+    "next_regional_pair": {
+      "bima": "Four exact observed original/amendment parent and annex URLs; quarantine only; no content rights or relation inferred",
+      "kulonprogo": "Observed measurement-year 2025 catalogue; preserve fiscal year null",
+      "acceptance": "PENDING"
     }
   }
 }
