@@ -1,0 +1,34 @@
+{
+  "schema": "PI_LOGICAL_ROW_REAL_CORPUS_ACCEPTANCE_V1",
+  "commit": "58aca1c35d9d076680bae877443d6041977d8243",
+  "ci_run": 46833668342,
+  "ci_conclusion": "success",
+  "source_sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+  "physical_pages": 141,
+  "word_count": 43571,
+  "baseline": {
+    "mapped_words": 4837,
+    "money_candidates": 156
+  },
+  "current": {
+    "mapped_words": 8812,
+    "money_candidates": 316,
+    "logical_records": 80,
+    "logical_words": 3975,
+    "logical_money_candidates": 160
+  },
+  "exact_sample": {
+    "page": 54,
+    "code": "1.06.01.2.01.0001",
+    "column_9": "22.392.675,00",
+    "column_16": "0,00",
+    "state": "PASS"
+  },
+  "scope": "HOSTED_QA_SINGLE_ADJACENT_ROW",
+  "baseline_tuple_preservation": "NOT_VERIFIED",
+  "semantic_accuracy": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "owner_windows_latest": "NOT_PERFORMED",
+  "full_corpus_acceptance": "OPEN"
+}
