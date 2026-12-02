@@ -1,0 +1,21 @@
+{
+  "schema": "PI_OWNER_BASELINE_V1",
+  "commit": "8c1ce688de9e84548d109759bf2b3d18d948bc42",
+  "ci_run": 46794244465,
+  "source_sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+  "owner_receipt": "vector-recovery-receipt-20261202-092730.json",
+  "evidence": "Owner supplied terminal transcript; full receipt not independently inspected",
+  "physical_pages": 141,
+  "word_count": 43571,
+  "mapped_words": 4837,
+  "held_words": 38734,
+  "candidate_money_cells": 156,
+  "page54": {
+    "mapped_words": 95,
+    "held_words": 305,
+    "code_anchored_bands": 8
+  },
+  "semantic_accuracy": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
