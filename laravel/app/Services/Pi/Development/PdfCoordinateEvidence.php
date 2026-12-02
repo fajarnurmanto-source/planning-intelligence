@@ -1,0 +1,101 @@
+<?php
+declare(strict_types=1);
+namespace App\Services\Pi\Development;
+
+use DOMDocument;
+use DOMXPath;
+use RuntimeException;
+use Symfony\Component\Process\Process;
+
+/** Read-only Poppler geometry evidence, not a certified table transcription. */
+final class PdfCoordinateEvidence
+{
+    public function read(string $path,string $sha,int $pages):array
+    {
+        if(!is_file($path)||is_link($path)||!is_readable($path)||filesize($path)>80*1024*1024
+            ||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||strtoupper(hash_file('sha256',$path))!==$sha
+            ||$pages<1||$pages>10000)throw new RuntimeException('PI_COORD_SOURCE_HOLD');
+        $attempts=[];$deadline=hrtime(true)+150_000_000_000;
+        foreach((new NativePdfAnnexIntelligence)->extractorCommands($path) as $candidate){
+            $remaining=($deadline-hrtime(true))/1e9;
+            if($remaining<=0)break;
+            $argv=$candidate['argv'];$idx=array_search('-layout',$argv,true);
+            if($idx===false)throw new RuntimeException('PI_COORD_COMMAND_HOLD');
+            $argv[$idx]='-bbox-layout';$proc=null;
+            try{
+                $proc=new Process($argv);$proc->setTimeout(min(60,$remaining));
+                $xml='';$stderr=0;
+                $proc->run(static function(string $type,string $chunk)use(&$xml,&$stderr,$proc):void{
+                    if($type===Process::OUT){
+                        if(strlen($xml)+strlen($chunk)>40_000_000)throw new RuntimeException('PI_COORD_SIZE_HOLD');
+                        $xml.=$chunk;$proc->clearOutput();
+                    }else{
+                        $stderr+=strlen($chunk);$proc->clearErrorOutput();
+                        if($stderr>65536)throw new RuntimeException('PI_COORD_STDERR_HOLD');
+                    }
+                });
+                if(!$proc->isSuccessful()){$attempts[]=['method'=>$candidate['label'],'state'=>'EXIT_HOLD'];continue;}
+                $r=$this->parse($xml,$sha,$pages);
+                if(strtoupper(hash_file('sha256',$path))!==$sha)throw new RuntimeException('PI_COORD_SOURCE_DRIFT_HOLD');
+                $attempts[]=['method'=>$candidate['label'],'state'=>'GEOMETRY_CANDIDATE'];
+                return $r+['attempts'=>$attempts,'engine'=>$candidate['label']];
+            }catch(\Exception $e){
+                if($e->getMessage()==='PI_COORD_SOURCE_DRIFT_HOLD')throw $e;
+                $attempts[]=['method'=>$candidate['label'],'state'=>'EXTRACT_OR_VALIDATE_HOLD','reason'=>str_starts_with($e->getMessage(),'PI_COORD_')?$e->getMessage():'PROCESS_HOLD'];
+            }finally{if($proc&&$proc->isRunning())$proc->stop(0.5);}
+        }
+        return ['schema'=>'PI_PDF_COORDINATE_V1','source_sha256'=>$sha,'state'=>'NO_VALID_METHOD_HOLD','attempts'=>$attempts,'pages'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    public function parse(string $xml,string $sha,int $expectedPages):array
+    {
+        if(strlen($xml)>40_000_000||!preg_match('//u',$xml)||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)
+            ||$expectedPages<1||$expectedPages>10000)throw new RuntimeException('PI_COORD_CONTRACT_HOLD');
+        // Poppler emits a fixed XHTML doctype; remove only that literal declaration.
+        $xml=preg_replace('~<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1\.0 Transitional//EN"\s+"http://www\.w3\.org/TR/xhtml1/DTD/xhtml1-transitional\.dtd">~','',$xml,1);
+        if(preg_match('/<!\s*(?:DOCTYPE|ENTITY)\b/i',$xml))throw new RuntimeException('PI_COORD_XML_HOLD');
+        $doc=new DOMDocument;$old=libxml_use_internal_errors(true);
+        try{if(!$doc->loadXML($xml,LIBXML_NONET))throw new RuntimeException('PI_COORD_XML_HOLD');}
+        finally{libxml_clear_errors();libxml_use_internal_errors($old);}
+        $xp=new DOMXPath($doc);
+        $nodes=$xp->query('//*[local-name()="page"]');
+        if($nodes->length!==$expectedPages)throw new RuntimeException('PI_COORD_PAGE_COUNT_HOLD');
+        $pages=[];$total=0;
+        foreach($nodes as $i=>$page){
+            $w=$this->number($page->getAttribute('width'));$h=$this->number($page->getAttribute('height'));
+            if($w<=0||$h<=0||$w>20000||$h>20000)throw new RuntimeException('PI_COORD_DIMENSIONS_HOLD');
+            $words=[];$lines=[];$seen=[];$overlaps=0;
+            foreach($xp->query('.//*[local-name()="line"]',$page) as $j=>$line){
+                $ids=[];
+                foreach($xp->query('./*[local-name()="word"]',$line) as $word){
+                    if(++$total>250000)throw new RuntimeException('PI_COORD_WORD_LIMIT_HOLD');
+                    $b=array_map(fn($a)=>$this->number($word->getAttribute($a)),['xMin','yMin','xMax','yMax']);
+                    if($b[0]<-1||$b[1]<-1||$b[2]>$w+1||$b[3]>$h+1||$b[2]<=$b[0]||$b[3]<=$b[1])
+                        throw new RuntimeException('PI_COORD_BOX_HOLD');
+                    $text=$word->textContent;
+                    if($text===''||strlen($text)>65536)throw new RuntimeException('PI_COORD_WORD_HOLD');
+                    $loc='pdf#page='.($i+1).'/word='.(count($words)+1);
+                    $id=strtoupper(hash('sha256',$sha."\0".$loc));
+                    $key=json_encode([$b,$text],JSON_THROW_ON_ERROR);
+                    if(isset($seen[$key]))$overlaps++;
+                    $seen[$key]=true;
+                    $words[]=['evidence_id'=>$id,'locator'=>$loc,'text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text)),'box'=>$b];
+                    $ids[]=$id;
+                }
+                if($ids)$lines[]=['line'=>$j+1,'word_ids'=>$ids];
+            }
+            if(count($words)!==$xp->query('.//*[local-name()="word"]',$page)->length)throw new RuntimeException('PI_COORD_WORD_DENOMINATOR_HOLD');
+            $pages[]=['page'=>$i+1,'width'=>$w,'height'=>$h,'orientation'=>$w>$h?'LANDSCAPE':'PORTRAIT_OR_SQUARE',
+                'words'=>$words,'lines'=>$lines,'exact_duplicate_box_count'=>$overlaps,
+                'state'=>!$words?'OCR_REQUIRED':($overlaps?'OVERLAP_REVIEW_REQUIRED':'GEOMETRY_CANDIDATE')];
+        }
+        return ['schema'=>'PI_PDF_COORDINATE_V1','source_sha256'=>$sha,'state'=>'CANDIDATE_ONLY','physical_pages'=>$expectedPages,'word_count'=>$total,
+            'pages'=>$pages,'rotation_correction'=>'NOT_PERFORMED','grid_detection'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    private function number(string $v):float
+    {
+        if(!preg_match('/\A-?\d+(?:\.\d+)?\z/D',$v)||!is_finite((float)$v))throw new RuntimeException('PI_COORD_NUMBER_HOLD');
+        return (float)$v;
+    }
+}
