@@ -1,6 +1,6 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "audit_head": "a1da78b5c6ff29c69bf7edf39e2487cbcf8a19e8",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
@@ -155,73 +155,85 @@
       "id": "M01.01",
       "name": "IPKD adapter",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "CAPABILITY_GAP"
+      "classification": "CAPABILITY_GAP",
+      "evidence_state": "BOUNDED_REAL_SAMPLE_PASS"
     },
     {
       "id": "M01.02",
       "name": "PPID/DIP discovery",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "CAPABILITY_GAP"
+      "classification": "CAPABILITY_GAP",
+      "evidence_state": "REAL_DIP_AND_BANTUL_DETAIL_TO_PDF_48068498_BYTES_PASS_BOUNDED"
     },
     {
       "id": "M01.03",
       "name": "Publication obligation catalogue",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "CAPABILITY_GAP"
+      "classification": "CAPABILITY_GAP",
+      "evidence_state": "PROVISION_LINKS_REAL_DIP_5_BANTUL_808_PASS_FULL_APPLICABILITY_OPEN"
     },
     {
       "id": "M01.04",
       "name": "Broken link recovery",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "DEFECT_EXTERNAL"
+      "classification": "DEFECT_EXTERNAL",
+      "evidence_state": "REAL_BOUNDED_ALTERNATE_YOGYAKARTA_AND_BANTUL_ACQUISITION_PASS"
     },
     {
       "id": "M01.05",
       "name": "Official alternative source resolution",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "CAPABILITY_GAP"
+      "classification": "CAPABILITY_GAP",
+      "evidence_state": "REAL_BOUNDED_OFFICIAL_ALTERNATE_BYTES_PASS_IDENTITY_OPEN"
     },
     {
       "id": "M01.06",
       "name": "Document version identity",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "CAPABILITY_GAP"
+      "classification": "CAPABILITY_GAP",
+      "evidence_state": "REAL_NATIVE_REGULATION_HEADER_AND_FISCAL_YEAR_PASS_BOUNDED_VERSION_OPEN"
     },
     {
       "id": "M01.07",
       "name": "Historical acquisition",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "CAPABILITY_GAP"
+      "classification": "CAPABILITY_GAP",
+      "evidence_state": "REAL_CROSS_PROCESS_AND_OBSERVED_ARCHIVE_5_OF_5_PASS_NATIONAL_HISTORY_OPEN"
     },
     {
       "id": "M01.08",
       "name": "National jurisdiction coverage",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "CAPABILITY_GAP"
+      "classification": "CAPABILITY_GAP",
+      "evidence_state": "REAL_DIRECTORY_533_OF_552_MATCHED_527_HTTPS_OFFICIAL_ROSTER_AND_QUALIFIED_ACQUISITION_OPEN"
     },
     {
       "id": "M01.09",
       "name": "Publication monitoring",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "CAPABILITY_GAP"
+      "classification": "CAPABILITY_GAP",
+      "evidence_state": "FINGERPRINT_AND_REAL_REFRESH_QA_RATE_WINDOW_FIX_PENDING"
     },
     {
       "id": "M01.10",
       "name": "Portal schema drift",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "FUTURE_RISK"
+      "classification": "FUTURE_RISK",
+      "evidence_state": "REAL_STATIC_AND_DETAIL_AND_ACTION_SCHEMA_ADAPTERS_PASS_BOUNDED"
     },
     {
       "id": "M01.11",
       "name": "Rate/access restrictions",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "FUTURE_RISK"
+      "classification": "FUTURE_RISK",
+      "evidence_state": "REAL_PINNED_REGULATION_CLAMAV_AND_SCOPED_RIGHTS_QA_PASS_BOUNDED_GENERAL_ASSURANCE_OPEN"
     },
     {
       "id": "M01.12",
       "name": "Separate annex relationships",
       "status": "OPEN_OR_PARTIAL",
-      "classification": "CAPABILITY_GAP"
+      "classification": "CAPABILITY_GAP",
+      "evidence_state": "REAL_EMBEDDED_ANNEX_I_II_HEADER_MATCH_PASS_BOUNDED_SEPARATE_ANNEX_OPEN"
     }
   ],
   "references": [
@@ -237,14 +249,19 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: verified bounded large Renja transfer and cross-process resume; PPID/DIP discovery and fair frontier/scheduler opt-in implemented, exact candidate acceptance pending; obligations, identity/annex, jurisdiction coverage remain open; M03 V4 open; M05/M13/M14 cross-cutting",
+  "active_priority": "M01: real national directory discovery 533/552 candidates, 527 HTTPS; qualifying portal acquisition, 19 unmatched and 6 HTTP holds, official roster, version/separate annex, obligation applicability, general security and actual monitoring evidence still open. Bounded archive 5/5 and real regulatory prefix identity/embedded annex and ClamAV passed; rate-window correction exact real CI pending receipt review. M03 V4 open; M05/M13/M14 cross-cutting.",
   "current_source_observation": {
-    "head": "3609156f585e35d4d9c47e4de0e454d739d8b6d7",
-    "verified_implementation": "85bf88ef446a9ee39cfc8a1e3a38213f4b6a8e3d",
+    "head": "29143fd5bf694659f14938cd57ae462252365ee3",
+    "verified_implementation": "e9437abe40f181b8dc50e056eb39dd2bed643d54",
     "ci": [
-      46922039621,
-      46922039624
+      46994682419,
+      46994682492
     ],
-    "scope": "bounded real IPKD, seven quarantine hashes, distinct PHP processes, large Renja; new candidate CI pending; Windows owner runtime not reverified"
+    "latest_candidate_ci": [
+      46995101887,
+      46995101974
+    ],
+    "scope": "bounded real source acquisition, directory candidate reconciliation, one scoped regulation scan and native header evidence; national acquisition, version, separate annex, monitoring, owner Windows acceptance remain open",
+    "closure": "OPEN"
   }
 }

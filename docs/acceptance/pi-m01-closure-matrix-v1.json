@@ -32,7 +32,7 @@
     {
       "id": "M01.06",
       "required": "Content-bound document identity and version",
-      "state": "SCOPED_REAL_REGULATION_CONTENT_QA_IMPLEMENTED_ACCEPTANCE_PENDING"
+      "state": "REAL_NATIVE_REGULATION_HEADER_AND_FISCAL_YEAR_PASS_BOUNDED_VERSION_OPEN"
     },
     {
       "id": "M01.07",
@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "OFFICIAL_NATIONAL_DIRECTORY_ADAPTER_AND_PINNED_ROSTER_IMPLEMENTED_ACCEPTANCE_AND_ACQUISITION_COVERAGE_OPEN"
+      "state": "REAL_DIRECTORY_533_OF_552_MATCHED_527_HTTPS_OFFICIAL_ROSTER_AND_QUALIFIED_ACQUISITION_OPEN"
     },
     {
       "id": "M01.09",
@@ -57,23 +57,23 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "SCOPED_PINNED_REGULATION_RIGHTS_AND_CLAMAV_QA_IMPLEMENTED_ACCEPTANCE_PENDING"
+      "state": "REAL_PINNED_REGULATION_CLAMAV_AND_SCOPED_RIGHTS_QA_PASS_BOUNDED_GENERAL_ASSURANCE_OPEN"
     },
     {
       "id": "M01.12",
       "required": "Annex relationships verified from source",
-      "state": "EMBEDDED_EXPLICIT_HEADER_CANDIDATE_QA_IMPLEMENTED_SEPARATE_ANNEX_OPEN"
+      "state": "REAL_EMBEDDED_ANNEX_I_II_HEADER_MATCH_PASS_BOUNDED_SEPARATE_ANNEX_OPEN"
     }
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
   "latest_evidence": {
-    "commit": "3f54cb8036ccd83e751311c351555d23a4a6a2b2",
+    "commit": "e9437abe40f181b8dc50e056eb39dd2bed643d54",
     "ci_runs": [
-      46992854955,
-      46992855425
+      46994682419,
+      46994682492
     ],
-    "unit_tests": 13,
-    "assertions": 76,
+    "unit_tests": 17,
+    "assertions": 92,
     "prior_real_run": 46992539938,
     "ipkd": {
       "candidates": 133,
@@ -93,21 +93,36 @@
       "candidates": 1360,
       "landing_resolved": 2,
       "archive_candidates": 5,
-      "archive_hash_verified": 2
+      "archive_hash_verified": 5
     },
     "gunungkidul": {
       "candidates": 34,
       "hash_verified": 2
     },
     "candidate_acceptance": "PASS_BOUNDED",
-    "next_candidate_acceptance": "PENDING",
+    "next_candidate_acceptance": "PENDING_REAL_WORKFLOW",
     "full_m01_acceptance": "OPEN",
     "security_content_candidate": {
       "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
       "sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262",
       "rights_basis": "UU28/2014 Pasal42(b)",
       "scope": "specific public regulation native prefix QA only",
-      "acceptance": "PENDING"
+      "acceptance": "PASS_BOUNDED_REAL_IDENTITY_AND_EMBEDDED_ANNEX",
+      "commit": "57c2c1b5fdc20977e2d5b9cb41da348b54feb68c",
+      "ci_run": 46994270914,
+      "scanner": "ClamAV 1.5.4/28199",
+      "scan_exit": 0,
+      "physical_pages": 1586,
+      "observed_pages": 15,
+      "native_lines": 772,
+      "identity": "PERDA KOTA YOGYAKARTA 10/2024",
+      "fiscal_year": 2025,
+      "embedded_annex_pages": [
+        13,
+        15
+      ],
+      "version_identity": "UNRESOLVED",
+      "separate_annex": "OPEN"
     },
     "national_directory": {
       "source": "https://direktori.info.go.id/",
@@ -115,8 +130,40 @@
         "PROVINCE",
         "REGENCY_OR_CITY"
       ],
-      "acceptance": "PENDING",
-      "registration_only": true
+      "acceptance": "PASS_BOUNDED_DIRECTORY_DISCOVERY",
+      "registration_only": true,
+      "commit": "e9437abe40f181b8dc50e056eb39dd2bed643d54",
+      "ci_run": 46994682492,
+      "administrative_denominator": 552,
+      "matched_portals": 533,
+      "https_candidates": 527,
+      "http_only_holds": 6,
+      "unmatched_codes": [
+        "15",
+        "62",
+        "74",
+        "93",
+        "94",
+        "95",
+        "96",
+        "1105",
+        "1276",
+        "1402",
+        "1405",
+        "1509",
+        "1808",
+        "5309",
+        "7109",
+        "7304",
+        "9115",
+        "9508",
+        "9604"
+      ],
+      "province_matched": 31,
+      "regency_city_matched": 502,
+      "verified_receipts": 2,
+      "acquisition_coverage": "NOT_ASSESSED",
+      "official_roster_reconciliation": "OPEN"
     },
     "archive_backfill": {
       "commit": "7d195666f849a8d188d09081074b92f82d338e8a",
@@ -132,6 +179,14 @@
       "bytes": 48068498,
       "sha256": "4240afbe9a4ea043e428a90fc23fcab481b17704f859c05ce854c4cebc93be91",
       "scope": "QUARANTINE_ONLY"
+    },
+    "latest_source_candidate": {
+      "commit": "29143fd5bf694659f14938cd57ae462252365ee3",
+      "oss_run": 46995101887,
+      "oss_state": "PASS",
+      "real_run": 46995101974,
+      "real_state": "in_progress",
+      "real_conclusion": null
     }
   }
 }
