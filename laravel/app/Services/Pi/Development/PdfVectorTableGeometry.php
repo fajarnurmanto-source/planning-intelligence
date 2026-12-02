@@ -49,6 +49,19 @@ final class PdfVectorTableGeometry
             usort($ws,fn($a,$b)=>($a['box'][1]<=>$b['box'][1])?:($a['box'][0]<=>$b['box'][0]));
             $c=['column'=>$starts[0],'column_end'=>$ends[0],'text'=>implode(' ',array_column($ws,'text')),
                 'word_ids'=>array_column($ws,'evidence_id'),'box'=>$b,'path_index'=>$r['path_index'],'svg_sha256'=>$r['svg_sha256'],'state'=>'POSITION_CANDIDATE'];
+            // Split code recovery is restricted to the dedicated code cell.
+            // Preserve raw text and every source word; never concatenate across cells.
+            if($starts[0]===2&&$ends[0]===2&&count($ws)>1){
+                $parts=array_column($ws,'text');
+                $joined=implode('',$parts);
+                if(count($parts)<=5&&count(array_filter($parts,static fn($part)=>preg_match('/\A[0-9.]+\z/D',$part)))===count($parts)
+                    &&preg_match('/\A\d\.\d{2}\.\d{2}(?:\.\d\.\d{2}(?:\.\d{4})?)?\z/D',$joined)){
+                    // Each fragment boundary must touch a dot; do not join unrelated digits.
+                    $safe=true;
+                    for($k=1;$k<count($parts);$k++)if(!str_ends_with($parts[$k-1],'.')&&!str_starts_with($parts[$k],'.'))$safe=false;
+                    if($safe){$c['raw_text']=$c['text'];$c['text']=$joined;$c['code_recovery']='SAME_CELL_DOT_BOUNDARY';}
+                }
+            }
             $positionCells[]=$c;
             if($starts[0]===2&&$ends[0]===2&&preg_match('/\A\d\.\d{2}\.\d{2}(?:\.\d\.\d{2}(?:\.\d{4})?)?\z/D',$c['text']))$rows[]=$c;
         }
@@ -62,7 +75,7 @@ final class PdfVectorTableGeometry
                 $cs[]=$c;
             }
             usort($cs,fn($a,$b)=>$a['column']<=>$b['column']);
-            $bands[]=['code'=>$code['text'],'code_evidence_id'=>$code['word_ids'][0],'cells'=>$cs];
+            $bands[]=['code'=>$code['text'],'code_evidence_id'=>$code['word_ids'][0],'code_word_ids'=>$code['word_ids'],'cells'=>$cs];
         }
         $mapped=count($used);
         return ['page'=>$page['page'],'state'=>$mapped?'POSITION_CANDIDATE':'HOLD','reason'=>$mapped?'VECTOR_EXACT_ROW_INTERVAL':'VECTOR_NO_CODE_ROWS',
