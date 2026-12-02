@@ -1,0 +1,234 @@
+{
+  "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
+  "as_of": "2026-12-02",
+  "audit_head": "a1da78b5c6ff29c69bf7edf39e2487cbcf8a19e8",
+  "status": "ACTIVE_OWNER_MANDATE",
+  "classification": [
+    "DEFECT",
+    "CAPABILITY_GAP",
+    "ASSURANCE_GAP",
+    "FUTURE_RISK"
+  ],
+  "policy": "Reuse first; adapt complete vertical slice before consolidated testing; security and dependency qualification before admission; no automatic gate promotion",
+  "priority_order": [
+    "M01",
+    "M02",
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08",
+    "M09",
+    "M10",
+    "M11",
+    "M12",
+    "M13",
+    "M14",
+    "M15"
+  ],
+  "cross_cutting": "M05/M13/M14 controls apply from the first acquisition; ordering is not permission to defer safety",
+  "groups": [
+    {
+      "id": "M01",
+      "name": "Document discovery & acquisition",
+      "milestone": "F1",
+      "urgency": "CRITICAL",
+      "status": "PARTIAL",
+      "scope": "PDDI registry; official index adapters; autonomous crawl; secure download; version and historical backfill; fallback; monitoring"
+    },
+    {
+      "id": "M02",
+      "name": "Universal document reading",
+      "milestone": "F1",
+      "urgency": "CRITICAL",
+      "status": "PARTIAL",
+      "scope": "Native/scanned/hybrid PDF; OCR; XLSX/DOCX; CSV/TSV; HTML; JSON/XML; images; encoding and rotation"
+    },
+    {
+      "id": "M03",
+      "name": "Structural reconstruction",
+      "milestone": "F1",
+      "urgency": "CRITICAL",
+      "status": "PARTIAL",
+      "scope": "25 table scenarios T01-T25; merged cells; row/page continuation; headers; split values/codes; geometry; arithmetic"
+    },
+    {
+      "id": "M04",
+      "name": "Semantic intelligence",
+      "milestone": "F1/F3/F4",
+      "urgency": "CRITICAL",
+      "status": "OPEN",
+      "scope": "Value role, year, unit, missingness, narrative scope, references and legal annexes"
+    },
+    {
+      "id": "M05",
+      "name": "Evidence integrity and accuracy",
+      "milestone": "F1/F7",
+      "urgency": "CRITICAL",
+      "status": "PARTIAL",
+      "scope": "No silent loss; duplicate/conflict guards; exact baseline tuples; independent gold; calibrated abstention"
+    },
+    {
+      "id": "M06",
+      "name": "Hierarchy and taxonomy",
+      "milestone": "F3",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Versioned jurisdiction/OPD/program/activity/subactivity/account/indicator hierarchy and crosswalk"
+    },
+    {
+      "id": "M07",
+      "name": "Regulatory intelligence",
+      "milestone": "F2",
+      "urgency": "CRITICAL",
+      "status": "PARTIAL",
+      "scope": "Normative root, authority/delegation, amendment/transitional chains, historical applicability and harmonization"
+    },
+    {
+      "id": "M08",
+      "name": "Cross-document intelligence",
+      "milestone": "F3/F4/F6",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "N-document N-year identity, version and relation evidence"
+    },
+    {
+      "id": "M09",
+      "name": "Fiscal intelligence",
+      "milestone": "F4",
+      "urgency": "CRITICAL",
+      "status": "BLOCKED",
+      "scope": "KUA-PPAS/RKA/APBD/DPA/realisasi chain; fiscal rulepack; validated numeric and scenario gates"
+    },
+    {
+      "id": "M10",
+      "name": "Performance and evaluation",
+      "milestone": "F5",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Indicator equivalence, longitudinal target/actual, output/outcome, causal limits"
+    },
+    {
+      "id": "M11",
+      "name": "Hybrid AI reasoning",
+      "milestone": "F2-F6",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Grounding, context retrieval, provider fallback, prompt injection, cost, explanation and drift"
+    },
+    {
+      "id": "M12",
+      "name": "Architecture and integration",
+      "milestone": "F0/F6",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Branch reconciliation, Laravel parity, persistence, queue, specialist integration and source/runtime identity"
+    },
+    {
+      "id": "M13",
+      "name": "Operations and resilience",
+      "milestone": "F7",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Cross-platform dependencies, isolated bridge, receipt transport, scale, retry, backup/restore and observability"
+    },
+    {
+      "id": "M14",
+      "name": "Security, rights and governance",
+      "milestone": "F0/F7",
+      "urgency": "CRITICAL",
+      "status": "PARTIAL",
+      "scope": "SSRF, untrusted files, isolation, secrets, tenant/RBAC, data rights, privacy and audit"
+    },
+    {
+      "id": "M15",
+      "name": "Quality, UX and productization",
+      "milestone": "F7-F9",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Independent benchmark, browser/reviewer/export, portability, licensing, deployment and market evidence"
+    }
+  ],
+  "m01": [
+    {
+      "id": "M01.01",
+      "name": "IPKD adapter",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "CAPABILITY_GAP"
+    },
+    {
+      "id": "M01.02",
+      "name": "PPID/DIP discovery",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "CAPABILITY_GAP"
+    },
+    {
+      "id": "M01.03",
+      "name": "Publication obligation catalogue",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "CAPABILITY_GAP"
+    },
+    {
+      "id": "M01.04",
+      "name": "Broken link recovery",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "DEFECT_EXTERNAL"
+    },
+    {
+      "id": "M01.05",
+      "name": "Official alternative source resolution",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "CAPABILITY_GAP"
+    },
+    {
+      "id": "M01.06",
+      "name": "Document version identity",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "CAPABILITY_GAP"
+    },
+    {
+      "id": "M01.07",
+      "name": "Historical acquisition",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "CAPABILITY_GAP"
+    },
+    {
+      "id": "M01.08",
+      "name": "National jurisdiction coverage",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "CAPABILITY_GAP"
+    },
+    {
+      "id": "M01.09",
+      "name": "Publication monitoring",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "CAPABILITY_GAP"
+    },
+    {
+      "id": "M01.10",
+      "name": "Portal schema drift",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "FUTURE_RISK"
+    },
+    {
+      "id": "M01.11",
+      "name": "Rate/access restrictions",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "FUTURE_RISK"
+    },
+    {
+      "id": "M01.12",
+      "name": "Separate annex relationships",
+      "status": "OPEN_OR_PARTIAL",
+      "classification": "CAPABILITY_GAP"
+    }
+  ],
+  "references": [
+    "docs/PI_MASTER_ROADMAP_CANONICAL_20261108.md",
+    "docs/acceptance/pi-universal-acquisition-matrix-v1.json",
+    "docs/architecture/pi-public-disclosure-discovery-source-20261202.json",
+    "docs/acceptance/pi-extended-title-v3-real-corpus-20261202.json"
+  ],
+  "closure": "Exact source/runtime evidence, real corpus and independent controls; no claim full M01 on single portal; preserve prior gate states"
+}

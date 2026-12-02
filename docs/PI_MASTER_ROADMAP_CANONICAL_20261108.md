@@ -173,6 +173,11 @@
 
 **M01 execution:** M01-A audit/qualification; M01-B adopsi crawler/parser yang lulus; M01-C keamanan outbound; M01-D adapter IPKD; M01-E akuisisi KUA–PPAS nyata; M01-F antrean historis/fallback; M01-G multi-yurisdiksi; M01-H monitoring; M01-I full acceptance. Reuse Laravel HTTP/Guzzle, URI, Flysystem, Queue/Scheduler/RateLimiter, Scout yang tersedia. Kandidat awal Spatie Crawler 9.4.3, Symfony DomCrawler 8.1.10, Cbox Laravel SSRF (pin dan qualification sebelum adopsi); Securized Laravel SSRF ditahan karena konflik Guzzle yang dilaporkan. Tidak mengubah dependency lock sebelum qualification berhasil. Prioritas M01 aktif; jalur rekonstruksi CORE-W1 V4 tetap terbuka, tidak dihapus atau dianggap lulus. Tidak ada kredit milestone baru semata-mata karena mandat atau paket tersedia.
 
+
+### 4.6 Reuse First, Full Integration (PI-OSS-002; mandat pemilik 2 Desember 2026)
+
+**ACTIVE / MANDATORY.** Dahulukan modul OSS Laravel/PHP/GitHub yang matang, berlisensi kompatibel dan tidak memerlukan biaya. Adaptasikan secara penuh sesuai kontrak PI, bukan membangun ulang fungsi generik. Kerjakan satu paket capability terintegrasi sebelum acceptance terkonsolidasi; hindari siklus pengujian mikro yang tidak diperlukan. Pemeriksaan lisensi, dependency resolution, advisori, keamanan akses keluar, provenance, hak data dan guard produksi tetap wajib. Tidak mengubah runtime pemilik, lock production, billing, data atau scheduler aktif tanpa otorisasi. Registri resmi: docs/architecture/pi-master-problem-registry-v1.json, M01–M15. Prioritas aktif M01; M03 V4 tetap terbuka, tidak dihapus. Kontrol M05/M13/M14 berlaku lintas seluruh paket. M01 menggunakan HTTP/Guzzle/URI/Flysystem/Queue/Scheduler/RateLimiter yang sudah terkunci, kandidat Spatie Crawler 9.4.3 dan Symfony DomCrawler 8.1.10, SSRF guard yang kompatibel setelah audit; tidak menurunkan Guzzle. Status modul tidak disamakan dengan full acceptance M01. Seluruh gate kanonis tetap berlaku.
+
 ## 5. Mandat teknik dan efisiensi penyampaian (DELIVERY-003/004, revisi 8 Nov)
 
 1. **Results-first:** satu capability slice bermakna per eksekusi, menunjukkan tugas pengguna selesai atau *blocked* jujur; hentikan rangkaian tes/audit yang tidak mengubah keputusan. Satu regresi terfokus + satu alur fungsional inti lebih bernilai daripada angka tes semata.
