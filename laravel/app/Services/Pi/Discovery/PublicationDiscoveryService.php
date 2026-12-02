@@ -40,7 +40,7 @@ final class PublicationDiscoveryService
                     $diagnostics=['index_sha256'=>$receipt['index_sha256'],'final_url'=>$r['final_url'],'receipt_path'=>$path]+($receipt['diagnostics']??[]);
                     foreach($receipt['candidates'] as $candidate){
                         $this->http->host($candidate['url'],$allowed);
-                        $this->frontier->enqueue($next,'DOCUMENT',$candidate['url'],$candidate);
+                        $this->frontier->enqueue($next,'DOCUMENT',$candidate['url'],$candidate+['catalogue_receipt_path'=>$path]);
                     }
                     $found=0;
                     if($item['depth']<3)foreach((new LinkUrlParser)->extractUrls($r['body'],$r['final_url']) as $link){
@@ -53,10 +53,17 @@ final class PublicationDiscoveryService
                         }
                     }
                     if(!$receipt['candidates']&&$found===0)throw new \RuntimeException('INDEX_SCHEMA_OR_EMPTY_HOLD');
-                    $this->frontier->complete($next,$key,['receipt_path'=>$path,'sha256'=>$r['sha256'],'candidate_count'=>count($receipt['candidates'])],$now);
+                    // Candidate fingerprint excludes layout, download counters and transient HTML bytes.
+                    $occurrences=[];
+                    foreach($receipt['candidates'] as $v)$occurrences[]=json_encode([$v['label'],$v['url'],$v['index_year']??null,$v['catalogue_year']??null,$v['declared_adoption_date']??null,$v['declared_upload_date']??null,$v['catalogue_date']??null],JSON_THROW_ON_ERROR);
+                    sort($occurrences,SORT_STRING);
+                    $fingerprint=hash('sha256',json_encode(array_values(array_unique($occurrences)),JSON_THROW_ON_ERROR));
+                    $prior=$item['last_success']['candidate_fingerprint']??null;
+                    $observation=['receipt_path'=>$path,'sha256'=>$r['sha256'],'candidate_count'=>count($receipt['candidates']),'candidate_fingerprint'=>$fingerprint,'prior_candidate_fingerprint'=>$prior,'candidate_change'=>$prior===null?'FIRST_OBSERVATION':($prior===$fingerprint?'UNCHANGED':'CHANGED')];
+                    $this->frontier->complete($next,$key,$observation,$now);
                     $state=$next;$receipts[]=$path;
                     foreach($receipt['candidates'] as $candidate)$candidates[$candidate['id']]=$candidate;
-                    $attempts[]=['url'=>$url,'state'=>'INDEX_READ','count'=>count($receipt['candidates'])];
+                    $attempts[]=['url'=>$url,'state'=>'INDEX_READ','count'=>count($receipt['candidates'])]+$observation;
                 }catch(\Throwable $e){$reason=$this->reason($e);$this->frontier->fail($state,$key,$reason,$now);$attempts[]=['url'=>$url,'state'=>'HOLD','reason'=>$reason]+($diagnostics===null?[]:['index_diagnostics'=>$diagnostics]);}
                 $this->frontier->save($disk,$state);
             }

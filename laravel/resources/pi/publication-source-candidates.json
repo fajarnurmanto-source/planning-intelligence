@@ -13,15 +13,17 @@
       "jurisdiction": "Kabupaten Bantul",
       "url": "https://bantulkab.go.id/ipkd.html",
       "kind": "DETAIL_PAGE_CATALOGUE",
-      "state": "REAL_DETAIL_INDEX_PASS_1360",
-      "automated_acquisition": "NOT_QUALIFIED"
+      "state": "REAL_DETAIL_INDEX_AND_LANDING_RESOLUTION_PASS",
+      "automated_acquisition": "NOT_QUALIFIED",
+      "ci_run": 46992539938
     },
     {
       "jurisdiction": "Kabupaten Gunungkidul",
       "url": "https://gunungkidulkab.go.id/ipkd/",
       "kind": "PREVIEW_AND_DOWNLOAD",
-      "state": "ACTION_TABLE_ADAPTER_IMPLEMENTED",
-      "automated_acquisition": "NOT_QUALIFIED"
+      "state": "REAL_BOUNDED_INDEX_AND_ACQUISITION_PASS",
+      "automated_acquisition": "BOUNDED_QUARANTINE_ONLY",
+      "ci_run": 46992539938
     },
     {
       "jurisdiction": "Kabupaten Kulon Progo",
@@ -63,15 +65,17 @@
       "jurisdiction": "Kota Yogyakarta",
       "url": "https://bappeda.jogjakota.go.id/page/index/daftar-informasi-publik",
       "kind": "DIP",
-      "state": "OFFICIAL_INDEX_CANDIDATE",
-      "automated_acquisition": "NOT_QUALIFIED"
+      "state": "REAL_BOUNDED_INDEX_AND_ACQUISITION_PASS",
+      "automated_acquisition": "BOUNDED_QUARANTINE_ONLY",
+      "ci_run": 46991669621
     },
     {
       "jurisdiction": "Kabupaten Bantul",
       "url": "https://dispusip.bantulkab.go.id/publication/perencanaan/rkpd/rencana-kerja-pemerintahan-daerah",
       "kind": "OPD_ARCHIVE",
-      "state": "OFFICIAL_INDEX_CANDIDATE",
-      "automated_acquisition": "NOT_QUALIFIED"
+      "state": "REAL_BOUNDED_INDEX_AND_ACQUISITION_PASS",
+      "automated_acquisition": "BOUNDED_QUARANTINE_ONLY",
+      "ci_run": 46992539938
     }
   ],
   "administrative_scope_baseline": {

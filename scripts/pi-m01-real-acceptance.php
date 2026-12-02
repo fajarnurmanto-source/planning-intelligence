@@ -25,11 +25,35 @@ $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
 if(in_array($phase,['regional-fallback','gunungkidul'],true)){
     $seed=$phase==='regional-fallback'?'bantul-archives-rkpd':'gunungkidul-ipkd';
     $first=$service->run($seed,false,1);
-    $second=$first['candidates']?$service->run($seed,true,2):['downloads'=>[],'frontier_counts'=>[]];
+    $second=$first['candidates']?$service->run($seed,true,$phase==='regional-fallback'?5:2):['downloads'=>[],'frontier_counts'=>[]];
     $verified=0;
     foreach($second['downloads'] as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&$disk->exists($d['path'])&&hash_equals($d['sha256'],hash_file('sha256',$disk->path($d['path'])))&&$d['extraction_authorized']===false)$verified++;
+    // Bounded real refresh in QA only; no false clock, no production scheduler changes.
+    $refresh=null;$historical=null;
+    if($phase==='regional-fallback'&&$verified>0){
+        $state=$frontier->load($disk,$seed);
+        $targets=array_values(array_unique(array_column($first['candidates'],'url')));
+        $finished=[];$held=[];
+        foreach($state['items'] as $k=>$v)if($v['kind']==='DOCUMENT'&&in_array($v['url'],$targets,true)){
+            $r=$v['last_success']??[];
+            if(($r['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&$disk->exists($r['path'])&&hash_equals($r['sha256'],hash_file('sha256',$disk->path($r['path']))))$finished[$k]=$r;
+            else $held[]=['url'=>$v['url'],'status'=>$v['status'],'reason'=>$v['last_result']['reason']??null];
+        }
+        $historical=['catalogue_unique_urls'=>count($targets),'verified'=>count($finished),'unresolved'=>$held,'scope'=>'OBSERVED_ARCHIVE_INDEX_ONLY'];
+        if($finished){
+            $key=array_key_first($finished);$original=$finished[$key];
+            // Make only the already verified document and its index due in the isolated checkpoint.
+            $isolated=$state;
+            foreach($isolated['items'] as $k=>&$item)$item['next_at']=$k===$key||($item['kind']==='INDEX'&&$item['url']==='https://dispusip.bantulkab.go.id/publication/perencanaan/rkpd/rencana-kerja-pemerintahan-daerah')?0:time()+86400;
+            unset($item);$frontier->save($disk,$isolated);
+            $observed=$service->run($seed,true,1);
+            $actual=$frontier->load($disk,$seed)['items'][$key];
+            $r=$actual['last_result']??[];
+            $refresh=['qa_due_override'=>true,'prior_sha256'=>$original['sha256'],'current_sha256'=>$r['sha256']??null,'changed'=>$r['changed']??null,'index_attempts'=>$observed['attempts'],'state'=>($r['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($r['prior_sha256']??null)===$original['sha256']?'REAL_REFRESH_OBSERVED':'HOLD'];
+        }
+    }
     $marker=$phase==='regional-fallback'?'PI_M01_REGIONAL_FALLBACK':'PI_M01_GUNUNGKIDUL';
-    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($first['candidates']),'attempts'=>$first['attempts'],'hash_verified'=>$verified,'downloads'=>$second['downloads'],'frontier'=>$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($first['candidates']),'attempts'=>$first['attempts'],'hash_verified'=>$verified,'downloads'=>$second['downloads'],'historical'=>$historical,'refresh'=>$refresh,'frontier'=>$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
     if(!$first['candidates']||($phase==='regional-fallback'&&$verified<1)){echo $marker."=HOLD\n";exit(3);}
     echo $marker.'='.($verified?'PASS_BOUNDED_ACQUISITION':'PASS_BOUNDED_INDEX_ONLY').PHP_EOL;exit(0);
 }
@@ -41,7 +65,8 @@ if(in_array($phase,['dip','regional'],true)){
     $linked=count(array_filter($qualified,static fn(array $c):bool=>!empty($c['obligation_hints'])&&($c['obligation_assessment']??null)==='UNASSESSED'));
     $marker=$phase==='dip'?'PI_M01_DIP':'PI_M01_REGIONAL';
     $second=$qualified?$service->run($seed,true,2):['downloads'=>[],'frontier_counts'=>[]];
-    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($candidates),'qualified'=>count($qualified),'provision_hint_count'=>$linked,'attempts'=>$first['attempts'],'downloads'=>$second['downloads'],'frontier'=>$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    $children=$phase==='regional'&&array_filter($second['downloads'],static fn(array $d):bool=>($d['state']??null)==='LANDING_PAGE_RESOLVED_CANDIDATES')?$service->run($seed,true,2):['downloads'=>[],'frontier_counts'=>[]];
+    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($candidates),'qualified'=>count($qualified),'provision_hint_count'=>$linked,'attempts'=>$first['attempts'],'downloads'=>$second['downloads'],'child_downloads'=>$children['downloads'],'frontier'=>$children['frontier_counts']?:$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
     if(!$qualified||($phase==='dip'&&$linked!==count($qualified))){echo $marker."=HOLD\n";exit(3);}
     echo $marker."=PASS_BOUNDED_INDEX_ONLY\n";exit(0);
 }

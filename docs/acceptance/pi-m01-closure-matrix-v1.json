@@ -12,7 +12,7 @@
     {
       "id": "M01.02",
       "required": "Real PPID/DIP and detail-page adapters",
-      "state": "REAL_DIP_5_INDEX_2_QUARANTINE_BANTUL_1360_DETAIL_INDEX_PASS_DETAIL_ACQUISITION_OPEN"
+      "state": "REAL_DIP_AND_TWO_BANTUL_LANDING_RESOLUTIONS_PASS_CHILD_PDF_PENDING"
     },
     {
       "id": "M01.03",
@@ -22,12 +22,12 @@
     {
       "id": "M01.04",
       "required": "Recovery from failed endpoint with independent fallback evidence",
-      "state": "PASS_BOUNDED_YOGYAKARTA_REGIONAL_FALLBACK_IMPLEMENTED"
+      "state": "REAL_BOUNDED_ALTERNATE_YOGYAKARTA_AND_BANTUL_ACQUISITION_PASS"
     },
     {
       "id": "M01.05",
       "required": "Alternative official sources with verified identity",
-      "state": "REAL_ALTERNATE_INDEX_PASS_IDENTITY_OPEN"
+      "state": "REAL_BOUNDED_OFFICIAL_ALTERNATE_BYTES_PASS_IDENTITY_OPEN"
     },
     {
       "id": "M01.06",
@@ -37,27 +37,27 @@
     {
       "id": "M01.07",
       "required": "Persisted frontier resume and historical coverage",
-      "state": "BOUNDED_CROSS_PROCESS_RESUME_PASS_HISTORICAL_COVERAGE_OPEN"
+      "state": "BOUNDED_CROSS_PROCESS_PASS_ARCHIVE_BACKFILL_AND_CHILD_PRIORITY_IMPLEMENTED"
     },
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "PINNED_DERIVED_552_CODE_ROSTER_IMPLEMENTED_OFFICIAL_RECONCILIATION_AND_NATIONAL_COVERAGE_OPEN"
+      "state": "PINNED_552_DERIVED_ROSTER_3_REAL_JURISDICTIONS_OFFICIAL_RECONCILIATION_AND_NATIONAL_COVERAGE_OPEN"
     },
     {
       "id": "M01.09",
       "required": "Scheduled refresh and verified change detection",
-      "state": "SCHEDULED_SOURCE_IMPLEMENTED_ACTIVATION_CHANGE_EVIDENCE_OPEN"
+      "state": "CANDIDATE_FINGERPRINT_AND_QA_REFRESH_IMPLEMENTED_REAL_CHANGE_AND_RUNTIME_OPEN"
     },
     {
       "id": "M01.10",
       "required": "Schema variation and recovery",
-      "state": "REAL_STATIC_SOURCE_RECOVERY_PASS_DYNAMIC_TABLE_HOLD"
+      "state": "REAL_STATIC_AND_DETAIL_AND_ACTION_SCHEMA_ADAPTERS_PASS_BOUNDED"
     },
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "BOUNDED_STREAMING_AND_7_QUARANTINE_HASH_PASS_SECURITY_ASSURANCE_OPEN"
+      "state": "13_REAL_QUARANTINE_HASHES_PASS_MALWARE_RIGHTS_AND_NEGATIVE_ASSURANCE_OPEN"
     },
     {
       "id": "M01.12",
@@ -67,42 +67,40 @@
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
   "latest_evidence": {
-    "commit": "124a57278bce3febbe5a976f83502f46cb5f0423",
+    "commit": "3f54cb8036ccd83e751311c351555d23a4a6a2b2",
     "ci_runs": [
-      46991669576,
-      46991669621
+      46992854955,
+      46992855425
     ],
-    "unit_tests": 9,
-    "assertions": 56,
+    "unit_tests": 13,
+    "assertions": 76,
+    "prior_real_run": 46992539938,
     "ipkd": {
       "candidates": 133,
       "urls": 105,
       "hash_verified": 7
+    },
+    "dip": {
+      "candidates": 5,
+      "hash_verified": 2
     },
     "ppid": {
       "candidates": 123,
       "urls": 121,
       "scope": "OPD_ALTERNATE_ONLY"
     },
-    "dip": {
-      "candidates": 5,
-      "obligation_hints": 5,
-      "quarantined": 2
-    },
     "bantul": {
       "candidates": 1360,
-      "obligation_hints": 808,
-      "detail_pdf_acquisition": "HOLD"
+      "landing_resolved": 2,
+      "archive_candidates": 5,
+      "archive_hash_verified": 2
+    },
+    "gunungkidul": {
+      "candidates": 34,
+      "hash_verified": 2
     },
     "candidate_acceptance": "PASS_BOUNDED",
     "next_candidate_acceptance": "PENDING",
-    "full_m01_acceptance": "OPEN",
-    "next_qualification": {
-      "commit": "f64f1ca91a368b43db106ee5a638b0b9a1d244bf",
-      "run": 46992539859,
-      "tests": 12,
-      "assertions": 69,
-      "status": "PASS"
-    }
+    "full_m01_acceptance": "OPEN"
   }
 }

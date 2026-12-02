@@ -38,7 +38,16 @@ final class PublicationFrontier
             $state['items'][$key]=['kind'=>$kind,'url'=>$url,'depth'=>$depth,'status'=>'PENDING','attempts'=>0,'next_at'=>0,'provenance'=>[],'last_result'=>null];
         }
         if($provenance){
-            $id=hash('sha256',json_encode($provenance,JSON_THROW_ON_ERROR));
+            // Preserve source and labelled occurrence, not a new frontier entry per volatile HTML observation.
+            // Immutable catalogue receipts retain every prior candidate snapshot.
+            if(isset($provenance['index_url'],$provenance['label'],$provenance['catalogue_receipt_path'])){
+                $id=hash('sha256',json_encode(['catalogue-occurrence-v1',$provenance['index_url'],$provenance['label'],$provenance['url']??$url,$provenance['index_year']??null,$provenance['catalogue_year']??null],JSON_THROW_ON_ERROR));
+                $provenance['first_catalogue_receipt_path']=$state['items'][$key]['provenance'][$id]['first_catalogue_receipt_path']??$provenance['catalogue_receipt_path'];
+            }elseif(isset($provenance['parent_url'],$provenance['landing_page_sha256'])){
+                $id=hash('sha256',json_encode(['landing-occurrence-v1',$provenance['parent_url'],$url],JSON_THROW_ON_ERROR));
+            }else{
+                $id=hash('sha256',json_encode($provenance,JSON_THROW_ON_ERROR));
+            }
             if(!isset($state['items'][$key]['provenance'][$id])&&count($state['items'][$key]['provenance'])>=100)throw new \RuntimeException('FRONTIER_PROVENANCE_LIMIT');
             $state['items'][$key]['provenance'][$id]=$provenance;
         }
@@ -51,7 +60,13 @@ final class PublicationFrontier
             $out[$key]=$item;
         }
         // Oldest due item first; stable ties preserve discovery order.
-        uasort($out,static fn(array $a,array $b):int=>$a['next_at']<=>$b['next_at']);
+        uasort($out,static function(array $a,array $b)use($kind):int{
+            $due=$a['next_at']<=>$b['next_at'];
+            if($due!==0)return $due;
+            // A resolved child PDF must not wait behind thousands of landing pages.
+            if($kind==='DOCUMENT'&&$a['status']==='PENDING'&&$b['status']==='PENDING')return (int)($b['depth']>0)<=>(int)($a['depth']>0);
+            return 0;
+        });
         return array_slice($out,0,$limit,true);
     }
     public function complete(array &$state,string $key,array $result,int $now):void
