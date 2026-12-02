@@ -26,7 +26,7 @@ try{
             $diagnostics[]=['page'=>$p['page'],'state'=>$alt['state'],'reason'=>$alt['reason'],
                 'word_counts'=>$alt['word_diagnostic_counts']??null,'unmapped_cells'=>$alt['unmapped_cells']??[],
                 'subactivity_budgets'=>$alt['subactivity_budget_diagnostics']??[],
-                'logical_recovered_words'=>$alt['logical_recovered_words']??0,'logical_records'=>$alt['logical_records']??[],
+                'logical_recovered_words'=>$alt['logical_recovered_words']??0,'logical_records'=>$alt['logical_records']??[],'logical_holds'=>$alt['logical_holds']??[],
                 'vertical_recovered_words'=>$alt['vertical_recovered_words']??0,'vertical_held_cells'=>$alt['vertical_held_cells']??0];
             if($alt['mapped_words']>0){
                 $r['mapped_words']+=$alt['mapped_words']-$p['mapped_words'];
