@@ -157,10 +157,25 @@ final class PdfVectorTableGeometry
             }
             if(!$validMoney)continue;
             // Require the title on the anchor and no existing populated fiscal cells.
-            $title=array_values(array_filter($band['cells'],static fn($c)=>$c['column']===3&&$c['column_end']===3&&$c['word_ids']));
+            $title=array_values(array_filter($band['cells'],static fn($c)=>$c['column']===3&&in_array($c['column_end'],[3,17],true)&&$c['word_ids']&&$sameInterval($c,$anchor)));
             if(count($title)!==1)continue;
+            // SIPD title-only rows can merge columns 3..17. This is a title span,
+            // not evidence that every fiscal column is occupied. Require text-only
+            // nomenclature, and all words to lie within the title/indicator region.
+            $titleCell=$title[0];
+            if($titleCell['column_end']===17){
+                if(!preg_match('/\p{L}/u',$titleCell['text'])||preg_match('/\d[.,]\d/u',$titleCell['text']))continue;
+                $titleWords=array_fill_keys($titleCell['word_ids'],true);
+                $right=$header[3]['box'][2];
+                foreach($page['words'] as $w)if(isset($titleWords[$w['evidence_id']])&&$w['box'][2]>$right+0.25){$blocked=true;break;}
+                if($blocked)continue;
+            }
             $occupied=[];
-            foreach($band['cells'] as $c)if($c['word_ids'])for($col=$c['column'];$col<=$c['column_end'];$col++)$occupied[$col]=true;
+            foreach($band['cells'] as $c){
+                if(!$c['word_ids'])continue;
+                if($c['path_index']===$titleCell['path_index']){$occupied[3]=true;continue;}
+                for($col=$c['column'];$col<=$c['column_end'];$col++)$occupied[$col]=true;
+            }
             $add=[];
             foreach($physical as $c){
                 if(!$c['word_ids'])continue;
