@@ -176,8 +176,24 @@ final class PdfVectorTableGeometry
             if($titleCell['column_end']===17){
                 if(!preg_match('/\p{L}/u',$titleCell['text'])||preg_match('/\d[.,]\d/u',$titleCell['text']))continue;
                 $titleWords=array_fill_keys($titleCell['word_ids'],true);
-                $right=$header[3]['box'][2];
-                foreach($page['words'] as $w)if(isset($titleWords[$w['evidence_id']])&&$w['box'][2]>$right+0.25){$blocked=true;break;}
+                // A merged title may extend beyond the nominal indicator column.
+                // Qualify the entire text stream, not an arbitrary right edge.
+                // Require a unique left-origin line, and reject detached numeric
+                // tokens or fiscal-looking fragments anywhere in the title.
+                $tw=array_values(array_filter($page['words'],static fn($w)=>isset($titleWords[$w['evidence_id']])));
+                usort($tw,static fn($a,$b)=>$a['box'][0]<=>$b['box'][0]);
+                if(!$tw||$tw[0]['box'][0]>$header[3]['box'][2]+0.25)continue;
+                $prior=null;
+                foreach($tw as $w){
+                    if(preg_match('/\A[\d.,+\-]+\z/u',$w['text'])&&preg_match('/[.,]/u',$w['text'])){$blocked=true;break;}
+                    if($prior!==null){
+                        $gap=$w['box'][0]-$prior['box'][2];
+                        $height=max($w['box'][3]-$w['box'][1],$prior['box'][3]-$prior['box'][1]);
+                        $overlap=min($w['box'][3],$prior['box'][3])-max($w['box'][1],$prior['box'][1]);
+                        if($overlap<$height*0.5||$gap>max(12.0,$height*2.0)||$gap< -0.5){$blocked=true;break;}
+                    }
+                    $prior=$w;
+                }
                 if($blocked)continue;
             }
             $occupied=[];
