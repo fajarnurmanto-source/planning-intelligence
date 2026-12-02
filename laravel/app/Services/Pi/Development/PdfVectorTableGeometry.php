@@ -263,6 +263,6 @@ final class PdfVectorTableGeometry
         }
         $mapped=count($used);
         return ['page'=>$page['page'],'state'=>$mapped?'POSITION_CANDIDATE':'HOLD','reason'=>$mapped?'VECTOR_EXACT_ROW_INTERVAL':'VECTOR_NO_CODE_ROWS',
-            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'logical_recovered_words'=>$logicalRecovered,'logical_records'=>$logicalRecords,'logical_holds'=>array_values($logicalHolds),'vertical_recovered_words'=>$recovered,'vertical_held_cells'=>$verticalHolds,'position_cells'=>$positionCells,'word_diagnostic_counts'=>$counts,'unmapped_cells'=>$cellDiagnostics,'subactivity_budget_diagnostics'=>$budgetDiagnostics];
+            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'logical_recovered_words'=>$logicalRecovered,'logical_records'=>$logicalRecords,'logical_holds'=>array_values($logicalHolds),'vertical_recovered_words'=>$recovered,'vertical_held_cells'=>$verticalHolds,'position_cells'=>$positionCells,'header_geometry'=>array_column($header,'box'),'mapped_word_ids'=>array_keys($used),'word_diagnostic_counts'=>$counts,'unmapped_cells'=>$cellDiagnostics,'subactivity_budget_diagnostics'=>$budgetDiagnostics];
     }
 }
