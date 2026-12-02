@@ -22,7 +22,9 @@ final class PublicationDiscoveryService
             }
             $receipts=[];$candidates=[];$attempts=[];$downloads=[];
             $this->frontier->save($disk,$state);
-            foreach($this->frontier->due($state,'INDEX',$budget,$now) as $key=>$item){
+            // Keep discovery progressing, but reserve network capacity for already due PDFs.
+            $indexBudget=$quarantine&&$this->frontier->due($state,'DOCUMENT',1,$now)?1:$budget;
+            foreach($this->frontier->due($state,'INDEX',$indexBudget,$now) as $key=>$item){
                 if(microtime(true)>$deadline)break;
                 $url=$item['url'];$next=$state;$diagnostics=null;$path=null;
                 try{

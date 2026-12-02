@@ -12,7 +12,7 @@
     {
       "id": "M01.02",
       "required": "Real PPID/DIP and detail-page adapters",
-      "state": "REAL_DIP_AND_TWO_BANTUL_LANDING_RESOLUTIONS_PASS_CHILD_PDF_PENDING"
+      "state": "REAL_DIP_AND_BANTUL_DETAIL_TO_PDF_48068498_BYTES_PASS_BOUNDED"
     },
     {
       "id": "M01.03",
@@ -37,7 +37,7 @@
     {
       "id": "M01.07",
       "required": "Persisted frontier resume and historical coverage",
-      "state": "BOUNDED_CROSS_PROCESS_PASS_ARCHIVE_BACKFILL_AND_CHILD_PRIORITY_IMPLEMENTED"
+      "state": "REAL_CROSS_PROCESS_AND_OBSERVED_ARCHIVE_5_OF_5_PASS_NATIONAL_HISTORY_OPEN"
     },
     {
       "id": "M01.08",
@@ -47,7 +47,7 @@
     {
       "id": "M01.09",
       "required": "Scheduled refresh and verified change detection",
-      "state": "CANDIDATE_FINGERPRINT_AND_QA_REFRESH_IMPLEMENTED_REAL_CHANGE_AND_RUNTIME_OPEN"
+      "state": "FINGERPRINT_AND_REAL_REFRESH_QA_RATE_WINDOW_FIX_PENDING"
     },
     {
       "id": "M01.10",
@@ -117,6 +117,21 @@
       ],
       "acceptance": "PENDING",
       "registration_only": true
+    },
+    "archive_backfill": {
+      "commit": "7d195666f849a8d188d09081074b92f82d338e8a",
+      "ci_run": 46993940810,
+      "observed_unique_urls": 5,
+      "verified": 5,
+      "unresolved": 0,
+      "scope": "OBSERVED_ARCHIVE_INDEX_ONLY",
+      "refresh": "DOMAIN_RATE_LIMIT_HOLD"
+    },
+    "detail_acquisition": {
+      "ci_run": 46993940810,
+      "bytes": 48068498,
+      "sha256": "4240afbe9a4ea043e428a90fc23fcab481b17704f859c05ce854c4cebc93be91",
+      "scope": "QUARANTINE_ONLY"
     }
   }
 }

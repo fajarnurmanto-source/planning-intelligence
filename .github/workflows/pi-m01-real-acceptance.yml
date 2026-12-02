@@ -10,6 +10,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: pi-m01-real-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   real-corpus:
     runs-on: ubuntu-latest

@@ -21,6 +21,14 @@ Storage::forgetDisk('local');
 $disk=Storage::disk('local');
 $service=app(PublicationDiscoveryService::class);
 $frontier=app(PublicationFrontier::class);
+$cooldown=static function(string $url):int{
+    $host=parse_url($url,PHP_URL_HOST);
+    if(!is_string($host))throw new RuntimeException('QA_COOLDOWN_HOST_HOLD');
+    $seconds=app(\App\Services\Pi\Discovery\SecurePublicationHttp::class)->cooldownSeconds($url,[$host]);
+    if($seconds>61)throw new RuntimeException('QA_RATE_WINDOW_HOLD');
+    if($seconds>0)sleep($seconds+1);
+    return $seconds>0?$seconds+1:0;
+};
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
 if($phase==='directory'){
     $registry=app(\App\Services\Pi\Discovery\OfficialSourceRegistry::class);
@@ -61,15 +69,23 @@ if(in_array($phase,['regional-fallback','gunungkidul'],true)){
             $isolated=$state;
             foreach($isolated['items'] as $k=>&$item)$item['next_at']=$k===$key||($item['kind']==='INDEX'&&$item['url']==='https://dispusip.bantulkab.go.id/publication/perencanaan/rkpd/rencana-kerja-pemerintahan-daerah')?0:time()+86400;
             unset($item);$frontier->save($disk,$isolated);
+            $wait=$cooldown('https://dispusip.bantulkab.go.id/publication/perencanaan/rkpd/rencana-kerja-pemerintahan-daerah');
             $observed=$service->run($seed,true,1);
             $actual=$frontier->load($disk,$seed)['items'][$key];
             $r=$actual['last_result']??[];
-            $refresh=['qa_due_override'=>true,'prior_sha256'=>$original['sha256'],'current_sha256'=>$r['sha256']??null,'changed'=>$r['changed']??null,'index_attempts'=>$observed['attempts'],'state'=>($r['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($r['prior_sha256']??null)===$original['sha256']?'REAL_REFRESH_OBSERVED':'HOLD'];
+            $refresh=['qa_due_override'=>true,'natural_rate_cooldown_seconds'=>$wait,'prior_sha256'=>$original['sha256'],'current_sha256'=>$r['sha256']??null,'changed'=>$r['changed']??null,'index_attempts'=>$observed['attempts'],'state'=>($r['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($r['prior_sha256']??null)===$original['sha256']?'REAL_REFRESH_OBSERVED':'HOLD'];
         }
+    }
+    if($phase==='regional-fallback'){
+        $refreshObserved=($refresh['state']??null)==='REAL_REFRESH_OBSERVED'
+            &&is_string($refresh['prior_sha256']??null)&&is_string($refresh['current_sha256']??null)
+            &&($refresh['changed']??null)===($refresh['prior_sha256']!==$refresh['current_sha256'])
+            &&count(array_filter($refresh['index_attempts']??[],static fn($v)=>($v['state']??null)==='INDEX_READ'&&in_array($v['candidate_change']??null,['UNCHANGED','CHANGED'],true)))===1;
+        $historicalComplete=($historical['catalogue_unique_urls']??0)>0&&$historical['verified']===$historical['catalogue_unique_urls']&&$historical['unresolved']===[];
     }
     $marker=$phase==='regional-fallback'?'PI_M01_REGIONAL_FALLBACK':'PI_M01_GUNUNGKIDUL';
     echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($first['candidates']),'attempts'=>$first['attempts'],'hash_verified'=>$verified,'downloads'=>$second['downloads'],'historical'=>$historical,'refresh'=>$refresh,'frontier'=>$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-    if(!$first['candidates']||($phase==='regional-fallback'&&$verified<1)){echo $marker."=HOLD\n";exit(3);}
+    if(!$first['candidates']||($phase==='regional-fallback'&&(!$historicalComplete||!$refreshObserved))){echo $marker."=HOLD\n";exit(3);}
     echo $marker.'='.($verified?'PASS_BOUNDED_ACQUISITION':'PASS_BOUNDED_INDEX_ONLY').PHP_EOL;exit(0);
 }
 if(in_array($phase,['dip','regional'],true)){
@@ -80,10 +96,15 @@ if(in_array($phase,['dip','regional'],true)){
     $linked=count(array_filter($qualified,static fn(array $c):bool=>!empty($c['obligation_hints'])&&($c['obligation_assessment']??null)==='UNASSESSED'));
     $marker=$phase==='dip'?'PI_M01_DIP':'PI_M01_REGIONAL';
     $second=$qualified?$service->run($seed,true,2):['downloads'=>[],'frontier_counts'=>[]];
-    $children=$phase==='regional'&&array_filter($second['downloads'],static fn(array $d):bool=>($d['state']??null)==='LANDING_PAGE_RESOLVED_CANDIDATES')?$service->run($seed,true,2):['downloads'=>[],'frontier_counts'=>[]];
-    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($candidates),'qualified'=>count($qualified),'provision_hint_count'=>$linked,'attempts'=>$first['attempts'],'downloads'=>$second['downloads'],'child_downloads'=>$children['downloads'],'frontier'=>$children['frontier_counts']?:$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-    if(!$qualified||($phase==='dip'&&$linked!==count($qualified))){echo $marker."=HOLD\n";exit(3);}
-    echo $marker."=PASS_BOUNDED_INDEX_ONLY\n";exit(0);
+    $children=['downloads'=>[],'frontier_counts'=>[]];$wait=0;$childVerified=0;
+    if($phase==='regional'&&array_filter($second['downloads'],static fn(array $d):bool=>($d['state']??null)==='LANDING_PAGE_RESOLVED_CANDIDATES')){
+        $wait=$cooldown('https://bantulkab.go.id/ipkd.html');
+        $children=$service->run($seed,true,2);
+        foreach($children['downloads'] as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&$disk->exists($d['path'])&&hash_equals($d['sha256'],hash_file('sha256',$disk->path($d['path'])))&&$d['extraction_authorized']===false)$childVerified++;
+    }
+    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($candidates),'qualified'=>count($qualified),'provision_hint_count'=>$linked,'attempts'=>$first['attempts'],'downloads'=>$second['downloads'],'child_downloads'=>$children['downloads'],'child_hash_verified'=>$childVerified,'natural_rate_cooldown_seconds'=>$wait,'frontier'=>$children['frontier_counts']?:$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    if(!$qualified||($phase==='dip'&&$linked!==count($qualified))||($phase==='regional'&&$childVerified<1)){echo $marker."=HOLD\n";exit(3);}
+    echo $marker.($phase==='regional'?"=PASS_BOUNDED_DETAIL_ACQUISITION\n":"=PASS_BOUNDED_INDEX_ONLY\n");exit(0);
 }
 if($phase==='ppid'){
     $result=$service->run('yogyakarta-ppid',false,5);

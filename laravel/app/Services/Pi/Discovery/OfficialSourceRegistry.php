@@ -93,6 +93,7 @@ final class OfficialSourceRegistry
             $names[$this->normalizedName('DI Yogyakarta')]=['34'];
         }
         $crawler=new \Symfony\Component\DomCrawler\Crawler($html,$source);
+        $indexSha=hash('sha256',$html);
         $out=[];$unmatched=[];$ambiguous=[];$headings=0;
         foreach($crawler->filter('h5') as $heading){
             if(++$headings>1500)throw new \RuntimeException('DIRECTORY_CARD_LIMIT');
@@ -119,10 +120,10 @@ final class OfficialSourceRegistry
             $url=array_key_first($urls);
             if(isset($out[$code])&&$out[$code]['url']!==$url){unset($out[$code]);$ambiguous[$code]='CONFLICTING_DIRECTORY_CARDS';continue;}
             if(isset($ambiguous[$code]))continue;
-            $out[$code]=['jurisdiction_code'=>(string)$code,'jurisdiction'=>$map[$code]['name'],'directory_label'=>$label,'url'=>$url,'index_url'=>$source,'index_sha256'=>hash('sha256',$html),'state'=>$urls[$url]==='https'?'DIRECTORY_PORTAL_CANDIDATE':'HTTP_ONLY_HOLD','rights'=>'UNASSESSED','automated_acquisition'=>'NOT_QUALIFIED','production_admission'=>'DENIED'];
+            $out[$code]=['jurisdiction_code'=>(string)$code,'jurisdiction'=>$map[$code]['name'],'directory_label'=>$label,'url'=>$url,'index_url'=>$source,'index_sha256'=>$indexSha,'state'=>$urls[$url]==='https'?'DIRECTORY_PORTAL_CANDIDATE':'HTTP_ONLY_HOLD','rights'=>'UNASSESSED','automated_acquisition'=>'NOT_QUALIFIED','production_admission'=>'DENIED'];
         }
         ksort($out);
-        return ['state'=>$out?'DISCOVERY_CANDIDATES':'INDEX_SCHEMA_OR_EMPTY_HOLD','source_kind'=>'NATIONAL_PPID_DIRECTORY','scope'=>$scope,'index_url'=>$source,'index_sha256'=>hash('sha256',$html),'headings'=>$headings,'candidates'=>array_values($out),'unmatched_labels'=>array_values(array_unique($unmatched)),'unresolved_codes'=>$ambiguous,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        return ['state'=>$out?'DISCOVERY_CANDIDATES':'INDEX_SCHEMA_OR_EMPTY_HOLD','source_kind'=>'NATIONAL_PPID_DIRECTORY','scope'=>$scope,'index_url'=>$source,'index_sha256'=>$indexSha,'headings'=>$headings,'candidates'=>array_values($out),'unmatched_labels'=>array_values(array_unique($unmatched)),'unresolved_codes'=>$ambiguous,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
     /** Read only the two verified national directory listings, using existing secure transport. */
     public function discoverDirectory(SecurePublicationHttp $http,PublicationCandidateCatalogue $catalogue,\Illuminate\Contracts\Filesystem\Filesystem $disk):array

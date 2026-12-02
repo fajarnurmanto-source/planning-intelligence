@@ -21,6 +21,11 @@ final class SecurePublicationHttp
         if(!in_array($host,$allowed,true)||!preg_match('/\A[a-z0-9.-]+\z/D',$host)||filter_var($host,FILTER_VALIDATE_IP))throw new \RuntimeException('URL_HOST_HOLD');
         return $host;
     }
+    /** Remaining natural rate window, not a reset or override. */
+    public function cooldownSeconds(string $url,array $allowed):int
+    {
+        return max(0,RateLimiter::availableIn('pi-discovery:'.hash('sha256',$this->host($url,$allowed))));
+    }
     public function get(string $url,array $allowed,int $max=8000000,$sink=null):array
     {
         if($max<1||$max>($sink===null?33554432:134217728)||($sink!==null&&!is_resource($sink)))throw new \RuntimeException('TRANSFER_LIMIT_HOLD');
