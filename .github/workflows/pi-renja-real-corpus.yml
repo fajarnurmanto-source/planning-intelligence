@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/pi-renja-real-corpus.yml'
       - 'scripts/pi-renja-logical-acceptance.php'
+      - 'scripts/pi-coordinate-benchmark.php'
+      - 'laravel/app/Services/Pi/Development/PdfVectorTableGeometry.php'
+      - 'laravel/app/Services/Pi/Development/PdfVectorGridEvidence.php'
+      - 'laravel/app/Services/Pi/Development/PdfCoordinateEvidence.php'
   workflow_dispatch:
 permissions:
   contents: read
