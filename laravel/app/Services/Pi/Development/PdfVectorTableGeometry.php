@@ -118,17 +118,22 @@ final class PdfVectorTableGeometry
         // Logical continuation: one immediately adjacent physical row, with an
         // explicitly empty code cell and independently evidenced indicator and budget.
         // Do not infer a continuation across a gap, page boundary, or occupied code cell.
-        $logicalRecovered=0;$logicalRecords=[];
+        $logicalRecovered=0;$logicalRecords=[];$logicalHolds=[];
         $sameInterval=static fn($a,$b)=>abs($a['box'][1]-$b['box'][1])<=0.5&&abs($a['box'][3]-$b['box'][3])<=0.5;
         $moneyPattern='/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D';
         foreach($bands as $i=>$band){
             if(!preg_match('/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D',$band['code']))continue;
+            $key=$band['code_evidence_id'];
+            $logicalHolds[$key]=['code'=>$band['code'],'code_evidence_id'=>$key,'reason'=>'ANCHOR_NOT_UNIQUE'];
             $anchors=array_values(array_filter($rows,static fn($c)=>$c['word_ids']===$band['code_word_ids']));
             if(count($anchors)!==1)continue;
             $anchor=$anchors[0];
+            $logicalHolds[$key]['reason']='ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED';
             $next=array_values(array_filter($positionCells,static fn($c)=>$c['column']===2&&$c['column_end']===2&&abs($c['box'][1]-$anchor['box'][3])<=0.5));
             if(count($next)!==1||$next[0]['word_ids']||$next[0]['text']!=='')continue;
             $blank=$next[0];
+            $logicalHolds[$key]['reason']='CODE_CELL_NOT_PROVEN_EMPTY';
+            $logicalHolds[$key]['anchor_box']=$anchor['box'];$logicalHolds[$key]['continuation_box']=$blank['box'];
             // Blank means geometrically empty, not merely no uniquely assigned words.
             $blocked=false;
             foreach($page['words'] as $w){
@@ -136,6 +141,7 @@ final class PdfVectorTableGeometry
                 if(min($b[2],$a[2])-max($b[0],$a[0])>0.25&&min($b[3],$a[3])-max($b[1],$a[1])>0.25){$blocked=true;break;}
             }
             if($blocked)continue;
+            $logicalHolds[$key]['reason']='OVERLAPPING_CODE_BARRIER';
             foreach($positionCells as $c){
                 if($c['path_index']===$blank['path_index']||$c['column']>2||$c['column_end']<2)continue;
                 if(min($c['box'][3],$blank['box'][3])-max($c['box'][1],$blank['box'][1])>0.5){$blocked=true;break;}
@@ -148,8 +154,10 @@ final class PdfVectorTableGeometry
                 $byColumn[$c['column']][]=$c;
             }
             // Require an explicit indicator (column 4), and an actual amount (9 or 16).
+            $logicalHolds[$key]['reason']='INDICATOR_NOT_QUALIFIED';
             $indicator=$byColumn[4]??[];
             if(count($indicator)!==1||!$indicator[0]['word_ids']||!preg_match('/\p{L}/u',$indicator[0]['text']))continue;
+            $logicalHolds[$key]['reason']='MONEY_NOT_QUALIFIED';
             $validMoney=false;
             foreach([9,16] as $col){
                 $m=$byColumn[$col]??[];
@@ -157,11 +165,13 @@ final class PdfVectorTableGeometry
             }
             if(!$validMoney)continue;
             // Require the title on the anchor and no existing populated fiscal cells.
+            $logicalHolds[$key]['reason']='TITLE_NOT_QUALIFIED';
             $title=array_values(array_filter($band['cells'],static fn($c)=>$c['column']===3&&in_array($c['column_end'],[3,17],true)&&$c['word_ids']&&$sameInterval($c,$anchor)));
             if(count($title)!==1)continue;
             // SIPD title-only rows can merge columns 3..17. This is a title span,
             // not evidence that every fiscal column is occupied. Require text-only
             // nomenclature, and all words to lie within the title/indicator region.
+            $logicalHolds[$key]['reason']='TITLE_SPAN_CONTENT_HOLD';
             $titleCell=$title[0];
             if($titleCell['column_end']===17){
                 if(!preg_match('/\p{L}/u',$titleCell['text'])||preg_match('/\d[.,]\d/u',$titleCell['text']))continue;
@@ -176,6 +186,7 @@ final class PdfVectorTableGeometry
                 if($c['path_index']===$titleCell['path_index']){$occupied[3]=true;continue;}
                 for($col=$c['column'];$col<=$c['column_end'];$col++)$occupied[$col]=true;
             }
+            $logicalHolds[$key]['reason']='CONTINUATION_CELL_CONFLICT';
             $add=[];
             foreach($physical as $c){
                 if(!$c['word_ids'])continue;
@@ -196,6 +207,7 @@ final class PdfVectorTableGeometry
                 $bands[$i]['cells'][]=$c;
                 foreach($c['word_ids'] as $id){$used[$id]=true;$logicalRecovered++;}
             }
+            unset($logicalHolds[$key]);
             $logicalRecords[]=['code'=>$band['code'],'code_word_ids'=>$band['code_word_ids'],'anchor_box'=>$anchor['box'],'continuation_box'=>$blank['box'],'columns'=>array_column($add,'column')];
         }
         foreach($bands as &$band)usort($band['cells'],static fn($a,$b)=>$a['column']<=>$b['column']);
@@ -232,6 +244,6 @@ final class PdfVectorTableGeometry
         }
         $mapped=count($used);
         return ['page'=>$page['page'],'state'=>$mapped?'POSITION_CANDIDATE':'HOLD','reason'=>$mapped?'VECTOR_EXACT_ROW_INTERVAL':'VECTOR_NO_CODE_ROWS',
-            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'logical_recovered_words'=>$logicalRecovered,'logical_records'=>$logicalRecords,'vertical_recovered_words'=>$recovered,'vertical_held_cells'=>$verticalHolds,'position_cells'=>$positionCells,'word_diagnostic_counts'=>$counts,'unmapped_cells'=>$cellDiagnostics,'subactivity_budget_diagnostics'=>$budgetDiagnostics];
+            'mapped_words'=>$mapped,'held_words'=>$n-$mapped,'bands'=>$bands,'rectangle_count'=>count($rect),'logical_recovered_words'=>$logicalRecovered,'logical_records'=>$logicalRecords,'logical_holds'=>array_values($logicalHolds),'vertical_recovered_words'=>$recovered,'vertical_held_cells'=>$verticalHolds,'position_cells'=>$positionCells,'word_diagnostic_counts'=>$counts,'unmapped_cells'=>$cellDiagnostics,'subactivity_budget_diagnostics'=>$budgetDiagnostics];
     }
 }
