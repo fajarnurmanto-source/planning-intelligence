@@ -10,6 +10,7 @@ on:
       - 'laravel/app/Jobs/Pi/DiscoverOfficialPublications.php'
       - 'laravel/config/pi_discovery.php'
       - 'laravel/tests/Unit/PublicationDiscoveryTest.php'
+      - 'laravel/tests/Unit/PublicationFrontierRecoveryTest.php'
       - 'laravel/routes/console.php'
   workflow_dispatch:
 permissions:
@@ -31,7 +32,7 @@ jobs:
           composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
           composer --no-plugins --no-scripts check-platform-reqs
           find app/Services/Pi/Discovery -name '*.php' -exec php -l {} \;
-          php vendor/bin/phpunit tests/Unit/PublicationDiscoveryTest.php
+          php vendor/bin/phpunit tests/Unit/PublicationDiscoveryTest.php tests/Unit/PublicationFrontierRecoveryTest.php
           echo 'PI_M01_LOCKED_ADAPTER_ACCEPTANCE=PASS'
       - name: Verify dependency files unchanged
         if: always()

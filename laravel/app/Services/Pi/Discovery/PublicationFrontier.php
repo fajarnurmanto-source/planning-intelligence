@@ -55,11 +55,11 @@ final class PublicationFrontier
     }
     public function complete(array &$state,string $key,array $result,int $now):void
     {
-        $item=&$state['items'][$key];$item['status']='COMPLETE';$item['attempts']=0;$item['last_result']=$result;$item['next_at']=$now+($item['kind']==='INDEX'?86400:604800);
+        $item=&$state['items'][$key];$item['status']='COMPLETE';$item['attempts']=0;$item['last_result']=$result;$item['last_success']=$result;$item['last_success_at']=$now;$item['next_at']=$now+($item['kind']==='INDEX'?86400:604800);
     }
     public function fail(array &$state,string $key,string $reason,int $now):void
     {
-        $item=&$state['items'][$key];$item['attempts']++;$item['last_result']=['reason'=>$reason];
+        $item=&$state['items'][$key];$item['attempts']++;if(!isset($item['last_success'])&&isset($item['last_result']['sha256']))$item['last_success']=$item['last_result'];$item['last_result']=['reason'=>$reason];
         $permanent=in_array($reason,['ROBOTS_DISALLOWED','URL_HOST_HOLD','URL_SCHEME_AUTHORITY_HOLD','DNS_NONPUBLIC_HOLD','DOCUMENT_FORMAT_OR_LANDING_PAGE_HOLD'],true);
         $item['status']=$permanent||$item['attempts']>=5?'HOLD':'RETRY';
         $item['next_at']=$now+min(86400,60*(2**min(10,$item['attempts'])));

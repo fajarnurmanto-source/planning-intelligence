@@ -78,7 +78,7 @@ final class PublicationDiscoveryService
                         if(!hash_equals($sha,hash('sha256',$disk->get($path))))throw new \RuntimeException('QUARANTINE_HASH_HOLD');
                         $result=['state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','path'=>$path,'sha256'=>$sha,'size'=>strlen($r['body']),'final_url'=>$r['final_url'],'redirect_trail'=>$r['redirect_trail'],'rights'=>'UNASSESSED','malware_scan'=>'NOT_PERFORMED','content_identity'=>'UNASSESSED','extraction_authorized'=>false];
                     }
-                    $prior=$item['last_result']['sha256']??null;
+                    $prior=$item['last_success']['sha256']??$item['last_result']['sha256']??null;
                     $result['prior_sha256']=$prior;$result['changed']=$prior!==null&&$prior!==$result['sha256'];
                     $this->frontier->complete($next,$key,$result,$now);$state=$next;$downloads[]=['item_id'=>$key]+$result;
                 }catch(\Throwable $e){$reason=$this->reason($e);$this->frontier->fail($state,$key,$reason,$now);$downloads[]=['item_id'=>$key,'state'=>'HOLD','reason'=>$reason];}

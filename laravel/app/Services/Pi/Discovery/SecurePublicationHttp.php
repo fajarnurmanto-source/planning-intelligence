@@ -7,7 +7,7 @@ use GuzzleHttp\Psr7\UriResolver;
 use Illuminate\Support\Facades\RateLimiter;
 use Spatie\Robots\RobotsTxt;
 
-/** Deny by default. Pinned public IPv4, TLS, bounded transfer, no proxy or automatic redirects. */
+/** Deny by default. Pinned public IPv4/IPv6, TLS, bounded transfer, no proxy or automatic redirects. */
 final class SecurePublicationHttp
 {
     public const AGENT='PlanningIntelligence';
@@ -62,32 +62,46 @@ final class SecurePublicationHttp
         $key='pi-discovery:'.hash('sha256',$host);
         if(RateLimiter::tooManyAttempts($key,12))throw new \RuntimeException('DOMAIN_RATE_LIMIT');
         RateLimiter::hit($key,60);
-        $records=@dns_get_record($host,DNS_A);
-        $ips=array_unique(array_column(is_array($records)?$records:[],'ip'));
-        if(!$ips)throw new \RuntimeException('DNS_NO_PUBLIC_IPV4');
-        foreach($ips as $ip)if(!filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4|FILTER_FLAG_GLOBAL_RANGE))throw new \RuntimeException('DNS_NONPUBLIC_HOLD');
-        $ip=array_values($ips)[0];$body='';$headers=[];$headerBytes=0;
+        $records=@dns_get_record($host,DNS_A|DNS_AAAA);
+        if(!is_array($records))throw new \RuntimeException('DNS_LOOKUP_FAILED');
+        $ips=array_values(array_unique(array_merge(array_column($records,'ip'),array_column($records,'ipv6'))));
+        if(!$ips)throw new \RuntimeException('DNS_NO_PUBLIC_ADDRESS');
+        foreach($ips as $ip)if(!filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_GLOBAL_RANGE))throw new \RuntimeException('DNS_NONPUBLIC_HOLD');
+        // Prefer IPv4 for existing deployments; IPv6-only sources remain eligible.
+        usort($ips,static fn($a,$b)=>(int)str_contains($a,':')<=>(int)str_contains($b,':'));
+        $ip=$ips[0];$ipv6=str_contains($ip,':');
+        $pin=$ipv6?'['.$ip.']':$ip;
+        $body='';$headers=[];$headerBytes=0;$limitReason=null;
         $ch=curl_init($url);
         if($ch===false)throw new \RuntimeException('CURL_INIT_HOLD');
         try{
             $ok=curl_setopt_array($ch,[
                 CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,
-                CURLOPT_PROXY=>'',CURLOPT_NOPROXY=>'*',CURLOPT_RESOLVE=>[$host.':443:'.$ip],
-                CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_IPRESOLVE=>CURL_IPRESOLVE_V4,
+                CURLOPT_PROXY=>'',CURLOPT_NOPROXY=>'*',CURLOPT_RESOLVE=>[$host.':443:'.$pin],
+                CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_IPRESOLVE=>$ipv6?CURL_IPRESOLVE_V6:CURL_IPRESOLVE_V4,
                 CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>30,CURLOPT_USERAGENT=>self::AGENT,
                 CURLOPT_HTTPHEADER=>['Accept-Encoding: identity','Accept: */*'],
-                CURLOPT_HEADERFUNCTION=>static function($ch,string $line)use(&$headers,&$headerBytes):int{
-                    $n=strlen($line);$headerBytes+=$n;if($headerBytes>65536)return 0;
+                CURLOPT_HEADERFUNCTION=>static function($ch,string $line)use(&$headers,&$headerBytes,&$limitReason):int{
+                    $n=strlen($line);$headerBytes+=$n;if($headerBytes>65536){$limitReason='HEADER_SIZE_LIMIT';return 0;}
                     if(str_starts_with($line,'HTTP/'))$headers=[];
                     elseif(str_contains($line,':')){[$k,$v]=explode(':',$line,2);$headers[strtolower(trim($k))][]=trim($v);}
                     return $n;
                 },
-                CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body,$max):int{
-                    if(strlen($body)+strlen($chunk)>$max)return 0;$body.=$chunk;return strlen($chunk);
+                CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body,$max,&$limitReason):int{
+                    if(strlen($body)+strlen($chunk)>$max){$limitReason='BODY_SIZE_LIMIT';return 0;}$body.=$chunk;return strlen($chunk);
                 },
             ]);
-            if(!$ok||curl_exec($ch)===false)throw new \RuntimeException('TRANSFER_FAILED_OR_LIMIT');
-            if(curl_getinfo($ch,CURLINFO_PRIMARY_IP)!==$ip)throw new \RuntimeException('DNS_PIN_MISMATCH');
+            if(!$ok)throw new \RuntimeException('TRANSPORT_CONFIGURATION_HOLD');
+            if(curl_exec($ch)===false){
+                $reason=$limitReason??match(curl_errno($ch)){
+                    6=>'DNS_RESOLUTION_FAILED',7=>'CONNECTION_FAILED',18=>'PARTIAL_TRANSFER',28=>'TRANSFER_TIMEOUT',
+                    35,51,58,59,60,77,83,90,91=>'TLS_VERIFICATION_OR_HANDSHAKE_HOLD',
+                    default=>'TRANSFER_FAILED_CURL_'.curl_errno($ch),
+                };
+                throw new \RuntimeException($reason);
+            }
+            $actual=curl_getinfo($ch,CURLINFO_PRIMARY_IP);
+            if(!is_string($actual)||inet_pton($actual)!==inet_pton($ip))throw new \RuntimeException('DNS_PIN_MISMATCH');
             $status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
             if(isset($headers['content-encoding'])&&$headers['content-encoding']!==['identity'])throw new \RuntimeException('CONTENT_ENCODING_HOLD');
             return ['status'=>$status,'headers'=>$headers,'body'=>$body,'sha256'=>hash('sha256',$body)];
