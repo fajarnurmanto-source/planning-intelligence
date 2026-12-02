@@ -92,4 +92,43 @@ final class PdfCoordinateEvidenceTest extends TestCase
         $this->expectExceptionMessage('PI_GEOMETRY_WORD_HOLD');
         (new PdfNumberedTableGeometry)->reconstruct($r);
     }
+
+    public function test_vector_recovery_uses_real_cell_boundaries_and_multiline_rows():void
+    {
+        $svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">';
+        $rect=static fn($l,$t,$r,$b)=>'<path stroke="black" d="M '.$l.' '.$t.' L '.$r.' '.$t.' L '.$r.' '.$b.' L '.$l.' '.$b.' Z"/>';
+        $header='';$body='';
+        for($i=1;$i<=17;$i++){
+            $x=5+($i-1)*50;
+            $svg.=$rect($x,15,$x+50,30).$rect($x,30,$x+50,90);
+            $header.=$this->word((string)$i,$x+15,20);
+        }
+        $body.=$this->word('1.06.01',57,35,40).$this->word('22.392.675,00',407,65,40).$this->word('0,00',757,50,20);
+        $svg.='</svg>';
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([$header,$body]),self::SHA,1);
+        $p=$g['pages'][0];
+        $grid=(new \App\Services\Pi\Development\PdfVectorGridEvidence)->parse($svg,$p);
+        self::assertCount(34,$grid['rectangles']);
+        $r=(new \App\Services\Pi\Development\PdfVectorTableGeometry)->reconstruct($p,$grid);
+        self::assertSame('POSITION_CANDIDATE',$r['state']);
+        self::assertSame(3,$r['mapped_words']);
+        self::assertSame(17,$r['held_words']);
+        self::assertSame('1.06.01',$r['bands'][0]['code']);
+        self::assertSame('22.392.675,00',$r['bands'][0]['cells'][8]['text']);
+        self::assertSame('0,00',$r['bands'][0]['cells'][15]['text']);
+    }
+
+    public function test_vector_rejects_mismatched_coordinate_frame():void
+    {
+        $this->expectExceptionMessage('PI_VECTOR_FRAME_HOLD');
+        (new \App\Services\Pi\Development\PdfVectorGridEvidence)->parse('<svg viewBox="0 0 800 600"/>',['width'=>900,'height'=>600]);
+    }
+
+    public function test_vector_applies_vertical_flip_and_ignores_diagonal_paths():void
+    {
+        $svg='<svg viewBox="0 0 900 600"><path stroke="black" transform="matrix(1, 0, 0, -1, 0, 600)" d="M 10 100 L 30 100 L 30 120 L 10 120 Z M 10 100 "/><path stroke="black" d="M 10 10 L 30 30 L 30 10 L 10 30 Z"/></svg>';
+        $r=(new \App\Services\Pi\Development\PdfVectorGridEvidence)->parse($svg,['width'=>900,'height'=>600]);
+        self::assertCount(1,$r['rectangles']);
+        self::assertSame([10.0,480.0,30.0,500.0],$r['rectangles'][0]['box']);
+    }
 }
