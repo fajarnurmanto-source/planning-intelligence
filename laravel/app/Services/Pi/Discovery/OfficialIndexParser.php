@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+namespace App\Services\Pi\Discovery;
+
+use Symfony\Component\DomCrawler\Crawler;
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
+
+/** Parse official publication indexes as candidates, never as admitted documents. */
+final class OfficialIndexParser
+{
+    public function parse(string $html,string $source,array $allowedHosts):array
+    {
+        if(strlen($html)>8000000||!class_exists(Crawler::class))throw new \RuntimeException('INDEX_PARSER_UNAVAILABLE_OR_LIMIT');
+        $crawler=new Crawler($html,$source);
+        $out=[];$seen=[];$tables=0;
+        foreach($crawler->filter('table') as $table){
+            if(++$tables>100)throw new \RuntimeException('INDEX_TABLE_LIMIT');
+            $t=new Crawler($table);
+            $header=[];
+            foreach($t->filter('tr') as $row){
+                $r=new Crawler($row);
+                $cells=$r->filterXPath('child::th|child::td');
+                $texts=$cells->each(static fn(Crawler $c)=>trim(preg_replace('/\s+/u',' ',$c->text(''))));
+                if(!$texts)continue;
+                $lower=array_map('mb_strtolower',$texts);
+                if(in_array('dokumen',$lower,true)&&in_array('unduh file',$lower,true)){
+                    $header=array_flip($lower);continue;
+                }
+                if(!$header||!isset($texts[$header['dokumen']]))continue;
+                $label=$texts[$header['dokumen']];
+                if($label==='')continue;
+                $links=$r->filter('a[href]');
+                foreach($links as $a){
+                    $href=trim($a->getAttribute('href'));
+                    if($href===''||str_starts_with($href,'#'))continue;
+                    try{$uri=UriResolver::resolve(new Uri($source),new Uri($href));}catch(\Throwable){continue;}
+                    if($uri->getScheme()!=='https'||$uri->getUserInfo()!==''||$uri->getPort()!==null||!in_array(strtolower($uri->getHost()),$allowedHosts,true))continue;
+                    $url=(string)$uri->withFragment('');
+                    $key=hash('sha256',$source."\0".$label."\0".$url."\0".json_encode($texts));
+                    if(isset($seen[$key]))continue;
+                    $seen[$key]=true;
+                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'declared_adoption_date'=>$texts[$header['tanggal penetapan']??-1]??null,'declared_upload_date'=>$texts[$header['tanggal unggah']??-1]??null,'index_sha256'=>hash('sha256',$html),'fiscal_year'=>null,'document_version'=>null,'state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
+                    if(count($out)>2000)throw new \RuntimeException('INDEX_LINK_LIMIT');
+                }
+            }
+        }
+        return ['state'=>$out?'DISCOVERY_CANDIDATES':'INDEX_SCHEMA_OR_EMPTY_HOLD','candidates'=>$out,'index_sha256'=>hash('sha256',$html),'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+}

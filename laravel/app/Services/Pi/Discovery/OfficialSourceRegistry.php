@@ -1,0 +1,21 @@
+<?php
+declare(strict_types=1);
+namespace App\Services\Pi\Discovery;
+
+/** Explicit seeds only; no implicit permission to crawl arbitrary hosts. */
+final class OfficialSourceRegistry
+{
+    public function seeds():array
+    {
+        return [
+            ['id'=>'yogyakarta-ipkd','jurisdiction'=>'Kota Yogyakarta','kind'=>'IPKD','url'=>'https://jogjakota.go.id/ipkd',
+             'allowed_hosts'=>['jogjakota.go.id','ppid-files.jogjakota.go.id','bpkad.jogjakota.go.id','tapem.jogjakota.go.id','jdih.jogjakota.go.id','sirup.lkpp.go.id','cloud.jogjakota.go.id'],
+             'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+        ];
+    }
+    public function get(string $id):array
+    {
+        foreach($this->seeds() as $seed)if($seed['id']===$id)return $seed;
+        throw new \InvalidArgumentException('UNKNOWN_OFFICIAL_SEED');
+    }
+}
