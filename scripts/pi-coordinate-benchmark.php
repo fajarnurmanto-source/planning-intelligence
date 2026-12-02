@@ -26,6 +26,7 @@ try{
             $diagnostics[]=['page'=>$p['page'],'state'=>$alt['state'],'reason'=>$alt['reason'],
                 'word_counts'=>$alt['word_diagnostic_counts']??null,'unmapped_cells'=>$alt['unmapped_cells']??[],
                 'subactivity_budgets'=>$alt['subactivity_budget_diagnostics']??[],
+                'logical_recovered_words'=>$alt['logical_recovered_words']??0,'logical_records'=>$alt['logical_records']??[],
                 'vertical_recovered_words'=>$alt['vertical_recovered_words']??0,'vertical_held_cells'=>$alt['vertical_held_cells']??0];
             if($alt['mapped_words']>0){
                 $r['mapped_words']+=$alt['mapped_words']-$p['mapped_words'];
@@ -36,7 +37,7 @@ try{
         $summary[]=['page'=>$p['page'],'state'=>$p['state'],'reason'=>$p['reason'],'mapped_words'=>$p['mapped_words'],'held_words'=>$p['held_words'],'code_anchored_bands'=>count($p['bands'])];
         foreach($p['bands'] as $band)foreach($band['cells'] as $cell){
             if(($cell['column_end']??$cell['column'])!==$cell['column']||!in_array($cell['column'],[9,16],true)||!preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$cell['text']))continue;
-            $money[]=['page'=>$p['page'],'code'=>$band['code'],'column'=>$cell['column'],'raw'=>$cell['text'],'word_ids'=>$cell['word_ids']];
+            $money[]=['page'=>$p['page'],'code'=>$band['code'],'column'=>$cell['column'],'raw'=>$cell['text'],'word_ids'=>$cell['word_ids'],'row_binding'=>$cell['row_binding']??'EXISTING_GEOMETRY','semantic_binding'=>'NOT_ASSESSED'];
         }
     }
     $receipt=['schema'=>'PI_COORDINATE_BENCHMARK_V1','source_sha256'=>$sha,'physical_pages'=>$pages,'engine'=>$g['engine'],
