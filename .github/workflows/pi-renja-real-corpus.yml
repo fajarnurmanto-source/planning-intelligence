@@ -1,0 +1,42 @@
+name: PI Renja real corpus qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-renja-real-corpus.yml'
+      - 'scripts/pi-renja-logical-acceptance.php'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify native tools and locked dependencies
+        working-directory: laravel
+        run: |
+          set -eu
+          php -v
+          command -v pdftotext
+          command -v pdftocairo
+          php -r 'foreach(["dom","libxml","mbstring"] as $e)if(!extension_loaded($e))exit(2);'
+          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Acquire pinned public Renja corpus
+        run: |
+          set -eu
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 15 --max-time 90 --max-filesize 5000000 -o "$RUNNER_TEMP/renja.pdf" 'https://dinsosnakertrans.jogjakota.go.id/assets/instansi/dinsosnakertrans/files/renja-2026-22259.pdf'
+          echo "481d43113d477786304c14e7482e67dfe56ff6c04b2c970e21542e1edbc3d368  $RUNNER_TEMP/renja.pdf" | sha256sum --check --strict
+      - name: Execute real corpus benchmark and exact sample checks
+        run: |
+          set -eu
+          php scripts/pi-coordinate-benchmark.php "$RUNNER_TEMP/renja.pdf" 481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368 141 > "$RUNNER_TEMP/pi-renja-receipt.json"
+          php scripts/pi-renja-logical-acceptance.php "$RUNNER_TEMP/pi-renja-receipt.json"
+      - name: State scope
+        if: always()
+        run: echo 'HOSTED_QA_ONLY; NO_PRODUCTION_ADMISSION; NO_OWNER_RUNTIME_ACCESS'
