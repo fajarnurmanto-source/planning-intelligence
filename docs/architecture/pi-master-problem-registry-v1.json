@@ -205,14 +205,14 @@
       "name": "National jurisdiction coverage",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_DIRECTORY_533_OF_552_MATCHED_527_HTTPS_OFFICIAL_ROSTER_AND_QUALIFIED_ACQUISITION_OPEN"
+      "evidence_state": "NATIONAL_533_MATCHED_527_HTTPS_PERSISTENT_PORTAL_PROBE_IMPLEMENTED_ACCEPTANCE_PENDING"
     },
     {
       "id": "M01.09",
       "name": "Publication monitoring",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "FINGERPRINT_AND_REAL_REFRESH_QA_RATE_WINDOW_FIX_PENDING"
+      "evidence_state": "REAL_ARCHIVE_REFRESH_UNCHANGED_HASH_AND_FINGERPRINT_PASS_BOUNDED_SCHEDULER_RUNTIME_OPEN"
     },
     {
       "id": "M01.10",
@@ -233,7 +233,7 @@
       "name": "Separate annex relationships",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_EMBEDDED_ANNEX_I_II_HEADER_MATCH_PASS_BOUNDED_SEPARATE_ANNEX_OPEN"
+      "evidence_state": "REAL_EMBEDDED_PASS_BIMA_SEPARATE_PAIR_ACQUISITION_CANDIDATE_OPEN"
     }
   ],
   "references": [
@@ -249,19 +249,19 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: real national directory discovery 533/552 candidates, 527 HTTPS; qualifying portal acquisition, 19 unmatched and 6 HTTP holds, official roster, version/separate annex, obligation applicability, general security and actual monitoring evidence still open. Bounded archive 5/5 and real regulatory prefix identity/embedded annex and ClamAV passed; rate-window correction exact real CI pending receipt review. M03 V4 open; M05/M13/M14 cross-cutting.",
+  "active_priority": "M01: actual Bantul observed historical backfill 5/5, detail child acquisition 2/2 and bounded unchanged refresh PASS; national portal navigation probe and Bima separate parent/annex acquisition pending real acceptance; verified version relationship, actual separate-annex content, general rights/security, obligation applicability, official roster and qualified nationwide acquisition, real change event and Windows runtime remain OPEN.",
   "current_source_observation": {
-    "head": "29143fd5bf694659f14938cd57ae462252365ee3",
-    "verified_implementation": "e9437abe40f181b8dc50e056eb39dd2bed643d54",
+    "head": "8fc6667797397a1e7135a77c29236bd205a4fe80",
+    "verified_implementation": "29143fd5bf694659f14938cd57ae462252365ee3",
     "ci": [
-      46994682419,
-      46994682492
-    ],
-    "latest_candidate_ci": [
       46995101887,
       46995101974
     ],
-    "scope": "bounded real source acquisition, directory candidate reconciliation, one scoped regulation scan and native header evidence; national acquisition, version, separate annex, monitoring, owner Windows acceptance remain open",
+    "latest_candidate_ci": [
+      46996592621,
+      46996592678
+    ],
+    "scope": "bounded real refresh, 533 directory candidates, 527 HTTPS, scoped Perda content and embedded annex; new regional pairs and persistent portal probes await real receipt review",
     "closure": "OPEN"
   }
 }

@@ -67,10 +67,10 @@
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
   "latest_evidence": {
-    "commit": "e9437abe40f181b8dc50e056eb39dd2bed643d54",
+    "commit": "29143fd5bf694659f14938cd57ae462252365ee3",
     "ci_runs": [
-      46994682419,
-      46994682492
+      46995101887,
+      46995101974
     ],
     "unit_tests": 17,
     "assertions": 92,
@@ -100,7 +100,7 @@
       "hash_verified": 2
     },
     "candidate_acceptance": "PASS_BOUNDED",
-    "next_candidate_acceptance": "PENDING_REAL_WORKFLOW",
+    "next_candidate_acceptance": "PENDING_REAL_RECEIPT_REVIEW",
     "full_m01_acceptance": "OPEN",
     "security_content_candidate": {
       "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
@@ -190,21 +190,46 @@
       "second_verified_children": 2
     },
     "latest_source_candidate": {
-      "commit": "29143fd5bf694659f14938cd57ae462252365ee3",
-      "oss_run": 46995101887,
+      "commit": "8fc6667797397a1e7135a77c29236bd205a4fe80",
+      "oss_run": 46996592621,
       "oss_state": "PASS",
-      "real_run": 46995101974,
-      "real_state": "in_progress",
+      "unit_tests": 19,
+      "assertions": 106,
+      "real_run": 46996592678,
+      "real_state": "pending",
       "real_conclusion": null
     },
     "next_regional_pair": {
       "bima": "Four exact observed original/amendment parent and annex URLs; quarantine only; no content rights or relation inferred",
       "kulonprogo": "Observed measurement-year 2025 catalogue; preserve fiscal year null",
-      "acceptance": "PENDING"
+      "acceptance": "PENDING",
+      "commit": "30240639908be93e4089eadabc590953a08ebc74",
+      "oss_run": 46996235213,
+      "unit_tests": 18,
+      "assertions": 100,
+      "real_run": 46996235208,
+      "real_state": "in_progress",
+      "real_conclusion": null
     },
     "portal_probe": {
       "state": "IMPLEMENTED_ACCEPTANCE_PENDING",
-      "scope": "bounded exact-host portal navigation; no acquisition authority"
+      "scope": "bounded exact-host portal navigation; no acquisition authority",
+      "commit": "8fc6667797397a1e7135a77c29236bd205a4fe80",
+      "oss_run": 46996592621,
+      "real_run": 46996592678
+    },
+    "version_pair_candidate": {
+      "base": {
+        "number": "10/2024",
+        "sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262"
+      },
+      "amendment": {
+        "number_hint": "3/2025",
+        "sha256": "924a57950205cb5f31521b348c76cac4c6612e5e5fd055fee011bba6b17a4a76",
+        "official_metadata": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3772"
+      },
+      "state": "BASE_CONTENT_PASS_AMENDMENT_QUARANTINE_AND_OFFICIAL_METADATA_ONLY",
+      "scope": "No amendment content/version relation acceptance"
     }
   }
 }
