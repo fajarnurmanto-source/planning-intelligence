@@ -55,14 +55,19 @@ final class PublicationDiscoveryService
             }
             if($quarantine)foreach($this->frontier->due($state,'DOCUMENT',$budget,$now) as $key=>$item){
                 if(microtime(true)>$deadline)break;
-                $next=$state;
+                $next=$state;$spool=null;$stage=null;
                 try{
-                    $r=$this->http->get($item['url'],$allowed,33554432);
+                    $spool=tmpfile();
+                    if($spool===false)throw new \RuntimeException('SPOOL_OPEN_HOLD');
+                    $r=$this->http->get($item['url'],$allowed,134217728,$spool);
                     if($r['status']!==200)throw new \RuntimeException('DOCUMENT_HTTP_HOLD');
                     $mime=strtolower(trim(explode(';',$r['headers']['content-type'][0]??'')[0]));
                     if($mime==='text/html'&&$item['depth']<3){
+                        if($r['size']>8000000)throw new \RuntimeException('LANDING_PAGE_SIZE_LIMIT');
+                        $html=stream_get_contents($spool);
+                        if(!is_string($html)||strlen($html)!==$r['size'])throw new \RuntimeException('SPOOL_READ_HOLD');
                         $found=0;
-                        foreach((new LinkUrlParser)->extractUrls($r['body'],$r['final_url']) as $link){
+                        foreach((new LinkUrlParser)->extractUrls($html,$r['final_url']) as $link){
                             if($found>=16)break;
                             if($link->malformedReason!==null)continue;
                             try{$this->http->host($link->url,$allowed);}catch(\RuntimeException){continue;}
@@ -72,16 +77,24 @@ final class PublicationDiscoveryService
                         if(!$found)throw new \RuntimeException('LANDING_PAGE_NO_QUALIFIED_PDF');
                         $result=['state'=>'LANDING_PAGE_RESOLVED_CANDIDATES','count'=>$found,'sha256'=>$r['sha256'],'final_url'=>$r['final_url']];
                     }else{
-                        if(!in_array($mime,['application/pdf','application/octet-stream'],true)||!str_starts_with($r['body'],'%PDF-')||!str_contains(substr($r['body'],-2048),'%%EOF'))throw new \RuntimeException('DOCUMENT_FORMAT_OR_LANDING_PAGE_HOLD');
+                        $head=fread($spool,5);
+                        if(fseek($spool,max(0,$r['size']-2048),SEEK_SET)!==0)throw new \RuntimeException('SPOOL_SEEK_HOLD');
+                        $tail=stream_get_contents($spool);
+                        if(!in_array($mime,['application/pdf','application/octet-stream'],true)||$head!=='%PDF-'||!is_string($tail)||!str_contains($tail,'%%EOF'))throw new \RuntimeException('DOCUMENT_FORMAT_OR_LANDING_PAGE_HOLD');
                         $sha=$r['sha256'];$path='pi/discovery/quarantine/'.$sha.'.pdf.bin';
-                        if(!$disk->exists($path)&&!$disk->put($path,$r['body']))throw new \RuntimeException('QUARANTINE_WRITE_HOLD');
-                        if(!hash_equals($sha,hash('sha256',$disk->get($path))))throw new \RuntimeException('QUARANTINE_HASH_HOLD');
-                        $result=['state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','path'=>$path,'sha256'=>$sha,'size'=>strlen($r['body']),'final_url'=>$r['final_url'],'redirect_trail'=>$r['redirect_trail'],'rights'=>'UNASSESSED','malware_scan'=>'NOT_PERFORMED','content_identity'=>'UNASSESSED','extraction_authorized'=>false];
+                        if(!$disk->exists($path)){
+                            $stage=$path.'.'.bin2hex(random_bytes(8)).'.tmp';
+                            if(!rewind($spool)||!$disk->put($stage,$spool)||!hash_equals($sha,hash_file('sha256',$disk->path($stage))))throw new \RuntimeException('QUARANTINE_STAGE_HOLD');
+                            if(!rename($disk->path($stage),$disk->path($path)))throw new \RuntimeException('QUARANTINE_PUBLISH_HOLD');
+                        }
+                        if(!hash_equals($sha,hash_file('sha256',$disk->path($path))))throw new \RuntimeException('QUARANTINE_HASH_HOLD');
+                        $result=['state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','path'=>$path,'sha256'=>$sha,'size'=>$r['size'],'final_url'=>$r['final_url'],'redirect_trail'=>$r['redirect_trail'],'rights'=>'UNASSESSED','malware_scan'=>'NOT_PERFORMED','content_identity'=>'UNASSESSED','extraction_authorized'=>false];
                     }
                     $prior=$item['last_success']['sha256']??$item['last_result']['sha256']??null;
                     $result['prior_sha256']=$prior;$result['changed']=$prior!==null&&$prior!==$result['sha256'];
                     $this->frontier->complete($next,$key,$result,$now);$state=$next;$downloads[]=['item_id'=>$key]+$result;
                 }catch(\Throwable $e){$reason=$this->reason($e);$this->frontier->fail($state,$key,$reason,$now);$downloads[]=['item_id'=>$key,'state'=>'HOLD','reason'=>$reason];}
+                finally{if(is_resource($spool))fclose($spool);if($stage!==null&&$disk->exists($stage))$disk->delete($stage);}
                 $this->frontier->save($disk,$state);
             }
             $counts=[];foreach($state['items'] as $item){$k=$item['kind'].'_'.$item['status'];$counts[$k]=($counts[$k]??0)+1;}

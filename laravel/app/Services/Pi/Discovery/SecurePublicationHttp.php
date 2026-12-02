@@ -21,14 +21,15 @@ final class SecurePublicationHttp
         if(!in_array($host,$allowed,true)||!preg_match('/\A[a-z0-9.-]+\z/D',$host)||filter_var($host,FILTER_VALIDATE_IP))throw new \RuntimeException('URL_HOST_HOLD');
         return $host;
     }
-    public function get(string $url,array $allowed,int $max=8000000):array
+    public function get(string $url,array $allowed,int $max=8000000,$sink=null):array
     {
-        if($max<1||$max>33554432)throw new \RuntimeException('TRANSFER_LIMIT_HOLD');
+        if($max<1||$max>($sink===null?33554432:134217728)||($sink!==null&&!is_resource($sink)))throw new \RuntimeException('TRANSFER_LIMIT_HOLD');
         $requested=$url;$trail=[];
         for($i=0;$i<=3;$i++){
             $host=$this->host($url,$allowed);
             $this->checkRobots($url,$host,$allowed);
-            $r=$this->one($url,$host,$max);
+            if($sink!==null&&(!ftruncate($sink,0)||!rewind($sink)))throw new \RuntimeException('SPOOL_RESET_HOLD');
+            $r=$this->one($url,$host,$max,$sink);
             $trail[]=['url'=>$url,'status'=>$r['status']];
             if(in_array($r['status'],[301,302,303,307,308],true)){
                 if($i===3||count($r['headers']['location']??[])!==1)throw new \RuntimeException('REDIRECT_LIMIT_OR_AMBIGUITY');
@@ -56,7 +57,7 @@ final class SecurePublicationHttp
         if($delay>2)throw new \RuntimeException('ROBOTS_LONG_DELAY_DEFER');
         if($delay>0)usleep((int)ceil($delay*1000000));
     }
-    private function one(string $url,string $host,int $max):array
+    private function one(string $url,string $host,int $max,$sink=null):array
     {
         if(!extension_loaded('curl')||!defined('FILTER_FLAG_GLOBAL_RANGE'))throw new \RuntimeException('SECURE_TRANSPORT_UNAVAILABLE');
         $key='pi-discovery:'.hash('sha256',$host);
@@ -71,7 +72,7 @@ final class SecurePublicationHttp
         usort($ips,static fn($a,$b)=>(int)str_contains($a,':')<=>(int)str_contains($b,':'));
         $ip=$ips[0];$ipv6=str_contains($ip,':');
         $pin=$ipv6?'['.$ip.']':$ip;
-        $body='';$headers=[];$headerBytes=0;$limitReason=null;
+        $body='';$size=0;$hash=hash_init('sha256');$headers=[];$headerBytes=0;$limitReason=null;
         $ch=curl_init($url);
         if($ch===false)throw new \RuntimeException('CURL_INIT_HOLD');
         try{
@@ -79,7 +80,7 @@ final class SecurePublicationHttp
                 CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,
                 CURLOPT_PROXY=>'',CURLOPT_NOPROXY=>'*',CURLOPT_RESOLVE=>[$host.':443:'.$pin],
                 CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_IPRESOLVE=>$ipv6?CURL_IPRESOLVE_V6:CURL_IPRESOLVE_V4,
-                CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>30,CURLOPT_USERAGENT=>self::AGENT,
+                CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>$sink===null?30:90,CURLOPT_USERAGENT=>self::AGENT,
                 CURLOPT_HTTPHEADER=>['Accept-Encoding: identity','Accept: */*'],
                 CURLOPT_HEADERFUNCTION=>static function($ch,string $line)use(&$headers,&$headerBytes,&$limitReason):int{
                     $n=strlen($line);$headerBytes+=$n;if($headerBytes>65536){$limitReason='HEADER_SIZE_LIMIT';return 0;}
@@ -87,8 +88,12 @@ final class SecurePublicationHttp
                     elseif(str_contains($line,':')){[$k,$v]=explode(':',$line,2);$headers[strtolower(trim($k))][]=trim($v);}
                     return $n;
                 },
-                CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body,$max,&$limitReason):int{
-                    if(strlen($body)+strlen($chunk)>$max){$limitReason='BODY_SIZE_LIMIT';return 0;}$body.=$chunk;return strlen($chunk);
+                CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body,&$size,$hash,$sink,$max,&$limitReason):int{
+                    $n=strlen($chunk);
+                    if($size+$n>$max){$limitReason='BODY_SIZE_LIMIT';return 0;}
+                    if($sink===null)$body.=$chunk;
+                    elseif(fwrite($sink,$chunk)!==$n){$limitReason='SPOOL_WRITE_HOLD';return 0;}
+                    hash_update($hash,$chunk);$size+=$n;return $n;
                 },
             ]);
             if(!$ok)throw new \RuntimeException('TRANSPORT_CONFIGURATION_HOLD');
@@ -104,7 +109,8 @@ final class SecurePublicationHttp
             if(!is_string($actual)||inet_pton($actual)!==inet_pton($ip))throw new \RuntimeException('DNS_PIN_MISMATCH');
             $status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
             if(isset($headers['content-encoding'])&&$headers['content-encoding']!==['identity'])throw new \RuntimeException('CONTENT_ENCODING_HOLD');
-            return ['status'=>$status,'headers'=>$headers,'body'=>$body,'sha256'=>hash('sha256',$body)];
+            if($sink!==null&&(!fflush($sink)||!rewind($sink)))throw new \RuntimeException('SPOOL_FLUSH_HOLD');
+            return ['status'=>$status,'headers'=>$headers,'body'=>$body,'size'=>$size,'sha256'=>hash_final($hash)];
         }finally{curl_close($ch);}
     }
 }

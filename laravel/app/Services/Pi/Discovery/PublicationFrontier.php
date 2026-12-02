@@ -60,7 +60,7 @@ final class PublicationFrontier
     public function fail(array &$state,string $key,string $reason,int $now):void
     {
         $item=&$state['items'][$key];$item['attempts']++;if(!isset($item['last_success'])&&isset($item['last_result']['sha256']))$item['last_success']=$item['last_result'];$item['last_result']=['reason'=>$reason];
-        $permanent=in_array($reason,['ROBOTS_DISALLOWED','URL_HOST_HOLD','URL_SCHEME_AUTHORITY_HOLD','DNS_NONPUBLIC_HOLD','DOCUMENT_FORMAT_OR_LANDING_PAGE_HOLD'],true);
+        $permanent=in_array($reason,['ROBOTS_DISALLOWED','URL_HOST_HOLD','URL_SCHEME_AUTHORITY_HOLD','DNS_NONPUBLIC_HOLD','DOCUMENT_FORMAT_OR_LANDING_PAGE_HOLD','BODY_SIZE_LIMIT','LANDING_PAGE_SIZE_LIMIT','DNS_PIN_MISMATCH','TLS_VERIFICATION_OR_HANDSHAKE_HOLD'],true);
         $item['status']=$permanent||$item['attempts']>=5?'HOLD':'RETRY';
         $item['next_at']=$now+min(86400,60*(2**min(10,$item['attempts'])));
     }
