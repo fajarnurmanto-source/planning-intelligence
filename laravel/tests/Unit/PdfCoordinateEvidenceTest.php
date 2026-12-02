@@ -231,10 +231,16 @@ final class PdfCoordinateEvidenceTest extends TestCase
                 self::assertCount(1,$r['logical_records']);
                 self::assertSame('1.06.01.2.01.0001',$r['logical_records'][0]['code']);
                 self::assertSame([4,9,16],$r['logical_records'][0]['columns']);
-                self::assertSame('MONEY_POSITION_CANDIDATE',$r['subactivity_budget_diagnostics'][0]['state']);
-                self::assertSame('22.392.675,00',$r['subactivity_budget_diagnostics'][0]['bound_cells'][0]['text']);
-                self::assertSame('ADJACENT_EMPTY_CODE_CONTINUATION',$r['subactivity_budget_diagnostics'][0]['bound_cells'][0]['row_binding']);
-                self::assertSame('NO_NONEMPTY_BOUND_CELL',$r['subactivity_budget_diagnostics'][2]['state']);
+                $byKey=[];
+                foreach($r['subactivity_budget_diagnostics'] as $d)$byKey[$d['code'].':'.$d['column']]=$d;
+                self::assertCount(4,$byKey,$variant);
+                $budget=$byKey['1.06.01.2.01.0001:9'];
+                self::assertSame('MONEY_POSITION_CANDIDATE',$budget['state'],$variant);
+                self::assertSame('22.392.675,00',$budget['bound_cells'][0]['text'],$variant);
+                self::assertSame('ADJACENT_EMPTY_CODE_CONTINUATION',$budget['bound_cells'][0]['row_binding'],$variant);
+                self::assertSame('MONEY_POSITION_CANDIDATE',$byKey['1.06.01.2.01.0001:16']['state'],$variant);
+                self::assertSame('0,00',$byKey['1.06.01.2.01.0001:16']['bound_cells'][0]['text'],$variant);
+                self::assertSame('NO_NONEMPTY_BOUND_CELL',$byKey['1.06.01.2.01.0002:9']['state'],$variant);
             }
         }
     }
