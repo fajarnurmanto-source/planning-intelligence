@@ -18,7 +18,7 @@ final class DiscoverOfficialPublications implements ShouldQueue
     public function middleware():array{return [(new WithoutOverlapping('pi-discovery:'.$this->seedId))->releaseAfter(60)->expireAfter(600)];}
     public function handle(PublicationDiscoveryService $service):void
     {
-        if(!config('pi_discovery.enabled',false))return;
-        $service->run($this->seedId,false,$this->budget);
+        if(!config('pi_discovery.enabled',false)||!config('pi_discovery.scheduled',false))return;
+        $service->run($this->seedId,(bool)config('pi_discovery.scheduled_quarantine',false),$this->budget);
     }
 }

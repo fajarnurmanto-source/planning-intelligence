@@ -258,5 +258,8 @@ Artisan::command('pi:discovery:run {seed=yogyakarta-ipkd} {--budget=4} {--quaran
     return $result['candidates']||array_filter($result['downloads'],static fn(array $d):bool=>in_array($d['state'],['DOCUMENT_HASH_VERIFIED_QUARANTINE','LANDING_PAGE_RESOLVED_CANDIDATES'],true))?0:3;
 })->purpose('Discover official publication candidates and optionally quarantine PDF bytes');
 if(config('pi_discovery.enabled',false)&&config('pi_discovery.scheduled',false)){
-    Schedule::job(new \App\Jobs\Pi\DiscoverOfficialPublications('yogyakarta-ipkd'))->dailyAt('04:10')->timezone('Asia/Jakarta')->withoutOverlapping();
+    foreach(app(\App\Services\Pi\Discovery\OfficialSourceRegistry::class)->seeds() as $seed){
+        Schedule::job(new \App\Jobs\Pi\DiscoverOfficialPublications($seed['id']))
+            ->name('pi-discovery:'.$seed['id'])->everyFifteenMinutes()->timezone('Asia/Jakarta')->withoutOverlapping(30);
+    }
 }

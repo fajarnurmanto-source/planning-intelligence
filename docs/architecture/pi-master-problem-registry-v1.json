@@ -237,13 +237,14 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: BODY_SIZE_LIMIT confirmed on real Renja; cross-process persistence and safe recovery; M03 V4 open; M05/M13/M14 cross-cutting",
+  "active_priority": "M01: verified bounded large Renja transfer and cross-process resume; PPID/DIP discovery and fair frontier/scheduler opt-in implemented, exact candidate acceptance pending; obligations, identity/annex, jurisdiction coverage remain open; M03 V4 open; M05/M13/M14 cross-cutting",
   "current_source_observation": {
-    "head": "b9a0d27656507c55be586e3f12bfcf349823cc6d",
+    "head": "3609156f585e35d4d9c47e4de0e454d739d8b6d7",
+    "verified_implementation": "85bf88ef446a9ee39cfc8a1e3a38213f4b6a8e3d",
     "ci": [
-      46909623205,
-      46909623148
+      46922039621,
+      46922039624
     ],
-    "scope": "bounded sample only; owner runtime not reverified"
+    "scope": "bounded real IPKD, seven quarantine hashes, distinct PHP processes, large Renja; new candidate CI pending; Windows owner runtime not reverified"
   }
 }
