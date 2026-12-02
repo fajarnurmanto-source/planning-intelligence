@@ -1,3 +1,17 @@
+# PI — Canonical active state capsule
+
+**Active as of 2 December 2026 WIB.** Doctrine: PI-DD-001 in docs/PI_MASTER_ROADMAP_CANONICAL_20261108.md §4.6. This capsule supersedes previous state assertions for current execution; historical text below is evidence, not current state. Repository fajarnurmanto-source/planning-intelligence; active working branch codex/pi-core-w1-document-intelligence, inspected HEAD b9a0d27656507c55be586e3f12bfcf349823cc6d. Use actual branch HEAD and exact run evidence for later work. Prior PR80 integrated candidate and PR78/79 are separate historical/integration baselines; 10 open PRs, no auto merge or claim full ancestry reconciliation. Default and production unchanged.
+
+**Current verified source:** Laravel 13.40.0; 85 runtime/37 dev packages, three OSS additions spatie/crawler 9.4.3, spatie/robots-txt 2.6.0, symfony/dom-crawler 8.1.10. CI 46909623205 PASS 3 tests/19 assertions; 46909623148 PASS_BOUNDED_SAMPLE (133 candidates, 105 document URLs, 6/6 quarantine hash verified, same-process reopen). Alternate BPKAD index worked; primary robots unavailable/restricted, RPJMD DNS_NO_PUBLIC_ADDRESS, Renja BODY_SIZE_LIMIT. Receipt docs/acceptance/pi-m01-real-ipkd-20261202.json earlier run 46908592753; closure matrix remains OPEN. Do not bypass robots/TLS/DNS policy. No malware scan, content identity, national or Windows acceptance. F1 structural V3 119/173, 238/346 logical money candidates, exact baseline tuple preservation not verified; cross-page V4 class not integrated/accepted. M01–M03 are shared evidence critical path; parallel independent work only where safe. Highest immediate source blocker: safe bounded large document transfer and durable cross-process frontier evidence; then adapter coverage, identity and annex evidence, national denominator, integrate shared extraction and complete F1. Keep normative regulatory requirements and downstream gates.
+
+**Local runtime:** prior owner-reported production port 8820, Windows PHP 8.5.12 and protected 40-file deployment acceptance, latest security cutover HOLD; no current live access from this chat, deployed commit and drift not independently reverified. Preserve DB/env/APP_KEY/accounts/launcher/backup. Current health UNKNOWN; obtain consolidated read-only local diagnostics and reconcile against release manifest before claiming health or deploying. Existing PRs/old capsule claims are historical until verified. No new deployment authorization.
+
+**Metrics:** 14/40 (35%) provisional historical rubric 27–28 Nov, not new score or time estimate; no validated duration baseline or measured 50% acceleration yet. F0–F9 goals preserved, G1–G7 OPEN, legal NOT_ASSESSED, numeric BLOCKED, fiscal ZERO, review NO_ACTIVE_DECISION, relation NOT_PERFORMED, production DENIED, commercial NOT_PROVEN. Registry M01–M15 remains sole classification; no additional health ledger. Next implement and test root-cause fix, then update evidence only.
+
+---
+
+## Historical 28 November integrated capsule (retained, not current state)
+
 # PI integrated state capsule — 28 November 2026
 
 Main development baseline is PR80 codex/pi-integrated-candidate-20261128, starting34841163. PR78/PR79 remain historical draftsource baselines; do not merge separately. Productsource freeze9c18fbf1c6f2d4f9412d53d6c150f89a878e8252, Laravel tree0db38b726ed42e38e13abd24b79ec6f2d8ce2b7d. Current checkout C:/Users/fajar/.codex/worktrees/pi-r87-lean-runtime/PI_GITHUB_BRIDGE_20261108 now uses PR80 branch, not PR78. Preserved untracked qualification/snapshots/diagnostic files must not be cleaned.

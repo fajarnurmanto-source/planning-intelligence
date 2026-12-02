@@ -9,7 +9,7 @@
     "ASSURANCE_GAP",
     "FUTURE_RISK"
   ],
-  "policy": "Reuse first; adapt complete vertical slice before consolidated testing; security and dependency qualification before admission; no automatic gate promotion",
+  "policy": "PI-DD-001 in canonical master roadmap; one registry only; root cause and material leverage, reuse first, minimum sufficient architecture, controlled evolution, evidence-based closure",
   "priority_order": [
     "M01",
     "M02",
@@ -230,5 +230,20 @@
     "docs/architecture/pi-public-disclosure-discovery-source-20261202.json",
     "docs/acceptance/pi-extended-title-v3-real-corpus-20261202.json"
   ],
-  "closure": "Exact source/runtime evidence, real corpus and independent controls; no claim full M01 on single portal; preserve prior gate states"
+  "closure": "Exact source/runtime evidence, real corpus and independent controls; no claim full M01 on single portal; preserve prior gate states",
+  "severity": {
+    "P0": "Critical: loss/security/startup/harmful output",
+    "P1": "Core capability failure or material regression",
+    "P2": "Efficiency and noncritical functionality",
+    "P3": "Quality and maintenance"
+  },
+  "active_priority": "M01: BODY_SIZE_LIMIT confirmed on real Renja; cross-process persistence and safe recovery; M03 V4 open; M05/M13/M14 cross-cutting",
+  "current_source_observation": {
+    "head": "b9a0d27656507c55be586e3f12bfcf349823cc6d",
+    "ci": [
+      46909623205,
+      46909623148
+    ],
+    "scope": "bounded sample only; owner runtime not reverified"
+  }
 }
