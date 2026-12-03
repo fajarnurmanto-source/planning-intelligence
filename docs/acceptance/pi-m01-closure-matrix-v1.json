@@ -515,7 +515,7 @@
         "digest": "sha256:afe7f48251faff0158163f392202f13f4ac4cfa13791c7fa5725feaf65b00b68",
         "scope": "SOURCE_AND_LOCK_ONLY"
       },
-      "runtime_deployment": "NOT_PERFORMED",
+      "runtime_deployment": "NOT_VERIFIED_OWNER_TARGET_LOCK_MISMATCH",
       "owner_preflight": {
         "state": "PASS_OWNER_REPORTED",
         "files_pass": 18,
@@ -564,6 +564,13 @@
         "other_vendor_files": "UNCHANGED",
         "baseline_unchanged": "PASS",
         "production_mutation": "NONE"
+      },
+      "owner_operational_probe": {
+        "state": "HOLD_CUTOVER_NOT_VERIFIED",
+        "owner_output": "PI_M01_CUTOVER_NOT_VERIFIED",
+        "actual_lock_sha256": "NOT_REPORTED",
+        "expected_target_lock_sha256": "15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393",
+        "scope": "Probe stopped before further checks; no mutation from probe; do not infer cause or repeat staging"
       }
     },
     "central_and_opd": {
@@ -589,8 +596,8 @@
       "not_closure_gates": true,
       "scope_note": "No blanket rights or authenticity; operational backlog does not excuse missing capability.",
       "remaining_acceptance": [
-        "Owner authorized protected cutover",
-        "Owner post-cutover operational acceptance"
+        "Guarded explicit owner M01 cutover from exact old lock; if target already applied verify journal and files",
+        "Consolidated post-cutover technical and browser operational acceptance"
       ]
     },
     "previous_real_candidate": {
@@ -621,6 +628,7 @@
         "BIMA_PAIR"
       ],
       "scope": "Historical representative annex proof and independent focused content identity PASS retained; latest repeated corpus not claimed PASS"
-    }
+    },
+    "delivery_optimization": "PI-DD-001 §4.6 item 10 ACTIVE; no further M01 source qualification required; owner action only"
   }
 }

@@ -9,7 +9,7 @@
     "ASSURANCE_GAP",
     "FUTURE_RISK"
   ],
-  "policy": "PI-DD-001 §4.6 items 8–9: representative capability and essential owner evidence; separate operational backfill from milestone acceptance",
+  "policy": "PI-DD-001 §4.6 items 8–10: representative capability acceptance, essential owner evidence, integrated delivery packages and consolidated qualification/deployment; retain independent per-M gates",
   "priority_order": [
     "M01",
     "M02",
@@ -249,16 +249,61 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01 12/12 representative capability PASS; local preflight and offline staging PASS; hosted cutover and 5 rollback boundaries PASS. Proceed only with explicit owner-authorized M01-only cutover, original launcher restart and operational acceptance. No further bulk acquisition or prior security/staging repetition.",
+  "active_priority": "M01 capability 12/12, preflight 18/18, local offline staging and hosted transaction PASS; owner operational probe returned CUTOVER_NOT_VERIFIED before HTTP; current lock exact value not provided. Resume qualified M01-only cutover, guard old/new lock and authorized scoped stop; no repeat staging. Consolidated package mandate active for M02–M15.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
     "owner_preflight": "PASS_18_OF_18",
     "hosted_stage_run": 47114848888,
     "transaction_run": 47115412566,
-    "owner_runtime_deployment": "NONE",
+    "owner_runtime_deployment": "NOT_VERIFIED",
     "closure": "OPEN_OWNER_CUTOVER_AND_OPERATIONAL_ACCEPTANCE",
     "owner_stage": "PASS",
-    "transaction_state": "PASS"
+    "transaction_state": "PASS",
+    "owner_operational_probe": "HOLD_CUTOVER_NOT_VERIFIED"
+  },
+  "delivery_optimization": {
+    "state": "ACTIVE_OWNER_MANDATE",
+    "source": "PI-DD-001 §4.6 item 10",
+    "packages": [
+      {
+        "name": "Document Intelligence",
+        "members": [
+          "M02",
+          "M03",
+          "M04",
+          "M05"
+        ]
+      },
+      {
+        "name": "Government Knowledge Intelligence",
+        "members": [
+          "M06",
+          "M07",
+          "M08"
+        ]
+      },
+      {
+        "name": "Decision Intelligence",
+        "members": [
+          "M09",
+          "M10",
+          "M11"
+        ]
+      },
+      {
+        "name": "Product Integration & Hardening",
+        "members": [
+          "M12",
+          "M13",
+          "M14",
+          "M15"
+        ]
+      }
+    ],
+    "milestone_acceptance": "INDEPENDENT_PER_M",
+    "cross_cutting": "M05/M13/M14 controls active throughout",
+    "deployment": "CONSOLIDATE_AT_QUALIFIED_PACKAGE_BOUNDARY_UNLESS_MATERIAL_RISK",
+    "next": "M01 owner cutover and operational acceptance; independent source audit of M02–M05 may proceed without owner mutation"
   }
 }
