@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "OWNER_PROTECTED_FRAMEWORK_CUTOVER_PASS_RUNTIME_HTTP_LOGIN_OPEN"
+      "state": "OWNER_PROTECTED_FRAMEWORK_CUTOVER_AND_BROWSER_7_OF_7_PASS_POST_RESTART_TECHNICAL_RECEIPT_OPEN"
     },
     {
       "id": "M01.12",
@@ -292,8 +292,8 @@
       "owner_payload": {
         "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_packages": 119,
-        "state": "HOSTED_OFFLINE_STAGING_PASS_OWNER_STAGING_REQUIRED",
-        "production_mutation": "NONE",
+        "state": "OWNER_STAGING_CUTOVER_AND_BROWSER_PASS_POST_RESTART_TECHNICAL_RECEIPT_OPEN",
+        "production_mutation": "AUTHORIZED_FRAMEWORK_ONLY_CUTOVER_APPLIED",
         "run": 47055465057,
         "job": 144077582781,
         "artifact_id": 15694102709,
@@ -342,7 +342,15 @@
           "transaction": "COMMITTED_PENDING_HTTP",
           "backup": "D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\1b8172d408d74ff2baf8d41ede825c5c\\cutover-2cd7ba9127554f55a6bf600a3e42fe9b\\backup",
           "protected_cutover": "PASS",
-          "operational_acceptance": "PENDING_RESTART"
+          "operational_acceptance": "OWNER_BROWSER_PASS_7_OF_7_TECHNICAL_RECEIPT_OPEN"
+        },
+        "owner_browser_acceptance": {
+          "state": "PASS_OWNER_REPORTED",
+          "checks": 7,
+          "passed": 7,
+          "screenshot_observation": "Authenticated Regulatory Intelligence UI, seven listed regulatory documents, human review and production-denied guards displayed; no AI inference executed shown",
+          "scope": "existing owner runtime after framework-only security cutover; not deployment of M01 development source",
+          "post_restart_technical_receipt": "NOT_RECEIVED"
         }
       }
     },
