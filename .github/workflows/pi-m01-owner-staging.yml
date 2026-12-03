@@ -1,0 +1,85 @@
+name: PI M01 exact offline owner staging
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths: ['.github/workflows/pi-m01-owner-staging.yml','scripts/pi-m01-owner-staging.ps1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  staging:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: current
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240
+          persist-credentials: false
+          path: baseline
+      - name: Prepare exact patched baseline and verified package archives
+        shell: pwsh
+        env:
+          GH_${{ github.token }}: TOKEN
+        run: |
+          $ErrorActionPreference='Stop'
+          $php=(Get-Command php.exe).Source
+          $ini=& $php -r 'echo php_ini_loaded_file();'
+          foreach($ext in @('fileinfo','pdo_sqlite','sqlite3','mbstring','curl','openssl','zip','intl','bcmath')){
+            & $php -r "exit(extension_loaded('$ext')?0:1);"
+            if($LASTEXITCODE -ne 0){
+              if(-not (Test-Path (Join-Path (Split-Path $php) "ext\php_$ext.dll"))){throw "EXTENSION_HOLD:$ext"}
+              Add-Content -LiteralPath $ini -Value "extension=$ext" -Encoding ascii
+              & $php -r "exit(extension_loaded('$ext')?0:2);"
+              if($LASTEXITCODE -ne 0){throw "EXTENSION_HOLD:$ext"}
+            }
+          }
+          $fixture=Join-Path $env:RUNNER_TEMP 'pi-m01-fixture'
+          $app=Join-Path $fixture 'laravel'
+          $stage=Join-Path $fixture 'staging\m01'
+          New-Item -ItemType Directory -Path $app,$stage -Force|Out-Null
+          foreach($n in @('app','database','tests','routes','config','resources')){
+            Copy-Item -LiteralPath (Join-Path 'baseline/laravel' $n) -Destination (Join-Path $app $n) -Recurse
+          }
+          $sec=Join-Path $fixture 'security-pins'
+          gh run download 47055465057 --repo ${{ github.repository }} --name pi-owner-framework-13-43-security-payload --dir $sec
+          if($LASTEXITCODE -ne 0){throw 'SECURITY_PAYLOAD_HOLD'}
+          foreach($n in @('composer.json','composer.lock')){Copy-Item -LiteralPath (Join-Path $sec $n) -Destination (Join-Path $app $n)}
+          gh run download 47107866760 --repo ${{ github.repository }} --name pi-m01-owner-source-candidate --dir $stage
+          if($LASTEXITCODE -ne 0){throw 'OVERLAY_DOWNLOAD_HOLD'}
+          Push-Location $app
+          try{
+            composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+            if($LASTEXITCODE -ne 0){throw 'BASELINE_INSTALL_HOLD'}
+          }finally{Pop-Location}
+          $payload=Join-Path $stage 'payload'
+          New-Item -ItemType Directory -Path $payload|Out-Null
+          $manifest=Get-Content -LiteralPath (Join-Path $stage 'manifest.json') -Raw|ConvertFrom-Json
+          if((Get-FileHash (Join-Path $stage 'manifest.json') -Algorithm SHA256).Hash -ine '6b8f0f9ba6bd2c4d993551bb3c3592121a20a349810bf93697bb554bb944db2f'){throw 'MANIFEST_HOLD'}
+          $items=@()
+          foreach($n in @('spatie/crawler','spatie/robots-txt','symfony/dom-crawler')){
+            $p=$manifest.added_packages.$n
+            if($p.dist_url -cne "https://api.github.com/repos/$n/zipball/$($p.reference)"){throw 'DIST_SCOPE_HOLD'}
+            $file=$n.Replace('/','-')+'.zip';$dest=Join-Path $payload $file
+            curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 -o $dest $p.dist_url
+            if($LASTEXITCODE -ne 0){throw 'DIST_DOWNLOAD_HOLD'}
+            $items+=@{name=$n;file=$file;reference=$p.reference;dist_url=$p.dist_url;sha256=(Get-FileHash $dest -Algorithm SHA256).Hash.ToLowerInvariant()}
+          }
+          $am=Join-Path $payload 'archives.json'
+          [IO.File]::WriteAllText($am,(ConvertTo-Json -InputObject $items -Depth 8),[Text.UTF8Encoding]::new($false))
+          $sha=(Get-FileHash $am -Algorithm SHA256).Hash.ToLowerInvariant()
+          $phar=Join-Path (Split-Path (Get-Command composer).Source) 'composer.phar'
+          $out=@(& ./current/scripts/pi-m01-owner-staging.ps1 -FixtureRoot $fixture -Stage $stage -Php $php -ComposerPhar $phar -ArchiveManifestSha $sha)
+          $out|Write-Host
+          if($out -notcontains 'PI_M01_OFFLINE_STAGING=PASS' -or $out -notcontains 'PI_M01_BASELINE_UNCHANGED=PASS'){throw 'STAGING_ACCEPTANCE_HOLD'}
+          Write-Host "PI_M01_ARCHIVE_MANIFEST_SHA256=$sha"
+          "PI_M01_ARCHIVES=$payload" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-m01-offline-dependency-archives
+          path: ${{ env.PI_M01_ARCHIVES }}
+          if-no-files-found: error
+          retention-days: 7
