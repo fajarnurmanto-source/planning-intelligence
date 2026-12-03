@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "SECURITY_ADVISORY_LOCKED_FRAMEWORK_HOLD_TARGETED_RESOLUTION_PENDING"
+      "state": "FRAMEWORK_SECURITY_LOCK_RESOLVED_AUDITED_EXACT_CI_AND_RUNTIME_PENDING"
     },
     {
       "id": "M01.12",
@@ -258,8 +258,21 @@
       "cve": "CVE-2026-142611",
       "affected": "laravel/framework v13.40.0",
       "target": "v13.43.0",
-      "state": "LOCK_AUDIT_FAILED_NO_INSTALL",
-      "production_mutation": "NONE"
+      "state": "CANDIDATE_LOCK_APPLIED_SOURCE_ONLY_CI_PENDING",
+      "production_mutation": "NONE",
+      "resolver_commit": "20494551c7b9289c4c693d29946481d7d485d33e",
+      "resolver_run": 47053513590,
+      "resolver_job": 144071129118,
+      "resolution": "PASS_RESOLUTION_AND_AUDIT",
+      "changes": [
+        {
+          "name": "laravel/framework",
+          "version": "v13.43.0",
+          "reference": "72aa7e151062e218704d8660f407e6070040d8bc"
+        }
+      ],
+      "composer_json_sha256": "9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98",
+      "composer_lock_sha256": "15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393"
     }
   }
 }
