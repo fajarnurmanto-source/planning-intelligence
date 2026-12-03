@@ -38,20 +38,20 @@ if($phase==='identity-pair'){
       ['seed'=>'yogyakarta-local-jdih-apbd','url'=>'https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf','sha'=>'979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84']
     ];
     foreach($pins as $pin){
-        $first=$service->run($pin['seed'],false,1);
+        $first=$service->run($pin['seed'],false,$pin['seed']==='yogyakarta-ipkd'?2:1);
         $state=$frontier->load($disk,$pin['seed']);$matched=false;
         foreach($state['items'] as &$item){
             if($item['kind']==='DOCUMENT'&&$item['url']===$pin['url']&&in_array($item['status'],['PENDING','RETRY'],true)&&$item['next_at']<=time()){$matched=true;continue;}
             // Isolate other candidates in this fresh QA root only; never clear a HOLD or rate cap.
             if($item['status']==='PENDING')$item['next_at']=time()+86400;
         }unset($item);
-        if(!$matched)throw new RuntimeException('IDENTITY_PAIR_OBSERVED_URL_HOLD');
+        if(!$matched){echo 'PI_M01_IDENTITY_PAIR_HOLD='.json_encode(['reason'=>'IDENTITY_PAIR_OBSERVED_URL_HOLD','seed'=>$pin['seed'],'attempts'=>$first['attempts']],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;exit(3);}
         $frontier->save($disk,$state);$cooldown($pin['url']);
         $run=$service->run($pin['seed'],true,1);
         $found=false;
         foreach($run['downloads'] as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($d['final_url']??null)===$pin['url']&&hash_equals($pin['sha'],$d['sha256'])&&$disk->exists($d['path'])&&hash_equals($pin['sha'],hash_file('sha256',$disk->path($d['path'])))&&$d['extraction_authorized']===false)$found=true;
         echo 'PI_M01_IDENTITY_PAIR_ACQUISITION='.json_encode(['pin'=>$pin,'verified'=>$found,'attempts'=>$first['attempts'],'downloads'=>$run['downloads']],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-        if(!$found)throw new RuntimeException('IDENTITY_PAIR_BYTES_HOLD');
+        if(!$found){echo "PI_M01_IDENTITY_PAIR_ACQUISITION=HOLD\n";exit(3);}
     }
     echo "PI_M01_IDENTITY_PAIR_ACQUISITION=PASS\n";exit(0);
 }

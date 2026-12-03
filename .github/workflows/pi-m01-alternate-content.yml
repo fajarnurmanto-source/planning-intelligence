@@ -37,7 +37,9 @@ jobs:
           mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
           export PI_M01_QA_ROOT="$(mktemp -d)"
           echo "PI_M01_PAIR_ROOT=$PI_M01_QA_ROOT" >> "$GITHUB_ENV"
-          php scripts/pi-m01-real-acceptance.php identity-pair
+          set -o pipefail
+          php scripts/pi-m01-real-acceptance.php identity-pair | tee "$RUNNER_TEMP/pi-m01-identity-pair.log"
+          grep -qx 'PI_M01_IDENTITY_PAIR_ACQUISITION=PASS' "$RUNNER_TEMP/pi-m01-identity-pair.log"
       - name: Independently scan and compare pinned official instrument headers
         run: |
           set -eu
