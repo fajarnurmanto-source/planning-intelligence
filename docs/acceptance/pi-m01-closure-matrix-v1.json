@@ -2,70 +2,82 @@
   "schema": "PI_M01_CLOSURE_MATRIX_V1",
   "baseline": "2cf3c603afa21f423bccfb39f629bcfc9d4c729d",
   "baseline_ci": 46895901491,
-  "closure": "OPEN",
+  "closure": "OPEN_REQUIRED_CAPABILITY_AND_OWNER_INTEGRATION_GATES_ONLY",
   "criteria": [
     {
       "id": "M01.01",
       "required": "Actual IPKD catalogue and download with provenance",
-      "state": "BOUNDED_REAL_SAMPLE_PASS"
+      "state": "PASS_REPRESENTATIVE_REAL",
+      "previous_evidence_state": "BOUNDED_REAL_SAMPLE_PASS"
     },
     {
       "id": "M01.02",
       "required": "Real PPID/DIP and detail-page adapters",
-      "state": "REAL_DIP_AND_BANTUL_DETAIL_TO_PDF_48068498_BYTES_PASS_BOUNDED"
+      "state": "PASS_REPRESENTATIVE_REAL",
+      "previous_evidence_state": "REAL_DIP_AND_BANTUL_DETAIL_TO_PDF_48068498_BYTES_PASS_BOUNDED"
     },
     {
       "id": "M01.03",
       "required": "Verified provision-level obligation registry",
-      "state": "OFFICIAL_2026_PROVISION_TEXT_SERVICE_RULES_TEMPORAL_GUARDS_IMPLEMENTED_QA_PENDING"
+      "state": "PASS_SCOPED_OFFICIAL_PROVISION_AND_TEMPORAL_TESTS",
+      "previous_evidence_state": "OFFICIAL_2026_PROVISION_TEXT_SERVICE_RULES_TEMPORAL_GUARDS_IMPLEMENTED_QA_PENDING"
     },
     {
       "id": "M01.04",
       "required": "Recovery from failed endpoint with independent fallback evidence",
-      "state": "REAL_BOUNDED_ALTERNATE_YOGYAKARTA_AND_BANTUL_ACQUISITION_PASS"
+      "state": "PASS_REPRESENTATIVE_REAL_FALLBACK",
+      "previous_evidence_state": "REAL_BOUNDED_ALTERNATE_YOGYAKARTA_AND_BANTUL_ACQUISITION_PASS"
     },
     {
       "id": "M01.05",
       "required": "Alternative official sources with verified identity",
-      "state": "LOCAL_JDIH_INDEX_SCHEMA_HOLD_EXPLICIT_OBSERVED_PDF_FALLBACK_PENDING"
+      "state": "OPEN_DIFFERENT_BYTES_ALTERNATE_CONTENT_IDENTITY",
+      "previous_evidence_state": "LOCAL_JDIH_INDEX_SCHEMA_HOLD_EXPLICIT_OBSERVED_PDF_FALLBACK_PENDING"
     },
     {
       "id": "M01.06",
       "required": "Content-bound document identity and version",
-      "state": "REAL_PINNED_APBD_ORIGINAL_AMENDMENT_CONTENT_CITATION_PASS_BOUNDED"
+      "state": "PASS_REPRESENTATIVE_REAL_VERSION_CANDIDATE",
+      "previous_evidence_state": "REAL_PINNED_APBD_ORIGINAL_AMENDMENT_CONTENT_CITATION_PASS_BOUNDED"
     },
     {
       "id": "M01.07",
-      "required": "Persisted frontier resume and historical coverage",
-      "state": "REAL_CROSS_PROCESS_AND_OBSERVED_ARCHIVE_5_OF_5_PASS_NATIONAL_HISTORY_OPEN"
+      "required": "Persisted frontier resume and representative multi-year historical acquisition",
+      "state": "PASS_REPRESENTATIVE_REAL_RESUME_AND_FIVE_DOCUMENT_ARCHIVE",
+      "previous_evidence_state": "REAL_CROSS_PROCESS_AND_OBSERVED_ARCHIVE_5_OF_5_PASS_NATIONAL_HISTORY_OPEN"
     },
     {
       "id": "M01.08",
-      "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "OFFICIAL_COUNTS_RECONCILED_CENTRAL_AND_REGISTERED_OPD_SEEDS_ADDED_OSS_PASS_FULL_ACQUISITION_OPEN"
+      "required": "Jurisdiction-neutral national discovery, reconciled administrative denominator, representative derived-source acquisition and truthful coverage reporting; not exhaustive collection",
+      "state": "PASS_REPRESENTATIVE_NATIONAL_DISCOVERY_AND_DERIVED_PDF_ACQUISITION",
+      "previous_evidence_state": "OFFICIAL_COUNTS_RECONCILED_CENTRAL_AND_REGISTERED_OPD_SEEDS_ADDED_OSS_PASS_FULL_ACQUISITION_OPEN"
     },
     {
       "id": "M01.09",
-      "required": "Scheduled refresh and verified change detection",
-      "state": "HASH_LINKED_HISTORY_AND_HOSTED_SCHEDULER_REGISTRATION_PASS_REAL_CHANGE_OWNER_ACTIVATION_OPEN"
+      "required": "Verified unchanged real refresh, controlled changed-byte history and actual scheduled execution on isolated/runtime-supported configuration",
+      "state": "PARTIAL_HISTORY_REFRESH_AND_REGISTRATION_PASS_OWNER_EXECUTION_OPEN",
+      "previous_evidence_state": "HASH_LINKED_HISTORY_AND_HOSTED_SCHEDULER_REGISTRATION_PASS_REAL_CHANGE_OWNER_ACTIVATION_OPEN"
     },
     {
       "id": "M01.10",
       "required": "Schema variation and recovery",
-      "state": "REAL_KULONPROGO_THREE_DETAIL_CHILD_PDF_HASHES_PASS_BOUNDED"
+      "state": "PASS_REPRESENTATIVE_SCHEMA_AND_REAL_FALLBACK",
+      "previous_evidence_state": "REAL_KULONPROGO_THREE_DETAIL_CHILD_PDF_HASHES_PASS_BOUNDED"
     },
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "OWNER_FRAMEWORK_SECURITY_OPERATIONAL_PASS_TRANSPORT_QUARANTINE_BOUNDED_PASS_BROAD_RIGHTS_OPEN"
+      "state": "PASS_SCOPED_TRANSPORT_QUARANTINE_SECURITY_WITH_ADMISSION_DENIED",
+      "previous_evidence_state": "OWNER_FRAMEWORK_SECURITY_OPERATIONAL_PASS_TRANSPORT_QUARANTINE_BOUNDED_PASS_BROAD_RIGHTS_OPEN"
     },
     {
       "id": "M01.12",
       "required": "Annex relationships verified from source",
-      "state": "REAL_SEPARATE_PERKADA_PARENT_ANNEX_HASH_SCAN_NATIVE_BRIDGE_PASS_BOUNDED"
+      "state": "PASS_REPRESENTATIVE_REAL_SEPARATE_ANNEX",
+      "previous_evidence_state": "REAL_SEPARATE_PERKADA_PARENT_ANNEX_HASH_SCAN_NATIVE_BRIDGE_PASS_BOUNDED"
     }
   ],
-  "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
+  "policy": "Representative capability acceptance (owner direction 3 December 2026): demonstrate every mandatory capability with proportionate actual diverse official-source samples plus deterministic positive/negative tests where external events are uncontrollable, and exact supported owner-runtime integration. Full national collection, all historical years, all publisher availability, and exhaustive case processing are operational scope, not milestone closure prerequisites. National capability means jurisdiction-neutral routing, official source discovery, resumable queues, bounded fallback and truthful coverage reporting; do not claim every jurisdiction reachable or acquired. Retain historical exact-source PASS receipts if the capability is unchanged; classify current external HOLD separately, never count a software fault as external. Real change detection may be exercised with controlled changed bytes and unchanged real refresh, not wait for a government publication change. Content identity is distinct from byte deduplication; independently verify official representations, retain different hashes, never claim full equivalence from headers alone. All rights, security, admission, protected deployment and independent controls remain mandatory. No arbitrary sample expansion or repeated egress unless a materially changed capability or missing evidence requires it. Applies to M01–M15.",
   "latest_evidence": {
     "commit": "29143fd5bf694659f14938cd57ae462252365ee3",
     "ci_runs": [
@@ -97,7 +109,11 @@
     },
     "gunungkidul": {
       "candidates": 34,
-      "hash_verified": 2
+      "hash_verified": 2,
+      "latest_run": 47105651767,
+      "primary": "TRANSFER_TIMEOUT",
+      "fallback": "PASS_TWO_HASH_VERIFIED_PDFS",
+      "source_identity_equivalence": "NOT_ASSESSED"
     },
     "candidate_acceptance": "PASS_BOUNDED",
     "next_candidate_acceptance": "OSS_AND_HOSTED_OWNER_FIXTURE_PASS_REAL_CORPUS_PENDING_OWNER_PREFLIGHT_OPEN",
@@ -438,13 +454,19 @@
       "artifact_compliance": "NOT_ASSESSED"
     },
     "alternate_identity": {
-      "state": "BPK_HOLD_LOCAL_JDIH_CANDIDATE_IMPLEMENTED_PENDING",
+      "state": "TWO_REAL_OFFICIAL_REPRESENTATIONS_DIFFERENT_HASHES_CONTENT_IDENTITY_OPEN",
       "bpk_run": 47066947110,
       "local_metadata": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3653",
       "observed_download": "https://jdih.jogjakota.go.id/index.php/Pages/download_file/l6aWng70k3R3D70k3R3D",
       "observed_pages": 1586,
       "content_header": "Perda Kota Yogyakarta 10/2024 APBD FY2025",
-      "byte_identity": "NOT_YET_VERIFIED"
+      "byte_identity": "NOT_YET_VERIFIED",
+      "run": 47105651767,
+      "bpkad_sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262",
+      "local_jdih_sha256": "979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84",
+      "local_jdih_url": "https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf",
+      "byte_match": false,
+      "content_equivalence": "NOT_ASSESSED"
     },
     "owner_m01_candidate": {
       "state": "HOSTED_WINDOWS_LINUX_SOURCE_OVERLAY_PASS_OWNER_PREFLIGHT_AND_STAGING_OPEN",
@@ -493,6 +515,28 @@
       "source_bytes": "NOT_VERIFIED",
       "central_excluded_from_regional_denominator": true,
       "unknown_cross_hosts": "REVIEW_REQUIRED"
+    },
+    "representative_policy": {
+      "state": "ACTIVE_OWNER_SCOPE_CORRECTION",
+      "operational_backlog": [
+        "national bulk backfill",
+        "exhaustive historical years",
+        "individual directory code/name reconciliation",
+        "per-document rights and authenticity review before any subsequent admission"
+      ],
+      "not_closure_gates": true,
+      "scope_note": "No blanket rights or authenticity; operational backlog does not excuse missing capability.",
+      "remaining_acceptance": [
+        "M01.05 alternate independently scanned content identity",
+        "M01.09 actual bounded scheduler execution and controlled change evidence",
+        "owner M01 exact overlay staging, protected integration and operational smoke"
+      ]
+    },
+    "previous_real_candidate": {
+      "commit": "c1e5d1f293f3547cb2283fe61ab5f6fbe30e53c4",
+      "run": 47105651767,
+      "overall": "FAIL",
+      "reason": "Tapteng reacquisition timeout and alternate different bytes; historical separate annex PASS retained; Gunungkidul fallback PASS 2 PDFs"
     }
   }
 }

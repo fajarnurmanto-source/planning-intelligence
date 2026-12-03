@@ -14,7 +14,7 @@ try {
 if(!app()->environment('testing')||!config('pi_discovery.enabled')||config('pi_discovery.scheduled'))throw new RuntimeException('QA_ENV_HOLD');
 $root=getenv('PI_M01_QA_ROOT');
 $phase=$argv[1]??'';
-if(!in_array($phase,['discover','resume','ppid','dip','regional','regional-fallback','gunungkidul','directory','bima','kulonprogo','tapteng','alternate-identity'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
+if(!in_array($phase,['discover','resume','ppid','dip','regional','regional-fallback','gunungkidul','directory','bima','kulonprogo','tapteng','alternate-identity','identity-pair'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
 if($phase==='discover'&&count(scandir($root))!==2)throw new RuntimeException('EMPTY_QA_ROOT_REQUIRED');
 config(['filesystems.disks.local.root'=>$root,'cache.default'=>'array','queue.default'=>'sync']);
 Storage::forgetDisk('local');
@@ -30,6 +30,32 @@ $cooldown=static function(string $url):int{
     return $seconds>0?$seconds+1:0;
 };
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
+if($phase==='identity-pair'){
+    // Focused real proof, no re-download of unrelated regional samples.
+    $registry=app(\App\Services\Pi\Discovery\OfficialSourceRegistry::class);
+    $pins=[
+      ['seed'=>'yogyakarta-ipkd','url'=>'https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf','sha'=>'699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262'],
+      ['seed'=>'yogyakarta-local-jdih-apbd','url'=>'https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf','sha'=>'979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84']
+    ];
+    foreach($pins as $pin){
+        $first=$service->run($pin['seed'],false,1);
+        $state=$frontier->load($disk,$pin['seed']);$matched=false;
+        foreach($state['items'] as &$item){
+            if($item['kind']==='DOCUMENT'&&$item['url']===$pin['url']&&in_array($item['status'],['PENDING','RETRY'],true)&&$item['next_at']<=time()){$matched=true;continue;}
+            // Isolate other candidates in this fresh QA root only; never clear a HOLD or rate cap.
+            if($item['status']==='PENDING')$item['next_at']=time()+86400;
+        }unset($item);
+        if(!$matched)throw new RuntimeException('IDENTITY_PAIR_OBSERVED_URL_HOLD');
+        $frontier->save($disk,$state);$cooldown($pin['url']);
+        $run=$service->run($pin['seed'],true,1);
+        $found=false;
+        foreach($run['downloads'] as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($d['final_url']??null)===$pin['url']&&hash_equals($pin['sha'],$d['sha256'])&&$disk->exists($d['path'])&&hash_equals($pin['sha'],hash_file('sha256',$disk->path($d['path'])))&&$d['extraction_authorized']===false)$found=true;
+        echo 'PI_M01_IDENTITY_PAIR_ACQUISITION='.json_encode(['pin'=>$pin,'verified'=>$found,'attempts'=>$first['attempts'],'downloads'=>$run['downloads']],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+        if(!$found)throw new RuntimeException('IDENTITY_PAIR_BYTES_HOLD');
+    }
+    echo "PI_M01_IDENTITY_PAIR_ACQUISITION=PASS\n";exit(0);
+}
+
 if($phase==='alternate-identity'){
     $attempts=[];$downloads=[];
     foreach(['yogyakarta-bpk-jdih-apbd','yogyakarta-local-jdih-apbd'] as $seed){

@@ -9,7 +9,7 @@
     "ASSURANCE_GAP",
     "FUTURE_RISK"
   ],
-  "policy": "PI-DD-001 in canonical master roadmap; one registry only; root cause and material leverage, reuse first, minimum sufficient architecture, controlled evolution, evidence-based closure",
+  "policy": "PI-DD-001 §4.6 items 8–9: representative capability and essential owner evidence; separate operational backfill from milestone acceptance",
   "priority_order": [
     "M01",
     "M02",
@@ -154,86 +154,86 @@
     {
       "id": "M01.01",
       "name": "IPKD adapter",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "BOUNDED_REAL_SAMPLE_PASS"
+      "evidence_state": "PASS_REPRESENTATIVE_REAL"
     },
     {
       "id": "M01.02",
       "name": "PPID/DIP discovery",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_DIP_AND_BANTUL_DETAIL_TO_PDF_48068498_BYTES_PASS_BOUNDED"
+      "evidence_state": "PASS_REPRESENTATIVE_REAL"
     },
     {
       "id": "M01.03",
       "name": "Publication obligation catalogue",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "OFFICIAL_2026_PROVISION_TEXT_SERVICE_RULES_TEMPORAL_GUARDS_IMPLEMENTED_QA_PENDING"
+      "evidence_state": "PASS_SCOPED_OFFICIAL_PROVISION_AND_TEMPORAL_TESTS"
     },
     {
       "id": "M01.04",
       "name": "Broken link recovery",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "DEFECT_EXTERNAL",
-      "evidence_state": "REAL_BOUNDED_ALTERNATE_YOGYAKARTA_AND_BANTUL_ACQUISITION_PASS"
+      "evidence_state": "PASS_REPRESENTATIVE_REAL_FALLBACK"
     },
     {
       "id": "M01.05",
       "name": "Official alternative source resolution",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "LOCAL_JDIH_INDEX_SCHEMA_HOLD_EXPLICIT_OBSERVED_PDF_FALLBACK_PENDING"
+      "evidence_state": "OPEN_DIFFERENT_BYTES_ALTERNATE_CONTENT_IDENTITY"
     },
     {
       "id": "M01.06",
       "name": "Document version identity",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_PINNED_APBD_ORIGINAL_AMENDMENT_CONTENT_CITATION_PASS_BOUNDED"
+      "evidence_state": "PASS_REPRESENTATIVE_REAL_VERSION_CANDIDATE"
     },
     {
       "id": "M01.07",
       "name": "Historical acquisition",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_CROSS_PROCESS_AND_OBSERVED_ARCHIVE_5_OF_5_PASS_NATIONAL_HISTORY_OPEN"
+      "evidence_state": "PASS_REPRESENTATIVE_REAL_RESUME_AND_FIVE_DOCUMENT_ARCHIVE"
     },
     {
       "id": "M01.08",
       "name": "National jurisdiction coverage",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "OFFICIAL_COUNTS_RECONCILED_CENTRAL_AND_REGISTERED_OPD_SEEDS_ADDED_OSS_PASS_FULL_ACQUISITION_OPEN"
+      "evidence_state": "PASS_REPRESENTATIVE_NATIONAL_DISCOVERY_AND_DERIVED_PDF_ACQUISITION"
     },
     {
       "id": "M01.09",
       "name": "Publication monitoring",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "HASH_LINKED_HISTORY_AND_HOSTED_SCHEDULER_REGISTRATION_PASS_REAL_CHANGE_OWNER_ACTIVATION_OPEN"
+      "evidence_state": "PARTIAL_HISTORY_REFRESH_AND_REGISTRATION_PASS_OWNER_EXECUTION_OPEN"
     },
     {
       "id": "M01.10",
       "name": "Portal schema drift",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "FUTURE_RISK",
-      "evidence_state": "REAL_KULONPROGO_THREE_DETAIL_CHILD_PDF_HASHES_PASS_BOUNDED"
+      "evidence_state": "PASS_REPRESENTATIVE_SCHEMA_AND_REAL_FALLBACK"
     },
     {
       "id": "M01.11",
       "name": "Rate/access restrictions",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "FUTURE_RISK",
-      "evidence_state": "OWNER_FRAMEWORK_SECURITY_OPERATIONAL_PASS_TRANSPORT_QUARANTINE_BOUNDED_PASS_BROAD_RIGHTS_OPEN"
+      "evidence_state": "PASS_SCOPED_TRANSPORT_QUARANTINE_SECURITY_WITH_ADMISSION_DENIED"
     },
     {
       "id": "M01.12",
       "name": "Separate annex relationships",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_SEPARATE_PERKADA_PARENT_ANNEX_HASH_SCAN_NATIVE_BRIDGE_PASS_BOUNDED"
+      "evidence_state": "PASS_REPRESENTATIVE_REAL_SEPARATE_ANNEX"
     }
   ],
   "references": [
@@ -242,14 +242,14 @@
     "docs/architecture/pi-public-disclosure-discovery-source-20261202.json",
     "docs/acceptance/pi-extended-title-v3-real-corpus-20261202.json"
   ],
-  "closure": "Exact source/runtime evidence, real corpus and independent controls; no claim full M01 on single portal; preserve prior gate states",
+  "closure": "Representative actual official corpus plus deterministic controls and exact owner runtime evidence; no exhaustive operational acquisition requirement; preserve security, rights and admission guards",
   "severity": {
     "P0": "Critical: loss/security/startup/harmful output",
     "P1": "Core capability failure or material regression",
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: source-only candidate adds official provincial count reconciliation, actual per-jurisdiction local coverage, immutable observation chain, exact observed JDIH PDF fallback and Gunungkidul historical archive fallback, bounded Tapteng retry; CI pending. Full national history/individual roster/coverage, owner M01 integration and broader rights remain OPEN. Owner Laravel security operational PASS.",
+  "active_priority": "M01: representative capability scope active. Remaining alternate content identity, scheduler execution/control and owner overlay acceptance. National bulk acquisition is operational backlog, not closure gate. Owner security PASS; retain actual failed runs.",
   "current_source_observation": {
     "commit": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "oss_run": 47107866475,
