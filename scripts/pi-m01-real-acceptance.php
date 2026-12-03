@@ -35,7 +35,7 @@ if($phase==='alternate-identity'){
     foreach(['yogyakarta-bpk-jdih-apbd','yogyakarta-local-jdih-apbd'] as $seed){
         $first=$service->run($seed,false,1);
         $attempts=array_merge($attempts,$first['attempts']);
-        if(!$first['candidates'])continue;
+        if(!$first['candidates']&&$seed!=='yogyakarta-local-jdih-apbd')continue;
         $next=$service->run($seed,true,2);
         $downloads=array_merge($downloads,$next['downloads']);
         if(array_filter($downloads,static fn($v)=>($v['sha256']??null)==='699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262'))break;
@@ -74,6 +74,12 @@ if(in_array($phase,['bima','kulonprogo','tapteng'],true)){
         }unset($item);
         $frontier->save($disk,$state);
         $results=$service->run($seed,true,count($selected))['downloads'];
+        if($phase==='tapteng'){
+            // Preserve successful bytes and retry only the actual due failed URLs, once.
+            $saved=$frontier->load($disk,$seed);$due=[];
+            foreach($saved['items'] as $item)if($item['kind']==='DOCUMENT'&&in_array($item['url'],$selected,true)&&$item['status']==='RETRY'&&in_array($item['last_result']['reason']??null,['TRANSFER_TIMEOUT','PARTIAL_TRANSFER','CONNECTION_FAILED','DOMAIN_RATE_LIMIT'],true))$due[]=$item['next_at'];
+            if($due){$wait=max(0,max($due)-time());if($wait<=120){if($wait>0)sleep($wait+1);$results=array_merge($results,$service->run($seed,true,count($due))['downloads']);}}
+        }
         if($phase==='kulonprogo'&&array_filter($results,static fn($d)=>($d['state']??null)==='LANDING_PAGE_RESOLVED_CANDIDATES')){
             $cooldown('https://kulonprogokab.go.id/ipkd/2025/');
             $results=array_merge($results,$service->run($seed,true,3)['downloads']);
@@ -136,7 +142,11 @@ if($phase==='directory'){
     $batch['qa_followup']=$secondBatch;
     $batch['verified_across_batches']=$firstBatch['hash_verified_this_batch']+($secondBatch['hash_verified_this_batch']??0);
     echo 'PI_M01_NAVIGATION_BATCH_RECEIPT='.json_encode($batch,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-    $acquisitionPassed=$batch['verified_across_batches']>0;
+    $coverage=$registry->coverageSnapshot($frontier,app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),$disk);
+    $coverage['rows_with_evidence']=array_values(array_filter($coverage['rows'],static fn($r)=>$r['historically_hash_verified_urls']>0));
+    unset($coverage['rows']);
+    echo 'PI_M01_COVERAGE_RECEIPT='.json_encode($coverage,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    $acquisitionPassed=$batch['verified_across_batches']>0&&$coverage['jurisdictions_with_historical_hash_verified_urls']>0&&$coverage['administrative_denominator']===552;
     echo 'PI_M01_NAVIGATION_ACQUISITION='.($acquisitionPassed?'PASS_BOUNDED':'HOLD').PHP_EOL;
     if($probe['persisted_candidate_count']<20||$probe['verified_navigation_receipts']<1){echo "PI_M01_PORTAL_PROBE=HOLD\n";$probePassed=false;}
     else {echo "PI_M01_PORTAL_PROBE=PASS_BOUNDED_NAVIGATION\n";$probePassed=true;}
@@ -158,6 +168,13 @@ if(in_array($phase,['regional-fallback','gunungkidul'],true)){
     $second=$first['candidates']?$service->run($seed,true,$phase==='regional-fallback'?5:2):['downloads'=>[],'frontier_counts'=>[]];
     $verified=0;
     foreach($second['downloads'] as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&$disk->exists($d['path'])&&hash_equals($d['sha256'],hash_file('sha256',$disk->path($d['path'])))&&$d['extraction_authorized']===false)$verified++;
+    $alternate=null;
+    if($phase==='gunungkidul'&&$verified===0){
+        $fallback='gunungkidul-rkpd-archive';$index=$service->run($fallback,false,1);
+        $acquired=$index['candidates']?$service->run($fallback,true,2):['downloads'=>[]];
+        $n=0;foreach($acquired['downloads'] as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&$disk->exists($d['path'])&&hash_equals($d['sha256'],hash_file('sha256',$disk->path($d['path'])))&&$d['extraction_authorized']===false)$n++;
+        $alternate=['seed'=>$fallback,'catalogue_candidates'=>count($index['candidates']),'attempts'=>$index['attempts'],'downloads'=>$acquired['downloads'],'hash_verified'=>$n,'identity_equivalence'=>'NOT_ASSESSED'];
+    }
     // Bounded real refresh in QA only; no false clock, no production scheduler changes.
     $refresh=null;$historical=null;
     if($phase==='regional-fallback'&&$verified>0){
@@ -180,20 +197,24 @@ if(in_array($phase,['regional-fallback','gunungkidul'],true)){
             $observed=$service->run($seed,true,1);
             $actual=$frontier->load($disk,$seed)['items'][$key];
             $r=$actual['last_result']??[];
-            $refresh=['qa_due_override'=>true,'natural_rate_cooldown_seconds'=>$wait,'prior_sha256'=>$original['sha256'],'current_sha256'=>$r['sha256']??null,'changed'=>$r['changed']??null,'index_attempts'=>$observed['attempts'],'state'=>($r['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($r['prior_sha256']??null)===$original['sha256']?'REAL_REFRESH_OBSERVED':'HOLD'];
+            $refresh=['observation_receipt_path'=>$r['observation_receipt_path']??null,'prior_observation_receipt_path'=>$original['observation_receipt_path']??null,'qa_due_override'=>true,'natural_rate_cooldown_seconds'=>$wait,'prior_sha256'=>$original['sha256'],'current_sha256'=>$r['sha256']??null,'changed'=>$r['changed']??null,'index_attempts'=>$observed['attempts'],'state'=>($r['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($r['prior_sha256']??null)===$original['sha256']?'REAL_REFRESH_OBSERVED':'HOLD'];
         }
     }
     if($phase==='regional-fallback'){
         $refreshObserved=($refresh['state']??null)==='REAL_REFRESH_OBSERVED'
+            &&is_string($refresh['observation_receipt_path']??null)&&is_string($refresh['prior_observation_receipt_path']??null)
+            &&$disk->exists($refresh['observation_receipt_path'])&&$disk->exists($refresh['prior_observation_receipt_path'])
+            &&hash_equals(basename($refresh['observation_receipt_path'],'.json'),hash_file('sha256',$disk->path($refresh['observation_receipt_path'])))
+            &&hash_equals(basename($refresh['prior_observation_receipt_path'],'.json'),hash_file('sha256',$disk->path($refresh['prior_observation_receipt_path'])))
             &&is_string($refresh['prior_sha256']??null)&&is_string($refresh['current_sha256']??null)
             &&($refresh['changed']??null)===($refresh['prior_sha256']!==$refresh['current_sha256'])
             &&count(array_filter($refresh['index_attempts']??[],static fn($v)=>($v['state']??null)==='INDEX_READ'&&in_array($v['candidate_change']??null,['UNCHANGED','CHANGED'],true)))===1;
         $historicalComplete=($historical['catalogue_unique_urls']??0)>0&&$historical['verified']===$historical['catalogue_unique_urls']&&$historical['unresolved']===[];
     }
     $marker=$phase==='regional-fallback'?'PI_M01_REGIONAL_FALLBACK':'PI_M01_GUNUNGKIDUL';
-    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($first['candidates']),'attempts'=>$first['attempts'],'hash_verified'=>$verified,'downloads'=>$second['downloads'],'historical'=>$historical,'refresh'=>$refresh,'frontier'=>$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-    if(!$first['candidates']||($phase==='gunungkidul'&&$verified<1)||($phase==='regional-fallback'&&(!$historicalComplete||!$refreshObserved))){echo $marker."=HOLD\n";exit(3);}
-    echo $marker.'='.($verified?'PASS_BOUNDED_ACQUISITION':'PASS_BOUNDED_INDEX_ONLY').PHP_EOL;exit(0);
+    echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($first['candidates']),'attempts'=>$first['attempts'],'hash_verified'=>$verified,'downloads'=>$second['downloads'],'historical'=>$historical,'refresh'=>$refresh,'alternate'=>$alternate,'frontier'=>$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    if(($phase==='gunungkidul'&&$verified<1&&($alternate['hash_verified']??0)<1)||($phase==='regional-fallback'&&(!$first['candidates']||!$historicalComplete||!$refreshObserved))){echo $marker."=HOLD\n";exit(3);}
+    echo $marker.'='.($verified?'PASS_BOUNDED_ACQUISITION':'PASS_BOUNDED_ALTERNATE_ACQUISITION_PRIMARY_HOLD').PHP_EOL;exit(0);
 }
 if(in_array($phase,['dip','regional'],true)){
     $seed=$phase==='dip'?'yogyakarta-bappeda-dip':'bantul-ipkd';

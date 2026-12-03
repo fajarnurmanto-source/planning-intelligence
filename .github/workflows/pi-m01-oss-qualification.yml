@@ -12,6 +12,8 @@ on:
       - 'laravel/tests/Unit/PublicationDiscoveryTest.php'
       - 'laravel/tests/Unit/PublicationFrontierRecoveryTest.php'
       - 'laravel/routes/console.php'
+      - 'laravel/resources/pi/publication-source-candidates.json'
+      - 'laravel/resources/pi/publication-obligation-registry.json'
   workflow_dispatch:
 permissions:
   contents: read

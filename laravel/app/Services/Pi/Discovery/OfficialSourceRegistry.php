@@ -34,7 +34,8 @@ final class OfficialSourceRegistry
             ['id'=>'kulonprogo-ipkd','jurisdiction'=>'Kabupaten Kulon Progo','kind'=>'IPKD_MEASUREMENT','url'=>'https://kulonprogokab.go.id/ipkd/2025/','alternate_indexes'=>[],'allowed_hosts'=>['kulonprogokab.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'tapteng-apbd-pair','jurisdiction'=>'Kabupaten Tapanuli Tengah','kind'=>'IPKD_RESOURCE','url'=>'https://tapteng.go.id/ipkd/v1/ta-2025-tahun-ukur-2026/perda-apbd','alternate_indexes'=>[],'allowed_hosts'=>['tapteng.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'yogyakarta-bpk-jdih-apbd','jurisdiction'=>'Kota Yogyakarta','kind'=>'JDIH_BPK_REGULATION','url'=>'https://peraturan.bpk.go.id/Details/337637/perda-kota-yogyakarta-no-10-tahun-2024','alternate_indexes'=>[],'allowed_hosts'=>['peraturan.bpk.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
-            ['id'=>'yogyakarta-local-jdih-apbd','jurisdiction'=>'Kota Yogyakarta','kind'=>'JDIH_LOCAL_REGULATION','url'=>'https://jdih.jogjakota.go.id/home/produk_hukum/detail/3653','alternate_indexes'=>[],'allowed_hosts'=>['jdih.jogjakota.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+            ['id'=>'yogyakarta-local-jdih-apbd','jurisdiction'=>'Kota Yogyakarta','kind'=>'JDIH_LOCAL_REGULATION','url'=>'https://jdih.jogjakota.go.id/home/produk_hukum/detail/3653','alternate_indexes'=>[],'observed_documents'=>[['url'=>'https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf','label'=>'Perda Kota Yogyakarta Nomor 10 Tahun 2024 tentang APBD Tahun Anggaran 2025','observed_on'=>'2026-12-03','publisher_reference'=>'https://jdih.jogjakota.go.id/index.php/Pages/download_file/l6aWng70k3R3D70k3R3D','observation_scope'=>'PUBLIC_OFFICIAL_PDF_HEADER_OBSERVED_BYTES_NOT_VERIFIED']],'allowed_hosts'=>['jdih.jogjakota.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+            ['id'=>'gunungkidul-rkpd-archive','jurisdiction'=>'Kabupaten Gunungkidul','kind'=>'RKPD_ARCHIVE_ACTION','url'=>'https://gunungkidulkab.go.id/rkpd/','alternate_indexes'=>[],'allowed_hosts'=>['gunungkidulkab.go.id','e-gov.gunungkidulkab.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
         ];
     }
     private ?array $obligations=null;
@@ -77,7 +78,16 @@ final class OfficialSourceRegistry
             if(!preg_match('/\A\d{4}\z/D',$v['code'])||isset($map[$v['code']])||!isset($map[$v['province_code']])||strlen($v['province_code'])!==2||!str_starts_with($v['code'],$v['province_code'])||!is_string($v['name'])||$v['name']==='')throw new \RuntimeException('JURISDICTION_CHILD_HOLD');
             $map[$v['code']]=$v+['scope'=>'REGENCY_OR_CITY'];
         }
-        return ['source_commit'=>$roster['source_commit'],'map'=>$map];
+        $reconciliation=$roster['official_count_reconciliation']??[];
+        $actual=[];
+        foreach($children as $v){
+            if(!preg_match('/\A(Kabupaten|Kota)\b/u',$v['name'],$m))throw new \RuntimeException('JURISDICTION_TYPE_HOLD');
+            $code=$v['province_code'];$actual[$code]??=[0,0];$actual[$code][$m[1]==='Kabupaten'?0:1]++;
+        }
+        $official=$reconciliation['province_counts']??[];
+        ksort($actual);ksort($official);
+        if(count($actual)!==38||$actual!==$official||($reconciliation['regencies']??null)!==416||($reconciliation['cities']??null)!==98)throw new \RuntimeException('OFFICIAL_PROVINCE_COUNT_RECONCILIATION_HOLD');
+        return ['source_commit'=>$roster['source_commit'],'map'=>$map,'official_count_reconciliation'=>$reconciliation];
     }
     public function administrativeCoverage():array
     {
@@ -90,7 +100,7 @@ final class OfficialSourceRegistry
             if(count($matches)!==1){$unmapped[]=$seed['id'];continue;}
             $mapped[$matches[0]][]=$seed['id'];
         }
-        return ['state'=>'DERIVED_ADMINISTRATIVE_ROSTER_ONLY','source_commit'=>$roster['source_commit'],'administrative_units'=>count($map),'registered_jurisdictions'=>count($mapped),'registered_seed_count'=>count($this->seeds()),'registered_seed_map'=>$mapped,'unmapped_seeds'=>$unmapped,'unregistered_administrative_units'=>count($map)-count($mapped),'official_roster_reconciliation'=>'OPEN','autonomous_scope'=>'UNASSESSED','actual_acquisition_coverage'=>'NOT_COMPUTED_FROM_REGISTRATION','production_admission'=>'DENIED'];
+        return ['state'=>'DERIVED_ROSTER_OFFICIAL_PROVINCE_COUNTS_RECONCILED','official_count_reconciliation'=>$roster['official_count_reconciliation'],'source_commit'=>$roster['source_commit'],'administrative_units'=>count($map),'registered_jurisdictions'=>count($mapped),'registered_seed_count'=>count($this->seeds()),'registered_seed_map'=>$mapped,'unmapped_seeds'=>$unmapped,'unregistered_administrative_units'=>count($map)-count($mapped),'official_roster_reconciliation'=>'PROVINCE_COUNTS_MATCH_INDIVIDUAL_CODES_OPEN','autonomous_scope'=>'UNASSESSED','actual_acquisition_coverage'=>'NOT_COMPUTED_FROM_REGISTRATION','production_admission'=>'DENIED'];
     }
     private function normalizedName(string $name):string
     {
@@ -163,7 +173,7 @@ final class OfficialSourceRegistry
         $https=array_filter($matched,static fn($v)=>$v['state']==='DIRECTORY_PORTAL_CANDIDATE');
         $roster=$this->administrativeRoster();
         $missing=array_values(array_map('strval',array_diff(array_keys($roster['map']),array_keys($matched))));
-        return ['state'=>$matched?'DIRECTORY_DISCOVERY_PARTIAL':'DIRECTORY_DISCOVERY_HOLD','administrative_units'=>count($roster['map']),'matched_portals'=>count($matched),'https_candidates'=>count($https),'http_only_holds'=>count($matched)-count($https),'unmatched_codes'=>$missing,'portal_candidates'=>array_values($matched),'attempts'=>$attempts,'index_receipts'=>$receipts,'acquisition_coverage'=>'NOT_ASSESSED','official_roster_reconciliation'=>'OPEN','production_admission'=>'DENIED'];
+        return ['state'=>$matched?'DIRECTORY_DISCOVERY_PARTIAL':'DIRECTORY_DISCOVERY_HOLD','administrative_units'=>count($roster['map']),'matched_portals'=>count($matched),'https_candidates'=>count($https),'http_only_holds'=>count($matched)-count($https),'unmatched_codes'=>$missing,'portal_candidates'=>array_values($matched),'attempts'=>$attempts,'index_receipts'=>$receipts,'acquisition_coverage'=>'NOT_ASSESSED','official_roster_reconciliation'=>'PROVINCE_COUNTS_MATCH_INDIVIDUAL_CODES_OPEN','production_admission'=>'DENIED'];
     }
     /** Portal navigation is a source candidate only. No automatic acquisition permission. */
     public function portalIndexCandidates(array $portal,string $html,string $source):array
@@ -305,6 +315,60 @@ final class OfficialSourceRegistry
             return $specific?:((int)preg_match('/\bIPKD\b|pengelolaan keuangan daerah/iu',$b['label'])<=>(int)preg_match('/\bIPKD\b|pengelolaan keuangan daerah/iu',$a['label']));
         });
         return ['seeds'=>$seeds,'holds'=>$holds,'conflicting_urls'=>array_keys($conflicts)];
+    }
+    /**
+     * Local coverage status from existing checkpoint receipts, not registration counts.
+     * No network or bulk re-hashing; reports last verified acquisition and retained object existence separately.
+     */
+    public function coverageSnapshot(PublicationFrontier $frontier,PublicationCandidateCatalogue $catalogue,\Illuminate\Filesystem\FilesystemAdapter $disk):array
+    {
+        $map=$this->administrativeRoster()['map'];$registration=$this->administrativeCoverage();
+        $portal=$frontier->load($disk,'national-directory-portals');
+        $validated=$this->navigationSeeds($portal,$catalogue,$disk);
+        $rows=[];$holds=[];$sources=[];$navByCode=[];
+        foreach($map as $code=>$v)$rows[$code]=['code'=>(string)$code,'name'=>$v['name'],'scope'=>$v['scope'],'portal_candidates'=>0,'portal_navigation_evidence'=>0,'source_seeds'=>0,'catalogue_observations'=>0,'document_urls'=>0,'historically_hash_verified_urls'=>0,'retained_quarantine_objects'=>0,'pending_urls'=>0,'held_urls'=>0,'latest_observation_at'=>null];
+        foreach($portal['items'] as $item){
+            $codes=array_values(array_unique(array_column(array_values($item['provenance']??[]),'jurisdiction_code')));
+            if(count($codes)!==1||!isset($rows[$codes[0]]))continue;
+            $code=$codes[0];$rows[$code]['portal_candidates']++;
+        }
+        foreach($validated['seeds'] as $seed){
+            $code=$seed['jurisdiction_code'];$sources[$seed['id']]=$code;$navByCode[$code]=true;
+        }
+        foreach($navByCode as $code=>$v)$rows[$code]['portal_navigation_evidence']=1;
+        foreach($registration['registered_seed_map'] as $code=>$ids)foreach($ids as $id)$sources[$id]=$code;
+        $urls=[];$objects=[];
+        foreach($sources as $id=>$code){
+            $rows[$code]['source_seeds']++;
+            try{$state=$frontier->load($disk,$id);}catch(\Throwable $e){$holds[]=['seed_id'=>$id,'reason'=>'COVERAGE_FRONTIER_HOLD'];continue;}
+            foreach($state['items'] as $item){
+                $last=$item['last_success']??[];$kind=$item['kind'];
+                if(isset($item['last_success_at']))$rows[$code]['latest_observation_at']=max((int)($rows[$code]['latest_observation_at']??0),(int)$item['last_success_at']);
+                if($kind==='INDEX'&&isset($last['receipt_path'])){
+                    try{$receipt=$catalogue->verifiedRead($last['receipt_path'],$disk);
+                        if(($receipt['seed_id']??null)===$id&&($receipt['state']??null)==='DISCOVERY_CANDIDATES')$rows[$code]['catalogue_observations']++;
+                    }catch(\Throwable){$holds[]=['seed_id'=>$id,'reason'=>'COVERAGE_CATALOGUE_HOLD'];}
+                }
+                if($kind!=='DOCUMENT')continue;
+                $key=hash('sha256',$item['url']);$v=$urls[$code][$key]??['verified'=>false,'pending'=>false,'held'=>false];
+                if(in_array($item['status'],['PENDING','RETRY'],true))$v['pending']=true;
+                if($item['status']==='HOLD')$v['held']=true;
+                if(($last['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($last['extraction_authorized']??null)===false&&preg_match('/\A[a-f0-9]{64}\z/D',$last['sha256']??'')&&($last['path']??null)==='pi/discovery/quarantine/'.$last['sha256'].'.pdf.bin'){
+                    $v['verified']=true;
+                    if($disk->exists($last['path']))$objects[$code][$last['sha256']]=true;
+                }
+                $urls[$code][$key]=$v;
+            }
+        }
+        foreach($rows as $code=>&$r){
+            $u=$urls[$code]??[];$r['document_urls']=count($u);
+            $r['historically_hash_verified_urls']=count(array_filter($u,static fn($v)=>$v['verified']));
+            $r['pending_urls']=count(array_filter($u,static fn($v)=>$v['pending']));
+            $r['held_urls']=count(array_filter($u,static fn($v)=>$v['held']));
+            $r['retained_quarantine_objects']=count($objects[$code]??[]);
+        }unset($r);
+        $count=static fn($field)=>count(array_filter($rows,static fn($r)=>$r[$field]>0));
+        return ['state'=>'LOCAL_CHECKPOINT_COVERAGE_ONLY','administrative_denominator'=>count($rows),'official_count_reconciliation'=>'ALL_38_PROVINCE_COUNTS_RECONCILED','individual_code_reconciliation'=>'OPEN','jurisdictions_with_portal_candidates'=>$count('portal_candidates'),'jurisdictions_with_navigation_evidence'=>$count('portal_navigation_evidence'),'jurisdictions_with_source_seeds'=>$count('source_seeds'),'jurisdictions_with_catalogue_observations'=>$count('catalogue_observations'),'jurisdictions_with_historical_hash_verified_urls'=>$count('historically_hash_verified_urls'),'jurisdictions_with_retained_quarantine_objects'=>$count('retained_quarantine_objects'),'retained_object_integrity'=>'NOT_REHASHED_IN_STATUS','unobserved_jurisdictions'=>count($rows)-$count('historically_hash_verified_urls'),'validation_holds'=>array_merge($validated['holds'],$holds),'rows'=>array_values($rows),'scope_complete'=>false,'production_admission'=>'DENIED'];
     }
     public function get(string $id):array
     {

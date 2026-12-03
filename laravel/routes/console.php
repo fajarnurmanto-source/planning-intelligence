@@ -304,3 +304,15 @@ if(config('pi_discovery.enabled',false)&&config('pi_discovery.scheduled',false))
     Schedule::command('pi:discovery:portal-resume --budget=4')->everyFifteenMinutes()->timezone('Asia/Jakarta')->withoutOverlapping(30);
     Schedule::command('pi:discovery:qualified --budget=2'.(config('pi_discovery.scheduled_quarantine',false)?' --quarantine':''))->everyFifteenMinutes()->timezone('Asia/Jakarta')->withoutOverlapping(30);
 }
+
+
+// Read-only status, without triggering egress or enabling scheduling.
+Artisan::command('pi:discovery:coverage {--details}',function():int{
+    $r=app(\App\Services\Pi\Discovery\OfficialSourceRegistry::class)->coverageSnapshot(
+        app(\App\Services\Pi\Discovery\PublicationFrontier::class),
+        app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),
+        \Illuminate\Support\Facades\Storage::disk('local')
+    );
+    if(!$this->option('details'))unset($r['rows']);
+    $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));return 0;
+})->purpose('Report actual local publication coverage separately from registered source counts');

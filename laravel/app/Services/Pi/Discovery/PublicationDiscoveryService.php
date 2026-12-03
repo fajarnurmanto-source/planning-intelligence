@@ -64,6 +64,13 @@ final class PublicationDiscoveryService
                 $this->http->host($url,$allowed);$this->frontier->enqueue($state,'INDEX',$url);
             }
             $receipts=[];$candidates=[];$attempts=[];$downloads=[];
+            // Explicit previously observed publisher PDF links survive index schema failures.
+            // They never bypass the exact host, robots, DNS, TLS, transfer or quarantine gates.
+            foreach($seed['observed_documents']??[] as $v){
+                $this->http->host($v['url'],$allowed);$this->http->host($v['publisher_reference'],$allowed);
+                if(!preg_match('~\.pdf\z~i',parse_url($v['url'],PHP_URL_PATH)??'')||!preg_match('/\A20\d{2}-\d{2}-\d{2}\z/D',$v['observed_on'])||$v['observation_scope']!=='PUBLIC_OFFICIAL_PDF_HEADER_OBSERVED_BYTES_NOT_VERIFIED')throw new \RuntimeException('OBSERVED_DOCUMENT_SCOPE_HOLD');
+                $this->frontier->enqueue($state,'DOCUMENT',$v['url'],$v+['index_url'=>$seed['url'],'discovery_method'=>'EXPLICIT_OBSERVED_OFFICIAL_LINK','rights'=>'UNASSESSED','extraction_authorized'=>false]);
+            }
             $this->frontier->save($disk,$state);
             // Keep discovery progressing, but reserve network capacity for already due PDFs.
             $indexBudget=$quarantine&&$this->frontier->due($state,'DOCUMENT',1,$now)?1:$budget;
@@ -109,6 +116,7 @@ final class PublicationDiscoveryService
                     $fingerprint=hash('sha256',json_encode(array_values(array_unique($occurrences)),JSON_THROW_ON_ERROR));
                     $prior=$item['last_success']['candidate_fingerprint']??null;
                     $observation=['receipt_path'=>$path,'sha256'=>$r['sha256'],'candidate_count'=>count($receipt['candidates']),'candidate_fingerprint'=>$fingerprint,'prior_candidate_fingerprint'=>$prior,'candidate_change'=>$prior===null?'FIRST_OBSERVATION':($prior===$fingerprint?'UNCHANGED':'CHANGED')];
+                    $observation['observation_receipt_path']=$this->catalogue->persistObservation($seed['id'],$key,$item,$observation,$now,$disk);
                     $this->frontier->complete($next,$key,$observation,$now);
                     $state=$next;$receipts[]=$path;
                     foreach($receipt['candidates'] as $candidate)$candidates[$candidate['id']]=$candidate;
@@ -153,6 +161,7 @@ final class PublicationDiscoveryService
                     }
                     $prior=$item['last_success']['sha256']??$item['last_result']['sha256']??null;
                     $result['prior_sha256']=$prior;$result['changed']=$prior!==null&&$prior!==$result['sha256'];
+                    $result['observation_receipt_path']=$this->catalogue->persistObservation($seed['id'],$key,$item,$result,$now,$disk);
                     $this->frontier->complete($next,$key,$result,$now);$state=$next;$downloads[]=['item_id'=>$key]+$result;
                 }catch(\Throwable $e){$reason=$this->reason($e);$this->frontier->fail($state,$key,$reason,$now);$downloads[]=['item_id'=>$key,'state'=>'HOLD','reason'=>$reason];}
                 finally{if(is_resource($spool))fclose($spool);if($stage!==null&&$disk->exists($stage))$disk->delete($stage);}

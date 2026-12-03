@@ -153,7 +153,8 @@ final class PublicationDiscoveryTest extends TestCase
         $r=(new OfficialSourceRegistry)->administrativeCoverage();
         self::assertSame(552,$r['administrative_units']);
         self::assertSame(6,$r['registered_jurisdictions']);
-        self::assertSame(11,$r['registered_seed_count']);
+        self::assertSame(12,$r['registered_seed_count']);
+        self::assertSame('ALL_38_PROVINCE_COUNTS_RECONCILED',$r['official_count_reconciliation']['state']);
         self::assertSame(546,$r['unregistered_administrative_units']);
         self::assertSame([], $r['unmapped_seeds']);
         self::assertSame('NOT_COMPUTED_FROM_REGISTRATION',$r['actual_acquisition_coverage']);
@@ -318,6 +319,33 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertSame('UNASSESSED',$r['candidates'][0]['rights']);
         self::assertNull($r['candidates'][0]['document_version']);
         self::assertSame('https://jdih.jogjakota.go.id/index.php/Pages/download_file/l6aWng70k3R3D70k3R3D',$r['candidates'][0]['url']);
+    }
+    public function testArchiveAndExplicitObservedLinkRemainCandidates():void
+    {
+        $r=new OfficialSourceRegistry;$seed=$r->get('gunungkidul-rkpd-archive');
+        $a=(new OfficialIndexParser)->parse('<table><tr><td>RKPD Tahun 2025</td><td><a href="https://e-gov.gunungkidulkab.go.id/uploads/2025/00_pemkab/RKPD.pdf">Download</a></td></tr><tr><td>RKPD Tahun 2024</td><td><a href="https://evil.example/a.pdf">Download</a></td></tr></table>',$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(1,$a['candidates']);self::assertSame('2025',$a['candidates'][0]['catalogue_year']);self::assertNull($a['candidates'][0]['fiscal_year']);
+        $seed=$r->get('yogyakarta-local-jdih-apbd');
+        self::assertSame('PUBLIC_OFFICIAL_PDF_HEADER_OBSERVED_BYTES_NOT_VERIFIED',$seed['observed_documents'][0]['observation_scope']);
+        self::assertSame('UNASSESSED',$seed['rights']);
+    }
+    public function testObservationHistoryPreservesChangedBytesAndRejectsTampering():void
+    {
+        $c=new \App\Services\Pi\Discovery\PublicationCandidateCatalogue;
+        $files=[];$disk=$this->createMock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+        $disk->method('exists')->willReturnCallback(static function($p)use(&$files){return isset($files[$p]);});
+        $disk->method('get')->willReturnCallback(static function($p)use(&$files){return $files[$p]??null;});
+        $disk->method('put')->willReturnCallback(static function($p,$bytes)use(&$files){$files[$p]=$bytes;return true;});
+        $item=['kind'=>'DOCUMENT','url'=>'https://bantulkab.go.id/a.pdf'];$key=hash('sha256',$item['kind']."\0".$item['url']);
+        $first=['state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','sha256'=>str_repeat('a',64),'extraction_authorized'=>false];
+        $p=$c->persistObservation('bantul-ipkd',$key,$item,$first,1,$disk);
+        $item['last_success']=$first+['observation_receipt_path'=>$p];
+        $second=['state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','sha256'=>str_repeat('b',64),'extraction_authorized'=>false,'changed'=>true];
+        $q=$c->persistObservation('bantul-ipkd',$key,$item,$second,2,$disk);
+        $r=json_decode($files[$q],true,64,JSON_THROW_ON_ERROR);
+        self::assertSame($p,$r['previous_receipt_path']);self::assertSame($first['sha256'],$r['prior_sha256']);self::assertNotSame($p,$q);
+        $files[$p].=' ';
+        $this->expectExceptionMessage('OBSERVATION_PREDECESSOR_HASH_HOLD');$c->persistObservation('bantul-ipkd',$key,$item,$second,3,$disk);
     }
     public function testOutgoingUrlPolicy():void
     {

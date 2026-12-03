@@ -27,7 +27,7 @@
     {
       "id": "M01.05",
       "required": "Alternative official sources with verified identity",
-      "state": "BPK_METADATA_HTTP_HOLD_LOCAL_JDIH_ALTERNATE_ADAPTER_QA_PENDING"
+      "state": "LOCAL_JDIH_INDEX_SCHEMA_HOLD_EXPLICIT_OBSERVED_PDF_FALLBACK_PENDING"
     },
     {
       "id": "M01.06",
@@ -42,12 +42,12 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "REAL_RECEIPT_BOUND_NATIONAL_NAVIGATION_TO_TWO_VERIFIED_PDFS_PASS_BOUNDED_NATIONAL_COVERAGE_OPEN"
+      "state": "OFFICIAL_ALL_38_PROVINCE_COUNTS_RECONCILED_ACTUAL_LOCAL_COVERAGE_IMPLEMENTED_FULL_ACQUISITION_OPEN"
     },
     {
       "id": "M01.09",
       "required": "Scheduled refresh and verified change detection",
-      "state": "REAL_REFRESH_PASS_BOUNDED_NATIONAL_OPT_IN_SCHEDULER_IMPLEMENTED_RUNTIME_OPEN"
+      "state": "IMMUTABLE_HASH_LINKED_OBSERVATION_HISTORY_IMPLEMENTED_REAL_REFRESH_REQUALIFICATION_OPEN"
     },
     {
       "id": "M01.10",
@@ -100,7 +100,7 @@
       "hash_verified": 2
     },
     "candidate_acceptance": "PASS_BOUNDED",
-    "next_candidate_acceptance": "REAL_CORPUS_FAILURE_RETAINED",
+    "next_candidate_acceptance": "PENDING_DIRECT_OBSERVED_FALLBACK_ARCHIVE_AND_HASH_LINKED_OBSERVATIONS",
     "full_m01_acceptance": "OPEN",
     "security_content_candidate": {
       "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
@@ -163,7 +163,14 @@
       "regency_city_matched": 502,
       "verified_receipts": 2,
       "acquisition_coverage": "NOT_ASSESSED",
-      "official_roster_reconciliation": "OPEN"
+      "official_roster_reconciliation": "OPEN",
+      "official_count_reconciliation": {
+        "state": "ALL_38_PROVINCE_COUNTS_RECONCILED",
+        "regencies": 416,
+        "cities": 98,
+        "source": "https://jdih.sumutprov.go.id/assets/reg/1753776905441_KEPMEN_NOMOR_300222430_TAHUN_2025.pdf",
+        "individual_codes": "OPEN"
+      }
     },
     "archive_backfill": {
       "commit": "7d195666f849a8d188d09081074b92f82d338e8a",
@@ -190,17 +197,19 @@
       "second_verified_children": 2
     },
     "latest_source_candidate": {
-      "commit": "89e8ff9a2c20be0ec611d18e9e4858a6de3c2914",
-      "oss_run": 47066947126,
+      "commit": "7c0391b22baaaffda163ddb39ab88edefe65de21",
+      "oss_run": 47101844495,
       "oss_state": "PASS",
-      "tests": 23,
-      "assertions": 132,
-      "real_run": 47066947110,
+      "tests": 24,
+      "assertions": 136,
+      "real_run": 47101844383,
       "real_state": "completed",
       "real_conclusion": "failure",
       "holds": [
-        "GUNUNGKIDUL_TRANSFER_TIMEOUT_TWICE",
-        "BPK_INDEX_HTTP_OR_MEDIA_HOLD"
+        "GUNUNGKIDUL_PDF_TRANSFER_TIMEOUT",
+        "TAPTENG_TWO_PDF_TRANSFER_TIMEOUT",
+        "BPK_HTTP_MEDIA_HOLD",
+        "LOCAL_JDIH_INDEX_SCHEMA_HOLD"
       ]
     },
     "next_regional_pair": {

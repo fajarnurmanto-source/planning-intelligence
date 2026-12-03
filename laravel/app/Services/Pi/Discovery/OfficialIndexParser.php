@@ -115,6 +115,22 @@ final class OfficialIndexParser
                 }
             }
         }
+        if($profile==='RKPD_ARCHIVE_ACTION'){
+            foreach($crawler->filter('tr') as $row){
+                $cells=[];foreach($row->childNodes as $td)if($td instanceof \DOMElement&&in_array(strtolower($td->tagName),['td','th'],true))$cells[]=$td;
+                if(count($cells)<2||count($cells)>5)continue;
+                $label=trim(preg_replace('/\s+/u',' ',$cells[0]->textContent)??'');
+                if(!preg_match('/\ARKPD\s+Tahun\s+(20\d{2})\z/iu',$label,$ym))continue;
+                foreach($row->getElementsByTagName('a') as $anchor){
+                    if(mb_strtolower(trim($anchor->textContent))!=='download')continue;
+                    try{$u=UriResolver::resolve(new Uri($source),new Uri(trim($anchor->getAttribute('href'))))->withFragment('');}catch(\Throwable){continue;}
+                    if($u->getScheme()!=='https'||$u->getUserInfo()!==''||$u->getPort()!==null||!in_array(strtolower($u->getHost()),$allowedHosts,true)||!preg_match('~\.pdf\z~i',$u->getPath()))continue;
+                    $url=(string)$u;$key=hash('sha256',$source."\0".$label."\0".$url);if(isset($seen[$key]))continue;$seen[$key]=true;
+                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$label,'url'=>$url,'index_sha256'=>hash('sha256',$html),'index_year'=>null,'catalogue_year'=>$ym[1],'identity_hints'=>(new PublicationIdentityHints)->classify($label,$url),'fiscal_year'=>null,'document_version'=>null,'candidate_kind'=>'PUBLICATION_LINK','state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
+                    if(count($out)>200)throw new \RuntimeException('ARCHIVE_LINK_LIMIT');
+                }
+            }
+        }
         if($profile==='JDIH_LOCAL_REGULATION'){
             if(parse_url($source,PHP_URL_HOST)!=='jdih.jogjakota.go.id'||!preg_match('~\A/home/produk_hukum/detail/[0-9]+\z~i',parse_url($source,PHP_URL_PATH)??''))throw new \RuntimeException('LOCAL_JDIH_SCOPE_HOLD');
             $titles=[];

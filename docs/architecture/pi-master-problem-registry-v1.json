@@ -184,7 +184,7 @@
       "name": "Official alternative source resolution",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "BPK_METADATA_HTTP_HOLD_LOCAL_JDIH_ALTERNATE_ADAPTER_QA_PENDING"
+      "evidence_state": "LOCAL_JDIH_INDEX_SCHEMA_HOLD_EXPLICIT_OBSERVED_PDF_FALLBACK_PENDING"
     },
     {
       "id": "M01.06",
@@ -205,14 +205,14 @@
       "name": "National jurisdiction coverage",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_RECEIPT_BOUND_NATIONAL_NAVIGATION_TO_TWO_VERIFIED_PDFS_PASS_BOUNDED_NATIONAL_COVERAGE_OPEN"
+      "evidence_state": "OFFICIAL_ALL_38_PROVINCE_COUNTS_RECONCILED_ACTUAL_LOCAL_COVERAGE_IMPLEMENTED_FULL_ACQUISITION_OPEN"
     },
     {
       "id": "M01.09",
       "name": "Publication monitoring",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_REFRESH_PASS_BOUNDED_NATIONAL_OPT_IN_SCHEDULER_IMPLEMENTED_RUNTIME_OPEN"
+      "evidence_state": "IMMUTABLE_HASH_LINKED_OBSERVATION_HISTORY_IMPLEMENTED_REAL_REFRESH_REQUALIFICATION_OPEN"
     },
     {
       "id": "M01.10",
@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: local framework-only security operational acceptance PASS. Exact 89e8ff9a OSS23/132 PASS real FAIL Gunungkidul timeout twice and BPK index HTTP/media; real derived-source acquisition and content identity/version/annex PASS bounded. Local JDIH alternate adapter implemented, exact byte match pending. National coverage/history, normative scope, scheduled refresh/change, broader rights and M01 local integration OPEN.",
+  "active_priority": "M01: source-only candidate adds official provincial count reconciliation, actual per-jurisdiction local coverage, immutable observation chain, exact observed JDIH PDF fallback and Gunungkidul historical archive fallback, bounded Tapteng retry; CI pending. Full national history/individual roster/coverage, owner M01 integration and broader rights remain OPEN. Owner Laravel security operational PASS.",
   "current_source_observation": {
     "head": "a7d4633b8ac0185d9c77e3c411025a826459a32a",
     "ci": [
