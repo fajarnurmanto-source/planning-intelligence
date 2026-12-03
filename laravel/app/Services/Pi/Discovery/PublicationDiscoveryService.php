@@ -76,6 +76,9 @@ final class PublicationDiscoveryService
                     $receipt=$this->parser->parse($r['body'],$r['final_url'],$allowed,$seed['kind']);
                     $receipt['seed_id']=$seed['id'];$receipt['jurisdiction']=$seed['jurisdiction'];$receipt['requested_url']=$url;$receipt['redirect_trail']=$r['redirect_trail'];
                     if(isset($seed['navigation_receipt_path']))$receipt['navigation_binding']=['directory_receipt_path'=>$seed['directory_receipt_path'],'navigation_receipt_path'=>$seed['navigation_receipt_path'],'jurisdiction_code'=>$seed['jurisdiction_code'],'portal_url'=>$seed['portal_url']];
+                    // Service rules use the observation date, not the document's fiscal year.
+                    $receipt['publication_service_rules']=$this->registry->publicationServiceRules(date('Y-m-d',$now),'REGENCY_OR_CITY');
+                    if(($seed['jurisdiction_code']??null)&&strlen((string)$seed['jurisdiction_code'])===2)$receipt['publication_service_rules']=$this->registry->publicationServiceRules(date('Y-m-d',$now),'PROVINCE');
                     // Provision links guide discovery; they are never legal findings.
                     foreach($receipt['candidates'] as &$candidate){
                         $candidate['obligation_hints']=$this->registry->obligationHints($candidate['identity_hints']['type_candidates']??[]);

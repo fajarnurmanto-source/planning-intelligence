@@ -1,6 +1,6 @@
 {
   "schema": "PI_PUBLICATION_OBLIGATION_REGISTRY_V1",
-  "state": "PROVISION_TEXT_CHECKED_BOUNDED_APPLICABILITY_OPEN",
+  "state": "PROVISION_TEXT_AND_2026_SERVICE_FRAMEWORK_VERIFIED_SCOPED",
   "sources": [
     {
       "id": "UU14-2008",
@@ -24,7 +24,11 @@
       "id": "PMDN2-2026",
       "title": "Permendagri 2 Tahun 2026",
       "url": "https://peraturan.bpk.go.id/Details/345979/permendagri-no-2-tahun-2026",
-      "scope": "New public information service regulation; full provision and temporal verification pending; do not rely on superseded 2017 framework"
+      "scope": "Official PDF printed pp. 4–6, 17–18, 39–40 checked 2026-12-03; no retroactive application or automatic artifact-level compliance ruling",
+      "pdf_url": "https://peraturan.bpk.go.id/Download/409333/Permendagri%20No.%202%20Tahun%202026.pdf",
+      "effective_from": "2026-02-02",
+      "repeals": "PMDN3-2017",
+      "gazette": "BNRI 2026 No. 72 (signed PDF p.40; BPK metadata number differs)"
     }
   ],
   "expected_artifact_families": [
@@ -154,6 +158,144 @@
         "LRA",
         "LKPD"
       ]
+    }
+  ],
+  "service_rules": [
+    {
+      "id": "PMDN2-3",
+      "locator": "Pasal 3 ayat (1)–(5), hlm. 4–5",
+      "kind": "PUBLIC_INFORMATION_CLASSIFICATION",
+      "summary": "Separate open and exempt information; open information comprises periodic, always-available and immediate types; document format and interoperability requirements.",
+      "channels": [],
+      "source": "PMDN2-2026",
+      "effective_from": "2026-02-02",
+      "body_scope": [
+        "PROVINCE",
+        "REGENCY_OR_CITY",
+        "MINISTRY",
+        "VILLAGE"
+      ],
+      "artifact_compliance": "NOT_ASSESSED"
+    },
+    {
+      "id": "PMDN2-4",
+      "locator": "Pasal 4 ayat (1)–(3), hlm. 5",
+      "kind": "EXEMPTION_AND_REDACTION",
+      "summary": "Whole or partial exemption; PPID redaction following consequence testing before public access.",
+      "channels": [],
+      "source": "PMDN2-2026",
+      "effective_from": "2026-02-02",
+      "body_scope": [
+        "PROVINCE",
+        "REGENCY_OR_CITY",
+        "MINISTRY",
+        "VILLAGE"
+      ],
+      "artifact_compliance": "NOT_ASSESSED"
+    },
+    {
+      "id": "PMDN2-6",
+      "locator": "Pasal 6 ayat (1)–(5), hlm. 6",
+      "kind": "PUBLICATION_CHANNELS",
+      "summary": "Announcements according to information type; accessible formats and language.",
+      "channels": [
+        "OFFICIAL_WEB",
+        "OFFICIAL_SOCIAL",
+        "PUBLIC_INFORMATION_WEB_MOBILE",
+        "HOME_AFFAIRS_ONE_DATA",
+        "NOTICE_BOARD"
+      ],
+      "source": "PMDN2-2026",
+      "effective_from": "2026-02-02",
+      "body_scope": [
+        "PROVINCE",
+        "REGENCY_OR_CITY",
+        "MINISTRY",
+        "VILLAGE"
+      ],
+      "artifact_compliance": "NOT_ASSESSED"
+    },
+    {
+      "id": "PMDN2-7",
+      "locator": "Pasal 7, hlm. 6",
+      "kind": "PERIODIC_ANNOUNCEMENT",
+      "interval_months": 6,
+      "summary": "Six-monthly announcements for periodic information, not a blanket upload deadline for every full artifact.",
+      "channels": [],
+      "source": "PMDN2-2026",
+      "effective_from": "2026-02-02",
+      "body_scope": [
+        "PROVINCE",
+        "REGENCY_OR_CITY",
+        "MINISTRY",
+        "VILLAGE"
+      ],
+      "artifact_compliance": "NOT_ASSESSED"
+    },
+    {
+      "id": "PMDN2-35",
+      "locator": "Pasal 35 ayat (1)–(7), hlm. 17–18",
+      "kind": "DIP_APPROVAL_AND_REFRESH",
+      "interval_months": 6,
+      "summary": "Compilation, classification, PPID decision after superior approval, periodic update at least every six months.",
+      "channels": [],
+      "source": "PMDN2-2026",
+      "effective_from": "2026-02-02",
+      "body_scope": [
+        "PROVINCE",
+        "REGENCY_OR_CITY",
+        "MINISTRY",
+        "VILLAGE"
+      ],
+      "artifact_compliance": "NOT_ASSESSED"
+    },
+    {
+      "id": "PMDN2-37",
+      "locator": "Pasal 37 ayat (1)–(4), hlm. 18",
+      "kind": "DOCUMENTATION_NOT_PUBLICATION",
+      "summary": "Documentation includes exempt information; storage obligations do not imply public access.",
+      "channels": [],
+      "source": "PMDN2-2026",
+      "effective_from": "2026-02-02",
+      "body_scope": [
+        "PROVINCE",
+        "REGENCY_OR_CITY",
+        "MINISTRY",
+        "VILLAGE"
+      ],
+      "artifact_compliance": "NOT_ASSESSED"
+    },
+    {
+      "id": "PMDN2-38",
+      "locator": "Pasal 38 ayat (1)–(4), hlm. 18",
+      "kind": "CONSEQUENCE_TEST",
+      "summary": "Exemption decisions require consequence testing.",
+      "channels": [],
+      "source": "PMDN2-2026",
+      "effective_from": "2026-02-02",
+      "body_scope": [
+        "PROVINCE",
+        "REGENCY_OR_CITY",
+        "MINISTRY",
+        "VILLAGE"
+      ],
+      "artifact_compliance": "NOT_ASSESSED"
+    },
+    {
+      "id": "PMDN2-77-78",
+      "locator": "Pasal 77–78, hlm. 39–40",
+      "kind": "EFFECTIVITY_REPEAL",
+      "summary": "Effective on promulgation, 2 February 2026; repeals Permendagri 3/2017.",
+      "channels": [],
+      "source": "PMDN2-2026",
+      "effective_from": "2026-02-02",
+      "body_scope": [
+        "PROVINCE",
+        "REGENCY_OR_CITY",
+        "MINISTRY",
+        "VILLAGE"
+      ],
+      "artifact_compliance": "NOT_ASSESSED"
     }
   ]
 }

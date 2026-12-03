@@ -87,7 +87,7 @@ jobs:
           set -o pipefail
           mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
           status=0
-          for phase in dip regional regional-fallback gunungkidul directory kulonprogo tapteng bima; do
+          for phase in dip regional regional-fallback gunungkidul directory kulonprogo tapteng alternate-identity bima; do
             export PI_M01_QA_ROOT="$(mktemp -d)"
             if [ "$phase" = tapteng ]; then echo "PI_M01_TAPTENG_QA_ROOT=$PI_M01_QA_ROOT" >> "$GITHUB_ENV"; fi
             # Bima is an independent external-access diagnostic; the alternative pair is mandatory.

@@ -115,6 +115,22 @@ final class OfficialIndexParser
                 }
             }
         }
+        if($profile==='JDIH_BPK_REGULATION'){
+            // Official metadata + an explicitly named PDF link. Never infer identity from a filename.
+            if(parse_url($source,PHP_URL_HOST)!=='peraturan.bpk.go.id'||!preg_match('~\A/Details/[0-9]+/[^/]+\z~i',parse_url($source,PHP_URL_PATH)??''))throw new \RuntimeException('JDIH_METADATA_SCOPE_HOLD');
+            $title=trim(preg_replace('/\s+/u',' ',$crawler->filter('h1')->count()?$crawler->filter('h1')->first()->text():'')??'');
+            $hints=(new PublicationIdentityHints)->classify($title,$source);
+            if($hints['type_candidates'])foreach($crawler->filter('a[href]') as $anchor){
+                $label=trim($anchor->textContent);
+                if(!preg_match('/(?:\.pdf$|\ADownload\z)/iu',$label))continue;
+                try{$u=UriResolver::resolve(new Uri($source),new Uri(trim($anchor->getAttribute('href'))))->withFragment('');}catch(\Throwable){continue;}
+                if($u->getScheme()!=='https'||$u->getHost()!=='peraturan.bpk.go.id'||$u->getUserInfo()!==''||$u->getPort()!==null||$u->getQuery()!==''||!preg_match('~\A/(?:Home/)?Download/[0-9]+/[^/]+\.pdf\z~i',$u->getPath()))continue;
+                $url=(string)$u;$key=hash('sha256',$source."\0".$url);
+                if(isset($seen[$key]))continue;$seen[$key]=true;
+                $out[]=['id'=>$key,'index_url'=>$source,'label'=>$title,'url'=>$url,'index_sha256'=>hash('sha256',$html),'index_year'=>null,'identity_hints'=>$hints,'fiscal_year'=>null,'document_version'=>null,'candidate_kind'=>'PUBLICATION_LINK','state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
+                if(count($out)>4)throw new \RuntimeException('JDIH_LINK_AMBIGUITY_HOLD');
+            }
+        }
         if(in_array($profile,['PPID','DIP'],true)){
             $hash=hash('sha256',$html);
             foreach($crawler->filter('a[href]') as $anchor){

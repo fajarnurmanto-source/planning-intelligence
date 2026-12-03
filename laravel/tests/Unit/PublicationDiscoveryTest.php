@@ -153,7 +153,7 @@ final class PublicationDiscoveryTest extends TestCase
         $r=(new OfficialSourceRegistry)->administrativeCoverage();
         self::assertSame(552,$r['administrative_units']);
         self::assertSame(6,$r['registered_jurisdictions']);
-        self::assertSame(9,$r['registered_seed_count']);
+        self::assertSame(10,$r['registered_seed_count']);
         self::assertSame(546,$r['unregistered_administrative_units']);
         self::assertSame([], $r['unmapped_seeds']);
         self::assertSame('NOT_COMPUTED_FROM_REGISTRATION',$r['actual_acquisition_coverage']);
@@ -290,6 +290,24 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertSame('ANNEX_RELATION_HOLD',$i->perkadaAnnexCandidate($parent,$wrong,$a,$b)['state']);
         $noBridge=$mk($a,[1=>['Cover'],2=>['PERATURAN BUPATI TAPANULI TENGAH NOMOR 2 TAHUN 2025 TENTANG APBD TAHUN ANGGARAN 2025']]);
         self::assertSame('ANNEX_RELATION_HOLD',$i->perkadaAnnexCandidate($noBridge,$annex,$a,$b)['state']);
+    }
+    public function testPublicationTemporalScopeAndOfficialJdihAdapter():void
+    {
+        $registry=new OfficialSourceRegistry;
+        $old=$registry->publicationServiceRules('2026-02-01','REGENCY_OR_CITY');
+        self::assertSame('TEMPORAL_REVIEW_REQUIRED',$old['state']);
+        self::assertSame([],$old['rules']);
+        $current=$registry->publicationServiceRules('2026-02-02','REGENCY_OR_CITY');
+        self::assertCount(8,$current['rules']);
+        self::assertSame('NOT_ASSESSED',$current['artifact_compliance']);
+        $rules=array_column($current['rules'],null,'id');
+        self::assertSame(6,$rules['PMDN2-35']['interval_months']);
+        self::assertContains('OFFICIAL_SOCIAL',$rules['PMDN2-6']['channels']);
+        $seed=$registry->get('yogyakarta-bpk-jdih-apbd');
+        $html='<h1>Perda Kota Yogyakarta Nomor 10 Tahun 2024 tentang APBD Tahun Anggaran 2025</h1><a href="/Download/374320/Perda%20Kota%20Jogja%20Nomor%2010%20Tahun%202024.pdf">Download</a><a href="https://evil.example/Download/1/x.pdf">Download</a>';
+        $r=(new OfficialIndexParser)->parse($html,$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(1,$r['candidates']);self::assertNull($r['candidates'][0]['document_version']);
+        self::assertSame('UNASSESSED',$r['candidates'][0]['rights']);
     }
     public function testOutgoingUrlPolicy():void
     {

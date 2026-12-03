@@ -17,7 +17,7 @@
     {
       "id": "M01.03",
       "required": "Verified provision-level obligation registry",
-      "state": "PROVISION_LINKS_REAL_DIP_5_BANTUL_808_PASS_FULL_APPLICABILITY_OPEN"
+      "state": "OFFICIAL_2026_PROVISION_TEXT_SERVICE_RULES_TEMPORAL_GUARDS_IMPLEMENTED_QA_PENDING"
     },
     {
       "id": "M01.04",
@@ -27,7 +27,7 @@
     {
       "id": "M01.05",
       "required": "Alternative official sources with verified identity",
-      "state": "REAL_BOUNDED_OFFICIAL_ALTERNATE_BYTES_PASS_IDENTITY_OPEN"
+      "state": "OFFICIAL_BPK_ALTERNATE_METADATA_OBSERVED_BYTE_IDENTITY_GATE_IMPLEMENTED_QA_PENDING"
     },
     {
       "id": "M01.06",
@@ -383,6 +383,26 @@
       "relation": "EXPLICIT_PERKADA_BRIDGE_ANNEX_CANDIDATE",
       "overall_run": "FAIL",
       "scope": "two actual pinned Tapteng PDFs, independent malware scans and native source headers; legal effect and production admission not assessed"
+    },
+    "obligation_2026": {
+      "source": "https://peraturan.bpk.go.id/Download/409333/Permendagri%20No.%202%20Tahun%202026.pdf",
+      "pages": [
+        4,
+        5,
+        6,
+        17,
+        18,
+        39,
+        40
+      ],
+      "effective_from": "2026-02-02",
+      "verified_rules": 8,
+      "state": "PROVISION_TEXT_VERIFIED_IMPLEMENTATION_PENDING_CI",
+      "artifact_compliance": "NOT_ASSESSED"
+    },
+    "alternate_identity": {
+      "metadata": "https://peraturan.bpk.go.id/Details/337637/perda-kota-yogyakarta-no-10-tahun-2024",
+      "state": "ACTUAL_ALTERNATE_ACQUISITION_REQUIRED"
     }
   }
 }

@@ -33,6 +33,7 @@ final class OfficialSourceRegistry
             ['id'=>'bima-planning-budget','jurisdiction'=>'Kabupaten Bima','kind'=>'IPKD_BIMA','url'=>'https://bimakab.go.id/halaman/61-dokumen-perencanaan-dan-penganggaran-tahun-2024-2025','alternate_indexes'=>[],'allowed_hosts'=>['bimakab.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'kulonprogo-ipkd','jurisdiction'=>'Kabupaten Kulon Progo','kind'=>'IPKD_MEASUREMENT','url'=>'https://kulonprogokab.go.id/ipkd/2025/','alternate_indexes'=>[],'allowed_hosts'=>['kulonprogokab.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'tapteng-apbd-pair','jurisdiction'=>'Kabupaten Tapanuli Tengah','kind'=>'IPKD_RESOURCE','url'=>'https://tapteng.go.id/ipkd/v1/ta-2025-tahun-ukur-2026/perda-apbd','alternate_indexes'=>[],'allowed_hosts'=>['tapteng.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+            ['id'=>'yogyakarta-bpk-jdih-apbd','jurisdiction'=>'Kota Yogyakarta','kind'=>'JDIH_BPK_REGULATION','url'=>'https://peraturan.bpk.go.id/Details/337637/perda-kota-yogyakarta-no-10-tahun-2024','alternate_indexes'=>[],'allowed_hosts'=>['peraturan.bpk.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
         ];
     }
     private ?array $obligations=null;
@@ -45,6 +46,18 @@ final class OfficialSourceRegistry
             if(array_intersect($types,$row['artifact_hints']))$result[]=['id'=>$row['id'],'source'=>$row['source'],'locator'=>$row['locator'],'mode'=>$row['mode'],'state'=>'DISCOVERY_HINT_ONLY'];
         }
         return $result;
+    }
+    /** Date refers to the observation/assessment, never a fiscal-year label.
+     * Older observations remain review-only; no retroactive application.
+     */
+    public function publicationServiceRules(string $asOf,string $scope):array
+    {
+        $date=\DateTimeImmutable::createFromFormat('!Y-m-d',$asOf);
+        if(!$date||$date->format('Y-m-d')!==$asOf||!in_array($scope,['PROVINCE','REGENCY_OR_CITY','MINISTRY','VILLAGE'],true))throw new \InvalidArgumentException('OBLIGATION_CONTEXT_HOLD');
+        $path=dirname(__DIR__,4).'/resources/pi/publication-obligation-registry.json';
+        $data=$this->obligations??=json_decode(file_get_contents($path),true,64,JSON_THROW_ON_ERROR);
+        if($asOf<'2026-02-02'||$asOf>($data['as_of']??''))return ['state'=>'TEMPORAL_REVIEW_REQUIRED','as_of'=>$asOf,'scope'=>$scope,'rules'=>[],'artifact_compliance'=>'NOT_ASSESSED'];
+        return ['state'=>'SCOPED_PROVISION_TEXT_VERIFIED','as_of'=>$asOf,'scope'=>$scope,'rules'=>array_values(array_filter($data['service_rules']??[],static fn($r)=>$r['effective_from']<=$asOf&&in_array($scope,$r['body_scope'],true))),'artifact_compliance'=>'NOT_ASSESSED','production_admission'=>'DENIED'];
     }
     /** Local pinned data only; administrative roster does not establish autonomous legal scope. */
     private function administrativeRoster():array

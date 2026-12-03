@@ -14,7 +14,7 @@ try {
 if(!app()->environment('testing')||!config('pi_discovery.enabled')||config('pi_discovery.scheduled'))throw new RuntimeException('QA_ENV_HOLD');
 $root=getenv('PI_M01_QA_ROOT');
 $phase=$argv[1]??'';
-if(!in_array($phase,['discover','resume','ppid','dip','regional','regional-fallback','gunungkidul','directory','bima','kulonprogo','tapteng'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
+if(!in_array($phase,['discover','resume','ppid','dip','regional','regional-fallback','gunungkidul','directory','bima','kulonprogo','tapteng','alternate-identity'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
 if($phase==='discover'&&count(scandir($root))!==2)throw new RuntimeException('EMPTY_QA_ROOT_REQUIRED');
 config(['filesystems.disks.local.root'=>$root,'cache.default'=>'array','queue.default'=>'sync']);
 Storage::forgetDisk('local');
@@ -30,6 +30,21 @@ $cooldown=static function(string $url):int{
     return $seconds>0?$seconds+1:0;
 };
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
+if($phase==='alternate-identity'){
+    $seed='yogyakarta-bpk-jdih-apbd';$first=$service->run($seed,false,1);
+    $next=$first['candidates']?$service->run($seed,true,2):['downloads'=>[]];
+    $pin='699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262';
+    $verified=[];$same=[];
+    foreach($next['downloads'] as $d){
+        if(($d['state']??null)!=='DOCUMENT_HASH_VERIFIED_QUARANTINE'||!$disk->exists($d['path'])||!hash_equals($d['sha256'],hash_file('sha256',$disk->path($d['path'])))||$d['extraction_authorized']!==false)continue;
+        $verified[]=$d;
+        if(hash_equals($pin,$d['sha256']))$same[]=$d;
+    }
+    $receipt=['state'=>$same?'EXACT_BYTES_ALTERNATE_OFFICIAL_SOURCE_MATCH':'ALTERNATE_IDENTITY_HOLD','original_reference_sha256'=>$pin,'original_reference_run'=>47058146038,'original_reference_url'=>'https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf','verified_count'=>count($verified),'same_byte_count'=>count($same),'attempts'=>$first['attempts'],'downloads'=>$next['downloads'],'legal_authenticity'=>'NOT_ASSESSED','production_admission'=>'DENIED'];
+    echo 'PI_M01_ALTERNATE_IDENTITY_RECEIPT='.json_encode($receipt,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    if(!$same){echo "PI_M01_ALTERNATE_IDENTITY=HOLD\n";exit(3);}
+    echo "PI_M01_ALTERNATE_IDENTITY=PASS_EXACT_BYTES\n";exit(0);
+}
 if(in_array($phase,['bima','kulonprogo','tapteng'],true)){
     $seed=match($phase){'bima'=>'bima-planning-budget','tapteng'=>'tapteng-apbd-pair',default=>'kulonprogo-ipkd'};
     $first=$service->run($seed,false,1);
@@ -126,6 +141,12 @@ if($phase==='directory'){
 if(in_array($phase,['regional-fallback','gunungkidul'],true)){
     $seed=$phase==='regional-fallback'?'bantul-archives-rkpd':'gunungkidul-ipkd';
     $first=$service->run($seed,false,1);
+    // Respect the real persisted retry timestamp. Only retry transient timeouts once.
+    if($phase==='gunungkidul'&&!$first['candidates']&&count($first['attempts'])===1&&($first['attempts'][0]['reason']??null)==='TRANSFER_TIMEOUT'){
+        $initial=$first['attempts'];$state=$frontier->load($disk,$seed);
+        $retry=array_values(array_filter($state['items'],static fn($v)=>$v['kind']==='INDEX'&&$v['status']==='RETRY'));
+        if(count($retry)===1){$wait=max(0,$retry[0]['next_at']-time());if($wait<=120){if($wait>0)sleep($wait+1);$first=$service->run($seed,false,1);$first['attempts']=array_merge($initial,$first['attempts']);}}
+    }
     $second=$first['candidates']?$service->run($seed,true,$phase==='regional-fallback'?5:2):['downloads'=>[],'frontier_counts'=>[]];
     $verified=0;
     foreach($second['downloads'] as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&$disk->exists($d['path'])&&hash_equals($d['sha256'],hash_file('sha256',$disk->path($d['path'])))&&$d['extraction_authorized']===false)$verified++;
@@ -163,7 +184,7 @@ if(in_array($phase,['regional-fallback','gunungkidul'],true)){
     }
     $marker=$phase==='regional-fallback'?'PI_M01_REGIONAL_FALLBACK':'PI_M01_GUNUNGKIDUL';
     echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($first['candidates']),'attempts'=>$first['attempts'],'hash_verified'=>$verified,'downloads'=>$second['downloads'],'historical'=>$historical,'refresh'=>$refresh,'frontier'=>$second['frontier_counts'],'production_admission'=>'DENIED','full_m01_acceptance'=>'OPEN'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-    if(!$first['candidates']||($phase==='regional-fallback'&&(!$historicalComplete||!$refreshObserved))){echo $marker."=HOLD\n";exit(3);}
+    if(!$first['candidates']||($phase==='gunungkidul'&&$verified<1)||($phase==='regional-fallback'&&(!$historicalComplete||!$refreshObserved))){echo $marker."=HOLD\n";exit(3);}
     echo $marker.'='.($verified?'PASS_BOUNDED_ACQUISITION':'PASS_BOUNDED_INDEX_ONLY').PHP_EOL;exit(0);
 }
 if(in_array($phase,['dip','regional'],true)){
