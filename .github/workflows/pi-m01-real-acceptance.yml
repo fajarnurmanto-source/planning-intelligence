@@ -89,6 +89,7 @@ jobs:
           status=0
           for phase in dip regional regional-fallback gunungkidul directory kulonprogo tapteng bima; do
             export PI_M01_QA_ROOT="$(mktemp -d)"
+            if [ "$phase" = tapteng ]; then echo "PI_M01_TAPTENG_QA_ROOT=$PI_M01_QA_ROOT" >> "$GITHUB_ENV"; fi
             # Bima is an independent external-access diagnostic; the alternative pair is mandatory.
             if [ "$phase" = bima ]; then
               if ! php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log"; then
@@ -112,4 +113,4 @@ jobs:
           sudo apt-get install -y --no-install-recommends clamav clamav-freshclam poppler-utils
           sudo systemctl stop clamav-freshclam.service || true
           timeout 240 sudo freshclam --stdout
-          php scripts/pi-m01-content-acceptance.php "$PI_M01_IPKD_QA_ROOT"
+          php scripts/pi-m01-content-acceptance.php "$PI_M01_IPKD_QA_ROOT" "${PI_M01_TAPTENG_QA_ROOT:?TAPTENG_ROOT_REQUIRED}"

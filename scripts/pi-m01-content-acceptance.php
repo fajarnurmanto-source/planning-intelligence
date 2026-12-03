@@ -80,6 +80,44 @@ try{
     $receipt['version_relation']=$relation;
     if($relation['state']!=='EXPLICIT_CITED_BUDGET_VERSION_CANDIDATE'||($relation['amendment']['number']??null)!=='3'||($relation['amendment']['instrument_year']??null)!==2025)throw new RuntimeException('REAL_VERSION_RELATION_HOLD');
     $receipt['state']='PASS_BOUNDED_REAL_IDENTITY_VERSION_AND_EMBEDDED_ANNEX';
+    // Separate official parent + annex files, exact observed hashes only. Scope:
+    // published regulation and its identified public integral annex, native header QA.
+    // No blanket rights grant or numerical admission; unknown or changed bytes HOLD.
+    $pairRoot=realpath($argv[2]??'');
+    if(!is_string($pairRoot)||!str_starts_with($pairRoot,sys_get_temp_dir().DIRECTORY_SEPARATOR)||is_link($argv[2]))throw new RuntimeException('PAIR_QA_ROOT_HOLD');
+    $pairState=json_decode(file_get_contents($pairRoot.'/pi/discovery/frontier/tapteng-apbd-pair.json'),true,512,JSON_THROW_ON_ERROR);
+    if(!hash_equals(hash('sha256',$pairState['payload']),$pairState['sha256']))throw new RuntimeException('PAIR_FRONTIER_HASH_HOLD');
+    $pairItems=json_decode($pairState['payload'],true,512,JSON_THROW_ON_ERROR)['items'];
+    $pins=[
+        ['url'=>'https://tapteng.go.id/ipkd/v1/download/26','sha'=>'3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1','pages'=>2,'id'=>'m01-tapteng-parent'],
+        ['url'=>'https://tapteng.go.id/ipkd/v1/download/27','sha'=>'27332579198b73b2585a776264306932d124609243bea737b7117241ee12c8be','pages'=>1,'id'=>'m01-tapteng-annex']
+    ];$pairCatalogues=[];$receipt['separate_annex_samples']=[];
+    foreach($pins as $pin){
+        $p=$pairRoot.'/pi/discovery/quarantine/'.$pin['sha'].'.pdf.bin';$bound=false;
+        foreach($pairItems as $item){
+            $v=$item['last_success']??[];
+            if(($v['sha256']??null)===$pin['sha']&&($v['final_url']??null)===$pin['url']&&($v['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($v['extraction_authorized']??null)===false)$bound=true;
+        }
+        if(!$bound||!is_file($p)||is_link($p)||!hash_equals($pin['sha'],hash_file('sha256',$p)))throw new RuntimeException('PAIR_BYTES_OR_RECEIPT_HOLD');
+        $scan=new Process(['clamscan','--official-db-only=yes','--fail-if-cvd-older-than=7','--scan-pdf=yes','--alert-encrypted=yes','--alert-exceeds-max=yes','--max-filesize=128M','--max-scansize=512M','--follow-file-symlinks=0',$p]);
+        $scan->setTimeout(180);$scan->run();
+        if(!$scan->isSuccessful()||!preg_match('/Scanned files:\s+1\b/',$scan->getOutput())||!preg_match('/Infected files:\s+0\b/',$scan->getOutput())||!hash_equals($pin['sha'],hash_file('sha256',$p)))throw new RuntimeException('PAIR_SCAN_HOLD');
+        $info=new Process(['pdfinfo',$p]);$info->setTimeout(30);$info->mustRun();
+        if(!preg_match('/^Pages:\s+(\d+)\s*$/m',$info->getOutput(),$pm)||(int)$pm[1]<$pin['pages'])throw new RuntimeException('PAIR_PAGE_COUNT_HOLD');
+        $t=new Process(['pdftotext','-f','1','-l',(string)$pin['pages'],'-layout','-enc','UTF-8',$p,'-']);$t->setTimeout(60);$native='';
+        $t->run(static function(string $type,string $chunk)use(&$native):void{if($type!==Process::OUT)return;if(strlen($native)+strlen($chunk)>2000000)throw new RuntimeException('PAIR_TEXT_LIMIT');$native.=$chunk;});
+        if(!$t->isSuccessful()||!hash_equals($pin['sha'],hash_file('sha256',$p)))throw new RuntimeException('PAIR_NATIVE_OR_HASH_HOLD');
+        $inventory=(new FullDocumentInventory)->inventory($native,$pin['pages'],true)+['source_sha256'=>strtoupper($pin['sha']),'engine'=>'NATIVE_PATH_POPPLER_PREFIX'];
+        $cat=(new DocumentEvidenceCatalogue)->fromInventory($pin['id'],$inventory);
+        $cat['coverage']['scope']='NATIVE_PREFIX_PAGE_SAMPLE';$cat['coverage']['source_physical_pages']=(int)$pm[1];$cat['coverage']['sample_pages']=[1,$pin['pages']];
+        $pairCatalogues[]=$cat;$receipt['separate_annex_samples'][]=$pin+['scan_exit'=>0,'source_physical_pages'=>(int)$pm[1],'native_fragments'=>$cat['fragment_count']];
+    }
+    $receipt['separate_annex_scope']=['official_catalogue'=>'https://tapteng.go.id/ipkd/v1/ta-2025-tahun-ukur-2026/perda-apbd','rights_basis'=>'UU28/2014 Pasal42(b); specific published regulation and identified public integral annex, native header QA only','catalogue_label'=>'Peraturan Daerah tentang APBD','observed_parent_instrument'=>'PERATURAN BUPATI','catalogue_label_conflict'=>true];
+    $pair=(new PublicationIdentityHints)->perkadaAnnexCandidate($pairCatalogues[0],$pairCatalogues[1],$pins[0]['sha'],$pins[1]['sha']);
+    $receipt['separate_annex_relation']=$pair;
+    if($pair['state']!=='EXPLICIT_PERKADA_BRIDGE_ANNEX_CANDIDATE'||($pair['parent']['number']??null)!=='2'||($pair['parent']['instrument_year']??null)!==2025||($pair['parent']['issuer_text']??null)!=='TAPANULI TENGAH')throw new RuntimeException('REAL_SEPARATE_ANNEX_HOLD');
+    $receipt['separate_annex_acceptance']='PASS_BOUNDED_EXPLICIT_HEADER';
+    $receipt['state']='PASS_BOUNDED_REAL_IDENTITY_VERSION_EMBEDDED_AND_SEPARATE_ANNEX';
     echo 'PI_M01_CONTENT_RECEIPT='.json_encode($receipt,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
     echo "PI_M01_CONTENT=PASS_BOUNDED\n";exit(0);
 }catch(Throwable $e){

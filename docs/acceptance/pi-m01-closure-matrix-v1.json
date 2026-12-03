@@ -32,7 +32,7 @@
     {
       "id": "M01.06",
       "required": "Content-bound document identity and version",
-      "state": "PINNED_YOGYAKARTA_ORIGINAL_AND_AMENDMENT_VERSION_EVIDENCE_IMPLEMENTED_REAL_QA_PENDING"
+      "state": "REAL_PINNED_APBD_ORIGINAL_AMENDMENT_CONTENT_CITATION_PASS_BOUNDED"
     },
     {
       "id": "M01.07",
@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "PERSISTED_PORTAL_TO_BOUND_NAVIGATION_ACQUISITION_IMPLEMENTED_REAL_ACCEPTANCE_OPEN"
+      "state": "REAL_DIRECTORY_AND_TWO_PORTAL_NAVIGATION_EVIDENCE_PASS_QUALIFIED_ACQUISITION_OPEN"
     },
     {
       "id": "M01.09",
@@ -52,7 +52,7 @@
     {
       "id": "M01.10",
       "required": "Schema variation and recovery",
-      "state": "REAL_STATIC_AND_DETAIL_AND_ACTION_SCHEMA_ADAPTERS_PASS_BOUNDED"
+      "state": "REAL_KULONPROGO_THREE_DETAIL_CHILD_PDF_HASHES_PASS_BOUNDED"
     },
     {
       "id": "M01.11",
@@ -62,7 +62,7 @@
     {
       "id": "M01.12",
       "required": "Annex relationships verified from source",
-      "state": "BIMA_ROBOTS_HOLD_TAPTENG_SEPARATE_PAIR_CANDIDATE_ACQUISITION_PENDING"
+      "state": "TAPTENG_TWO_REAL_HASH_VERIFIED_PDFS_EXPLICIT_PERKADA_BRIDGE_QA_IMPLEMENTED_PENDING"
     }
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
@@ -300,6 +300,20 @@
     "national_navigation_batch": {
       "state": "IMPLEMENTED_ACCEPTANCE_PENDING",
       "scope": "same-host receipt-bound candidate seed, persistent bounded batch, opt-in scheduling only"
+    },
+    "real_regional_version": {
+      "commit": "0f4b6aced3ba2b35e7c6d9b8553d34d3fb9e9cf4",
+      "run": 47053777393,
+      "workflow": "FAIL_BIMA_ROBOTS_DIAGNOSTIC",
+      "version": "EXPLICIT_CITED_BUDGET_VERSION_CANDIDATE",
+      "kulonprogo_verified": 3,
+      "tapteng_verified": 2,
+      "portal_navigation_receipts": 2,
+      "tapteng_pins": [
+        "3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1",
+        "27332579198b73b2585a776264306932d124609243bea737b7117241ee12c8be"
+      ],
+      "annex_native_acceptance": "PENDING"
     }
   }
 }

@@ -268,6 +268,28 @@ final class PublicationDiscoveryTest extends TestCase
         $files[$np].=' ';$x=$r->navigationSeeds($state,$c,$disk);
         self::assertSame([],$x['seeds']);self::assertSame('CATALOGUE_READ_HASH_HOLD',$x['holds'][0]['reason']);
     }
+    public function testGenericPerkadaAnnexRequiresExplicitSourceBridgeAndDate():void
+    {
+        $mk=static function(string $sha,array $pages):array{
+            $records=[];
+            foreach($pages as $page=>$lines)foreach($lines as $i=>$text){
+                $loc='pdf#page='.$page.'/line='.($i+1);
+                $records[]=['document_id'=>'qa','source_sha256'=>$sha,'locator'=>$loc,'kind'=>'pdf_native_text_line','status'=>'EXTRACTED_CANDIDATE','text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text)),'evidence_id'=>strtoupper(hash('sha256',$sha.chr(0).$loc)),'metadata'=>['page_quality'=>'UNVERIFIED_TEXT_AVAILABLE']];
+            }
+            return ['schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','format'=>'pdf','document_id'=>'qa','source_sha256'=>$sha,'fragment_count'=>count($records),'coverage'=>['scope'=>'NATIVE_PREFIX_PAGE_SAMPLE'],'numeric_admission'=>0,'production_admission'=>'DENIED','records'=>$records];
+        };
+        $a=str_repeat('A',64);$b=str_repeat('B',64);
+        $parent=$mk($a,[1=>['APBD ditetapkan dengan Peraturan Kepala Daerah yaitu Peraturan Bupati Tapanuli Tengah Nomor 02 Tahun 2025 pada tanggal 23 Januari 2025.'],2=>['PERATURAN BUPATI TAPANULI TENGAH','NOMOR 2 TAHUN 2025','TENTANG ANGGARAN PENDAPATAN DAN BELANJA DAERAH TAHUN ANGGARAN 2025']]);
+        $annex=$mk($b,[1=>['Lampiran I : Peraturan Kepala Daerah','Nomor : 2 Tahun 2025','Tanggal : 23 Januari 2025','KABUPATEN TAPANULI TENGAH','RINGKASAN APBD YANG DIKLASIFIKASI MENURUT KELOMPOK DAN JENIS PENDAPATAN, BELANJA, DAN','PEMBIAYAAN TAHUN ANGGARAN 2025']]);
+        $i=new \App\Services\Pi\Discovery\PublicationIdentityHints;
+        $r=$i->perkadaAnnexCandidate($parent,$annex,$a,$b);
+        self::assertSame('EXPLICIT_PERKADA_BRIDGE_ANNEX_CANDIDATE',$r['state']);
+        self::assertSame('NOT_PERFORMED',$r['relation_admission']);
+        $wrong=$mk($b,[1=>['Lampiran I : Peraturan Kepala Daerah','Nomor : 2 Tahun 2025','Tanggal : 24 Januari 2025','KABUPATEN TAPANULI TENGAH','RINGKASAN APBD TAHUN ANGGARAN 2025']]);
+        self::assertSame('ANNEX_RELATION_HOLD',$i->perkadaAnnexCandidate($parent,$wrong,$a,$b)['state']);
+        $noBridge=$mk($a,[1=>['Cover'],2=>['PERATURAN BUPATI TAPANULI TENGAH NOMOR 2 TAHUN 2025 TENTANG APBD TAHUN ANGGARAN 2025']]);
+        self::assertSame('ANNEX_RELATION_HOLD',$i->perkadaAnnexCandidate($noBridge,$annex,$a,$b)['state']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;

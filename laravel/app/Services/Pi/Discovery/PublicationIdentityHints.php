@@ -82,6 +82,36 @@ final class PublicationIdentityHints
         if(!preg_match('~'.$citation.'~iu',$pre[1],$match))return $hold;
         return ['state'=>'EXPLICIT_CITED_BUDGET_VERSION_CANDIDATE','base'=>$x,'amendment'=>$y,'citation_sha256'=>hash('sha256',$match[0]),'citation_sample_locators'=>$locators,'relation_admission'=>'NOT_PERFORMED','legal_effect'=>'NOT_ASSESSED','production_admission'=>'DENIED'];
     }
+    /**
+     * Generic Perkada annex headers are not instrument aliases by default.
+     * Require an explicit source-text bridge in the parent explanatory page,
+     * exact number/year, date, jurisdiction and fiscal year in the annex header.
+     */
+    public function perkadaAnnexCandidate(array $parent,array $annex,string $parentSha,string $annexSha):array
+    {
+        $p=$this->fromCatalogue($parent,$parentSha);$a=$this->fromCatalogue($annex,$annexSha);
+        $hold=['state'=>'ANNEX_RELATION_HOLD','relation_admission'=>'NOT_PERFORMED','production_admission'=>'DENIED'];
+        $h=$p['headings'][0]??[];
+        if($p['state']!=='CONTENT_HEADER_CANDIDATE'||$p['source_sha256']===$a['source_sha256']||($h['instrument']??null)!=='PERATURAN BUPATI'||!is_int($h['fiscal_year']??null)||!in_array('APBD',$h['title_hints']['type_candidates']??[],true))return $hold;
+        $firstPage=static function(array $c):array{
+            $lines=[];$loc=[];
+            foreach($c['records'] as $r){
+                if(($r['metadata']['page_quality']??null)!=='UNVERIFIED_TEXT_AVAILABLE'||!preg_match('~\Apdf#page=1/line=([1-9]\d*)\z~D',$r['locator'],$m)||(int)$m[1]>30)continue;
+                $lines[(int)$m[1]]=$r['text'];$loc[(int)$m[1]]=$r['locator'];
+            }
+            ksort($lines);ksort($loc);
+            return ['text'=>trim(preg_replace('/\s+/u',' ',implode(' ',$lines))??''),'locators'=>array_values($loc)];
+        };
+        $parentPage=$firstPage($parent);$annexPage=$firstPage($annex);
+        $issuer=preg_quote($h['issuer_text'],'~');$number=preg_quote($h['number'],'~');$year=(int)$h['instrument_year'];$fy=(int)$h['fiscal_year'];
+        // A generic designation is accepted only with the publisher's explicit bridge.
+        $bridge='~\bPeraturan Kepala Daerah\s+yaitu\s+Peraturan Bupati\s+'.$issuer.'\s+Nomor\s+0*'.$number.'\s+Tahun\s+'.$year.'\s+pada tanggal\s+([0-9]{1,2}\s+[A-Za-z]+\s+'.$year.')\b~iu';
+        if(!preg_match($bridge,$parentPage['text'],$m))return $hold;
+        $date=preg_quote($m[1],'~');
+        $pattern='~\A\s*(?:Lampiran\s+I\s*:?\s*)Peraturan Kepala Daerah\s+Nomor\s*:?\s*0*'.$number.'\s+Tahun\s+'.$year.'\s+Tanggal\s*:?\s*'.$date.'\s+KABUPATEN\s+'.$issuer.'\s+RINGKASAN\s+APBD\b.{0,350}?\bTAHUN ANGGARAN\s+'.$fy.'\b~iu';
+        if(!preg_match($pattern,$annexPage['text'],$n))return $hold;
+        return ['state'=>'EXPLICIT_PERKADA_BRIDGE_ANNEX_CANDIDATE','parent'=>$h,'annex_source_sha256'=>$a['source_sha256'],'annex_label'=>'LAMPIRAN I','annex_page'=>1,'date'=>$m[1],'parent_bridge_sha256'=>hash('sha256',$m[0]),'annex_heading_sha256'=>hash('sha256',$n[0]),'parent_bridge_locators'=>$parentPage['locators'],'annex_header_locators'=>$annexPage['locators'],'relation_admission'=>'NOT_PERFORMED','legal_authenticity'=>'NOT_ASSESSED','production_admission'=>'DENIED'];
+    }
     /** Match explicit parent identity across different source hashes; no title/filename inference. */
     public function annexCandidate(array $parent,array $annex):array
     {
