@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "OWNER_PROTECTED_FRAMEWORK_CUTOVER_AND_BROWSER_7_OF_7_PASS_POST_RESTART_TECHNICAL_RECEIPT_OPEN"
+      "state": "OWNER_CUTOVER_BROWSER_DB_VERSION_LOCK_LISTENER_PASS_CORRECT_HTTP_PROBE_OPEN"
     },
     {
       "id": "M01.12",
@@ -190,13 +190,13 @@
       "second_verified_children": 2
     },
     "latest_source_candidate": {
-      "commit": "a7d4633b8ac0185d9c77e3c411025a826459a32a",
-      "oss_run": 47058146219,
+      "commit": "89e8ff9a2c20be0ec611d18e9e4858a6de3c2914",
+      "oss_run": 47066947126,
       "oss_state": "PASS",
-      "real_run": 47058146038,
-      "real_state": "completed",
-      "real_conclusion": "failure",
-      "failure": "Gunungkidul TRANSFER_TIMEOUT"
+      "tests": 23,
+      "assertions": 132,
+      "real_run": 47066947110,
+      "real_state": "in_progress"
     },
     "next_regional_pair": {
       "bima": "Four exact observed original/amendment parent and annex URLs; quarantine only; no content rights or relation inferred",
@@ -350,7 +350,28 @@
           "passed": 7,
           "screenshot_observation": "Authenticated Regulatory Intelligence UI, seven listed regulatory documents, human review and production-denied guards displayed; no AI inference executed shown",
           "scope": "existing owner runtime after framework-only security cutover; not deployment of M01 development source",
-          "post_restart_technical_receipt": "NOT_RECEIVED"
+          "post_restart_technical_receipt": "PARTIAL_PASS_WRONG_HTTP_TEST_ROUTE"
+        },
+        "owner_runtime_receipt": {
+          "framework": "v13.43.0",
+          "composer_lock_sha256": "3d5fba5cd2948e024a8992ff5432587fddc70c78b86cf501d90bfc1de7a2df6b",
+          "backup": "PASS",
+          "sqlite_quick_check": "ok",
+          "user_count": 1,
+          "pid": 23184,
+          "address": "127.0.0.1",
+          "port": 8820,
+          "runtime_scope": "PASS",
+          "http_probe": {
+            "path": "/login",
+            "status": 404,
+            "classification": "TEST_ENDPOINT_NOT_DEFINED_IN_BASELINE_OR_CURRENT_ROUTES",
+            "verified_route_source": "laravel/routes/web.php",
+            "correct_public_ui": "/index.html",
+            "setup_status": "/api/auth/setup-status",
+            "auth_session": "/api/auth/session",
+            "actual_http_acceptance": "PENDING_CORRECTED_PROBE"
+          }
         }
       }
     },
@@ -397,7 +418,7 @@
       ],
       "effective_from": "2026-02-02",
       "verified_rules": 8,
-      "state": "PROVISION_TEXT_VERIFIED_IMPLEMENTATION_PENDING_CI",
+      "state": "PROVISION_TEXT_AND_OSS_PASS_REAL_CORPUS_PENDING",
       "artifact_compliance": "NOT_ASSESSED"
     },
     "alternate_identity": {

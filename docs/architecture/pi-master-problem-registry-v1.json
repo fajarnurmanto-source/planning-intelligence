@@ -170,7 +170,7 @@
       "name": "Publication obligation catalogue",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "PROVISION_LINKS_REAL_DIP_5_BANTUL_808_PASS_FULL_APPLICABILITY_OPEN"
+      "evidence_state": "OFFICIAL_2026_PROVISION_TEXT_SERVICE_RULES_TEMPORAL_GUARDS_IMPLEMENTED_QA_PENDING"
     },
     {
       "id": "M01.04",
@@ -184,7 +184,7 @@
       "name": "Official alternative source resolution",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_BOUNDED_OFFICIAL_ALTERNATE_BYTES_PASS_IDENTITY_OPEN"
+      "evidence_state": "OFFICIAL_BPK_ALTERNATE_METADATA_OBSERVED_BYTE_IDENTITY_GATE_IMPLEMENTED_QA_PENDING"
     },
     {
       "id": "M01.06",
@@ -226,7 +226,7 @@
       "name": "Rate/access restrictions",
       "status": "OPEN_OR_PARTIAL",
       "classification": "FUTURE_RISK",
-      "evidence_state": "OWNER_PROTECTED_FRAMEWORK_CUTOVER_AND_BROWSER_7_OF_7_PASS_POST_RESTART_TECHNICAL_RECEIPT_OPEN"
+      "evidence_state": "OWNER_CUTOVER_BROWSER_DB_VERSION_LOCK_LISTENER_PASS_CORRECT_HTTP_PROBE_OPEN"
     },
     {
       "id": "M01.12",
@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: owner framework-only cutover and browser 7/7 PASS; post-restart technical receipt (listener scope/version/HTTP/database) not yet supplied. M01 development source not deployed to owner runtime. National receipt-bound PDF acquisition and content identity/version/annex bounded PASS, full coverage/obligation/alternative identity/monitoring remain OPEN.",
+  "active_priority": "M01: owner post-restart framework/lock, backup, SQLite/user, scoped listener and browser PASS; GET /login 404 is a wrong test endpoint (not defined in baseline/current routes); correct public UI and setup-status probe needed only. M01 substantive candidate 89e8ff9a OSS23/132 PASS; real pending, coverage and integration open.",
   "current_source_observation": {
     "head": "a7d4633b8ac0185d9c77e3c411025a826459a32a",
     "ci": [
