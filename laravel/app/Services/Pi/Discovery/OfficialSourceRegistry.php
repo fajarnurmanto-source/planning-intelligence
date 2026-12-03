@@ -245,7 +245,10 @@ final class OfficialSourceRegistry
     {
         $roster=$this->administrativeRoster()['map'];$seeds=[];$conflicts=[];$holds=[];
         $listings=['PROVINCE'=>'https://direktori.info.go.id/search/?tipe=Pemerintah+Provinsi','REGENCY_OR_CITY'=>'https://direktori.info.go.id/search/?tipe=Pemerintah+Daerah'];
-        $directories=[];
+        $directories=[];$registered=[];
+        foreach($this->seeds() as $known){
+            foreach(array_merge([$known['url']],$known['alternate_indexes']) as $url)$registered[$url]=$known;
+        }
         foreach($portalState['items']??[] as $item){
             $last=$item['last_result']??[];
             if(($item['status']??null)!=='COMPLETE'||($last['qualification']??null)!=='PORTAL_NAVIGATION_EVIDENCE')continue;
@@ -269,7 +272,11 @@ final class OfficialSourceRegistry
                     $url=$v['url'];$guard->host($url,[$host]);
                     if(isset($seeds[$url])&&(string)$seeds[$url]['jurisdiction_code']!==$code){$conflicts[$url]=true;unset($seeds[$url]);continue;}
                     if(isset($conflicts[$url]))continue;
-                    $seeds[$url]=['id'=>'national-'.$code.'-'.substr(hash('sha256',$url),0,24),'jurisdiction'=>$row['name'],'jurisdiction_code'=>$code,'kind'=>'PPID','url'=>$url,'alternate_indexes'=>[],'allowed_hosts'=>[$host],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION','directory_receipt_path'=>$dirPath,'navigation_receipt_path'=>$navPath,'portal_url'=>$portalUrl,'label'=>$v['label'],'state'=>'RECEIPT_BOUND_SOURCE_CANDIDATE'];
+                    // Reuse the exact registered schema when the observed URL and jurisdiction agree.
+                    // The derived seed retains the narrower exact-host policy; no inherited alternate hosts.
+                    $known=$registered[$url]??null;
+                    $profile=$known&&$known['jurisdiction']===$row['name']&&in_array($host,$known['allowed_hosts'],true)?$known['kind']:'PPID';
+                    $seeds[$url]=['id'=>'national-'.$code.'-'.substr(hash('sha256',$url),0,24),'jurisdiction'=>$row['name'],'jurisdiction_code'=>$code,'kind'=>$profile,'url'=>$url,'alternate_indexes'=>[],'allowed_hosts'=>[$host],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION','directory_receipt_path'=>$dirPath,'navigation_receipt_path'=>$navPath,'portal_url'=>$portalUrl,'label'=>$v['label'],'state'=>'RECEIPT_BOUND_SOURCE_CANDIDATE'];
                 }
             }catch(\Throwable $e){
                 $holds[]=['jurisdiction_code'=>$code,'reason'=>preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'NAVIGATION_SEED_UNCLASSIFIED_HOLD'];
@@ -278,7 +285,11 @@ final class OfficialSourceRegistry
             }
         }
         // Explicit IPKD links first, stable order otherwise. No host guessing.
-        uasort($seeds,static fn($a,$b)=>(int)preg_match('/\bIPKD\b|pengelolaan keuangan daerah/iu',$b['label'])<=>(int)preg_match('/\bIPKD\b|pengelolaan keuangan daerah/iu',$a['label']));
+        uasort($seeds,static function($a,$b):int{
+            // Known exact schema before generic links; stable ordering within each priority.
+            $specific=(int)($b['kind']!=='PPID')<=>(int)($a['kind']!=='PPID');
+            return $specific?:((int)preg_match('/\bIPKD\b|pengelolaan keuangan daerah/iu',$b['label'])<=>(int)preg_match('/\bIPKD\b|pengelolaan keuangan daerah/iu',$a['label']));
+        });
         return ['seeds'=>$seeds,'holds'=>$holds,'conflicting_urls'=>array_keys($conflicts)];
     }
     public function get(string $id):array

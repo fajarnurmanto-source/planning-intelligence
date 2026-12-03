@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "TWO_PORTAL_NAVIGATION_RECEIPTS_THREE_SOURCE_CANDIDATES_NO_DOCUMENT_ACQUISITION_IN_BATCH"
+      "state": "EXACT_REGISTERED_PROFILE_REUSE_AND_STRICT_NAVIGATION_PDF_ACQUISITION_GATE_IMPLEMENTED_PENDING"
     },
     {
       "id": "M01.09",
@@ -314,7 +314,8 @@
       "state": "REAL_SOURCE_CANDIDATE_BINDING_PASS_ACQUISITION_OPEN",
       "source_candidates": 3,
       "attempted": 2,
-      "hash_verified": 0
+      "hash_verified": 0,
+      "next_candidate": "Reuse exact registered schema without broadening allowed hosts; test all bounded derived candidates and follow resolved children after natural cooldown; require at least one independently hash-verified PDF, not only queue entries"
     },
     "real_regional_version": {
       "commit": "0f4b6aced3ba2b35e7c6d9b8553d34d3fb9e9cf4",

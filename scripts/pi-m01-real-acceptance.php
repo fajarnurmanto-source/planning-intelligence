@@ -93,14 +93,34 @@ if($phase==='directory'){
     $probe['verified_navigation_receipts']=0;
     foreach($probe['navigation_evidence'] as $path)if($disk->exists($path)&&hash_equals(basename($path,'.json'),hash_file('sha256',$disk->path($path))))$probe['verified_navigation_receipts']++;
     echo 'PI_M01_PORTAL_PROBE_RECEIPT='.json_encode($probe,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-    $batch=$service->runNavigationBatch(true,2);
+    $batch=$service->runNavigationBatch(true,4);
+    $firstBatch=$batch;$secondBatch=null;
+    // Isolated QA: promote only sources whose prior real run produced pending child documents.
+    // Never reset a failed source's retry or a domain rate counter.
+    if($batch['hash_verified_this_batch']===0){
+        $qaState=$frontier->load($disk,'national-navigation-indexes');$ready=0;$hosts=[];
+        foreach($qaState['items'] as &$item){
+            $last=$item['last_result']??[];$counts=$last['frontier_counts']??[];
+            if($item['status']!=='COMPLETE'||($last['state']??null)!=='SOURCE_WORK_OBSERVED'||($counts['DOCUMENT_PENDING']??0)<1)continue;
+            $item['next_at']=0;$hosts[$item['url']]=true;$ready++;
+        }unset($item);
+        if($ready){
+            $frontier->save($disk,$qaState);
+            foreach(array_keys($hosts) as $url)$cooldown($url);
+            $secondBatch=$service->runNavigationBatch(true,min(4,$ready));
+        }
+    }
+    $batch['qa_followup']=$secondBatch;
+    $batch['verified_across_batches']=$firstBatch['hash_verified_this_batch']+($secondBatch['hash_verified_this_batch']??0);
     echo 'PI_M01_NAVIGATION_BATCH_RECEIPT='.json_encode($batch,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    $acquisitionPassed=$batch['verified_across_batches']>0;
+    echo 'PI_M01_NAVIGATION_ACQUISITION='.($acquisitionPassed?'PASS_BOUNDED':'HOLD').PHP_EOL;
     if($probe['persisted_candidate_count']<20||$probe['verified_navigation_receipts']<1){echo "PI_M01_PORTAL_PROBE=HOLD\n";$probePassed=false;}
     else {echo "PI_M01_PORTAL_PROBE=PASS_BOUNDED_NAVIGATION\n";$probePassed=true;}
     $result['sample_portals']=array_slice($result['portal_candidates'],0,5);
     unset($result['portal_candidates']);
     echo 'PI_M01_NATIONAL_DIRECTORY_RECEIPT='.json_encode($result,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-    if($verified!==2||$result['https_candidates']<20||!$probePassed){echo "PI_M01_NATIONAL_DIRECTORY=HOLD\n";exit(3);}
+    if($verified!==2||$result['https_candidates']<20||!$probePassed||!$acquisitionPassed){echo "PI_M01_NATIONAL_DIRECTORY=HOLD\n";exit(3);}
     echo "PI_M01_NATIONAL_DIRECTORY=PASS_BOUNDED_DIRECTORY\n";exit(0);
 }
 if(in_array($phase,['regional-fallback','gunungkidul'],true)){

@@ -265,6 +265,7 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertCount(1,$x['seeds']);
         $s=array_values($x['seeds'])[0];self::assertSame(['bantulkab.go.id'],$s['allowed_hosts']);
         self::assertSame('https://bantulkab.go.id/ipkd.html',$s['url']);self::assertSame('UNASSESSED',$s['rights']);
+        self::assertSame('IPKD_DETAIL',$s['kind']);self::assertSame([],$s['alternate_indexes']);
         $files[$np].=' ';$x=$r->navigationSeeds($state,$c,$disk);
         self::assertSame([],$x['seeds']);self::assertSame('CATALOGUE_READ_HASH_HOLD',$x['holds'][0]['reason']);
     }
