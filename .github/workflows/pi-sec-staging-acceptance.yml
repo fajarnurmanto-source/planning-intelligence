@@ -1,13 +1,14 @@
 name: PI SEC-001 Windows offline staging acceptance
 on:
   push:
-    branches: [codex/pi-oss-qualification-20261129]
-    paths: ['.github/workflows/pi-sec-staging-acceptance.yml','scripts/pi-sec-stage-payload.ps1','scripts/pi-sec-ci-offline-composer.ps1','scripts/pi-sec-ci-cutover-transaction.ps1']
+    branches: [codex/pi-oss-qualification-20261129, codex/pi-core-w1-document-intelligence]
+    paths: ['.github/workflows/pi-sec-staging-acceptance.yml','scripts/pi-sec-stage-payload.ps1','scripts/pi-sec-ci-offline-composer.ps1','scripts/pi-sec-ci-cutover-transaction.ps1','scripts/pi-sec-framework-staging.ps1']
 permissions:
   contents: read
   actions: read
 jobs:
   staging:
+    if: github.ref == 'refs/heads/codex/pi-oss-qualification-20261129'
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -100,3 +101,56 @@ jobs:
             if($out -notcontains $marker){throw "PI_SEC_TRANSACTION_MARKER_HOLD:$point"}
           }
           Write-Host 'PI_SEC_FIXTURE_TRANSACTION_MATRIX=PASS'
+
+  framework-staging:
+    if: github.ref == 'refs/heads/codex/pi-core-w1-document-intelligence'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: current
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240
+          persist-credentials: false
+          path: baseline
+      - name: Stage exact owner framework payload in disposable Windows fixture
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $php=(Get-Command php.exe).Source
+          $ini=& $php -r 'echo php_ini_loaded_file();'
+          foreach($ext in @('fileinfo','pdo_sqlite','sqlite3','mbstring','curl','openssl','zip','intl','bcmath')){
+            & $php -r "exit(extension_loaded('$ext')?0:1);"
+            if($LASTEXITCODE -ne 0){
+              if(-not (Test-Path (Join-Path (Split-Path $php) "ext\php_$ext.dll"))){throw "EXTENSION_HOLD:$ext"}
+              Add-Content -LiteralPath $ini -Value "extension=$ext" -Encoding ascii
+              & $php -r "exit(extension_loaded('$ext')?0:2);"
+              if($LASTEXITCODE -ne 0){throw "EXTENSION_HOLD:$ext"}
+            }
+          }
+          $fixture=Join-Path $env:RUNNER_TEMP 'pi-framework-fixture'
+          $app=Join-Path $fixture 'laravel'
+          New-Item -ItemType Directory -Path $app -Force|Out-Null
+          foreach($n in @('composer.json','composer.lock','app','database','tests')){
+            Copy-Item -LiteralPath (Join-Path 'baseline/laravel' $n) -Destination (Join-Path $app $n) -Recurse
+          }
+          Push-Location $app
+          try {
+            composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+            if($LASTEXITCODE -ne 0){throw 'BASELINE_INSTALL_HOLD'}
+          }finally{Pop-Location}
+          $phar=Join-Path (Split-Path (Get-Command composer).Source) 'composer.phar'
+          if(-not (Test-Path $phar)){throw 'COMPOSER_PHAR_HOLD'}
+          $stage=Join-Path $fixture 'staging\framework'
+          $payload=Join-Path $stage 'payload'
+          New-Item -ItemType Directory -Path $payload -Force|Out-Null
+          gh run download 47055465057 --repo ${{ github.repository }} --name pi-owner-framework-13-43-security-payload --dir $payload
+          if($LASTEXITCODE -ne 0){throw 'PAYLOAD_DOWNLOAD_HOLD'}
+          $out=@(& ./current/scripts/pi-sec-framework-staging.ps1 -FixtureRoot $fixture -Stage $stage -Php $php -ComposerPhar $phar)
+          $out|Write-Host
+          if($out -notcontains 'PI_SEC_FRAMEWORK_STAGING=PASS' -or $out -notcontains 'PI_SEC_BASELINE_UNCHANGED=PASS'){throw 'FRAMEWORK_STAGING_ACCEPTANCE_HOLD'}

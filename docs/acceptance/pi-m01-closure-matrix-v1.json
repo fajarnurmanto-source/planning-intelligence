@@ -293,8 +293,18 @@
       "owner_payload": {
         "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_packages": 119,
-        "state": "ISOLATED_RESOLUTION_AND_PAYLOAD_WORKFLOW_IMPLEMENTED_PENDING",
-        "production_mutation": "NONE"
+        "state": "PAYLOAD_PASS_HOSTED_STAGING_IMPLEMENTED_PENDING",
+        "production_mutation": "NONE",
+        "run": 47055465057,
+        "job": 144077582781,
+        "artifact_id": 15694102709,
+        "sha256": {
+          "composer_json": "e4dc51cb1a988f06021f74fda0ff53f0897c43a5e13d43a9abcbf7e8d9a63d23",
+          "composer_lock": "3d5fba5cd2948e024a8992ff5432587fddc70c78b86cf501d90bfc1de7a2df6b",
+          "framework_zip": "756d3810b3824b51ed746512fe3a96eb683e259553d6c42639f0afb68449fc51"
+        },
+        "owner_staging": "NOT_PERFORMED",
+        "cutover": "NOT_AUTHORIZED"
       }
     },
     "national_navigation_batch": {
