@@ -12,9 +12,52 @@ final class PublicationDiscoveryService
     public function __construct(private OfficialSourceRegistry $registry,private SecurePublicationHttp $http,private OfficialIndexParser $parser,private PublicationCandidateCatalogue $catalogue,private PublicationFrontier $frontier){}
     public function run(string $seedId,bool $quarantine=false,int $budget=4):array
     {
+        return $this->runSeed($this->registry->get($seedId),$quarantine,$budget);
+    }
+    /** Bounded resume of receipt-bound same-host publication navigation. No extra crawler. */
+    public function runNavigationBatch(bool $quarantine=false,int $budget=2):array
+    {
+        if($budget<1||$budget>4)throw new \InvalidArgumentException('NAVIGATION_BATCH_BUDGET_HOLD');
+        return Cache::lock('pi-discovery:seed:national-navigation-indexes',1800)->block(1,function()use($quarantine,$budget){
+            $disk=Storage::disk('local');
+            $portal=$this->frontier->load($disk,'national-directory-portals');
+            $validated=$this->registry->navigationSeeds($portal,$this->catalogue,$disk);
+            $seeds=$validated['seeds'];$state=$this->frontier->load($disk,'national-navigation-indexes');$now=time();$deadline=microtime(true)+360;
+            foreach($seeds as $url=>$seed)$this->frontier->enqueue($state,'INDEX',$url,['index_url'=>$seed['portal_url'],'url'=>$url,'label'=>$seed['label'],'catalogue_receipt_path'=>$seed['navigation_receipt_path'],'jurisdiction_code'=>$seed['jurisdiction_code'],'seed_id'=>$seed['id']]);
+            $this->frontier->save($disk,$state);$runs=[];$verified=0;
+            foreach($this->frontier->due($state,'INDEX',$budget,$now) as $key=>$item){
+                if(microtime(true)>$deadline)break;
+                try{
+                    $seed=$seeds[$item['url']]??null;
+                    if(!$seed)throw new \RuntimeException('NAVIGATION_SOURCE_CURRENTLY_UNQUALIFIED');
+                    $r=$this->runSeed($seed,$quarantine,2);
+                    $hashCount=0;
+                    foreach($r['downloads'] as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($d['extraction_authorized']??null)===false&&$disk->exists($d['path'])&&hash_equals($d['sha256'],hash_file('sha256',$disk->path($d['path']))))$hashCount++;
+                    $verified+=$hashCount;
+                    $success=count($r['candidates'])>0||$hashCount>0||count(array_filter($r['downloads'],static fn($d)=>($d['state']??null)==='LANDING_PAGE_RESOLVED_CANDIDATES'))>0;
+                    $entry=['state'=>$success?'SOURCE_WORK_OBSERVED':'NO_NEW_WORK_OR_HOLD','jurisdiction_code'=>$seed['jurisdiction_code'],'url'=>$seed['url'],'seed_id'=>$seed['id'],'receipt_path'=>$r['receipt_path'],'candidates'=>count($r['candidates']),'hash_verified'=>$hashCount,'frontier_counts'=>$r['frontier_counts']];
+                    if($success){
+                        $this->frontier->complete($state,$key,$entry,time());
+                    }elseif(!isset($state['items'][$key]['last_success'])){
+                        $this->frontier->fail($state,$key,'NAVIGATION_INDEX_NO_QUALIFIED_WORK',time());
+                    }
+                    $pending=($r['frontier_counts']['DOCUMENT_PENDING']??0)+($r['frontier_counts']['DOCUMENT_RETRY']??0);
+                    if($quarantine&&$pending>0&&$state['items'][$key]['status']!=='HOLD')$state['items'][$key]['next_at']=time()+900;
+                    elseif(!$success&&isset($state['items'][$key]['last_success']))$state['items'][$key]['next_at']=time()+86400;
+                    $runs[]=$entry;
+                }catch(\Throwable $e){
+                    $reason=$this->reason($e);$this->frontier->fail($state,$key,$reason,time());$runs[]=['url'=>$item['url'],'state'=>'HOLD','reason'=>$reason];
+                }
+                $this->frontier->save($disk,$state);
+            }
+            $counts=[];foreach($state['items'] as $item)$counts[$item['status']]=($counts[$item['status']]??0)+1;
+            return ['state'=>'BOUNDED_RECEIPT_BOUND_SOURCE_BATCH','qualified_source_candidates'=>count($seeds),'frontier_counts'=>$counts,'runs'=>$runs,'hash_verified_this_batch'=>$verified,'validation_holds'=>$validated['holds'],'conflicting_urls'=>$validated['conflicting_urls'],'scope_complete'=>false,'production_admission'=>'DENIED'];
+        });
+    }
+    private function runSeed(array $seed,bool $quarantine,int $budget):array
+    {
         if($budget<1||$budget>8)throw new \InvalidArgumentException('DISCOVERY_BUDGET_HOLD');
-        $seed=$this->registry->get($seedId);
-        return Cache::lock('pi-discovery:seed:'.$seedId,1800)->block(1,function()use($seed,$quarantine,$budget){
+        return Cache::lock('pi-discovery:seed:'.$seed['id'],1800)->block(1,function()use($seed,$quarantine,$budget){
             $disk=Storage::disk('local');$allowed=$seed['allowed_hosts'];$now=time();$deadline=microtime(true)+180;
             $state=$this->frontier->load($disk,$seed['id']);
             foreach(array_merge([$seed['url']],$seed['alternate_indexes']??[]) as $url){
@@ -32,6 +75,7 @@ final class PublicationDiscoveryService
                     if($r['status']!==200||!str_starts_with(strtolower($r['headers']['content-type'][0]??''),'text/html'))throw new \RuntimeException('INDEX_HTTP_OR_MEDIA_HOLD');
                     $receipt=$this->parser->parse($r['body'],$r['final_url'],$allowed,$seed['kind']);
                     $receipt['seed_id']=$seed['id'];$receipt['jurisdiction']=$seed['jurisdiction'];$receipt['requested_url']=$url;$receipt['redirect_trail']=$r['redirect_trail'];
+                    if(isset($seed['navigation_receipt_path']))$receipt['navigation_binding']=['directory_receipt_path'=>$seed['directory_receipt_path'],'navigation_receipt_path'=>$seed['navigation_receipt_path'],'jurisdiction_code'=>$seed['jurisdiction_code'],'portal_url'=>$seed['portal_url']];
                     // Provision links guide discovery; they are never legal findings.
                     foreach($receipt['candidates'] as &$candidate){
                         $candidate['obligation_hints']=$this->registry->obligationHints($candidate['identity_hints']['type_candidates']??[]);

@@ -248,6 +248,26 @@ final class PublicationDiscoveryTest extends TestCase
         $wrong=$mk(str_repeat('C',64),['PERATURAN DAERAH KOTA YOGYAKARTA NOMOR 3 TAHUN 2025 TENTANG PERUBAHAN APBD TAHUN ANGGARAN 2025','Mengingat: Peraturan Daerah Kota Yogyakarta Nomor 11 Tahun 2024 tentang APBD Tahun Anggaran 2025','MEMUTUSKAN:']);
         self::assertSame('VERSION_RELATION_HOLD',$i->versionCandidate($base,$wrong,$base['source_sha256'],$wrong['source_sha256'])['state']);
     }
+    public function testNavigationSeedRequiresBoundReceiptsAndExactHost():void
+    {
+        $r=new OfficialSourceRegistry;
+        $dir=['state'=>'DISCOVERY_CANDIDATES','source_kind'=>'NATIONAL_PPID_DIRECTORY','scope'=>'REGENCY_OR_CITY','requested_url'=>'https://direktori.info.go.id/search/?tipe=Pemerintah+Daerah','numeric_admission'=>0,'production_admission'=>'DENIED','candidates'=>[['jurisdiction_code'=>'3402','jurisdiction'=>'Kabupaten Bantul','url'=>'https://bantulkab.go.id','state'=>'DIRECTORY_PORTAL_CANDIDATE']]];
+        $nav=$r->portalIndexCandidates(['state'=>'DIRECTORY_PORTAL_CANDIDATE','jurisdiction_code'=>'3402','jurisdiction'=>'Kabupaten Bantul','url'=>'https://bantulkab.go.id'],'<title>Pemerintah Kabupaten Bantul</title><a href="/ipkd.html">IPKD</a><a href="https://ppid.bantulkab.go.id/">PPID</a>','https://bantulkab.go.id/');
+        $files=[];
+        $put=static function(array $v)use(&$files):string{$raw=json_encode($v,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE);$p='pi/discovery/index/'.hash('sha256',$raw).'.json';$files[$p]=$raw;return $p;};
+        $nav['directory_receipt_path']=$put($dir);$np=$put($nav);
+        $disk=$this->createMock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+        $disk->method('exists')->willReturnCallback(static function($p)use(&$files){return isset($files[$p]);});
+        $disk->method('get')->willReturnCallback(static function($p)use(&$files){return $files[$p]??null;});
+        $state=['items'=>[['kind'=>'INDEX','url'=>'https://bantulkab.go.id','status'=>'COMPLETE','provenance'=>[['jurisdiction_code'=>'3402']],'last_result'=>['qualification'=>'PORTAL_NAVIGATION_EVIDENCE','jurisdiction_code'=>'3402','receipt_path'=>$np,'sha256'=>$nav['index_sha256']]]]];
+        $c=new \App\Services\Pi\Discovery\PublicationCandidateCatalogue;
+        $x=$r->navigationSeeds($state,$c,$disk);
+        self::assertCount(1,$x['seeds']);
+        $s=array_values($x['seeds'])[0];self::assertSame(['bantulkab.go.id'],$s['allowed_hosts']);
+        self::assertSame('https://bantulkab.go.id/ipkd.html',$s['url']);self::assertSame('UNASSESSED',$s['rights']);
+        $files[$np].=' ';$x=$r->navigationSeeds($state,$c,$disk);
+        self::assertSame([],$x['seeds']);self::assertSame('CATALOGUE_READ_HASH_HOLD',$x['holds'][0]['reason']);
+    }
     public function testOutgoingUrlPolicy():void
     {
         $guard=new SecurePublicationHttp;

@@ -42,12 +42,12 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "DIRECTORY_533_MATCHED_526_UNIQUE_PROBE_URLS_PERSISTED_NAVIGATION_CONTROL_PENDING"
+      "state": "PERSISTED_PORTAL_TO_BOUND_NAVIGATION_ACQUISITION_IMPLEMENTED_REAL_ACCEPTANCE_OPEN"
     },
     {
       "id": "M01.09",
       "required": "Scheduled refresh and verified change detection",
-      "state": "REAL_ARCHIVE_REFRESH_UNCHANGED_HASH_AND_FINGERPRINT_PASS_BOUNDED_SCHEDULER_RUNTIME_OPEN"
+      "state": "REAL_REFRESH_PASS_BOUNDED_NATIONAL_OPT_IN_SCHEDULER_IMPLEMENTED_RUNTIME_OPEN"
     },
     {
       "id": "M01.10",
@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "FRAMEWORK_SECURITY_LOCK_RESOLVED_AUDITED_EXACT_CI_AND_RUNTIME_PENDING"
+      "state": "FRAMEWORK_13_43_EXACT_AUDIT_OSS_AND_WINDOWS_LINUX_HOSTED_REGRESSION_PASS_OWNER_RUNTIME_OPEN"
     },
     {
       "id": "M01.12",
@@ -252,13 +252,13 @@
     ],
     "security_lock": {
       "commit": "149b177c0f94cfa022e48c66070d7b69deeb5797",
-      "oss_run": 47053181541,
-      "real_run": 47053181449,
+      "oss_run": 47053777389,
+      "real_run": 47053777393,
       "advisory": "GHSA-cq3g-fj94-c8p3",
       "cve": "CVE-2026-142611",
       "affected": "laravel/framework v13.40.0",
       "target": "v13.43.0",
-      "state": "CANDIDATE_LOCK_APPLIED_SOURCE_ONLY_CI_PENDING",
+      "state": "LOCK_AND_HOSTED_REGRESSION_PASS_OWNER_RUNTIME_OPEN",
       "production_mutation": "NONE",
       "resolver_commit": "20494551c7b9289c4c693d29946481d7d485d33e",
       "resolver_run": 47053513590,
@@ -272,7 +272,20 @@
         }
       ],
       "composer_json_sha256": "9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98",
-      "composer_lock_sha256": "15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393"
+      "composer_lock_sha256": "15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393",
+      "applied_commit": "0f4b6aced3ba2b35e7c6d9b8553d34d3fb9e9cf4",
+      "oss_tests": 20,
+      "oss_assertions": 111,
+      "hosted_regression_run": 47053777375,
+      "hosted_regression_per_os": {
+        "tests": 221,
+        "assertions": 1618
+      },
+      "real_state": "IN_PROGRESS_AT_LAST_CHECK"
+    },
+    "national_navigation_batch": {
+      "state": "IMPLEMENTED_ACCEPTANCE_PENDING",
+      "scope": "same-host receipt-bound candidate seed, persistent bounded batch, opt-in scheduling only"
     }
   }
 }

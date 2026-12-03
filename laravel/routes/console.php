@@ -284,3 +284,23 @@ Artisan::command('pi:discovery:directory {--probe=0}',function():int{
     $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
     return $r['matched_portals']>0?0:3;
 })->purpose('Discover official regional portal candidates from national PPID directory without granting crawl access');
+
+
+// National frontier continuation uses the same opt-in flags; never activates the owner runtime.
+Artisan::command('pi:discovery:portal-resume {--budget=4}',function():int{
+    if(!config('pi_discovery.enabled',false)){$this->warn('PI_DISCOVERY_DISABLED');return 2;}
+    $r=app(\App\Services\Pi\Discovery\OfficialSourceRegistry::class)->probeDirectoryPortals([],app(\App\Services\Pi\Discovery\SecurePublicationHttp::class),app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),app(\App\Services\Pi\Discovery\PublicationFrontier::class),\Illuminate\Support\Facades\Storage::disk('local'),(int)$this->option('budget'));
+    $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));return $r['candidate_urls']>0?0:3;
+})->purpose('Resume the persisted national portal candidate frontier');
+
+Artisan::command('pi:discovery:qualified {--budget=2} {--quarantine}',function():int{
+    if(!config('pi_discovery.enabled',false)){$this->warn('PI_DISCOVERY_DISABLED');return 2;}
+    $r=app(\App\Services\Pi\Discovery\PublicationDiscoveryService::class)->runNavigationBatch((bool)$this->option('quarantine'),(int)$this->option('budget'));
+    $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));return $r['qualified_source_candidates']>0?0:3;
+})->purpose('Resume exact-host publication indexes bound to national directory and navigation receipts');
+
+if(config('pi_discovery.enabled',false)&&config('pi_discovery.scheduled',false)){
+    Schedule::command('pi:discovery:directory --probe=1')->dailyAt('02:10')->timezone('Asia/Jakarta')->withoutOverlapping(30);
+    Schedule::command('pi:discovery:portal-resume --budget=4')->everyFifteenMinutes()->timezone('Asia/Jakarta')->withoutOverlapping(30);
+    Schedule::command('pi:discovery:qualified --budget=2'.(config('pi_discovery.scheduled_quarantine',false)?' --quarantine':''))->everyFifteenMinutes()->timezone('Asia/Jakarta')->withoutOverlapping(30);
+}

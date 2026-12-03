@@ -240,6 +240,47 @@ final class OfficialSourceRegistry
             return ['state'=>'BOUNDED_PORTAL_PROBE','candidate_urls'=>count($state['items']),'frontier_counts'=>$counts,'navigation_evidence_count'=>count($qualified),'navigation_evidence'=>$qualified,'attempts'=>$attempts,'acquisition_coverage'=>'NOT_ASSESSED','production_admission'=>'DENIED'];
         });
     }
+    /** Derive source seeds solely from a successful portal observation and its bound national directory receipt. */
+    public function navigationSeeds(array $portalState,PublicationCandidateCatalogue $catalogue,\Illuminate\Contracts\Filesystem\Filesystem $disk):array
+    {
+        $roster=$this->administrativeRoster()['map'];$seeds=[];$conflicts=[];$holds=[];
+        $listings=['PROVINCE'=>'https://direktori.info.go.id/search/?tipe=Pemerintah+Provinsi','REGENCY_OR_CITY'=>'https://direktori.info.go.id/search/?tipe=Pemerintah+Daerah'];
+        $directories=[];
+        foreach($portalState['items']??[] as $item){
+            $last=$item['last_result']??[];
+            if(($item['status']??null)!=='COMPLETE'||($last['qualification']??null)!=='PORTAL_NAVIGATION_EVIDENCE')continue;
+            $code=(string)($last['jurisdiction_code']??'');$portalUrl=$item['url']??'';
+            try{
+                $row=$roster[$code]??null;
+                if(!$row||($item['kind']??null)!=='INDEX'||count(array_unique(array_column(array_values($item['provenance']??[]),'jurisdiction_code')))!==1)throw new \RuntimeException('NAVIGATION_PORTAL_BINDING_HOLD');
+                $navPath=$last['receipt_path'];$nav=$catalogue->verifiedRead($navPath,$disk);
+                if(($nav['source_kind']??null)!=='NATIONAL_PORTAL_NAVIGATION'||($nav['qualification']??null)!=='PORTAL_NAVIGATION_EVIDENCE'||($nav['identity_state']??null)!=='PORTAL_METADATA_NAME_MATCH'||(string)($nav['jurisdiction_code']??'')!==$code||($nav['jurisdiction']??null)!==$row['name']||($nav['index_sha256']??null)!==($last['sha256']??null)||count($nav['candidates']??[])>24)throw new \RuntimeException('NAVIGATION_RECEIPT_SCOPE_HOLD');
+                $dirPath=$nav['directory_receipt_path']??'';
+                $dir=$directories[$dirPath]??=$catalogue->verifiedRead($dirPath,$disk);
+                if(($dir['source_kind']??null)!=='NATIONAL_PPID_DIRECTORY'||($dir['scope']??null)!==$row['scope']||($dir['requested_url']??null)!==($listings[$row['scope']]??false)||count($dir['candidates']??[])>552)throw new \RuntimeException('NAVIGATION_DIRECTORY_SCOPE_HOLD');
+                $matching=array_values(array_filter($dir['candidates']??[],static fn($v)=>(string)($v['jurisdiction_code']??'')===$code&&($v['jurisdiction']??null)===$row['name']&&($v['url']??null)===$portalUrl&&($v['state']??null)==='DIRECTORY_PORTAL_CANDIDATE'));
+                if(count($matching)!==1)throw new \RuntimeException('NAVIGATION_DIRECTORY_BINDING_HOLD');
+                $host=parse_url($portalUrl,PHP_URL_HOST);
+                if(!is_string($host)||!preg_match('/\A(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+go\.id\z/D',$host))throw new \RuntimeException('NAVIGATION_HOST_HOLD');
+                $guard=new SecurePublicationHttp;$guard->host($portalUrl,[$host]);$guard->host($nav['index_url'],[$host]);
+                foreach($nav['candidates']??[] as $v){
+                    if(($v['state']??null)!=='SAME_HOST_PUBLICATION_NAVIGATION_CANDIDATE')continue;
+                    if((string)($v['jurisdiction_code']??'')!==$code||($v['index_url']??null)!==$nav['index_url']||($v['index_sha256']??null)!==$nav['index_sha256'])throw new \RuntimeException('NAVIGATION_CANDIDATE_BINDING_HOLD');
+                    $url=$v['url'];$guard->host($url,[$host]);
+                    if(isset($seeds[$url])&&(string)$seeds[$url]['jurisdiction_code']!==$code){$conflicts[$url]=true;unset($seeds[$url]);continue;}
+                    if(isset($conflicts[$url]))continue;
+                    $seeds[$url]=['id'=>'national-'.$code.'-'.substr(hash('sha256',$url),0,24),'jurisdiction'=>$row['name'],'jurisdiction_code'=>$code,'kind'=>'PPID','url'=>$url,'alternate_indexes'=>[],'allowed_hosts'=>[$host],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION','directory_receipt_path'=>$dirPath,'navigation_receipt_path'=>$navPath,'portal_url'=>$portalUrl,'label'=>$v['label'],'state'=>'RECEIPT_BOUND_SOURCE_CANDIDATE'];
+                }
+            }catch(\Throwable $e){
+                $holds[]=['jurisdiction_code'=>$code,'reason'=>preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'NAVIGATION_SEED_UNCLASSIFIED_HOLD'];
+                // Do not retain a partially validated seed from a failing portal receipt.
+                foreach($seeds as $url=>$seed)if($seed['portal_url']===$portalUrl)unset($seeds[$url]);
+            }
+        }
+        // Explicit IPKD links first, stable order otherwise. No host guessing.
+        uasort($seeds,static fn($a,$b)=>(int)preg_match('/\bIPKD\b|pengelolaan keuangan daerah/iu',$b['label'])<=>(int)preg_match('/\bIPKD\b|pengelolaan keuangan daerah/iu',$a['label']));
+        return ['seeds'=>$seeds,'holds'=>$holds,'conflicting_urls'=>array_keys($conflicts)];
+    }
     public function get(string $id):array
     {
         foreach($this->seeds() as $seed)if($seed['id']===$id)return $seed;

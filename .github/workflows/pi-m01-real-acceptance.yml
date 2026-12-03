@@ -91,7 +91,13 @@ jobs:
             export PI_M01_QA_ROOT="$(mktemp -d)"
             # Bima is an independent external-access diagnostic; the alternative pair is mandatory.
             if [ "$phase" = bima ]; then
-              php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log" || echo "PI_M01_BIMA_EXTERNAL_OR_ACQUISITION_HOLD_RETAINED"
+              if ! php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log"; then
+                if grep -q '^PI_M01_BIMA_PAIR_RECEIPT=.*"candidates":0.*"reason":"ROBOTS_UNAVAILABLE_OR_RESTRICTED"' "$RUNNER_TEMP/pi-m01-$phase.log"; then
+                  echo "PI_M01_BIMA_EXTERNAL_ROBOTS_HOLD_RETAINED"
+                else
+                  status=1
+                fi
+              fi
             else
               php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log" || status=1
             fi

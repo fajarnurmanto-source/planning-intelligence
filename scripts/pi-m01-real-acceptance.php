@@ -93,6 +93,8 @@ if($phase==='directory'){
     $probe['verified_navigation_receipts']=0;
     foreach($probe['navigation_evidence'] as $path)if($disk->exists($path)&&hash_equals(basename($path,'.json'),hash_file('sha256',$disk->path($path))))$probe['verified_navigation_receipts']++;
     echo 'PI_M01_PORTAL_PROBE_RECEIPT='.json_encode($probe,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
+    $batch=$service->runNavigationBatch(true,2);
+    echo 'PI_M01_NAVIGATION_BATCH_RECEIPT='.json_encode($batch,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
     if($probe['persisted_candidate_count']<20||$probe['verified_navigation_receipts']<1){echo "PI_M01_PORTAL_PROBE=HOLD\n";$probePassed=false;}
     else {echo "PI_M01_PORTAL_PROBE=PASS_BOUNDED_NAVIGATION\n";$probePassed=true;}
     $result['sample_portals']=array_slice($result['portal_candidates'],0,5);
