@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "OWNER_OFFLINE_FRAMEWORK_STAGING_PASS_CUTOVER_QUALIFICATION_AND_OPERATIONAL_ACCEPTANCE_OPEN"
+      "state": "OWNER_STAGING_PREFLIGHT_AND_HOSTED_SIX_BOUNDARY_CUTOVER_PASS_OWNER_APPLY_HTTP_OPEN"
     },
     {
       "id": "M01.12",
@@ -303,12 +303,36 @@
           "framework_zip": "756d3810b3824b51ed746512fe3a96eb683e259553d6c42639f0afb68449fc51"
         },
         "owner_staging": "PASS_OWNER_REPORTED",
-        "cutover": "NEW_TRANSACTION_QUALIFICATION_PENDING",
+        "cutover": "QUALIFIED_OWNER_AUTHORIZATION_AND_EXECUTION_REQUIRED",
         "staging_commit": "11bbe0eb71e7fb265a3fe0d4404f445ec950944b",
         "staging_run": 47057265545,
         "staging_job": 144083664221,
         "owner_stage": "D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\1b8172d408d74ff2baf8d41ede825c5c",
-        "autoload_classes": 8062
+        "autoload_classes": 8062,
+        "owner_preflight": {
+          "state": "PASS_OWNER_REPORTED",
+          "free_gb": 209.74,
+          "required_gb": 0.06,
+          "listener_count": 1,
+          "pid": 4184,
+          "address": "127.0.0.1",
+          "port": 8820,
+          "root_match": true,
+          "port_match": true,
+          "php_match": true,
+          "launcher_exists": true,
+          "env_exists": true,
+          "production_mutation": "NONE"
+        },
+        "cutover_qualification": {
+          "commit": "a6c570d32369d28999bdffd3eb4429f79b0c7bb1",
+          "run": 47061470038,
+          "job": 144097755451,
+          "state": "PASS",
+          "rollback_boundaries": 6,
+          "autoload_smoke": "PASS",
+          "script_blob": "bc61f39a7a07fb6d410acaddb8beecb49c35c67c"
+        }
       }
     },
     "national_navigation_batch": {
