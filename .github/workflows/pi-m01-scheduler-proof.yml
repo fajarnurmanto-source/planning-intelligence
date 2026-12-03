@@ -1,0 +1,39 @@
+name: PI M01 focused scheduler capability
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths: ['.github/workflows/pi-m01-scheduler-proof.yml','scripts/pi-m01-scheduler-proof.php']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scheduler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked packages
+        working-directory: laravel
+        run: |
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Execute one registered scheduler event against official source
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          PI_DISCOVERY_ENABLED: 'true'
+          PI_DISCOVERY_SCHEDULED: 'true'
+          PI_DISCOVERY_SCHEDULED_QUARANTINE: 'false'
+        run: |
+          set -eu
+          set -o pipefail
+          mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
+          root="$(mktemp -d)"
+          php scripts/pi-m01-scheduler-proof.php "$root" | tee "$RUNNER_TEMP/pi-m01-scheduler.log"
+          grep -q '^PI_M01_SCHEDULER_RECEIPT={"state":"PASS_ACTUAL_LARAVEL_SCHEDULED_EVENT_WITH_CONTROLLED_PRIOR"' "$RUNNER_TEMP/pi-m01-scheduler.log"
