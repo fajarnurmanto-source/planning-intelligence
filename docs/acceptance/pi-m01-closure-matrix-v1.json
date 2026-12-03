@@ -448,6 +448,20 @@
       "observed_pages": 1586,
       "content_header": "Perda Kota Yogyakarta 10/2024 APBD FY2025",
       "byte_identity": "NOT_YET_VERIFIED"
+    },
+    "owner_m01_candidate": {
+      "state": "STRICT_SOURCE_OVERLAY_AND_HOSTED_WINDOWS_LINUX_FIXTURE_QUALIFICATION_IMPLEMENTED_PENDING",
+      "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+      "baseline_packages": 119,
+      "target_packages": 122,
+      "added": [
+        "spatie/crawler",
+        "spatie/robots-txt",
+        "symfony/dom-crawler"
+      ],
+      "scope_files": 17,
+      "production_mutation": "NONE",
+      "scheduler_activation": "NOT_AUTHORIZED"
     }
   }
 }
