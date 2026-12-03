@@ -35,6 +35,7 @@ final class OfficialSourceRegistry
             ['id'=>'tapteng-apbd-pair','jurisdiction'=>'Kabupaten Tapanuli Tengah','kind'=>'IPKD_RESOURCE','url'=>'https://tapteng.go.id/ipkd/v1/ta-2025-tahun-ukur-2026/perda-apbd','alternate_indexes'=>[],'allowed_hosts'=>['tapteng.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'yogyakarta-bpk-jdih-apbd','jurisdiction'=>'Kota Yogyakarta','kind'=>'JDIH_BPK_REGULATION','url'=>'https://peraturan.bpk.go.id/Details/337637/perda-kota-yogyakarta-no-10-tahun-2024','alternate_indexes'=>[],'allowed_hosts'=>['peraturan.bpk.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'yogyakarta-local-jdih-apbd','jurisdiction'=>'Kota Yogyakarta','kind'=>'JDIH_LOCAL_REGULATION','url'=>'https://jdih.jogjakota.go.id/home/produk_hukum/detail/3653','alternate_indexes'=>[],'observed_documents'=>[['url'=>'https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf','label'=>'Perda Kota Yogyakarta Nomor 10 Tahun 2024 tentang APBD Tahun Anggaran 2025','observed_on'=>'2026-12-03','publisher_reference'=>'https://jdih.jogjakota.go.id/index.php/Pages/download_file/l6aWng70k3R3D70k3R3D','observation_scope'=>'PUBLIC_OFFICIAL_PDF_HEADER_OBSERVED_BYTES_NOT_VERIFIED']],'allowed_hosts'=>['jdih.jogjakota.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+            ['id'=>'bappenas-jdih-national-planning','jurisdiction'=>'Kementerian PPN/Bappenas','body_scope'=>'MINISTRY','kind'=>'PPID','url'=>'https://jdih.bappenas.go.id/peraturan/undangundang','alternate_indexes'=>['https://jdih.bappenas.go.id/peraturan/peraturanpresiden'],'allowed_hosts'=>['jdih.bappenas.go.id'],'observed_documents'=>[['url'=>'https://jdih.bappenas.go.id/data/peraturan/2024uu059.pdf','label'=>'Undang-Undang Republik Indonesia Nomor 59 Tahun 2024 tentang RPJPN 2025–2045','observed_on'=>'2026-12-03','publisher_reference'=>'https://jdih.bappenas.go.id/peraturan/undangundang','observation_scope'=>'PUBLIC_OFFICIAL_SEARCH_INDEX_LINK_BYTES_NOT_VERIFIED']],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'gunungkidul-rkpd-archive','jurisdiction'=>'Kabupaten Gunungkidul','kind'=>'RKPD_ARCHIVE_ACTION','url'=>'https://gunungkidulkab.go.id/rkpd/','alternate_indexes'=>[],'allowed_hosts'=>['gunungkidulkab.go.id','e-gov.gunungkidulkab.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
         ];
     }
@@ -94,13 +95,14 @@ final class OfficialSourceRegistry
         $roster=$this->administrativeRoster();$map=$roster['map'];
         $byName=[];
         foreach($map as $row)$byName[$row['name']][]=$row['code'];
-        $mapped=[];$unmapped=[];
+        $mapped=[];$unmapped=[];$central=[];
         foreach($this->seeds() as $seed){
+            if(($seed['body_scope']??null)==='MINISTRY'){$central[]=$seed['id'];continue;}
             $matches=$byName[$seed['jurisdiction']]??[];
             if(count($matches)!==1){$unmapped[]=$seed['id'];continue;}
             $mapped[$matches[0]][]=$seed['id'];
         }
-        return ['state'=>'DERIVED_ROSTER_OFFICIAL_PROVINCE_COUNTS_RECONCILED','official_count_reconciliation'=>$roster['official_count_reconciliation'],'source_commit'=>$roster['source_commit'],'administrative_units'=>count($map),'registered_jurisdictions'=>count($mapped),'registered_seed_count'=>count($this->seeds()),'registered_seed_map'=>$mapped,'unmapped_seeds'=>$unmapped,'unregistered_administrative_units'=>count($map)-count($mapped),'official_roster_reconciliation'=>'PROVINCE_COUNTS_MATCH_INDIVIDUAL_CODES_OPEN','autonomous_scope'=>'UNASSESSED','actual_acquisition_coverage'=>'NOT_COMPUTED_FROM_REGISTRATION','production_admission'=>'DENIED'];
+        return ['state'=>'DERIVED_ROSTER_OFFICIAL_PROVINCE_COUNTS_RECONCILED','official_count_reconciliation'=>$roster['official_count_reconciliation'],'source_commit'=>$roster['source_commit'],'administrative_units'=>count($map),'registered_jurisdictions'=>count($mapped),'registered_seed_count'=>count($this->seeds())-count($central),'central_seed_count'=>count($central),'central_seed_ids'=>$central,'registered_seed_map'=>$mapped,'unmapped_seeds'=>$unmapped,'unregistered_administrative_units'=>count($map)-count($mapped),'official_roster_reconciliation'=>'PROVINCE_COUNTS_MATCH_INDIVIDUAL_CODES_OPEN','autonomous_scope'=>'UNASSESSED','actual_acquisition_coverage'=>'NOT_COMPUTED_FROM_REGISTRATION','production_admission'=>'DENIED'];
     }
     private function normalizedName(string $name):string
     {
@@ -201,7 +203,7 @@ final class OfficialSourceRegistry
         foreach($crawler->filter('a[href]') as $node){
             if(++$seen>5000)break;
             $label=trim(preg_replace('/\s+/u',' ',$node->textContent)??'');
-            if($label===''||strlen($label)>500||!preg_match('/\b(?:IPKD|PPID|JDIH|DIP|transparansi|pengelolaan keuangan daerah|informasi publik|dokumen perencanaan|dokumen penganggaran|anggaran pendapatan dan belanja daerah)\b/iu',$label))continue;
+            if($label===''||strlen($label)>500||!preg_match('/\b(?:IPKD|PPID|JDIH|DIP|transparansi|pengelolaan keuangan daerah|informasi publik|dokumen perencanaan|dokumen penganggaran|anggaran pendapatan dan belanja daerah|Bappeda|BPKAD|BPKPD|Badan Perencanaan Pembangunan Daerah|Badan Pengelolaan Keuangan(?: dan Aset)? Daerah)\b/iu',$label))continue;
             try{$u=\GuzzleHttp\Psr7\UriResolver::resolve(new \GuzzleHttp\Psr7\Uri($source),new \GuzzleHttp\Psr7\Uri(trim($node->getAttribute('href'))))->withFragment('');}catch(\Throwable){continue;}
             $target=(string)$u;$h=strtolower($u->getHost());
             if($u->getScheme()!=='https'||$u->getUserInfo()!==''||$u->getPort()!==null||!preg_match('/\A(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+go\.id\z/D',$h)||strlen($target)>4096||preg_match('/[\x00-\x20\x7f\\\\]/',$target)||rtrim($target,'/')===rtrim($source,'/'))continue;
@@ -210,7 +212,20 @@ final class OfficialSourceRegistry
             if(count($out)>=24)break;
         }
         $same=count(array_filter($out,static fn($r)=>$r['state']==='SAME_HOST_PUBLICATION_NAVIGATION_CANDIDATE'));
-        return ['state'=>$out?'DISCOVERY_CANDIDATES':'INDEX_SCHEMA_OR_EMPTY_HOLD','source_kind'=>'NATIONAL_PORTAL_NAVIGATION','jurisdiction_code'=>$row['code'],'jurisdiction'=>$row['name'],'index_url'=>$source,'index_sha256'=>$sha,'identity_state'=>$identity?'PORTAL_METADATA_NAME_MATCH':'PORTAL_METADATA_IDENTITY_UNRESOLVED','metadata_titles'=>$metadata,'same_host_links'=>$same,'cross_host_links'=>count($out)-$same,'candidates'=>array_values($out),'qualification'=>$identity&&$same>0?'PORTAL_NAVIGATION_EVIDENCE':'REVIEW_REQUIRED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $explicit=[];
+        foreach($this->seeds() as $known){
+            if($known['jurisdiction']!==$row['name'])continue;
+            foreach(array_merge([$known['url']],$known['alternate_indexes']) as $url)$explicit[$url]=$known;
+        }
+        $registeredCross=0;
+        foreach($out as &$v){
+            if($v['state']!=='CROSS_HOST_REVIEW_REQUIRED')continue;
+            $known=$explicit[$v['url']]??null;$h=parse_url($v['url'],PHP_URL_HOST);
+            if($known&&in_array($h,$known['allowed_hosts'],true)){
+                $v['state']='EXPLICIT_REGISTERED_CROSS_HOST_CANDIDATE';$registeredCross++;
+            }
+        }unset($v);
+        return ['state'=>$out?'DISCOVERY_CANDIDATES':'INDEX_SCHEMA_OR_EMPTY_HOLD','source_kind'=>'NATIONAL_PORTAL_NAVIGATION','jurisdiction_code'=>$row['code'],'jurisdiction'=>$row['name'],'index_url'=>$source,'index_sha256'=>$sha,'identity_state'=>$identity?'PORTAL_METADATA_NAME_MATCH':'PORTAL_METADATA_IDENTITY_UNRESOLVED','metadata_titles'=>$metadata,'same_host_links'=>$same,'cross_host_links'=>count($out)-$same,'candidates'=>array_values($out),'registered_cross_host_links'=>$registeredCross,'qualification'=>$identity&&($same+$registeredCross)>0?'PORTAL_NAVIGATION_EVIDENCE':'REVIEW_REQUIRED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
     /** Resume bounded navigation probes using the existing persistent frontier and immutable receipts. */
     public function probeDirectoryPortals(array $receiptPaths,SecurePublicationHttp $http,PublicationCandidateCatalogue $catalogue,PublicationFrontier $frontier,\Illuminate\Filesystem\FilesystemAdapter $disk,int $budget=4):array
@@ -291,16 +306,18 @@ final class OfficialSourceRegistry
                 if(!is_string($host)||!preg_match('/\A(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+go\.id\z/D',$host))throw new \RuntimeException('NAVIGATION_HOST_HOLD');
                 $guard=new SecurePublicationHttp;$guard->host($portalUrl,[$host]);$guard->host($nav['index_url'],[$host]);
                 foreach($nav['candidates']??[] as $v){
-                    if(($v['state']??null)!=='SAME_HOST_PUBLICATION_NAVIGATION_CANDIDATE')continue;
+                    if(!in_array($v['state']??null,['SAME_HOST_PUBLICATION_NAVIGATION_CANDIDATE','EXPLICIT_REGISTERED_CROSS_HOST_CANDIDATE'],true))continue;
                     if((string)($v['jurisdiction_code']??'')!==$code||($v['index_url']??null)!==$nav['index_url']||($v['index_sha256']??null)!==$nav['index_sha256'])throw new \RuntimeException('NAVIGATION_CANDIDATE_BINDING_HOLD');
-                    $url=$v['url'];$guard->host($url,[$host]);
+                    $url=$v['url'];$targetHost=parse_url($url,PHP_URL_HOST);$known=$registered[$url]??null;
+                    if($v['state']==='EXPLICIT_REGISTERED_CROSS_HOST_CANDIDATE'&&(!$known||$known['jurisdiction']!==$row['name']||!in_array($targetHost,$known['allowed_hosts'],true)))throw new \RuntimeException('REGISTERED_CROSS_HOST_SCOPE_HOLD');
+                    $guard->host($url,[$v['state']==='EXPLICIT_REGISTERED_CROSS_HOST_CANDIDATE'?$targetHost:$host]);
                     if(isset($seeds[$url])&&(string)$seeds[$url]['jurisdiction_code']!==$code){$conflicts[$url]=true;unset($seeds[$url]);continue;}
                     if(isset($conflicts[$url]))continue;
                     // Reuse the exact registered schema when the observed URL and jurisdiction agree.
                     // The derived seed retains the narrower exact-host policy; no inherited alternate hosts.
                     $known=$registered[$url]??null;
-                    $profile=$known&&$known['jurisdiction']===$row['name']&&in_array($host,$known['allowed_hosts'],true)?$known['kind']:'PPID';
-                    $seeds[$url]=['id'=>'national-'.$code.'-'.substr(hash('sha256',$url),0,24),'jurisdiction'=>$row['name'],'jurisdiction_code'=>$code,'kind'=>$profile,'url'=>$url,'alternate_indexes'=>[],'allowed_hosts'=>[$host],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION','directory_receipt_path'=>$dirPath,'navigation_receipt_path'=>$navPath,'portal_url'=>$portalUrl,'label'=>$v['label'],'state'=>'RECEIPT_BOUND_SOURCE_CANDIDATE'];
+                    $profile=$known&&$known['jurisdiction']===$row['name']&&in_array($targetHost,$known['allowed_hosts'],true)?$known['kind']:'PPID';
+                    $seeds[$url]=['id'=>'national-'.$code.'-'.substr(hash('sha256',$url),0,24),'jurisdiction'=>$row['name'],'jurisdiction_code'=>$code,'kind'=>$profile,'url'=>$url,'alternate_indexes'=>[],'allowed_hosts'=>[$targetHost],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION','directory_receipt_path'=>$dirPath,'navigation_receipt_path'=>$navPath,'portal_url'=>$portalUrl,'label'=>$v['label'],'state'=>'RECEIPT_BOUND_SOURCE_CANDIDATE'];
                 }
             }catch(\Throwable $e){
                 $holds[]=['jurisdiction_code'=>$code,'reason'=>preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'NAVIGATION_SEED_UNCLASSIFIED_HOLD'];

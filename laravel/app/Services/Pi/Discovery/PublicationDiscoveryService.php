@@ -68,7 +68,7 @@ final class PublicationDiscoveryService
             // They never bypass the exact host, robots, DNS, TLS, transfer or quarantine gates.
             foreach($seed['observed_documents']??[] as $v){
                 $this->http->host($v['url'],$allowed);$this->http->host($v['publisher_reference'],$allowed);
-                if(!preg_match('~\.pdf\z~i',parse_url($v['url'],PHP_URL_PATH)??'')||!preg_match('/\A20\d{2}-\d{2}-\d{2}\z/D',$v['observed_on'])||$v['observation_scope']!=='PUBLIC_OFFICIAL_PDF_HEADER_OBSERVED_BYTES_NOT_VERIFIED')throw new \RuntimeException('OBSERVED_DOCUMENT_SCOPE_HOLD');
+                if(!preg_match('~\.pdf\z~i',parse_url($v['url'],PHP_URL_PATH)??'')||!preg_match('/\A20\d{2}-\d{2}-\d{2}\z/D',$v['observed_on'])||!in_array($v['observation_scope'],['PUBLIC_OFFICIAL_PDF_HEADER_OBSERVED_BYTES_NOT_VERIFIED','PUBLIC_OFFICIAL_SEARCH_INDEX_LINK_BYTES_NOT_VERIFIED'],true))throw new \RuntimeException('OBSERVED_DOCUMENT_SCOPE_HOLD');
                 $this->frontier->enqueue($state,'DOCUMENT',$v['url'],$v+['index_url'=>$seed['url'],'discovery_method'=>'EXPLICIT_OBSERVED_OFFICIAL_LINK','rights'=>'UNASSESSED','extraction_authorized'=>false]);
             }
             $this->frontier->save($disk,$state);
@@ -84,7 +84,7 @@ final class PublicationDiscoveryService
                     $receipt['seed_id']=$seed['id'];$receipt['jurisdiction']=$seed['jurisdiction'];$receipt['requested_url']=$url;$receipt['redirect_trail']=$r['redirect_trail'];
                     if(isset($seed['navigation_receipt_path']))$receipt['navigation_binding']=['directory_receipt_path'=>$seed['directory_receipt_path'],'navigation_receipt_path'=>$seed['navigation_receipt_path'],'jurisdiction_code'=>$seed['jurisdiction_code'],'portal_url'=>$seed['portal_url']];
                     // Service rules use the observation date, not the document's fiscal year.
-                    $receipt['publication_service_rules']=$this->registry->publicationServiceRules(date('Y-m-d',$now),'REGENCY_OR_CITY');
+                    $receipt['publication_service_rules']=$this->registry->publicationServiceRules(date('Y-m-d',$now),$seed['body_scope']??'REGENCY_OR_CITY');
                     if(($seed['jurisdiction_code']??null)&&strlen((string)$seed['jurisdiction_code'])===2)$receipt['publication_service_rules']=$this->registry->publicationServiceRules(date('Y-m-d',$now),'PROVINCE');
                     // Provision links guide discovery; they are never legal findings.
                     foreach($receipt['candidates'] as &$candidate){

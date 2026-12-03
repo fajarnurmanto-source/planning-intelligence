@@ -154,6 +154,7 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertSame(552,$r['administrative_units']);
         self::assertSame(6,$r['registered_jurisdictions']);
         self::assertSame(12,$r['registered_seed_count']);
+        self::assertSame(1,$r['central_seed_count']);
         self::assertSame('ALL_38_PROVINCE_COUNTS_RECONCILED',$r['official_count_reconciliation']['state']);
         self::assertSame(546,$r['unregistered_administrative_units']);
         self::assertSame([], $r['unmapped_seeds']);
@@ -346,6 +347,23 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertSame($p,$r['previous_receipt_path']);self::assertSame($first['sha256'],$r['prior_sha256']);self::assertNotSame($p,$q);
         $files[$p].=' ';
         $this->expectExceptionMessage('OBSERVATION_PREDECESSOR_HASH_HOLD');$c->persistObservation('bantul-ipkd',$key,$item,$second,3,$disk);
+    }
+    public function testCentralPlanningSeedAndExplicitRegisteredOpdNavigation():void
+    {
+        $r=new OfficialSourceRegistry;
+        $central=$r->get('bappenas-jdih-national-planning');
+        self::assertSame('MINISTRY',$central['body_scope']);
+        self::assertSame(['jdih.bappenas.go.id'],$central['allowed_hosts']);
+        $h=new \App\Services\Pi\Discovery\PublicationIdentityHints;
+        self::assertSame(['RPJPN'],$h->classify('Rencana Pembangunan Jangka Panjang Nasional 2025–2045','')['type_candidates']);
+        self::assertSame(['RKPD'],$h->classify('Rencana Kerja Pemerintah Daerah 2026','')['type_candidates']);
+        self::assertSame(['RKP'],$h->classify('Rencana Kerja Pemerintah 2026','')['type_candidates']);
+        $portal=['state'=>'DIRECTORY_PORTAL_CANDIDATE','jurisdiction_code'=>'3471','jurisdiction'=>'Kota Yogyakarta','url'=>'https://jogjakota.go.id'];
+        $html='<title>Pemerintah Kota Yogyakarta</title><a href="https://bappeda.jogjakota.go.id/page/index/daftar-informasi-publik">Bappeda DIP</a><a href="https://other.jogjakota.go.id/ppid">PPID</a>';
+        $d=$r->portalIndexCandidates($portal,$html,'https://jogjakota.go.id/');
+        self::assertSame('PORTAL_NAVIGATION_EVIDENCE',$d['qualification']);
+        self::assertSame('EXPLICIT_REGISTERED_CROSS_HOST_CANDIDATE',$d['candidates'][0]['state']);
+        self::assertSame('CROSS_HOST_REVIEW_REQUIRED',$d['candidates'][1]['state']);
     }
     public function testOutgoingUrlPolicy():void
     {

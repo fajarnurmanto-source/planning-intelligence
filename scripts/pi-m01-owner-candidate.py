@@ -37,11 +37,12 @@ files=['composer.json','composer.lock','routes/console.php','config/pi_discovery
        'app/Jobs/Pi/DiscoverOfficialPublications.php',
        'app/Services/Pi/Development/FullDocumentInventory.php',
        'app/Services/Pi/Development/DocumentEvidenceCatalogue.php',
+       'app/Services/Pi/Development/DocumentEvidenceBenchmark.php',
        'app/Services/Pi/Development/OfficeDocumentEvidence.php',
        'resources/pi/publication-source-candidates.json','resources/pi/publication-obligation-registry.json']
 discovery=['OfficialIndexParser','OfficialSourceRegistry','PublicationCandidateCatalogue','PublicationDiscoveryService','PublicationFrontier','PublicationIdentityHints','SecurePublicationHttp']
 files += ['app/Services/Pi/Discovery/'+n+'.php' for n in discovery]
-assert len(files)==17
+assert len(files)==18
 out.mkdir(parents=True,exist_ok=False)
 manifest=[]
 old_paths=set(git(baseline,'ls-tree','-r','--name-only','HEAD','laravel').decode().splitlines())
