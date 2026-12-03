@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "EXACT_REGISTERED_PROFILE_REUSE_AND_STRICT_NAVIGATION_PDF_ACQUISITION_GATE_IMPLEMENTED_PENDING"
+      "state": "REAL_RECEIPT_BOUND_NATIONAL_NAVIGATION_TO_TWO_VERIFIED_PDFS_PASS_BOUNDED_NATIONAL_COVERAGE_OPEN"
     },
     {
       "id": "M01.09",
@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "FRAMEWORK_SECURITY_PAYLOAD_AND_HOSTED_OFFLINE_STAGING_PASS_OWNER_STAGING_CUTOVER_OPEN"
+      "state": "OWNER_OFFLINE_FRAMEWORK_STAGING_PASS_CUTOVER_QUALIFICATION_AND_OPERATIONAL_ACCEPTANCE_OPEN"
     },
     {
       "id": "M01.12",
@@ -190,12 +190,13 @@
       "second_verified_children": 2
     },
     "latest_source_candidate": {
-      "commit": "6f8196bac30f099834639fa74038dd530382e788",
-      "oss_run": 47056547488,
+      "commit": "a7d4633b8ac0185d9c77e3c411025a826459a32a",
+      "oss_run": 47058146219,
       "oss_state": "PASS",
-      "real_run": 47056547626,
+      "real_run": 47058146038,
       "real_state": "completed",
-      "real_conclusion": "failure"
+      "real_conclusion": "failure",
+      "failure": "Gunungkidul TRANSFER_TIMEOUT"
     },
     "next_regional_pair": {
       "bima": "Four exact observed original/amendment parent and annex URLs; quarantine only; no content rights or relation inferred",
@@ -301,21 +302,22 @@
           "composer_lock": "3d5fba5cd2948e024a8992ff5432587fddc70c78b86cf501d90bfc1de7a2df6b",
           "framework_zip": "756d3810b3824b51ed746512fe3a96eb683e259553d6c42639f0afb68449fc51"
         },
-        "owner_staging": "REQUIRED",
-        "cutover": "NOT_AUTHORIZED",
+        "owner_staging": "PASS_OWNER_REPORTED",
+        "cutover": "NEW_TRANSACTION_QUALIFICATION_PENDING",
         "staging_commit": "11bbe0eb71e7fb265a3fe0d4404f445ec950944b",
         "staging_run": 47057265545,
-        "staging_job": 144083664221
+        "staging_job": 144083664221,
+        "owner_stage": "D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\1b8172d408d74ff2baf8d41ede825c5c",
+        "autoload_classes": 8062
       }
     },
     "national_navigation_batch": {
-      "commit": "ba414b584564da3e54841188a678be05cbf3b06f",
-      "run": 47054413563,
-      "state": "REAL_SOURCE_CANDIDATE_BINDING_PASS_ACQUISITION_OPEN",
-      "source_candidates": 3,
-      "attempted": 2,
-      "hash_verified": 0,
-      "next_candidate": "Reuse exact registered schema without broadening allowed hosts; test all bounded derived candidates and follow resolved children after natural cooldown; require at least one independently hash-verified PDF, not only queue entries"
+      "commit": "a7d4633b8ac0185d9c77e3c411025a826459a32a",
+      "run": 47058146038,
+      "state": "PASS_BOUNDED_REAL_ACQUISITION",
+      "bantul_candidates": 1360,
+      "verified_across_batches": 2,
+      "overall_run": "FAIL_GUNUNGKIDUL_TRANSFER_TIMEOUT"
     },
     "real_regional_version": {
       "commit": "0f4b6aced3ba2b35e7c6d9b8553d34d3fb9e9cf4",

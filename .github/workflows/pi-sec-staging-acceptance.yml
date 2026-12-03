@@ -2,7 +2,7 @@ name: PI SEC-001 Windows offline staging acceptance
 on:
   push:
     branches: [codex/pi-oss-qualification-20261129, codex/pi-core-w1-document-intelligence]
-    paths: ['.github/workflows/pi-sec-staging-acceptance.yml','scripts/pi-sec-stage-payload.ps1','scripts/pi-sec-ci-offline-composer.ps1','scripts/pi-sec-ci-cutover-transaction.ps1','scripts/pi-sec-framework-staging.ps1']
+    paths: ['.github/workflows/pi-sec-staging-acceptance.yml','scripts/pi-sec-stage-payload.ps1','scripts/pi-sec-ci-offline-composer.ps1','scripts/pi-sec-ci-cutover-transaction.ps1','scripts/pi-sec-framework-staging.ps1','scripts/pi-sec-framework-cutover.ps1']
 permissions:
   contents: read
   actions: read
@@ -105,7 +105,7 @@ jobs:
   framework-staging:
     if: github.ref == 'refs/heads/codex/pi-core-w1-document-intelligence'
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -176,3 +176,29 @@ jobs:
           $out=@(& ./current/scripts/pi-sec-framework-staging.ps1 -FixtureRoot $fixture -Stage $stage -Php $php -ComposerPhar $phar)
           $out|Write-Host
           if($out -notcontains 'PI_SEC_FRAMEWORK_STAGING=PASS' -or $out -notcontains 'PI_SEC_BASELINE_UNCHANGED=PASS'){throw 'FRAMEWORK_STAGING_ACCEPTANCE_HOLD'}
+
+          "PI_SEC_FRAMEWORK_FIXTURE=$fixture" >> $env:GITHUB_ENV
+          "PI_SEC_FRAMEWORK_STAGE=$stage" >> $env:GITHUB_ENV
+      - name: Qualify exact framework cutover and rollback across six mutation boundaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $fixture=$env:PI_SEC_FRAMEWORK_FIXTURE
+          $stage=$env:PI_SEC_FRAMEWORK_STAGE
+          $app=Join-Path $fixture 'laravel'
+          [IO.File]::WriteAllText((Join-Path $fixture 'launcher.fixture'),'SYNTHETIC_LAUNCHER')
+          [IO.File]::WriteAllText((Join-Path $app '.env'),'SYNTHETIC_ONLY')
+          $db=Join-Path $app 'database\database.sqlite'
+          if(Test-Path -LiteralPath $db){throw 'FIXTURE_DATABASE_EXISTS_HOLD'}
+          & php -r '$d=new SQLite3($argv[1]);$d->exec("CREATE TABLE users(id INTEGER PRIMARY KEY)");$d->exec("INSERT INTO users VALUES(1)");$d->close();' $db
+          if($LASTEXITCODE -ne 0){throw 'FIXTURE_DATABASE_HOLD'}
+          # Reuse the exact owner transaction implementation; negative cases restore baseline.
+          foreach($point in 1..6){
+            $r=@(& ./current/scripts/pi-sec-framework-cutover.ps1 -FixtureRoot $fixture -FixtureStage $stage -Apply -InjectFailureAfter $point)
+            $r|Write-Host
+            if($r -notcontains "PI_SEC_FRAMEWORK_ROLLBACK_$point=PASS"){throw "FRAMEWORK_ROLLBACK_HOLD:$point"}
+          }
+          $r=@(& ./current/scripts/pi-sec-framework-cutover.ps1 -FixtureRoot $fixture -FixtureStage $stage -Apply)
+          $r|Write-Host
+          if($r -notcontains 'PI_SEC_PROTECTED_CUTOVER=PASS' -or $r -notcontains 'PI_SEC_AUTOLOAD_SMOKE=PASS'){throw 'FRAMEWORK_TRANSACTION_HOLD'}
+          Write-Host 'PI_SEC_FRAMEWORK_TRANSACTION_MATRIX=PASS'

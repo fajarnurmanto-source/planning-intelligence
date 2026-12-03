@@ -205,7 +205,7 @@
       "name": "National jurisdiction coverage",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "TWO_PORTAL_NAVIGATION_RECEIPTS_THREE_SOURCE_CANDIDATES_NO_DOCUMENT_ACQUISITION_IN_BATCH"
+      "evidence_state": "REAL_RECEIPT_BOUND_NATIONAL_NAVIGATION_TO_TWO_VERIFIED_PDFS_PASS_BOUNDED_NATIONAL_COVERAGE_OPEN"
     },
     {
       "id": "M01.09",
@@ -226,7 +226,7 @@
       "name": "Rate/access restrictions",
       "status": "OPEN_OR_PARTIAL",
       "classification": "FUTURE_RISK",
-      "evidence_state": "FRAMEWORK_SECURITY_PAYLOAD_AND_HOSTED_OFFLINE_STAGING_PASS_OWNER_STAGING_CUTOVER_OPEN"
+      "evidence_state": "OWNER_OFFLINE_FRAMEWORK_STAGING_PASS_CUTOVER_QUALIFICATION_AND_OPERATIONAL_ACCEPTANCE_OPEN"
     },
     {
       "id": "M01.12",
@@ -249,16 +249,14 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: real content identity/version and separate annex candidate PASS bounded; real national navigation 2 portals, 3 derived source candidates, 2 attempted, 0 acquired; real corpus overall FAIL; obligation applicability, alternative identity, national roster and qualified source/history coverage, scheduler/change event, security runtime still OPEN. Owner security-only payload and hosted offline staging PASS; owner staging required, guarded cutover not authorized. PI-DD-001 §4.6 item 8 requires proactive essential owner acceptance instructions.",
+  "active_priority": "M01: owner framework staging PASS; qualify framework-only transaction before owner cutover and operational acceptance. National receipt-bound acquisition PASS 2 PDFs; real CI overall FAIL Gunungkidul timeout; national coverage, obligations, alternative identity and monitoring assurance still OPEN.",
   "current_source_observation": {
-    "head": "11bbe0eb71e7fb265a3fe0d4404f445ec950944b",
-    "verified_implementation": "6f8196bac30f099834639fa74038dd530382e788",
+    "head": "a7d4633b8ac0185d9c77e3c411025a826459a32a",
     "ci": [
-      47056547488,
-      47056547626,
-      47057265545
+      47058146219,
+      47058146038
     ],
-    "scope": "bounded scoped content and separate annex PASS; hosted framework staging PASS; real corpus FAIL, owner runtime and national acquisition open",
-    "closure": "OPEN"
+    "closure": "OPEN",
+    "scope": "owner staging receipt plus bounded derived-source acquisition; new cutover pending qualification"
   }
 }
