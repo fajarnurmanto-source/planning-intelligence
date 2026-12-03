@@ -182,9 +182,9 @@
     {
       "id": "M01.05",
       "name": "Official alternative source resolution",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "OPEN_DIFFERENT_BYTES_ALTERNATE_CONTENT_IDENTITY"
+      "evidence_state": "PASS_REAL_DISTINCT_REPRESENTATIONS_SAME_CONTENT_HEADER_AND_THREE_PAGE_SAMPLE"
     },
     {
       "id": "M01.06",
@@ -210,9 +210,9 @@
     {
       "id": "M01.09",
       "name": "Publication monitoring",
-      "status": "OPEN_OR_PARTIAL",
+      "status": "PASS_REPRESENTATIVE_CAPABILITY",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "PARTIAL_HISTORY_REFRESH_AND_REGISTRATION_PASS_OWNER_EXECUTION_OPEN"
+      "evidence_state": "PASS_REAL_SCHEDULED_EVENT_CONTROLLED_CHANGE_AND_HASH_HISTORY"
     },
     {
       "id": "M01.10",
@@ -249,17 +249,14 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: representative capability scope active. Remaining alternate content identity, scheduler execution/control and owner overlay acceptance. National bulk acquisition is operational backlog, not closure gate. Owner security PASS; retain actual failed runs.",
+  "active_priority": "M01 12/12 representative capability PASS; owner preflight 18/18, hosted offline stage PASS, owner isolated staging and qualified protected cutover remain; no national bulk acquisition prerequisite. Latest broad corpus repeat FAIL retained, no override.",
   "current_source_observation": {
-    "commit": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
-    "oss_run": 47107866475,
-    "oss_tests": 27,
-    "oss_assertions": 155,
-    "owner_hosted_run": 47107866760,
-    "owner_hosted_state": "PASS",
-    "owner_actual_deployment": "NONE",
-    "real_run": 47107866489,
-    "real_state": "PENDING_AT_CHECK",
-    "closure": "OPEN"
+    "commit": "21009dab26990371512cefe72db845c5a676cb9c",
+    "capability": "PASS_12_OF_12",
+    "owner_preflight": "PASS_18_OF_18",
+    "hosted_stage_run": 47114848888,
+    "transaction_run": 47115412566,
+    "owner_runtime_deployment": "NONE",
+    "closure": "OPEN_OWNER_INTEGRATION"
   }
 }

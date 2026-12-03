@@ -2,7 +2,7 @@
   "schema": "PI_M01_CLOSURE_MATRIX_V1",
   "baseline": "2cf3c603afa21f423bccfb39f629bcfc9d4c729d",
   "baseline_ci": 46895901491,
-  "closure": "OPEN_REQUIRED_CAPABILITY_AND_OWNER_INTEGRATION_GATES_ONLY",
+  "closure": "CAPABILITY_12_OF_12_PASS_OWNER_RUNTIME_INTEGRATION_OPEN",
   "criteria": [
     {
       "id": "M01.01",
@@ -31,7 +31,7 @@
     {
       "id": "M01.05",
       "required": "Alternative official sources with verified identity",
-      "state": "OPEN_DIFFERENT_BYTES_ALTERNATE_CONTENT_IDENTITY",
+      "state": "PASS_REAL_DISTINCT_REPRESENTATIONS_SAME_CONTENT_HEADER_AND_THREE_PAGE_SAMPLE",
       "previous_evidence_state": "LOCAL_JDIH_INDEX_SCHEMA_HOLD_EXPLICIT_OBSERVED_PDF_FALLBACK_PENDING"
     },
     {
@@ -55,7 +55,7 @@
     {
       "id": "M01.09",
       "required": "Verified unchanged real refresh, controlled changed-byte history and actual scheduled execution on isolated/runtime-supported configuration",
-      "state": "PARTIAL_HISTORY_REFRESH_AND_REGISTRATION_PASS_OWNER_EXECUTION_OPEN",
+      "state": "PASS_REAL_SCHEDULED_EVENT_CONTROLLED_CHANGE_AND_HASH_HISTORY",
       "previous_evidence_state": "HASH_LINKED_HISTORY_AND_HOSTED_SCHEDULER_REGISTRATION_PASS_REAL_CHANGE_OWNER_ACTIVATION_OPEN"
     },
     {
@@ -117,7 +117,7 @@
     },
     "candidate_acceptance": "PASS_BOUNDED",
     "next_candidate_acceptance": "OSS_AND_HOSTED_OWNER_FIXTURE_PASS_REAL_CORPUS_PENDING_OWNER_PREFLIGHT_OPEN",
-    "full_m01_acceptance": "OPEN",
+    "full_m01_acceptance": "OPEN_OWNER_INTEGRATION_ONLY",
     "security_content_candidate": {
       "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
       "sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262",
@@ -454,7 +454,7 @@
       "artifact_compliance": "NOT_ASSESSED"
     },
     "alternate_identity": {
-      "state": "TWO_REAL_OFFICIAL_REPRESENTATIONS_DIFFERENT_HASHES_CONTENT_IDENTITY_OPEN",
+      "state": "PASS_SAME_INSTRUMENT_CONTENT_HEADER_DISTINCT_REPRESENTATIONS",
       "bpk_run": 47066947110,
       "local_metadata": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3653",
       "observed_download": "https://jdih.jogjakota.go.id/index.php/Pages/download_file/l6aWng70k3R3D70k3R3D",
@@ -466,10 +466,23 @@
       "local_jdih_sha256": "979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84",
       "local_jdih_url": "https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf",
       "byte_match": false,
-      "content_equivalence": "NOT_ASSESSED"
+      "content_equivalence": "FULL_NOT_ASSESSED",
+      "focused_run": 47110771208,
+      "focused_job": 144268643118,
+      "sample_text_equal": true,
+      "sample_pages": [
+        1,
+        3
+      ],
+      "physical_pages": 1586,
+      "independent_scans_exit": [
+        0,
+        0
+      ],
+      "identity_key": "681575281db5e351fdc8928a597ed9f68444636f09a830245e86d9daeca8ed95"
     },
     "owner_m01_candidate": {
-      "state": "HOSTED_WINDOWS_LINUX_SOURCE_OVERLAY_PASS_OWNER_PREFLIGHT_AND_STAGING_OPEN",
+      "state": "OWNER_PREFLIGHT_PASS_HOSTED_OFFLINE_STAGE_PASS_OWNER_STAGE_OPEN",
       "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
       "baseline_packages": 119,
       "target_packages": 122,
@@ -502,7 +515,31 @@
         "digest": "sha256:afe7f48251faff0158163f392202f13f4ac4cfa13791c7fa5725feaf65b00b68",
         "scope": "SOURCE_AND_LOCK_ONLY"
       },
-      "runtime_deployment": "NOT_AUTHORIZED_OR_PERFORMED"
+      "runtime_deployment": "NOT_PERFORMED",
+      "owner_preflight": {
+        "state": "PASS_OWNER_REPORTED",
+        "files_pass": 18,
+        "files_hold": 0,
+        "manifest": "PASS",
+        "stage": "D:\\Research\\PlanningIntelligence\\PI_M01_STAGING\\c38bbc38791a4b82827689e7e1e2c2f9",
+        "production_mutation": "NONE"
+      },
+      "offline_stage": {
+        "commit": "2a2d8d9fe052e339878ca3a1086c42282fef0f68",
+        "run": 47114848888,
+        "job": 144282960577,
+        "state": "PASS",
+        "script_blob": "9a4b0b50e4c198cafd221f559052bded8c149b76",
+        "archive_manifest_sha256": "003434a302e0c9fcd89de7434e620b1002cc5728dcf4de148ca0d332ba1095df",
+        "artifact": 15725170552,
+        "added_packages": 3
+      },
+      "transaction": {
+        "commit": "21009dab26990371512cefe72db845c5a676cb9c",
+        "run": 47115412566,
+        "state": "IN_PROGRESS_AT_CHECK"
+      },
+      "owner_stage": "NOT_PERFORMED"
     },
     "central_and_opd": {
       "state": "CENTRAL_SEED_AND_EXACT_REGISTERED_OPD_LINK_POLICY_OSS_PASS_REAL_ACQUISITION_OPEN",
@@ -527,9 +564,9 @@
       "not_closure_gates": true,
       "scope_note": "No blanket rights or authenticity; operational backlog does not excuse missing capability.",
       "remaining_acceptance": [
-        "M01.05 alternate independently scanned content identity",
-        "M01.09 actual bounded scheduler execution and controlled change evidence",
-        "owner M01 exact overlay staging, protected integration and operational smoke"
+        "Owner exact overlay offline staging",
+        "Qualified protected transaction and owner integration",
+        "Owner operational acceptance"
       ]
     },
     "previous_real_candidate": {
@@ -537,6 +574,29 @@
       "run": 47105651767,
       "overall": "FAIL",
       "reason": "Tapteng reacquisition timeout and alternate different bytes; historical separate annex PASS retained; Gunungkidul fallback PASS 2 PDFs"
+    },
+    "scheduler": {
+      "commit": "703f425e367b13948727afee3d42cce1c05693b2",
+      "run": 47114676997,
+      "state": "PASS_ACTUAL_LARAVEL_SCHEDULED_EVENT_WITH_CONTROLLED_PRIOR",
+      "seed": "yogyakarta-bappeda-dip",
+      "candidates": 5,
+      "candidate_change": "CHANGED",
+      "prior_fixture_only": true,
+      "observation_chain": "PASS",
+      "actual_publisher_change": "NOT_ASSERTED",
+      "quarantine": "DISABLED",
+      "owner_persistent_activation": "NOT_PERFORMED"
+    },
+    "latest_real_repeat": {
+      "run": 47110771186,
+      "state": "FAIL",
+      "holds": [
+        "TAPTENG_PAIR_REACQUISITION",
+        "EXACT_BYTE_ALTERNATE_IDENTITY",
+        "BIMA_PAIR"
+      ],
+      "scope": "Historical representative annex proof and independent focused content identity PASS retained; latest repeated corpus not claimed PASS"
     }
   }
 }
