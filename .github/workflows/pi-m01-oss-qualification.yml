@@ -37,3 +37,27 @@ jobs:
       - name: Verify dependency files unchanged
         if: always()
         run: git diff --exit-code -- laravel/composer.json laravel/composer.lock
+  security-lock-candidate:
+    needs: qualification
+    if: always() && needs.qualification.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Resolve targeted Laravel security lock in isolated checkout
+        working-directory: laravel
+        run: |
+          set -eu
+          php -r '$l=json_decode(file_get_contents("composer.lock"),true,512,JSON_THROW_ON_ERROR);foreach($l["packages"] as $p)if($p["name"]==="laravel/framework"){if(version_compare(ltrim($p["version"],"v"),"13.43.0",">="))exit(2);exit(0);}exit(3);'
+          composer --no-plugins --no-scripts require 'laravel/framework:^13.43' --no-update --no-interaction
+          composer --no-plugins --no-scripts update 'laravel/framework:13.43.0' --with-all-dependencies --minimal-changes --no-install --no-interaction --no-progress
+          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+          git diff --check -- composer.json composer.lock
+          echo PI_SECURITY_LOCK_DIFF_BEGIN
+          git diff --no-ext-diff --no-color -- composer.json composer.lock
+          echo PI_SECURITY_LOCK_DIFF_END
+          sha256sum composer.json composer.lock
+          echo PI_SECURITY_LOCK_CANDIDATE=PASS_RESOLUTION_AND_AUDIT

@@ -6,6 +6,8 @@ on:
       - '.github/workflows/pi-m01-real-acceptance.yml'
       - 'scripts/pi-m01-real-acceptance.php'
       - 'scripts/pi-m01-content-acceptance.php'
+      - 'laravel/composer.json'
+      - 'laravel/composer.lock'
       - 'laravel/app/Services/Pi/Discovery/**'
   workflow_dispatch:
 permissions:
@@ -22,6 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Locked dependencies
+        id: locked_deps
         working-directory: laravel
         run: |
           composer --no-plugins --no-scripts validate --no-check-publish --check-lock
@@ -68,7 +71,7 @@ jobs:
           php scripts/pi-m01-real-acceptance.php ppid 2>&1 | tee "$RUNNER_TEMP/pi-m01-ppid.log"
           grep -Exq 'PI_M01_PPID=(PASS_BOUNDED_DISCOVERY|PASS_OPD_ALTERNATE_ONLY)' "$RUNNER_TEMP/pi-m01-ppid.log"
       - name: Independent real DIP and regional detail catalogue acceptance
-        if: success() || failure()
+        if: (success() || failure()) && steps.locked_deps.conclusion == 'success'
         env:
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

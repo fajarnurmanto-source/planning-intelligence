@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "REAL_PINNED_REGULATION_CLAMAV_AND_SCOPED_RIGHTS_QA_PASS_BOUNDED_GENERAL_ASSURANCE_OPEN"
+      "state": "SECURITY_ADVISORY_LOCKED_FRAMEWORK_HOLD_TARGETED_RESOLUTION_PENDING"
     },
     {
       "id": "M01.12",
@@ -249,6 +249,17 @@
           "PORTAL_PROBE_526_URLS_0_QUALIFIED_FIRST_6"
         ]
       }
-    ]
+    ],
+    "security_lock": {
+      "commit": "149b177c0f94cfa022e48c66070d7b69deeb5797",
+      "oss_run": 47053181541,
+      "real_run": 47053181449,
+      "advisory": "GHSA-cq3g-fj94-c8p3",
+      "cve": "CVE-2026-142611",
+      "affected": "laravel/framework v13.40.0",
+      "target": "v13.43.0",
+      "state": "LOCK_AUDIT_FAILED_NO_INSTALL",
+      "production_mutation": "NONE"
+    }
   }
 }
