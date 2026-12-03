@@ -205,14 +205,14 @@
       "name": "National jurisdiction coverage",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "OFFICIAL_ALL_38_PROVINCE_COUNTS_RECONCILED_ACTUAL_LOCAL_COVERAGE_IMPLEMENTED_FULL_ACQUISITION_OPEN"
+      "evidence_state": "OFFICIAL_COUNTS_RECONCILED_CENTRAL_AND_REGISTERED_OPD_SEEDS_ADDED_OSS_PASS_FULL_ACQUISITION_OPEN"
     },
     {
       "id": "M01.09",
       "name": "Publication monitoring",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "IMMUTABLE_HASH_LINKED_OBSERVATION_HISTORY_IMPLEMENTED_REAL_REFRESH_REQUALIFICATION_OPEN"
+      "evidence_state": "HASH_LINKED_HISTORY_AND_HOSTED_SCHEDULER_REGISTRATION_PASS_REAL_CHANGE_OWNER_ACTIVATION_OPEN"
     },
     {
       "id": "M01.10",
@@ -251,12 +251,15 @@
   },
   "active_priority": "M01: source-only candidate adds official provincial count reconciliation, actual per-jurisdiction local coverage, immutable observation chain, exact observed JDIH PDF fallback and Gunungkidul historical archive fallback, bounded Tapteng retry; CI pending. Full national history/individual roster/coverage, owner M01 integration and broader rights remain OPEN. Owner Laravel security operational PASS.",
   "current_source_observation": {
-    "head": "a7d4633b8ac0185d9c77e3c411025a826459a32a",
-    "ci": [
-      47058146219,
-      47058146038
-    ],
-    "closure": "OPEN",
-    "scope": "owner staging receipt plus bounded derived-source acquisition; new cutover pending qualification"
+    "commit": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+    "oss_run": 47107866475,
+    "oss_tests": 27,
+    "oss_assertions": 155,
+    "owner_hosted_run": 47107866760,
+    "owner_hosted_state": "PASS",
+    "owner_actual_deployment": "NONE",
+    "real_run": 47107866489,
+    "real_state": "PENDING_AT_CHECK",
+    "closure": "OPEN"
   }
 }

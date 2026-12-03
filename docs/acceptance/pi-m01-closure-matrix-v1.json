@@ -42,12 +42,12 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "OFFICIAL_ALL_38_PROVINCE_COUNTS_RECONCILED_ACTUAL_LOCAL_COVERAGE_IMPLEMENTED_FULL_ACQUISITION_OPEN"
+      "state": "OFFICIAL_COUNTS_RECONCILED_CENTRAL_AND_REGISTERED_OPD_SEEDS_ADDED_OSS_PASS_FULL_ACQUISITION_OPEN"
     },
     {
       "id": "M01.09",
       "required": "Scheduled refresh and verified change detection",
-      "state": "IMMUTABLE_HASH_LINKED_OBSERVATION_HISTORY_IMPLEMENTED_REAL_REFRESH_REQUALIFICATION_OPEN"
+      "state": "HASH_LINKED_HISTORY_AND_HOSTED_SCHEDULER_REGISTRATION_PASS_REAL_CHANGE_OWNER_ACTIVATION_OPEN"
     },
     {
       "id": "M01.10",
@@ -100,7 +100,7 @@
       "hash_verified": 2
     },
     "candidate_acceptance": "PASS_BOUNDED",
-    "next_candidate_acceptance": "PENDING_DIRECT_OBSERVED_FALLBACK_ARCHIVE_AND_HASH_LINKED_OBSERVATIONS",
+    "next_candidate_acceptance": "OSS_AND_HOSTED_OWNER_FIXTURE_PASS_REAL_CORPUS_PENDING_OWNER_PREFLIGHT_OPEN",
     "full_m01_acceptance": "OPEN",
     "security_content_candidate": {
       "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
@@ -197,20 +197,17 @@
       "second_verified_children": 2
     },
     "latest_source_candidate": {
-      "commit": "7c0391b22baaaffda163ddb39ab88edefe65de21",
-      "oss_run": 47101844495,
+      "commit": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+      "oss_run": 47107866475,
       "oss_state": "PASS",
-      "tests": 24,
-      "assertions": 136,
-      "real_run": 47101844383,
-      "real_state": "completed",
-      "real_conclusion": "failure",
-      "holds": [
-        "GUNUNGKIDUL_PDF_TRANSFER_TIMEOUT",
-        "TAPTENG_TWO_PDF_TRANSFER_TIMEOUT",
-        "BPK_HTTP_MEDIA_HOLD",
-        "LOCAL_JDIH_INDEX_SCHEMA_HOLD"
-      ]
+      "tests": 27,
+      "assertions": 155,
+      "phpunit_notices": 2,
+      "composer_advisories": 0,
+      "real_run": 47107866489,
+      "real_state": "PENDING_AT_CHECK",
+      "previous_real_run": 47105651767,
+      "previous_real_state": "IN_PROGRESS_AT_CHECK"
     },
     "next_regional_pair": {
       "bima": "Four exact observed original/amendment parent and annex URLs; quarantine only; no content rights or relation inferred",
@@ -450,7 +447,7 @@
       "byte_identity": "NOT_YET_VERIFIED"
     },
     "owner_m01_candidate": {
-      "state": "STRICT_SOURCE_OVERLAY_AND_HOSTED_WINDOWS_LINUX_FIXTURE_QUALIFICATION_IMPLEMENTED_PENDING",
+      "state": "HOSTED_WINDOWS_LINUX_SOURCE_OVERLAY_PASS_OWNER_PREFLIGHT_AND_STAGING_OPEN",
       "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
       "baseline_packages": 119,
       "target_packages": 122,
@@ -459,9 +456,43 @@
         "spatie/robots-txt",
         "symfony/dom-crawler"
       ],
-      "scope_files": 17,
+      "scope_files": 18,
       "production_mutation": "NONE",
-      "scheduler_activation": "NOT_AUTHORIZED"
+      "scheduler_activation": "NOT_AUTHORIZED",
+      "commit": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+      "hosted_run": 47107866760,
+      "hosted_jobs": [
+        144258374799,
+        144258375276
+      ],
+      "per_os": {
+        "unit_tests": 50,
+        "unit_assertions": 266,
+        "regression_tests": 14,
+        "regression_assertions": 176,
+        "disabled_scheduler_events": 0,
+        "enabled_scheduler_events": 16,
+        "network_executed": false
+      },
+      "artifact": {
+        "id": 15718903180,
+        "name": "pi-m01-owner-source-candidate",
+        "digest": "sha256:afe7f48251faff0158163f392202f13f4ac4cfa13791c7fa5725feaf65b00b68",
+        "scope": "SOURCE_AND_LOCK_ONLY"
+      },
+      "runtime_deployment": "NOT_AUTHORIZED_OR_PERFORMED"
+    },
+    "central_and_opd": {
+      "state": "CENTRAL_SEED_AND_EXACT_REGISTERED_OPD_LINK_POLICY_OSS_PASS_REAL_ACQUISITION_OPEN",
+      "central_seed": "bappenas-jdih-national-planning",
+      "catalogues": [
+        "https://jdih.bappenas.go.id/peraturan/undangundang",
+        "https://jdih.bappenas.go.id/peraturan/peraturanpresiden"
+      ],
+      "publisher_indexed_pdf": "https://jdih.bappenas.go.id/data/peraturan/2024uu059.pdf",
+      "source_bytes": "NOT_VERIFIED",
+      "central_excluded_from_regional_denominator": true,
+      "unknown_cross_hosts": "REVIEW_REQUIRED"
     }
   }
 }
