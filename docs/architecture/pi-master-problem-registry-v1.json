@@ -226,7 +226,7 @@
       "name": "Rate/access restrictions",
       "status": "OPEN_OR_PARTIAL",
       "classification": "FUTURE_RISK",
-      "evidence_state": "OWNER_STAGING_PREFLIGHT_AND_HOSTED_SIX_BOUNDARY_CUTOVER_PASS_OWNER_APPLY_HTTP_OPEN"
+      "evidence_state": "OWNER_PROTECTED_FRAMEWORK_CUTOVER_PASS_RUNTIME_HTTP_LOGIN_OPEN"
     },
     {
       "id": "M01.12",
@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: owner staging and preflight PASS; exact framework cutover CI PASS six rollback boundaries; owner authorized execution and operational acceptance required. National acquisition bounded PASS; real CI overall FAIL Gunungkidul timeout; residual obligations, identity, coverage, history and monitoring still open.",
+  "active_priority": "M01: owner authorized framework-only protected cutover PASS, backup retained, autoload PASS; restart via original launcher and verify actual runtime version, HTTP, login, DB and core workflow. National receipt-bound acquisition PASS bounded; national coverage, obligation applicability, alternative identity and monitoring remain open.",
   "current_source_observation": {
     "head": "a7d4633b8ac0185d9c77e3c411025a826459a32a",
     "ci": [

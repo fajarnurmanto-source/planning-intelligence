@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "OWNER_STAGING_PREFLIGHT_AND_HOSTED_SIX_BOUNDARY_CUTOVER_PASS_OWNER_APPLY_HTTP_OPEN"
+      "state": "OWNER_PROTECTED_FRAMEWORK_CUTOVER_PASS_RUNTIME_HTTP_LOGIN_OPEN"
     },
     {
       "id": "M01.12",
@@ -303,7 +303,7 @@
           "framework_zip": "756d3810b3824b51ed746512fe3a96eb683e259553d6c42639f0afb68449fc51"
         },
         "owner_staging": "PASS_OWNER_REPORTED",
-        "cutover": "QUALIFIED_OWNER_AUTHORIZATION_AND_EXECUTION_REQUIRED",
+        "cutover": "PASS_OWNER_REPORTED_COMMITTED_PENDING_HTTP",
         "staging_commit": "11bbe0eb71e7fb265a3fe0d4404f445ec950944b",
         "staging_run": 47057265545,
         "staging_job": 144083664221,
@@ -332,6 +332,17 @@
           "rollback_boundaries": 6,
           "autoload_smoke": "PASS",
           "script_blob": "bc61f39a7a07fb6d410acaddb8beecb49c35c67c"
+        },
+        "owner_cutover": {
+          "script_integrity": "PASS",
+          "stopped_pid": 4184,
+          "authorization": "YES_TWICE",
+          "framework": "v13.43.0",
+          "autoload_smoke": "PASS",
+          "transaction": "COMMITTED_PENDING_HTTP",
+          "backup": "D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\1b8172d408d74ff2baf8d41ede825c5c\\cutover-2cd7ba9127554f55a6bf600a3e42fe9b\\backup",
+          "protected_cutover": "PASS",
+          "operational_acceptance": "PENDING_RESTART"
         }
       }
     },
