@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Document Intelligence M02–M05: audit and reuse existing implementation; close individual capability gaps and qualify one integrated package. M01 closed by representative capability and owner operational acceptance; operational bulk acquisition remains backlog.",
+  "active_priority": "Document Intelligence M02–M05. CSV/TSV and JSON/XML/HTML native catalogue adapters source implemented, structured SEC-001 PASS; existing PDF geometry linked to shared catalogue (exact CI state recorded separately). Audit/reuse existing structural reconstruction and semantic engines before extensions; OCR/image, large-document batching, T01–T25, independent gold and integrated owner qualification remain open.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -329,6 +329,41 @@
     "milestone_acceptance": "INDEPENDENT_PER_M",
     "cross_cutting": "M05/M13/M14 controls active throughout",
     "deployment": "CONSOLIDATE_AT_QUALIFIED_PACKAGE_BOUNDARY_UNLESS_MATERIAL_RISK",
-    "next": "M02–M05 source audit, reuse/adoption and integrated qualification; preserve independent per-M gates"
+    "next": "Complete M02–M05 integrated package using existing geometry/vector/table and semantic engines; retain separate gates, source-only until package qualified."
+  },
+  "document_intelligence_observation": {
+    "source_head": "f4c5be92023272e6487ef4faba51c90f3b54c75c",
+    "structured_commit": "38c861cff49f33c0372d9ccc69a6790eec0fc8d2",
+    "structured_ci": {
+      "run": 47164887684,
+      "state": "SUCCESS",
+      "per_os": {
+        "tests": 231,
+        "assertions": 1669
+      }
+    },
+    "delimited_ci": {
+      "run": 47164292802,
+      "state": "SUCCESS"
+    },
+    "geometry_ci": [
+      {
+        "id": 47165484324,
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "geometry": "EXISTING_COORDINATE_ENGINE_REUSED; redundant TSV superseded",
+    "scope": "SOURCE_ONLY_NO_OWNER_DEPLOYMENT",
+    "remaining": [
+      "OCR/image",
+      "structured path and coverage limits",
+      "large file batching",
+      "T01–T25 gap audit and complete structural reconstruction",
+      "semantic roles and independent accuracy evidence",
+      "representative official corpus and owner integration"
+    ],
+    "acceptance": "OPEN_M02_M03_M04_M05",
+    "new_dependencies": 0
   }
 }
