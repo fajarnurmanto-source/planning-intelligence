@@ -191,7 +191,7 @@
       "name": "Document version identity",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_NATIVE_REGULATION_HEADER_AND_FISCAL_YEAR_PASS_BOUNDED_VERSION_OPEN"
+      "evidence_state": "REAL_PINNED_APBD_ORIGINAL_AMENDMENT_CONTENT_CITATION_PASS_BOUNDED"
     },
     {
       "id": "M01.07",
@@ -205,35 +205,35 @@
       "name": "National jurisdiction coverage",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "NATIONAL_533_MATCHED_527_HTTPS_PERSISTENT_PORTAL_PROBE_IMPLEMENTED_ACCEPTANCE_PENDING"
+      "evidence_state": "TWO_PORTAL_NAVIGATION_RECEIPTS_THREE_SOURCE_CANDIDATES_NO_DOCUMENT_ACQUISITION_IN_BATCH"
     },
     {
       "id": "M01.09",
       "name": "Publication monitoring",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_ARCHIVE_REFRESH_UNCHANGED_HASH_AND_FINGERPRINT_PASS_BOUNDED_SCHEDULER_RUNTIME_OPEN"
+      "evidence_state": "REAL_REFRESH_PASS_BOUNDED_NATIONAL_OPT_IN_SCHEDULER_IMPLEMENTED_RUNTIME_OPEN"
     },
     {
       "id": "M01.10",
       "name": "Portal schema drift",
       "status": "OPEN_OR_PARTIAL",
       "classification": "FUTURE_RISK",
-      "evidence_state": "REAL_STATIC_AND_DETAIL_AND_ACTION_SCHEMA_ADAPTERS_PASS_BOUNDED"
+      "evidence_state": "REAL_KULONPROGO_THREE_DETAIL_CHILD_PDF_HASHES_PASS_BOUNDED"
     },
     {
       "id": "M01.11",
       "name": "Rate/access restrictions",
       "status": "OPEN_OR_PARTIAL",
       "classification": "FUTURE_RISK",
-      "evidence_state": "REAL_PINNED_REGULATION_CLAMAV_AND_SCOPED_RIGHTS_QA_PASS_BOUNDED_GENERAL_ASSURANCE_OPEN"
+      "evidence_state": "FRAMEWORK_SECURITY_PAYLOAD_AND_HOSTED_OFFLINE_STAGING_PASS_OWNER_STAGING_CUTOVER_OPEN"
     },
     {
       "id": "M01.12",
       "name": "Separate annex relationships",
       "status": "OPEN_OR_PARTIAL",
       "classification": "CAPABILITY_GAP",
-      "evidence_state": "REAL_EMBEDDED_PASS_BIMA_SEPARATE_PAIR_ACQUISITION_CANDIDATE_OPEN"
+      "evidence_state": "REAL_SEPARATE_PERKADA_PARENT_ANNEX_HASH_SCAN_NATIVE_BRIDGE_PASS_BOUNDED"
     }
   ],
   "references": [
@@ -249,19 +249,16 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01: actual Bantul observed historical backfill 5/5, detail child acquisition 2/2 and bounded unchanged refresh PASS; national portal navigation probe and Bima separate parent/annex acquisition pending real acceptance; verified version relationship, actual separate-annex content, general rights/security, obligation applicability, official roster and qualified nationwide acquisition, real change event and Windows runtime remain OPEN.",
+  "active_priority": "M01: real content identity/version and separate annex candidate PASS bounded; real national navigation 2 portals, 3 derived source candidates, 2 attempted, 0 acquired; real corpus overall FAIL; obligation applicability, alternative identity, national roster and qualified source/history coverage, scheduler/change event, security runtime still OPEN. Owner security-only payload and hosted offline staging PASS; owner staging required, guarded cutover not authorized. PI-DD-001 §4.6 item 8 requires proactive essential owner acceptance instructions.",
   "current_source_observation": {
-    "head": "8fc6667797397a1e7135a77c29236bd205a4fe80",
-    "verified_implementation": "29143fd5bf694659f14938cd57ae462252365ee3",
+    "head": "11bbe0eb71e7fb265a3fe0d4404f445ec950944b",
+    "verified_implementation": "6f8196bac30f099834639fa74038dd530382e788",
     "ci": [
-      46995101887,
-      46995101974
+      47056547488,
+      47056547626,
+      47057265545
     ],
-    "latest_candidate_ci": [
-      46996592621,
-      46996592678
-    ],
-    "scope": "bounded real refresh, 533 directory candidates, 527 HTTPS, scoped Perda content and embedded annex; new regional pairs and persistent portal probes await real receipt review",
+    "scope": "bounded scoped content and separate annex PASS; hosted framework staging PASS; real corpus FAIL, owner runtime and national acquisition open",
     "closure": "OPEN"
   }
 }

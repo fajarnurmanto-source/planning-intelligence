@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "REAL_DIRECTORY_AND_TWO_PORTAL_NAVIGATION_EVIDENCE_PASS_QUALIFIED_ACQUISITION_OPEN"
+      "state": "TWO_PORTAL_NAVIGATION_RECEIPTS_THREE_SOURCE_CANDIDATES_NO_DOCUMENT_ACQUISITION_IN_BATCH"
     },
     {
       "id": "M01.09",
@@ -57,12 +57,12 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "FRAMEWORK_13_43_EXACT_AUDIT_OSS_AND_WINDOWS_LINUX_HOSTED_REGRESSION_PASS_OWNER_RUNTIME_OPEN"
+      "state": "FRAMEWORK_SECURITY_PAYLOAD_AND_HOSTED_OFFLINE_STAGING_PASS_OWNER_STAGING_CUTOVER_OPEN"
     },
     {
       "id": "M01.12",
       "required": "Annex relationships verified from source",
-      "state": "TAPTENG_TWO_REAL_HASH_VERIFIED_PDFS_EXPLICIT_PERKADA_BRIDGE_QA_IMPLEMENTED_PENDING"
+      "state": "REAL_SEPARATE_PERKADA_PARENT_ANNEX_HASH_SCAN_NATIVE_BRIDGE_PASS_BOUNDED"
     }
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
@@ -100,7 +100,7 @@
       "hash_verified": 2
     },
     "candidate_acceptance": "PASS_BOUNDED",
-    "next_candidate_acceptance": "PENDING",
+    "next_candidate_acceptance": "REAL_CORPUS_FAILURE_RETAINED",
     "full_m01_acceptance": "OPEN",
     "security_content_candidate": {
       "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
@@ -190,14 +190,12 @@
       "second_verified_children": 2
     },
     "latest_source_candidate": {
-      "commit": "8fc6667797397a1e7135a77c29236bd205a4fe80",
-      "oss_run": 46996592621,
+      "commit": "6f8196bac30f099834639fa74038dd530382e788",
+      "oss_run": 47056547488,
       "oss_state": "PASS",
-      "unit_tests": 19,
-      "assertions": 106,
-      "real_run": 46996592678,
-      "real_state": "pending",
-      "real_conclusion": null
+      "real_run": 47056547626,
+      "real_state": "completed",
+      "real_conclusion": "failure"
     },
     "next_regional_pair": {
       "bima": "Four exact observed original/amendment parent and annex URLs; quarantine only; no content rights or relation inferred",
@@ -293,7 +291,7 @@
       "owner_payload": {
         "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_packages": 119,
-        "state": "PAYLOAD_PASS_HOSTED_STAGING_IMPLEMENTED_PENDING",
+        "state": "HOSTED_OFFLINE_STAGING_PASS_OWNER_STAGING_REQUIRED",
         "production_mutation": "NONE",
         "run": 47055465057,
         "job": 144077582781,
@@ -303,13 +301,20 @@
           "composer_lock": "3d5fba5cd2948e024a8992ff5432587fddc70c78b86cf501d90bfc1de7a2df6b",
           "framework_zip": "756d3810b3824b51ed746512fe3a96eb683e259553d6c42639f0afb68449fc51"
         },
-        "owner_staging": "NOT_PERFORMED",
-        "cutover": "NOT_AUTHORIZED"
+        "owner_staging": "REQUIRED",
+        "cutover": "NOT_AUTHORIZED",
+        "staging_commit": "11bbe0eb71e7fb265a3fe0d4404f445ec950944b",
+        "staging_run": 47057265545,
+        "staging_job": 144083664221
       }
     },
     "national_navigation_batch": {
-      "state": "IMPLEMENTED_ACCEPTANCE_PENDING",
-      "scope": "same-host receipt-bound candidate seed, persistent bounded batch, opt-in scheduling only"
+      "commit": "ba414b584564da3e54841188a678be05cbf3b06f",
+      "run": 47054413563,
+      "state": "REAL_SOURCE_CANDIDATE_BINDING_PASS_ACQUISITION_OPEN",
+      "source_candidates": 3,
+      "attempted": 2,
+      "hash_verified": 0
     },
     "real_regional_version": {
       "commit": "0f4b6aced3ba2b35e7c6d9b8553d34d3fb9e9cf4",
@@ -323,7 +328,15 @@
         "3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1",
         "27332579198b73b2585a776264306932d124609243bea737b7117241ee12c8be"
       ],
-      "annex_native_acceptance": "PENDING"
+      "annex_native_acceptance": "PASS_BOUNDED_EXPLICIT_HEADER"
+    },
+    "separate_annex": {
+      "commit": "6f8196bac30f099834639fa74038dd530382e788",
+      "run": 47056547626,
+      "state": "PASS_BOUNDED_EXPLICIT_HEADER",
+      "relation": "EXPLICIT_PERKADA_BRIDGE_ANNEX_CANDIDATE",
+      "overall_run": "FAIL",
+      "scope": "two actual pinned Tapteng PDFs, independent malware scans and native source headers; legal effect and production admission not assessed"
     }
   }
 }
