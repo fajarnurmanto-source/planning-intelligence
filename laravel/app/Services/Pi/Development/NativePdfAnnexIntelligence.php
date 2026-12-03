@@ -109,15 +109,14 @@ final class NativePdfAnnexIntelligence
      *
      * @return list<array{label:string,argv:list<string>}>
      */
-    public function extractorCommands(string $file, ?string $extractor = null, ?string $os = null, string $mode = '-layout'): array
+    public function extractorCommands(string $file, ?string $extractor = null, ?string $os = null): array
     {
         $os ??= PHP_OS_FAMILY;
-        if (!in_array($mode, ['-layout', '-tsv'], true)) { throw new RuntimeException('PI_R106_EXTRACTOR_MODE_HOLD'); }
         if ($extractor !== null && (trim($extractor) === '' || str_contains($extractor, "\0"))) {
             throw new RuntimeException('PI_R106_EXPLICIT_EXTRACTOR_UNSAFE');
         }
         $commands = [];
-        $args = [$mode, '-enc', 'UTF-8', $file, '-'];
+        $args = ['-layout', '-enc', 'UTF-8', $file, '-'];
         if ($extractor !== null) {
             return [['label' => 'EXPLICIT_POPPLER', 'argv' => array_merge([$extractor], $args)]];
         }
@@ -160,7 +159,7 @@ final class NativePdfAnnexIntelligence
             return $commands;
         }
         $wslFile = '/mnt/'.strtolower($parts[1]).'/'.str_replace('\\', '/', $parts[2]);
-        $tail = ['pdftotext', $mode, '-enc', 'UTF-8', $wslFile, '-'];
+        $tail = ['pdftotext', '-layout', '-enc', 'UTF-8', $wslFile, '-'];
         $commands[] = ['label'=>'WSL_DEFAULT', 'argv'=>array_merge(['wsl.exe','--exec'], $tail)];
         foreach (['Ubuntu', 'Ubuntu-24.04'] as $name) {
             $commands[] = ['label'=>'WSL_'.$name,

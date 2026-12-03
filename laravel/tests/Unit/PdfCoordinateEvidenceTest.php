@@ -244,4 +244,47 @@ final class PdfCoordinateEvidenceTest extends TestCase
             }
         }
     }
+
+    public function test_shared_catalogue_preserves_existing_geometry_identity_and_blank_page():void
+    {
+        $r=(new PdfCoordinateEvidence)->parse($this->xml([$this->word('Pagu',30,20).$this->word('001',90,20)],true),self::SHA,2);
+        $s=new \App\Services\Pi\Development\DocumentEvidenceCatalogue;
+        $c=$s->fromInventory('GEO-01',$r);
+        self::assertSame('NATIVE_WORD_GEOMETRY_ONLY',$c['coverage']['scope']);
+        self::assertSame(2,$c['coverage']['physical_pages']);
+        self::assertSame(1,$c['coverage']['pages_without_words']);
+        self::assertSame('OCR_REQUIRED',$c['coverage']['pages'][1]['state']);
+        self::assertSame($r['pages'][0]['words'][0]['evidence_id'],$c['records'][0]['evidence_id']);
+        self::assertSame($r['pages'][0]['words'][0]['box'],$c['records'][0]['metadata']['box']);
+        self::assertSame(['Pagu','001'],array_column($c['records'],'text'));
+        self::assertSame(1,$s->search($c,'001')['match_count']);
+        self::assertSame('DENIED',$c['production_admission']);
+    }
+
+    public function test_shared_catalogue_retains_duplicate_geometry_as_review_required():void
+    {
+        $w=$this->word('Pagu',30,20);
+        $r=(new PdfCoordinateEvidence)->parse($this->xml([$w.$w]),self::SHA,1);
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('GEO-01',$r);
+        self::assertSame(2,$c['fragment_count']);
+        self::assertSame(1,$c['coverage']['overlap_review_pages']);
+        self::assertSame('OVERLAP_REVIEW_REQUIRED',$c['coverage']['pages'][0]['state']);
+    }
+
+    public function test_shared_catalogue_rejects_geometry_missing_line_mapping():void
+    {
+        $r=(new PdfCoordinateEvidence)->parse($this->xml([$this->word('Pagu',30,20)]),self::SHA,1);
+        $r['pages'][0]['lines']=[];
+        $this->expectExceptionMessage('PI_DOC_CATALOGUE_GEOMETRY_DENOMINATOR_HOLD');
+        (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('GEO-01',$r);
+    }
+
+    public function test_shared_catalogue_rejects_tampered_geometry_box():void
+    {
+        $r=(new PdfCoordinateEvidence)->parse($this->xml([$this->word('Pagu',30,20)]),self::SHA,1);
+        $r['pages'][0]['words'][0]['box'][2]=999;
+        $this->expectExceptionMessage('PI_DOC_CATALOGUE_GEOMETRY_BOX_HOLD');
+        (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('GEO-01',$r);
+    }
+
 }
