@@ -23,7 +23,7 @@ jobs:
       - name: Prepare exact patched baseline and verified package archives
         shell: pwsh
         env:
-          GH_${{ github.token }}: TOKEN
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference='Stop'
           $php=(Get-Command php.exe).Source
