@@ -27,7 +27,11 @@ for k,p in old.items():
         assert new[k]['version']=='v13.43.0' and new[k]['source']['reference']=='72aa7e151062e218704d8660f407e6070040d8bc'
     else:
         assert p['version']==new[k]['version'] and p.get('source',{}).get('reference')==new[k].get('source',{}).get('reference'), ('UNRELATED_PACKAGE_DRIFT',k)
-assert sha(blob(baseline,'routes/console.php'))==OWNER_CONSOLE, 'OWNER_CONSOLE_PIN_HOLD'
+def lf(b): return b.replace(b'\r\n',b'\n')
+def crlf(b): return lf(b).replace(b'\n',b'\r\n')
+assert sha(blob(baseline,'routes/console.php'))=='c4dfe3bf393946f822d265ec6b3192515142ea0d59673cd2c143a19d96be2a42', 'CANONICAL_CONSOLE_PIN_HOLD'
+assert sha(crlf(blob(baseline,'routes/console.php')))==OWNER_CONSOLE, 'OWNER_CONSOLE_CRLF_PIN_HOLD'
+print('PI_M01_OWNER_CONSOLE_EOL_RECONCILIATION=PASS')
 assert blob(current,'routes/console.php').startswith(blob(baseline,'routes/console.php')), 'OWNER_CONSOLE_PREFIX_HOLD'
 files=['composer.json','composer.lock','routes/console.php','config/pi_discovery.php',
        'app/Jobs/Pi/DiscoverOfficialPublications.php',
@@ -45,11 +49,16 @@ for path in sorted(files):
     b=blob(current,path)
     if path=='composer.json': expected=OWNER_JSON
     elif path=='composer.lock': expected=OWNER_LOCK
+    elif path=='routes/console.php': expected=OWNER_CONSOLE
     elif 'laravel/'+path in old_paths: expected=sha(blob(baseline,path))
     else: expected=None
     target=out/'overlay'/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(b)
     fixture=baseline/'laravel'/path;fixture.parent.mkdir(parents=True,exist_ok=True);fixture.write_bytes(b)
-    manifest.append({'path':path,'baseline_sha256':expected,'target_sha256':sha(b),'bytes':len(b),'operation':'replace' if expected else 'create'})
+    variants=[expected] if expected else []
+    if expected and path not in ('composer.json','composer.lock'):
+        original=blob(baseline,path)
+        variants=sorted({expected,sha(original),sha(crlf(original))})
+    manifest.append({'path':path,'baseline_sha256':expected,'baseline_allowed_exact_eol_sha256':variants,'target_sha256':sha(b),'bytes':len(b),'operation':'replace' if expected else 'create'})
 # Only M01 tests and dependencies of the evidence-reader contract; not production payload.
 for n in ['PublicationDiscoveryTest','PublicationFrontierRecoveryTest','DocumentEvidenceCatalogueTest','OfficeDocumentEvidenceTest','FullDocumentInventoryTest']:
     path='tests/Unit/'+n+'.php'
