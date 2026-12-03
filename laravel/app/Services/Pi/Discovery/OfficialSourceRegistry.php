@@ -32,6 +32,7 @@ final class OfficialSourceRegistry
              'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'bima-planning-budget','jurisdiction'=>'Kabupaten Bima','kind'=>'IPKD_BIMA','url'=>'https://bimakab.go.id/halaman/61-dokumen-perencanaan-dan-penganggaran-tahun-2024-2025','alternate_indexes'=>[],'allowed_hosts'=>['bimakab.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'kulonprogo-ipkd','jurisdiction'=>'Kabupaten Kulon Progo','kind'=>'IPKD_MEASUREMENT','url'=>'https://kulonprogokab.go.id/ipkd/2025/','alternate_indexes'=>[],'allowed_hosts'=>['kulonprogokab.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+            ['id'=>'tapteng-apbd-pair','jurisdiction'=>'Kabupaten Tapanuli Tengah','kind'=>'IPKD_RESOURCE','url'=>'https://tapteng.go.id/ipkd/v1/ta-2025-tahun-ukur-2026/perda-apbd','alternate_indexes'=>[],'allowed_hosts'=>['tapteng.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
         ];
     }
     private ?array $obligations=null;

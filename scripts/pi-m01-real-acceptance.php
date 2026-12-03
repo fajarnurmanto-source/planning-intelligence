@@ -14,7 +14,7 @@ try {
 if(!app()->environment('testing')||!config('pi_discovery.enabled')||config('pi_discovery.scheduled'))throw new RuntimeException('QA_ENV_HOLD');
 $root=getenv('PI_M01_QA_ROOT');
 $phase=$argv[1]??'';
-if(!in_array($phase,['discover','resume','ppid','dip','regional','regional-fallback','gunungkidul','directory','bima','kulonprogo'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
+if(!in_array($phase,['discover','resume','ppid','dip','regional','regional-fallback','gunungkidul','directory','bima','kulonprogo','tapteng'],true)||!is_string($root)||!is_dir($root))throw new RuntimeException('QA_PHASE_OR_ROOT_HOLD');
 if($phase==='discover'&&count(scandir($root))!==2)throw new RuntimeException('EMPTY_QA_ROOT_REQUIRED');
 config(['filesystems.disks.local.root'=>$root,'cache.default'=>'array','queue.default'=>'sync']);
 Storage::forgetDisk('local');
@@ -30,15 +30,15 @@ $cooldown=static function(string $url):int{
     return $seconds>0?$seconds+1:0;
 };
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
-if(in_array($phase,['bima','kulonprogo'],true)){
-    $seed=$phase==='bima'?'bima-planning-budget':'kulonprogo-ipkd';
+if(in_array($phase,['bima','kulonprogo','tapteng'],true)){
+    $seed=match($phase){'bima'=>'bima-planning-budget','tapteng'=>'tapteng-apbd-pair',default=>'kulonprogo-ipkd'};
     $first=$service->run($seed,false,1);
     $required=$phase==='bima'?[
         'https://bimakab.go.id/home2/download/Konsideran_Perda_APBD_2025.pdf',
         'https://bimakab.go.id/home2/download/Lampiran_I_Perda_APBD_2025.pdf',
         'https://bimakab.go.id/home3/download/Konsideran_Perda_Perubahan_2025.pdf',
         'https://bimakab.go.id/home3/download/Lampiran_I_Perda_Perubahan_2025.pdf'
-    ]:[];
+    ]:($phase==='tapteng'?['https://tapteng.go.id/ipkd/v1/download/26','https://tapteng.go.id/ipkd/v1/download/27']:[]);
     $observed=array_column($first['candidates'],'url');
     $missing=array_values(array_diff($required,$observed));
     $results=[];$verified=0;$selected=[];
@@ -51,11 +51,15 @@ if(in_array($phase,['bima','kulonprogo'],true)){
         }unset($item);
         $frontier->save($disk,$state);
         $results=$service->run($seed,true,count($selected))['downloads'];
+        if($phase==='kulonprogo'&&array_filter($results,static fn($d)=>($d['state']??null)==='LANDING_PAGE_RESOLVED_CANDIDATES')){
+            $cooldown('https://kulonprogokab.go.id/ipkd/2025/');
+            $results=array_merge($results,$service->run($seed,true,3)['downloads']);
+        }
         foreach($results as $d)if(($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&$disk->exists($d['path'])&&hash_equals($d['sha256'],hash_file('sha256',$disk->path($d['path'])))&&$d['extraction_authorized']===false)$verified++;
     }
-    $marker=$phase==='bima'?'PI_M01_BIMA_PAIR':'PI_M01_KULONPROGO';
+    $marker=match($phase){'bima'=>'PI_M01_BIMA_PAIR','tapteng'=>'PI_M01_TAPTENG_PAIR',default=>'PI_M01_KULONPROGO'};
     echo $marker.'_RECEIPT='.json_encode(['seed'=>$seed,'candidates'=>count($observed),'required_missing'=>$missing,'selected_urls'=>$selected,'hash_verified'=>$verified,'attempts'=>$first['attempts'],'downloads'=>$results,'relation_admission'=>'NOT_PERFORMED','production_admission'=>'DENIED'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
-    if(!$observed||$missing||($phase==='bima'&&$verified!==4)||($phase==='kulonprogo'&&$verified<1)){echo $marker."=HOLD\n";exit(3);}
+    if(!$observed||$missing||($phase==='bima'&&$verified!==4)||($phase==='tapteng'&&$verified!==2)||($phase==='kulonprogo'&&$verified<1)){echo $marker."=HOLD\n";exit(3);}
     echo $marker."=PASS_BOUNDED_QUARANTINE_ONLY\n";exit(0);
 }
 if($phase==='directory'){
@@ -67,7 +71,23 @@ if($phase==='directory'){
         if($disk->exists($path)&&hash_equals(basename($path,'.json'),hash_file('sha256',$disk->path($path)))){$verified++;$scopes[]=$attempt['scope'];}
     }
     $result['verified_receipts']=$verified;$result['verified_scopes']=$scopes;
-    $probe=$registry->probeDirectoryPortals($result['index_receipts'],app(\App\Services\Pi\Discovery\SecurePublicationHttp::class),app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),$frontier,$disk,6);
+    // Test two disjoint scopes via persistent queue. Include explicitly registered jurisdictions as
+    // a positive control; do not treat failed first six arbitrary portals as failure of all discovery.
+    $probe=$registry->probeDirectoryPortals($result['index_receipts'],app(\App\Services\Pi\Discovery\SecurePublicationHttp::class),app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),$frontier,$disk,4);
+    $previous=$frontier->load($disk,'national-directory-portals');
+    $known=array_keys($registry->administrativeCoverage()['registered_seed_map']);
+    $qa=$previous;
+    foreach($qa['items'] as &$item){
+        if($item['status']!=='PENDING')continue;
+        $codes=array_column(array_values($item['provenance']),'jurisdiction_code');
+        if(!array_intersect($known,$codes))$item['next_at']=time()+86400;
+    }unset($item);
+    $frontier->save($disk,$qa);
+    $next=$registry->probeDirectoryPortals($result['index_receipts'],app(\App\Services\Pi\Discovery\SecurePublicationHttp::class),app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class),$frontier,$disk,6);
+    $next['attempts']=array_merge($probe['attempts'],$next['attempts']);
+    $next['qa_control_selection']='REGISTERED_JURISDICTIONS_AFTER_UNSELECTED_BATCH';
+    $next['prior_checkpoint_items']=count($previous['items']);
+    $probe=$next;
     $checkpoint=$frontier->load($disk,'national-directory-portals');
     $probe['persisted_candidate_count']=count($checkpoint['items']);
     $probe['verified_navigation_receipts']=0;

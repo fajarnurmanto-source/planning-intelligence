@@ -99,6 +99,22 @@ final class OfficialIndexParser
                 }
             }
         }
+        if($profile==='IPKD_RESOURCE'){
+            // Explicit source title and passive same-host PDF download endpoints; roles remain unverified.
+            $heading=trim(preg_replace('/\s+/u',' ',$crawler->filter('h1')->count()?$crawler->filter('h1')->first()->text():'')??'');
+            if(preg_match('/\bAPBD\b/iu',$heading)){
+                $hash=hash('sha256',$html);
+                foreach($crawler->filter('a[href]') as $anchor){
+                    if(!preg_match('/\bunduh\b/iu',$anchor->textContent))continue;
+                    try{$uri=UriResolver::resolve(new Uri($source),new Uri(trim($anchor->getAttribute('href'))))->withFragment('');}catch(\Throwable){continue;}
+                    if($uri->getScheme()!=='https'||$uri->getUserInfo()!==''||$uri->getPort()!==null||!in_array(strtolower($uri->getHost()),$allowedHosts,true)||!preg_match('~\A/ipkd/v1/download/[0-9]+\z~D',$uri->getPath())||$uri->getQuery()!=='')continue;
+                    $url=(string)$uri;$key=hash('sha256',$source."\0".$url);
+                    if(isset($seen[$key]))continue;$seen[$key]=true;
+                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$heading,'url'=>$url,'index_sha256'=>$hash,'index_year'=>null,'identity_hints'=>(new PublicationIdentityHints)->classify($heading,$url),'fiscal_year'=>null,'document_version'=>null,'candidate_kind'=>'PUBLICATION_LINK','state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
+                    if(count($out)>2000)throw new \RuntimeException('INDEX_LINK_LIMIT');
+                }
+            }
+        }
         if(in_array($profile,['PPID','DIP'],true)){
             $hash=hash('sha256',$html);
             foreach($crawler->filter('a[href]') as $anchor){

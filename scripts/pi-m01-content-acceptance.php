@@ -53,7 +53,33 @@ try{
     $receipt['identity']=$identity;
     $receipt['physical_pages']=1586;
     if($identity['state']!=='CONTENT_HEADER_CANDIDATE'||($h['number']??null)!=='10'||($h['instrument_year']??null)!==2024||($h['issuer_text']??null)!=='KOTA YOGYAKARTA'||($h['fiscal_year']??null)!==2025||!$annex)throw new RuntimeException('REAL_CONTENT_IDENTITY_OR_EMBEDDED_ANNEX_HOLD');
-    $receipt['state']='PASS_BOUNDED_REAL_IDENTITY_AND_EMBEDDED_ANNEX';
+    // Second exact regulation pin. Same narrowly scoped Art 42(b) QA, independently scanned.
+    $amendSha='924a57950205cb5f31521b348c76cac4c6612e5e5fd055fee011bba6b17a4a76';
+    $amendUrl='https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-perubahan-apbd-tahun-anggaran-2025-19931.pdf';
+    $amendFile=$root.'/pi/discovery/quarantine/'.$amendSha.'.pdf.bin';
+    $bound=false;
+    foreach(json_decode($state['payload'],true,512,JSON_THROW_ON_ERROR)['items'] as $item){
+        $r=$item['last_success']??[];
+        if(($r['sha256']??null)===$amendSha&&($r['final_url']??null)===$amendUrl&&($r['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'&&($r['extraction_authorized']??null)===false)$bound=true;
+    }
+    if(!$bound||!is_file($amendFile)||is_link($amendFile)||!hash_equals($amendSha,hash_file('sha256',$amendFile)))throw new RuntimeException('AMENDMENT_PIN_HOLD');
+    $amendScan=new Process(['clamscan','--official-db-only=yes','--fail-if-cvd-older-than=7','--scan-pdf=yes','--alert-encrypted=yes','--alert-exceeds-max=yes','--max-filesize=128M','--max-scansize=512M','--follow-file-symlinks=0',$amendFile]);
+    $amendScan->setTimeout(180);$amendScan->run();
+    $receipt['amendment_scan_exit']=$amendScan->getExitCode();
+    if(!$amendScan->isSuccessful()||!preg_match('/Scanned files:\s+1\b/',$amendScan->getOutput())||!preg_match('/Infected files:\s+0\b/',$amendScan->getOutput())||!hash_equals($amendSha,hash_file('sha256',$amendFile)))throw new RuntimeException('AMENDMENT_SCAN_HOLD');
+    $amendInfo=new Process(['pdfinfo',$amendFile]);$amendInfo->setTimeout(30);$amendInfo->mustRun();
+    if(!preg_match('/^Pages:\s+(\d+)\s*$/m',$amendInfo->getOutput(),$m)||(int)$m[1]<3)throw new RuntimeException('AMENDMENT_PAGE_COUNT_HOLD');
+    $amendPages=(int)$m[1];
+    $amendText=new Process(['pdftotext','-f','1','-l','3','-layout','-enc','UTF-8',$amendFile,'-']);$amendText->setTimeout(60);$amendBody='';
+    $amendText->run(static function(string $type,string $chunk)use(&$amendBody):void{if($type!==Process::OUT)return;if(strlen($amendBody)+strlen($chunk)>2000000)throw new RuntimeException('AMENDMENT_TEXT_LIMIT');$amendBody.=$chunk;});
+    if(!$amendText->isSuccessful()||!hash_equals($amendSha,hash_file('sha256',$amendFile)))throw new RuntimeException('AMENDMENT_NATIVE_HOLD');
+    $amendInventory=(new FullDocumentInventory)->inventory($amendBody,3,true)+['source_sha256'=>strtoupper($amendSha),'engine'=>'NATIVE_PATH_POPPLER_PREFIX'];
+    $amendCatalogue=(new DocumentEvidenceCatalogue)->fromInventory('m01-perda-3-2025',$amendInventory);
+    $amendCatalogue['coverage']['scope']='NATIVE_PREFIX_PAGE_SAMPLE';$amendCatalogue['coverage']['source_physical_pages']=$amendPages;$amendCatalogue['coverage']['sample_pages']=[1,3];
+    $relation=(new PublicationIdentityHints)->versionCandidate($catalogue,$amendCatalogue,$sha,$amendSha);
+    $receipt['version_relation']=$relation;
+    if($relation['state']!=='EXPLICIT_CITED_BUDGET_VERSION_CANDIDATE'||($relation['amendment']['number']??null)!=='3'||($relation['amendment']['instrument_year']??null)!==2025)throw new RuntimeException('REAL_VERSION_RELATION_HOLD');
+    $receipt['state']='PASS_BOUNDED_REAL_IDENTITY_VERSION_AND_EMBEDDED_ANNEX';
     echo 'PI_M01_CONTENT_RECEIPT='.json_encode($receipt,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
     echo "PI_M01_CONTENT=PASS_BOUNDED\n";exit(0);
 }catch(Throwable $e){

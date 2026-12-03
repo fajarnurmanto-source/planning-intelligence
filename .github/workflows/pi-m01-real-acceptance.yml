@@ -16,7 +16,7 @@ concurrency:
 jobs:
   real-corpus:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -84,9 +84,14 @@ jobs:
           set -o pipefail
           mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
           status=0
-          for phase in dip regional regional-fallback gunungkidul directory bima kulonprogo; do
+          for phase in dip regional regional-fallback gunungkidul directory kulonprogo tapteng bima; do
             export PI_M01_QA_ROOT="$(mktemp -d)"
-            php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log" || status=1
+            # Bima is an independent external-access diagnostic; the alternative pair is mandatory.
+            if [ "$phase" = bima ]; then
+              php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log" || echo "PI_M01_BIMA_EXTERNAL_OR_ACQUISITION_HOLD_RETAINED"
+            else
+              php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log" || status=1
+            fi
           done
           exit "$status"
       - name: Scoped regulatory rights, malware scan and actual native identity evidence

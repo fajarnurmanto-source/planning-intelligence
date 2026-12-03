@@ -60,6 +60,28 @@ final class PublicationIdentityHints
         }
         return ['state'=>count($headings)===1?'CONTENT_HEADER_CANDIDATE':'IDENTITY_REVIEW_HOLD','source_sha256'=>$sha,'coverage'=>$catalogue['coverage'],'headings'=>array_values($headings),'annex_references'=>$annexes,'embedded_annex_candidates'=>$embedded,'legal_authenticity'=>'NOT_ASSESSED','rights'=>'UNASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
+    /** Budget version candidate: same jurisdiction, fiscal year, family, distinct hash and explicit prior citation.
+     * A legal amendment/consolidation decision is deliberately not inferred from a reference.
+     */
+    public function versionCandidate(array $base,array $amend,string $baseSha,string $amendSha):array
+    {
+        $a=$this->fromCatalogue($base,$baseSha);$b=$this->fromCatalogue($amend,$amendSha);
+        $x=$a['headings'][0]??[];$y=$b['headings'][0]??[];
+        $hold=['state'=>'VERSION_RELATION_HOLD','relation_admission'=>'NOT_PERFORMED','production_admission'=>'DENIED'];
+        if($a['state']!=='CONTENT_HEADER_CANDIDATE'||$b['state']!=='CONTENT_HEADER_CANDIDATE'||$a['source_sha256']===$b['source_sha256']||$x['identity_key']===$y['identity_key']||$x['instrument']!==$y['instrument']||$x['issuer_text']!==$y['issuer_text']||!is_int($x['fiscal_year'])||$x['fiscal_year']!==$y['fiscal_year']||$x['instrument_year']>$y['instrument_year']||!in_array('APBD',$x['title_hints']['type_candidates'],true)||!in_array('APBD',$y['title_hints']['type_candidates'],true)||$x['title_hints']['version_hint']==='AMENDMENT_CANDIDATE'||$y['title_hints']['version_hint']!=='AMENDMENT_CANDIDATE')return $hold;
+        $lines=[];$loc=[];
+        foreach($amend['records'] as $r){
+            if(($r['metadata']['page_quality']??null)!=='UNVERIFIED_TEXT_AVAILABLE'||!preg_match('~\Apdf#page=([1-3])/line=([1-9]\d*)\z~D',$r['locator'],$m))continue;
+            $lines[(int)$m[1]][(int)$m[2]]=$r['text'];$loc[(int)$m[1]][(int)$m[2]]=$r['locator'];
+        }
+        ksort($lines);$all=[];$locators=[];
+        foreach($lines as $p=>$v){ksort($v);foreach($v as $n=>$s){$all[]=$s;$locators[]=$loc[$p][$n];}}
+        $text=trim(preg_replace('/\s+/u',' ',implode(' ',$all))??'');
+        if(strlen($text)>40000||!preg_match('/\bMengingat\b\s*:?\s*(.*?)\bMEMUTUSKAN\b/iu',$text,$pre))return $hold;
+        $citation=preg_quote($x['instrument'].' '.$x['issuer_text'],'~').'\s+NOMOR\s+0*'.preg_quote($x['number'],'~').'\s+TAHUN\s+'.(int)$x['instrument_year'].'\b';
+        if(!preg_match('~'.$citation.'~iu',$pre[1],$match))return $hold;
+        return ['state'=>'EXPLICIT_CITED_BUDGET_VERSION_CANDIDATE','base'=>$x,'amendment'=>$y,'citation_sha256'=>hash('sha256',$match[0]),'citation_sample_locators'=>$locators,'relation_admission'=>'NOT_PERFORMED','legal_effect'=>'NOT_ASSESSED','production_admission'=>'DENIED'];
+    }
     /** Match explicit parent identity across different source hashes; no title/filename inference. */
     public function annexCandidate(array $parent,array $annex):array
     {

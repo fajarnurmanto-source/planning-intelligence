@@ -32,7 +32,7 @@
     {
       "id": "M01.06",
       "required": "Content-bound document identity and version",
-      "state": "REAL_NATIVE_REGULATION_HEADER_AND_FISCAL_YEAR_PASS_BOUNDED_VERSION_OPEN"
+      "state": "PINNED_YOGYAKARTA_ORIGINAL_AND_AMENDMENT_VERSION_EVIDENCE_IMPLEMENTED_REAL_QA_PENDING"
     },
     {
       "id": "M01.07",
@@ -42,7 +42,7 @@
     {
       "id": "M01.08",
       "required": "National jurisdiction denominator and qualified source coverage",
-      "state": "NATIONAL_533_MATCHED_527_HTTPS_PERSISTENT_PORTAL_PROBE_IMPLEMENTED_ACCEPTANCE_PENDING"
+      "state": "DIRECTORY_533_MATCHED_526_UNIQUE_PROBE_URLS_PERSISTED_NAVIGATION_CONTROL_PENDING"
     },
     {
       "id": "M01.09",
@@ -62,7 +62,7 @@
     {
       "id": "M01.12",
       "required": "Annex relationships verified from source",
-      "state": "REAL_EMBEDDED_PASS_BIMA_SEPARATE_PAIR_ACQUISITION_CANDIDATE_OPEN"
+      "state": "BIMA_ROBOTS_HOLD_TAPTENG_SEPARATE_PAIR_CANDIDATE_ACQUISITION_PENDING"
     }
   ],
   "policy": "All twelve must obtain scoped evidence; no full closure from a single portal or synthetic tests; no production admission; Windows runtime separately verified.",
@@ -100,7 +100,7 @@
       "hash_verified": 2
     },
     "candidate_acceptance": "PASS_BOUNDED",
-    "next_candidate_acceptance": "PENDING_REAL_RECEIPT_REVIEW",
+    "next_candidate_acceptance": "PENDING",
     "full_m01_acceptance": "OPEN",
     "security_content_candidate": {
       "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
@@ -228,8 +228,27 @@
         "sha256": "924a57950205cb5f31521b348c76cac4c6612e5e5fd055fee011bba6b17a4a76",
         "official_metadata": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3772"
       },
-      "state": "BASE_CONTENT_PASS_AMENDMENT_QUARANTINE_AND_OFFICIAL_METADATA_ONLY",
+      "state": "EXACT_HASH_AND_CITATION_SCOPED_QA_IMPLEMENTED_ACCEPTANCE_PENDING",
       "scope": "No amendment content/version relation acceptance"
-    }
+    },
+    "failed_real_runs": [
+      {
+        "commit": "30240639908be93e4089eadabc590953a08ebc74",
+        "run": 46996235208,
+        "holds": [
+          "BIMA_ROBOTS_UNAVAILABLE_OR_RESTRICTED",
+          "KULONPROGO_3_LANDING_RESOLVED_NO_CHILD_FETCH"
+        ]
+      },
+      {
+        "commit": "8fc6667797397a1e7135a77c29236bd205a4fe80",
+        "run": 46996592678,
+        "holds": [
+          "BIMA_ROBOTS_UNAVAILABLE_OR_RESTRICTED",
+          "KULONPROGO_3_LANDING_RESOLVED_NO_CHILD_FETCH",
+          "PORTAL_PROBE_526_URLS_0_QUALIFIED_FIRST_6"
+        ]
+      }
+    ]
   }
 }

@@ -83,6 +83,13 @@
       "kind": "SEPARATE_REGULATION_ANNEX_CATALOGUE",
       "state": "OFFICIAL_INDEX_OBSERVED_ADAPTER_IMPLEMENTED",
       "automated_acquisition": "NOT_QUALIFIED"
+    },
+    {
+      "jurisdiction": "Kabupaten Tapanuli Tengah",
+      "url": "https://tapteng.go.id/ipkd/v1/ta-2025-tahun-ukur-2026/perda-apbd",
+      "kind": "IPKD_RESOURCE_PAIR",
+      "state": "OFFICIAL_INDEX_OBSERVED_ADAPTER_IMPLEMENTED_ACCEPTANCE_OPEN",
+      "automated_acquisition": "NOT_QUALIFIED"
     }
   ],
   "administrative_scope_baseline": {

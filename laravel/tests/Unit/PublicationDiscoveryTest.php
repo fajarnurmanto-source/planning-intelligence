@@ -152,9 +152,9 @@ final class PublicationDiscoveryTest extends TestCase
     {
         $r=(new OfficialSourceRegistry)->administrativeCoverage();
         self::assertSame(552,$r['administrative_units']);
-        self::assertSame(5,$r['registered_jurisdictions']);
-        self::assertSame(8,$r['registered_seed_count']);
-        self::assertSame(547,$r['unregistered_administrative_units']);
+        self::assertSame(6,$r['registered_jurisdictions']);
+        self::assertSame(9,$r['registered_seed_count']);
+        self::assertSame(546,$r['unregistered_administrative_units']);
         self::assertSame([], $r['unmapped_seeds']);
         self::assertSame('NOT_COMPUTED_FROM_REGISTRATION',$r['actual_acquisition_coverage']);
         self::assertSame('UNASSESSED',$r['autonomous_scope']);
@@ -224,6 +224,29 @@ final class PublicationDiscoveryTest extends TestCase
         self::assertSame('DENIED',$d['production_admission']);
         $d=$r->portalIndexCandidates($portal,'<title>Different publisher</title><a href="/ipkd.html">IPKD</a>','https://bantulkab.go.id/');
         self::assertSame('REVIEW_REQUIRED',$d['qualification']);
+    }
+    public function testScopedResourceEndpointsAndVersionEvidence():void
+    {
+        $seed=(new OfficialSourceRegistry)->get('tapteng-apbd-pair');
+        $r=(new OfficialIndexParser)->parse('<h1>Peraturan Daerah tentang APBD</h1><a href="/ipkd/v1/download/26">Unduh</a><a href="/ipkd/v1/download/26">Unduh lagi</a><a href="/ipkd/v1/download/27">Unduh</a><a href="https://evil.example/ipkd/v1/download/28">Unduh</a>',$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(2,$r['candidates']);
+        self::assertNull($r['candidates'][0]['document_version']);
+        $mk=static function(string $sha,array $lines):array{
+            $records=[];
+            foreach($lines as $i=>$text){
+                $loc='pdf#page=1/line='.($i+1);
+                $records[]=['document_id'=>'qa','source_sha256'=>$sha,'locator'=>$loc,'kind'=>'pdf_native_text_line','status'=>'EXTRACTED_CANDIDATE','text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text)),'evidence_id'=>strtoupper(hash('sha256',$sha.chr(0).$loc)),'metadata'=>['page_quality'=>'UNVERIFIED_TEXT_AVAILABLE']];
+            }
+            return ['schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','format'=>'pdf','document_id'=>'qa','source_sha256'=>$sha,'fragment_count'=>count($records),'coverage'=>['scope'=>'NATIVE_PREFIX_PAGE_SAMPLE'],'numeric_admission'=>0,'production_admission'=>'DENIED','records'=>$records];
+        };
+        $i=new \App\Services\Pi\Discovery\PublicationIdentityHints;
+        $base=$mk(str_repeat('A',64),['PERATURAN DAERAH KOTA YOGYAKARTA NOMOR 10 TAHUN 2024 TENTANG APBD TAHUN ANGGARAN 2025']);
+        $amend=$mk(str_repeat('B',64),['PERATURAN DAERAH KOTA YOGYAKARTA NOMOR 3 TAHUN 2025 TENTANG PERUBAHAN APBD TAHUN ANGGARAN 2025','Mengingat: 5. Peraturan Daerah Kota Yogyakarta Nomor 10 Tahun 2024 tentang APBD Tahun Anggaran 2025','MEMUTUSKAN:']);
+        $r=$i->versionCandidate($base,$amend,$base['source_sha256'],$amend['source_sha256']);
+        self::assertSame('EXPLICIT_CITED_BUDGET_VERSION_CANDIDATE',$r['state']);
+        self::assertSame('NOT_PERFORMED',$r['relation_admission']);
+        $wrong=$mk(str_repeat('C',64),['PERATURAN DAERAH KOTA YOGYAKARTA NOMOR 3 TAHUN 2025 TENTANG PERUBAHAN APBD TAHUN ANGGARAN 2025','Mengingat: Peraturan Daerah Kota Yogyakarta Nomor 11 Tahun 2024 tentang APBD Tahun Anggaran 2025','MEMUTUSKAN:']);
+        self::assertSame('VERSION_RELATION_HOLD',$i->versionCandidate($base,$wrong,$base['source_sha256'],$wrong['source_sha256'])['state']);
     }
     public function testOutgoingUrlPolicy():void
     {
