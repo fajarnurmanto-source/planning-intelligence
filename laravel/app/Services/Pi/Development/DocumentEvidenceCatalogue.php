@@ -21,9 +21,90 @@ final class DocumentEvidenceCatalogue
         $inventory=match($format){
             'pdf'=>(new FullDocumentInventory)->read($path,strtoupper($sha),$expectedPages??0,null,false,null,true),
             'docx','xlsx'=>(new OfficeDocumentEvidence)->read($path,$sha),
+            'csv','tsv'=>$this->readDelimited($path,$sha,$format),
             default=>throw new RuntimeException('PI_DOC_CATALOGUE_FORMAT_HOLD')
         };
         return $this->fromInventory($id,$inventory);
+    }
+
+
+    /** Bounded local delimited-file adapter; retain raw values, blank cells and row widths. */
+    private function readDelimited(string $path,string $sha,string $format):array
+    {
+        if(!is_file($path)||is_link($path)||!is_readable($path)
+            ||!preg_match('/\A[A-Fa-f0-9]{64}\z/D',$sha)){
+            throw new RuntimeException('PI_DOC_DELIMITED_SOURCE_PIN_HOLD');
+        }
+        $bytes=file_get_contents($path,false,null,0,8*1024*1024+1);
+        if(!is_string($bytes)||$bytes===''||strlen($bytes)>8*1024*1024
+            ||!hash_equals(strtoupper($sha),strtoupper(hash('sha256',$bytes)))){
+            throw new RuntimeException('PI_DOC_DELIMITED_SOURCE_PIN_HOLD');
+        }
+        $encoding='UTF-8';$text=$bytes;
+        if(str_starts_with($bytes,"\x00\x00\xFE\xFF")||str_starts_with($bytes,"\xFF\xFE\x00\x00")){
+            throw new RuntimeException('PI_DOC_DELIMITED_ENCODING_HOLD');
+        }
+        if(str_starts_with($bytes,"\xEF\xBB\xBF")){$text=substr($bytes,3);$encoding='UTF-8-BOM';}
+        elseif(str_starts_with($bytes,"\xFF\xFE")||str_starts_with($bytes,"\xFE\xFF")){
+            $encoding=str_starts_with($bytes,"\xFF\xFE")?'UTF-16LE':'UTF-16BE';
+            $raw=substr($bytes,2);
+            if(!function_exists('mb_check_encoding')||!mb_check_encoding($raw,$encoding)){
+                throw new RuntimeException('PI_DOC_DELIMITED_ENCODING_HOLD');
+            }
+            $text=mb_convert_encoding($raw,'UTF-8',$encoding);
+            if(mb_convert_encoding($text,$encoding,'UTF-8')!==$raw){
+                throw new RuntimeException('PI_DOC_DELIMITED_ENCODING_HOLD');
+            }
+        }
+        if($text===''||str_contains($text,"\0")||!preg_match('//u',$text)){
+            throw new RuntimeException('PI_DOC_DELIMITED_ENCODING_HOLD');
+        }
+        $delimiter=$format==='tsv'?"\t":',';
+        $sep=preg_quote($delimiter,'~');
+        // fgetcsv accepts some malformed quoting; validate each consumed raw record
+        // against a strict grammar before admitting even candidate fragments.
+        $field='(?:"(?:[^"]++|"")*+"|[^"'.$sep.'\r\n]*+)';
+        $grammar='~\A'.$field.'(?:'.$sep.$field.')*+(?:\r\n|\n)?\z~D';
+        $stream=fopen('php://temp/maxmemory:2097152','w+b');
+        if($stream===false){throw new RuntimeException('PI_DOC_DELIMITED_STREAM_HOLD');}
+        $fragments=[];$widths=[];$hashes=[];
+        try{
+            if(fwrite($stream,$text)!==strlen($text)||!rewind($stream)){
+                throw new RuntimeException('PI_DOC_DELIMITED_STREAM_HOLD');
+            }
+            while(!feof($stream)){
+                $start=ftell($stream);
+                $row=fgetcsv($stream,0,$delimiter,'"','');
+                $end=ftell($stream);
+                if($row===false){
+                    if(feof($stream)&&$start===$end){break;}
+                    throw new RuntimeException('PI_DOC_DELIMITED_PARSE_HOLD');
+                }
+                if(!is_int($start)||!is_int($end)||$end<=$start||$end-$start>1_000_000){
+                    throw new RuntimeException('PI_DOC_DELIMITED_RECORD_LIMIT_HOLD');
+                }
+                $raw=substr($text,$start,$end-$start);
+                if(preg_match($grammar,$raw)!==1||count($row)>1024){
+                    throw new RuntimeException('PI_DOC_DELIMITED_RECORD_HOLD');
+                }
+                $n=count($widths)+1;$widths[]=count($row);
+                $hashes[]=strtoupper(hash('sha256',$raw));
+                foreach($row as $i=>$value){
+                    $value=$value??'';
+                    if(!is_string($value)||strlen($value)>65536||count($fragments)>=self::MAX_RECORDS){
+                        throw new RuntimeException('PI_DOC_DELIMITED_FRAGMENT_HOLD');
+                    }
+                    $fragments[]=['locator'=>$format.'#row='.$n.'/column='.($i+1),
+                        'kind'=>'delimited_cell','text'=>$value,'text_sha256'=>strtoupper(hash('sha256',$value)),
+                        'row'=>$n,'column'=>$i+1,'blank'=>$value==='','record_utf8_sha256'=>$hashes[$n-1]];
+                }
+            }
+        }finally{fclose($stream);}
+        if(!$widths){throw new RuntimeException('PI_DOC_DELIMITED_RECORD_HOLD');}
+        return ['schema'=>'PI_DELIMITED_EVIDENCE_INVENTORY_V1','format'=>$format,
+            'source_sha256'=>strtoupper($sha),'encoding'=>$encoding,'row_widths'=>$widths,
+            'record_utf8_hashes'=>$hashes,'fragment_count'=>count($fragments),'fragments'=>$fragments,
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
     public function fromInventory(string $id,array $inventory):array
@@ -128,6 +209,44 @@ final class DocumentEvidenceCatalogue
                 $add($locator,$text,$kind,$metadata);
             }
             $coverage=['scope'=>'SUPPORTED_PARTS_ONLY','limitations'=>$inventory['limitations']??[]];
+
+        }elseif($schema==='PI_DELIMITED_EVIDENCE_INVENTORY_V1'){
+            $format=$inventory['format']??null;$widths=$inventory['row_widths']??null;
+            $hashes=$inventory['record_utf8_hashes']??null;$fragments=$inventory['fragments']??null;
+            $encoding=$inventory['encoding']??null;
+            if(!in_array($format,['csv','tsv'],true)||!in_array($encoding,['UTF-8','UTF-8-BOM','UTF-16LE','UTF-16BE'],true)
+                ||!is_array($widths)||!array_is_list($widths)||!count($widths)||count($widths)>self::MAX_RECORDS
+                ||!is_array($hashes)||!array_is_list($hashes)||count($hashes)!==count($widths)
+                ||!is_array($fragments)||!array_is_list($fragments)||count($fragments)>self::MAX_RECORDS
+                ||count($fragments)!==($inventory['fragment_count']??null)){
+                throw new RuntimeException('PI_DOC_CATALOGUE_DELIMITED_CONTRACT_HOLD');
+            }
+            $offset=0;
+            foreach($widths as $r=>$width){
+                $recordHash=$hashes[$r];
+                if(!is_int($width)||$width<1||$width>1024||!is_string($recordHash)
+                    ||!preg_match('/\A[A-F0-9]{64}\z/D',$recordHash)){
+                    throw new RuntimeException('PI_DOC_CATALOGUE_DELIMITED_ROW_HOLD');
+                }
+                for($c=1;$c<=$width;$c++){
+                    $fragment=$fragments[$offset++]??[];$text=$fragment['text']??null;
+                    $locator=$format.'#row='.($r+1).'/column='.$c;
+                    if(!is_string($text)||($fragment['locator']??null)!==$locator
+                        ||($fragment['kind']??null)!=='delimited_cell'||($fragment['row']??null)!==$r+1
+                        ||($fragment['column']??null)!==$c||($fragment['blank']??null)!==($text==='')
+                        ||($fragment['record_utf8_sha256']??null)!==$recordHash
+                        ||($fragment['text_sha256']??null)!==strtoupper(hash('sha256',$text))){
+                        throw new RuntimeException('PI_DOC_CATALOGUE_DELIMITED_FRAGMENT_HOLD');
+                    }
+                    $add($locator,$text,'delimited_cell',['row'=>$r+1,'column'=>$c,
+                        'blank'=>$text==='','record_utf8_sha256'=>$recordHash]);
+                }
+            }
+            if($offset!==count($fragments)){throw new RuntimeException('PI_DOC_CATALOGUE_DELIMITED_DENOMINATOR_HOLD');}
+            $coverage=['scope'=>'ALL_PARSED_DELIMITED_CELLS','encoding'=>$encoding,'logical_rows'=>count($widths),
+                'row_widths'=>$widths,'cell_count'=>$offset,'omitted_parsed_cells'=>0,
+                'ragged_rows'=>count(array_unique($widths))>1,'delimiter'=>$format==='tsv'?"\t":',',
+                'semantic_types'=>'NOT_INFERRED','formulas'=>'NOT_EXECUTED'];
         }else{throw new RuntimeException('PI_DOC_CATALOGUE_SCHEMA_HOLD');}
         return [
             'schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','document_id'=>$id,'format'=>$format,

@@ -138,4 +138,73 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         (new FullDocumentInventory)->inventory(str_repeat('a',65537)."\f",1,true);
     }
 
+
+    private function delimited(string $format,string $body,callable $check):void
+    {
+        $base=tempnam(sys_get_temp_dir(),'pi-delimited-');
+        if($base===false){self::fail('temporary file unavailable');}
+        $path=$base.'.'.$format;
+        try{
+            self::assertTrue(rename($base,$path));self::assertSame(strlen($body),file_put_contents($path,$body));
+            $check($path,strtoupper(hash('sha256',$body)));
+        }finally{if(is_file($path))unlink($path);if(is_file($base))unlink($base);}
+    }
+
+    public function test_delimited_catalogue_preserves_raw_cells_and_ragged_rows():void
+    {
+        $body="\xEF\xBB\xBFkode,nilai,catatan\r\n001,\"1.000,50\",\"dua\r\nbaris\"\r\n,,=1+2\r\n\r\n";
+        $this->delimited('csv',$body,function(string $path,string $sha):void{
+            $s=new DocumentEvidenceCatalogue;$c=$s->read('CSV-01',$path,$sha);
+            self::assertSame('UTF-8-BOM',$c['coverage']['encoding']);
+            self::assertSame([3,3,3,1],$c['coverage']['row_widths']);
+            self::assertTrue($c['coverage']['ragged_rows']);
+            self::assertSame(10,$c['fragment_count']);
+            self::assertSame(['kode','nilai','catatan','001','1.000,50',"dua\r\nbaris",'','','=1+2',''],array_column($c['records'],'text'));
+            self::assertSame('csv#row=2/column=2',$c['records'][4]['locator']);
+            self::assertSame($sha,$c['records'][4]['source_sha256']);
+            self::assertTrue($c['records'][6]['metadata']['blank']);
+            self::assertSame(1,$s->search($c,'1.000,50')['match_count']);
+            self::assertSame(0,$c['numeric_admission']);self::assertSame('DENIED',$c['production_admission']);
+        });
+    }
+
+    public function test_delimited_tsv_and_utf16_bom():void
+    {
+        $body="\xFF\xFE".mb_convert_encoding("kode\turaian\r\n0001\tPendidikan\r\n",'UTF-16LE','UTF-8');
+        $this->delimited('tsv',$body,function(string $path,string $sha):void{
+            $c=(new DocumentEvidenceCatalogue)->read('TSV-01',$path,$sha);
+            self::assertSame('UTF-16LE',$c['coverage']['encoding']);
+            self::assertSame(['kode','uraian','0001','Pendidikan'],array_column($c['records'],'text'));
+        });
+    }
+
+    public function test_delimited_malformed_quote_holds():void
+    {
+        $this->delimited('csv',"kode,nilai\n001,\"unclosed\n",function(string $path,string $sha):void{
+            $this->expectExceptionMessage('PI_DOC_DELIMITED_RECORD_HOLD');
+            (new DocumentEvidenceCatalogue)->read('CSV-01',$path,$sha);
+        });
+    }
+
+    public function test_delimited_wrong_hash_holds():void
+    {
+        $this->delimited('csv',"kode,nilai\n",function(string $path,string $sha):void{
+            $this->expectExceptionMessage('PI_DOC_DELIMITED_SOURCE_PIN_HOLD');
+            (new DocumentEvidenceCatalogue)->read('CSV-01',$path,str_repeat('0',64));
+        });
+    }
+
+    public function test_delimited_missing_cell_holds():void
+    {
+        $hash=str_repeat('A',64);
+        $this->expectExceptionMessage('PI_DOC_CATALOGUE_DELIMITED_FRAGMENT_HOLD');
+        (new DocumentEvidenceCatalogue)->fromInventory('CSV-01',[
+            'schema'=>'PI_DELIMITED_EVIDENCE_INVENTORY_V1','format'=>'csv','source_sha256'=>$hash,
+            'numeric_admission'=>0,'production_admission'=>'DENIED','encoding'=>'UTF-8',
+            'row_widths'=>[2],'record_utf8_hashes'=>[$hash],'fragment_count'=>1,
+            'fragments'=>[['locator'=>'csv#row=1/column=1','kind'=>'delimited_cell','text'=>'001',
+                'text_sha256'=>strtoupper(hash('sha256','001')),'row'=>1,'column'=>1,'blank'=>false,
+                'record_utf8_sha256'=>$hash]]]);
+    }
+
 }
