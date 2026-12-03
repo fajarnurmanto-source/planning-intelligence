@@ -31,8 +31,16 @@ $cooldown=static function(string $url):int{
 };
 $checkpoint='pi/discovery/frontier/yogyakarta-ipkd.json';
 if($phase==='alternate-identity'){
-    $seed='yogyakarta-bpk-jdih-apbd';$first=$service->run($seed,false,1);
-    $next=$first['candidates']?$service->run($seed,true,2):['downloads'=>[]];
+    $attempts=[];$downloads=[];
+    foreach(['yogyakarta-bpk-jdih-apbd','yogyakarta-local-jdih-apbd'] as $seed){
+        $first=$service->run($seed,false,1);
+        $attempts=array_merge($attempts,$first['attempts']);
+        if(!$first['candidates'])continue;
+        $next=$service->run($seed,true,2);
+        $downloads=array_merge($downloads,$next['downloads']);
+        if(array_filter($downloads,static fn($v)=>($v['sha256']??null)==='699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262'))break;
+    }
+    $first=['attempts'=>$attempts];$next=['downloads'=>$downloads];
     $pin='699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262';
     $verified=[];$same=[];
     foreach($next['downloads'] as $d){

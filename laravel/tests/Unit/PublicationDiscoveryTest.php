@@ -153,7 +153,7 @@ final class PublicationDiscoveryTest extends TestCase
         $r=(new OfficialSourceRegistry)->administrativeCoverage();
         self::assertSame(552,$r['administrative_units']);
         self::assertSame(6,$r['registered_jurisdictions']);
-        self::assertSame(10,$r['registered_seed_count']);
+        self::assertSame(11,$r['registered_seed_count']);
         self::assertSame(546,$r['unregistered_administrative_units']);
         self::assertSame([], $r['unmapped_seeds']);
         self::assertSame('NOT_COMPUTED_FROM_REGISTRATION',$r['actual_acquisition_coverage']);
@@ -308,6 +308,16 @@ final class PublicationDiscoveryTest extends TestCase
         $r=(new OfficialIndexParser)->parse($html,$seed['url'],$seed['allowed_hosts'],$seed['kind']);
         self::assertCount(1,$r['candidates']);self::assertNull($r['candidates'][0]['document_version']);
         self::assertSame('UNASSESSED',$r['candidates'][0]['rights']);
+    }
+    public function testLocalJdihTitleAndDownloadRequireSameHost():void
+    {
+        $seed=(new OfficialSourceRegistry)->get('yogyakarta-local-jdih-apbd');
+        $html='<table><tr><td>Judul Peraturan</td><td>:</td><td>Peraturan Daerah Kota Yogyakarta Nomor 10 Tahun 2024 tentang APBD Tahun Anggaran 2025</td></tr></table><a href="/index.php/Pages/download_file/l6aWng70k3R3D70k3R3D">2024pd3405010.pdf</a><a href="https://evil.example/asset/naskah/2024pd3405010.pdf">2024pd3405010.pdf</a>';
+        $r=(new OfficialIndexParser)->parse($html,$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(1,$r['candidates']);
+        self::assertSame('UNASSESSED',$r['candidates'][0]['rights']);
+        self::assertNull($r['candidates'][0]['document_version']);
+        self::assertSame('https://jdih.jogjakota.go.id/index.php/Pages/download_file/l6aWng70k3R3D70k3R3D',$r['candidates'][0]['url']);
     }
     public function testOutgoingUrlPolicy():void
     {

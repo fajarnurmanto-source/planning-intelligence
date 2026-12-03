@@ -34,6 +34,7 @@ final class OfficialSourceRegistry
             ['id'=>'kulonprogo-ipkd','jurisdiction'=>'Kabupaten Kulon Progo','kind'=>'IPKD_MEASUREMENT','url'=>'https://kulonprogokab.go.id/ipkd/2025/','alternate_indexes'=>[],'allowed_hosts'=>['kulonprogokab.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'tapteng-apbd-pair','jurisdiction'=>'Kabupaten Tapanuli Tengah','kind'=>'IPKD_RESOURCE','url'=>'https://tapteng.go.id/ipkd/v1/ta-2025-tahun-ukur-2026/perda-apbd','alternate_indexes'=>[],'allowed_hosts'=>['tapteng.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'yogyakarta-bpk-jdih-apbd','jurisdiction'=>'Kota Yogyakarta','kind'=>'JDIH_BPK_REGULATION','url'=>'https://peraturan.bpk.go.id/Details/337637/perda-kota-yogyakarta-no-10-tahun-2024','alternate_indexes'=>[],'allowed_hosts'=>['peraturan.bpk.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
+            ['id'=>'yogyakarta-local-jdih-apbd','jurisdiction'=>'Kota Yogyakarta','kind'=>'JDIH_LOCAL_REGULATION','url'=>'https://jdih.jogjakota.go.id/home/produk_hukum/detail/3653','alternate_indexes'=>[],'allowed_hosts'=>['jdih.jogjakota.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
         ];
     }
     private ?array $obligations=null;

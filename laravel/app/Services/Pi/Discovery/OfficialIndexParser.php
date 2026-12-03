@@ -115,6 +115,29 @@ final class OfficialIndexParser
                 }
             }
         }
+        if($profile==='JDIH_LOCAL_REGULATION'){
+            if(parse_url($source,PHP_URL_HOST)!=='jdih.jogjakota.go.id'||!preg_match('~\A/home/produk_hukum/detail/[0-9]+\z~i',parse_url($source,PHP_URL_PATH)??''))throw new \RuntimeException('LOCAL_JDIH_SCOPE_HOLD');
+            $titles=[];
+            foreach($crawler->filter('tr') as $tr){
+                $cells=[];foreach($tr->childNodes as $td)if($td instanceof \DOMElement&&in_array(strtolower($td->tagName),['td','th'],true))$cells[]=trim(preg_replace('/\s+/u',' ',$td->textContent)??'');
+                if(count($cells)>=2&&mb_strtolower($cells[0])==='judul peraturan'){
+                    $title=trim(implode(' ',array_slice($cells,1))," :\t\n\r");
+                    if($title!=='')$titles[$title]=true;
+                }
+            }
+            if(count($titles)===1){
+                $title=array_key_first($titles);$hints=(new PublicationIdentityHints)->classify($title,$source);
+                if($hints['type_candidates'])foreach($crawler->filter('a[href]') as $anchor){
+                    if(!preg_match('/\A[a-zA-Z0-9_-]+\.pdf\z/i',trim($anchor->textContent)))continue;
+                    try{$u=UriResolver::resolve(new Uri($source),new Uri(trim($anchor->getAttribute('href'))))->withFragment('');}catch(\Throwable){continue;}
+                    if($u->getScheme()!=='https'||$u->getHost()!=='jdih.jogjakota.go.id'||$u->getUserInfo()!==''||$u->getPort()!==null||$u->getQuery()!==''||!preg_match('~\A/(?:index\.php/)?pages/download_file/[A-Za-z0-9_-]+/?\z|\A/asset/naskah/[A-Za-z0-9_-]+\.pdf\z~i',$u->getPath()))continue;
+                    $url=(string)$u;$key=hash('sha256',$source."\0".$url);
+                    if(isset($seen[$key]))continue;$seen[$key]=true;
+                    $out[]=['id'=>$key,'index_url'=>$source,'label'=>$title,'url'=>$url,'index_sha256'=>hash('sha256',$html),'index_year'=>null,'identity_hints'=>$hints,'fiscal_year'=>null,'document_version'=>null,'candidate_kind'=>'PUBLICATION_LINK','state'=>'PUBLIC_LINK_FOUND','rights'=>'UNASSESSED'];
+                    if(count($out)>4)throw new \RuntimeException('LOCAL_JDIH_LINK_AMBIGUITY_HOLD');
+                }
+            }
+        }
         if($profile==='JDIH_BPK_REGULATION'){
             // Official metadata + an explicitly named PDF link. Never infer identity from a filename.
             if(parse_url($source,PHP_URL_HOST)!=='peraturan.bpk.go.id'||!preg_match('~\A/Details/[0-9]+/[^/]+\z~i',parse_url($source,PHP_URL_PATH)??''))throw new \RuntimeException('JDIH_METADATA_SCOPE_HOLD');

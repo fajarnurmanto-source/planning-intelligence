@@ -27,7 +27,7 @@
     {
       "id": "M01.05",
       "required": "Alternative official sources with verified identity",
-      "state": "OFFICIAL_BPK_ALTERNATE_METADATA_OBSERVED_BYTE_IDENTITY_GATE_IMPLEMENTED_QA_PENDING"
+      "state": "BPK_METADATA_HTTP_HOLD_LOCAL_JDIH_ALTERNATE_ADAPTER_QA_PENDING"
     },
     {
       "id": "M01.06",
@@ -57,7 +57,7 @@
     {
       "id": "M01.11",
       "required": "Transport and quarantine safety, independent negative tests",
-      "state": "OWNER_CUTOVER_BROWSER_DB_VERSION_LOCK_LISTENER_PASS_CORRECT_HTTP_PROBE_OPEN"
+      "state": "OWNER_FRAMEWORK_SECURITY_OPERATIONAL_PASS_TRANSPORT_QUARANTINE_BOUNDED_PASS_BROAD_RIGHTS_OPEN"
     },
     {
       "id": "M01.12",
@@ -196,7 +196,12 @@
       "tests": 23,
       "assertions": 132,
       "real_run": 47066947110,
-      "real_state": "in_progress"
+      "real_state": "completed",
+      "real_conclusion": "failure",
+      "holds": [
+        "GUNUNGKIDUL_TRANSFER_TIMEOUT_TWICE",
+        "BPK_INDEX_HTTP_OR_MEDIA_HOLD"
+      ]
     },
     "next_regional_pair": {
       "bima": "Four exact observed original/amendment parent and annex URLs; quarantine only; no content rights or relation inferred",
@@ -257,8 +262,8 @@
       "cve": "CVE-2026-142611",
       "affected": "laravel/framework v13.40.0",
       "target": "v13.43.0",
-      "state": "LOCK_AND_HOSTED_REGRESSION_PASS_OWNER_RUNTIME_OPEN",
-      "production_mutation": "NONE",
+      "state": "FRAMEWORK_SECURITY_UPDATE_OWNER_OPERATIONAL_PASS",
+      "production_mutation": "AUTHORIZED_FRAMEWORK_ONLY_CUTOVER_APPLIED",
       "resolver_commit": "20494551c7b9289c4c693d29946481d7d485d33e",
       "resolver_run": 47053513590,
       "resolver_job": 144071129118,
@@ -292,7 +297,7 @@
       "owner_payload": {
         "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_packages": 119,
-        "state": "OWNER_STAGING_CUTOVER_AND_BROWSER_PASS_POST_RESTART_TECHNICAL_RECEIPT_OPEN",
+        "state": "OWNER_SECURITY_OPERATIONAL_ACCEPTANCE_PASS",
         "production_mutation": "AUTHORIZED_FRAMEWORK_ONLY_CUTOVER_APPLIED",
         "run": 47055465057,
         "job": 144077582781,
@@ -342,7 +347,7 @@
           "transaction": "COMMITTED_PENDING_HTTP",
           "backup": "D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\1b8172d408d74ff2baf8d41ede825c5c\\cutover-2cd7ba9127554f55a6bf600a3e42fe9b\\backup",
           "protected_cutover": "PASS",
-          "operational_acceptance": "OWNER_BROWSER_PASS_7_OF_7_TECHNICAL_RECEIPT_OPEN"
+          "operational_acceptance": "PASS"
         },
         "owner_browser_acceptance": {
           "state": "PASS_OWNER_REPORTED",
@@ -350,7 +355,7 @@
           "passed": 7,
           "screenshot_observation": "Authenticated Regulatory Intelligence UI, seven listed regulatory documents, human review and production-denied guards displayed; no AI inference executed shown",
           "scope": "existing owner runtime after framework-only security cutover; not deployment of M01 development source",
-          "post_restart_technical_receipt": "PARTIAL_PASS_WRONG_HTTP_TEST_ROUTE"
+          "post_restart_technical_receipt": "PASS"
         },
         "owner_runtime_receipt": {
           "framework": "v13.43.0",
@@ -370,7 +375,12 @@
             "correct_public_ui": "/index.html",
             "setup_status": "/api/auth/setup-status",
             "auth_session": "/api/auth/session",
-            "actual_http_acceptance": "PENDING_CORRECTED_PROBE"
+            "actual_http_acceptance": "PASS_CORRECTED_ROUTES",
+            "corrected": {
+              "ui_http": 200,
+              "needs_setup": false,
+              "unauthenticated_http": 401
+            }
           }
         }
       }
@@ -422,8 +432,13 @@
       "artifact_compliance": "NOT_ASSESSED"
     },
     "alternate_identity": {
-      "metadata": "https://peraturan.bpk.go.id/Details/337637/perda-kota-yogyakarta-no-10-tahun-2024",
-      "state": "ACTUAL_ALTERNATE_ACQUISITION_REQUIRED"
+      "state": "BPK_HOLD_LOCAL_JDIH_CANDIDATE_IMPLEMENTED_PENDING",
+      "bpk_run": 47066947110,
+      "local_metadata": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3653",
+      "observed_download": "https://jdih.jogjakota.go.id/index.php/Pages/download_file/l6aWng70k3R3D70k3R3D",
+      "observed_pages": 1586,
+      "content_header": "Perda Kota Yogyakarta 10/2024 APBD FY2025",
+      "byte_identity": "NOT_YET_VERIFIED"
     }
   }
 }
