@@ -136,8 +136,30 @@ jobs:
           $fixture=Join-Path $env:RUNNER_TEMP 'pi-framework-fixture'
           $app=Join-Path $fixture 'laravel'
           New-Item -ItemType Directory -Path $app -Force|Out-Null
-          foreach($n in @('composer.json','composer.lock','app','database','tests')){
+          foreach($n in @('app','database','tests')){
             Copy-Item -LiteralPath (Join-Path 'baseline/laravel' $n) -Destination (Join-Path $app $n) -Recurse
+          }
+          # Obtain exact Git blob bytes, not Windows checkout text conversion.
+          $pins=@{
+            'composer.json'=@('8a03ad6803f51321070e50d0b3ed2b71bc1f50f9','3d3c92ba9e2dcbac3554692116715c2171a522be2c23f56cc69e6428ca35e1b6')
+            'composer.lock'=@('327c8106f4c9d92e44598c37edde8b265a9e9e49','765234ec24730ef195e6169b3679ebf0b45d5a73dd9354de430894dd53b3cddc')
+          }
+          foreach($n in $pins.Keys){
+            $psi=New-Object Diagnostics.ProcessStartInfo
+            $psi.FileName=(Get-Command git.exe).Source
+            $psi.WorkingDirectory=(Resolve-Path baseline).Path
+            $psi.Arguments='cat-file blob '+$pins[$n][0]
+            $psi.UseShellExecute=$false
+            $psi.RedirectStandardOutput=$true
+            $p=[Diagnostics.Process]::Start($psi)
+            $dest=Join-Path $app $n
+            $fs=[IO.File]::Open($dest,[IO.FileMode]::CreateNew)
+            try{$p.StandardOutput.BaseStream.CopyTo($fs)}finally{$fs.Dispose()}
+            $p.WaitForExit()
+            if($p.ExitCode -ne 0){throw 'FIXTURE_GIT_BLOB_HOLD'}
+            $p.Dispose()
+            if((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -ine $pins[$n][1]){throw "FIXTURE_EXACT_BYTES_HOLD:$n"}
+            Write-Host "PI_SEC_FIXTURE_EXACT_BLOB=$n"
           }
           Push-Location $app
           try {
