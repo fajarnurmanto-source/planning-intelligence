@@ -22,6 +22,7 @@ final class DocumentEvidenceCatalogue
             'pdf'=>(new FullDocumentInventory)->read($path,strtoupper($sha),$expectedPages??0,null,false,null,true),
             'docx','xlsx'=>(new OfficeDocumentEvidence)->read($path,$sha),
             'csv','tsv'=>$this->readDelimited($path,$sha,$format),
+            'json','xml','html','htm'=>(new StructuredDocumentEvidence)->read($path,$sha,$format),
             default=>throw new RuntimeException('PI_DOC_CATALOGUE_FORMAT_HOLD')
         };
         return $this->fromInventory($id,$inventory);
@@ -247,6 +248,43 @@ final class DocumentEvidenceCatalogue
                 'row_widths'=>$widths,'cell_count'=>$offset,'omitted_parsed_cells'=>0,
                 'ragged_rows'=>count(array_unique($widths))>1,'delimiter'=>$format==='tsv'?"\t":',',
                 'semantic_types'=>'NOT_INFERRED','formulas'=>'NOT_EXECUTED'];
+        }elseif($schema==='PI_STRUCTURED_EVIDENCE_INVENTORY_V1'){
+            $format=$inventory['format']??null;$fragments=$inventory['fragments']??null;
+            $scope=$inventory['scope']??null;$encoding=$inventory['encoding']??null;
+            $jsonKinds=['json_string','json_boolean','json_null','json_punctuation','json_number'];
+            $domKinds=['dom_element','dom_text','dom_cdata','dom_processing_instruction','dom_comment','dom_doctype','dom_attribute'];
+            if(!in_array($format,['json','xml','html'],true)||!in_array($encoding,['UTF-8','UTF-8-BOM'],true)
+                ||$scope!==($format==='json'?'ALL_JSON_LEXICAL_TOKENS':'PARSED_DOM_NODES_AND_ATTRIBUTES')
+                ||!is_array($fragments)||!array_is_list($fragments)||!count($fragments)||count($fragments)>self::MAX_RECORDS
+                ||count($fragments)!==($inventory['fragment_count']??null)){
+                throw new RuntimeException('PI_DOC_CATALOGUE_STRUCTURED_CONTRACT_HOLD');
+            }
+            $previousEnd=$encoding==='UTF-8-BOM'?3:0;
+            foreach($fragments as $index=>$fragment){
+                $locator=$fragment['locator']??null;$kind=$fragment['kind']??null;
+                $text=$fragment['text']??null;$metadata=$fragment['metadata']??null;
+                if(!is_string($locator)||!is_string($text)||!is_array($metadata)
+                    ||!in_array($kind,$format==='json'?$jsonKinds:$domKinds,true)
+                    ||($fragment['text_sha256']??null)!==strtoupper(hash('sha256',$text))){
+                    throw new RuntimeException('PI_DOC_CATALOGUE_STRUCTURED_FRAGMENT_HOLD');
+                }
+                if($format==='json'){
+                    $at=$metadata['byte_offset']??null;$size=$metadata['byte_length']??null;
+                    if(!is_int($at)||!is_int($size)||$at<$previousEnd||$size<1||$size>2_000_000||$at+$size>2_000_000
+                        ||$locator!=='json#byte='.$at||($metadata['token_index']??null)!==$index+1
+                        ||!is_string($metadata['raw_token_sha256']??null)
+                        ||!preg_match('/\A[A-F0-9]{64}\z/D',$metadata['raw_token_sha256'])){
+                        throw new RuntimeException('PI_DOC_CATALOGUE_JSON_LOCATOR_HOLD');
+                    }
+                    $previousEnd=$at+$size;
+                }elseif(!preg_match('~\A'.preg_quote($format,'~').'#node=[1-9]\d*(?:/node=[1-9]\d*)*(?:/attribute=[1-9]\d*)?\z~D',$locator)
+                    ||($metadata['normalized_dom']??null)!==true||!is_string($metadata['node_name']??null)){
+                    throw new RuntimeException('PI_DOC_CATALOGUE_DOM_LOCATOR_HOLD');
+                }
+                $add($locator,$text,$kind,$metadata);
+            }
+            $coverage=['scope'=>$scope,'encoding'=>$encoding,'fragment_count'=>count($fragments),
+                'structure_semantics'=>'NOT_INFERRED','source_byte_equivalence'=>'NOT_ASSERTED','active_content'=>'NOT_EXECUTED'];
         }else{throw new RuntimeException('PI_DOC_CATALOGUE_SCHEMA_HOLD');}
         return [
             'schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','document_id'=>$id,'format'=>$format,

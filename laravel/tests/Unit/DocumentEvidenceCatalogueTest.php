@@ -139,7 +139,7 @@ final class DocumentEvidenceCatalogueTest extends TestCase
     }
 
 
-    private function delimited(string $format,string $body,callable $check):void
+    private function localDocument(string $format,string $body,callable $check):void
     {
         $base=tempnam(sys_get_temp_dir(),'pi-delimited-');
         if($base===false){self::fail('temporary file unavailable');}
@@ -153,7 +153,7 @@ final class DocumentEvidenceCatalogueTest extends TestCase
     public function test_delimited_catalogue_preserves_raw_cells_and_ragged_rows():void
     {
         $body="\xEF\xBB\xBFkode,nilai,catatan\r\n001,\"1.000,50\",\"dua\r\nbaris\"\r\n,,=1+2\r\n\r\n";
-        $this->delimited('csv',$body,function(string $path,string $sha):void{
+        $this->localDocument('csv',$body,function(string $path,string $sha):void{
             $s=new DocumentEvidenceCatalogue;$c=$s->read('CSV-01',$path,$sha);
             self::assertSame('UTF-8-BOM',$c['coverage']['encoding']);
             self::assertSame([3,3,3,1],$c['coverage']['row_widths']);
@@ -171,7 +171,7 @@ final class DocumentEvidenceCatalogueTest extends TestCase
     public function test_delimited_tsv_and_utf16_bom():void
     {
         $body="\xFF\xFE".mb_convert_encoding("kode\turaian\r\n0001\tPendidikan\r\n",'UTF-16LE','UTF-8');
-        $this->delimited('tsv',$body,function(string $path,string $sha):void{
+        $this->localDocument('tsv',$body,function(string $path,string $sha):void{
             $c=(new DocumentEvidenceCatalogue)->read('TSV-01',$path,$sha);
             self::assertSame('UTF-16LE',$c['coverage']['encoding']);
             self::assertSame(['kode','uraian','0001','Pendidikan'],array_column($c['records'],'text'));
@@ -180,7 +180,7 @@ final class DocumentEvidenceCatalogueTest extends TestCase
 
     public function test_delimited_malformed_quote_holds():void
     {
-        $this->delimited('csv',"kode,nilai\n001,\"unclosed\n",function(string $path,string $sha):void{
+        $this->localDocument('csv',"kode,nilai\n001,\"unclosed\n",function(string $path,string $sha):void{
             $this->expectExceptionMessage('PI_DOC_DELIMITED_RECORD_HOLD');
             (new DocumentEvidenceCatalogue)->read('CSV-01',$path,$sha);
         });
@@ -188,7 +188,7 @@ final class DocumentEvidenceCatalogueTest extends TestCase
 
     public function test_delimited_wrong_hash_holds():void
     {
-        $this->delimited('csv',"kode,nilai\n",function(string $path,string $sha):void{
+        $this->localDocument('csv',"kode,nilai\n",function(string $path,string $sha):void{
             $this->expectExceptionMessage('PI_DOC_DELIMITED_SOURCE_PIN_HOLD');
             (new DocumentEvidenceCatalogue)->read('CSV-01',$path,str_repeat('0',64));
         });
@@ -205,6 +205,64 @@ final class DocumentEvidenceCatalogueTest extends TestCase
             'fragments'=>[['locator'=>'csv#row=1/column=1','kind'=>'delimited_cell','text'=>'001',
                 'text_sha256'=>strtoupper(hash('sha256','001')),'row'=>1,'column'=>1,'blank'=>false,
                 'record_utf8_sha256'=>$hash]]]);
+    }
+
+
+    public function test_json_lexemes_preserve_duplicate_keys_and_exact_numbers():void
+    {
+        $body="\xEF\xBB\xBF".'{"kode":"001","nilai":12345678901234567890.050,"nilai":null,"text":"A\u0042","items":[]}';
+        $this->localDocument('json',$body,function(string $path,string $sha):void{
+            $s=new DocumentEvidenceCatalogue;$c=$s->read('JSON-01',$path,$sha);
+            self::assertSame('ALL_JSON_LEXICAL_TOKENS',$c['coverage']['scope']);
+            self::assertSame('json#byte=3',$c['records'][0]['locator']);
+            self::assertSame(2,$s->search($c,'nilai')['match_count']);
+            $n=array_values(array_filter($c['records'],fn($r)=>$r['kind']==='json_number'));
+            self::assertSame('12345678901234567890.050',$n[0]['text']);
+            self::assertSame(1,$s->search($c,'AB')['match_count']);
+            self::assertSame(0,$c['numeric_admission']);
+        });
+    }
+
+    public function test_invalid_json_is_held():void
+    {
+        $this->localDocument('json','{"kode":01}',function(string $path,string $sha):void{
+            $this->expectExceptionMessage('PI_STRUCTURED_JSON_SYNTAX_HOLD');
+            (new DocumentEvidenceCatalogue)->read('JSON-01',$path,$sha);
+        });
+    }
+
+    public function test_xml_namespaces_attributes_and_mixed_text():void
+    {
+        $this->localDocument('xml','<r xmlns:p="urn:pi"><p:item id="001">A &amp; B<![CDATA[ C]]></p:item></r>',function(string $path,string $sha):void{
+            $s=new DocumentEvidenceCatalogue;$c=$s->read('XML-01',$path,$sha);
+            self::assertSame('PARSED_DOM_NODES_AND_ATTRIBUTES',$c['coverage']['scope']);
+            $items=array_values(array_filter($c['records'],fn($r)=>$r['kind']==='dom_element'&&$r['text']==='p:item'));
+            self::assertSame('urn:pi',$items[0]['metadata']['namespace']);
+            self::assertSame(1,$s->search($c,'001')['match_count']);
+            self::assertSame(1,$s->search($c,'A & B')['match_count']);
+            self::assertSame('DENIED',$c['production_admission']);
+        });
+    }
+
+    public function test_xml_dtd_is_held_before_parser():void
+    {
+        $this->localDocument('xml','<!DOCTYPE r [<!ENTITY ext SYSTEM "file:///not-readable">]><r>&ext;</r>',function(string $path,string $sha):void{
+            $this->expectExceptionMessage('PI_STRUCTURED_XML_UNSAFE_HOLD');
+            (new DocumentEvidenceCatalogue)->read('XML-01',$path,$sha);
+        });
+    }
+
+    public function test_html5_inert_dom_and_table_attributes():void
+    {
+        if(!class_exists(\Dom\HTMLDocument::class)){self::markTestSkipped('PHP HTML5 parser unavailable');}
+        $this->localDocument('html','<!doctype html><table><tr><td colspan="2">Pendidikan &amp; kesehatan</td></tr></table><script>throw 42</script>',function(string $path,string $sha):void{
+            $s=new DocumentEvidenceCatalogue;$c=$s->read('HTML-01',$path,$sha);
+            self::assertSame(1,$s->search($c,'Pendidikan')['match_count']);
+            self::assertSame(1,$s->search($c,'throw 42')['match_count']);
+            $attributes=array_values(array_filter($c['records'],fn($r)=>$r['kind']==='dom_attribute'&&$r['metadata']['node_name']==='colspan'));
+            self::assertSame('2',$attributes[0]['text']);
+            self::assertSame('NOT_EXECUTED',$c['coverage']['active_content']);
+        });
     }
 
 }
