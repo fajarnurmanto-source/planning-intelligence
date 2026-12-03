@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01 12/12 representative capability PASS; owner preflight 18/18, hosted offline stage PASS, owner isolated staging and qualified protected cutover remain; no national bulk acquisition prerequisite. Latest broad corpus repeat FAIL retained, no override.",
+  "active_priority": "M01 12/12 representative capability PASS; local preflight and offline staging PASS; hosted cutover and 5 rollback boundaries PASS. Proceed only with explicit owner-authorized M01-only cutover, original launcher restart and operational acceptance. No further bulk acquisition or prior security/staging repetition.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -257,6 +257,8 @@
     "hosted_stage_run": 47114848888,
     "transaction_run": 47115412566,
     "owner_runtime_deployment": "NONE",
-    "closure": "OPEN_OWNER_INTEGRATION"
+    "closure": "OPEN_OWNER_CUTOVER_AND_OPERATIONAL_ACCEPTANCE",
+    "owner_stage": "PASS",
+    "transaction_state": "PASS"
   }
 }

@@ -482,7 +482,7 @@
       "identity_key": "681575281db5e351fdc8928a597ed9f68444636f09a830245e86d9daeca8ed95"
     },
     "owner_m01_candidate": {
-      "state": "OWNER_PREFLIGHT_PASS_HOSTED_OFFLINE_STAGE_PASS_OWNER_STAGE_OPEN",
+      "state": "OWNER_OFFLINE_STAGING_PASS_QUALIFIED_TRANSACTION_READY_FOR_AUTHORIZED_CUTOVER",
       "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
       "baseline_packages": 119,
       "target_packages": 122,
@@ -537,9 +537,34 @@
       "transaction": {
         "commit": "21009dab26990371512cefe72db845c5a676cb9c",
         "run": 47115412566,
-        "state": "IN_PROGRESS_AT_CHECK"
+        "job": 144284958250,
+        "state": "PASS",
+        "script_blob": "4b3888b328089774806f9a5d320391e6860aa994",
+        "rollback_boundaries": [
+          1,
+          2,
+          3,
+          12,
+          24
+        ],
+        "normal_cutover": "PASS",
+        "scope": "hosted Windows fixture; not owner mutation or crash recovery"
       },
-      "owner_stage": "NOT_PERFORMED"
+      "owner_stage": {
+        "state": "PASS_OWNER_REPORTED",
+        "stage": "D:\\Research\\PlanningIntelligence\\PI_M01_STAGING\\c38bbc38791a4b82827689e7e1e2c2f9",
+        "script_integrity": "PASS",
+        "package_operations": {
+          "installs": 3,
+          "updates": 0,
+          "removals": 0
+        },
+        "autoload_classes": 8138,
+        "offline_composer": "PASS",
+        "other_vendor_files": "UNCHANGED",
+        "baseline_unchanged": "PASS",
+        "production_mutation": "NONE"
+      }
     },
     "central_and_opd": {
       "state": "CENTRAL_SEED_AND_EXACT_REGISTERED_OPD_LINK_POLICY_OSS_PASS_REAL_ACQUISITION_OPEN",
@@ -564,9 +589,8 @@
       "not_closure_gates": true,
       "scope_note": "No blanket rights or authenticity; operational backlog does not excuse missing capability.",
       "remaining_acceptance": [
-        "Owner exact overlay offline staging",
-        "Qualified protected transaction and owner integration",
-        "Owner operational acceptance"
+        "Owner authorized protected cutover",
+        "Owner post-cutover operational acceptance"
       ]
     },
     "previous_real_candidate": {
