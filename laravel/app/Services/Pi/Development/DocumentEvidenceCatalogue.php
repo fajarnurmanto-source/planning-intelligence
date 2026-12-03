@@ -29,6 +29,12 @@ final class DocumentEvidenceCatalogue
     }
 
 
+    /** Geometry is an explicit alternate evidence view; existing native line identities are unchanged. */
+    public function readPdfGeometry(string $id,string $path,string $sha,int $expectedPages,?string $extractor=null):array
+    {
+        return $this->fromInventory($id,(new FullDocumentInventory)->readGeometry($path,$sha,$expectedPages,$extractor));
+    }
+
     /** Bounded local delimited-file adapter; retain raw values, blank cells and row widths. */
     private function readDelimited(string $path,string $sha,string $format):array
     {
@@ -285,6 +291,54 @@ final class DocumentEvidenceCatalogue
             }
             $coverage=['scope'=>$scope,'encoding'=>$encoding,'fragment_count'=>count($fragments),
                 'structure_semantics'=>'NOT_INFERRED','source_byte_equivalence'=>'NOT_ASSERTED','active_content'=>'NOT_EXECUTED'];
+        }elseif($schema==='PI_PDF_WORD_GEOMETRY_V1'){
+            $format='pdf';$pages=$inventory['pages']??null;$fragments=$inventory['fragments']??null;
+            if(!is_array($pages)||!array_is_list($pages)||!count($pages)||count($pages)>10000
+                ||count($pages)!==($inventory['expected_pages']??null)||!is_array($fragments)||!array_is_list($fragments)
+                ||count($fragments)>self::MAX_RECORDS||count($fragments)!==($inventory['word_count']??null)
+                ||count($fragments)!==($inventory['fragment_count']??null)){
+                throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_CONTRACT_HOLD');
+            }
+            $counts=array_fill(0,count($pages),0);$lastRow=1;$lastPage=0;
+            foreach($fragments as $fragment){
+                $metadata=$fragment['metadata']??null;$text=$fragment['text']??null;$loc=$fragment['locator']??null;
+                $page=$metadata['page']??null;$row=$metadata['tsv_row']??null;
+                if(!is_array($metadata)||!is_int($page)||$page<1||$page>count($pages)||$page<$lastPage
+                    ||!is_int($row)||$row<=$lastRow||$loc!=='pdf#page='.$page.'/tsv-row='.$row
+                    ||($fragment['kind']??null)!=='pdf_native_word_geometry'||!is_string($text)||$text===''
+                    ||($fragment['text_sha256']??null)!==strtoupper(hash('sha256',$text))
+                    ||($metadata['coordinate_space']??null)!=='POPPLER_NATIVE_POINTS'
+                    ||($metadata['confidence']??null)!=='NOT_ASSESSED'
+                    ||!is_string($metadata['raw_row_sha256']??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$metadata['raw_row_sha256'])){
+                    throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_FRAGMENT_HOLD');
+                }
+                foreach(['left','top','width','height'] as $key){
+                    $v=$metadata[$key]??null;
+                    if(!is_string($v)||!preg_match('/\A-?\d{1,9}(?:\.\d{1,12})?\z/D',$v)||abs((float)$v)>1_000_000
+                        ||(in_array($key,['width','height'],true)&&(float)$v<0)){
+                        throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_COORDINATE_HOLD');
+                    }
+                }
+                $counts[$page-1]++;$lastRow=$row;$lastPage=$page;
+                $add($loc,$text,'pdf_native_word_geometry',$metadata);
+            }
+            $empty=0;
+            foreach($pages as $i=>$p){
+                if(($p['page']??null)!==$i+1||($p['word_count']??null)!==$counts[$i]
+                    ||($p['state']??null)!==($counts[$i]?'NATIVE_WORDS_UNVERIFIED':'NO_NATIVE_WORDS_OCR_OR_VISUAL_REQUIRED')){
+                    throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_DENOMINATOR_HOLD');
+                }
+                foreach(['width','height'] as $key){
+                    $v=$p[$key]??null;
+                    if(!is_string($v)||!preg_match('/\A\d{1,9}(?:\.\d{1,12})?\z/D',$v)||(float)$v<=0||(float)$v>1_000_000){
+                        throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_PAGE_DIMENSION_HOLD');
+                    }
+                }
+                if(!$counts[$i]){$empty++;}
+            }
+            if($empty!==($inventory['pages_without_words']??null)){throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_DENOMINATOR_HOLD');}
+            $coverage=['scope'=>'NATIVE_WORD_GEOMETRY_ONLY','physical_pages'=>count($pages),'word_count'=>count($fragments),
+                'pages_without_words'=>$empty,'pages'=>$pages,'table_reconstruction'=>'NOT_PERFORMED','ocr'=>'NOT_PERFORMED'];
         }else{throw new RuntimeException('PI_DOC_CATALOGUE_SCHEMA_HOLD');}
         return [
             'schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','document_id'=>$id,'format'=>$format,

@@ -55,6 +55,106 @@ final class FullDocumentInventory
         throw new RuntimeException('PI_RDI_EXTRACTOR_OR_PAGE_COUNT_HOLD');
     }
 
+    /** Separate native geometry view; same source pin and executable discovery as text inventory. */
+    public function readGeometry(string $file,string $sha,int $expectedPages,?string $extractor=null):array
+    {
+        $sha=strtoupper($sha);
+        if(!is_file($file)||is_link($file)||!is_readable($file)||filesize($file)<128
+            ||filesize($file)>80*1024*1024||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)
+            ||!hash_equals($sha,strtoupper((string)hash_file('sha256',$file)))){
+            throw new RuntimeException('PI_RDI_SOURCE_PIN_HOLD');
+        }
+        if($expectedPages<1||$expectedPages>10000){throw new RuntimeException('PI_RDI_GEOMETRY_PAGE_COUNT_HOLD');}
+        $deadline=hrtime(true)+180_000_000_000;
+        foreach((new NativePdfAnnexIntelligence)->extractorCommands($file,$extractor,null,'-tsv') as $candidate){
+            $remaining=($deadline-hrtime(true))/1_000_000_000;
+            if($remaining<=0){break;}
+            $process=null;$body='';$stderr=0;
+            try{
+                $process=new Process($candidate['argv']);
+                $process->setTimeout(min(75.0,$remaining));
+                $process->run(static function(string $type,string $chunk)use(&$body,&$stderr,$process):void{
+                    if($type===Process::OUT){
+                        if(strlen($body)+strlen($chunk)>16_000_000){throw new RuntimeException('PI_RDI_GEOMETRY_SIZE_HOLD');}
+                        $body.=$chunk;$process->clearOutput();
+                    }else{
+                        $stderr+=strlen($chunk);$process->clearErrorOutput();
+                        if($stderr>65536){throw new RuntimeException('PI_RDI_GEOMETRY_STDERR_HOLD');}
+                    }
+                });
+                if(!$process->isSuccessful()){continue;}
+                $result=$this->geometryInventory($body,$expectedPages);
+                if(!hash_equals($sha,strtoupper((string)hash_file('sha256',$file)))){
+                    throw new RuntimeException('PI_RDI_SOURCE_DRIFT');
+                }
+                return ['source_sha256'=>$sha,'engine'=>$candidate['label']]+$result;
+            }catch(\Exception $e){
+                if($e->getMessage()==='PI_RDI_SOURCE_DRIFT'){throw $e;}
+            }finally{if($process&&$process->isRunning()){$process->stop(0.5);}}
+        }
+        throw new RuntimeException('PI_RDI_GEOMETRY_EXTRACTOR_OR_CONTRACT_HOLD');
+    }
+
+    /** Poppler TSV word geometry, not table cells, OCR, reading order, or confidence scores. */
+    public function geometryInventory(string $tsv,int $expectedPages):array
+    {
+        if($expectedPages<1||$expectedPages>10000||strlen($tsv)>16_000_000||!preg_match('//u',$tsv)){
+            throw new RuntimeException('PI_RDI_GEOMETRY_INPUT_HOLD');
+        }
+        $rows=preg_split('/\r\n|\n/',$tsv);
+        if(array_pop($rows)!==''||array_shift($rows)!=="level\tpage_num\tpar_num\tblock_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"){
+            throw new RuntimeException('PI_RDI_GEOMETRY_HEADER_HOLD');
+        }
+        $pages=[];$fragments=[];$nonWord=0;$current=0;
+        foreach($rows as $i=>$raw){
+            $cols=explode("\t",$raw,12);
+            if(count($cols)!==12||!preg_match('/\A[1-5]\z/D',$cols[0])){
+                throw new RuntimeException('PI_RDI_GEOMETRY_ROW_HOLD');
+            }
+            for($j=1;$j<=5;$j++){
+                if(!preg_match('/\A\d{1,8}\z/D',$cols[$j])){throw new RuntimeException('PI_RDI_GEOMETRY_ROW_HOLD');}
+            }
+            for($j=6;$j<=10;$j++){
+                if(!preg_match('/\A-?\d{1,9}(?:\.\d{1,12})?\z/D',$cols[$j])
+                    ||!is_finite((float)$cols[$j])||abs((float)$cols[$j])>1_000_000){
+                    throw new RuntimeException('PI_RDI_GEOMETRY_COORDINATE_HOLD');
+                }
+            }
+            $level=(int)$cols[0];$page=(int)$cols[1];
+            if($level===1){
+                if($page!==$current+1||$page>$expectedPages||$cols[11]!=='###PAGE###'
+                    ||(float)$cols[8]<=0||(float)$cols[9]<=0){
+                    throw new RuntimeException('PI_RDI_GEOMETRY_PAGE_COUNT_HOLD');
+                }
+                $current=$page;
+                // Poppler page rows may repeat prior x/y; only width/height are page dimensions.
+                $pages[]=['page'=>$page,'width'=>$cols[8],'height'=>$cols[9],'word_count'=>0];
+                $nonWord++;continue;
+            }
+            if(!$current||$page!==$current||(float)$cols[8]<0||(float)$cols[9]<0){
+                throw new RuntimeException('PI_RDI_GEOMETRY_PAGE_SCOPE_HOLD');
+            }
+            if($level!==5){$nonWord++;continue;}
+            $value=$cols[11];$row=$i+2;
+            if($value===''||strlen($value)>65536||count($fragments)>=25000){
+                throw new RuntimeException('PI_RDI_GEOMETRY_WORD_HOLD');
+            }
+            $pages[$page-1]['word_count']++;
+            $fragments[]=['locator'=>'pdf#page='.$page.'/tsv-row='.$row,'kind'=>'pdf_native_word_geometry',
+                'text'=>$value,'text_sha256'=>strtoupper(hash('sha256',$value)),
+                'metadata'=>['page'=>$page,'tsv_row'=>$row,'raw_row_sha256'=>strtoupper(hash('sha256',$raw)),
+                    'paragraph'=>(int)$cols[2],'block'=>(int)$cols[3],'line'=>(int)$cols[4],'word'=>(int)$cols[5],
+                    'left'=>$cols[6],'top'=>$cols[7],'width'=>$cols[8],'height'=>$cols[9],
+                    'coordinate_space'=>'POPPLER_NATIVE_POINTS','confidence'=>'NOT_ASSESSED']];
+        }
+        if($current!==$expectedPages){throw new RuntimeException('PI_RDI_GEOMETRY_PAGE_COUNT_HOLD');}
+        $empty=0;foreach($pages as &$p){$p['state']=$p['word_count']?'NATIVE_WORDS_UNVERIFIED':'NO_NATIVE_WORDS_OCR_OR_VISUAL_REQUIRED';if(!$p['word_count']){$empty++;}}unset($p);
+        return ['schema'=>'PI_PDF_WORD_GEOMETRY_V1','format'=>'pdf','expected_pages'=>$expectedPages,
+            'pages'=>$pages,'word_count'=>count($fragments),'nonword_tsv_rows'=>$nonWord,
+            'pages_without_words'=>$empty,'fragment_count'=>count($fragments),'fragments'=>$fragments,
+            'table_reconstruction'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     /** expectedPages must be independently observed from PDF metadata, not text. */
     public function inventory(string $text, int $expectedPages, bool $allLines = false): array
     {
