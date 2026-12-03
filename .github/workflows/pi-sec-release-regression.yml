@@ -80,3 +80,69 @@ jobs:
       - name: Limits
         if: always()
         run: echo 'PI_SEC_HOSTED_CANDIDATE_ONLY; OWNER_RUNTIME_NOT_ACCESSED; NO_PRODUCTION_ADMISSION'
+
+  owner-framework-payload:
+    if: github.ref == 'refs/heads/codex/pi-core-w1-document-intelligence'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240
+          persist-credentials: false
+          path: owner-baseline
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            laravel/composer.json
+            laravel/composer.lock
+      - name: Resolve security-only payload against verified 119-package owner baseline
+        working-directory: owner-baseline/laravel
+        run: |
+          set -eu
+          test "$(git hash-object composer.json)" = 8a03ad6803f51321070e50d0b3ed2b71bc1f50f9
+          test "$(git hash-object composer.lock)" = 327c8106f4c9d92e44598c37edde8b265a9e9e49
+          echo '765234ec24730ef195e6169b3679ebf0b45d5a73dd9354de430894dd53b3cddc  composer.lock' | sha256sum -c -
+          cp composer.lock "$RUNNER_TEMP/pi-owner-baseline.lock"
+          cp composer.json "$RUNNER_TEMP/pi-owner-baseline.json"
+          composer --no-plugins --no-scripts require 'laravel/framework:^13.43' --no-update --no-interaction
+          composer --no-plugins --no-scripts update 'laravel/framework:13.43.0' --with-all-dependencies --minimal-changes --no-install --no-interaction --no-progress
+          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+          python3 - <<'PY'
+          import os,json,hashlib,pathlib,shutil,subprocess,zipfile
+          tmp=pathlib.Path(os.environ['RUNNER_TEMP'])
+          old=json.loads((tmp/'pi-owner-baseline.lock').read_text())
+          new=json.load(open('composer.lock'))
+          def packages(x): return {p['name']:p for p in x['packages']+x['packages-dev']}
+          a,b=packages(old),packages(new)
+          assert len(a)==len(b)==119 and a.keys()==b.keys(), 'OWNER_LOCK_PACKAGE_SET_HOLD'
+          def substantive(p): return {k:v for k,v in p.items() if k!='published-time'}
+          changed=[n for n in a if substantive(a[n])!=substantive(b[n])]
+          assert changed==['laravel/framework'], ('OWNER_LOCK_SCOPE_HOLD',changed)
+          f=b['laravel/framework']
+          assert a['laravel/framework']['version']=='v13.40.0' and f['version']=='v13.43.0'
+          assert f['source']['reference']==f['dist']['reference']=='72aa7e151062e218704d8660f407e6070040d8bc'
+          assert f['dist']['url']=='https://api.github.com/repos/laravel/framework/zipball/72aa7e151062e218704d8660f407e6070040d8bc'
+          original=json.loads((tmp/'pi-owner-baseline.json').read_text())
+          original['require']['laravel/framework']='^13.43'
+          assert original==json.load(open('composer.json')), 'OWNER_ROOT_CONSTRAINT_SCOPE_HOLD'
+          out=tmp/'pi-owner-framework-payload';out.mkdir()
+          for n in ['composer.json','composer.lock']:shutil.copyfile(n,out/n)
+          subprocess.run(['curl','--fail','--silent','--show-error','--location','--proto','=https','--proto-redir','=https','--connect-timeout','15','--max-time','90','--max-filesize','25000000','-o',str(out/'framework.zip'),f['dist']['url']],check=True)
+          with zipfile.ZipFile(out/'framework.zip') as z:
+              assert len(z.infolist())<20000
+              assert sum(i.file_size for i in z.infolist())<150_000_000
+              for i in z.infolist():
+                  p=pathlib.PurePosixPath(i.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in i.filename and ((i.external_attr>>16)&0o170000)!=0o120000
+          hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.iterdir())}
+          receipt={'baseline_commit':'4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240','baseline_lock_sha256':'765234ec24730ef195e6169b3679ebf0b45d5a73dd9354de430894dd53b3cddc','baseline_composer_json_sha256':hashlib.sha256((tmp/'pi-owner-baseline.json').read_bytes()).hexdigest(),'package_count':119,'changed_packages':changed,'framework_ref':f['source']['reference'],'sha256':hashes,'audit':'PASS','owner_runtime_mutation':'NONE','owner_staging':'PENDING','cutover_authorization':'NOT_GRANTED'}
+          (out/'SHA256SUMS.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print('PI_SEC_OWNER_FRAMEWORK_PAYLOAD_RECEIPT='+json.dumps(receipt,separators=(',',':')))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-owner-framework-13-43-security-payload
+          path: ${{ runner.temp }}/pi-owner-framework-payload/
+          if-no-files-found: error
+          retention-days: 7

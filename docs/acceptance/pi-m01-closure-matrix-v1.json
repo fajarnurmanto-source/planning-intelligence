@@ -281,7 +281,21 @@
         "tests": 221,
         "assertions": 1618
       },
-      "real_state": "IN_PROGRESS_AT_LAST_CHECK"
+      "real_state": "IN_PROGRESS_AT_LAST_CHECK",
+      "owner_report": {
+        "framework": "v13.40.0",
+        "sqlite_quick_check": "ok",
+        "user_count": 1,
+        "exit": 0,
+        "state": "AFFECTED_VERSION_CONFIRMED",
+        "baseline_lock_sha256": "765234ec24730ef195e6169b3679ebf0b45d5a73dd9354de430894dd53b3cddc"
+      },
+      "owner_payload": {
+        "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_packages": 119,
+        "state": "ISOLATED_RESOLUTION_AND_PAYLOAD_WORKFLOW_IMPLEMENTED_PENDING",
+        "production_mutation": "NONE"
+      }
     },
     "national_navigation_batch": {
       "state": "IMPLEMENTED_ACCEPTANCE_PENDING",
