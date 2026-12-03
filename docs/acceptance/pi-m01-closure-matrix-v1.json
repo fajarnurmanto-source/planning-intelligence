@@ -2,7 +2,7 @@
   "schema": "PI_M01_CLOSURE_MATRIX_V1",
   "baseline": "2cf3c603afa21f423bccfb39f629bcfc9d4c729d",
   "baseline_ci": 46895901491,
-  "closure": "CAPABILITY_12_OF_12_PASS_OWNER_RUNTIME_INTEGRATION_OPEN",
+  "closure": "CLOSED_REPRESENTATIVE_CAPABILITY_AND_OWNER_OPERATIONAL_ACCEPTANCE",
   "criteria": [
     {
       "id": "M01.01",
@@ -117,7 +117,7 @@
     },
     "candidate_acceptance": "PASS_BOUNDED",
     "next_candidate_acceptance": "OSS_AND_HOSTED_OWNER_FIXTURE_PASS_REAL_CORPUS_PENDING_OWNER_PREFLIGHT_OPEN",
-    "full_m01_acceptance": "OPEN_OWNER_INTEGRATION_ONLY",
+    "full_m01_acceptance": "CLOSED_PASS_OWNER_REPORTED",
     "security_content_candidate": {
       "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
       "sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262",
@@ -482,7 +482,7 @@
       "identity_key": "681575281db5e351fdc8928a597ed9f68444636f09a830245e86d9daeca8ed95"
     },
     "owner_m01_candidate": {
-      "state": "OWNER_OFFLINE_STAGING_PASS_QUALIFIED_TRANSACTION_READY_FOR_AUTHORIZED_CUTOVER",
+      "state": "OWNER_OPERATIONAL_ACCEPTANCE_PASS",
       "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
       "baseline_packages": 119,
       "target_packages": 122,
@@ -492,7 +492,7 @@
         "symfony/dom-crawler"
       ],
       "scope_files": 18,
-      "production_mutation": "NONE",
+      "production_mutation": "AUTHORIZED_M01_ONLY_CUTOVER_APPLIED",
       "scheduler_activation": "NOT_AUTHORIZED",
       "commit": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
       "hosted_run": 47107866760,
@@ -515,7 +515,7 @@
         "digest": "sha256:afe7f48251faff0158163f392202f13f4ac4cfa13791c7fa5725feaf65b00b68",
         "scope": "SOURCE_AND_LOCK_ONLY"
       },
-      "runtime_deployment": "NOT_VERIFIED_OWNER_TARGET_LOCK_MISMATCH",
+      "runtime_deployment": "APPLIED_VERIFIED_OWNER_REPORTED",
       "owner_preflight": {
         "state": "PASS_OWNER_REPORTED",
         "files_pass": 18,
@@ -571,6 +571,31 @@
         "actual_lock_sha256": "NOT_REPORTED",
         "expected_target_lock_sha256": "15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393",
         "scope": "Probe stopped before further checks; no mutation from probe; do not infer cause or repeat staging"
+      },
+      "owner_operational_acceptance": {
+        "state": "PASS_OWNER_REPORTED",
+        "capability": "PASS_12_OF_12",
+        "protected_cutover": "PASS",
+        "deployed_files": "18/18",
+        "backup": "PASS",
+        "autoload": "PASS",
+        "transaction": "COMMITTED_PENDING_HTTP_THEN_HTTP_PASS",
+        "engine": "PASS",
+        "administrative_denominator": 552,
+        "admission_guard": "PASS",
+        "runtime_scope": "PASS",
+        "ui_http": 200,
+        "needs_setup": false,
+        "anonymous_session_http": 401,
+        "technical": "PASS",
+        "browser": {
+          "authenticated_workspace": "PASS_SCREENSHOT",
+          "document_catalogue": "PASS_SCREENSHOT",
+          "login_logout": "PASS_OWNER_CONFIRMED"
+        },
+        "scheduler_activation": "NOT_PERFORMED",
+        "production_admission": "DENIED",
+        "scope": "Owner PowerShell receipt, authenticated browser screenshot and explicit owner confirmation in successor chat; no independent remote access to owner machine."
       }
     },
     "central_and_opd": {
@@ -595,10 +620,7 @@
       ],
       "not_closure_gates": true,
       "scope_note": "No blanket rights or authenticity; operational backlog does not excuse missing capability.",
-      "remaining_acceptance": [
-        "Guarded explicit owner M01 cutover from exact old lock; if target already applied verify journal and files",
-        "Consolidated post-cutover technical and browser operational acceptance"
-      ]
+      "remaining_acceptance": []
     },
     "previous_real_candidate": {
       "commit": "c1e5d1f293f3547cb2283fe61ab5f6fbe30e53c4",
@@ -629,6 +651,6 @@
       ],
       "scope": "Historical representative annex proof and independent focused content identity PASS retained; latest repeated corpus not claimed PASS"
     },
-    "delivery_optimization": "PI-DD-001 §4.6 item 10 ACTIVE; no further M01 source qualification required; owner action only"
+    "delivery_optimization": "PI-DD-001 §4.6 item 10 ACTIVE; M01 closed, next package Document Intelligence M02–M05"
   }
 }

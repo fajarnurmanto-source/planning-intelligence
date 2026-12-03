@@ -1,6 +1,6 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-04",
   "audit_head": "a1da78b5c6ff29c69bf7edf39e2487cbcf8a19e8",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
@@ -34,7 +34,7 @@
       "name": "Document discovery & acquisition",
       "milestone": "F1",
       "urgency": "CRITICAL",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "scope": "PDDI registry; official index adapters; autonomous crawl; secure download; version and historical backfill; fallback; monitoring"
     },
     {
@@ -249,18 +249,43 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M01 capability 12/12, preflight 18/18, local offline staging and hosted transaction PASS; owner operational probe returned CUTOVER_NOT_VERIFIED before HTTP; current lock exact value not provided. Resume qualified M01-only cutover, guard old/new lock and authorized scoped stop; no repeat staging. Consolidated package mandate active for M02–M15.",
+  "active_priority": "Document Intelligence M02–M05: audit and reuse existing implementation; close individual capability gaps and qualify one integrated package. M01 closed by representative capability and owner operational acceptance; operational bulk acquisition remains backlog.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
     "owner_preflight": "PASS_18_OF_18",
     "hosted_stage_run": 47114848888,
     "transaction_run": 47115412566,
-    "owner_runtime_deployment": "NOT_VERIFIED",
-    "closure": "OPEN_OWNER_CUTOVER_AND_OPERATIONAL_ACCEPTANCE",
+    "owner_runtime_deployment": "APPLIED_VERIFIED_OWNER_REPORTED",
+    "closure": "CLOSED_PASS_OWNER_REPORTED",
     "owner_stage": "PASS",
     "transaction_state": "PASS",
-    "owner_operational_probe": "HOLD_CUTOVER_NOT_VERIFIED"
+    "owner_operational_probe": "HOLD_CUTOVER_NOT_VERIFIED",
+    "owner_operational_acceptance": {
+      "state": "PASS_OWNER_REPORTED",
+      "capability": "PASS_12_OF_12",
+      "protected_cutover": "PASS",
+      "deployed_files": "18/18",
+      "backup": "PASS",
+      "autoload": "PASS",
+      "transaction": "COMMITTED_PENDING_HTTP_THEN_HTTP_PASS",
+      "engine": "PASS",
+      "administrative_denominator": 552,
+      "admission_guard": "PASS",
+      "runtime_scope": "PASS",
+      "ui_http": 200,
+      "needs_setup": false,
+      "anonymous_session_http": 401,
+      "technical": "PASS",
+      "browser": {
+        "authenticated_workspace": "PASS_SCREENSHOT",
+        "document_catalogue": "PASS_SCREENSHOT",
+        "login_logout": "PASS_OWNER_CONFIRMED"
+      },
+      "scheduler_activation": "NOT_PERFORMED",
+      "production_admission": "DENIED",
+      "scope": "Owner PowerShell receipt, authenticated browser screenshot and explicit owner confirmation in successor chat; no independent remote access to owner machine."
+    }
   },
   "delivery_optimization": {
     "state": "ACTIVE_OWNER_MANDATE",
@@ -304,6 +329,6 @@
     "milestone_acceptance": "INDEPENDENT_PER_M",
     "cross_cutting": "M05/M13/M14 controls active throughout",
     "deployment": "CONSOLIDATE_AT_QUALIFIED_PACKAGE_BOUNDARY_UNLESS_MATERIAL_RISK",
-    "next": "M01 owner cutover and operational acceptance; independent source audit of M02–M05 may proceed without owner mutation"
+    "next": "M02–M05 source audit, reuse/adoption and integrated qualification; preserve independent per-M gates"
   }
 }
