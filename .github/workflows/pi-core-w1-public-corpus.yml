@@ -24,10 +24,8 @@ jobs:
           php -v
           composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
           composer --no-plugins --no-scripts check-platform-reqs
-      - name: Check existing PDF utilities
-        run: |
-          command -v pdfinfo
-          command -v pdftotext
+      - name: Check independent reference interpreter
+        run: python3 --version
       - name: Acquire and qualify public original documents
         run: |
           mkdir -p "$RUNNER_TEMP/pi-core-w1-public"
