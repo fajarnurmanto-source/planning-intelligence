@@ -58,6 +58,20 @@
       "publication_url": "https://disperindag.bengkuluprov.go.id/dokumen?page=3",
       "url": "https://disperindag.bengkuluprov.go.id/storage/documents/3f5WGVvjf2sMEU4YHUdqEMkWftjvbjQM9tGVptgt.docx",
       "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED"
+    },
+    {
+      "id": "KALTIM-BERAU-IPKD-METADATA",
+      "format": "html",
+      "publisher": "Satu Data Provinsi Kalimantan Timur",
+      "publication_url": "https://data.kaltimprov.go.id/en/dataset/indeks-pengelolaan-keuangan-daerah1",
+      "url": "https://data.kaltimprov.go.id/en/dataset/indeks-pengelolaan-keuangan-daerah1",
+      "rights": "PUBLIC_METADATA_OBSERVED_NO_REDISTRIBUTION",
+      "html_reference": {
+        "label": "Source",
+        "value": "Badan Pengelolaan Keuangan dan Aset Daerah",
+        "kind": "INDEPENDENT_PUBLIC_RENDERED_ROW_SELECTED_SCOPE",
+        "source": "Public rendered English catalogue page checked before extraction; live bytes not pre-pinned."
+      }
     }
   ]
 }

@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/pi-core-w1-public-corpus.yml'
       - 'scripts/pi-core-w1-public-corpus.php'
+      - 'scripts/pi-office-independent-reference.py'
       - 'laravel/resources/pi/core-w1-public-corpus.json'
   workflow_dispatch:
 permissions:
@@ -30,7 +31,7 @@ jobs:
       - name: Acquire and qualify public original documents
         run: |
           mkdir -p "$RUNNER_TEMP/pi-core-w1-public"
-          php -d memory_limit=768M scripts/pi-core-w1-public-corpus.php "$RUNNER_TEMP/pi-core-w1-public"
+          php -d memory_limit=768M scripts/pi-core-w1-public-corpus.php "$RUNNER_TEMP/pi-core-w1-public" office-html
       - name: Remove ephemeral original bytes
         if: always()
         run: rm -rf "$RUNNER_TEMP/pi-core-w1-public"
