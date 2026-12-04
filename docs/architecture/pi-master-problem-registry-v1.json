@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Generalize HTML rowspan/colspan and nested table structure, qualify real office and unseen representative official documents including scanned/hybrid; M04/M05 independent semantic and accuracy gates remain open. No owner deployment.",
+  "active_priority": "Qualify official scanned/hybrid documents (actual raster evidence and independent selected reference), rotation and mixed-region detection; diversify unseen PDF and real complex Office/HTML merged structure; strengthen M04/M05 evidence/semantic evaluation. Preserve 346/346 pinned Renja result; no repeated owner action or runtime deployment.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -367,7 +367,7 @@
     "new_dependencies": 0,
     "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
-    "qualification": "PINNED_RENJA_POSITION_SCOPE_346_OF_346_PASS_FULL_PACKAGE_OPEN",
+    "qualification": "PINNED_RENJA_AND_OFFICE_HTML_SUPPORTED_SCOPE_PASS_FULL_PACKAGE_OPEN",
     "visual_scope": "opt-in single raster, no automatic routing or rotation correction",
     "hybrid_window": "SOURCE_IMPLEMENTED; explicit windows up to 20 pages; OCR budget up to 4; separate evidence views; nonblank scanned regions not automatically detected",
     "cross_page": "SOURCE_INTEGRATED_SUPPLEMENT_ONLY; existing baseline tuples unchanged by design; real exact-window comparison and synthetic actual engine OCR CI pending",
@@ -526,6 +526,72 @@
       },
       "scope": "DOCX explicit grid span and vMerge candidate linkage, nested tables parent-qualified locators; XLSX explicit merge range/anchor/conflict metadata; no value propagation or formula execution",
       "real_office_qualification": "OPEN"
+    },
+    "html_structure": {
+      "state": "SOURCE_REGRESSION_PASS",
+      "scope": "shared native HTML5 parser, legacy fallback if unavailable, DOM row groups, explicit rowspan/colspan including zero row span to row group, nested paths, conflict HOLD, no value propagation"
+    },
+    "official_office_html_receipt": {
+      "source": "1df1093206ab922784311c0acc141c4d40a7fc70",
+      "html_source": "bd8fcea67087084d2e417de6860e1f669b674375",
+      "reference_source": "52151079a192204475b1692c202454bf6e8c1ca6",
+      "regression_run": 47444969886,
+      "per_os": {
+        "tests": 259,
+        "assertions": 1825
+      },
+      "regression": "PASS_WINDOWS_LINUX",
+      "initial_corpus_run": 47445149022,
+      "initial_corpus_hold": "OBSOLETE_PDF_UTILITY_CHECK_BEFORE_ACQUISITION_FIXED",
+      "corpus_run": 47445276087,
+      "corpus_job": "COMPLETED_SUCCESS",
+      "acquired": 3,
+      "parsed": 3,
+      "office_exact_supported_fragments": 21,
+      "office_missing": 0,
+      "office_extra": 0,
+      "html_selected_row_match": "PASS",
+      "documents": [
+        {
+          "id": "BERAU-IPKD",
+          "format": "xlsx",
+          "sha256": "6FED0A6A36D61D5EFBE53A26FE38A1464D409765B95561C7024DB86563ED9EAD",
+          "bytes": 6580,
+          "expected": 16,
+          "actual": 16,
+          "exact": 16,
+          "merged_ranges": 0,
+          "reference": "INDEPENDENT_XML_EXACT_SUPPORTED_SCOPE_MATCH"
+        },
+        {
+          "id": "BENGKULU-PK-2025",
+          "format": "docx",
+          "sha256": "30F4BE77B7CAC0EF64A6264856ED4E930DA32C25E85A874E0530E05B4DAF5AC9",
+          "bytes": 10307,
+          "expected": 5,
+          "actual": 5,
+          "exact": 5,
+          "limitations": "MAIN_BODY_ONLY; COMPLEX_WORD_LAYOUT_OR_FIELDS_REQUIRE_REVIEW",
+          "reference": "INDEPENDENT_XML_EXACT_SUPPORTED_SCOPE_MATCH"
+        },
+        {
+          "id": "KALTIM-BERAU-IPKD-METADATA",
+          "format": "html",
+          "sha256": "FEDD11B0CAF374CFE435F90F72BB2819FA1C78FBD54D58FDB9A9D1CF4BBD0690",
+          "bytes": 28722,
+          "fragments": 52,
+          "selected_reference": "PASS_SOURCE_ROW",
+          "reference": "PUBLIC_RENDERED_ROW_SELECTED_SCOPE_NOT_PREPINNED"
+        }
+      ],
+      "limitations": [
+        "Office originals match independent XML physical-cell/paragraph locator and text hash for supported parts only; not semantic gold",
+        "XLSX sample has no merge ranges, DOCX only five supported fragments, HTML only one independently matched row; real complex merged/nested corpus remains OPEN",
+        "HTML normalized DOM only; no visual CSS, no formula evaluation, no propagation; bounded explicit spans, malformed overlap HOLD",
+        "Official scanned/hybrid, rotation, mixed-region detection and independent unseen PDF/semantic qualification remain OPEN"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   },
   "security_current": {
