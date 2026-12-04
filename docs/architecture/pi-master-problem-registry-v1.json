@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Execute qualified owner framework-only 13.44.1 cutover with explicit owner confirmation, then verify HTTP and browser; resume M02–M05 without M01 retest.",
+  "active_priority": "Resume source-only M02–M05 Document Intelligence; owner browser login/logout confirmation remains final operational check for framework-only security update. No repeated PowerShell, staging or M01 acceptance.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -376,14 +376,14 @@
     "affected_lock": "v13.43.0",
     "target": "v13.44.1",
     "target_ref": "8a8c4a84852869e13190d89f9da873cd9a70f14c",
-    "state": "HOSTED_QUALIFIED_OWNER_BASELINE_PASS_CUTOVER_PENDING",
+    "state": "OWNER_FRAMEWORK_CUTOVER_TECHNICAL_PASS_BROWSER_PENDING",
     "runs": [
       47277970334,
       47277970629,
       47278199332
     ],
-    "owner_runtime": "POTENTIALLY_AFFECTED_LAST_ACCEPTED_13.43.0_NOT_RECHECKED",
-    "owner_mutation": "NONE",
+    "owner_runtime": "V13_44_1_OWNER_REPORTED_VERIFIED",
+    "owner_mutation": "AUTHORIZED_FRAMEWORK_ONLY_APPLIED",
     "resolver_run": 47278484544,
     "resolver_job": 144858151530,
     "target_lock_sha256": "0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4",
@@ -422,8 +422,35 @@
       "framework_zip_sha256": "86c3623fa6856652b70bcb5e1d640a36aa9b4509b20b459dfa114d16e991a349",
       "stage_script_blob": "db0e9c63360dde61c5a982453f0d3b799045457d",
       "cutover_script_blob": "ea0e23b62cf2c472544e1c7167d9ead2ee090639",
-      "owner_cutover": "PENDING_OWNER_EXECUTION",
-      "owner_mutation": "NONE"
+      "owner_cutover": "PASS_OWNER_REPORTED",
+      "owner_mutation": "AUTHORIZED_FRAMEWORK_ONLY_APPLIED",
+      "owner_receipt": {
+        "state": "PASS_OWNER_REPORTED_TECHNICAL",
+        "framework": "v13.44.1",
+        "installed_packages": 122,
+        "authorization": "YES_TWICE",
+        "payload_integrity": "PASS",
+        "script_integrity": "PASS",
+        "offline_staging": "PASS",
+        "other_vendor_files": "UNCHANGED",
+        "baseline_unchanged_before_cutover": "PASS",
+        "autoload_classes": 8140,
+        "stopped_pid": 17936,
+        "protected_cutover": "PASS",
+        "autoload_smoke": "PASS",
+        "transaction": "COMMITTED_PENDING_HTTP_THEN_HTTP_PASS",
+        "target_lock_sha256": "0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4",
+        "composer_json_sha256": "9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98",
+        "stage": "D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\b6be10e68f12433da5ab9e9bbff046ef",
+        "backup": "D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\b6be10e68f12433da5ab9e9bbff046ef\\cutover-2b1468f8ccba4ad7a8065b9afe39e76d\\backup",
+        "runtime_scope": "PASS",
+        "ui_http": 200,
+        "needs_setup": false,
+        "unauthenticated_http": 401,
+        "technical_acceptance": "PASS",
+        "browser_acceptance": "PENDING_OWNER_CONFIRMATION",
+        "scope": "Owner PowerShell receipt; no direct remote access; framework-only, no M02-M05 feature deployment."
+      }
     }
   }
 }
