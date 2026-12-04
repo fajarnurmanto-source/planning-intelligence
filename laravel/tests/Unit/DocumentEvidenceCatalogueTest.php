@@ -265,4 +265,44 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         });
     }
 
+
+    private function ocrTsv(bool $words=true):string
+    {
+        return "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            ."1\t1\t0\t0\t0\t0\t0\t0\t1000\t800\t-1\t\n"
+            .($words?"5\t1\t1\t1\t1\t1\t20\t30\t40\t12\t91.123400\t001\n5\t1\t1\t1\t1\t2\t90\t30\t80\t12\t0.000000\t1.000,50\n":'');
+    }
+    public function test_visual_catalogue_preserves_page_raster_confidence_and_raw_values():void
+    {
+        $s=new DocumentEvidenceCatalogue;
+        $i=(new \App\Services\Pi\Development\VisualDocumentEvidence)->parse($this->ocrTsv(),str_repeat('A',64),str_repeat('B',64),54,141,1000,800,'pdf');
+        $c=$s->fromInventory('OCR-01',$i);
+        self::assertSame(['001','1.000,50'],array_column($c['records'],'text'));
+        self::assertSame('pdf#page=54/ocr-word=1',$c['records'][0]['locator']);
+        self::assertSame([20,30,60,42],$c['records'][0]['metadata']['box']);
+        self::assertSame('0.000000',$c['records'][1]['metadata']['ocr_confidence_raw']);
+        self::assertSame('NOT_ASSESSED',$c['coverage']['ocr_accuracy']);
+        self::assertSame(0,$c['numeric_admission']);self::assertSame('DENIED',$c['production_admission']);
+    }
+    public function test_visual_blank_raster_does_not_claim_ocr_success():void
+    {
+        $i=(new \App\Services\Pi\Development\VisualDocumentEvidence)->parse($this->ocrTsv(false),str_repeat('A',64),str_repeat('B',64),1,1,1000,800,'image');
+        $c=(new DocumentEvidenceCatalogue)->fromInventory('OCR-01',$i);
+        self::assertSame(0,$c['fragment_count']);
+        self::assertSame('OCR_NO_WORDS_REVIEW_REQUIRED',$c['coverage']['state']);
+    }
+    public function test_visual_outside_raster_box_holds():void
+    {
+        $tsv=str_replace("90\t30\t80\t12","990\t30\t80\t12",$this->ocrTsv());
+        $this->expectExceptionMessage('PI_VISUAL_TSV_WORD_HOLD');
+        (new \App\Services\Pi\Development\VisualDocumentEvidence)->parse($tsv,str_repeat('A',64),str_repeat('B',64),1,1,1000,800,'image');
+    }
+    public function test_visual_wrong_source_hash_holds_before_executable_discovery():void
+    {
+        $this->localDocument('png','not a real image',function(string $path,string $sha):void{
+            $this->expectExceptionMessage('PI_VISUAL_SOURCE_PIN_HOLD');
+            (new DocumentEvidenceCatalogue)->readVisual('OCR-01',$path,str_repeat('0',64));
+        });
+    }
+
 }

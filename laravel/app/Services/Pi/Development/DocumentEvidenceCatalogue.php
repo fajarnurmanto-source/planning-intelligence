@@ -29,6 +29,12 @@ final class DocumentEvidenceCatalogue
     }
 
 
+    /** Explicit local visual route; no cloud, no automatic fallback or source mutation. */
+    public function readVisual(string $id,string $path,string $sha,?int $page=null,?int $documentPages=null):array
+    {
+        return $this->fromInventory($id,(new VisualDocumentEvidence)->read($path,$sha,$page,$documentPages));
+    }
+
     /** Geometry is an explicit alternate view of the same pinned PDF, not a second extraction engine. */
     public function readPdfGeometry(string $id,string $path,string $sha,int $expectedPages,?int $firstPage=null,?int $lastPage=null):array
     {
@@ -367,6 +373,45 @@ final class DocumentEvidenceCatalogue
                 'complete_document_scope'=>$first===1&&$last===$documentPages,
                 'pages_without_words'=>$empty,'overlap_review_pages'=>$overlapPages,'pages'=>$pageCoverage,
                 'table_reconstruction'=>'NOT_PERFORMED','ocr'=>'NOT_PERFORMED'];
+        }elseif($schema==='PI_VISUAL_EVIDENCE_INVENTORY_V1'){
+            $format=$inventory['format']??null;$page=$inventory['page']??null;$docPages=$inventory['document_physical_pages']??null;
+            $width=$inventory['width']??null;$height=$inventory['height']??null;$raster=$inventory['raster_sha256']??null;
+            $fragments=$inventory['fragments']??null;
+            if(!in_array($format,['pdf','image'],true)||!is_int($page)||!is_int($docPages)||$page<1||$page>$docPages||$docPages>10000
+                ||($format==='image'&&($page!==1||$docPages!==1))||!is_int($width)||!is_int($height)
+                ||$width<1||$height<1||$width>8000||$height>8000||$width*$height>20_000_000
+                ||!is_string($raster)||!preg_match('/\A[A-F0-9]{64}\z/D',$raster)
+                ||!is_array($fragments)||!array_is_list($fragments)||count($fragments)>self::MAX_RECORDS
+                ||count($fragments)!==($inventory['fragment_count']??null)
+                ||($inventory['state']??null)!==($fragments?'OCR_CANDIDATE_ONLY':'OCR_NO_WORDS_REVIEW_REQUIRED')){
+                throw new RuntimeException('PI_DOC_CATALOGUE_VISUAL_CONTRACT_HOLD');
+            }
+            $lastRow=1;
+            foreach($fragments as $i=>$f){
+                $loc=$format.'#page='.$page.'/ocr-word='.($i+1);$value=$f['text']??null;$m=$f['metadata']??null;
+                $box=$m['box']??null;$conf=$m['ocr_confidence_raw']??null;$row=$m['tsv_row']??null;
+                if(($f['locator']??null)!==$loc||($f['kind']??null)!=='ocr_word_candidate'||!is_string($value)||$value===''
+                    ||($f['text_sha256']??null)!==strtoupper(hash('sha256',$value))||!is_array($m)
+                    ||($m['page']??null)!==$page||($m['word']??null)!==$i+1||($m['raster_sha256']??null)!==$raster
+                    ||($m['coordinate_space']??null)!=='RASTER_PIXELS'||!is_string($conf)
+                    ||!preg_match('/\A\d{1,3}(?:\.\d{1,12})?\z/D',$conf)||(float)$conf>100
+                    ||!is_int($row)||$row<=$lastRow||!is_string($m['tsv_row_sha256']??null)
+                    ||!preg_match('/\A[A-F0-9]{64}\z/D',$m['tsv_row_sha256'])
+                    ||!is_array($box)||!array_is_list($box)||count($box)!==4){
+                    throw new RuntimeException('PI_DOC_CATALOGUE_VISUAL_WORD_HOLD');
+                }
+                foreach($box as $v){if(!is_int($v)){throw new RuntimeException('PI_DOC_CATALOGUE_VISUAL_BOX_HOLD');}}
+                if($box[0]<0||$box[1]<0||$box[2]<=$box[0]||$box[3]<=$box[1]||$box[2]>$width||$box[3]>$height){
+                    throw new RuntimeException('PI_DOC_CATALOGUE_VISUAL_BOX_HOLD');
+                }
+                $lastRow=$row;$add($loc,$value,'ocr_word_candidate',$m);
+            }
+            $coverage=['scope'=>'SINGLE_RASTER_OCR_CANDIDATES','page'=>$page,'document_physical_pages'=>$docPages,
+                'raster_sha256'=>$raster,'width'=>$width,'height'=>$height,'word_count'=>count($fragments),
+                'state'=>$inventory['state'],'engine_version'=>$inventory['engine_version']??null,
+                'language'=>$inventory['language']??null,'language_model_pin'=>$inventory['language_model_pin']??'NOT_VERIFIED',
+                'rotation_correction'=>'NOT_PERFORMED','table_reconstruction'=>'NOT_PERFORMED',
+                'ocr_accuracy'=>'NOT_ASSESSED','coordinate_space'=>'RASTER_PIXELS'];
         }else{throw new RuntimeException('PI_DOC_CATALOGUE_SCHEMA_HOLD');}
         return [
             'schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','document_id'=>$id,'format'=>$format,
