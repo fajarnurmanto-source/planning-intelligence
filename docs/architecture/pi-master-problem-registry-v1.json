@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Qualify exact Laravel v13.44.1 security lock, then separately verify/repair owner runtime; resume M02–M05 after P0.",
+  "active_priority": "Execute qualified owner framework-only 13.44.1 cutover with explicit owner confirmation, then verify HTTP and browser; resume M02–M05 without M01 retest.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -376,7 +376,7 @@
     "affected_lock": "v13.43.0",
     "target": "v13.44.1",
     "target_ref": "8a8c4a84852869e13190d89f9da873cd9a70f14c",
-    "state": "SOURCE_REGRESSION_PASS_OWNER_QUALIFICATION_OPEN",
+    "state": "HOSTED_QUALIFIED_OWNER_BASELINE_PASS_CUTOVER_PENDING",
     "runs": [
       47277970334,
       47277970629,
@@ -396,6 +396,34 @@
       "tests": 242,
       "assertions": 1704
     },
-    "owner_candidate": "HOSTED_WINDOWS_STAGING_AND_ROLLBACK_PENDING"
+    "owner_candidate": {
+      "owner_baseline": "PASS_OWNER_REPORTED",
+      "framework": "v13.43.0",
+      "lock_packages": 122,
+      "installed_packages": 122,
+      "lock_sha256": "15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393",
+      "composer_json_sha256": "9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98",
+      "listeners_8820": 1,
+      "hosted_staging_commit": "c2f7ece580ef608b6c4c15a0179040e73ce05bc8",
+      "hosted_run": 47279863218,
+      "hosted_job": 144862541555,
+      "hosted_staging": "PASS",
+      "hosted_rollback_boundaries": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "hosted_protected_cutover": "PASS",
+      "artifact_id": 15815008827,
+      "artifact_name": "pi-owner-framework-13-44-1-qualified-payload",
+      "framework_zip_sha256": "86c3623fa6856652b70bcb5e1d640a36aa9b4509b20b459dfa114d16e991a349",
+      "stage_script_blob": "db0e9c63360dde61c5a982453f0d3b799045457d",
+      "cutover_script_blob": "ea0e23b62cf2c472544e1c7167d9ead2ee090639",
+      "owner_cutover": "PENDING_OWNER_EXECUTION",
+      "owner_mutation": "NONE"
+    }
   }
 }
