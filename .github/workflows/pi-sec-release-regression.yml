@@ -2,7 +2,7 @@ name: PI SEC-001 persisted release regression
 on:
   push:
     branches: [codex/pi-oss-qualification-20261129, codex/pi-upe-release02-analytical, codex/pi-core-w1-document-intelligence]
-    paths: ['.github/workflows/pi-sec-release-regression.yml', 'laravel/composer.lock', 'laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php', 'laravel/tests/Feature/R106NativePdfAnnexIntelligenceTest.php', 'laravel/app/Http/Controllers/Api/R106NativeAnnexController.php', 'laravel/public/native-annex-r106.js', 'laravel/app/Services/Pi/Development/OfficeDocumentEvidence.php', 'laravel/tests/Unit/OfficeDocumentEvidenceTest.php', 'laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php', 'laravel/app/Services/Pi/Development/DocumentEvidenceBenchmark.php', 'laravel/tests/Unit/DocumentEvidenceCatalogueTest.php', 'scripts/pi-core-w1-document.php', 'laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php', 'laravel/tests/Unit/PlanningNarrativeStructureTest.php', 'laravel/app/Services/Pi/Development/PlanningIntegratedEvidence.php', 'laravel/app/Services/Pi/Development/PlanningColumnRecovery.php', 'laravel/app/Services/Pi/Development/PlanningNumberedColumnRecovery.php', 'laravel/app/Services/Pi/Development/PlanningEvidenceSelfReview.php', 'laravel/tests/Unit/PlanningIntegratedEvidenceTest.php', 'laravel/app/Services/Pi/Development/FullDocumentInventory.php', 'laravel/app/Services/Pi/Development/UniversalAcquisitionRecovery.php', 'laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php', 'laravel/tests/Unit/UniversalAcquisitionRecoveryTest.php', 'laravel/app/Services/Pi/Development/UniversalStructuredAcquisition.php', 'laravel/tests/Unit/UniversalStructuredAcquisitionTest.php', 'laravel/app/Services/Pi/Development/PdfCoordinateEvidence.php', 'laravel/app/Services/Pi/Development/PdfNumberedTableGeometry.php', 'laravel/tests/Unit/PdfCoordinateEvidenceTest.php', 'laravel/app/Services/Pi/Development/PdfVectorGridEvidence.php', 'laravel/app/Services/Pi/Development/PdfVectorTableGeometry.php', 'scripts/pi-coordinate-benchmark.php']
+    paths: ['.github/workflows/pi-sec-release-regression.yml', 'laravel/composer.lock', 'laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php', 'laravel/tests/Feature/R106NativePdfAnnexIntelligenceTest.php', 'laravel/app/Http/Controllers/Api/R106NativeAnnexController.php', 'laravel/public/native-annex-r106.js', 'laravel/app/Services/Pi/Development/OfficeDocumentEvidence.php', 'laravel/tests/Unit/OfficeDocumentEvidenceTest.php', 'laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php', 'laravel/app/Services/Pi/Development/VisualDocumentEvidence.php', 'laravel/app/Services/Pi/Development/StructuredDocumentEvidence.php', 'laravel/app/Services/Pi/Development/DocumentEvidenceBenchmark.php', 'laravel/tests/Unit/DocumentEvidenceCatalogueTest.php', 'scripts/pi-core-w1-document.php', 'laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php', 'laravel/tests/Unit/PlanningNarrativeStructureTest.php', 'laravel/app/Services/Pi/Development/PlanningIntegratedEvidence.php', 'laravel/app/Services/Pi/Development/PlanningColumnRecovery.php', 'laravel/app/Services/Pi/Development/PlanningNumberedColumnRecovery.php', 'laravel/app/Services/Pi/Development/PlanningEvidenceSelfReview.php', 'laravel/tests/Unit/PlanningIntegratedEvidenceTest.php', 'laravel/app/Services/Pi/Development/FullDocumentInventory.php', 'laravel/app/Services/Pi/Development/UniversalAcquisitionRecovery.php', 'laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php', 'laravel/tests/Unit/UniversalAcquisitionRecoveryTest.php', 'laravel/app/Services/Pi/Development/UniversalStructuredAcquisition.php', 'laravel/tests/Unit/UniversalStructuredAcquisitionTest.php', 'laravel/app/Services/Pi/Development/PdfCoordinateEvidence.php', 'laravel/app/Services/Pi/Development/PdfNumberedTableGeometry.php', 'laravel/tests/Unit/PdfCoordinateEvidenceTest.php', 'laravel/app/Services/Pi/Development/PdfVectorGridEvidence.php', 'laravel/app/Services/Pi/Development/PdfVectorTableGeometry.php', 'scripts/pi-coordinate-benchmark.php']
 permissions:
   contents: read
 jobs:
@@ -82,7 +82,8 @@ jobs:
         run: echo 'PI_SEC_HOSTED_CANDIDATE_ONLY; OWNER_RUNTIME_NOT_ACCESSED; NO_PRODUCTION_ADMISSION'
 
   owner-framework-payload:
-    if: github.ref == 'refs/heads/codex/pi-core-w1-document-intelligence'
+    # Historical 119-package / v13.43 payload is superseded; never regenerate it for the 122-package active owner baseline.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -146,3 +147,47 @@ jobs:
           path: ${{ runner.temp }}/pi-owner-framework-payload/
           if-no-files-found: error
           retention-days: 7
+
+
+  security-lock-candidate:
+    needs: regression
+    if: always() && needs.regression.result == 'failure' && github.ref == 'refs/heads/codex/pi-core-w1-document-intelligence'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Resolve exact Laravel 13.44.1 security update without installation
+        working-directory: laravel
+        run: |
+          set -eu
+          cp composer.lock "$RUNNER_TEMP/pi-sec-original.lock"
+          cp composer.json "$RUNNER_TEMP/pi-sec-original.json"
+          php -r '$l=json_decode(file_get_contents("composer.lock"),true,512,JSON_THROW_ON_ERROR);foreach($l["packages"] as $p)if($p["name"]==="laravel/framework"){if($p["version"]!=="v13.43.0")exit(2);exit(0);}exit(3);'
+          composer --no-plugins --no-scripts update 'laravel/framework:13.44.1' --with-all-dependencies --minimal-changes --no-install --no-interaction --no-progress
+          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+          python3 - <<'PY'
+          import os,json,pathlib
+          old=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'pi-sec-original.lock').read_text())
+          new=json.load(open('composer.lock'))
+          def packages(x): return {p['name']:p for p in x['packages']+x['packages-dev']}
+          a,b=packages(old),packages(new)
+          assert a.keys()==b.keys(), 'PI_SEC_PACKAGE_SET_HOLD'
+          def substantive(p): return {k:v for k,v in p.items() if k!='published-time'}
+          changed=[n for n in a if substantive(a[n])!=substantive(b[n])]
+          assert changed==['laravel/framework'], ('PI_SEC_PACKAGE_SCOPE_HOLD',changed)
+          f=b['laravel/framework']
+          assert f['version']=='v13.44.1'
+          assert f['source']['reference']==f['dist']['reference']=='8a8c4a84852869e13190d89f9da873cd9a70f14c'
+          assert f['dist']['url']=='https://api.github.com/repos/laravel/framework/zipball/8a8c4a84852869e13190d89f9da873cd9a70f14c'
+          assert (pathlib.Path(os.environ['RUNNER_TEMP'])/'pi-sec-original.json').read_bytes()==pathlib.Path('composer.json').read_bytes()
+          print('PI_SEC_PACKAGE_SCOPE=FRAMEWORK_ONLY')
+          PY
+          git diff --check -- composer.json composer.lock
+          echo PI_SECURITY_LOCK_DIFF_BEGIN
+          git diff --no-ext-diff --no-color -- composer.json composer.lock
+          echo PI_SECURITY_LOCK_DIFF_END
+          sha256sum composer.json composer.lock
+          echo PI_SECURITY_LOCK_CANDIDATE=PASS_RESOLUTION_AND_AUDIT

@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Document Intelligence M02–M05. CSV/TSV and JSON/XML/HTML native catalogue adapters source implemented, structured SEC-001 PASS; existing PDF geometry linked to shared catalogue (exact CI state recorded separately). Audit/reuse existing structural reconstruction and semantic engines before extensions; OCR/image, large-document batching, T01–T25, independent gold and integrated owner qualification remain open.",
+  "active_priority": "P0 Laravel framework security lock recovery CVE-2026-142610; then resume M02–M05 package. Do not bypass Composer audit or deploy unqualified OCR/geometry.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -349,8 +349,8 @@
     "geometry_ci": [
       {
         "id": 47165484324,
-        "status": "in_progress",
-        "conclusion": null
+        "status": "completed",
+        "conclusion": "success"
       }
     ],
     "geometry": "EXISTING_COORDINATE_ENGINE_REUSED; redundant TSV superseded",
@@ -364,6 +364,25 @@
       "representative official corpus and owner integration"
     ],
     "acceptance": "OPEN_M02_M03_M04_M05",
-    "new_dependencies": 0
+    "new_dependencies": 0,
+    "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
+    "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
+    "qualification": "BLOCKED_PRE_INSTALL_SECURITY_AUDIT",
+    "visual_scope": "opt-in single raster, no automatic routing or rotation correction"
+  },
+  "security_current": {
+    "cve": "CVE-2026-142610",
+    "advisory": "GHSA-c25c-x5r7-2v5m",
+    "affected_lock": "v13.43.0",
+    "target": "v13.44.1",
+    "target_ref": "8a8c4a84852869e13190d89f9da873cd9a70f14c",
+    "state": "AUDIT_FAIL_PRE_INSTALL_RESOLVER_PENDING",
+    "runs": [
+      47277970334,
+      47277970629,
+      47278199332
+    ],
+    "owner_runtime": "POTENTIALLY_AFFECTED_LAST_ACCEPTED_13.43.0_NOT_RECHECKED",
+    "owner_mutation": "NONE"
   }
 }
