@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Resolve 4 remaining Renja position slots without changing baseline; extend generic DOCX/XLSX/HTML table span and nested structure support; official scanned/hybrid qualification, independent unseen corpus and M04/M05 accuracy remain open. No owner deployment.",
+  "active_priority": "Generalize HTML rowspan/colspan and nested table structure, qualify real office and unseen representative official documents including scanned/hybrid; M04/M05 independent semantic and accuracy gates remain open. No owner deployment.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -367,7 +367,7 @@
     "new_dependencies": 0,
     "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
-    "qualification": "REAL_SCOPE_RECONCILIATION_PASS_FULL_PACKAGE_OPEN",
+    "qualification": "PINNED_RENJA_POSITION_SCOPE_346_OF_346_PASS_FULL_PACKAGE_OPEN",
     "visual_scope": "opt-in single raster, no automatic routing or rotation correction",
     "hybrid_window": "SOURCE_IMPLEMENTED; explicit windows up to 20 pages; OCR budget up to 4; separate evidence views; nonblank scanned regions not automatically detected",
     "cross_page": "SOURCE_INTEGRATED_SUPPLEMENT_ONLY; existing baseline tuples unchanged by design; real exact-window comparison and synthetic actual engine OCR CI pending",
@@ -487,6 +487,45 @@
       ],
       "scope": "exact named funding group unique target year, explicit target unit, no generic neighbor inference",
       "full_semantic_accuracy": "NOT_ASSESSED"
+    },
+    "final_renja_position_scope": {
+      "source": "d321fcba88165bc9bc3897d0e528e8d0863d7472",
+      "real_run": 47444060367,
+      "sec_run": 47444060342,
+      "scope_anchors": 173,
+      "scope_positions": 346,
+      "baseline_positions": 238,
+      "supplemental_positions": 108,
+      "reconciled_positions": 346,
+      "remaining_positions": 0,
+      "visual_reference": "PASS_4_FINAL_POSITIONS",
+      "anomaly": "indicator literal 0, target raw 3 0; meaning unresolved",
+      "baseline_mutation": false,
+      "semantic_accuracy": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "office_structure": {
+      "source": "342782cadd6ad20a504889043b4eda8226d6c717",
+      "sec_run": 47444285085,
+      "regression": [
+        {
+          "name": "regression (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "regression (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "linux": {
+        "tests": 255,
+        "assertions": 1772
+      },
+      "scope": "DOCX explicit grid span and vMerge candidate linkage, nested tables parent-qualified locators; XLSX explicit merge range/anchor/conflict metadata; no value propagation or formula execution",
+      "real_office_qualification": "OPEN"
     }
   },
   "security_current": {

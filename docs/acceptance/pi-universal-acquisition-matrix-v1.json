@@ -170,7 +170,7 @@
       "method": "Explicit span or geometry",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "PdfVectorTableGeometry preserves column_end; HTML/DOCX/XLSX span normalization open"
+      "latest_source_observation": "DOCX explicit gridSpan/vMerge and XLSX explicit merge rectangles with anchor and conflict metadata implemented; no propagation; real office qualification OPEN"
     },
     {
       "id": "T06",
@@ -178,7 +178,7 @@
       "method": "Explicit span or geometry",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Unique vertical subcell recovery only; generic rowspan unqualified"
+      "latest_source_observation": "DOCX explicit gridSpan/vMerge and XLSX explicit merge rectangles with anchor and conflict metadata implemented; no propagation; real office qualification OPEN"
     },
     {
       "id": "T07",
@@ -186,7 +186,7 @@
       "method": "Table identity and continuity",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Real pinned Renja exact anchor/column reconciliation PASS: 342/346 positions, 171/173 anchors; 4 positions remain. Independent selected visual reference PASS, no full semantic certification."
+      "latest_source_observation": "Pinned Renja exact 346/346 positions recovered; last 4 position reference PASS, indicator and target semantic hold; generalized cross-page scope OPEN"
     },
     {
       "id": "T08",
@@ -258,7 +258,7 @@
       "method": "Container hierarchy",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Nested table hold in legacy structured and Office readers; general reconstruction open"
+      "latest_source_observation": "DOCX nested table recursion with parent-qualified locators implemented; HTML nested table structure and real qualification OPEN"
     },
     {
       "id": "T17",
@@ -503,6 +503,45 @@
       ],
       "scope": "exact named funding group unique target year, explicit target unit, no generic neighbor inference",
       "full_semantic_accuracy": "NOT_ASSESSED"
+    },
+    "final_renja_position_scope": {
+      "source": "d321fcba88165bc9bc3897d0e528e8d0863d7472",
+      "real_run": 47444060367,
+      "sec_run": 47444060342,
+      "scope_anchors": 173,
+      "scope_positions": 346,
+      "baseline_positions": 238,
+      "supplemental_positions": 108,
+      "reconciled_positions": 346,
+      "remaining_positions": 0,
+      "visual_reference": "PASS_4_FINAL_POSITIONS",
+      "anomaly": "indicator literal 0, target raw 3 0; meaning unresolved",
+      "baseline_mutation": false,
+      "semantic_accuracy": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "office_structure": {
+      "source": "342782cadd6ad20a504889043b4eda8226d6c717",
+      "sec_run": 47444285085,
+      "regression": [
+        {
+          "name": "regression (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "regression (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "linux": {
+        "tests": 255,
+        "assertions": 1772
+      },
+      "scope": "DOCX explicit grid span and vMerge candidate linkage, nested tables parent-qualified locators; XLSX explicit merge range/anchor/conflict metadata; no value propagation or formula execution",
+      "real_office_qualification": "OPEN"
     }
   }
 }
