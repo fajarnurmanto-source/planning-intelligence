@@ -31,7 +31,7 @@
       "method": "FullDocumentInventory; DocumentLayoutReconstructor",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Native geometry and numbered table reconstruct retain absolute page IDs over explicit bounded windows; no whole-document assertion."
+      "latest_source_observation": "Hosted real Renja pages 51–55 absolute window exact baseline money tuples and page summaries PASS; full format acceptance OPEN"
     },
     {
       "id": "A03",
@@ -39,7 +39,7 @@
       "method": "OCR adapter; page validation",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Blank native page routes to local OCR with explicit bounded budget; unknown or unavailable engine holds; actual OCR corpus qualification open"
+      "latest_source_observation": "Actual Tesseract ind+eng and Poppler synthetic native/scanned hybrid PASS; official scanned/hybrid independent corpus, automatic mixed-region detection and rotation OPEN"
     },
     {
       "id": "A04",
@@ -47,7 +47,7 @@
       "method": "Page-level routing; OCR adapter",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Bounded 20-page streaming native/visual orchestration, max 4 local OCR attempts per window; explicit visual selection for nonblank pages; separate views, no merge; exact hosted qualification pending"
+      "latest_source_observation": "Actual Tesseract ind+eng and Poppler synthetic native/scanned hybrid PASS; official scanned/hybrid independent corpus, automatic mixed-region detection and rotation OPEN"
     },
     {
       "id": "A05",
@@ -186,7 +186,7 @@
       "method": "Table identity and continuity",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing strict SIPD cross-page continuation connected as a separate supplemental candidate path; exact evidence reuse, source word hashes, cell text, box and denominator guards; real and positive fixture qualification pending"
+      "latest_source_observation": "Hosted real Renja 70 adjacent vector attempts, 3629 supplementary words and 104 money-position candidates; baseline unchanged, independent anchor/value gold OPEN"
     },
     {
       "id": "T08",
@@ -385,8 +385,40 @@
   "latest_audit": {
     "as_of": "2026-12-04",
     "source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
-    "qualification": "INTEGRATED_SOURCE_PENDING",
+    "qualification": "HOSTED_SLICE_PASS_FULL_ACCEPTANCE_OPEN",
     "no_acceptance_promotion": true,
-    "security_hold": "CLOSED_OWNER_CONFIRMED"
+    "security_hold": "CLOSED_OWNER_CONFIRMED",
+    "latest_receipt": {
+      "qualified_source": "50df0688e5a70898fcd4782d6d3e88740d57518f",
+      "sec_run": 47435620198,
+      "per_os": {
+        "tests": 249,
+        "assertions": 1720
+      },
+      "windows_frontend": {
+        "passed": 138,
+        "total": 138
+      },
+      "renja_run": 47435620275,
+      "source_sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+      "physical_pages": 141,
+      "word_count": 43571,
+      "baseline_mapped_words": 10753,
+      "baseline_money_candidates": 394,
+      "logical_structures": 119,
+      "logical_slots": 173,
+      "logical_money_candidates": 238,
+      "logical_money_slots": 346,
+      "cross_page_attempts": 70,
+      "cross_page_additional_words": 3629,
+      "cross_page_additional_money_candidates": 104,
+      "supplementary_mapped_words": 14382,
+      "exact_window_51_55_baseline_tuples": "PASS",
+      "actual_local_hybrid_synthetic": "PASS",
+      "semantic_accuracy": "NOT_ASSESSED",
+      "official_scanned_corpus": "OPEN",
+      "production_admission": "DENIED",
+      "numeric_admission": 0
+    }
   }
 }

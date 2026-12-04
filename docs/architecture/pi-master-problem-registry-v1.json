@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05: integrate page windows, native/visual acquisition, table reconstruction and independent accuracy; source only, no deployment.",
+  "active_priority": "M02–M05: consolidate cross-page exact evidence against independent reference and generalize remaining table/semantic gaps; keep bounded official visual qualification and full package gates open. No owner runtime action.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -356,21 +356,53 @@
     "geometry": "EXISTING_COORDINATE_ENGINE_REUSED; redundant TSV superseded",
     "scope": "SOURCE_ONLY_NO_OWNER_DEPLOYMENT",
     "remaining": [
-      "OCR/image",
-      "structured path and coverage limits",
-      "large file batching",
-      "T01–T25 gap audit and complete structural reconstruction",
-      "semantic roles and independent accuracy evidence",
-      "representative official corpus and owner integration"
+      "official scanned/hybrid and unseen diverse real corpus",
+      "rotation and mixed-region detection",
+      "cross-page exact independent anchor/value reference and baseline tuple reconciliation over all pages",
+      "T01–T25 generic structural gaps; HTML/Office spans and nested tables",
+      "M04 semantic role, year, unit, missingness and conflict gates",
+      "M05 independent gold and integrated owner qualification"
     ],
     "acceptance": "OPEN_M02_M03_M04_M05",
     "new_dependencies": 0,
     "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
-    "qualification": "SOURCE_EXTENSION_CI_PENDING",
+    "qualification": "INTEGRATED_SLICE_SOURCE_AND_HOSTED_REAL_NATIVE_SYNTHETIC_OCR_PASS_FULL_PACKAGE_OPEN",
     "visual_scope": "opt-in single raster, no automatic routing or rotation correction",
     "hybrid_window": "SOURCE_IMPLEMENTED; explicit windows up to 20 pages; OCR budget up to 4; separate evidence views; nonblank scanned regions not automatically detected",
-    "cross_page": "SOURCE_INTEGRATED_SUPPLEMENT_ONLY; existing baseline tuples unchanged by design; real exact-window comparison and synthetic actual engine OCR CI pending"
+    "cross_page": "SOURCE_INTEGRATED_SUPPLEMENT_ONLY; existing baseline tuples unchanged by design; real exact-window comparison and synthetic actual engine OCR CI pending",
+    "latest_receipt": {
+      "qualified_source": "50df0688e5a70898fcd4782d6d3e88740d57518f",
+      "sec_run": 47435620198,
+      "per_os": {
+        "tests": 249,
+        "assertions": 1720
+      },
+      "windows_frontend": {
+        "passed": 138,
+        "total": 138
+      },
+      "renja_run": 47435620275,
+      "source_sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+      "physical_pages": 141,
+      "word_count": 43571,
+      "baseline_mapped_words": 10753,
+      "baseline_money_candidates": 394,
+      "logical_structures": 119,
+      "logical_slots": 173,
+      "logical_money_candidates": 238,
+      "logical_money_slots": 346,
+      "cross_page_attempts": 70,
+      "cross_page_additional_words": 3629,
+      "cross_page_additional_money_candidates": 104,
+      "supplementary_mapped_words": 14382,
+      "exact_window_51_55_baseline_tuples": "PASS",
+      "actual_local_hybrid_synthetic": "PASS",
+      "semantic_accuracy": "NOT_ASSESSED",
+      "official_scanned_corpus": "OPEN",
+      "production_admission": "DENIED",
+      "numeric_admission": 0
+    }
   },
   "security_current": {
     "cve": "CVE-2026-142610",
