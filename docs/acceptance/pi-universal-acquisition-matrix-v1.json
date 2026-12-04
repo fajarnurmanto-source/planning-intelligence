@@ -186,7 +186,7 @@
       "method": "Table identity and continuity",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Hosted real Renja 70 adjacent vector attempts, 3629 supplementary words and 104 money-position candidates; baseline unchanged, independent anchor/value gold OPEN"
+      "latest_source_observation": "Exact anchor word ID and column reconciliation of supplemental rows against existing held slots, visual independent selected reference pp54–56; CI pending"
     },
     {
       "id": "T08",
@@ -250,7 +250,7 @@
       "method": "Explicit missingness classification",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Blank and zero retained in lexical catalogue; explicit semantic missingness open"
+      "latest_source_observation": "Vector semantic candidate distinguishes explicit empty cell, dash meaning unresolved, and explicit zero lexeme; no imputation"
     },
     {
       "id": "T16",
@@ -330,7 +330,7 @@
       "method": "PlanningHeaderColumnEvidence; unit-year binding",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "PlanningHeaderColumnEvidence existing; semantic unit-year binding incomplete"
+      "latest_source_observation": "Explicit actual vector header rectangle path role/year/unit candidate; ambiguous/absent context holds, no year inferred from neighboring column."
     },
     {
       "id": "S01",

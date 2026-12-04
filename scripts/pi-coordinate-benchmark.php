@@ -19,15 +19,17 @@ try{
     $r=(new PdfNumberedTableGeometry)->reconstruct($g);
     $summary=[];$money=[];$vectorAttempts=[];$diagnostics=[];$crossPage=[];$previous=null;$supplementIds=[];$extraMoney=[];
     $continuation=new \App\Services\Pi\Development\PdfCrossPageContinuation;
+    $semantics=new \App\Services\Pi\Development\PlanningHeaderColumnEvidence;
     $vector=new \App\Services\Pi\Development\PdfVectorGridEvidence;
     $geometry=new \App\Services\Pi\Development\PdfVectorTableGeometry;
     foreach($r['pages'] as $i=>$p){
-        $vectorResult=null;
+        $vectorResult=null;$headerPath=[];
         // Bounded automatic fallback only on pages with a detected numbered header.
         if($p['reason']==='NO_CODE_ANCHORED_BANDS'){
             $grid=$vector->readPage($argv[1],$sha,$g['pages'][$i]);
             $alt=$geometry->reconstruct($g['pages'][$i],$grid);
             $vectorResult=$alt;
+            $headerPath=$semantics->vectorHeaderPath($g['pages'][$i],$grid,$alt['header_geometry']??[]);
             $vectorAttempts[]=['page'=>$p['page'],'attempts'=>$grid['attempts'],'state'=>$alt['state'],'reason'=>$alt['reason']];
             $diagnostics[]=['page'=>$p['page'],'state'=>$alt['state'],'reason'=>$alt['reason'],
                 'word_counts'=>$alt['word_diagnostic_counts']??null,'unmapped_cells'=>$alt['unmapped_cells']??[],
@@ -50,7 +52,10 @@ try{
                     if(isset($supplementIds[$id]))throw new RuntimeException('PI_CROSS_PAGE_SUPPLEMENT_REUSE_HOLD');
                     $supplementIds[$id]=true;
                 }
+                $extra['semantic_cells']=[];
                 foreach($extra['cells'] as $cell){
+                    if(in_array($cell['column'],[5,6,7,8,9,15,16],true))
+                        $extra['semantic_cells'][]=['column'=>$cell['column']]+$semantics->bindVectorCell($cell,$headerPath,$g['pages'][$i]['words']);
                     if(!in_array($cell['column'],[9,16],true))continue;
                     $extraMoney[]=['code_page'=>$extra['code_page'],'page'=>$extra['value_page'],'code'=>$extra['code'],
                         'column'=>$cell['column'],'raw'=>$cell['text'],'word_ids'=>$cell['word_ids'],
@@ -67,9 +72,11 @@ try{
         }
     }
     if(count($supplementIds)>$r['held_words'])throw new RuntimeException('PI_CROSS_PAGE_GLOBAL_DENOMINATOR_HOLD');
+    $reconciliation=$continuation->reconcile($diagnostics,$crossPage);
     $receipt=['schema'=>'PI_COORDINATE_BENCHMARK_V1','source_sha256'=>$sha,'physical_pages'=>$g['physical_pages'],'document_physical_pages'=>$pages,'first_page'=>$g['first_page'],'last_page'=>$g['last_page'],'engine'=>$g['engine'],
         'attempts'=>$g['attempts'],'vector_attempts'=>$vectorAttempts,'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
         'vector_diagnostics'=>$diagnostics,'candidate_money_cells'=>count($money),'money_candidates'=>$money,'page_summary'=>$summary,'semantic_accuracy'=>'NOT_ASSESSED',
+        'cross_page_scope_reconciliation'=>$reconciliation,
         'cross_page_supplement'=>['attempts'=>$crossPage,'additional_word_count'=>count($supplementIds),
             'remaining_held_words'=>$r['held_words']-count($supplementIds),'money_candidates'=>$extraMoney,'baseline_mutation'=>false],
         'numeric_admission'=>0,'production_admission'=>'DENIED','qualification'=>'POSITION_CANDIDATES_ONLY'];

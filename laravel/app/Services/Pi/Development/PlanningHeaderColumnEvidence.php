@@ -90,4 +90,82 @@ final class PlanningHeaderColumnEvidence
         }
         return ['schema'=>'PI_RDI03C_HEADER_COLUMN_EVIDENCE_V1','source'=>$doc['source'],'source_sha256'=>$doc['source_sha256'],'occurrences'=>count($records),'counts'=>$counts,'token_counts'=>$tokens,'samples'=>$samples,'records'=>$records,'numeric_admission'=>0,'numeric_comparison'=>'BLOCKED','production_admission'=>'DENIED'];
     }
+
+    /** Classify an explicitly evidenced vector header path; no positional hard-coded year.
+     * Ancestor labels must be actual spanning rectangles. Values remain raw strings.
+     */
+    public function bindVectorCell(array $cell,array $headerPath,array $sourceWords):array
+    {
+        $index=[];
+        foreach($sourceWords as $w){
+            $id=$w['evidence_id']??null;
+            if(!is_string($id)||isset($index[$id])||!is_string($w['text']??null)
+                ||($w['text_sha256']??null)!==strtoupper(hash('sha256',$w['text'])))
+                throw new RuntimeException('PI_VECTOR_SEMANTIC_WORD_HOLD');
+            $index[$id]=$w;
+        }
+        $raw=$cell['text'];$col=$cell['column'];
+        if($col!==$cell['column_end'])return ['state'=>'MERGED_VALUE_HOLD','raw'=>$raw,'numeric_value'=>null];
+        $roles=[];$years=[];$units=[];$evidence=[];$labels=[];
+        foreach($headerPath as $h){
+            if($h['column']>$col||$h['column_end']<$col||!$h['word_ids'])continue;
+            $tokens=[];
+            foreach($h['word_ids'] as $id){
+                if(!isset($index[$id]))throw new RuntimeException('PI_VECTOR_SEMANTIC_HEADER_HOLD');
+                $tokens[]=$index[$id]['text'];$evidence[$id]=true;
+            }
+            $text=implode(' ',$tokens);
+            if($text!==$h['text'])throw new RuntimeException('PI_VECTOR_SEMANTIC_HEADER_TEXT_HOLD');
+            $label=mb_strtoupper(trim(preg_replace('/\s+/u',' ',$text)),'UTF-8');$labels[]=$label;
+            if($h['column']===$col&&$h['column_end']===$col){
+                if(preg_match('/\APAGU(?: INDIKATIF)?(?:\s*\(RP\))?\z/uD',$label))$roles['PAGU_INDIKATIF']=true;
+                elseif(preg_match('/\ATARGET(?:\s+20\d{2})?\z/uD',$label))$roles['TARGET']=true;
+                elseif(preg_match('/\AREALISASI(?: CAPAIAN RENJA OPD)?(?: TAHUN 20\d{2})?\z/uD',$label))$roles['REALISASI']=true;
+                if(preg_match('/\(RP\)/u',$label))$units['IDR']=true;
+                if(preg_match('/\A(?:TARGET|REALISASI(?: CAPAIAN RENJA OPD)?)(?: TAHUN)? (20\d{2})\z/uD',$label,$m))$years[$m[1]]=true;
+            }
+            if(preg_match('/\A(?:PRAKIRAAN MAJU RENCANA TAHUN |TAHUN )(20\d{2})\z/uD',$label,$m))$years[$m[1]]=true;
+        }
+        $valueState=match(true){
+            $raw===''&&empty($cell['word_ids'])=>'EXPLICIT_EMPTY_CELL',
+            in_array(trim($raw),['-','–','—'],true)=>'DASH_MEANING_UNRESOLVED',
+            preg_match('/\A-?0(?:,0+)?\z/D',$raw)===1=>'EXPLICIT_ZERO_LEXEME',
+            default=>'NONEMPTY_RAW'
+        };
+        $role=count($roles)===1?array_key_first($roles):null;$year=count($years)===1?(int)array_key_first($years):null;
+        $unit=count($units)===1?array_key_first($units):null;
+        $state=$role!==null&&$year!==null&&$unit!==null&&$valueState!=='DASH_MEANING_UNRESOLVED'&&$valueState!=='EXPLICIT_EMPTY_CELL'
+            ?'EXPLICIT_HEADER_CONTEXT_CANDIDATE':'CONTEXT_OR_VALUE_HOLD';
+        if($state==='EXPLICIT_HEADER_CONTEXT_CANDIDATE'&&$unit==='IDR'&&!preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$raw))$state='CONTEXT_OR_VALUE_HOLD';
+        return ['state'=>$state,'raw'=>$raw,'value_state'=>$valueState,'role_candidate'=>$role,'year_candidate'=>$year,
+            'unit_candidate'=>$unit,'header_labels'=>$labels,'header_word_ids'=>array_keys($evidence),'numeric_value'=>null,
+            'semantic_certification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+
+    /** Actual vector header rectangles only; ambiguous overlaps are held, never synthesized. */
+    public function vectorHeaderPath(array $page,array $grid,array $numbered):array
+    {
+        if(count($numbered)!==17||($grid['state']??null)!=='GRID_CANDIDATE')return [];
+        $top=$numbered[0][1];$out=[];
+        foreach($grid['rectangles'] as $rect){
+            $b=$rect['box'];if($b[3]>$top+0.5||$b[1]<$top-100)continue;
+            $starts=[];$ends=[];
+            foreach($numbered as $i=>$n){if(abs($b[0]-$n[0])<0.5)$starts[]=$i+1;if(abs($b[2]-$n[2])<0.5)$ends[]=$i+1;}
+            if(count($starts)!==1||count($ends)!==1||$starts[0]>$ends[0])continue;
+            $words=[];
+            foreach($page['words'] as $w){
+                $a=$w['box'];
+                if($a[0]>=$b[0]-0.25&&$a[1]>=$b[1]-0.25&&$a[2]<=$b[2]+0.25&&$a[3]<=$b[3]+0.25)$words[]=$w;
+            }
+            if(!$words)continue;
+            // Sort by vertical line, then horizontal coordinate, as in existing vector engine.
+            usort($words,static fn($a,$b)=>$a['box'][1]<=>$b['box'][1]?:$a['box'][0]<=>$b['box'][0]);
+            $out[]=['column'=>$starts[0],'column_end'=>$ends[0],'text'=>implode(' ',array_column($words,'text')),
+                'word_ids'=>array_column($words,'evidence_id'),'box'=>$b];
+        }
+        $seen=[];foreach($out as $h)foreach($h['word_ids'] as $id){if(isset($seen[$id]))return [];$seen[$id]=true;}
+        return $out;
+    }
+
 }

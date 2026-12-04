@@ -385,4 +385,39 @@ final class PdfCoordinateEvidenceTest extends TestCase
         self::assertSame(['state'=>'HOLD','reason'=>'FRAME_MISSING'],$r);
     }
 
+
+    public function test_cross_scope_reconciles_exact_anchor_without_overwriting_baseline():void
+    {
+        $id=str_repeat('A',64);$diag=[['page'=>54,'subactivity_budgets'=>[
+            ['code'=>'1.06.01.2.01.0006','code_word_ids'=>[$id],'column'=>9,'state'=>'NO_NONEMPTY_BOUND_CELL'],
+            ['code'=>'1.06.01.2.01.0006','code_word_ids'=>[$id],'column'=>16,'state'=>'NO_NONEMPTY_BOUND_CELL']]]];
+        $a=['state'=>'POSITION_CANDIDATE','code_page'=>54,'value_page'=>55,'code'=>'1.06.01.2.01.0006','code_word_ids'=>[$id],
+            'cells'=>[['column'=>9,'column_end'=>9,'text'=>'173.765.917,00','word_ids'=>[str_repeat('B',64)]],
+                ['column'=>16,'column_end'=>16,'text'=>'0,00','word_ids'=>[str_repeat('C',64)]]]];
+        $service=new \App\Services\Pi\Development\PdfCrossPageContinuation;
+        $r=$service->reconcile($diag,[$a]);
+        self::assertSame(2,$r['cross_page_position_slots']);self::assertSame(0,$r['remaining_slots']);
+        self::assertSame('0,00',$r['slots'][1]['supplement']['raw']);
+        $diag[0]['subactivity_budgets'][0]['state']='MONEY_POSITION_CANDIDATE';
+        $r=$service->reconcile($diag,[$a]);
+        self::assertSame(1,$r['baseline_position_slots']);self::assertSame(0,$r['cross_page_position_slots']);
+        self::assertSame('BASELINE_SLOT_CONFLICT',$r['holds'][0]['reason']);
+    }
+    public function test_vector_semantics_requires_explicit_year_and_distinguishes_zero_dash_blank():void
+    {
+        $words=[];foreach(['PAGU INDIKATIF (Rp)','PRAKIRAAN MAJU RENCANA TAHUN 2027'] as $i=>$text){
+            $words[]=['evidence_id'=>str_repeat($i?'B':'A',64),'text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text))];
+        }
+        $path=[['column'=>16,'column_end'=>16,'text'=>$words[0]['text'],'word_ids'=>[$words[0]['evidence_id']]],
+            ['column'=>15,'column_end'=>16,'text'=>$words[1]['text'],'word_ids'=>[$words[1]['evidence_id']]]];
+        $s=new \App\Services\Pi\Development\PlanningHeaderColumnEvidence;
+        $cell=['column'=>16,'column_end'=>16,'text'=>'0,00','word_ids'=>[str_repeat('C',64)]];
+        $r=$s->bindVectorCell($cell,$path,$words);
+        self::assertSame('EXPLICIT_HEADER_CONTEXT_CANDIDATE',$r['state']);self::assertSame(2027,$r['year_candidate']);
+        self::assertSame('IDR',$r['unit_candidate']);self::assertSame('EXPLICIT_ZERO_LEXEME',$r['value_state']);self::assertNull($r['numeric_value']);
+        self::assertSame('CONTEXT_OR_VALUE_HOLD',$s->bindVectorCell($cell,[$path[0]],$words)['state']);
+        $cell['text']='-';self::assertSame('DASH_MEANING_UNRESOLVED',$s->bindVectorCell($cell,$path,$words)['value_state']);
+        $cell['text']='';$cell['word_ids']=[];self::assertSame('EXPLICIT_EMPTY_CELL',$s->bindVectorCell($cell,$path,$words)['value_state']);
+    }
+
 }

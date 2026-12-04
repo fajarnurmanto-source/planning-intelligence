@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05: consolidate cross-page exact evidence against independent reference and generalize remaining table/semantic gaps; keep bounded official visual qualification and full package gates open. No owner runtime action.",
+  "active_priority": "Qualify exact Renja scope reconciliation and visual reference; extend generic table spans and semantic binding after source qualification.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -402,7 +402,8 @@
       "official_scanned_corpus": "OPEN",
       "production_admission": "DENIED",
       "numeric_admission": 0
-    }
+    },
+    "latest_source_extension": "Exact anchor/column scope reconciliation, selected independent visual reference on Renja pp54–56, explicit header-path semantics with missingness distinction. CI pending."
   },
   "security_current": {
     "cve": "CVE-2026-142610",

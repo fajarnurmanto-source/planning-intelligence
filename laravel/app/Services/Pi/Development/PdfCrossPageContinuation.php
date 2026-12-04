@@ -119,4 +119,65 @@ final class PdfCrossPageContinuation
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
+
+    /** Reconcile supplementary rows against the exact existing anchor/column scope.
+     * Source-local code word IDs disambiguate repeated codes. No baseline promotion or deletion.
+     */
+    public function reconcile(array $diagnostics,array $attempts):array
+    {
+        $slots=[];$anchors=[];$baseline=0;
+        foreach($diagnostics as $page){
+            foreach($page['subactivity_budgets']??[] as $s){
+                $ids=$s['code_word_ids']??[];$col=$s['column']??null;
+                if(!$ids||!in_array($col,[9,16],true)||!is_int($page['page']??null))
+                    throw new \RuntimeException('PI_CROSS_SCOPE_CONTRACT_HOLD');
+                foreach($ids as $id)if(!is_string($id)||!preg_match('/\A[A-F0-9]{64}\z/D',$id))
+                    throw new \RuntimeException('PI_CROSS_SCOPE_ID_HOLD');
+                $anchor=$page['page'].':'.implode(',',$ids);$key=$anchor.':'.$col;
+                if(isset($slots[$key]))throw new \RuntimeException('PI_CROSS_SCOPE_DUPLICATE_HOLD');
+                $slots[$key]=['code'=>$s['code'],'column'=>$col,'code_page'=>$page['page'],'code_word_ids'=>$ids,
+                    'baseline_state'=>$s['state'],'state'=>$s['state']==='MONEY_POSITION_CANDIDATE'?'BASELINE_POSITION_CANDIDATE':'UNRESOLVED',
+                    'supplement'=>null];
+                $anchors[$anchor][$col]=$key;
+                if($s['state']==='MONEY_POSITION_CANDIDATE')$baseline++;
+            }
+        }
+        foreach($anchors as $cols)if(count($cols)!==2)throw new \RuntimeException('PI_CROSS_SCOPE_PAIR_HOLD');
+        $recovered=0;$rows=0;$used=[];$held=[];$seen=[];
+        foreach($attempts as $r){
+            if(($r['state']??null)!=='POSITION_CANDIDATE')continue;
+            $a=$r['code_page'].':'.implode(',',$r['code_word_ids']);
+            if(isset($seen[$a]))throw new \RuntimeException('PI_CROSS_SCOPE_REPEAT_ANCHOR_HOLD');
+            $seen[$a]=true;
+            if(!isset($anchors[$a])||$r['value_page']!==$r['code_page']+1){
+                $held[]=['anchor'=>$a,'reason'=>'OUTSIDE_EXISTING_SCOPE'];continue;
+            }
+            $pending=[];$reason=null;
+            foreach([9,16] as $col){
+                $key=$anchors[$a][$col];$s=$slots[$key];
+                if($s['code']!==$r['code']||$s['baseline_state']!=='NO_NONEMPTY_BOUND_CELL'){
+                    $reason='BASELINE_SLOT_CONFLICT';break;
+                }
+                $cells=array_values(array_filter($r['cells'],static fn($c)=>$c['column']===$col&&$c['column_end']===$col));
+                if(count($cells)!==1||!$cells[0]['word_ids']||!preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$cells[0]['text'])){
+                    $reason='SUPPLEMENT_SLOT_HOLD';break;
+                }
+                $c=$cells[0];$pending[$key]=['value_page'=>$r['value_page'],'raw'=>$c['text'],'word_ids'=>$c['word_ids'],
+                    'semantic_binding'=>'NOT_ASSESSED'];
+            }
+            $local=[];
+            foreach($pending as $p)foreach($p['word_ids'] as $id){
+                if(isset($used[$id])||isset($local[$id]))$reason='SUPPLEMENT_SLOT_EVIDENCE_REUSE';
+                $local[$id]=true;
+            }
+            if($reason!==null){$held[]=['anchor'=>$a,'reason'=>$reason];continue;}
+            foreach($pending as $key=>$p){$slots[$key]['state']='CROSS_PAGE_POSITION_CANDIDATE';$slots[$key]['supplement']=$p;$recovered++;}
+            $used+=$local;$rows++;
+        }
+        return ['schema'=>'PI_CROSS_PAGE_SCOPE_RECONCILIATION_V1','anchor_count'=>count($anchors),'slot_count'=>count($slots),
+            'baseline_position_slots'=>$baseline,'cross_page_position_slots'=>$recovered,'cross_page_anchors'=>$rows,
+            'remaining_slots'=>count($slots)-$baseline-$recovered,'holds'=>$held,'slots'=>array_values($slots),
+            'baseline_mutation'=>false,'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
 }

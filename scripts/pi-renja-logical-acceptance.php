@@ -35,3 +35,32 @@ if($r['word_count']===43571&&($r['mapped_words']<4837||$r['candidate_money_cells
 if($records<1||$words<1||count($logical)<2)$fail('PI_REAL_LOGICAL_RECOVERY_HOLD');
 echo 'PI_REAL_LOGICAL_SAMPLE=PASS'.PHP_EOL;
 echo 'PI_SEMANTIC_ACCURACY=NOT_ASSESSED'.PHP_EOL;
+
+$recon=$r['cross_page_scope_reconciliation'];
+if($recon['slot_count']!==346||$recon['baseline_position_slots']!==238
+    ||$recon['slot_count']!==$recon['baseline_position_slots']+$recon['cross_page_position_slots']+$recon['remaining_slots']
+    ||$recon['baseline_mutation']!==false)$fail('PI_CROSS_SCOPE_RECONCILIATION_HOLD');
+echo 'PI_CROSS_SCOPE_RECONCILIATION='.json_encode(array_diff_key($recon,['slots'=>true,'holds'=>true]),JSON_THROW_ON_ERROR).PHP_EOL;
+$reference=json_decode(file_get_contents(dirname(__DIR__).'/docs/acceptance/pi-renja-cross-page-visual-reference-v1.json'),true,512,JSON_THROW_ON_ERROR);
+if($reference['source_sha256']!==$r['source_sha256'])$fail('PI_VISUAL_REFERENCE_PIN_HOLD');
+$checked=0;
+foreach($reference['samples'] as $sample){
+    $found=array_values(array_filter($r['cross_page_supplement']['attempts'],static fn($a)=>$a['state']==='POSITION_CANDIDATE'
+        &&$a['code_page']===$sample['code_page']&&$a['value_page']===$sample['value_page']&&$a['code']===$sample['code']));
+    if(count($found)!==1)$fail('PI_VISUAL_REFERENCE_ANCHOR_HOLD:'.$sample['code']);
+    $a=$found[0];
+    foreach($sample['values'] as $col=>$raw){
+        $cells=array_values(array_filter($a['cells'],static fn($c)=>$c['column']===(int)$col&&$c['column_end']===(int)$col));
+        if(count($cells)!==1||$cells[0]['text']!==$raw)$fail('PI_VISUAL_REFERENCE_VALUE_HOLD:'.$sample['code'].':'.$col);
+        $slots=array_values(array_filter($recon['slots'],static fn($s)=>$s['code_page']===$sample['code_page']
+            &&$s['code_word_ids']===$a['code_word_ids']&&$s['column']===(int)$col));
+        if(count($slots)!==1||$slots[0]['state']!=='CROSS_PAGE_POSITION_CANDIDATE'||$slots[0]['supplement']['raw']!==$raw)
+            $fail('PI_VISUAL_REFERENCE_SCOPE_HOLD');
+        $checked++;
+    }
+    $target=array_values(array_filter($a['cells'],static fn($c)=>$c['column']===8&&$c['column_end']===8));
+    if(count($target)!==1||$target[0]['text']!==$sample['target'])$fail('PI_VISUAL_REFERENCE_TARGET_HOLD');
+    echo 'PI_VISUAL_REFERENCE_SAMPLE='.json_encode(['code'=>$sample['code'],'code_page'=>$sample['code_page'],
+        'value_page'=>$sample['value_page'],'semantic_cells'=>$a['semantic_cells']],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE).PHP_EOL;
+}
+echo 'PI_SELECTED_VISUAL_REFERENCE=PASS:'.$checked.' money positions, '.count($reference['samples']).' target cells'.PHP_EOL;
