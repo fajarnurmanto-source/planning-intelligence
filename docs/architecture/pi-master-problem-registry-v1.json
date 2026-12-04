@@ -367,7 +367,7 @@
     "new_dependencies": 0,
     "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
-    "qualification": "BLOCKED_PRE_INSTALL_SECURITY_AUDIT",
+    "qualification": "SOURCE_REGRESSION_PASS_REAL_CORPUS_OPEN",
     "visual_scope": "opt-in single raster, no automatic routing or rotation correction"
   },
   "security_current": {
@@ -376,7 +376,7 @@
     "affected_lock": "v13.43.0",
     "target": "v13.44.1",
     "target_ref": "8a8c4a84852869e13190d89f9da873cd9a70f14c",
-    "state": "LOCK_RESOLVED_AUDITED_SOURCE_CI_PENDING",
+    "state": "SOURCE_REGRESSION_PASS_OWNER_QUALIFICATION_OPEN",
     "runs": [
       47277970334,
       47277970629,
@@ -389,6 +389,13 @@
     "target_lock_sha256": "0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4",
     "changed_packages": [
       "laravel/framework"
-    ]
+    ],
+    "regression_run": 47278808461,
+    "oss_run": 47278808488,
+    "per_os": {
+      "tests": 242,
+      "assertions": 1704
+    },
+    "owner_candidate": "HOSTED_WINDOWS_STAGING_AND_ROLLBACK_PENDING"
   }
 }

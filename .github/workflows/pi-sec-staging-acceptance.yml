@@ -113,7 +113,7 @@ jobs:
           path: current
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240
+          ref: 7cd8822d99e1a481459b37857e761061711dd253
           persist-credentials: false
           path: baseline
       - name: Stage exact owner framework payload in disposable Windows fixture
@@ -141,8 +141,8 @@ jobs:
           }
           # Obtain exact Git blob bytes, not Windows checkout text conversion.
           $pins=@{
-            'composer.json'=@('8a03ad6803f51321070e50d0b3ed2b71bc1f50f9','3d3c92ba9e2dcbac3554692116715c2171a522be2c23f56cc69e6428ca35e1b6')
-            'composer.lock'=@('327c8106f4c9d92e44598c37edde8b265a9e9e49','765234ec24730ef195e6169b3679ebf0b45d5a73dd9354de430894dd53b3cddc')
+            'composer.json'=@('470a703804ab2c36e06ca5669bc635e66f4e788e','9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98')
+            'composer.lock'=@('640cd09c4d3594083fc4319f6e12c29260b340ba','15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393')
           }
           foreach($n in $pins.Keys){
             $psi=New-Object Diagnostics.ProcessStartInfo
@@ -171,9 +171,37 @@ jobs:
           $stage=Join-Path $fixture 'staging\framework'
           $payload=Join-Path $stage 'payload'
           New-Item -ItemType Directory -Path $payload -Force|Out-Null
-          gh run download 47055465057 --repo ${{ github.repository }} --name pi-owner-framework-13-43-security-payload --dir $payload
-          if($LASTEXITCODE -ne 0){throw 'PAYLOAD_DOWNLOAD_HOLD'}
-          $out=@(& ./current/scripts/pi-sec-framework-staging.ps1 -FixtureRoot $fixture -Stage $stage -Php $php -ComposerPhar $phar)
+          # Use exact Git blob bytes and verify the published framework commit archive.
+          $targetPins=@{
+            'composer.json'=@('470a703804ab2c36e06ca5669bc635e66f4e788e','9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98')
+            'composer.lock'=@('6a63e13021a0ae46aa70c8356e268cc819618a8f','0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4')
+          }
+          foreach($n in $targetPins.Keys){
+            $psi=New-Object Diagnostics.ProcessStartInfo
+            $psi.FileName=(Get-Command git.exe).Source
+            $psi.WorkingDirectory=(Resolve-Path current).Path
+            $psi.Arguments='cat-file blob '+$targetPins[$n][0]
+            $psi.UseShellExecute=$false
+            $psi.RedirectStandardOutput=$true
+            $p=[Diagnostics.Process]::Start($psi)
+            $dest=Join-Path $payload $n
+            $fs=[IO.File]::Open($dest,[IO.FileMode]::CreateNew)
+            try{$p.StandardOutput.BaseStream.CopyTo($fs)}finally{$fs.Dispose()}
+            $p.WaitForExit()
+            if($p.ExitCode -ne 0){throw 'TARGET_GIT_BLOB_HOLD'}
+            $p.Dispose()
+            if((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -ine $targetPins[$n][1]){throw "TARGET_EXACT_BYTES_HOLD:$n"}
+          }
+          $zip=Join-Path $payload 'framework.zip'
+          curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 120 --max-filesize 25000000 -o $zip 'https://api.github.com/repos/laravel/framework/zipball/8a8c4a84852869e13190d89f9da873cd9a70f14c'
+          if($LASTEXITCODE -ne 0){throw 'FRAMEWORK_ARCHIVE_DOWNLOAD_HOLD'}
+          $archiveSha=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $receipt=@{source_commit='dc8367f37fa0c6a9929d5afa9787248dc9fe5fe3';framework_ref='8a8c4a84852869e13190d89f9da873cd9a70f14c';baseline_lock_sha256='15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393';target_lock_sha256='0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4';composer_json_sha256='9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98';framework_zip_sha256=$archiveSha;owner_mutation='NONE'}
+          [IO.File]::WriteAllText((Join-Path $payload 'receipt.json'),($receipt|ConvertTo-Json -Depth 4),[Text.UTF8Encoding]::new($false))
+          Write-Host "PI_SEC_FRAMEWORK_ARCHIVE_SHA256=$archiveSha"
+          "PI_SEC_FRAMEWORK_ARCHIVE_SHA256=$archiveSha" >> $env:GITHUB_ENV
+          "PI_SEC_FRAMEWORK_PAYLOAD=$payload" >> $env:GITHUB_ENV
+          $out=@(& ./current/scripts/pi-sec-framework-staging.ps1 -FixtureRoot $fixture -Stage $stage -Php $php -ComposerPhar $phar -ArchiveSha256 $archiveSha)
           $out|Write-Host
           if($out -notcontains 'PI_SEC_FRAMEWORK_STAGING=PASS' -or $out -notcontains 'PI_SEC_BASELINE_UNCHANGED=PASS'){throw 'FRAMEWORK_STAGING_ACCEPTANCE_HOLD'}
 
@@ -194,11 +222,18 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'FIXTURE_DATABASE_HOLD'}
           # Reuse the exact owner transaction implementation; negative cases restore baseline.
           foreach($point in 1..6){
-            $r=@(& ./current/scripts/pi-sec-framework-cutover.ps1 -FixtureRoot $fixture -FixtureStage $stage -Apply -InjectFailureAfter $point)
+            $r=@(& ./current/scripts/pi-sec-framework-cutover.ps1 -FixtureRoot $fixture -FixtureStage $stage -Stage $stage -ArchiveSha256 $env:PI_SEC_FRAMEWORK_ARCHIVE_SHA256 -Apply -InjectFailureAfter $point)
             $r|Write-Host
             if($r -notcontains "PI_SEC_FRAMEWORK_ROLLBACK_$point=PASS"){throw "FRAMEWORK_ROLLBACK_HOLD:$point"}
           }
-          $r=@(& ./current/scripts/pi-sec-framework-cutover.ps1 -FixtureRoot $fixture -FixtureStage $stage -Apply)
+          $r=@(& ./current/scripts/pi-sec-framework-cutover.ps1 -FixtureRoot $fixture -FixtureStage $stage -Stage $stage -ArchiveSha256 $env:PI_SEC_FRAMEWORK_ARCHIVE_SHA256 -Apply)
           $r|Write-Host
           if($r -notcontains 'PI_SEC_PROTECTED_CUTOVER=PASS' -or $r -notcontains 'PI_SEC_AUTOLOAD_SMOKE=PASS'){throw 'FRAMEWORK_TRANSACTION_HOLD'}
           Write-Host 'PI_SEC_FRAMEWORK_TRANSACTION_MATRIX=PASS'
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-owner-framework-13-44-1-qualified-payload
+          path: ${{ env.PI_SEC_FRAMEWORK_PAYLOAD }}/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,17 +1,17 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([switch]$Apply,[string]$FixtureRoot='', [string]$FixtureStage='', [ValidateRange(0,6)][int]$InjectFailureAfter=0)
+param([switch]$Apply,[Parameter(Mandatory=$true)][string]$Stage,[Parameter(Mandatory=$true)][ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ArchiveSha256,[string]$FixtureRoot='', [string]$FixtureStage='', [ValidateRange(0,6)][int]$InjectFailureAfter=0)
 Set-StrictMode -Version 2
 $ErrorActionPreference='Stop'
 $root='D:\Research\PlanningIntelligence\planning-intelligence-v0.0-starter\planning-intelligence-v0.0\laravel'
-$stage='D:\Research\PlanningIntelligence\PI_SECURITY_STAGING\1b8172d408d74ff2baf8d41ede825c5c'
+$stage=[IO.Path]::GetFullPath($Stage).TrimEnd('\')
 $app=Join-Path $stage 'app'
 $php='C:\Users\fajar\.config\herd-lite\bin\php.exe'
 $launcher='D:\Research\PlanningIntelligence\PI_UNIFIED_LAUNCHER_R74_20261111\BUKA-PI-HIDDEN.vbs'
-$oldLockPin='765234ec24730ef195e6169b3679ebf0b45d5a73dd9354de430894dd53b3cddc'
-$oldJsonPin='3d3c92ba9e2dcbac3554692116715c2171a522be2c23f56cc69e6428ca35e1b6'
-$lockHash='3d5fba5cd2948e024a8992ff5432587fddc70c78b86cf501d90bfc1de7a2df6b'
-$jsonHash='e4dc51cb1a988f06021f74fda0ff53f0897c43a5e13d43a9abcbf7e8d9a63d23'
+$oldLockPin='15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393'
+$oldJsonPin='9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98'
+$lockHash='0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4'
+$jsonHash='9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98'
 $fixtureMode=[bool]$FixtureRoot
 if($fixtureMode){
  if($env:GITHUB_ACTIONS -cne 'true' -or -not $env:RUNNER_TEMP){throw 'PI_SEC_FIXTURE_ONLY_HOLD'}
@@ -20,9 +20,9 @@ if($fixtureMode){
  if(-not $fixture.StartsWith([IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase) -or -not $stage.StartsWith($fixture+'\staging\',[StringComparison]::OrdinalIgnoreCase)){throw 'PI_SEC_FIXTURE_SCOPE_HOLD'}
  $root=Join-Path $fixture 'laravel';$app=Join-Path $stage 'app'
  $php=(Get-Command php.exe).Source;$launcher=Join-Path $fixture 'launcher.fixture'
-}elseif($FixtureStage -or $InjectFailureAfter){throw 'PI_SEC_OWNER_SCOPE_HOLD'}
+}elseif($FixtureStage -or $InjectFailureAfter -or $stage -notmatch '^D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\[a-f0-9]{32}$'){throw 'PI_SEC_OWNER_SCOPE_HOLD'}
 
-$pins=@{'framework'='756d3810b3824b51ed746512fe3a96eb683e259553d6c42639f0afb68449fc51'}
+$pins=@{'framework'=$ArchiveSha256.ToLowerInvariant()}
 function Sha($p){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}
 function SafePath($p){
  while($p){
@@ -68,16 +68,16 @@ if((Sha (Join-Path $root 'composer.json')) -cne $oldJsonPin -or (Sha (Join-Path 
 $old=Get-Content -LiteralPath (Join-Path $root 'composer.lock') -Raw|ConvertFrom-Json
 $new=Get-Content -LiteralPath (Join-Path $app 'composer.lock') -Raw|ConvertFrom-Json
 $a=@($old.packages)+@($old.'packages-dev');$b=@($new.packages)+@($new.'packages-dev')
-if($a.Count -ne 119 -or $b.Count -ne 119){throw 'PI_SEC_LOCK_COUNT_HOLD'}
+if($a.Count -ne 122 -or $b.Count -ne 122){throw 'PI_SEC_LOCK_COUNT_HOLD'}
 $targets=@('laravel/framework')
 foreach($p in $a){
  $other=@($b|Where-Object {$_.name -ceq $p.name})
  if($other.Count -ne 1){throw 'PI_SEC_LOCK_NAME_HOLD'}
  if($targets -cnotcontains $p.name -and ($p.version -cne $other[0].version -or $p.source.reference -cne $other[0].source.reference)){throw 'PI_SEC_UNRELATED_LOCK_DRIFT'}
- if($p.name -ceq 'laravel/framework' -and ($p.version -cne 'v13.40.0' -or $other[0].version -cne 'v13.43.0' -or $other[0].source.reference -cne '72aa7e151062e218704d8660f407e6070040d8bc')){throw 'PI_SEC_FRAMEWORK_REFERENCE_HOLD'}
+ if($p.name -ceq 'laravel/framework' -and ($p.version -cne 'v13.43.0' -or $other[0].version -cne 'v13.44.1' -or $other[0].source.reference -cne '8a8c4a84852869e13190d89f9da873cd9a70f14c')){throw 'PI_SEC_FRAMEWORK_REFERENCE_HOLD'}
 }
 $installed=Get-Content -LiteralPath (Join-Path $app 'vendor\composer\installed.json') -Raw|ConvertFrom-Json
-if(@($installed.packages).Count -ne 119){throw 'PI_SEC_INSTALLED_COUNT_HOLD'}
+if(@($installed.packages).Count -ne 122){throw 'PI_SEC_INSTALLED_COUNT_HOLD'}
 foreach($p in $b){
  $other=@($installed.packages|Where-Object {$_.name -ceq $p.name})
  if($other.Count -ne 1 -or $other[0].version -cne $p.version -or $other[0].source.reference -cne $p.source.reference){throw 'PI_SEC_INSTALLED_REFERENCE_HOLD'}
@@ -183,7 +183,7 @@ try{
  $code=@'
 <?php
 require $argv[1].'/vendor/autoload.php';
-if (\Composer\InstalledVersions::getPrettyVersion('laravel/framework') !== 'v13.43.0') exit(2);
+if (\Composer\InstalledVersions::getPrettyVersion('laravel/framework') !== 'v13.44.1') exit(2);
 if (!class_exists(\Symfony\Component\HttpFoundation\Request::class) || !class_exists(\Illuminate\Foundation\Application::class)) exit(3);
 echo "PI_SEC_AUTOLOAD_SMOKE=PASS\n";
 '@

@@ -7,6 +7,7 @@ param(
  [Parameter(Mandatory=$true)][string]$Stage,
  [Parameter(Mandatory=$true)][string]$Php,
  [Parameter(Mandatory=$true)][string]$ComposerPhar,
+ [Parameter(Mandatory=$true)][ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ArchiveSha256,
  [switch]$InjectFailure,
  [switch]$OwnerStage
 )
@@ -57,12 +58,12 @@ function Equal($a,$b){
  foreach($k in $a.Keys){if(-not $b.ContainsKey($k) -or $a[$k] -cne $b[$k]){throw "PI_SEC_INVENTORY_DRIFT:$k"}}
 }
 $names=@('framework')
-$baselineLock='765234ec24730ef195e6169b3679ebf0b45d5a73dd9354de430894dd53b3cddc'
-$baselineJson='3d3c92ba9e2dcbac3554692116715c2171a522be2c23f56cc69e6428ca35e1b6'
+$baselineLock='15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393'
+$baselineJson='9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98'
 $expectedHashes=@{
- 'composer.json'='e4dc51cb1a988f06021f74fda0ff53f0897c43a5e13d43a9abcbf7e8d9a63d23'
- 'composer.lock'='3d5fba5cd2948e024a8992ff5432587fddc70c78b86cf501d90bfc1de7a2df6b'
- 'framework.zip'='756d3810b3824b51ed746512fe3a96eb683e259553d6c42639f0afb68449fc51'
+ 'composer.json'='9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98'
+ 'composer.lock'='0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4'
+ 'framework.zip'=$ArchiveSha256
 }
 if((Hash (Join-Path $root 'composer.lock')) -ine $baselineLock -or (Hash (Join-Path $root 'composer.json')) -ine $baselineJson){throw 'PI_SEC_FRAMEWORK_BASELINE_HOLD'}
 foreach($n in $expectedHashes.Keys){
@@ -76,7 +77,7 @@ foreach($p in @((Join-Path $Stage 'payload'),$Php,$ComposerPhar)){
 $beforeLock=Get-Content -LiteralPath (Join-Path $root 'composer.lock') -Raw|ConvertFrom-Json
 $beforeInstalled=Get-Content -LiteralPath (Join-Path $root 'vendor\composer\installed.json') -Raw|ConvertFrom-Json
 $beforePackages=@($beforeLock.packages)+@($beforeLock.'packages-dev')
-if($beforePackages.Count -ne 119 -or @($beforeInstalled.packages).Count -ne 119){throw 'PI_SEC_BASELINE_PACKAGE_COUNT_HOLD'}
+if($beforePackages.Count -ne 122 -or @($beforeInstalled.packages).Count -ne 122){throw 'PI_SEC_BASELINE_PACKAGE_COUNT_HOLD'}
 foreach($p in $beforePackages){
  $match=@($beforeInstalled.packages|Where-Object {$_.name -ceq $p.name})
  if($match.Count -ne 1 -or $match[0].version -cne $p.version -or $match[0].source.reference -cne $p.source.reference){throw 'PI_SEC_BASELINE_INSTALLED_REFERENCE_HOLD'}
@@ -193,11 +194,11 @@ try{
  $installed=Get-Content -LiteralPath (Join-Path $work 'vendor\composer\installed.json') -Raw|ConvertFrom-Json
  foreach($n in $names){
   $p=@($installed.packages|Where-Object {$_.name -ceq ('laravel/'+$n)})
-  if($p.Count -ne 1 -or $p[0].version -cne 'v13.43.0' -or $p[0].source.reference -cne '72aa7e151062e218704d8660f407e6070040d8bc'){throw 'PI_SEC_INSTALLED_METADATA_HOLD'}
+  if($p.Count -ne 1 -or $p[0].version -cne 'v13.44.1' -or $p[0].source.reference -cne '8a8c4a84852869e13190d89f9da873cd9a70f14c'){throw 'PI_SEC_INSTALLED_METADATA_HOLD'}
  }
  $targetLock=Get-Content -LiteralPath (Join-Path $work 'composer.lock') -Raw|ConvertFrom-Json
  $targetPackages=@($targetLock.packages)+@($targetLock.'packages-dev')
- if($targetPackages.Count -ne 119 -or @($installed.packages).Count -ne 119){throw 'PI_SEC_TARGET_PACKAGE_COUNT_HOLD'}
+ if($targetPackages.Count -ne 122 -or @($installed.packages).Count -ne 122){throw 'PI_SEC_TARGET_PACKAGE_COUNT_HOLD'}
  foreach($p in $targetPackages){
   $match=@($installed.packages|Where-Object {$_.name -ceq $p.name})
   if($match.Count -ne 1 -or $match[0].version -cne $p.version -or $match[0].source.reference -cne $p.source.reference){throw 'PI_SEC_TARGET_INSTALLED_REFERENCE_HOLD'}
