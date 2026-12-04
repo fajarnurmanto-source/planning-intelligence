@@ -106,7 +106,7 @@ final class PlanningHeaderColumnEvidence
         }
         $raw=$cell['text'];$col=$cell['column'];
         if($col!==$cell['column_end'])return ['state'=>'MERGED_VALUE_HOLD','raw'=>$raw,'numeric_value'=>null];
-        $roles=[];$years=[];$units=[];$evidence=[];$labels=[];
+        $roles=[];$years=[];$units=[];$evidence=[];$labels=[];$yearBasis='EXPLICIT_HEADER_PATH';$fundingGroups=[];
         foreach($headerPath as $h){
             if($h['column']>$col||$h['column_end']<$col||!$h['word_ids'])continue;
             $tokens=[];
@@ -117,14 +117,54 @@ final class PlanningHeaderColumnEvidence
             $text=implode(' ',$tokens);
             if($text!==$h['text'])throw new RuntimeException('PI_VECTOR_SEMANTIC_HEADER_TEXT_HOLD');
             $label=mb_strtoupper(trim(preg_replace('/\s+/u',' ',$text)),'UTF-8');$labels[]=$label;
+            if($label==='CAPAIAN KINERJA DAN KERANGKA PENDANAAN'&&$h['column']<$col&&$h['column_end']>=$col)$fundingGroups[]=$h;
             if($h['column']===$col&&$h['column_end']===$col){
                 if(preg_match('/\APAGU(?: INDIKATIF)?(?:\s*\(RP\))?\z/uD',$label))$roles['PAGU_INDIKATIF']=true;
                 elseif(preg_match('/\ATARGET(?:\s+20\d{2})?\z/uD',$label))$roles['TARGET']=true;
+                elseif($label==='TARGET AKHIR PERIODE RENSTRA OPD')$roles['TARGET_AKHIR_RENSTRA']=true;
+                elseif(preg_match('/\APRAKIRAAN CAPAIAN TARGET RENJA OPD TAHUN (20\d{2})\z/uD',$label,$m)){
+                    $roles['PRAKIRAAN_CAPAIAN_TARGET']=true;$years[$m[1]]=true;
+                }
                 elseif(preg_match('/\AREALISASI(?: CAPAIAN RENJA OPD)?(?: TAHUN 20\d{2})?\z/uD',$label))$roles['REALISASI']=true;
                 if(preg_match('/\(RP\)/u',$label))$units['IDR']=true;
                 if(preg_match('/\A(?:TARGET|REALISASI(?: CAPAIAN RENJA OPD)?)(?: TAHUN)? (20\d{2})\z/uD',$label,$m))$years[$m[1]]=true;
             }
             if(preg_match('/\A(?:PRAKIRAAN MAJU RENCANA TAHUN |TAHUN )(20\d{2})\z/uD',$label,$m))$years[$m[1]]=true;
+        }
+
+        // This exact named funding group has one target year shared by its
+        // target and pagu children. Require actual contained header rectangles,
+        // a unique explicit target-year sibling, no other year-bearing child,
+        // and no overlap/contradiction. Do not apply to arbitrary neighbor labels.
+        if(!$years&&count($roles)===1&&isset($roles['PAGU_INDIKATIF'])&&count($fundingGroups)===1){
+            $group=$fundingGroups[0];$target=[];$conflict=false;
+            if(isset($group['box'])){
+                foreach($headerPath as $h){
+                    if($h['column']<$group['column']||$h['column_end']>$group['column_end']
+                        ||!isset($h['box'])||$h['box'][1]<$group['box'][3]-0.5
+                        ||$h['box'][0]<$group['box'][0]-0.5||$h['box'][2]>$group['box'][2]+0.5||!$h['word_ids'])continue;
+                    $tokens=[];
+                    foreach($h['word_ids'] as $id){
+                        if(!isset($index[$id]))throw new RuntimeException('PI_VECTOR_SEMANTIC_HEADER_HOLD');
+                        $tokens[]=$index[$id]['text'];
+                    }
+                    $text=implode(' ',$tokens);
+                    if($text!==$h['text'])throw new RuntimeException('PI_VECTOR_SEMANTIC_HEADER_TEXT_HOLD');
+                    $label=mb_strtoupper(trim(preg_replace('/\s+/u',' ',$text)),'UTF-8');
+                    if($h['column']===$group['column']&&$h['column_end']===$h['column']
+                        &&preg_match('/\ATARGET (20\d{2})\z/uD',$label,$m))$target[]=['year'=>$m[1],'header'=>$h,'label'=>$label];
+                    elseif(preg_match('/(?<!\d)20\d{2}(?!\d)/u',$label))$conflict=true;
+                }
+                if(!$conflict&&count($target)===1&&$col===$group['column']+1){
+                    $years[$target[0]['year']]=true;$yearBasis='NAMED_FUNDING_GROUP_UNIQUE_TARGET_YEAR';
+                    $labels[]=$target[0]['label'];foreach($target[0]['header']['word_ids'] as $id)$evidence[$id]=true;
+                }
+            }
+        }
+        // Explicitly printed target quantity unit, not a guessed conversion.
+        if(count($roles)===1&&isset($roles['TARGET'])&&!$units
+            &&preg_match('/\A\d+(?:,\d+)?\h+(Laporan|Dokumen|Paket|Orang|Orang\/bulan|Persen|%|Unit|Kegiatan)\z/iuD',$raw,$m)){
+            $units[mb_strtoupper($m[1],'UTF-8')]=true;
         }
         $valueState=match(true){
             $raw===''&&empty($cell['word_ids'])=>'EXPLICIT_EMPTY_CELL',
@@ -138,7 +178,7 @@ final class PlanningHeaderColumnEvidence
             ?'EXPLICIT_HEADER_CONTEXT_CANDIDATE':'CONTEXT_OR_VALUE_HOLD';
         if($state==='EXPLICIT_HEADER_CONTEXT_CANDIDATE'&&$unit==='IDR'&&!preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$raw))$state='CONTEXT_OR_VALUE_HOLD';
         return ['state'=>$state,'raw'=>$raw,'value_state'=>$valueState,'role_candidate'=>$role,'year_candidate'=>$year,
-            'unit_candidate'=>$unit,'header_labels'=>$labels,'header_word_ids'=>array_keys($evidence),'numeric_value'=>null,
+            'unit_candidate'=>$unit,'year_evidence_basis'=>$year!==null?$yearBasis:null,'header_labels'=>$labels,'header_word_ids'=>array_keys($evidence),'numeric_value'=>null,
             'semantic_certification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 

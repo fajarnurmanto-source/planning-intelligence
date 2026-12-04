@@ -40,5 +40,6 @@
   },
   "scope": "SELECTED_VISUAL_SAMPLES_ONLY",
   "numeric_admission": 0,
-  "production_admission": "DENIED"
+  "production_admission": "DENIED",
+  "header_context_source": "Explicit pagu labels and Rp, target 2026 under named common funding header, 2027 shared spanning header; candidate year association restricted to exact named group with unique child target year. No general neighbor-year rule."
 }

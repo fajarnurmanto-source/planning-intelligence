@@ -420,4 +420,24 @@ final class PdfCoordinateEvidenceTest extends TestCase
         $cell['text']='';$cell['word_ids']=[];self::assertSame('EXPLICIT_EMPTY_CELL',$s->bindVectorCell($cell,$path,$words)['value_state']);
     }
 
+
+    public function test_named_funding_group_year_requires_explicit_contained_target_and_no_conflict():void
+    {
+        $labels=['CAPAIAN KINERJA DAN KERANGKA PENDANAAN','PAGU INDIKATIF (Rp)','TARGET 2026','TARGET 2025'];
+        $words=[];foreach($labels as $i=>$text)$words[]=['evidence_id'=>str_repeat(dechex($i+10),64),'text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text))];
+        $h=[['column'=>8,'column_end'=>13,'box'=>[100,10,400,20],'text'=>$labels[0],'word_ids'=>[$words[0]['evidence_id']]],
+            ['column'=>9,'column_end'=>9,'box'=>[150,20,200,40],'text'=>$labels[1],'word_ids'=>[$words[1]['evidence_id']]],
+            ['column'=>8,'column_end'=>8,'box'=>[100,20,150,40],'text'=>$labels[2],'word_ids'=>[$words[2]['evidence_id']]]];
+        $s=new \App\Services\Pi\Development\PlanningHeaderColumnEvidence;
+        $c=['column'=>9,'column_end'=>9,'text'=>'173.765.917,00','word_ids'=>[str_repeat('F',64)]];
+        $r=$s->bindVectorCell($c,$h,$words);
+        self::assertSame(2026,$r['year_candidate']);self::assertSame('NAMED_FUNDING_GROUP_UNIQUE_TARGET_YEAR',$r['year_evidence_basis']);
+        self::assertSame('EXPLICIT_HEADER_CONTEXT_CANDIDATE',$r['state']);
+        $target=['column'=>8,'column_end'=>8,'text'=>'74 Laporan','word_ids'=>[str_repeat('F',64)]];
+        self::assertSame('LAPORAN',$s->bindVectorCell($target,$h,$words)['unit_candidate']);
+        $h[]=['column'=>10,'column_end'=>10,'box'=>[200,20,250,40],'text'=>$labels[3],'word_ids'=>[$words[3]['evidence_id']]];
+        self::assertNull($s->bindVectorCell($c,$h,$words)['year_candidate']);
+        self::assertNull($s->bindVectorCell($c,[$h[1],$h[2]],$words)['year_candidate']);
+    }
+
 }

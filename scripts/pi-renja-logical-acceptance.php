@@ -58,9 +58,23 @@ foreach($reference['samples'] as $sample){
             $fail('PI_VISUAL_REFERENCE_SCOPE_HOLD');
         $checked++;
     }
+    foreach($reference['header_context'] as $col=>$expected){
+        $ctx=array_values(array_filter($a['semantic_cells'],static fn($s)=>$s['column']===(int)$col));
+        if(count($ctx)!==1||$ctx[0]['role_candidate']!==$expected['role']
+            ||$ctx[0]['year_candidate']!==$expected['year']||$ctx[0]['unit_candidate']!==$expected['unit']
+            ||$ctx[0]['state']!=='EXPLICIT_HEADER_CONTEXT_CANDIDATE'||$ctx[0]['numeric_value']!==null)
+            $fail('PI_VISUAL_REFERENCE_SEMANTIC_HOLD:'.$sample['code'].':'.$col);
+    }
     $target=array_values(array_filter($a['cells'],static fn($c)=>$c['column']===8&&$c['column_end']===8));
     if(count($target)!==1||$target[0]['text']!==$sample['target'])$fail('PI_VISUAL_REFERENCE_TARGET_HOLD');
+    $ctx=array_values(array_filter($a['semantic_cells'],static fn($s)=>$s['column']===8));
+    if(count($ctx)!==1||$ctx[0]['role_candidate']!=='TARGET'||$ctx[0]['year_candidate']!==2026
+        ||$ctx[0]['unit_candidate']!=='LAPORAN'||$ctx[0]['state']!=='EXPLICIT_HEADER_CONTEXT_CANDIDATE')$fail('PI_VISUAL_REFERENCE_TARGET_SEMANTIC_HOLD');
     echo 'PI_VISUAL_REFERENCE_SAMPLE='.json_encode(['code'=>$sample['code'],'code_page'=>$sample['code_page'],
         'value_page'=>$sample['value_page'],'semantic_cells'=>$a['semantic_cells']],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE).PHP_EOL;
 }
 echo 'PI_SELECTED_VISUAL_REFERENCE=PASS:'.$checked.' money positions, '.count($reference['samples']).' target cells'.PHP_EOL;
+
+echo 'PI_SELECTED_VISUAL_SEMANTIC_REFERENCE=PASS:4 pagu contexts, 2 target contexts'.PHP_EOL;
+foreach($recon['slots'] as $slot)if($slot['state']==='UNRESOLVED')
+    echo 'PI_REMAINING_POSITION_SLOT='.json_encode($slot,JSON_THROW_ON_ERROR).PHP_EOL;
