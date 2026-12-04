@@ -186,7 +186,7 @@
       "method": "Table identity and continuity",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "PdfCrossPageContinuation exists; call-site integration and real acceptance open"
+      "latest_source_observation": "Existing strict SIPD cross-page continuation connected as a separate supplemental candidate path; exact evidence reuse, source word hashes, cell text, box and denominator guards; real and positive fixture qualification pending"
     },
     {
       "id": "T08",
@@ -194,7 +194,7 @@
       "method": "Header fingerprint",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Cross-page header geometry exact match guard; repeated multi-table headers unresolved"
+      "latest_source_observation": "Existing repeated-header guard and strict adjacent page continuation integrated; general repeated table segmentation remains open"
     },
     {
       "id": "T09",

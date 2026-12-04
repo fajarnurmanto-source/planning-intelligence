@@ -9,6 +9,11 @@ on:
       - 'laravel/app/Services/Pi/Development/PdfVectorTableGeometry.php'
       - 'laravel/app/Services/Pi/Development/PdfVectorGridEvidence.php'
       - 'laravel/app/Services/Pi/Development/PdfCoordinateEvidence.php'
+      - 'laravel/app/Services/Pi/Development/PdfCrossPageContinuation.php'
+      - 'laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php'
+      - 'laravel/app/Services/Pi/Development/VisualDocumentEvidence.php'
+      - 'scripts/pi-page-acquisition.php'
+      - 'scripts/pi-visual-fixture.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,6 +55,47 @@ jobs:
           set -eu
           php scripts/pi-coordinate-benchmark.php "$RUNNER_TEMP/renja.pdf" 481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368 141 > "$RUNNER_TEMP/pi-renja-receipt.json"
           php scripts/pi-renja-logical-acceptance.php "$RUNNER_TEMP/pi-renja-receipt.json"
+      - name: Verify bounded Renja page window against full baseline tuples
+        run: |
+          set -eu
+          php scripts/pi-coordinate-benchmark.php "$RUNNER_TEMP/renja.pdf" 481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368 141 51 55 > "$RUNNER_TEMP/pi-renja-window.json"
+          python3 - <<'PY'
+          import os,json,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])
+          a=json.loads((p/'pi-renja-receipt.json').read_text())
+          b=json.loads((p/'pi-renja-window.json').read_text())
+          assert b['first_page']==51 and b['last_page']==55 and b['document_physical_pages']==141
+          assert b['page_summary']==[x for x in a['page_summary'] if 51<=x['page']<=55]
+          assert b['money_candidates']==[x for x in a['money_candidates'] if 51<=x['page']<=55]
+          assert b['word_count']==b['mapped_words']+b['held_words']
+          print('PI_REAL_WINDOW_EXACT_BASELINE_TUPLES=PASS')
+          print('PI_CROSS_PAGE_SUPPLEMENT_COUNTS='+json.dumps({'attempts':len(a['cross_page_supplement']['attempts']),'additional_words':a['cross_page_supplement']['additional_word_count'],'money_candidates':len(a['cross_page_supplement']['money_candidates'])}))
+          PY
+      - name: Exercise actual local OCR engine on independently authored synthetic hybrid PDF
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng python3-pil fonts-dejavu-core
+          tesseract --version
+          tesseract --list-langs
+          command -v pdftoppm
+          /usr/bin/python3 scripts/pi-visual-fixture.py "$RUNNER_TEMP/pi-visual.pdf"
+          sha=$(sha256sum "$RUNNER_TEMP/pi-visual.pdf" | cut -d' ' -f1)
+          php scripts/pi-page-acquisition.php "$RUNNER_TEMP/pi-visual.pdf" "$sha" 2 1 2 1 > "$RUNNER_TEMP/pi-visual.jsonl"
+          python3 - <<'PY'
+          import os,json,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])
+          a,b=[json.loads(x) for x in (p/'pi-visual.jsonl').read_text().splitlines()]
+          assert a['page']==1 and b['page']==2
+          assert a['state']=='NATIVE_CANDIDATE_ONLY' and a['ocr_catalogue'] is None
+          assert [x['text'] for x in a['native_catalogue']['records']]==['NATIVE','001']
+          assert b['native_word_count']==0 and b['state']=='OCR_CANDIDATE_ONLY'
+          words=[x['text'] for x in b['ocr_catalogue']['records']]
+          assert words==['DOKUMEN','ANGGARAN','12345'], words
+          assert b['ocr_catalogue']['coverage']['ocr_accuracy']=='NOT_ASSESSED'
+          assert b['numeric_admission']==0 and b['production_admission']=='DENIED'
+          print('PI_ACTUAL_LOCAL_HYBRID_SYNTHETIC=PASS')
+          PY
       - name: State scope
         if: always()
         run: echo 'HOSTED_QA_ONLY; NO_PRODUCTION_ADMISSION; NO_OWNER_RUNTIME_ACCESS'

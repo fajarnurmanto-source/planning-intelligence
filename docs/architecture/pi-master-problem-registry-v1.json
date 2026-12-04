@@ -369,7 +369,8 @@
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
     "qualification": "SOURCE_EXTENSION_CI_PENDING",
     "visual_scope": "opt-in single raster, no automatic routing or rotation correction",
-    "hybrid_window": "SOURCE_IMPLEMENTED; explicit windows up to 20 pages; OCR budget up to 4; separate evidence views; nonblank scanned regions not automatically detected"
+    "hybrid_window": "SOURCE_IMPLEMENTED; explicit windows up to 20 pages; OCR budget up to 4; separate evidence views; nonblank scanned regions not automatically detected",
+    "cross_page": "SOURCE_INTEGRATED_SUPPLEMENT_ONLY; existing baseline tuples unchanged by design; real exact-window comparison and synthetic actual engine OCR CI pending"
   },
   "security_current": {
     "cve": "CVE-2026-142610",

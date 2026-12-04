@@ -371,4 +371,18 @@ final class PdfCoordinateEvidenceTest extends TestCase
         iterator_to_array($s->composePdfPages('HYBRID',self::SHA,141,51,52,$g,0,[],fn($p)=>throw new RuntimeException('UNEXPECTED')),false);
     }
 
+
+    public function test_cross_page_supplement_rejects_nonadjacent_pages():void
+    {
+        $s=new \App\Services\Pi\Development\PdfCrossPageContinuation;
+        $r=$s->supplement(['page'=>51],['page'=>53],['page'=>51],['page'=>53]);
+        self::assertSame(['state'=>'HOLD','reason'=>'PAGE_SEQUENCE'],$r);
+    }
+    public function test_cross_page_supplement_retains_hold_without_header():void
+    {
+        $s=new \App\Services\Pi\Development\PdfCrossPageContinuation;
+        $r=$s->supplement(['page'=>51],['page'=>52],['page'=>51,'width'=>900,'height'=>600],['page'=>52,'width'=>900,'height'=>600]);
+        self::assertSame(['state'=>'HOLD','reason'=>'FRAME_MISSING'],$r);
+    }
+
 }

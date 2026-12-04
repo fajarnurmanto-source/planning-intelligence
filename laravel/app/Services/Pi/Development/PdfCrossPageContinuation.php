@@ -68,4 +68,55 @@ final class PdfCrossPageContinuation
         }
         return ['state'=>'POSITION_CANDIDATE','code'=>$anchor['text'],'code_word_ids'=>$anchor['word_ids'],'code_page'=>$lp['page'],'value_page'=>$rp['page'],'anchor_box'=>$anchor['box'],'continuation_box'=>$blank['box'],'printed_pages'=>[$lf[1],$rf[1]],'print_stamp'=>$lf[0],'cells'=>array_values($by),'word_ids'=>array_keys($ids),'row_binding'=>'CROSS_PAGE_EMPTY_CODE_CONTINUATION','semantic_binding'=>'NOT_ASSESSED'];
     }
+
+    /** Add a separate continuation candidate only if all recovered words are still held.
+     * Existing page-level allocations and baseline tuples are immutable.
+     */
+    public function supplement(array $left,array $right,array $lp,array $rp):array
+    {
+        $r=$this->recover($left,$right,$lp,$rp);
+        if($r['state']!=='POSITION_CANDIDATE')return $r;
+        $hold=static fn(string $reason):array=>['state'=>'HOLD','reason'=>$reason];
+        $index=static function(array $page):array{
+            $map=[];
+            foreach($page['words'] as $word){
+                $id=$word['evidence_id']??null;
+                if(!is_string($id)||!preg_match('/\A[A-F0-9]{64}\z/D',$id)||isset($map[$id])
+                    ||!is_string($word['text']??null)||($word['text_sha256']??null)!==strtoupper(hash('sha256',$word['text'])))
+                    throw new \RuntimeException('PI_CROSS_PAGE_WORD_INTEGRITY_HOLD');
+                $map[$id]=$word;
+            }
+            return $map;
+        };
+        $l=$index($lp);$rightWords=$index($rp);
+        $mapped=static function(array $result,array $words):array{
+            $ids=[];
+            foreach($result['bands'] as $band)foreach($band['cells'] as $c)foreach($c['word_ids'] as $id){
+                if(!isset($words[$id])||isset($ids[$id]))throw new \RuntimeException('PI_CROSS_PAGE_BASELINE_WORD_HOLD');
+                $ids[$id]=true;
+            }
+            if(count($ids)!==$result['mapped_words']||count($words)-count($ids)!==$result['held_words'])
+                throw new \RuntimeException('PI_CROSS_PAGE_BASELINE_DENOMINATOR_HOLD');
+            return $ids;
+        };
+        $lm=$mapped($left,$l);$rm=$mapped($right,$rightWords);
+        foreach($r['code_word_ids'] as $id)if(!isset($lm[$id]))return $hold('ANCHOR_NOT_IN_BASELINE');
+        $recovered=[];
+        foreach($r['cells'] as $c){
+            $tokens=[];
+            foreach($c['word_ids'] as $id){
+                if(!isset($rightWords[$id])||isset($rm[$id])||isset($recovered[$id]))return $hold('SUPPLEMENT_EVIDENCE_CONFLICT');
+                $word=$rightWords[$id];$b=$word['box'];$a=$c['box'];
+                if($b[0]<$a[0]-0.25||$b[1]<$a[1]-0.25||$b[2]>$a[2]+0.25||$b[3]>$a[3]+0.25)
+                    return $hold('SUPPLEMENT_BOX_CONFLICT');
+                $recovered[$id]=true;$tokens[]=$word['text'];
+            }
+            if(implode(' ',$tokens)!==$c['text'])return $hold('SUPPLEMENT_TEXT_CONFLICT');
+        }
+        if(!$recovered||array_keys($recovered)!==$r['word_ids'])return $hold('SUPPLEMENT_DENOMINATOR_HOLD');
+        return $r+['additional_word_count'=>count($recovered),'baseline_mutation'=>false,
+            'right_baseline_held_words'=>$right['held_words'],'right_remaining_held_words'=>$right['held_words']-count($recovered),
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
 }
