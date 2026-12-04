@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Resume source-only M02–M05 Document Intelligence; owner browser login/logout confirmation remains final operational check for framework-only security update. No repeated PowerShell, staging or M01 acceptance.",
+  "active_priority": "Resume Document Intelligence M02–M05; integrate existing reconstruction, visual OCR, page-batched evidence and semantic/accuracy gates. M01 closed; CVE-2026-142610 framework-only security acceptance closed. No repeated owner actions.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -376,7 +376,7 @@
     "affected_lock": "v13.43.0",
     "target": "v13.44.1",
     "target_ref": "8a8c4a84852869e13190d89f9da873cd9a70f14c",
-    "state": "OWNER_FRAMEWORK_CUTOVER_TECHNICAL_PASS_BROWSER_PENDING",
+    "state": "CLOSED_PASS_OWNER_REPORTED",
     "runs": [
       47277970334,
       47277970629,
@@ -425,7 +425,7 @@
       "owner_cutover": "PASS_OWNER_REPORTED",
       "owner_mutation": "AUTHORIZED_FRAMEWORK_ONLY_APPLIED",
       "owner_receipt": {
-        "state": "PASS_OWNER_REPORTED_TECHNICAL",
+        "state": "PASS_OWNER_REPORTED_OPERATIONAL",
         "framework": "v13.44.1",
         "installed_packages": 122,
         "authorization": "YES_TWICE",
@@ -448,7 +448,7 @@
         "needs_setup": false,
         "unauthenticated_http": 401,
         "technical_acceptance": "PASS",
-        "browser_acceptance": "PENDING_OWNER_CONFIRMATION",
+        "browser_acceptance": "PASS_OWNER_CONFIRMED_RELOGIN_EXISTING_ACCOUNT",
         "scope": "Owner PowerShell receipt; no direct remote access; framework-only, no M02-M05 feature deployment."
       }
     }
