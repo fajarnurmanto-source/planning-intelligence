@@ -80,9 +80,40 @@ final class UniversalStructuredAcquisitionTest extends TestCase
         self::assertSame('CANDIDATE_ONLY',$r['state']);
         self::assertSame(['Indikator','Nilai','Pelayanan masyarakat – daerah','12,50'],array_column($r['records'],'text'));
     }
-    public function test_html_merged_cells_are_held():void
+    public function test_html_merged_cells_preserve_one_value_and_logical_coordinates():void
     {
         $r=$this->read('html','<table><tr><th colspan="2">Target</th></tr><tr><td>1</td><td>2</td></tr></table>');
+        self::assertSame('CANDIDATE_ONLY',$r['state']);
+        self::assertSame(['Target','1','2'],array_column($r['records'],'text'));
+        self::assertSame(2,$r['records'][0]['metadata']['column_end']);
+        self::assertSame('html#table=1/row=2/column=2',$r['records'][2]['locator']);
+    }
+    public function test_html_rowspan_and_nested_cells_do_not_duplicate_parent_text():void
+    {
+        $r=$this->read('html','<!DOCTYPE html><html><body><table><tbody><tr><th rowspan="2">2026</th><td>Parent<table><tr><td>001</td></tr></table>End</td></tr><tr><td>0</td></tr></tbody></table></body></html>');
+        self::assertSame('CANDIDATE_ONLY',$r['state']);
+        self::assertSame(['2026','ParentEnd','001','0'],array_column($r['records'],'text'));
+        self::assertSame(2,$r['records'][0]['metadata']['row_end']);
+        self::assertSame('html#table=1/row=1/column=2/table=1/row=1/column=1',$r['records'][2]['locator']);
+        self::assertSame('html#table=1/row=2/column=2',$r['records'][3]['locator']);
+    }
+    public function test_html_rowspan_zero_ends_at_explicit_group():void
+    {
+        $r=$this->read('html','<table><tbody><tr><td rowspan="0">A</td><td>1</td></tr><tr><td>2</td></tr></tbody><tbody><tr><td>3</td><td>4</td></tr></tbody></table>');
+        self::assertSame('CANDIDATE_ONLY',$r['state']);
+        self::assertSame(2,$r['records'][0]['metadata']['row_end']);
+        self::assertSame('html#table=1/row=3/column=1',$r['records'][3]['locator']);
+    }
+    public function test_html_overlap_and_out_of_group_span_hold():void
+    {
+        foreach(['<table><tr><td>1</td><td rowspan="2">2</td></tr><tr><td colspan="2">3</td></tr></table>',
+            '<table><tbody><tr><td rowspan="2">1</td></tr></tbody><tbody><tr><td>2</td></tr></tbody></table>'] as $html){
+            $r=$this->read('html',$html);self::assertSame('NO_VALID_METHOD_HOLD',$r['state']);
+        }
+    }
+    public function test_html_active_content_inside_cell_is_held():void
+    {
+        $r=$this->read('html','<table><tr><td><script>alert(1)</script>1</td></tr></table>');
         self::assertSame('NO_VALID_METHOD_HOLD',$r['state']);
     }
 }

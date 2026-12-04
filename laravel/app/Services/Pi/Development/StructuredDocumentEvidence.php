@@ -78,6 +78,15 @@ REGEX;
         }
     }
 
+
+    /** Inert native HTML5 parse shared by lexical and table evidence readers. */
+    public static function htmlDocument(string $text):?\Dom\HTMLDocument
+    {
+        if(!class_exists(\Dom\HTMLDocument::class))return null;
+        try{return \Dom\HTMLDocument::createFromString($text,LIBXML_NOERROR,'UTF-8');}
+        catch(\ValueError|\DOMException){return null;}
+    }
+
     private function markup(string $text,string $format,callable $add):void
     {
         if($format==='xml'){
@@ -99,8 +108,8 @@ REGEX;
         }else{
             // Native PHP HTML5 parser, explicitly UTF-8; never use a browser or execute page scripts.
             if(!class_exists(\Dom\HTMLDocument::class)){throw new RuntimeException('PI_STRUCTURED_HTML5_UNAVAILABLE_HOLD');}
-            try{$doc=\Dom\HTMLDocument::createFromString($text,LIBXML_NOERROR,'UTF-8');}
-            catch(\ValueError|\DOMException){throw new RuntimeException('PI_STRUCTURED_HTML_SYNTAX_HOLD');}
+            $doc=self::htmlDocument($text);
+            if($doc===null)throw new RuntimeException('PI_STRUCTURED_HTML_SYNTAX_HOLD');
         }
         $walk=function(object $node,string $locator,int $depth)use(&$walk,$add):void{
             if($depth>64){throw new RuntimeException('PI_STRUCTURED_DOM_DEPTH_HOLD');}

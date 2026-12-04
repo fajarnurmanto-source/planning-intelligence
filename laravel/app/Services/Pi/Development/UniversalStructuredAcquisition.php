@@ -30,12 +30,14 @@ final class UniversalStructuredAcquisition
             $cells=$parse();
             if($cells===null||!count($cells))return ['state'=>'HOLD','reason'=>'NO_COMPLETE_SUPPORTED_STRUCTURE','source_sha256'=>$sha,'numeric_admission'=>0,'production_admission'=>'DENIED'];
             $records=[];
-            foreach($cells as [$locator,$value,$kind]){
+            foreach($cells as $entry){
+                [$locator,$value,$kind]=$entry;
+                $metadata=$entry[3]??null;
                 if(count($records)>=self::MAX_RECORDS||strlen($locator)>512||strlen($value)>65536)
                     throw new RuntimeException('PI_STRUCTURED_LIMIT_HOLD');
                 $records[]=['evidence_id'=>strtoupper(hash('sha256',$sha."\0".$locator)),'document_id'=>$id,
                     'source_sha256'=>$sha,'locator'=>$locator,'kind'=>$kind,'text'=>$value,
-                    'text_sha256'=>strtoupper(hash('sha256',$value)),'status'=>'EXTRACTED_CANDIDATE'];
+                    'text_sha256'=>strtoupper(hash('sha256',$value)),'status'=>'EXTRACTED_CANDIDATE']+($metadata===null?[]:['metadata'=>$metadata]);
             }
             return ['state'=>'CANDIDATE','source_sha256'=>$sha,'records'=>$records,'numeric_admission'=>0,'production_admission'=>'DENIED'];
         };
@@ -63,7 +65,7 @@ final class UniversalStructuredAcquisition
         });
         if(strtoupper(hash_file('sha256',$path))!==$sha)throw new RuntimeException('PI_STRUCTURED_SOURCE_DRIFT_HOLD');
         $r['format']=$ext;$r['source_mutation']=false;$r['qualification']='CANDIDATE_ONLY_NOT_REAL_ACCEPTANCE';
-        $r['coverage']='SUPPORTED_STRUCTURES_ONLY';$r['semantic_accuracy']='NOT_ASSESSED';
+        $r['coverage']=$scenario==='A11'?'PARSED_DOM_TABLE_GRID_ONLY':'SUPPORTED_STRUCTURES_ONLY';$r['semantic_accuracy']='NOT_ASSESSED';
         return $r;
     }
 
@@ -196,29 +198,98 @@ final class UniversalStructuredAcquisition
         return $walk($root,'xml#/'.rawurlencode($root->nodeName).'[1]',0)?$out:null;
     }
 
+    /** Parsed DOM table structure, not CSS/rendered layout. Spans retain one physical value. */
     private function html(string $text):?array
     {
-        $doc=$this->dom($text,true);if(!$doc)return null;
-        $xp=new DOMXPath($doc);
-        if($xp->query('//script|//iframe|//object|//embed|//table//table')->length)return null;
-        $out=[];
-        foreach($xp->query('//table') as $i=>$table){
-            $rows=$xp->query('./tr|./thead/tr|./tbody/tr|./tfoot/tr',$table);
-            $width=null;
-            foreach($rows as $j=>$row){
-                $cells=$xp->query('./th|./td',$row);
-                $width??=$cells->length;
-                if(!$width||$cells->length!==$width)return null;
-                foreach($cells as $k=>$cell){
-                    // Span and nested structures require a distinct qualified adapter.
-                    foreach(['rowspan','colspan'] as $attr)
-                        if($cell->hasAttribute($attr)&&$cell->getAttribute($attr)!=='1')return null;
-                    if($xp->query('.//br|.//img|.//input|.//select|.//textarea',$cell)->length)return null;
-                    if(count($out)>=self::MAX_RECORDS)throw new RuntimeException('PI_STRUCTURED_LIMIT_HOLD');
-                    $out[]=['html#table='.($i+1).'/row='.($j+1).'/column='.($k+1),$cell->textContent,$cell->nodeName==='th'?'header_cell':'cell'];
+        if(preg_match('/<!\s*ENTITY\b|<\?xml-stylesheet/i',$text)
+            ||preg_match('/<!\s*DOCTYPE\b(?!\s+html\s*>)/i',$text))return null;
+        // Reuse the same inert native HTML5 parser as the lexical DOM evidence reader.
+        $doc=StructuredDocumentEvidence::htmlDocument($text);
+        if($doc===null){
+            if(class_exists(\Dom\HTMLDocument::class))return null;
+            $doc=$this->dom(preg_replace('/<!DOCTYPE\s+html\s*>/i','',$text),true);
+        }
+        if(!$doc)return null;
+        $out=[];$tableCount=0;$slots=0;$nodeCount=0;
+        $tag=static fn(object $n):string=>$n->nodeType===1?strtolower($n->localName??$n->nodeName):'';
+        $children=static function(object $n,array $names)use($tag):array{
+            $out=[];foreach($n->childNodes as $c)if(in_array($tag($c),$names,true))$out[]=$c;return $out;
+        };
+        $span=static function(object $c,string $name,int $remaining):?int{
+            if(!$c->hasAttribute($name))return 1;
+            $raw=$c->getAttribute($name);
+            if(!preg_match('/\A(?:0|[1-9]\d{0,3})\z/D',$raw))return null;
+            $v=(int)$raw;
+            if($name==='rowspan'&&$v===0)return $remaining;
+            return $v>=1&&$v<=1024?$v:null;
+        };
+        $tables=function(object $table,string $prefix,int $depth)use(&$tables,&$out,&$slots,&$tableCount,&$nodeCount,$tag,$children,$span):bool{
+            if($depth>12||strlen($prefix)>380||++$tableCount>1024)return false;
+            // Source DOM order, not visually reordered thead/tfoot. Rowspan cannot cross row groups.
+            $groups=[];$direct=[];
+            foreach($table->childNodes as $node){
+                $name=$tag($node);
+                if($name==='tr'){$direct[]=$node;continue;}
+                if(in_array($name,['thead','tbody','tfoot'],true)){
+                    if($direct){$groups[]=$direct;$direct=[];}
+                    $group=$children($node,['tr']);if($group)$groups[]=$group;
                 }
             }
-        }
+            if($direct)$groups[]=$direct;
+            $rowNum=0;
+            foreach($groups as $gi=>$rows){
+                $occupied=[];
+                foreach($rows as $ri=>$row){
+                    $rowNum++;$col=1;$ordinal=0;
+                    if($rowNum>25000)return false;
+                    foreach($children($row,['th','td']) as $cell){
+                        ++$ordinal;
+                        while(isset($occupied[$col])&&$occupied[$col]>=$ri)$col++;
+                        $cs=$span($cell,'colspan',1);$rs=$span($cell,'rowspan',count($rows)-$ri);
+                        if($cs===null||$rs===null||$rs>count($rows)-$ri||$col+$cs-1>1024
+                            ||($slots+=$cs*$rs)>250000)return false;
+                        for($c=$col;$c<$col+$cs;$c++){
+                            if(isset($occupied[$c])&&$occupied[$c]>=$ri)return false;
+                            $occupied[$c]=$ri+$rs-1;
+                        }
+                        $value='';$nested=[];
+                        $walk=function(object $n,int $level)use(&$walk,&$value,&$nested,&$nodeCount,$tag):bool{
+                            if($level>64||++$nodeCount>250000)return false;
+                            $name=$tag($n);
+                            if($name==='table'){$nested[]=$n;return true;}
+                            if(in_array($name,['script','style','iframe','object','embed','img','input','select','textarea','template','svg','math','br'],true))return false;
+                            if($n->nodeType===3||$n->nodeType===4){$value.=(string)$n->nodeValue;return strlen($value)<=65536;}
+                            foreach($n->childNodes as $child)if(!$walk($child,$level+1))return false;
+                            return true;
+                        };
+                        foreach($cell->childNodes as $node)if(!$walk($node,1))return false;
+                        if(count($out)>=self::MAX_RECORDS)throw new RuntimeException('PI_STRUCTURED_LIMIT_HOLD');
+                        // Existing unmerged cell locators remain identical. Spans use actual start coordinate.
+                        $loc=$prefix.'/row='.$rowNum.'/column='.$col;
+                        $out[]=[$loc,$value,$tag($cell)==='th'?'header_cell':'cell',
+                            ['table_locator'=>$prefix,'row_group'=>$gi+1,'row'=>$rowNum,'physical_cell'=>$ordinal,
+                            'row_start'=>$rowNum,'row_end'=>$rowNum+$rs-1,'column_start'=>$col,'column_end'=>$col+$cs-1,
+                            'declared_rowspan'=>$cell->hasAttribute('rowspan')?$cell->getAttribute('rowspan'):null,
+                            'declared_colspan'=>$cell->hasAttribute('colspan')?$cell->getAttribute('colspan'):null,
+                            'nested_table_count'=>count($nested),'layout_scope'=>'PARSED_DOM_GRID_ONLY','value_propagation'=>'NOT_PERFORMED']];
+                        foreach($nested as $k=>$child)if(!$tables($child,$loc.'/table='.($k+1),$depth+1))return false;
+                        $col+=$cs;
+                    }
+                }
+            }
+            return $rowNum>0;
+        };
+        $rootTables=[];
+        $find=function(object $n,int $depth)use(&$find,&$rootTables,&$nodeCount,$tag):bool{
+            if($depth>64||++$nodeCount>250000)return false;
+            $name=$tag($n);
+            if($name==='table'){$rootTables[]=$n;return count($rootTables)<=1024;}
+            if(in_array($name,['script','style','template','iframe','object','embed','svg','math'],true))return true;
+            foreach($n->childNodes as $child)if(!$find($child,$depth+1))return false;
+            return true;
+        };
+        if(!$find($doc,0))return null;
+        foreach($rootTables as $i=>$table)if(!$tables($table,'html#table='.($i+1),1))return null;
         return $out?:null;
     }
 }
