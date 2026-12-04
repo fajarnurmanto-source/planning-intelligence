@@ -287,4 +287,29 @@ final class PdfCoordinateEvidenceTest extends TestCase
         (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('GEO-01',$r);
     }
 
+
+    public function test_geometry_window_retains_absolute_page_ids_and_scope():void
+    {
+        $r=(new PdfCoordinateEvidence)->parse($this->xml([$this->word('Pagu',30,20)],true),self::SHA,2,51,141);
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('GEO-01',$r);
+        self::assertSame('pdf#page=51/word=1',$c['records'][0]['locator']);
+        self::assertSame(51,$c['coverage']['first_page']);
+        self::assertSame(52,$c['coverage']['last_page']);
+        self::assertSame(141,$c['coverage']['document_physical_pages']);
+        self::assertFalse($c['coverage']['complete_document_scope']);
+        self::assertSame(52,$c['coverage']['pages'][1]['page']);
+    }
+    public function test_geometry_window_outside_document_holds():void
+    {
+        $this->expectExceptionMessage('PI_COORD_RANGE_HOLD');
+        (new PdfCoordinateEvidence)->parse($this->xml([]),self::SHA,1,142,141);
+    }
+    public function test_geometry_window_mismatched_range_holds():void
+    {
+        $r=(new PdfCoordinateEvidence)->parse($this->xml([$this->word('Pagu',30,20)]),self::SHA,1,51,141);
+        $r['last_page']=52;
+        $this->expectExceptionMessage('PI_DOC_CATALOGUE_GEOMETRY_RANGE_HOLD');
+        (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('GEO-01',$r);
+    }
+
 }

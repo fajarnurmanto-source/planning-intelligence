@@ -10,8 +10,11 @@ use Symfony\Component\Process\Process;
 /** Read-only Poppler geometry evidence, not a certified table transcription. */
 final class PdfCoordinateEvidence
 {
-    public function read(string $path,string $sha,int $pages):array
+    public function read(string $path,string $sha,int $pages,?int $firstPage=null,?int $lastPage=null):array
     {
+        $first=$firstPage??1;$last=$lastPage??$pages;
+        if(($firstPage===null)!==($lastPage===null)||$first<1||$last<$first||$last>$pages
+            ||($firstPage!==null&&$last-$first+1>20))throw new RuntimeException('PI_COORD_RANGE_HOLD');
         if(!is_file($path)||is_link($path)||!is_readable($path)||filesize($path)>80*1024*1024
             ||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||strtoupper(hash_file('sha256',$path))!==$sha
             ||$pages<1||$pages>10000)throw new RuntimeException('PI_COORD_SOURCE_HOLD');
@@ -21,7 +24,9 @@ final class PdfCoordinateEvidence
             if($remaining<=0)break;
             $argv=$candidate['argv'];$idx=array_search('-layout',$argv,true);
             if($idx===false)throw new RuntimeException('PI_COORD_COMMAND_HOLD');
-            $argv[$idx]='-bbox-layout';$proc=null;
+            $argv[$idx]='-bbox-layout';
+            if($firstPage!==null)array_splice($argv,$idx+1,0,['-f',(string)$first,'-l',(string)$last]);
+            $proc=null;
             try{
                 $proc=new Process($argv);$proc->setTimeout(min(60,$remaining));
                 $xml='';$stderr=0;
@@ -35,7 +40,7 @@ final class PdfCoordinateEvidence
                     }
                 });
                 if(!$proc->isSuccessful()){$attempts[]=['method'=>$candidate['label'],'state'=>'EXIT_HOLD'];continue;}
-                $r=$this->parse($xml,$sha,$pages);
+                $r=$this->parse($xml,$sha,$last-$first+1,$first,$pages);
                 if(strtoupper(hash_file('sha256',$path))!==$sha)throw new RuntimeException('PI_COORD_SOURCE_DRIFT_HOLD');
                 $attempts[]=['method'=>$candidate['label'],'state'=>'GEOMETRY_CANDIDATE'];
                 return $r+['attempts'=>$attempts,'engine'=>$candidate['label']];
@@ -47,8 +52,11 @@ final class PdfCoordinateEvidence
         return ['schema'=>'PI_PDF_COORDINATE_V1','source_sha256'=>$sha,'state'=>'NO_VALID_METHOD_HOLD','attempts'=>$attempts,'pages'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
-    public function parse(string $xml,string $sha,int $expectedPages):array
+    public function parse(string $xml,string $sha,int $expectedPages,int $firstPage=1,?int $documentPages=null):array
     {
+        $documentPages??=$expectedPages;
+        if($firstPage<1||$documentPages<1||$documentPages>10000||$expectedPages<1
+            ||$firstPage+$expectedPages-1>$documentPages)throw new RuntimeException('PI_COORD_RANGE_HOLD');
         if(strlen($xml)>40_000_000||!preg_match('//u',$xml)||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)
             ||$expectedPages<1||$expectedPages>10000)throw new RuntimeException('PI_COORD_CONTRACT_HOLD');
         // Poppler emits a fixed XHTML doctype; remove only that literal declaration.
@@ -74,7 +82,7 @@ final class PdfCoordinateEvidence
                         throw new RuntimeException('PI_COORD_BOX_HOLD');
                     $text=$word->textContent;
                     if($text===''||strlen($text)>65536)throw new RuntimeException('PI_COORD_WORD_HOLD');
-                    $loc='pdf#page='.($i+1).'/word='.(count($words)+1);
+                    $loc='pdf#page='.($firstPage+$i).'/word='.(count($words)+1);
                     $id=strtoupper(hash('sha256',$sha."\0".$loc));
                     $key=json_encode([$b,$text],JSON_THROW_ON_ERROR);
                     if(isset($seen[$key]))$overlaps++;
@@ -85,12 +93,12 @@ final class PdfCoordinateEvidence
                 if($ids)$lines[]=['line'=>$j+1,'word_ids'=>$ids];
             }
             if(count($words)!==$xp->query('.//*[local-name()="word"]',$page)->length)throw new RuntimeException('PI_COORD_WORD_DENOMINATOR_HOLD');
-            $pages[]=['page'=>$i+1,'width'=>$w,'height'=>$h,'orientation'=>$w>$h?'LANDSCAPE':'PORTRAIT_OR_SQUARE',
+            $pages[]=['page'=>$firstPage+$i,'width'=>$w,'height'=>$h,'orientation'=>$w>$h?'LANDSCAPE':'PORTRAIT_OR_SQUARE',
                 'words'=>$words,'lines'=>$lines,'exact_duplicate_box_count'=>$overlaps,
                 'state'=>!$words?'OCR_REQUIRED':($overlaps?'OVERLAP_REVIEW_REQUIRED':'GEOMETRY_CANDIDATE')];
         }
         return ['schema'=>'PI_PDF_COORDINATE_V1','source_sha256'=>$sha,'state'=>'CANDIDATE_ONLY','physical_pages'=>$expectedPages,'word_count'=>$total,
-            'pages'=>$pages,'rotation_correction'=>'NOT_PERFORMED','grid_detection'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'pages'=>$pages,'first_page'=>$firstPage,'last_page'=>$firstPage+$expectedPages-1,'document_physical_pages'=>$documentPages,'rotation_correction'=>'NOT_PERFORMED','grid_detection'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
     private function number(string $v):float

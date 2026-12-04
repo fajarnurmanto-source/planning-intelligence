@@ -30,9 +30,9 @@ final class DocumentEvidenceCatalogue
 
 
     /** Geometry is an explicit alternate view of the same pinned PDF, not a second extraction engine. */
-    public function readPdfGeometry(string $id,string $path,string $sha,int $expectedPages):array
+    public function readPdfGeometry(string $id,string $path,string $sha,int $expectedPages,?int $firstPage=null,?int $lastPage=null):array
     {
-        return $this->fromInventory($id,(new PdfCoordinateEvidence)->read($path,strtoupper($sha),$expectedPages));
+        return $this->fromInventory($id,(new PdfCoordinateEvidence)->read($path,strtoupper($sha),$expectedPages,$firstPage,$lastPage));
     }
 
     /** Bounded local delimited-file adapter; retain raw values, blank cells and row widths. */
@@ -300,10 +300,16 @@ final class DocumentEvidenceCatalogue
                 ||($inventory['grid_detection']??null)!=='NOT_PERFORMED'){
                 throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_CONTRACT_HOLD');
             }
+            $first=$inventory['first_page']??1;$last=$inventory['last_page']??count($pages);
+            $documentPages=$inventory['document_physical_pages']??count($pages);
+            if(!is_int($first)||!is_int($last)||!is_int($documentPages)||$first<1
+                ||$last!==$first+count($pages)-1||$last>$documentPages||$documentPages>10000){
+                throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_RANGE_HOLD');
+            }
             $pageCoverage=[];$empty=0;$overlapPages=0;$wordCount=0;
             $validNumber=static fn($n):bool=>(is_int($n)||is_float($n))&&is_finite((float)$n);
             foreach($pages as $i=>$page){
-                $n=$i+1;$width=$page['width']??null;$height=$page['height']??null;
+                $n=$first+$i;$width=$page['width']??null;$height=$page['height']??null;
                 $words=$page['words']??null;$lines=$page['lines']??null;
                 if(($page['page']??null)!==$n||!$validNumber($width)||!$validNumber($height)
                     ||$width<=0||$height<=0||$width>20000||$height>20000
@@ -357,6 +363,8 @@ final class DocumentEvidenceCatalogue
             }
             if($wordCount!==$inventory['word_count']){throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_DENOMINATOR_HOLD');}
             $coverage=['scope'=>'NATIVE_WORD_GEOMETRY_ONLY','physical_pages'=>count($pages),'word_count'=>$wordCount,
+                'first_page'=>$first,'last_page'=>$last,'document_physical_pages'=>$documentPages,
+                'complete_document_scope'=>$first===1&&$last===$documentPages,
                 'pages_without_words'=>$empty,'overlap_review_pages'=>$overlapPages,'pages'=>$pageCoverage,
                 'table_reconstruction'=>'NOT_PERFORMED','ocr'=>'NOT_PERFORMED'];
         }else{throw new RuntimeException('PI_DOC_CATALOGUE_SCHEMA_HOLD');}
