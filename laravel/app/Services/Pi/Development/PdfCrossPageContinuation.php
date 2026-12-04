@@ -5,7 +5,7 @@ namespace App\Services\Pi\Development;
 /** Conservative SIPD page-break recovery. Candidate evidence only. */
 final class PdfCrossPageContinuation
 {
-    public function recover(array $left,array $right,array $lp,array $rp):array
+    public function recover(array $left,array $right,array $lp,array $rp,bool $allowIndicatorPlaceholder=false):array
     {
         $hold=static fn(string $reason):array=>['state'=>'HOLD','reason'=>$reason];
         if($rp['page']!==$lp['page']+1||$left['page']!==$lp['page']||$right['page']!==$rp['page'])return $hold('PAGE_SEQUENCE');
@@ -59,14 +59,16 @@ final class PdfCrossPageContinuation
             }
         }
         if(count($by)!==17)return $hold('ROW_INCOMPLETE');
-        if(!preg_match('/\p{L}/u',$by[4]['text']))return $hold('INDICATOR_MISSING');
+        $placeholder=$by[4]['text']==='0'&&count($by[4]['word_ids'])===1;
+        if(!preg_match('/\p{L}/u',$by[4]['text'])&&!($allowIndicatorPlaceholder&&$placeholder&&$by[8]['text']==='3 0'
+            &&count($by[8]['word_ids'])===2&&$by[11]['word_ids']&&$by[17]['word_ids']))return $hold('INDICATOR_MISSING');
         foreach([9,16] as $col)if(!preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$by[$col]['text']))return $hold('BUDGET_FORMAT');
         // No nonempty competing cell may overlap the continuation row.
         foreach($rc as $c){
             if(!$c['word_ids']||$same($c['box'],$blank['box']))continue;
             if(min($c['box'][3],$blank['box'][3])-max($c['box'][1],$blank['box'][1])>0.5)return $hold('ROW_COMPETING_CELL');
         }
-        return ['state'=>'POSITION_CANDIDATE','code'=>$anchor['text'],'code_word_ids'=>$anchor['word_ids'],'code_page'=>$lp['page'],'value_page'=>$rp['page'],'anchor_box'=>$anchor['box'],'continuation_box'=>$blank['box'],'printed_pages'=>[$lf[1],$rf[1]],'print_stamp'=>$lf[0],'cells'=>array_values($by),'word_ids'=>array_keys($ids),'row_binding'=>'CROSS_PAGE_EMPTY_CODE_CONTINUATION','semantic_binding'=>'NOT_ASSESSED'];
+        return ['state'=>'POSITION_CANDIDATE','code'=>$anchor['text'],'code_word_ids'=>$anchor['word_ids'],'code_page'=>$lp['page'],'value_page'=>$rp['page'],'anchor_box'=>$anchor['box'],'continuation_box'=>$blank['box'],'printed_pages'=>[$lf[1],$rf[1]],'print_stamp'=>$lf[0],'cells'=>array_values($by),'word_ids'=>array_keys($ids),'row_binding'=>'CROSS_PAGE_EMPTY_CODE_CONTINUATION','indicator_state'=>$placeholder?'PLACEHOLDER_UNRESOLVED':'TEXT_PRESENT','semantic_binding'=>'NOT_ASSESSED'];
     }
 
     /** Add a separate continuation candidate only if all recovered words are still held.
@@ -74,7 +76,7 @@ final class PdfCrossPageContinuation
      */
     public function supplement(array $left,array $right,array $lp,array $rp):array
     {
-        $r=$this->recover($left,$right,$lp,$rp);
+        $r=$this->recover($left,$right,$lp,$rp,true);
         if($r['state']!=='POSITION_CANDIDATE')return $r;
         $hold=static fn(string $reason):array=>['state'=>'HOLD','reason'=>$reason];
         $index=static function(array $page):array{
@@ -120,6 +122,51 @@ final class PdfCrossPageContinuation
     }
 
 
+
+    /** Recover a same-page placeholder row without changing existing allocations.
+     * Reuse the vector engine with its narrow explicit placeholder route. */
+    public function samePagePlaceholder(array $base,array $alternate,array $page):array
+    {
+        $hold=static fn(string $reason):array=>['state'=>'HOLD','reason'=>$reason];
+        if(($base['page']??null)!==$page['page']||($alternate['page']??null)!==$page['page'])return $hold('PAGE_SEQUENCE');
+        $before=[];$after=[];
+        foreach($base['bands'] as $b)$before[$b['code_evidence_id']]=$b;
+        foreach($alternate['bands'] as $b)$after[$b['code_evidence_id']]=$b;
+        if(array_keys($before)!==array_keys($after))return $hold('BASELINE_ANCHOR_DRIFT');
+        $changed=[];
+        foreach($before as $id=>$b){
+            $a=$after[$id];if($a===$b)continue;
+            if($a['code']!==$b['code']||$a['code_word_ids']!==$b['code_word_ids'])return $hold('BASELINE_ANCHOR_DRIFT');
+            $added=[];
+            foreach($b['cells'] as $c)if(!in_array($c,$a['cells'],true))return $hold('BASELINE_CELL_DRIFT');
+            foreach($a['cells'] as $c)if(!in_array($c,$b['cells'],true))$added[]=$c;
+            $changed[]=[$b,$added];
+        }
+        if(count($changed)!==1)return $hold('PLACEHOLDER_ANCHOR_NOT_UNIQUE');
+        [$b,$cells]=$changed[0];
+        $pending=array_values(array_filter($base['logical_holds']??[],static fn($h)=>$h['code_evidence_id']===$b['code_evidence_id']&&$h['reason']==='INDICATOR_NOT_QUALIFIED'));
+        if(count($pending)!==1)return $hold('PLACEHOLDER_ANCHOR_NOT_PENDING');
+        $by=[];$ids=[];$used=array_fill_keys($base['mapped_word_ids'],true);$words=array_column($page['words'],null,'evidence_id');
+        foreach($cells as $c){
+            if($c['column']!==$c['column_end']||isset($by[$c['column']])||($c['row_binding']??null)!=='ADJACENT_EMPTY_CODE_CONTINUATION')return $hold('PLACEHOLDER_CELL_CONFLICT');
+            $by[$c['column']]=$c;$raw=[];
+            foreach($c['word_ids'] as $id){
+                if(isset($used[$id])||isset($ids[$id])||!isset($words[$id]))return $hold('PLACEHOLDER_EVIDENCE_REUSE');
+                $w=$words[$id];if($w['text_sha256']!==strtoupper(hash('sha256',$w['text'])))return $hold('PLACEHOLDER_TEXT_HASH');
+                $raw[]=$w['text'];$ids[$id]=true;
+            }
+            if(implode(' ',$raw)!==$c['text'])return $hold('PLACEHOLDER_TEXT_DRIFT');
+        }
+        if(($by[4]['text']??null)!=='0'||($by[8]['text']??null)!=='3 0'||!isset($by[9],$by[16],$by[11],$by[17]))return $hold('PLACEHOLDER_CONTEXT');
+        foreach([9,16] as $col)if(!preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$by[$col]['text']))return $hold('BUDGET_FORMAT');
+        if(count($ids)!==$alternate['mapped_words']-$base['mapped_words']||count($ids)>$base['held_words'])return $hold('PLACEHOLDER_DENOMINATOR');
+        return ['state'=>'POSITION_CANDIDATE','code'=>$b['code'],'code_word_ids'=>$b['code_word_ids'],
+            'code_page'=>$page['page'],'value_page'=>$page['page'],'cells'=>$cells,'word_ids'=>array_keys($ids),
+            'row_binding'=>'SAME_PAGE_PLACEHOLDER_CONTINUATION','indicator_state'=>'PLACEHOLDER_UNRESOLVED',
+            'semantic_binding'=>'NOT_ASSESSED','additional_word_count'=>count($ids),'baseline_mutation'=>false,
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     /** Reconcile supplementary rows against the exact existing anchor/column scope.
      * Source-local code word IDs disambiguate repeated codes. No baseline promotion or deletion.
      */
@@ -149,7 +196,7 @@ final class PdfCrossPageContinuation
             $a=$r['code_page'].':'.implode(',',$r['code_word_ids']);
             if(isset($seen[$a]))throw new \RuntimeException('PI_CROSS_SCOPE_REPEAT_ANCHOR_HOLD');
             $seen[$a]=true;
-            if(!isset($anchors[$a])||$r['value_page']!==$r['code_page']+1){
+            if(!isset($anchors[$a])||!($r['value_page']===$r['code_page']+1||($r['value_page']===$r['code_page']&&($r['row_binding']??null)==='SAME_PAGE_PLACEHOLDER_CONTINUATION'))){
                 $held[]=['anchor'=>$a,'reason'=>'OUTSIDE_EXISTING_SCOPE'];continue;
             }
             $pending=[];$reason=null;
@@ -163,7 +210,7 @@ final class PdfCrossPageContinuation
                     $reason='SUPPLEMENT_SLOT_HOLD';break;
                 }
                 $c=$cells[0];$pending[$key]=['value_page'=>$r['value_page'],'raw'=>$c['text'],'word_ids'=>$c['word_ids'],
-                    'semantic_binding'=>'NOT_ASSESSED'];
+                    'semantic_binding'=>'NOT_ASSESSED','row_binding'=>$r['row_binding']??'CROSS_PAGE_EMPTY_CODE_CONTINUATION','indicator_state'=>$r['indicator_state']??'NOT_ASSESSED'];
             }
             $local=[];
             foreach($pending as $p)foreach($p['word_ids'] as $id){

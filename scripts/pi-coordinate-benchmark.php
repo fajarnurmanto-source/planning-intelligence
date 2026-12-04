@@ -17,7 +17,7 @@ try{
         echo json_encode($g,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;exit(3);
     }
     $r=(new PdfNumberedTableGeometry)->reconstruct($g);
-    $summary=[];$money=[];$vectorAttempts=[];$diagnostics=[];$crossPage=[];$previous=null;$supplementIds=[];$extraMoney=[];
+    $summary=[];$money=[];$vectorAttempts=[];$diagnostics=[];$crossPage=[];$previous=null;$supplementIds=[];$extraMoney=[];$samePage=[];
     $continuation=new \App\Services\Pi\Development\PdfCrossPageContinuation;
     $semantics=new \App\Services\Pi\Development\PlanningHeaderColumnEvidence;
     $vector=new \App\Services\Pi\Development\PdfVectorGridEvidence;
@@ -29,6 +29,16 @@ try{
             $grid=$vector->readPage($argv[1],$sha,$g['pages'][$i]);
             $alt=$geometry->reconstruct($g['pages'][$i],$grid);
             $vectorResult=$alt;
+            if(count(array_filter($alt['logical_holds']??[],static fn($h)=>$h['reason']==='INDICATOR_NOT_QUALIFIED'))===1){
+                $extra=$continuation->samePagePlaceholder($alt,$geometry->reconstruct($g['pages'][$i],$grid,true),$g['pages'][$i]);
+                if($extra['state']==='POSITION_CANDIDATE'){
+                    foreach($extra['word_ids'] as $id){
+                        if(isset($supplementIds[$id]))throw new RuntimeException('PI_CROSS_PAGE_SUPPLEMENT_REUSE_HOLD');
+                        $supplementIds[$id]=true;
+                    }
+                    $samePage[]=$extra;
+                }
+            }
             $headerPath=$semantics->vectorHeaderPath($g['pages'][$i],$grid,$alt['header_geometry']??[]);
             $vectorAttempts[]=['page'=>$p['page'],'attempts'=>$grid['attempts'],'state'=>$alt['state'],'reason'=>$alt['reason']];
             $diagnostics[]=['page'=>$p['page'],'state'=>$alt['state'],'reason'=>$alt['reason'],
@@ -72,11 +82,12 @@ try{
         }
     }
     if(count($supplementIds)>$r['held_words'])throw new RuntimeException('PI_CROSS_PAGE_GLOBAL_DENOMINATOR_HOLD');
-    $reconciliation=$continuation->reconcile($diagnostics,$crossPage);
+    $reconciliation=$continuation->reconcile($diagnostics,array_merge($crossPage,$samePage));
     $receipt=['schema'=>'PI_COORDINATE_BENCHMARK_V1','source_sha256'=>$sha,'physical_pages'=>$g['physical_pages'],'document_physical_pages'=>$pages,'first_page'=>$g['first_page'],'last_page'=>$g['last_page'],'engine'=>$g['engine'],
         'attempts'=>$g['attempts'],'vector_attempts'=>$vectorAttempts,'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
         'vector_diagnostics'=>$diagnostics,'candidate_money_cells'=>count($money),'money_candidates'=>$money,'page_summary'=>$summary,'semantic_accuracy'=>'NOT_ASSESSED',
         'cross_page_scope_reconciliation'=>$reconciliation,
+        'same_page_placeholder_supplement'=>$samePage,
         'cross_page_supplement'=>['attempts'=>$crossPage,'additional_word_count'=>count($supplementIds),
             'remaining_held_words'=>$r['held_words']-count($supplementIds),'money_candidates'=>$extraMoney,'baseline_mutation'=>false],
         'numeric_admission'=>0,'production_admission'=>'DENIED','qualification'=>'POSITION_CANDIDATES_ONLY'];

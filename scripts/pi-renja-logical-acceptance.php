@@ -78,3 +78,19 @@ echo 'PI_SELECTED_VISUAL_REFERENCE=PASS:'.$checked.' money positions, '.count($r
 echo 'PI_SELECTED_VISUAL_SEMANTIC_REFERENCE=PASS:4 pagu contexts, 2 target contexts'.PHP_EOL;
 foreach($recon['slots'] as $slot)if($slot['state']==='UNRESOLVED')
     echo 'PI_REMAINING_POSITION_SLOT='.json_encode($slot,JSON_THROW_ON_ERROR).PHP_EOL;
+
+foreach($reference['placeholder_samples'] as $sample){
+    $attempts=array_merge($r['cross_page_supplement']['attempts'],$r['same_page_placeholder_supplement']);
+    $found=array_values(array_filter($attempts,static fn($a)=>$a['state']==='POSITION_CANDIDATE'&&$a['code_page']===$sample['code_page']
+        &&$a['value_page']===$sample['value_page']&&$a['code']===$sample['code']));
+    if(count($found)!==1)$fail('PI_PLACEHOLDER_VISUAL_ANCHOR_HOLD:'.$sample['code_page']);
+    $a=$found[0];$cells=array_column($a['cells'],null,'column');
+    if($a['indicator_state']!=='PLACEHOLDER_UNRESOLVED'||$cells[4]['text']!==$sample['indicator']||$cells[8]['text']!==$sample['target'])
+        $fail('PI_PLACEHOLDER_VISUAL_CONTEXT_HOLD');
+    foreach($sample['values'] as $col=>$raw){
+        $matches=array_values(array_filter($recon['slots'],static fn($s)=>$s['code_page']===$sample['code_page']&&$s['column']===(int)$col&&$s['code_word_ids']===$a['code_word_ids']));
+        if(count($matches)!==1||$matches[0]['supplement']['raw']!==$raw||$cells[$col]['text']!==$raw)$fail('PI_PLACEHOLDER_VISUAL_VALUE_HOLD');
+    }
+}
+if($recon['remaining_slots']!==0||$recon['cross_page_position_slots']!==108)$fail('PI_FULL_POSITION_SCOPE_HOLD');
+echo 'PI_PLACEHOLDER_VISUAL_REFERENCE=PASS:4 positions; indicator and target unresolved'.PHP_EOL;

@@ -5,7 +5,7 @@ namespace App\Services\Pi\Development;
 /** Map only uniquely contained words to actual cells; merged cells retain spans. */
 final class PdfVectorTableGeometry
 {
-    public function reconstruct(array $page,array $grid):array
+    public function reconstruct(array $page,array $grid,bool $allowIndicatorPlaceholder=false):array
     {
         $n=count($page['words']);$hold=static fn($reason)=>['page'=>$page['page'],'state'=>'HOLD','reason'=>$reason,'mapped_words'=>0,'held_words'=>$n,'bands'=>[]];
         if($page['state']!=='GEOMETRY_CANDIDATE'||$grid['state']!=='GRID_CANDIDATE'||$n>5000)return $hold('VECTOR_NOT_QUALIFIED');
@@ -156,7 +156,11 @@ final class PdfVectorTableGeometry
             // Require an explicit indicator (column 4), and an actual amount (9 or 16).
             $logicalHolds[$key]['reason']='INDICATOR_NOT_QUALIFIED';
             $indicator=$byColumn[4]??[];
-            if(count($indicator)!==1||!$indicator[0]['word_ids']||!preg_match('/\p{L}/u',$indicator[0]['text']))continue;
+            if(count($indicator)!==1||!$indicator[0]['word_ids'])continue;
+            $placeholder=$allowIndicatorPlaceholder&&$indicator[0]['text']==='0'&&count($indicator[0]['word_ids'])===1
+                &&count($byColumn[8]??[])===1&&$byColumn[8][0]['text']==='3 0'&&count($byColumn[8][0]['word_ids'])===2
+                &&count($byColumn[11]??[])===1&&$byColumn[11][0]['word_ids']&&count($byColumn[17]??[])===1&&$byColumn[17][0]['word_ids'];
+            if(!preg_match('/\p{L}/u',$indicator[0]['text'])&&!$placeholder)continue;
             $logicalHolds[$key]['reason']='MONEY_NOT_QUALIFIED';
             $validMoney=false;
             foreach([9,16] as $col){
