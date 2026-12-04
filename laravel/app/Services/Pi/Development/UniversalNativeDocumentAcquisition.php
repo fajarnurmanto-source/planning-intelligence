@@ -42,6 +42,127 @@ final class UniversalNativeDocumentAcquisition
         return $receipt;
     }
 
+
+    /**
+     * Stream a bounded physical-page window. Native and OCR remain separate evidence views;
+     * an OCR candidate never replaces native text. A blank native page triggers local OCR only
+     * within an explicitly supplied budget. Nonblank hybrid pages require explicit selection.
+     */
+    public function pdfPages(string $id,string $path,string $sha,int $pages,int $first,int $last,
+        int $ocrBudget=0,array $additionalVisualPages=[]):\Generator
+    {
+        $sha=strtoupper($sha);
+        $this->pdfWindowContract($pages,$first,$last,$ocrBudget,$additionalVisualPages);
+        if(!is_file($path)||is_link($path)||strtolower(pathinfo($path,PATHINFO_EXTENSION))!=='pdf'
+            ||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||strtoupper((string)hash_file('sha256',$path))!==$sha)
+            throw new RuntimeException('PI_NATIVE_WINDOW_SOURCE_HOLD');
+        $inventory=(new PdfCoordinateEvidence)->read($path,$sha,$pages,$first,$last);
+        $visual=new VisualDocumentEvidence;
+        foreach($this->composePdfPages($id,$sha,$pages,$first,$last,$inventory,$ocrBudget,$additionalVisualPages,
+            fn(int $page):array=>$visual->read($path,$sha,$page,$pages)) as $receipt){
+            if(strtoupper((string)hash_file('sha256',$path))!==$sha)
+                throw new RuntimeException('PI_NATIVE_WINDOW_SOURCE_DRIFT_HOLD');
+            yield $receipt;
+        }
+    }
+
+    /** Reusable deterministic assembly; the caller supplies a source-pinned native inventory. */
+    public function composePdfPages(string $id,string $sha,int $pages,int $first,int $last,array $inventory,
+        int $ocrBudget,array $additionalVisualPages,callable $readVisual):\Generator
+    {
+        $this->pdfWindowContract($pages,$first,$last,$ocrBudget,$additionalVisualPages);
+        if(!preg_match('/\A[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\z/D',$id)||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)
+            ||($inventory['schema']??null)!=='PI_PDF_COORDINATE_V1'||($inventory['source_sha256']??null)!==$sha
+            ||($inventory['numeric_admission']??null)!==0||($inventory['production_admission']??null)!=='DENIED')
+            throw new RuntimeException('PI_NATIVE_WINDOW_CONTRACT_HOLD');
+        $nativeState=$inventory['state']??null;
+        if($nativeState==='CANDIDATE_ONLY'){
+            $nativePages=$inventory['pages']??null;
+            if(!is_array($nativePages)||!array_is_list($nativePages)||count($nativePages)!==$last-$first+1
+                ||($inventory['first_page']??null)!==$first||($inventory['last_page']??null)!==$last
+                ||($inventory['physical_pages']??null)!==count($nativePages)
+                ||($inventory['document_physical_pages']??null)!==$pages
+                ||($inventory['rotation_correction']??null)!=='NOT_PERFORMED'
+                ||($inventory['grid_detection']??null)!=='NOT_PERFORMED')
+                throw new RuntimeException('PI_NATIVE_WINDOW_DENOMINATOR_HOLD');
+            $count=0;
+            foreach($nativePages as $i=>$p){
+                if(($p['page']??null)!==$first+$i||!is_array($p['words']??null)||!array_is_list($p['words']))
+                    throw new RuntimeException('PI_NATIVE_WINDOW_PAGE_HOLD');
+                $count+=count($p['words']);
+            }
+            if($count!==($inventory['word_count']??null))throw new RuntimeException('PI_NATIVE_WINDOW_DENOMINATOR_HOLD');
+        }elseif($nativeState==='NO_VALID_METHOD_HOLD'&&($inventory['pages']??null)===[]){
+            $nativePages=[];
+        }else throw new RuntimeException('PI_NATIVE_WINDOW_STATE_HOLD');
+        $catalogue=new DocumentEvidenceCatalogue;
+        for($page=$first;$page<=$last;$page++){
+            $p=$nativePages[$page-$first]??null;$native=null;$ocr=null;
+            $nativeRoute=$p['state']??'NATIVE_EXTRACTOR_HOLD';
+            if($p!==null){
+                $one=array_replace($inventory,['pages'=>[$p],'physical_pages'=>1,'word_count'=>count($p['words']),
+                    'first_page'=>$page,'last_page'=>$page]);
+                // Preserve a hard limit rather than silently dropping words.
+                if(count($p['words'])>25000){
+                    $nativeRoute='NATIVE_PAGE_RECORD_LIMIT_HOLD';
+                }else{
+                    $native=$catalogue->fromInventory($id,$one);
+                }
+            }
+            $requested=in_array($page,$additionalVisualPages,true);
+            $needsVisual=$requested||in_array($nativeRoute,['OCR_REQUIRED','NATIVE_EXTRACTOR_HOLD','OVERLAP_REVIEW_REQUIRED'],true);
+            $ocrRoute='NOT_REQUESTED';$reason=null;
+            if($needsVisual){
+                if($ocrBudget===0){$ocrRoute='OCR_BUDGET_HOLD';}
+                else{
+                    $ocrBudget--;
+                    try{$visual=$readVisual($page);}
+                    catch(RuntimeException $e){
+                        // Only explicit local capability/execution holds are recoverable.
+                        // Integrity, scope, parser and unexpected errors must not be swallowed.
+                        $reason=$e->getMessage();
+                        if(!in_array($reason,['PI_VISUAL_TESSERACT_UNAVAILABLE_HOLD','PI_VISUAL_POPPLER_UNAVAILABLE_HOLD',
+                            'PI_VISUAL_PROCESS_EXIT_HOLD','PI_VISUAL_PROCESS_TIMEOUT_HOLD','PI_VISUAL_OUTPUT_LIMIT_HOLD',
+                            'PI_VISUAL_STDERR_LIMIT_HOLD'],true))throw $e;
+                        $ocrRoute='OCR_EXECUTION_HOLD';$visual=null;
+                    }
+                    if($visual!==null){
+                        if(($visual['format']??null)!=='pdf'||($visual['source_sha256']??null)!==$sha
+                            ||($visual['page']??null)!==$page||($visual['document_physical_pages']??null)!==$pages)
+                            throw new RuntimeException('PI_NATIVE_WINDOW_OCR_SCOPE_HOLD');
+                        $ocr=$catalogue->fromInventory($id,$visual);
+                        $ocrRoute=$ocr['coverage']['state'];
+                    }
+                }
+            }
+            $state=match(true){
+                $nativeRoute==='GEOMETRY_CANDIDATE'&&!$needsVisual=>'NATIVE_CANDIDATE_ONLY',
+                $nativeRoute==='OCR_REQUIRED'&&$ocrRoute==='OCR_CANDIDATE_ONLY'=>'OCR_CANDIDATE_ONLY',
+                $ocrRoute==='OCR_CANDIDATE_ONLY'&&$nativeRoute==='GEOMETRY_CANDIDATE'=>'DUAL_VIEW_RECONCILIATION_REQUIRED',
+                default=>'REVIEW_REQUIRED'
+            };
+            yield ['schema'=>'PI_PDF_PAGE_ACQUISITION_V1','document_id'=>$id,'source_sha256'=>$sha,
+                'page'=>$page,'document_physical_pages'=>$pages,'window'=>[$first,$last],
+                'native_route'=>$nativeRoute,'ocr_route'=>$ocrRoute,'ocr_reason'=>$reason,'state'=>$state,
+                'native_word_count'=>$p===null?null:count($p['words']),'native_catalogue'=>$native,'ocr_catalogue'=>$ocr,
+                'native_attempts'=>$inventory['attempts']??[],'ocr_budget_remaining'=>$ocrBudget,
+                'visual_completeness'=>'NOT_ASSESSED','cross_view_equivalence'=>'NOT_ASSESSED',
+                'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+        }
+    }
+
+    private function pdfWindowContract(int $pages,int $first,int $last,int $ocrBudget,array $additional):void
+    {
+        if($pages<1||$pages>10000||$first<1||$last<$first||$last>$pages||$last-$first+1>20
+            ||$ocrBudget<0||$ocrBudget>4||!array_is_list($additional)||count($additional)>20)
+            throw new RuntimeException('PI_NATIVE_WINDOW_SCOPE_HOLD');
+        $seen=[];
+        foreach($additional as $p){
+            if(!is_int($p)||$p<$first||$p>$last||isset($seen[$p]))throw new RuntimeException('PI_NATIVE_WINDOW_SCOPE_HOLD');
+            $seen[$p]=true;
+        }
+    }
+
     private function validate(array $r,string $id,string $sha,string $format,?int $pages):array
     {
         $fail=static fn($reason)=>['valid'=>false,'reason'=>$reason];

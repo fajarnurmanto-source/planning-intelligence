@@ -312,4 +312,63 @@ final class PdfCoordinateEvidenceTest extends TestCase
         (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('GEO-01',$r);
     }
 
+
+    public function test_numbered_geometry_supports_absolute_page_window():void
+    {
+        $raw=$this->xml([$this->header(),$this->word('1.06.01',65,45,22)]);
+        $r=(new PdfCoordinateEvidence)->parse($raw,self::SHA,1,51,141);
+        $g=(new PdfNumberedTableGeometry)->reconstruct($r);
+        self::assertSame(51,$g['pages'][0]['page']);
+        self::assertSame(141,$g['document_physical_pages']);
+        self::assertSame(1,$g['mapped_words']);
+    }
+    private function visualInventory(int $page,int $pages):array
+    {
+        $tsv="level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            ."1\t1\t0\t0\t0\t0\t0\t0\t1000\t800\t-1\t\n"
+            ."5\t1\t1\t1\t1\t1\t20\t30\t40\t12\t91.123400\t001\n";
+        return (new \App\Services\Pi\Development\VisualDocumentEvidence)->parse($tsv,self::SHA,str_repeat('B',64),$page,$pages,1000,800,'pdf');
+    }
+    public function test_hybrid_window_preserves_separate_views_and_absolute_pages():void
+    {
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([$this->word('Pagu',30,20)],true),self::SHA,2,51,141);
+        $s=new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition;
+        $calls=[];
+        $r=iterator_to_array($s->composePdfPages('HYBRID',self::SHA,141,51,52,$g,2,[51],function(int $p)use(&$calls):array{
+            $calls[]=$p;return $this->visualInventory($p,141);
+        }),false);
+        self::assertSame([51,52],$calls);
+        self::assertSame(['DUAL_VIEW_RECONCILIATION_REQUIRED','OCR_CANDIDATE_ONLY'],array_column($r,'state'));
+        self::assertSame('pdf#page=51/word=1',$r[0]['native_catalogue']['records'][0]['locator']);
+        self::assertSame('pdf#page=51/ocr-word=1',$r[0]['ocr_catalogue']['records'][0]['locator']);
+        self::assertSame(0,$r[1]['native_word_count']);
+        self::assertSame('NOT_ASSESSED',$r[0]['cross_view_equivalence']);
+        self::assertSame('DENIED',$r[1]['production_admission']);
+    }
+    public function test_hybrid_window_budget_and_missing_engine_remain_visible():void
+    {
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([],true),self::SHA,2,51,141);
+        $s=new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition;
+        $r=iterator_to_array($s->composePdfPages('HYBRID',self::SHA,141,51,52,$g,1,[],function(int $p):array{
+            throw new RuntimeException('PI_VISUAL_TESSERACT_UNAVAILABLE_HOLD');
+        }),false);
+        self::assertSame(['OCR_EXECUTION_HOLD','OCR_BUDGET_HOLD'],array_column($r,'ocr_route'));
+        self::assertSame(['REVIEW_REQUIRED','REVIEW_REQUIRED'],array_column($r,'state'));
+    }
+    public function test_hybrid_window_rejects_wrong_ocr_page():void
+    {
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([]),self::SHA,1,51,141);
+        $s=new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition;
+        $this->expectExceptionMessage('PI_NATIVE_WINDOW_OCR_SCOPE_HOLD');
+        iterator_to_array($s->composePdfPages('HYBRID',self::SHA,141,51,51,$g,1,[],fn($p)=>$this->visualInventory(52,141)),false);
+    }
+    public function test_hybrid_window_rejects_tampered_native_denominator():void
+    {
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([$this->word('Pagu',30,20)],true),self::SHA,2,51,141);
+        $g['word_count']=0;
+        $s=new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition;
+        $this->expectExceptionMessage('PI_NATIVE_WINDOW_DENOMINATOR_HOLD');
+        iterator_to_array($s->composePdfPages('HYBRID',self::SHA,141,51,52,$g,0,[],fn($p)=>throw new RuntimeException('UNEXPECTED')),false);
+    }
+
 }

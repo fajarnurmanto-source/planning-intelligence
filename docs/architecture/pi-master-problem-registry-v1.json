@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Resume Document Intelligence M02–M05; integrate existing reconstruction, visual OCR, page-batched evidence and semantic/accuracy gates. M01 closed; CVE-2026-142610 framework-only security acceptance closed. No repeated owner actions.",
+  "active_priority": "M02–M05: integrate page windows, native/visual acquisition, table reconstruction and independent accuracy; source only, no deployment.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -367,8 +367,9 @@
     "new_dependencies": 0,
     "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
-    "qualification": "SOURCE_REGRESSION_PASS_REAL_CORPUS_OPEN",
-    "visual_scope": "opt-in single raster, no automatic routing or rotation correction"
+    "qualification": "SOURCE_EXTENSION_CI_PENDING",
+    "visual_scope": "opt-in single raster, no automatic routing or rotation correction",
+    "hybrid_window": "SOURCE_IMPLEMENTED; explicit windows up to 20 pages; OCR budget up to 4; separate evidence views; nonblank scanned regions not automatically detected"
   },
   "security_current": {
     "cve": "CVE-2026-142610",

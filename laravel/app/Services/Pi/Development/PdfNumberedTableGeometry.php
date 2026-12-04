@@ -15,12 +15,16 @@ final class PdfNumberedTableGeometry
             ||($inventory['numeric_admission']??null)!==0||($inventory['production_admission']??null)!=='DENIED'
             ||!is_array($inventory['pages']??null)||count($inventory['pages'])!==($inventory['physical_pages']??null))
             throw new RuntimeException('PI_GEOMETRY_CONTRACT_HOLD');
+        $first=$inventory['first_page']??1;$last=$inventory['last_page']??count($inventory['pages']);
+        $documentPages=$inventory['document_physical_pages']??count($inventory['pages']);
+        if(!is_int($first)||!is_int($last)||!is_int($documentPages)||$first<1||$last!==$first+count($inventory['pages'])-1
+            ||$last>$documentPages||$documentPages>10000)throw new RuntimeException('PI_GEOMETRY_RANGE_HOLD');
         $results=[];$total=0;$mapped=0;$holds=0;
         foreach($inventory['pages'] as $i=>$p){
-            if($p['page']!==$i+1||!is_array($p['words']))throw new RuntimeException('PI_GEOMETRY_PAGE_HOLD');
+            if($p['page']!==$first+$i||!is_array($p['words']))throw new RuntimeException('PI_GEOMETRY_PAGE_HOLD');
             $seen=[];
             foreach($p['words'] as $j=>$word){
-                $loc='pdf#page='.($i+1).'/word='.($j+1);
+                $loc='pdf#page='.($first+$i).'/word='.($j+1);
                 $b=$word['box']??null;
                 if(($word['locator']??null)!==$loc||!is_string($word['text']??null)
                     ||($word['text_sha256']??null)!==strtoupper(hash('sha256',$word['text']))
@@ -41,6 +45,7 @@ final class PdfNumberedTableGeometry
         if($total!==($inventory['word_count']??null)||$total!==$mapped+$holds)
             throw new RuntimeException('PI_GEOMETRY_DENOMINATOR_HOLD');
         return ['schema'=>'PI_NUMBERED_TABLE_GEOMETRY_V1','source_sha256'=>$sha,'physical_pages'=>count($results),
+            'first_page'=>$first,'last_page'=>$last,'document_physical_pages'=>$documentPages,
             'word_count'=>$total,'mapped_words'=>$mapped,'held_words'=>$holds,'pages'=>$results,
             'semantic_binding'=>'NOT_PERFORMED','grid_detection'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }

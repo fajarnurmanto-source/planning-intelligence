@@ -5,11 +5,14 @@ use App\Services\Pi\Development\PdfCoordinateEvidence;
 use App\Services\Pi\Development\PdfNumberedTableGeometry;
 
 require dirname(__DIR__).'/laravel/vendor/autoload.php';
-if($argc!==4){fwrite(STDERR,"Usage: php scripts/pi-coordinate-benchmark.php <pdf> <sha256> <physical-pages>\n");exit(2);}
+if(!in_array($argc,[4,6],true)){fwrite(STDERR,"Usage: php scripts/pi-coordinate-benchmark.php <pdf> <sha256> <physical-pages> [first-page last-page]\n");exit(2);}
 try{
     $sha=strtoupper($argv[2]);$pages=filter_var($argv[3],FILTER_VALIDATE_INT);
     if($pages===false||$pages<1)throw new RuntimeException('PI_BENCHMARK_PAGE_COUNT_HOLD');
-    $g=(new PdfCoordinateEvidence)->read($argv[1],$sha,$pages);
+    $first=$argc===6?filter_var($argv[4],FILTER_VALIDATE_INT):null;
+    $last=$argc===6?filter_var($argv[5],FILTER_VALIDATE_INT):null;
+    if($first===false||$last===false)throw new RuntimeException('PI_BENCHMARK_RANGE_HOLD');
+    $g=(new PdfCoordinateEvidence)->read($argv[1],$sha,$pages,$first,$last);
     if($g['state']!=='CANDIDATE_ONLY'){
         echo json_encode($g,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;exit(3);
     }
@@ -40,7 +43,7 @@ try{
             $money[]=['page'=>$p['page'],'code'=>$band['code'],'column'=>$cell['column'],'raw'=>$cell['text'],'word_ids'=>$cell['word_ids'],'row_binding'=>$cell['row_binding']??'EXISTING_GEOMETRY','semantic_binding'=>'NOT_ASSESSED'];
         }
     }
-    $receipt=['schema'=>'PI_COORDINATE_BENCHMARK_V1','source_sha256'=>$sha,'physical_pages'=>$pages,'engine'=>$g['engine'],
+    $receipt=['schema'=>'PI_COORDINATE_BENCHMARK_V1','source_sha256'=>$sha,'physical_pages'=>$g['physical_pages'],'document_physical_pages'=>$pages,'first_page'=>$g['first_page'],'last_page'=>$g['last_page'],'engine'=>$g['engine'],
         'attempts'=>$g['attempts'],'vector_attempts'=>$vectorAttempts,'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
         'vector_diagnostics'=>$diagnostics,'candidate_money_cells'=>count($money),'money_candidates'=>$money,'page_summary'=>$summary,'semantic_accuracy'=>'NOT_ASSESSED',
         'numeric_admission'=>0,'production_admission'=>'DENIED','qualification'=>'POSITION_CANDIDATES_ONLY'];

@@ -31,7 +31,7 @@
       "method": "FullDocumentInventory; DocumentLayoutReconstructor",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing coordinate engine + explicit absolute page range source; CI blocked by security audit"
+      "latest_source_observation": "Native geometry and numbered table reconstruct retain absolute page IDs over explicit bounded windows; no whole-document assertion."
     },
     {
       "id": "A03",
@@ -39,7 +39,7 @@
       "method": "OCR adapter; page validation",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Opt-in single page OCR adapter source; actual engine/model and official scanned sample not qualified"
+      "latest_source_observation": "Blank native page routes to local OCR with explicit bounded budget; unknown or unavailable engine holds; actual OCR corpus qualification open"
     },
     {
       "id": "A04",
@@ -47,7 +47,7 @@
       "method": "Page-level routing; OCR adapter",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing native page quality signals plus explicit OCR route; hybrid automatic page routing not implemented"
+      "latest_source_observation": "Bounded 20-page streaming native/visual orchestration, max 4 local OCR attempts per window; explicit visual selection for nonblank pages; separate views, no merge; exact hosted qualification pending"
     },
     {
       "id": "A05",
@@ -385,7 +385,8 @@
   "latest_audit": {
     "as_of": "2026-12-04",
     "source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
-    "qualification": "OPEN_SECURITY_HOLD",
-    "no_acceptance_promotion": true
+    "qualification": "INTEGRATED_SOURCE_PENDING",
+    "no_acceptance_promotion": true,
+    "security_hold": "CLOSED_OWNER_CONFIRMED"
   }
 }
