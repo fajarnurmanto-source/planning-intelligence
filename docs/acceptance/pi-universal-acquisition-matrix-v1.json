@@ -186,7 +186,7 @@
       "method": "Table identity and continuity",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Exact anchor word ID and column reconciliation of supplemental rows against existing held slots, visual independent selected reference pp54–56; CI pending"
+      "latest_source_observation": "Real pinned Renja exact anchor/column reconciliation PASS: 342/346 positions, 171/173 anchors; 4 positions remain. Independent selected visual reference PASS, no full semantic certification."
     },
     {
       "id": "T08",
@@ -330,7 +330,7 @@
       "method": "PlanningHeaderColumnEvidence; unit-year binding",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Explicit actual vector header rectangle path role/year/unit candidate; ambiguous/absent context holds, no year inferred from neighboring column."
+      "latest_source_observation": "Named funding group unique explicit target-year and explicit target unit candidate; selected semantic reference PASS_4_PAGU_CONTEXTS_2_TARGET_CONTEXTS; no generalized year inference."
     },
     {
       "id": "S01",
@@ -419,6 +419,90 @@
       "official_scanned_corpus": "OPEN",
       "production_admission": "DENIED",
       "numeric_admission": 0
+    },
+    "scope_reconciliation": {
+      "source": "8d4c560449acfaa8cd105f299cc2e1167dcd89df",
+      "sec_run": 47443380586,
+      "real_run": 47443380733,
+      "baseline_positions": 238,
+      "additional_exact_scope_positions": 104,
+      "total_reconciled_positions": 342,
+      "scope_positions": 346,
+      "additional_anchor_count": 52,
+      "reconciled_anchors": 171,
+      "total_anchors": 173,
+      "remaining_positions": 4,
+      "selected_visual_reference": "PASS_4_MONEY_POSITIONS_2_TARGET_CELLS",
+      "reference_kind": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE",
+      "semantic_accuracy": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "semantic_extension": {
+      "source": "467e9a52720e1f4183beac4ea3a559797aeec888",
+      "real_run": 47443630050,
+      "sec_run": 47443629775,
+      "selected_semantic_reference": "PASS_4_PAGU_CONTEXTS_2_TARGET_CONTEXTS",
+      "regression": [
+        {
+          "name": "regression (ubuntu-latest)",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "regression (windows-latest)",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ],
+      "remaining_slots": [
+        {
+          "code": "2.07.05.2.01.0002",
+          "column": 9,
+          "code_page": 64,
+          "code_word_ids": [
+            "DEF4F74F9124178E2651C08E26AE47D9810E3CBF43E3CAC90293B45F3E4FD241"
+          ],
+          "baseline_state": "NO_NONEMPTY_BOUND_CELL",
+          "state": "UNRESOLVED",
+          "supplement": null
+        },
+        {
+          "code": "2.07.05.2.01.0002",
+          "column": 16,
+          "code_page": 64,
+          "code_word_ids": [
+            "DEF4F74F9124178E2651C08E26AE47D9810E3CBF43E3CAC90293B45F3E4FD241"
+          ],
+          "baseline_state": "NO_NONEMPTY_BOUND_CELL",
+          "state": "UNRESOLVED",
+          "supplement": null
+        },
+        {
+          "code": "2.07.05.2.01.0002",
+          "column": 9,
+          "code_page": 127,
+          "code_word_ids": [
+            "9070D284A833680DB6A174274B72C1B8F46F8428D0BB6F546D88A23D916D34DD"
+          ],
+          "baseline_state": "NO_NONEMPTY_BOUND_CELL",
+          "state": "UNRESOLVED",
+          "supplement": null
+        },
+        {
+          "code": "2.07.05.2.01.0002",
+          "column": 16,
+          "code_page": 127,
+          "code_word_ids": [
+            "9070D284A833680DB6A174274B72C1B8F46F8428D0BB6F546D88A23D916D34DD"
+          ],
+          "baseline_state": "NO_NONEMPTY_BOUND_CELL",
+          "state": "UNRESOLVED",
+          "supplement": null
+        }
+      ],
+      "scope": "exact named funding group unique target year, explicit target unit, no generic neighbor inference",
+      "full_semantic_accuracy": "NOT_ASSESSED"
     }
   }
 }
