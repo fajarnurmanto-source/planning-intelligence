@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "P0 Laravel framework security lock recovery CVE-2026-142610; then resume M02–M05 package. Do not bypass Composer audit or deploy unqualified OCR/geometry.",
+  "active_priority": "Qualify exact Laravel v13.44.1 security lock, then separately verify/repair owner runtime; resume M02–M05 after P0.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -376,13 +376,19 @@
     "affected_lock": "v13.43.0",
     "target": "v13.44.1",
     "target_ref": "8a8c4a84852869e13190d89f9da873cd9a70f14c",
-    "state": "AUDIT_FAIL_PRE_INSTALL_RESOLVER_PENDING",
+    "state": "LOCK_RESOLVED_AUDITED_SOURCE_CI_PENDING",
     "runs": [
       47277970334,
       47277970629,
       47278199332
     ],
     "owner_runtime": "POTENTIALLY_AFFECTED_LAST_ACCEPTED_13.43.0_NOT_RECHECKED",
-    "owner_mutation": "NONE"
+    "owner_mutation": "NONE",
+    "resolver_run": 47278484544,
+    "resolver_job": 144858151530,
+    "target_lock_sha256": "0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4",
+    "changed_packages": [
+      "laravel/framework"
+    ]
   }
 }
