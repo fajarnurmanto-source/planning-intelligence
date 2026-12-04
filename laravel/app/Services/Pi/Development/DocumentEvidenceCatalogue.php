@@ -221,7 +221,8 @@ final class DocumentEvidenceCatalogue
                 $metadata=$fragment;unset($metadata['text'],$metadata['text_sha256'],$metadata['locator'],$metadata['kind']);
                 $add($locator,$text,$kind,$metadata);
             }
-            $coverage=['scope'=>'SUPPORTED_PARTS_ONLY','limitations'=>$inventory['limitations']??[]];
+            $coverage=['scope'=>'SUPPORTED_PARTS_ONLY','limitations'=>$inventory['limitations']??[],
+                'sheets'=>$format==='xlsx'?($inventory['sheets']??[]):[]];
 
         }elseif($schema==='PI_DELIMITED_EVIDENCE_INVENTORY_V1'){
             $format=$inventory['format']??null;$widths=$inventory['row_widths']??null;

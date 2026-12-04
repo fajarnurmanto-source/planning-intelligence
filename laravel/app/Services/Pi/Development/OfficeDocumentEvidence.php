@@ -139,19 +139,8 @@ final class OfficeDocumentEvidence
                 $p++;
                 $fragments[]=$this->fragment('word/document.xml#paragraph='.$p,$this->text($xp,'.//w:t[not(ancestor::w:del) and not(ancestor::w:txbxContent)]',$block),['kind'=>'paragraph']);
             } elseif ($block->localName==='tbl') {
-                $table++; $row=0;
-                foreach ($xp->query('./w:tr',$block) as $tr) {
-                    $row++; $cell=0;
-                    foreach ($xp->query('./w:tc',$tr) as $tc) {
-                        $cell++;
-                        $paragraphs=[];
-                        foreach ($xp->query('./w:p',$tc) as $para) {
-                            $paragraphs[]=$this->text($xp,'.//w:t[not(ancestor::w:del) and not(ancestor::w:txbxContent)]',$para);
-                        }
-                        $fragments[]=$this->fragment("word/document.xml#table=$table/row=$row/cell=$cell",implode("\n",$paragraphs),
-                            ['kind'=>'table_cell','column_semantics'=>'PHYSICAL_CELL_ORDINAL_ONLY']);
-                    }
-                }
+                $table++;
+                $this->wordTable($xp,$block,'word/document.xml#table='.$table,$fragments,1);
             } elseif ($block->localName!=='sectPr') { $unsupported[]='WRAPPED_BODY_BLOCK'; }
         }
         if ($xp->query('//w:tbl//w:tbl|//w:gridSpan|//w:vMerge|//w:ins|//w:del|//w:txbxContent|//w:fldSimple|//w:instrText|//w:tab|//w:br|//w:drawing|//w:pict|//w:altChunk')->length>0) {
@@ -159,6 +148,109 @@ final class OfficeDocumentEvidence
         }
         return ['fragments'=>$fragments,'limitations'=>array_values(array_unique(array_merge(
             ['MAIN_BODY_ONLY','NO_PHYSICAL_PAGE_MAPPING','NO_HEADER_FOOTNOTE_OR_VISUAL_EXTRACTION'],$unsupported)))];
+    }
+
+
+    /** Physical cells retain their stable locators; nested tables have parent-qualified paths.
+     * Vertical continuation is linked only to an immediately preceding explicit restart/continuation.
+     */
+    private function wordTable(DOMXPath $xp,DOMElement $table,string $prefix,array &$fragments,int $depth):void
+    {
+        if($depth>12||strlen($prefix)>380)throw new RuntimeException('PI_OFFICE_TABLE_DEPTH_HOLD');
+        $gridWidth=$xp->query('./w:tblGrid/w:gridCol',$table)->length;
+        if($gridWidth>1024)throw new RuntimeException('PI_OFFICE_TABLE_GRID_HOLD');
+        $row=0;$previous=[];
+        foreach($xp->query('./w:tr',$table) as $tr){
+            if(++$row>25000)throw new RuntimeException('PI_OFFICE_TABLE_ROW_HOLD');
+            $before=$xp->query('./w:trPr/w:gridBefore',$tr);
+            $after=$xp->query('./w:trPr/w:gridAfter',$tr);
+            $offset=$this->wordGridValue($before,0,0);
+            $tail=$this->wordGridValue($after,0,0);
+            $column=$offset+1;$cell=0;$next=[];
+            foreach($xp->query('./w:tc',$tr) as $tc){
+                $cell++;
+                $span=$this->wordGridValue($xp->query('./w:tcPr/w:gridSpan',$tc),1,1);
+                $end=$column+$span-1;
+                if($end>1024||($gridWidth&&$end>$gridWidth))throw new RuntimeException('PI_OFFICE_TABLE_GRID_HOLD');
+                $locator=$prefix.'/row='.$row.'/cell='.$cell;
+                $paragraphs=[];
+                foreach($xp->query('./w:p',$tc) as $para){
+                    $paragraphs[]=$this->text($xp,'.//w:t[not(ancestor::w:del) and not(ancestor::w:txbxContent)]',$para);
+                }
+                $value=implode("\n",$paragraphs);
+                $merges=$xp->query('./w:tcPr/w:vMerge',$tc);
+                if($merges->length>1)throw new RuntimeException('PI_OFFICE_TABLE_MERGE_HOLD');
+                $merge=$merges->length?($merges->item(0)->getAttributeNS(self::W,'val')?:'continue'):'none';
+                if(!in_array($merge,['none','restart','continue'],true))throw new RuntimeException('PI_OFFICE_TABLE_MERGE_HOLD');
+                $range=$column.':'.$end;$anchor=null;$mergeState='NOT_MERGED';
+                if($merge==='restart'){$anchor=$locator;$next[$range]=$anchor;$mergeState='EXPLICIT_RESTART';}
+                elseif($merge==='continue'){
+                    if(isset($previous[$range])&&$value===''&&$xp->query('./w:tbl',$tc)->length===0){
+                        $anchor=$previous[$range];$next[$range]=$anchor;$mergeState='EXPLICIT_CONTINUATION_CANDIDATE';
+                    }else{$mergeState='CONTINUATION_CONFLICT_HOLD';}
+                }
+                $fragments[]=$this->fragment($locator,$value,['kind'=>'table_cell',
+                    'column_semantics'=>'EXPLICIT_GRID_POSITION_CANDIDATE','table_locator'=>$prefix,'row'=>$row,
+                    'physical_cell'=>$cell,'column_start'=>$column,'column_end'=>$end,'grid_width'=>$gridWidth?:null,
+                    'vertical_merge'=>$merge,'vertical_merge_state'=>$mergeState,'merge_anchor_locator'=>$anchor,
+                    'nested_table_count'=>$xp->query('./w:tbl',$tc)->length,'row_grid_before'=>$offset,'row_grid_after'=>$tail]);
+                $nested=0;
+                foreach($xp->query('./w:tbl',$tc) as $child)$this->wordTable($xp,$child,$locator.'/table='.(++$nested),$fragments,$depth+1);
+                $column=$end+1;
+            }
+            if($column-1+$tail>1024||($gridWidth&&$column-1+$tail!==$gridWidth))
+                throw new RuntimeException('PI_OFFICE_TABLE_GRID_HOLD');
+            $previous=$next;
+        }
+    }
+
+    private function wordGridValue(\DOMNodeList $nodes,int $default,int $minimum):int
+    {
+        if($nodes->length===0)return $default;
+        if($nodes->length!==1)throw new RuntimeException('PI_OFFICE_TABLE_GRID_HOLD');
+        $raw=$nodes->item(0)->getAttributeNS(self::W,'val');
+        if(!preg_match('/\A(?:0|[1-9]\d{0,3})\z/D',$raw)||(int)$raw<$minimum||(int)$raw>1024)
+            throw new RuntimeException('PI_OFFICE_TABLE_GRID_HOLD');
+        return (int)$raw;
+    }
+
+    private function cellCoordinates(string $address):array
+    {
+        if(!preg_match('/\A([A-Z]{1,3})([1-9][0-9]{0,6})\z/D',$address,$m))
+            throw new RuntimeException('PI_OFFICE_MERGE_RANGE_HOLD');
+        $column=0;foreach(str_split($m[1]) as $letter)$column=$column*26+ord($letter)-64;
+        if($column>16384||(int)$m[2]>1048576)throw new RuntimeException('PI_OFFICE_MERGE_RANGE_HOLD');
+        return [(int)$m[2],$column];
+    }
+
+    /** Preserve declared rectangles, never duplicate values into covered coordinates. */
+    private function sheetMerges(DOMXPath $xp,string $part,array $cells):array
+    {
+        $nodes=$xp->query('/s:worksheet/s:mergeCells/s:mergeCell');
+        if($nodes->length>1024)throw new RuntimeException('PI_OFFICE_MERGE_LIMIT_HOLD');
+        $out=[];$boxes=[];$byAddress=[];
+        foreach($cells as $address=>$cell)$byAddress[$address]=$this->cellCoordinates($address);
+        if(count($cells)*$nodes->length>2_000_000)throw new RuntimeException('PI_OFFICE_MERGE_LIMIT_HOLD');
+        foreach($nodes as $node){
+            $ref=$node->getAttribute('ref');$ends=explode(':',$ref);
+            if(count($ends)!==2)throw new RuntimeException('PI_OFFICE_MERGE_RANGE_HOLD');
+            [$r1,$c1]=$this->cellCoordinates($ends[0]);[$r2,$c2]=$this->cellCoordinates($ends[1]);
+            if($r2<$r1||$c2<$c1||($r1===$r2&&$c1===$c2))throw new RuntimeException('PI_OFFICE_MERGE_RANGE_HOLD');
+            foreach($boxes as $b)if(max($r1,$b[0])<=min($r2,$b[2])&&max($c1,$b[1])<=min($c2,$b[3]))
+                throw new RuntimeException('PI_OFFICE_MERGE_OVERLAP_HOLD');
+            $boxes[]=[$r1,$c1,$r2,$c2];$covered=[];$conflicts=[];
+            foreach($byAddress as $address=>[$r,$c]){
+                if($address===$ends[0]||$r<$r1||$r>$r2||$c<$c1||$c>$c2)continue;
+                $covered[]=$part.'#'.$address;
+                if($cells[$address]['nonempty'])$conflicts[]=$part.'#'.$address;
+            }
+            $anchor=isset($cells[$ends[0]])?$part.'#'.$ends[0]:null;
+            $out[]=['range'=>$ref,'row_start'=>$r1,'row_end'=>$r2,'column_start'=>$c1,'column_end'=>$c2,
+                'anchor_locator'=>$anchor,'explicit_covered_cell_locators'=>$covered,'conflict_locators'=>$conflicts,
+                'state'=>$conflicts?'COVERED_NONEMPTY_CONFLICT_HOLD':($anchor===null?'ANCHOR_ABSENT_HOLD':'EXPLICIT_MERGE_CANDIDATE'),
+                'value_propagation'=>'NOT_PERFORMED'];
+        }
+        return $out;
     }
 
     private function sheet(ZipArchive $zip): array
@@ -218,6 +310,7 @@ final class OfficeDocumentEvidence
                 } elseif (!in_array($type,['n','b','e','str','d'],true)) {
                     throw new RuntimeException('PI_OFFICE_CELL_TYPE_HOLD');
                 }
+                $cells[$address]=['nonempty'=>$value!==''||$formula];
                 $fragments[]=$this->fragment($part.'#'.$address,$value,[
                     'kind'=>'worksheet_cell','sheet'=>$name,'cell'=>$address,'storage_type'=>$type,
                     'raw_value'=>$raw,'formula_present'=>$formula,
@@ -225,7 +318,8 @@ final class OfficeDocumentEvidence
                     'style_index'=>$cell->getAttribute('s'),
                 ]);
             }
-            $sheets[$name]['merged_range_count']=$xp->query('/s:worksheet/s:mergeCells/s:mergeCell')->length;
+            $sheets[$name]['merged_ranges']=$this->sheetMerges($xp,$part,$cells);
+            $sheets[$name]['merged_range_count']=count($sheets[$name]['merged_ranges']);
         }
         if (!$sheets) { throw new RuntimeException('PI_OFFICE_NO_SHEETS_HOLD'); }
         return ['fragments'=>$fragments,'sheets'=>$sheets,'limitations'=>[

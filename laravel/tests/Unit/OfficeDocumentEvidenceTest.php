@@ -90,4 +90,40 @@ final class OfficeDocumentEvidenceTest extends TestCase
         $this->expectExceptionMessage('PI_OFFICE_CELL_IDENTITY_HOLD');
         $this->read($this->package('xlsx',$parts));
     }
+
+    public function test_word_explicit_grid_vertical_merge_and_nested_table_preserve_locators():void
+    {
+        $parts=$this->wordParts();
+        $parts['word/document.xml']='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:tbl><w:tblGrid><w:gridCol/><w:gridCol/><w:gridCol/></w:tblGrid>'
+            .'<w:tr><w:tc><w:tcPr><w:gridSpan w:val="2"/><w:vMerge w:val="restart"/></w:tcPr><w:p><w:r><w:t>Header</w:t></w:r></w:p></w:tc><w:tc><w:p/><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Nested</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:tc></w:tr>'
+            .'<w:tr><w:tc><w:tcPr><w:gridSpan w:val="2"/><w:vMerge/></w:tcPr><w:p/></w:tc><w:tc><w:p><w:r><w:t>0</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>';
+        $r=$this->read($this->package('docx',$parts));$f=$r['fragments'];
+        self::assertSame(['Header','','Nested','','0'],array_column($f,'text'));
+        self::assertSame(2,$f[0]['column_end']);self::assertSame(3,$f[1]['column_start']);
+        self::assertSame('word/document.xml#table=1/row=1/cell=2/table=1/row=1/cell=1',$f[2]['locator']);
+        self::assertSame('EXPLICIT_CONTINUATION_CANDIDATE',$f[3]['vertical_merge_state']);
+        self::assertSame($f[0]['locator'],$f[3]['merge_anchor_locator']);
+        self::assertSame('',$f[3]['text']);
+    }
+    public function test_sheet_merge_preserves_anchor_and_nonempty_covered_conflicts():void
+    {
+        $p=$this->bookParts();
+        $p['xl/worksheets/sheet1.xml']=str_replace('</worksheet>','<mergeCells count="2"><mergeCell ref="A1:B1"/><mergeCell ref="C1:C2"/></mergeCells></worksheet>',$p['xl/worksheets/sheet1.xml']);
+        $r=$this->read($this->package('xlsx',$p));$m=$r['sheets']['Renja']['merged_ranges'];
+        self::assertSame('COVERED_NONEMPTY_CONFLICT_HOLD',$m[0]['state']);
+        self::assertSame(['xl/worksheets/sheet1.xml#B1'],$m[0]['conflict_locators']);
+        self::assertSame('EXPLICIT_MERGE_CANDIDATE',$m[1]['state']);
+        self::assertSame('xl/worksheets/sheet1.xml#C1',$m[1]['anchor_locator']);
+        self::assertSame(4,$r['fragment_count']);
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('OFFICE',$r);
+        self::assertSame($m,$c['coverage']['sheets']['Renja']['merged_ranges']);
+    }
+    public function test_sheet_overlapping_merge_ranges_hold():void
+    {
+        $p=$this->bookParts();
+        $p['xl/worksheets/sheet1.xml']=str_replace('</worksheet>','<mergeCells><mergeCell ref="A1:B2"/><mergeCell ref="B2:C3"/></mergeCells></worksheet>',$p['xl/worksheets/sheet1.xml']);
+        $this->expectExceptionMessage('PI_OFFICE_MERGE_OVERLAP_HOLD');
+        $this->read($this->package('xlsx',$p));
+    }
+
 }
