@@ -329,8 +329,8 @@ final class PlanningHeaderColumnEvidence
                     $r['numeric_value']=null;
                     $relations[]=['table'=>(string)$name,'indicator_locator'=>$indicator['locator'],'indicator_raw'=>$indicator['text'],
                         'value_locator'=>$cell['locator'],'value_evidence_id'=>$cell['word_ids'][0],
-                        'indicator_evidence_id'=>$indicator['word_ids'][0]]+$r;
-                    $tableIds[$indicator['word_ids'][0]]=true;$tableIds[$cell['word_ids'][0]]=true;
+                        'indicator_evidence_id'=>$indicator['word_ids'][0],'indicator_header_evidence_id'=>$anchor['word_ids'][0]]+$r;
+                    $tableIds[$anchor['word_ids'][0]]=true;$tableIds[$indicator['word_ids'][0]]=true;$tableIds[$cell['word_ids'][0]]=true;
                     foreach($r['header_word_ids']??[] as $eid)$tableIds[$eid]=true;
                     $tableCount++;
                 }
