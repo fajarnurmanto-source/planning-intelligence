@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Hosted archive capacity and original HTML/XLSX roundtrip PASS; source package census completed. Resolve remaining M03/M04 scope and owner dependency/security/rights/ACL/capacity/DR, reconcile actual baseline and qualify package staging/rollback. No source-only status promotion or owner deployment.",
+  "active_priority": "Reconcile exact 48-file source scope and owner security lock; qualify read-only package preflight, resolve material real semantic/raster HOLDs, then integrated staging/rollback and explicit owner acceptance. Reuse existing qualified evidence; no repeated passing corpus solely for closure.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -452,6 +452,49 @@
       },
       "canonical_detail": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json#owner_package_source_scope",
       "owner_parity": "OPEN"
+    },
+    "m04_provincial_period_receipt": {
+      "source": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
+      "regression": {
+        "run": 47484405584,
+        "linux": {
+          "tests": 288,
+          "assertions": 2116,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 288,
+          "assertions": 2109,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "durable": {
+        "run": 47484405498,
+        "state": "SUCCESS",
+        "jateng": "SOURCE_VERSION_HOLD",
+        "jember": "HTTP403_HOLD",
+        "raster_replay": "PASS_TAMPER_CONTROL"
+      },
+      "raster": {
+        "run": 47484405328,
+        "state": "SUCCESS"
+      },
+      "office_recheck": {
+        "run": 47484405606,
+        "state": "FAIL_EXTERNAL_AND_COMPLEX_SCOPE_HOLDS",
+        "metro": "TIMEOUT",
+        "klaten": "8/8 raw cells; no merges, not complex qualification",
+        "semantic": "HTTP403"
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "owner_package_preflight": {
+      "source_candidate": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
+      "script": "scripts/pi-document-package-parity-readonly.py",
+      "state": "CANDIDATE_PENDING_CI",
+      "owner_runtime": "NOT_ACCESSED"
     }
   },
   "delivery_optimization": {

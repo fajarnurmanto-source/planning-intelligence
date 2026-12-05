@@ -202,8 +202,8 @@
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
-    "owner_package_scope": "SOURCE_DELTA_CENSUS_COMPLETE_OWNER_PARITY_OPEN",
-    "m04_provincial_period_semantics": "SOURCE_CANDIDATE_PENDING_PINNED_REAL_QUALIFICATION"
+    "owner_package_scope": "SOURCE_CENSUS_RECONCILED_READONLY_PREFLIGHT_CANDIDATE_PENDING_CI",
+    "m04_provincial_period_semantics": "PASS_BOUNDED_SYNTHETIC_REAL_SOURCE_VERSION_HOLD"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -937,7 +937,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "97afccbc8b985e959e16657488af438e9cda2bcc",
+    "source_candidate": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1115,8 +1115,8 @@
         "path": "laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "a47457404f7808c27d795027a9640a9cc191a468",
-        "target_git_blob": "2feb07c658607ab483837184cb0f8e76339124db",
-        "target_bytes": 41204,
+        "target_git_blob": "8bdb360497a1d3b5f78fc7aa7e40592fa439d808",
+        "target_bytes": 47431,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1440,6 +1440,50 @@
     },
     "scope_limit": "Source census only; Git blob identity is not owner SHA256 or complete owner runtime parity. Includes inherited source differences outside 18 applied M01 files, not deployment allowlist. Excludes data, env, DB, credentials, launcher, vendor, logs, tests and QA-only scripts. Actual observed owner baseline, source path dependency review, rights/security, protected staging, rollback and explicit approval required.",
     "owner_runtime": "NOT_ACCESSED",
-    "deployment": "NOT_AUTHORIZED"
+    "deployment": "NOT_AUTHORIZED",
+    "preflight": {
+      "script": "scripts/pi-document-package-parity-readonly.py",
+      "mode": "READ_ONLY_NON_ATOMIC",
+      "candidate_pin_check": "PENDING_CI",
+      "owner_parity": "NOT_EXECUTED",
+      "security_boundary": "Exact owner SHA256 and target bytes independently compared; current target Laravel13.44.1, Symfony http-foundation/http-kernel/mailer/routing8.1.12; prior security reference fetch unavailable; no lock replacement or assumed owner equality."
+    }
+  },
+  "m04_provincial_period_receipt": {
+    "source": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
+    "regression": {
+      "run": 47484405584,
+      "linux": {
+        "tests": 288,
+        "assertions": 2116,
+        "state": "PASS"
+      },
+      "windows": {
+        "tests": 288,
+        "assertions": 2109,
+        "skipped": 1,
+        "state": "PASS"
+      }
+    },
+    "durable": {
+      "run": 47484405498,
+      "state": "SUCCESS",
+      "jateng": "SOURCE_VERSION_HOLD",
+      "jember": "HTTP403_HOLD",
+      "raster_replay": "PASS_TAMPER_CONTROL"
+    },
+    "raster": {
+      "run": 47484405328,
+      "state": "SUCCESS"
+    },
+    "office_recheck": {
+      "run": 47484405606,
+      "state": "FAIL_EXTERNAL_AND_COMPLEX_SCOPE_HOLDS",
+      "metro": "TIMEOUT",
+      "klaten": "8/8 raw cells; no merges, not complex qualification",
+      "semantic": "HTTP403"
+    },
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }
