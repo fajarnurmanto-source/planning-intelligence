@@ -25,30 +25,66 @@ def edges(mask):
     if len(hits)==0:return []
     groups=np.split(hits,np.flatnonzero(np.diff(hits)>1)+1)
     return [int((g[0]+g[-1])//2) for g in groups]
+# Closed rectangular partitions: present, absent or ambiguous segments.
+def partition(xs,ys):
+    nr,nc=len(ys)-1,len(xs)-1
+    parent=list(range(nr*nc))
+    def root(i):
+        while parent[i]!=i:
+            parent[i]=parent[parent[i]];i=parent[i]
+        return i
+    def join(i,j):
+        parent[root(i)]=root(j)
+    def segment(mask,axis,pos,start,end):
+        pad=min(8,max(2,(end-start)//8))
+        lo,hi=start+pad,end-pad+1
+        if hi<=lo:return None
+        if axis=='h':a=mask[max(0,pos-4):pos+5,lo:hi];coverage=np.mean(np.any(a,axis=0))
+        else:a=mask[lo:hi,max(0,pos-4):pos+5];coverage=np.mean(np.any(a,axis=1))
+        return 1 if coverage>=0.90 else 0 if coverage<=0.05 else None
+    absent=[]
+    for r in range(nr+1):
+        for c in range(nc):
+            z=segment(horizontal,'h',ys[r],xs[c],xs[c+1])
+            if z is None or (r in (0,nr) and z!=1):return None
+            if z==0:
+                join((r-1)*nc+c,r*nc+c);absent.append(((r-1)*nc+c,r*nc+c))
+    for r in range(nr):
+        for c in range(nc+1):
+            z=segment(vertical,'v',xs[c],ys[r],ys[r+1])
+            if z is None or (c in (0,nc) and z!=1):return None
+            if z==0:
+                join(r*nc+c-1,r*nc+c);absent.append((r*nc+c-1,r*nc+c))
+    groups={}
+    for i in range(nr*nc):groups.setdefault(root(i),[]).append(i)
+    absent={tuple(sorted(x)) for x in absent}
+    out=[]
+    for group in groups.values():
+        rs=[i//nc for i in group];cs=[i%nc for i in group]
+        r0,r1,c0,c1=min(rs),max(rs),min(cs),max(cs)
+        if len(group)!=(r1-r0+1)*(c1-c0+1):return None
+        for r in range(r0,r1+1):
+            for c in range(c0,c1+1):
+                i=r*nc+c
+                if r<r1 and (i,i+nc) not in absent:return None
+                if c<c1 and (i,i+1) not in absent:return None
+        out.append(dict(row=r0+1,row_end=r1+1,column=c0+1,column_end=c1+1))
+    return sorted(out,key=lambda z:(z['row'],z['column']))
 candidates=[]
 for x,y,ww,hh,area in stats[1:]:
     x,y,ww,hh,area=map(int,(x,y,ww,hh,area))
     if ww<100 or hh<100 or area<500:continue
     a=horizontal[y:y+hh,x:x+ww];b=vertical[y:y+hh,x:x+ww]
-    ys=[y+i for i in edges(np.count_nonzero(a,axis=1)>=0.90*ww)]
-    xs=[x+i for i in edges(np.count_nonzero(b,axis=0)>=0.90*hh)]
+    ys=[y+i for i in edges(np.count_nonzero(a,axis=1)>=max(25,0.12*ww))]
+    xs=[x+i for i in edges(np.count_nonzero(b,axis=0)>=max(25,0.12*hh))]
     if len(xs)<3 or len(ys)<3 or len(xs)>101 or len(ys)>101:continue
     if min(np.diff(xs))<12 or min(np.diff(ys))<12 or (len(xs)-1)*(len(ys)-1)>1000:continue
-    # All detected edges must span the outer frame; reject partial internal rules
-    # rather than misreading merged cells as a regular grid.
     if max(xs[0]-x,x+ww-1-xs[-1],ys[0]-y,y+hh-1-ys[-1])>8:continue
-    ax0,ax1,ay0,ay1=xs[0],xs[-1],ys[0],ys[-1]
-    hx=horizontal[ay0:ay1+1,ax0:ax1+1];vx=vertical[ay0:ay1+1,ax0:ax1+1]
-    partial=False
-    for q in edges(np.count_nonzero(hx,axis=1)>=max(25,(ax1-ax0)*0.20)):
-        if min(abs(ay0+q-e) for e in ys)>8:partial=True
-    for q in edges(np.count_nonzero(vx,axis=0)>=max(25,(ay1-ay0)*0.20)):
-        if min(abs(ax0+q-e) for e in xs)>8:partial=True
-    if partial:continue
-    if any(not np.any(combined[max(0,j-3):j+4,max(0,i-3):i+4]) for i in xs for j in ys):continue
-    candidates.append((xs,ys))
+    cells=partition(xs,ys)
+    if cells is None:continue
+    candidates.append((xs,ys,cells))
 if len(candidates)!=1:emit("GRID_UNIQUE_CLOSED_FRAME_HOLD",candidate_count=len(candidates))
-xs,ys=candidates[0]
+xs,ys,cells=candidates[0]
 if dest.exists() or dest.is_symlink():emit("GRID_DERIVATIVE_PATH_HOLD")
 # Isolate cell interiors without rescaling or shifting coordinates. Only pixels
 # identified by the directional rule masks in the qualified frame are whitened.
@@ -65,4 +101,4 @@ clean=gray.copy();clean[mask!=0]=255
 if not cv2.imwrite(str(dest),clean):emit("GRID_DERIVATIVE_WRITE_HOLD")
 derived=hashlib.sha256(dest.read_bytes()).hexdigest().upper()
 emit("CLOSED_RECTANGULAR_GRID_CANDIDATE",raster_sha256=sha,width=w,height=h,x_edges=xs,y_edges=ys,
-     ocr_input_raster_sha256=derived,removed_rule_pixels=int(np.count_nonzero(mask)),transform="DIRECTIONAL_RULE_MASK_ONLY_SAME_COORDINATES",engine="OpenCV "+cv2.__version__,method="MORPHOLOGY_FULL_LENGTH_RULES",merged_cell_support="NOT_QUALIFIED")
+     ocr_input_raster_sha256=derived,removed_rule_pixels=int(np.count_nonzero(mask)),transform="DIRECTIONAL_RULE_MASK_ONLY_SAME_COORDINATES",engine="OpenCV "+cv2.__version__,method="MORPHOLOGY_SEGMENT_RECTANGULAR_PARTITION",cell_rectangles=cells,merged_cell_support="EXPLICIT_SEGMENT_PARTITION_CANDIDATE")

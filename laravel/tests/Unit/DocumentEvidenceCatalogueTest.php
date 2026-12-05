@@ -348,4 +348,22 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         self::assertNull($b['numeric_value']);
     }
 
+
+    public function test_raster_grid_partition_rejects_overlap_and_preserves_merged_header():void
+    {
+        $s=new \App\Services\Pi\Development\VisualDocumentEvidence;
+        $i=$s->parse($this->ocrTsv(),str_repeat('A',64),str_repeat('B',64),1,1,1000,800,'image',true);
+        $i['grid_observation']=['state'=>'CLOSED_RECTANGULAR_GRID_CANDIDATE','raster_sha256'=>str_repeat('B',64),
+            'width'=>1000,'height'=>800,'x_edges'=>[10,300,580,900],'y_edges'=>[10,200,700],
+            'cell_rectangles'=>[['row'=>1,'row_end'=>1,'column'=>1,'column_end'=>2],
+                ['row'=>1,'row_end'=>2,'column'=>3,'column_end'=>3],
+                ['row'=>2,'row_end'=>2,'column'=>1,'column_end'=>1],
+                ['row'=>2,'row_end'=>2,'column'=>2,'column_end'=>2]]];
+        $r=$s->reconstructGrid($i);
+        self::assertCount(4,$r['cells']);self::assertSame(2,$r['cells'][0]['column_end']);
+        self::assertSame('001 1.000,50',$r['cells'][0]['text']);self::assertSame(2,$r['mapped_words']);
+        $i['grid_observation']['cell_rectangles'][2]['column_end']=2;
+        $this->expectExceptionMessage('PI_RASTER_GRID_PARTITION_HOLD');$s->reconstructGrid($i);
+    }
+
 }

@@ -131,9 +131,28 @@ final class VisualDocumentEvidence
         $nr=count($ys)-1;$nc=count($xs)-1;
         if($nr*$nc>1000||$count>5000)throw new RuntimeException('PI_RASTER_GRID_LIMIT_HOLD');
         $cells=[];$held=[];$mapped=0;
-        for($r=0;$r<$nr;$r++)for($k=0;$k<$nc;$k++)$cells[$r*$nc+$k]=[
-            'row'=>$r+1,'column'=>$k+1,'column_end'=>$k+1,'box'=>[$xs[$k],$ys[$r],$xs[$k+1],$ys[$r+1]],
-            'words'=>[]];
+        $rects=$grid['cell_rectangles']??null;
+        if($rects===null){
+            $rects=[];
+            for($r=1;$r<=$nr;$r++)for($k=1;$k<=$nc;$k++)$rects[]=['row'=>$r,'row_end'=>$r,'column'=>$k,'column_end'=>$k];
+        }
+        if(!is_array($rects)||!array_is_list($rects)||count($rects)>$nr*$nc)
+            throw new RuntimeException('PI_RASTER_GRID_PARTITION_HOLD');
+        $covered=[];
+        foreach($rects as $z){
+            foreach(['row','row_end','column','column_end'] as $k)if(!is_int($z[$k]??null))throw new RuntimeException('PI_RASTER_GRID_PARTITION_HOLD');
+            [$r,$re,$k,$ke]=[$z['row'],$z['row_end'],$z['column'],$z['column_end']];
+            if($r<1||$re<$r||$re>$nr||$k<1||$ke<$k||$ke>$nc)throw new RuntimeException('PI_RASTER_GRID_PARTITION_HOLD');
+            for($y=$r;$y<=$re;$y++)for($x=$k;$x<=$ke;$x++){
+                $key=($y-1)*$nc+$x-1;
+                if(isset($covered[$key]))throw new RuntimeException('PI_RASTER_GRID_PARTITION_HOLD');
+                $covered[$key]=true;
+            }
+            $cells[($r-1)*$nc+$k-1]=['row'=>$r,'row_end'=>$re,'column'=>$k,'column_end'=>$ke,
+                'box'=>[$xs[$k-1],$ys[$r-1],$xs[$ke],$ys[$re]],'words'=>[]];
+        }
+        if(count($covered)!==$nr*$nc)throw new RuntimeException('PI_RASTER_GRID_PARTITION_HOLD');
+        ksort($cells,SORT_NUMERIC);
         foreach($words as $w){
             $b=$w['metadata']['box'];$hits=[];
             foreach($cells as $i=>$cell){
@@ -155,7 +174,7 @@ final class VisualDocumentEvidence
         return $base+['state'=>$mapped?'POSITION_CANDIDATE':'HOLD','reason'=>$mapped?'CLOSED_GRID_CONTAINMENT':'NO_MAPPED_WORDS',
             'grid'=>$grid,'rows'=>$nr,'columns'=>$nc,'cells'=>array_values($cells),'mapped_words'=>$mapped,
             'held_words'=>count($held),'held_word_ids'=>$held,'empty_cell_semantics'=>'NOT_ASSESSED',
-            'grid_scope'=>'SINGLE_CLOSED_RECTANGULAR_GRID_ONLY'];
+            'grid_scope'=>'SINGLE_CLOSED_RECTANGULAR_PARTITION_ONLY'];
     }
 
     /** Image-object presence is a routing signal only, not image coverage or text detection. */

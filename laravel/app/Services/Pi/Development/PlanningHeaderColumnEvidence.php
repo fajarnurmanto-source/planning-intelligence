@@ -219,16 +219,27 @@ final class PlanningHeaderColumnEvidence
         if($reconstructed!==$table||$table['state']!=='POSITION_CANDIDATE')throw new RuntimeException('PI_RASTER_SEMANTIC_SOURCE_HOLD');
         $catalogue=(new DocumentEvidenceCatalogue)->fromInventory('RASTER-TABLE',$inventory);
         $words=$catalogue['records'];$header=[];$rows=[];
-        foreach($table['cells'] as $c){if($c['row']===1)$header[]=$c;else $rows[$c['row']][$c['column']]=$c;}
-        if(count($header)!==$table['columns']||mb_strtoupper(trim($header[0]['text']),'UTF-8')!=='INDIKATOR'
-            ||!$header[0]['word_ids'])return ['state'=>'HEADER_SCOPE_HOLD','relations'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $anchor=array_values(array_filter($table['cells'],static fn($c)=>$c['row']===1&&$c['column']===1&&$c['column_end']===1));
+        if(count($anchor)!==1||mb_strtoupper(trim($anchor[0]['text']),'UTF-8')!=='INDIKATOR'||!$anchor[0]['word_ids'])
+            return ['state'=>'HEADER_SCOPE_HOLD','relations'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $headerEnd=$anchor[0]['row_end']??1;
+        foreach($table['cells'] as $c){
+            $end=$c['row_end']??$c['row'];
+            if($c['row']<=$headerEnd){
+                if($end>$headerEnd)return ['state'=>'HEADER_SCOPE_HOLD','relations'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+                $header[]=$c;
+            }else $rows[$c['row']][$c['column']]=$c;
+        }
         $relations=[];
         foreach($rows as $n=>$row){
             $indicator=$row[1]??null;
-            if(!$indicator||!$indicator['word_ids']||!preg_match('/\p{L}/u',$indicator['text']))continue;
+            if(!$indicator||$indicator['column_end']!==1||($indicator['row_end']??$n)!==$n||!$indicator['word_ids']||!preg_match('/\p{L}/u',$indicator['text']))continue;
             foreach($row as $col=>$cell){
                 if($col===1)continue;
                 $r=$this->bindVectorCell($cell,$header,$words);
+                if(($cell['row_end']??$n)!==$n||$cell['column_end']!==$col){
+                    $r['state']='MERGED_VALUE_HOLD';$r['numeric_value']=null;
+                }
                 if(!$cell['word_ids']){$r['state']='OCR_NO_WORDS_REVIEW_REQUIRED';$r['value_state']='NO_OCR_WORDS_UNVERIFIED';}
                 $relations[]=['row'=>$n,'column'=>$col,'indicator_raw'=>$indicator['text'],'indicator_word_ids'=>$indicator['word_ids'],
                     'value_word_ids'=>$cell['word_ids'],'source_sha256'=>$table['source_sha256'],'raster_sha256'=>$table['raster_sha256'],
