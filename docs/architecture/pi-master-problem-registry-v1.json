@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05 integrated closure: Gunungkidul actual header binding and exact selected tuples, retained OCR evidence replay; real complex Office/HTML and independent cross-format semantic controls. No owner cutover before material qualification.",
+  "active_priority": "Consolidate M02–M05 representative qualification: preserve official Gunungkidul p83 6/6 selected target-unit matches; retain p81 unresolved values as conflicts, qualify independent indicator/year context, real complex Office/HTML and durable source-evidence replay. Avoid repeatedly optimizing same corpus when independent representative capability is established; no owner cutover before remaining material gates.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -844,7 +844,87 @@
       "production_admission": "DENIED"
     },
     "integrated_closure": "NOT_READY_FOR_PROTECTED_OWNER_CUTOVER",
-    "closure_manifest": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json"
+    "closure_manifest": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json",
+    "latest_cell_ocr_qualification": {
+      "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
+      "per_cell_source": "9883f633ed5859a18a8535dfe8369e1cda238631",
+      "office_denominator_source": "47a245b09a0ad1d3be9bd2408d238ecbdea9d703",
+      "office_run": 47463710649,
+      "short_rule_source": "7ec0dac731f7b439ab1dc66ef2cda33eb338e2a1",
+      "short_rule_regression_run": 47463953979,
+      "renja_run": 47463953987,
+      "final_regression_run": 47464262452,
+      "final_raster_run": 47464262465,
+      "regression": "PASS_WINDOWS_LINUX",
+      "tests_per_os": 266,
+      "assertions_per_os": 1911,
+      "office_fixture": {
+        "docx_relations": 4,
+        "xlsx_relations": 4,
+        "exact_header_anchor_provenance": "PASS",
+        "formula_negative_control": "PASS",
+        "scope": "SYNTHETIC_ONLY"
+      },
+      "regular_fixture": "9/9 cells +4/4 relations PASS",
+      "merged_fixture": "10/10 cells +4/4 relations PASS",
+      "renja": "346/346 positions, no baseline mutation",
+      "official_gunungkidul": {
+        "sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+        "physical_pages": 148,
+        "reference": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE; preview rendition not independently byte verified",
+        "pages": [
+          {
+            "page": 81,
+            "rows": 11,
+            "columns": 6,
+            "whole_page_words": 259,
+            "mapped": 99,
+            "held": 160,
+            "cell_ocr_words": 147,
+            "selected_expected": 8,
+            "selected_exact": 2,
+            "state": "SELECTED_SCOPE_MISMATCH_HOLD",
+            "header": "EXACT_HEADER_LEXEMES",
+            "numbering": "STRUCTURAL_NUMBERING_BAND_CANDIDATE"
+          },
+          {
+            "page": 83,
+            "rows": 9,
+            "columns": 5,
+            "whole_page_words": 207,
+            "mapped": 99,
+            "held": 108,
+            "cell_ocr_words": 145,
+            "selected_expected": 6,
+            "selected_exact": 6,
+            "state": "EXACT_SELECTED_SCOPE_PASS",
+            "header": "TARGET/SATUAN exact; JUMLAH bounded I/L OCR confusable JUMIAH",
+            "numbering": "STRUCTURAL_NUMBERING_BAND_CANDIDATE"
+          }
+        ],
+        "selected_scope_exact": 8,
+        "selected_scope_expected": 14,
+        "scope": "Exact ordered unit/value pairs only; indicator binding NOT_ASSESSED, year null, not whole-page accuracy",
+        "independent_reference_authentication": "NOT_PERFORMED"
+      },
+      "controls": [
+        "Distinct whole-page and cell OCR views retained in CLI output, no automatic overwrite",
+        "Known-axis short-rule recovery with raw stroke and coverage guard",
+        "Crop input hash, scale, padding, origin and per-word coordinate transform",
+        "Explicit header vocabulary alias only for JUMIAH/JUMLAH",
+        "Observed numbering-band geometry and three sequential markers",
+        "Conflicting syntactically valid dot/comma numeric strings held; no correction by expected reference"
+      ],
+      "limitations": [
+        "Whole-page original and alternate evidence retained in emitted receipt; durable production persistence/replay remains OPEN",
+        "Numeric disagreement and OCR punctuation on p81 not resolved; no semantic certification",
+        "Real Office complex merges and semantic context qualification remain OPEN; Office tested routes synthetic",
+        "No arbitrary OCR alias, numeric interpretation or indicator/year inference; general accuracy unmeasured",
+        "Protected Windows runtime OpenCV dependencies not qualified; no owner deployment"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
   },
   "security_current": {
     "cve": "CVE-2026-142610",

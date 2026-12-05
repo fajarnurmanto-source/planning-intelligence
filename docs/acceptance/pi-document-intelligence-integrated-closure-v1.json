@@ -1,7 +1,7 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
   "date": "2026-12-05",
-  "source": "aff8b035cbf5e22035cca71b398f4c7dc0ac2f4f",
+  "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
   "state": "NOT_READY_FOR_PROTECTED_OWNER_CUTOVER",
   "groups": [
@@ -23,11 +23,12 @@
         "Pinned Renja 346/346 positions, 173/173 anchors",
         "Explicit Office/HTML spans and nested structure synthetic controls",
         "Actual regular raster 9/9 cells; merged raster 10/10 cells and explicit horizontal/vertical spans",
-        "Official Gunungkidul pp81/83 detected grids"
+        "Official Gunungkidul pp81/83 detected grids",
+        "Official Gunungkidul p83 actual merged raster 6/6 selected ordered target/unit pairs exact; p81 2/8 exact; short-rule structure and numbering candidate"
       ],
       "blockers": [
-        "Gunungkidul 14 selected target pairs HEADER_BINDING_HOLD; real cell accuracy not verified",
-        "Kukar pp12–14 grid HOLD; unresolved broader table scenario coverage"
+        "Gunungkidul p81 6/8 selected pairs unresolved or mismatch; no claim of full page accuracy",
+        "Kukar pp12–14 grid HOLD; real complex Office/HTML and broader representative table scenarios not yet qualified"
       ]
     },
     {
@@ -36,10 +37,12 @@
       "verified": [
         "Selected Renja context 4 pagu +2 target",
         "Raster fixture 4+4 exact role/year/unit relations",
-        "CSV and HTML synthetic 4 exact tuples each, negative locator and wrong-year controls"
+        "CSV and HTML synthetic 4 exact tuples each, negative locator and wrong-year controls",
+        "DOCX/XLSX synthetic explicit semantic relations and formula guard; official p83 selected target-unit pairs exact; decimal conflict negative control"
       ],
       "blockers": [
-        "Official Gunungkidul selected target parent/child header binding, heterogeneous real relation benchmark, Office semantic fixtures, narrative/reference and conflict coverage"
+        "Real independent indicator/role/year/unit relations across heterogeneous sources; Gunungkidul indicator binding not assessed and year null",
+        "Real complex Office/HTML semantic qualification, narrative/reference/conflict coverage"
       ]
     },
     {
@@ -47,10 +50,12 @@
       "state": "PARTIAL",
       "verified": [
         "Source hashes, stable locators, exact denominator and baseline reconciliation, source admission denied",
-        "Independent selected Renja visual and Office XML consistency; structured relation exact tuple benchmark"
+        "Independent selected Renja visual and Office XML consistency; structured relation exact tuple benchmark",
+        "Separate whole-page and per-cell OCR observations, crop provenance and geometry, conflict HOLD and indicator header anchor denominator"
       ],
       "blockers": [
-        "Real independent semantic/cell reference beyond selected existing scope, complete retained held evidence transport/owner operational qualification; no calibrated general accuracy or certified gold"
+        "Durable integrated evidence persistence/replay and independent semantic accuracy across representative real formats; owner operational qualification",
+        "No calibrated general accuracy or certified gold"
       ]
     }
   ],
@@ -161,16 +166,96 @@
   },
   "gate": {
     "source_qualification": "PARTIAL",
-    "independent_real_complex_table": "HOLD",
-    "independent_real_semantic": "HOLD",
+    "independent_real_complex_table": "PARTIAL_SELECTED_SCAN_SCOPE_PASS",
+    "independent_real_semantic": "PARTIAL_TARGET_UNIT_SCOPE_ONLY",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
     "owner_operational": "NOT_EXECUTED",
     "numeric_admission": 0,
     "production_admission": "DENIED"
   },
   "next_critical_path": [
-    "Retain original OCR evidence and separately scoped derivatives for replay, diagnose actual header cells in source-bound Gunungkidul pp81/83, qualify exact unit/value pairs and indicator anchor without relaxing reference",
-    "Qualify explicit complex Office/HTML real and focused Office semantic adapters; close remaining scenario gaps using representative independent and negative controls",
-    "Consolidated M02–M05 acceptance and protected owner staging/cutover only after source qualification, explicit authorization and backup/rollback"
-  ]
+    "Use selected real scan success as representative evidence, keep p81 unresolved as HOLD; qualify actual indicator/year relationships and real complex structured tables, not repeated baseline runs",
+    "Complete durable evidence replay and independent positive/negative scope assessment per M02–M05",
+    "Consolidated protected owner qualification after source gates, explicit authorization, backup/rollback"
+  ],
+  "latest_cell_ocr_qualification": {
+    "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
+    "per_cell_source": "9883f633ed5859a18a8535dfe8369e1cda238631",
+    "office_denominator_source": "47a245b09a0ad1d3be9bd2408d238ecbdea9d703",
+    "office_run": 47463710649,
+    "short_rule_source": "7ec0dac731f7b439ab1dc66ef2cda33eb338e2a1",
+    "short_rule_regression_run": 47463953979,
+    "renja_run": 47463953987,
+    "final_regression_run": 47464262452,
+    "final_raster_run": 47464262465,
+    "regression": "PASS_WINDOWS_LINUX",
+    "tests_per_os": 266,
+    "assertions_per_os": 1911,
+    "office_fixture": {
+      "docx_relations": 4,
+      "xlsx_relations": 4,
+      "exact_header_anchor_provenance": "PASS",
+      "formula_negative_control": "PASS",
+      "scope": "SYNTHETIC_ONLY"
+    },
+    "regular_fixture": "9/9 cells +4/4 relations PASS",
+    "merged_fixture": "10/10 cells +4/4 relations PASS",
+    "renja": "346/346 positions, no baseline mutation",
+    "official_gunungkidul": {
+      "sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+      "physical_pages": 148,
+      "reference": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE; preview rendition not independently byte verified",
+      "pages": [
+        {
+          "page": 81,
+          "rows": 11,
+          "columns": 6,
+          "whole_page_words": 259,
+          "mapped": 99,
+          "held": 160,
+          "cell_ocr_words": 147,
+          "selected_expected": 8,
+          "selected_exact": 2,
+          "state": "SELECTED_SCOPE_MISMATCH_HOLD",
+          "header": "EXACT_HEADER_LEXEMES",
+          "numbering": "STRUCTURAL_NUMBERING_BAND_CANDIDATE"
+        },
+        {
+          "page": 83,
+          "rows": 9,
+          "columns": 5,
+          "whole_page_words": 207,
+          "mapped": 99,
+          "held": 108,
+          "cell_ocr_words": 145,
+          "selected_expected": 6,
+          "selected_exact": 6,
+          "state": "EXACT_SELECTED_SCOPE_PASS",
+          "header": "TARGET/SATUAN exact; JUMLAH bounded I/L OCR confusable JUMIAH",
+          "numbering": "STRUCTURAL_NUMBERING_BAND_CANDIDATE"
+        }
+      ],
+      "selected_scope_exact": 8,
+      "selected_scope_expected": 14,
+      "scope": "Exact ordered unit/value pairs only; indicator binding NOT_ASSESSED, year null, not whole-page accuracy",
+      "independent_reference_authentication": "NOT_PERFORMED"
+    },
+    "controls": [
+      "Distinct whole-page and cell OCR views retained in CLI output, no automatic overwrite",
+      "Known-axis short-rule recovery with raw stroke and coverage guard",
+      "Crop input hash, scale, padding, origin and per-word coordinate transform",
+      "Explicit header vocabulary alias only for JUMIAH/JUMLAH",
+      "Observed numbering-band geometry and three sequential markers",
+      "Conflicting syntactically valid dot/comma numeric strings held; no correction by expected reference"
+    ],
+    "limitations": [
+      "Whole-page original and alternate evidence retained in emitted receipt; durable production persistence/replay remains OPEN",
+      "Numeric disagreement and OCR punctuation on p81 not resolved; no semantic certification",
+      "Real Office complex merges and semantic context qualification remain OPEN; Office tested routes synthetic",
+      "No arbitrary OCR alias, numeric interpretation or indicator/year inference; general accuracy unmeasured",
+      "Protected Windows runtime OpenCV dependencies not qualified; no owner deployment"
+    ],
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  }
 }
