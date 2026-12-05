@@ -1,6 +1,6 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-05",
   "audit_head": "a1da78b5c6ff29c69bf7edf39e2487cbcf8a19e8",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Pinned Windows wheel/grid PASS; resolve Tesseract5.5.4 Windows distribution and native dependency security, actual OCR with candidate, consolidate owner ACL/rights/retention/off-disk recovery and protected staging. No repeated passing grid or old-dependency p83.",
+  "active_priority": "Integrated M02–M05: secure candidate functional OCR and real official cross-document API proof PASS; renderer external security HOLD and actual owner ACL/policy/malware/off-disk recovery remain. Finish exact source and hosted package qualification, no M06 promotion.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -999,6 +999,17 @@
       "staging": "PASS_CORRECTED_R107_PREDECESSOR_BOTH_OS",
       "synthetic_archive_positive": "PASS",
       "real_cross_document_positive": "OPEN"
+    },
+    "integrated_completion": {
+      "date": "2026-12-05",
+      "starting_head": "8ae65ec8c1846dc0f86e3863ed31c810efad6eca",
+      "receipt": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json#latest_integrated_completion",
+      "qualification": "WINDOWS_300_TESTS_2188_ASSERTIONS_ONE_POSIX_SKIP_PASS_FRONTEND138_PASS",
+      "cross_document": "REAL_SELECTED1_OF1_HTTP25_ASSERTIONS",
+      "security": "POPPLER_EXTERNAL_PACKAGE_SECURITY_HOLD",
+      "owner_runtime": "NOT_MODIFIED_LISTENER_NOT_OBSERVED",
+      "readiness": "NOT_READY_FOR_PROTECTED_ACCEPTANCE",
+      "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341"
     }
   },
   "delivery_optimization": {
@@ -1070,13 +1081,12 @@
     "geometry": "EXISTING_COORDINATE_ENGINE_REUSED; redundant TSV superseded",
     "scope": "SOURCE_ONLY_NO_OWNER_DEPLOYMENT",
     "remaining": [
-      "real complex Office/HTML spans and unseen heterogeneous PDF tables",
-      "real mixed native/raster regions and spatial text-region detection; OCR model/coordinate reproducibility",
-      "scanned table reconstruction and complete-page independent OCR accuracy",
-      "M04 semantic relation gold, context/conflict and exact missingness/locale guards",
-      "M05 integrated independent evidence evaluation and owner qualification"
+      "Verified patched Windows renderer/native security closure and approved durable worker binding",
+      "Generalized semantic/encoding/layout accuracy outside representative supported scope remains unassessed; unsupported p81/Kukar remain HOLD",
+      "Actual owner operational ACL/quota/retention/legal-hold/rights/malware/independent encrypted backup restore acceptance",
+      "Exact current source protected staging, approval and actual browser acceptance after technical security hold resolved"
     ],
-    "acceptance": "OPEN_M02_M03_M04_M05",
+    "acceptance": "OPEN_M02_M03_M04_M05_SECURITY_AND_OWNER_OPERATIONAL_GATES",
     "new_dependencies": 0,
     "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
@@ -1992,6 +2002,80 @@
       ],
       "numeric_admission": 0,
       "production_admission": "DENIED"
+    },
+    "latest_integrated_completion": {
+      "canonical": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json",
+      "receipt": {
+        "date": "2026-12-05",
+        "starting_head": "8ae65ec8c1846dc0f86e3863ed31c810efad6eca",
+        "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
+        "qualification": "WINDOWS_SOURCE_PASS_HOSTED_NEW_HEAD_PENDING",
+        "windows": {
+          "tests": 300,
+          "passed": 299,
+          "assertions": 2188,
+          "skipped": 1,
+          "result": "PASS",
+          "receipt": "qualification/core-completion-20261205/operations/consolidated-regression.json"
+        },
+        "frontend": {
+          "passed": 138,
+          "total": 138,
+          "result": "PASS_RETAINED_NO_FRONTEND_SOURCE_CHANGE",
+          "receipt": "qualification/core-completion-20261205/operations/frontend.txt"
+        },
+        "real_cross_document": {
+          "selected_exact": 1,
+          "selected_expected": 1,
+          "source_fragments": 9479,
+          "target_fragments": 7969,
+          "total_relations": 9,
+          "other_relations_accuracy": "NOT_ASSESSED",
+          "http_tests": 1,
+          "http_assertions": 25,
+          "receipt": "qualification/core-completion-20261205/official-crossdoc/http-receipt.json"
+        },
+        "visual_package": {
+          "schema": "PI_SECURE_VISUAL_CANDIDATE_RECEIPT_V1",
+          "state": "FUNCTIONAL_SELECTED_SCOPE_PASS_SECURITY_HOLD",
+          "tesseract": "5.5.5",
+          "opencv": "4.14.0.94",
+          "numpy": "2.5.5",
+          "pillow_runtime": false,
+          "renderer": "26.09.0",
+          "selected_exact": 6,
+          "selected_expected": 6,
+          "word_count": 216,
+          "mapped_words": 103,
+          "held_words": 113,
+          "binding_tests": 4,
+          "binding_assertions": 5,
+          "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+          "page": 83,
+          "renderer_security": "EXTERNAL_PACKAGE_SECURITY_HOLD",
+          "production_mutation": "NONE",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "receipt": "qualification/core-completion-20261205/visual-secure-package/receipt.json",
+          "inventory": "qualification/core-completion-20261205/visual-secure-package/inventory.json",
+          "restore": "PASS_NEW_ISOLATED_RESTORE_31_ARCHIVES_261_NATIVE_AND4_MODEL_HASHES_MATCH",
+          "restore_receipt": "qualification/core-completion-20261205/visual-secure-package/restore-validation.json"
+        },
+        "operational": {
+          "receipt": "qualification/core-completion-20261205/operations/owner-preflight.json",
+          "worker": "LISTENER_NOT_OBSERVED_8820",
+          "archive_roots": "MISSING_ANCESTOR_ONLY",
+          "acl": "ANCESTOR_BROAD_ALLOW_EFFECTIVE_ACCESS_NOT_ASSESSED",
+          "defender": "ENABLED_SIGNATURE_AGE_0_NOT_FILE_SCAN",
+          "D_free_bytes": 222887104512,
+          "independent_backup": "NOT_SELECTED_ENCRYPTION_AND_RESTORE_NOT_ASSESSED",
+          "source": "OPTIONAL_APPROVED_LOCAL_BACKUP_DISK_AND_ADMIN_CAPACITY_REUSE_EXISTING_STORAGE_AND_QUOTA",
+          "owner_mutation": "NONE"
+        },
+        "package_readiness": "SECURITY_AND_OWNER_OPERATIONAL_HOLD",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      }
     }
   },
   "security_current": {
@@ -2075,6 +2159,23 @@
         "browser_acceptance": "PASS_OWNER_CONFIRMED_RELOGIN_EXISTING_ACCOUNT",
         "scope": "Owner PowerShell receipt; no direct remote access; framework-only, no M02-M05 feature deployment."
       }
+    },
+    "visual_candidate": {
+      "state": "FUNCTIONAL_SELECTED_SCOPE_PASS_SECURITY_HOLD",
+      "renderer_security": "EXTERNAL_PACKAGE_SECURITY_HOLD",
+      "tesseract": "5.5.5",
+      "opencv": "4.14.0.94",
+      "numpy": "2.5.5",
+      "receipt": "qualification/core-completion-20261205/visual-secure-package/README.md",
+      "production_mutation": "NONE"
     }
+  },
+  "milestone_status_count": {
+    "closed": 1,
+    "partial": 13,
+    "blocked": 1,
+    "total": 15,
+    "closed_group_ratio_percent": 6.67,
+    "scope": "Unweighted M01–M15 closure count only, not product implementation progress or production readiness; no approved aggregate weights and no new aggregate score."
   }
 }

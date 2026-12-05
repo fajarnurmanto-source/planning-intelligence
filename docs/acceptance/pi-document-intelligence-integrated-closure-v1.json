@@ -16,10 +16,11 @@
         "Real bounded official Aceh Barat CSV49/49, TSV56/56 and World Bank Indonesia JSON26/26, XML26/26 exact independent raw references, zero missing/extra.",
         "A06/A07 bounded deterministic positive/negative controls for replacement glyphs, invalid UTF8, exact co-located conflicting lexemes, raw preservation, OCR review routing and tampered flags PASS; both OS regression, Renja346 and raster scope preserved.",
         "A14/A15 existing M01 real reference/alternative recovery receipts reused within exact scope, with source rights and admission holds retained.",
-        "Owner isolated Windows exact p83 6/6 selected using WinGet Poppler26.09.0, 207 words99 mapped108 held, exact source pin and environment restored."
+        "Owner isolated Windows exact p83 6/6 selected using WinGet Poppler26.09.0, 207 words99 mapped108 held, exact source pin and environment restored.",
+        "New isolated Tesseract5.5.5 complete31-package conda-forge closure with SHA256 archives, OpenCV4.14.0.94/NumPy2.5.5 locked wheels, pinned models, explicit absolute engine bindings; real p83 selected6/6,216words103mapped113held. Known renderer security HOLD retained."
       ],
       "blockers": [
-        "Isolated owner CLI binding and real p83 PASS. Durable protected worker identity/binding and exact binary/package security remain open; targeted public upstream advisory review establishes SECURITY_HOLD, no protected activation.",
+        "Durable approved worker and exact dependency security OPEN: Poppler26.09 retained for pinned QA only; upstream26.12 changes available, current inspected Windows distributors do not supply verified required fixes. No production activation.",
         "Generalized font-encoding/overlap/reading-order coverage not certified; existing real hybrid and controlled rotation scopes remain bounded. Canonical representative acceptance and package reconciliation not yet complete."
       ]
     },
@@ -52,10 +53,11 @@
         "Pinned Metro 2026 actual merged-header indicator/role/year/unit target 7/7 exact independent XML selected tuples, 2/2 unknown-unit negative controls; 137 relations, 90 explicit candidates, 47 held.",
         "Real Sumedang15 selected semantic tuples+3 negatives and wrong-year/source drift controls; reference chronology disclosed.",
         "Real Jateng pinned original: independent structure173/173, selected semantic44/44 including16 correct HOLD, 28 candidates, 4609 total relations not all independently verified. Run47485396709.",
-        "Real selected Renja internal table references 2/2, contents false candidates 0, 6 total relations not fully independently assessed; run47489498778."
+        "Real selected Renja internal table references 2/2, contents false candidates 0, 6 total relations not fully independently assessed; run47489498778.",
+        "Official real cross-document authenticated archive API: RenjaYogyakarta2026 to Perda4/2024, independent selected1/1,1test25assertions; missing/foreign/tampered/source-preservation controls PASS. Other8 relations not independently scored."
       ],
       "blockers": [
-        "Selected internal reference scope PASS; general cross-document relation positive proof and protected owner runtime integration OPEN.",
+        "Representative actual cross-document positive endpoint proof PASS. Protected owner runtime integration/acceptance remains OPEN; broader semantic accuracy not certified.",
         "No general calibrated semantic accuracy or certified numeric/legal claims."
       ]
     },
@@ -72,7 +74,8 @@
         "Hosted Linux private mode and symbolic-link control PASS; Windows regression PASS with explicit POSIX-only skip; real raster replay/tamper PASS.",
         "Hosted authenticated Chrome actual Metro original archive upload/replay/download SHA/logical backup/restore and CSRF/public path/viewer/mobile controls PASS run47471659555.",
         "Hosted exact pinned Sumedang HTML archive 14534 selected table fragments, raw original SHA, replay, backup/restore, safe download PASS 47483229125; Metro8954 retained.",
-        "Hosted Linux/Windows exact 35-file source overlay and rollback after writes1/17/35, seven protected sentinels, Composer hashes match recorded owner receipts. Run47485235093; actual owner not observed."
+        "Hosted Linux/Windows exact 35-file source overlay and rollback after writes1/17/35, seven protected sentinels, Composer hashes match recorded owner receipts. Run47485235093; actual owner not observed.",
+        "Optional explicit local backup filesystem and exact source/catalogue restore qualified in feature tests; admin-only capacity endpoint reuses existing quota, cannot initialize missing storage, no automatic deletion. Read-only Windows operational preflight completed; worker/ACL/security/scan/DR policy gates remain open."
       ],
       "blockers": [
         "Owner Windows ACL, rights/scanning, total capacity/retention policy and independent off-disk DR; protected integration/owner acceptance OPEN.",
@@ -190,7 +193,7 @@
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
-    "owner_operational": "NOT_EXECUTED",
+    "owner_operational": "READ_ONLY_OBSERVED_WORKER_NOT_LISTENING_ACL_POLICY_SCAN_DR_OPEN",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -201,11 +204,11 @@
     "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
     "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
-    "m04_explicit_reference": "PASS_SYNTHETIC_ARCHIVE_POSITIVE_NEGATIVE_ENDPOINT_REAL_CROSS_DOCUMENT_OPEN",
+    "m04_explicit_reference": "PASS_REAL_OFFICIAL_SELECTED_CROSS_DOCUMENT_1_OF_1_AUTHENTICATED_ARCHIVE_HTTP",
     "owner_worker_binding": "OWNER_ISOLATED_CLI_BINDING_AND_RASTER_PASS_DURABLE_WORKER_SECURITY_HOLD",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
-    "archive_capacity_observation": "HOSTED_CAPACITY_PASS_CONSOLIDATED_OWNER_PREFLIGHT_SOURCE_PENDING",
+    "archive_capacity_observation": "OWNER_READ_ONLY_OBSERVED_NO_POLICY_APPROVAL",
     "owner_package_scope": "OWNER_RECEIPTS_RECONCILED_48_OF_48_RECHECK_BEFORE_WRITES",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
     "owner_package_staging": "PASS_HOSTED_CORRECTED_R107_PREDECESSOR_OWNER_PROTECTED_OPEN",
@@ -213,11 +216,13 @@
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
-    "owner_visual_dependency_security": "WINDOWS_PINNED_WHEEL_GRID_COMPATIBILITY_PASS_NATIVE_SECURITY_AND_ACTUAL_OCR_OPEN"
+    "owner_visual_dependency_security": "TESSERACT_5_5_5_CLOSURE_AND_ACTUAL_OCR_PASS_POPPLER_EXTERNAL_PACKAGE_SECURITY_HOLD",
+    "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR"
   },
   "next_critical_path": [
-    "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
-    "Qualify protected Windows dependency manifest/security and archive operational controls, package staging and rollback, obtain explicit owner authorization and exact owner operational acceptance."
+    "Obtain maintained Windows renderer carrying verified required security fixes through a mature distributor; verify native closure/provenance/licenses and rerun only renderer-affected pinned real OCR. Do not build an ad-hoc resolver or waive known security findings.",
+    "Complete current source manifest reconciliation and hosted regression/staging/rollback; preserve accepted format/semantic/browser corpus.",
+    "Consolidate owner policy for private NTFS roots and worker ACL, tenant quotas/warnings, retention/legal holds, malware handling/privacy, independently protected encrypted backup and real restore drill. No protected changes until explicit authorization and security hold resolved."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -947,7 +952,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "ee1234c6c7c325551ed25707ddf10c301794b049",
+    "source_candidate": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -965,8 +970,8 @@
         "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "f3f1132cf6a2b3e3c31425b55d580e44799c61d3",
-        "target_bytes": 11048,
+        "target_git_blob": "3d6e30b4807c3c6abe266b46f6eb29494154003b",
+        "target_bytes": 12315,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1208,8 +1213,8 @@
         "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "7ed081bf384439d7e995d3cefd9267b40b95e5ca",
-        "target_bytes": 26249,
+        "target_git_blob": "90a627a47e5efc1947619a3438d4fc215b8976fb",
+        "target_bytes": 27699,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1308,8 +1313,8 @@
         "path": "laravel/config/pi.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
-        "target_git_blob": "54ca309435c0b1a4c8f69cd203c3a02a85f59e85",
-        "target_bytes": 3284,
+        "target_git_blob": "c1686d4a78fe11adca809efad7563b65a14a513e",
+        "target_bytes": 3527,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1418,8 +1423,8 @@
         "path": "laravel/routes/web.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "e9ad856242df20f2e7021748d67eb34f0cec5ba6",
-        "target_git_blob": "89e9ff0705bdf2c5617fc6bbf2fae240093e42aa",
-        "target_bytes": 11056,
+        "target_git_blob": "e15d7d2c74ad483455eda8df37e464d8768f1e66",
+        "target_bytes": 11275,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1566,7 +1571,7 @@
         "real_cross_document_positive": "OPEN"
       }
     },
-    "target_scope_revision": "QUALIFIED_RUNTIME_SOURCE_EE1234C6",
+    "target_scope_revision": "SECURE_VISUAL_AND_ARCHIVE_OPERATIONAL_SOURCE_3EBF2F7A",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1845,6 +1850,34 @@
         "owner_mutation": "NONE",
         "production_admission": "DENIED"
       }
+    },
+    "current_candidate": {
+      "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
+      "delta_from_prior_target": [
+        {
+          "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+          "previous_target": "f3f1132cf6a2b3e3c31425b55d580e44799c61d3",
+          "target": "3d6e30b4807c3c6abe266b46f6eb29494154003b"
+        },
+        {
+          "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
+          "previous_target": "7ed081bf384439d7e995d3cefd9267b40b95e5ca",
+          "target": "90a627a47e5efc1947619a3438d4fc215b8976fb"
+        },
+        {
+          "path": "laravel/config/pi.php",
+          "previous_target": "54ca309435c0b1a4c8f69cd203c3a02a85f59e85",
+          "target": "c1686d4a78fe11adca809efad7563b65a14a513e"
+        },
+        {
+          "path": "laravel/routes/web.php",
+          "previous_target": "89e9ff0705bdf2c5617fc6bbf2fae240093e42aa",
+          "target": "e15d7d2c74ad483455eda8df37e464d8768f1e66"
+        }
+      ],
+      "scope_files": 48,
+      "owner_runtime": "NO_WRITES",
+      "qualification": "WINDOWS300_2188_ONE_SKIP_PASS_HOSTED_NEW_HEAD_PENDING"
     }
   },
   "m04_provincial_period_receipt": {
@@ -2091,8 +2124,8 @@
     }
   },
   "m04_cross_document_archive": {
-    "state": "HOSTED_REGRESSION_PASS_POSITIVE_ENDPOINT_OPEN",
-    "scope": "Explicit 1–2 distinct same-tenant archive bundle IDs, existing verified source catalogue and target identities, 20000 aggregate records/12MB serialized catalogue scope, no network or immutable archive write; target ambiguity/missing/unavailable HOLD; historical actual version/annex candidate proof retained, generic cross-document actual positive endpoint proof OPEN.",
+    "state": "PASS_REAL_OFFICIAL_SELECTED_SCOPE_1_OF_1",
+    "scope": "Explicit same-tenant selected archive bundle IDs; actual official Renja Yogyakarta2026 p7 line33 item14 to Perda KotaYogyakarta4/2024 RPJPD2025–2045 p1. Frozen independent visual reference before relation prediction. 17448 real native fragments, 9 relations, only1 selected independently scored; no legal applicability or whole-document accuracy claim.",
     "receipt": {
       "source": "ee1234c6c7c325551ed25707ddf10c301794b049",
       "run": 47490033012,
@@ -2135,6 +2168,91 @@
         "synthetic_archive_positive": "PASS",
         "real_cross_document_positive": "OPEN"
       }
+    },
+    "real_positive": {
+      "reference": "qualification/core-completion-20261205/official-crossdoc/frozen-reference.json",
+      "receipt": "qualification/core-completion-20261205/official-crossdoc/http-receipt.json",
+      "tests": 1,
+      "assertions": 25,
+      "negative_controls": {
+        "missing_target": "HOLD",
+        "foreign_tenant": "403",
+        "tampered_target": "HOLD",
+        "source_preserved": true
+      },
+      "process_memory_mib": 768,
+      "production_configuration_changed": false
     }
+  },
+  "latest_integrated_completion": {
+    "date": "2026-12-05",
+    "starting_head": "8ae65ec8c1846dc0f86e3863ed31c810efad6eca",
+    "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
+    "qualification": "WINDOWS_SOURCE_PASS_HOSTED_NEW_HEAD_PENDING",
+    "windows": {
+      "tests": 300,
+      "passed": 299,
+      "assertions": 2188,
+      "skipped": 1,
+      "result": "PASS",
+      "receipt": "qualification/core-completion-20261205/operations/consolidated-regression.json"
+    },
+    "frontend": {
+      "passed": 138,
+      "total": 138,
+      "result": "PASS_RETAINED_NO_FRONTEND_SOURCE_CHANGE",
+      "receipt": "qualification/core-completion-20261205/operations/frontend.txt"
+    },
+    "real_cross_document": {
+      "selected_exact": 1,
+      "selected_expected": 1,
+      "source_fragments": 9479,
+      "target_fragments": 7969,
+      "total_relations": 9,
+      "other_relations_accuracy": "NOT_ASSESSED",
+      "http_tests": 1,
+      "http_assertions": 25,
+      "receipt": "qualification/core-completion-20261205/official-crossdoc/http-receipt.json"
+    },
+    "visual_package": {
+      "schema": "PI_SECURE_VISUAL_CANDIDATE_RECEIPT_V1",
+      "state": "FUNCTIONAL_SELECTED_SCOPE_PASS_SECURITY_HOLD",
+      "tesseract": "5.5.5",
+      "opencv": "4.14.0.94",
+      "numpy": "2.5.5",
+      "pillow_runtime": false,
+      "renderer": "26.09.0",
+      "selected_exact": 6,
+      "selected_expected": 6,
+      "word_count": 216,
+      "mapped_words": 103,
+      "held_words": 113,
+      "binding_tests": 4,
+      "binding_assertions": 5,
+      "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+      "page": 83,
+      "renderer_security": "EXTERNAL_PACKAGE_SECURITY_HOLD",
+      "production_mutation": "NONE",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "receipt": "qualification/core-completion-20261205/visual-secure-package/receipt.json",
+      "inventory": "qualification/core-completion-20261205/visual-secure-package/inventory.json",
+      "restore": "PASS_NEW_ISOLATED_RESTORE_31_ARCHIVES_261_NATIVE_AND4_MODEL_HASHES_MATCH",
+      "restore_receipt": "qualification/core-completion-20261205/visual-secure-package/restore-validation.json"
+    },
+    "operational": {
+      "receipt": "qualification/core-completion-20261205/operations/owner-preflight.json",
+      "worker": "LISTENER_NOT_OBSERVED_8820",
+      "archive_roots": "MISSING_ANCESTOR_ONLY",
+      "acl": "ANCESTOR_BROAD_ALLOW_EFFECTIVE_ACCESS_NOT_ASSESSED",
+      "defender": "ENABLED_SIGNATURE_AGE_0_NOT_FILE_SCAN",
+      "D_free_bytes": 222887104512,
+      "independent_backup": "NOT_SELECTED_ENCRYPTION_AND_RESTORE_NOT_ASSESSED",
+      "source": "OPTIONAL_APPROVED_LOCAL_BACKUP_DISK_AND_ADMIN_CAPACITY_REUSE_EXISTING_STORAGE_AND_QUOTA",
+      "owner_mutation": "NONE"
+    },
+    "package_readiness": "SECURITY_AND_OWNER_OPERATIONAL_HOLD",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }

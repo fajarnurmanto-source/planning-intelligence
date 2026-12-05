@@ -119,7 +119,8 @@
       "method": "OCR; spatial reconstruction",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN."
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN.",
+      "latest_candidate_receipt": "qualification/core-completion-20261205/visual-secure-package/receipt.json"
     },
     {
       "id": "A14",
@@ -371,7 +372,9 @@
       "scenario": "Cross-document identity",
       "method": "PlanningFiscalEvidenceCrosswalk",
       "status": "PARTIAL",
-      "full_acceptance": "OPEN"
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Real official RenjaYogyakarta2026→Perda4/2024 via authenticated archive API selected1/1, missing/foreign/tampered controls PASS; broader identity accuracy and protected acceptance OPEN.",
+      "receipt": "qualification/core-completion-20261205/official-crossdoc/http-receipt.json"
     },
     {
       "id": "S06",
@@ -1396,6 +1399,13 @@
       },
       "numeric_admission": 0,
       "production_admission": "DENIED"
+    },
+    "integrated_completion": {
+      "date": "2026-12-05",
+      "canonical": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json",
+      "visual": "Tesseract5.5.5 candidate actual p83 6/6,216 words103 mapped113 held; Poppler security HOLD",
+      "cross_document": "Official RenjaYogyakarta→Perda4/2024 selected1/1 via real archive HTTP, other relations not scored",
+      "operational": "Read-only Windows preflight completed; no approved worker/ACL/scan/DR or deployment"
     }
   }
 }
