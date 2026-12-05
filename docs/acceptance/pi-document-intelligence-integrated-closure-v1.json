@@ -200,8 +200,8 @@
     "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
     "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
-    "m04_explicit_reference": "ARCHIVE_SELECTION_NEGATIVE_CONTROLS_PASS_POSITIVE_ENDPOINT_OPEN",
-    "owner_worker_binding": "OWNER_LISTENER_ABSENT_VISUAL_PROBE_NOT_EXECUTED",
+    "m04_explicit_reference": "ARCHIVE_POSITIVE_AND_NEGATIVE_INTEGRATION_FIXTURE_PENDING_CI",
+    "owner_worker_binding": "OWNER_CLI_DEPENDENCY_HOLD_EXISTING_ISOLATED_QA_REUSE_PRECHECK",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
@@ -1594,6 +1594,43 @@
         },
         "scope": "Reconciliation of owner receipts, not simultaneous rescan or deployment. Revalidate before protected writes.",
         "runtime_mutation": "NONE"
+      },
+      "visual_cli_receipt": {
+        "origin": "OWNER_CLI_RECEIPT_20261205",
+        "context": "CLI_ONLY_NOT_PROTECTED_WORKER",
+        "state": "DEPENDENCY_HOLD",
+        "exit": 3,
+        "python": {
+          "version": "3.14.7",
+          "sha256": "4942B86A6597E5AEE0128DAA00050ED79BC21F6E709A78EB19CBFEB0C2F39AC9",
+          "php_resolver": "UNAVAILABLE",
+          "path_alias": "WINDOWSAPPS_PYTHON3"
+        },
+        "php": {
+          "sha256": "AF0B3747753D2C1DB2C9709B10BF714F49820366810772BC417AEBD30CCAE8D9",
+          "autoload_sha256": "DE5508135F6ED4C1C9DE7B0AACBA909D65C50037E31ED5AAFD0C62DE4CA915D5"
+        },
+        "poppler": {
+          "version": "26.09.0",
+          "pdftoppm_sha256": "0C7853D56BC7A0679417B2F84D58608C1C381C4EC712B07C8E4E29D36582F67E",
+          "pdfimages_sha256": "BE80837821A99CBFCBB2F3FCF4F81D575993BFD09EA96DB4837067A204A23088",
+          "pdftotext_sha256": "EEDB0417A5A70EAE7901151CB1A8902D7890187C4BD0535CA54E2C3924584DB5",
+          "php_resolver": "MATCH_OBSERVED_CLI_ONLY"
+        },
+        "holds": [
+          "TESSERACT_NOT_ON_PATH",
+          "CV2_IMPORT_UNAVAILABLE",
+          "NUMPY_IMPORT_UNAVAILABLE",
+          "MODEL_INDS_ENG_OSD_NOT_OBSERVED",
+          "TSV_CONFIG_NOT_OBSERVED",
+          "PHP_PYTHON_RESOLVER_MISMATCH"
+        ],
+        "pillow": "12.3.0_IMPORTED_UNQUALIFIED",
+        "prior_isolated_qa": "qualification/core-completion-20261205/windows/probe-isolated-qa.json",
+        "reuse_plan": "Observe existing temporary QA Python3 alias, installed Tesseract and pinned tessdata, scoped PATH/TESSDATA_PREFIX restored after CLI probe; no global writes or installs. Prefer consistent observed WinGet Poppler 26.09; prior QA renderer differs, requalify affected raster scope before approval. Temporary QA not durable worker. Full binary/package security and durable protected binding still open.",
+        "owner_mutation": "NONE_REPORTED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     }
   },
@@ -1864,6 +1901,10 @@
       "positive_cross_document_api": "NOT_YET_QUALIFIED",
       "numeric_admission": 0,
       "production_admission": "DENIED"
+    },
+    "positive_fixture": {
+      "state": "PENDING_CI",
+      "scope": "Synthetic valid PDF bytes with independently supplied deterministic native text catalogue, same-tenant unique and ambiguous relation, foreign/missing/tampered target HOLD, source preserved; not PDF extraction or actual official cross-document qualification."
     }
   }
 }

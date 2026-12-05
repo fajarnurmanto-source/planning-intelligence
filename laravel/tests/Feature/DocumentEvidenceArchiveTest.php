@@ -172,4 +172,69 @@ final class DocumentEvidenceArchiveTest extends TestCase
   $this->getJson($url.'?reference_targets[]='.$target)->assertForbidden();
  }
 
+ /** Synthetic already-catalogued PDF fixture, independent of installed Poppler.
+  * Exercises tenant archive bytes + manifest + resolver + HTTP, not decoding. */
+ private function referenceFixture(string $tenant,string $id,array $lines):string {
+  $stream="BT /F1 10 Tf 24 750 Td 14 TL\n";
+  foreach($lines as $line)$stream.='('.str_replace(['\\','(',')'],['\\\\','\\(','\\)'],$line).") Tj T*\n";
+  $stream.="ET\n";
+  $objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+   '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+   '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+   "<< /Length ".strlen($stream)." >>\nstream\n".$stream."endstream"];
+  $pdf="%PDF-1.4\n";$offsets=[];
+  foreach($objects as $i=>$object){$offsets[]=strlen($pdf);$pdf.=($i+1)." 0 obj\n".$object."\nendobj\n";}
+  $xref=strlen($pdf);$pdf.="xref\n0 6\n0000000000 65535 f \n";
+  foreach($offsets as $n)$pdf.=sprintf("%010d 00000 n \n",$n);
+  $pdf.="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n".$xref."\n%%EOF\n";
+  $sha=strtoupper(hash('sha256',$pdf));
+  $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory($id,
+      (new \App\Services\Pi\Development\FullDocumentInventory)->inventory(implode("\n",$lines)."\n\f",1,true)+['source_sha256'=>$sha]);
+  $raw=json_encode(['schema'=>'PI_DOCUMENT_ARCHIVE_V1','source_sha256'=>$sha,'format'=>'pdf','document_id'=>$id,
+      'expected_pages'=>1,'created_at'=>'2026-12-05T00:00:00Z','minimum_retention_days'=>365,
+      'catalogue'=>$c,'numeric_admission'=>0,'production_admission'=>'DENIED'],
+      JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION);
+  $bundle=strtoupper(hash('sha256',$raw));
+  $root=Storage::disk('local')->path('document-evidence/'.hash('sha256',$tenant));
+  if(!is_dir($root))mkdir($root,0700,true);
+  chmod(dirname($root),0700);
+  mkdir($root.'/'.$bundle,0700);
+  file_put_contents($root.'/'.$bundle.'/source.pdf',$pdf);
+  file_put_contents($root.'/'.$bundle.'/bundle.json',$raw);
+  chmod($root.'/'.$bundle.'/source.pdf',0600);
+  chmod($root.'/'.$bundle.'/bundle.json',0600);
+  return $bundle;
+ }
+ public function test_selected_pdf_archive_reference_binds_unique_target_and_holds_foreign_or_ambiguous_targets():void {
+  $this->setupArchive();
+  $source=$this->referenceFixture('ID-DIY-YOG','QA-RENJA',[
+      'Rencana kerja perangkat daerah untuk pelayanan masyarakat',
+      'Peraturan Daerah Kota Yogyakarta Nomor 10 Tahun 2024',
+      'Rujukan eksplisit untuk penyusunan rencana pembangunan daerah']);
+  $heading=['PERATURAN DAERAH KOTA YOGYAKARTA','NOMOR 10 TAHUN 2024','TENTANG','RENCANA PEMBANGUNAN DAERAH DAN PELAYANAN MASYARAKAT'];
+  $target=$this->referenceFixture('ID-DIY-YOG','QA-REG',$heading);
+  $duplicate=$this->referenceFixture('ID-DIY-YOG','QA-REG-REPRESENTATION',[...$heading,'Representasi kedua untuk kontrol ambiguitas']);
+  $foreign=$this->referenceFixture('OTHER','QA-FOREIGN',[...$heading,'Dokumen institusi berbeda']);
+  $url='/api/document-evidence/'.$source.'?reference_targets[]=';
+  $this->getJson($url.$target)->assertOk()
+    ->assertJsonPath('cross_document_references.state','CANDIDATES_ONLY')
+    ->assertJsonCount(1,'cross_document_references.relations')
+    ->assertJsonPath('cross_document_references.relations.0.state','EXPLICIT_REFERENCE_CANDIDATE')
+    ->assertJsonPath('cross_document_references.relations.0.targets.0.document_id','QA-REG')
+    ->assertJsonPath('cross_document_references.relations.0.relation_admission','NOT_PERFORMED')
+    ->assertJsonPath('cross_document_references.numeric_admission',0);
+  $this->getJson($url.$target.'&reference_targets[]='.$duplicate)->assertOk()
+    ->assertJsonPath('cross_document_references.relations.0.state','MULTIPLE_TARGETS_REVIEW_REQUIRED');
+  foreach([$foreign,str_repeat('F',64)] as $unavailable){
+   $this->getJson($url.$unavailable)->assertOk()
+    ->assertJsonPath('cross_document_references.state','REFERENCE_SCOPE_OR_TARGET_HOLD')
+    ->assertJsonCount(0,'cross_document_references.relations');
+  }
+  $root=Storage::disk('local')->path('document-evidence/'.hash('sha256','ID-DIY-YOG'));
+  file_put_contents($root.'/'.$target.'/source.pdf','changed');
+  $this->getJson($url.$target)->assertOk()
+    ->assertJsonPath('cross_document_references.state','REFERENCE_SCOPE_OR_TARGET_HOLD');
+  $this->getJson('/api/document-evidence/'.$source)->assertOk()->assertJsonPath('state','INTEGRITY_VERIFIED');
+ }
+
 }

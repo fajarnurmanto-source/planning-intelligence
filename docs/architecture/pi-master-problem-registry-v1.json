@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Owner receipts reconcile all 48 known files, historical R107 exact CRLF SHA match; corrected baseline rehearsal pending CI. Collect bounded CLI dependency observation, then approved worker/storage policy and protected staging/acceptance. Positive cross-document endpoint proof remains open. No unknown local drift at observed receipt; recheck before write.",
+  "active_priority": "Reuse and verify prior isolated QA dependency set in scoped CLI, no global changes; qualify archive positive integration fixture and corrected predecessor rehearsal. Actual protected worker/package security, storage/ACL/rights/DR and staging/acceptance remain open. No owner mutation.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -761,6 +761,43 @@
         },
         "scope": "Reconciliation of owner receipts, not simultaneous rescan or deployment. Revalidate before protected writes.",
         "runtime_mutation": "NONE"
+      },
+      "visual_cli_receipt": {
+        "origin": "OWNER_CLI_RECEIPT_20261205",
+        "context": "CLI_ONLY_NOT_PROTECTED_WORKER",
+        "state": "DEPENDENCY_HOLD",
+        "exit": 3,
+        "python": {
+          "version": "3.14.7",
+          "sha256": "4942B86A6597E5AEE0128DAA00050ED79BC21F6E709A78EB19CBFEB0C2F39AC9",
+          "php_resolver": "UNAVAILABLE",
+          "path_alias": "WINDOWSAPPS_PYTHON3"
+        },
+        "php": {
+          "sha256": "AF0B3747753D2C1DB2C9709B10BF714F49820366810772BC417AEBD30CCAE8D9",
+          "autoload_sha256": "DE5508135F6ED4C1C9DE7B0AACBA909D65C50037E31ED5AAFD0C62DE4CA915D5"
+        },
+        "poppler": {
+          "version": "26.09.0",
+          "pdftoppm_sha256": "0C7853D56BC7A0679417B2F84D58608C1C381C4EC712B07C8E4E29D36582F67E",
+          "pdfimages_sha256": "BE80837821A99CBFCBB2F3FCF4F81D575993BFD09EA96DB4837067A204A23088",
+          "pdftotext_sha256": "EEDB0417A5A70EAE7901151CB1A8902D7890187C4BD0535CA54E2C3924584DB5",
+          "php_resolver": "MATCH_OBSERVED_CLI_ONLY"
+        },
+        "holds": [
+          "TESSERACT_NOT_ON_PATH",
+          "CV2_IMPORT_UNAVAILABLE",
+          "NUMPY_IMPORT_UNAVAILABLE",
+          "MODEL_INDS_ENG_OSD_NOT_OBSERVED",
+          "TSV_CONFIG_NOT_OBSERVED",
+          "PHP_PYTHON_RESOLVER_MISMATCH"
+        ],
+        "pillow": "12.3.0_IMPORTED_UNQUALIFIED",
+        "prior_isolated_qa": "qualification/core-completion-20261205/windows/probe-isolated-qa.json",
+        "reuse_plan": "Observe existing temporary QA Python3 alias, installed Tesseract and pinned tessdata, scoped PATH/TESSDATA_PREFIX restored after CLI probe; no global writes or installs. Prefer consistent observed WinGet Poppler 26.09; prior QA renderer differs, requalify affected raster scope before approval. Temporary QA not durable worker. Full binary/package security and durable protected binding still open.",
+        "owner_mutation": "NONE_REPORTED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     "m04_cross_document_archive_regression": {
