@@ -52,3 +52,64 @@
  .topbar{height:auto;min-height:50px;gap:6px;flex-wrap:wrap;padding-block:6px}
  .topbar>span{min-width:0;overflow-wrap:anywhere}
 }
+
+/* Unified Product Experience: shared navigation and account header on all shells. */
+.pi-app-menu{--nav-text:#172535;--nav-muted:#526577;--nav-accent:#106b66;--nav-border:#dce2e9;--nav-tint:#eaf5f2}
+.pi-app-menu .pi-app-group-label{color:var(--nav-muted);font-size:10px;letter-spacing:.04em}
+.pi-app-menu .pi-app-group,.pi-app-menu .pi-app-group[open]{background:#fff;border:1px solid var(--nav-border);border-radius:10px}
+.pi-app-menu .pi-app-group.is-current{border-color:#9dbdb8;background:#f8fcfb}
+.pi-app-menu .pi-app-group-summary{min-height:44px;box-sizing:border-box}
+.pi-app-menu .pi-app-group-name{color:var(--nav-text);font-size:13px;font-weight:700}
+.pi-app-menu .is-current>.pi-app-group-summary .pi-app-group-name{color:var(--nav-accent)}
+.pi-app-menu .pi-app-group-chevron,.pi-app-menu .pi-app-subtitle{color:var(--nav-muted)}
+.pi-app-menu .pi-app-submenu{border-color:var(--nav-border)}
+.pi-app-menu .pi-app-submenu>.pi-app-item{box-sizing:border-box;min-height:40px;color:var(--nav-text);font-size:12px}
+.pi-app-menu .pi-app-submenu>a.pi-app-item.active,.pi-app-menu .pi-app-submenu>a.pi-app-item:hover{background:var(--nav-tint);color:var(--nav-accent);border-color:var(--nav-accent)}
+.pi-app-menu .pi-app-unavailable small{color:#80570e;font-size:11px}
+.pi-app-menu :focus-visible,.pi-user-bar :focus-visible{outline:2px solid #106b66;outline-offset:2px}
+.pi-user-bar,.pi-pxt-shell .pi-user-bar{background:#fff;color:#172535;border:1px solid #dce2e9;border-radius:12px;gap:8px;font-size:12px;max-width:100%;min-width:0}
+.pi-user-bar .pi-search-icon:hover,.pi-pxt-shell .pi-user-bar .pi-search-icon:hover{background:#eaf5f2!important}
+.pi-user-bar>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px){.sidebar .pi-app-menu{display:flex;flex-direction:column}}
+
+/* UPE Wave 2: common shell even on legacy specialist pages. Keep specialist
+   analysis panels on their original palette until individually migrated. */
+.app-shell:has(> .sidebar nav[data-pi-app-nav]){grid-template-columns:252px minmax(0,1fr);gap:12px;padding:14px 14px 0}
+.app-shell>.sidebar:has(nav[data-pi-app-nav]){background:#fff;color:#172535;border:1px solid #dce2e9;border-radius:22px;top:14px;height:calc(100vh - 28px);padding:20px 14px;box-shadow:0 12px 34px rgba(20,42,64,.08);scrollbar-color:#b7c7cd transparent}
+.sidebar:has(nav[data-pi-app-nav]) .identity strong{color:#142a40;font-size:18px}
+.sidebar:has(nav[data-pi-app-nav]) .identity small,.sidebar:has(nav[data-pi-app-nav]) .institution-card small,.sidebar:has(nav[data-pi-app-nav]) .institution-card span,.sidebar:has(nav[data-pi-app-nav]) .side-foot,.sidebar:has(nav[data-pi-app-nav]) .side-foot small{color:#526577;font-size:11px}
+.sidebar:has(nav[data-pi-app-nav]) .institution-card{background:#eaf5f2;color:#142a40;border:1px solid #dce2e9;border-radius:14px}
+.sidebar:has(nav[data-pi-app-nav]) .pi-app-route,.sidebar:has(nav[data-pi-app-nav]) .pi-app-route strong{color:#526577}
+.sidebar:has(nav[data-pi-app-nav]) .side-foot{border-color:#dce2e9}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .topbar{margin:0 8px;min-height:64px;height:auto;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #dce2e9;border-radius:14px;padding:10px 16px;color:#526577;font-size:13px;box-shadow:0 12px 34px rgba(20,42,64,.08)}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .topbar b{color:#142a40}
+@media(max-width:1100px){.app-shell:has(> .sidebar nav[data-pi-app-nav]){grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:850px){.app-shell:has(> .sidebar nav[data-pi-app-nav]){display:block;padding:10px}.app-shell>.sidebar:has(nav[data-pi-app-nav]){position:static;height:auto;margin-bottom:12px;padding:14px}.app-shell:has(> .sidebar nav[data-pi-app-nav]) .topbar{margin:0}}
+
+/* UPE: shared light work area. Scope to institutional static application
+   shells, not login or compiled legacy React screens. Preserve warning colors. */
+body:has(> .app-shell > .sidebar nav[data-pi-app-nav]){
+ color-scheme:light;background:#f4f6f9;color:#172535;
+ --bg:#f4f6f9;--side:#fff;--panel:#fff;--card:#f8fafc;--muted:#526577;--light:#172535;--mint:#106b66;--accent:#106b66;--amber:#80570e;--line:#dce2e9
+}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero{background:linear-gradient(125deg,#fff,#eaf5f2);border:1px solid #dce2e9;border-radius:18px;padding:22px 24px;gap:18px;color:#142a40}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero h1{font-size:clamp(25px,2.6vw,36px)}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero h1 em{color:#106b66}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero p,.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero-side p,.app-shell:has(> .sidebar nav[data-pi-app-nav]) .panel-heading p{color:#526577}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero-side{background:#fff;border-color:#dce2e9}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero-side strong{color:#142a40}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero-side>span:first-child{color:#526577}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.eyebrow,.section-number){color:#106b66}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .panel{background:#fff;color:#172535;border-color:#dce2e9;border-radius:14px}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .notice{background:#fff;color:#526577;border-color:#dce2e9}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .notice :is(strong,.notice-icon,.notice-label){color:#142a40;border-color:#91a3b4}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .primary-btn{background:#106b66;color:white;border-color:#106b66}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .secondary-btn{background:#fff;color:#106b66;border-color:#91b5b0}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .status-pill{background:#fff4df;color:#80570e;border-color:#e2c994}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.reg-kpi,.reg-card,.reg-trace-stats article,.trace-link){background:#f8fafc;color:#172535;border-color:#dce2e9}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.reg-kpi,.reg-card,.reg-trace-stats article,.trace-link) :is(strong,.trace-route){color:#142a40}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.reg-kpi,.reg-card,.reg-trace-stats article,.trace-link) :is(p,small,span){color:#526577}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) :is(.reg-card a,.trace-link a,.trace-kind,.trace-arrow,.reg-card .reg-label){color:#106b66}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .reg-warning{background:#fff4df;color:#80570e;border-color:#c6a36b}
+.app-shell:has(> .sidebar nav[data-pi-app-nav]) .reg-guard{color:#526577}
+@media(max-width:850px){.app-shell:has(> .sidebar nav[data-pi-app-nav]) .hero{padding:18px;grid-template-columns:minmax(0,1fr)}}

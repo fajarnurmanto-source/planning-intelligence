@@ -1,0 +1,24 @@
+name: PI local bridge qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - 'scripts/pi-local-benchmark-runner.ps1'
+      - 'scripts/pi-local-bridge-check.ps1'
+      - '.github/workflows/pi-local-bridge.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Windows PowerShell syntax and guard contract
+        shell: powershell
+        run: ./scripts/pi-local-bridge-check.ps1
+      - name: PowerShell 7 syntax and guard contract
+        shell: pwsh
+        run: ./scripts/pi-local-bridge-check.ps1

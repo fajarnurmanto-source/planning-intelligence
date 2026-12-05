@@ -1,0 +1,4 @@
+# Windows AMD64 CPython 3.14 standard build. Candidate only, not release approval.
+# Exact public PyPI release-file SHA-256. No Pillow in runtime candidate.
+opencv_python_headless==4.14.0.94 --hash=sha256:cbed65415b8f6a9541c705afe3e64795840524d0ff3bc58f507826284a1dc64b
+numpy==2.5.5 --hash=sha256:20145b11776d2f7570cd61351b156a51d3a341822282095baa819d87272bc710

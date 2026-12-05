@@ -1,0 +1,198 @@
+{
+    "schema":  "PI_ARCHIVE_OPERATIONAL_PREFLIGHT_V1",
+    "state":  "OBSERVED_ONLY_OWNER_POLICY_AND_EFFECTIVE_ACCESS_REVIEW_REQUIRED",
+    "scope":  "SOURCE_DEFAULT_NAMESPACES_ONLY_LIVE_CONFIG_NOT_READ",
+    "worker_identity":  "LISTENER_NOT_OBSERVED",
+    "active_archive":  {
+                           "path_state":  "MISSING_ANCESTOR_ONLY",
+                           "acl_scope":  "EXISTING_ANCESTOR_ONLY",
+                           "acl":  {
+                                       "state":  "ACL_RULES_OBSERVED_EFFECTIVE_ACCESS_NOT_ASSESSED",
+                                       "owner_class":  "OTHER_PRINCIPAL_REVIEW",
+                                       "inheritance_protected":  false,
+                                       "rule_count":  8,
+                                       "broad_allow_count":  4,
+                                       "other_allow_count":  0,
+                                       "observed_worker_allow_count":  0,
+                                       "rules":  [
+                                                     {
+                                                         "principal_class":  "BUILTIN_ADMINISTRATORS",
+                                                         "type":  "Allow",
+                                                         "rights":  "FullControl",
+                                                         "inherited":  true,
+                                                         "inheritance":  "None",
+                                                         "propagation":  "None"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BUILTIN_ADMINISTRATORS",
+                                                         "type":  "Allow",
+                                                         "rights":  "268435456",
+                                                         "inherited":  true,
+                                                         "inheritance":  "ContainerInherit, ObjectInherit",
+                                                         "propagation":  "InheritOnly"
+                                                     },
+                                                     {
+                                                         "principal_class":  "SYSTEM",
+                                                         "type":  "Allow",
+                                                         "rights":  "FullControl",
+                                                         "inherited":  true,
+                                                         "inheritance":  "None",
+                                                         "propagation":  "None"
+                                                     },
+                                                     {
+                                                         "principal_class":  "SYSTEM",
+                                                         "type":  "Allow",
+                                                         "rights":  "268435456",
+                                                         "inherited":  true,
+                                                         "inheritance":  "ContainerInherit, ObjectInherit",
+                                                         "propagation":  "InheritOnly"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BROAD_OR_UNTRUSTED_GROUP",
+                                                         "type":  "Allow",
+                                                         "rights":  "Modify, Synchronize",
+                                                         "inherited":  true,
+                                                         "inheritance":  "None",
+                                                         "propagation":  "None"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BROAD_OR_UNTRUSTED_GROUP",
+                                                         "type":  "Allow",
+                                                         "rights":  "-536805376",
+                                                         "inherited":  true,
+                                                         "inheritance":  "ContainerInherit, ObjectInherit",
+                                                         "propagation":  "InheritOnly"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BROAD_OR_UNTRUSTED_GROUP",
+                                                         "type":  "Allow",
+                                                         "rights":  "ReadAndExecute, Synchronize",
+                                                         "inherited":  true,
+                                                         "inheritance":  "None",
+                                                         "propagation":  "None"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BROAD_OR_UNTRUSTED_GROUP",
+                                                         "type":  "Allow",
+                                                         "rights":  "-1610612736",
+                                                         "inherited":  true,
+                                                         "inheritance":  "ContainerInherit, ObjectInherit",
+                                                         "propagation":  "InheritOnly"
+                                                     }
+                                                 ]
+                                   },
+                           "volume":  {
+                                          "state":  "LOCAL_VOLUME_OBSERVED",
+                                          "filesystem":  "NTFS",
+                                          "size_bytes":  1000202039296,
+                                          "free_bytes":  222887104512,
+                                          "disk_number":  0,
+                                          "bus_type":  "RAID",
+                                          "health":  "Healthy"
+                                      }
+                       },
+    "logical_backup":  {
+                           "path_state":  "MISSING_ANCESTOR_ONLY",
+                           "acl_scope":  "EXISTING_ANCESTOR_ONLY",
+                           "acl":  {
+                                       "state":  "ACL_RULES_OBSERVED_EFFECTIVE_ACCESS_NOT_ASSESSED",
+                                       "owner_class":  "OTHER_PRINCIPAL_REVIEW",
+                                       "inheritance_protected":  false,
+                                       "rule_count":  8,
+                                       "broad_allow_count":  4,
+                                       "other_allow_count":  0,
+                                       "observed_worker_allow_count":  0,
+                                       "rules":  [
+                                                     {
+                                                         "principal_class":  "BUILTIN_ADMINISTRATORS",
+                                                         "type":  "Allow",
+                                                         "rights":  "FullControl",
+                                                         "inherited":  true,
+                                                         "inheritance":  "None",
+                                                         "propagation":  "None"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BUILTIN_ADMINISTRATORS",
+                                                         "type":  "Allow",
+                                                         "rights":  "268435456",
+                                                         "inherited":  true,
+                                                         "inheritance":  "ContainerInherit, ObjectInherit",
+                                                         "propagation":  "InheritOnly"
+                                                     },
+                                                     {
+                                                         "principal_class":  "SYSTEM",
+                                                         "type":  "Allow",
+                                                         "rights":  "FullControl",
+                                                         "inherited":  true,
+                                                         "inheritance":  "None",
+                                                         "propagation":  "None"
+                                                     },
+                                                     {
+                                                         "principal_class":  "SYSTEM",
+                                                         "type":  "Allow",
+                                                         "rights":  "268435456",
+                                                         "inherited":  true,
+                                                         "inheritance":  "ContainerInherit, ObjectInherit",
+                                                         "propagation":  "InheritOnly"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BROAD_OR_UNTRUSTED_GROUP",
+                                                         "type":  "Allow",
+                                                         "rights":  "Modify, Synchronize",
+                                                         "inherited":  true,
+                                                         "inheritance":  "None",
+                                                         "propagation":  "None"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BROAD_OR_UNTRUSTED_GROUP",
+                                                         "type":  "Allow",
+                                                         "rights":  "-536805376",
+                                                         "inherited":  true,
+                                                         "inheritance":  "ContainerInherit, ObjectInherit",
+                                                         "propagation":  "InheritOnly"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BROAD_OR_UNTRUSTED_GROUP",
+                                                         "type":  "Allow",
+                                                         "rights":  "ReadAndExecute, Synchronize",
+                                                         "inherited":  true,
+                                                         "inheritance":  "None",
+                                                         "propagation":  "None"
+                                                     },
+                                                     {
+                                                         "principal_class":  "BROAD_OR_UNTRUSTED_GROUP",
+                                                         "type":  "Allow",
+                                                         "rights":  "-1610612736",
+                                                         "inherited":  true,
+                                                         "inheritance":  "ContainerInherit, ObjectInherit",
+                                                         "propagation":  "InheritOnly"
+                                                     }
+                                                 ]
+                                   },
+                           "volume":  {
+                                          "state":  "LOCAL_VOLUME_OBSERVED",
+                                          "filesystem":  "NTFS",
+                                          "size_bytes":  1000202039296,
+                                          "free_bytes":  222887104512,
+                                          "disk_number":  0,
+                                          "bus_type":  "RAID",
+                                          "health":  "Healthy"
+                                      }
+                       },
+    "independent_backup":  {
+                               "path_state":  "NOT_SELECTED"
+                           },
+    "physical_disk_relationship":  "NOT_ASSESSED",
+    "malware_protection":  {
+                               "state":  "DEFENDER_STATUS_OBSERVED_NOT_FILE_SCAN",
+                               "antivirus_enabled":  true,
+                               "realtime_enabled":  true,
+                               "signature_age_days":  0
+                           },
+    "quota_and_retention_policy":  "NOT_APPROVED_OR_READ",
+    "rights_and_scan_policy":  "NOT_APPROVED_OR_READ",
+    "off_disk_encryption_restore_drill":  "NOT_ASSESSED",
+    "owner_runtime_mutation":  "NONE",
+    "numeric_admission":  0,
+    "production_admission":  "DENIED"
+}

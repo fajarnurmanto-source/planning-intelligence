@@ -32,3 +32,10 @@
 .pi-pxt-evidence .r70b-provenance summary{cursor:pointer;padding:8px 0;font-weight:650}
 .pi-pxt-evidence #r70b-reload:disabled{opacity:.65;cursor:wait}
 @media(max-width:850px){.pi-pxt-evidence .reg-trace-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pi-pxt-evidence .r70b-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Archive controls must shrink within the mobile Evidence workspace. */
+.pi-pxt-evidence #document-evidence-upload{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.pi-pxt-evidence #document-evidence-upload label{display:block;min-width:0;overflow-wrap:anywhere}
+.pi-pxt-evidence #document-evidence-upload input:not([type=checkbox]),.pi-pxt-evidence #document-evidence-upload select{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;font:inherit;color:var(--pi-text);background:#fff;border:1px solid var(--pi-border);border-radius:8px}
+.pi-pxt-evidence #document-evidence-upload button{justify-self:start;max-width:100%;white-space:normal}
+.pi-pxt-evidence #document-evidence-result,.pi-pxt-evidence #document-evidence-state{min-width:0;overflow-wrap:anywhere}

@@ -1,0 +1,34 @@
+name: PI Windows visual package candidate qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-windows-visual-package-qualification.yml'
+      - 'scripts/pi-windows-visual-package-qualification.py'
+      - 'qualification/core-completion-20261205/windows/requirements-win-amd64-py314-candidate.lock'
+      - 'scripts/pi-raster-grid.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-visual-package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.14.7'
+          architecture: x64
+      - name: Isolated wheel and existing grid qualification
+        shell: pwsh
+        run: python -I -B scripts/pi-windows-visual-package-qualification.py
+      - name: Retain bounded native inventory and compatibility receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-windows-visual-package-candidate
+          path: ${{ runner.temp }}/pi-visual-package-candidate.json
+          if-no-files-found: error
+          retention-days: 30

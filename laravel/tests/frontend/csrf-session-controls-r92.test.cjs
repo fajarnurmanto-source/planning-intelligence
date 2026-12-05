@@ -25,12 +25,14 @@ test('R92 logout sends Laravel CSRF header and session cookies without exposing 
     addEventListener(name, fn) {
       if (name === 'DOMContentLoaded') domReady = fn
     },
+    createElementNS(namespace,tag) { assert.equal(namespace,'http://www.w3.org/2000/svg');return this.createElement(tag) },
     createElement(tag) {
       return {
         tag,
         children: [],
         style: {},
-        setAttribute() {},
+        attributes:{},
+        setAttribute(k,v) {this.attributes[k]=v},
         addEventListener() {},
         append(...children) { this.children.push(...children) },
       }
@@ -58,6 +60,12 @@ test('R92 logout sends Laravel CSRF header and session cookies without exposing 
   await new Promise(setImmediate)
   assert.equal(header.children.length,1)
   const menu=header.children[0]
+  const search=menu.children.find(child=>child.className==='pi-search-icon')
+  assert.ok(search)
+  assert.equal(search.attributes['aria-label'],'Cari di PI (Ctrl+K)')
+  assert.equal(search.children[0].tag,'svg')
+  assert.equal(search.children[0].attributes['aria-hidden'],'true')
+  assert.equal(search.children[0].children.length,2)
   const button=menu.children.find(child => child.tag === 'button' && child.textContent === 'Keluar')
   assert.ok(button)
   await button.onclick()

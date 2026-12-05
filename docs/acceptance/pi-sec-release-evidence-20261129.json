@@ -1,0 +1,42 @@
+{
+  "schema": "PI_SEC_RELEASE_EVIDENCE_V1",
+  "candidate": "224a9c37bd424da16e9dd9080ae81a392873f272",
+  "distribution_commit": "dda7059be7cce4da3998114b50214691916dc105",
+  "regression_run": 46200234495,
+  "distribution_run": 46200748076,
+  "local_platform": "OWNER_REPORTED_PASS",
+  "source_blobs": "OWNER_REPORTED_4_OF_4_PASS",
+  "packages": [
+    {
+      "name": "http-foundation",
+      "files": 120,
+      "ref": "8061f6d6b6ec8fc5075b5f39c8ddca83110da9c6",
+      "zip": "9db90649b827c6e38cb4f74cb8f2418126bd610e65e3a9cdf5f629ccb4af63cf",
+      "manifest": "a5ac80c52c924a946480f6fd4d79a950ba30aba98383a6fa72e73839ed07b7bd"
+    },
+    {
+      "name": "http-kernel",
+      "files": 182,
+      "ref": "cd6146b67375122b050c25cfb1a49b6fe6fc4adb",
+      "zip": "f529a9939f1600c3e3a194c6ecc0af4b599887ad409b9efe49c4ec02265b0626",
+      "manifest": "8c0938d25e4fb5968d15d293e8ccc7297c1c92e240125cd9c75a5d76200e4b06"
+    },
+    {
+      "name": "mailer",
+      "files": 68,
+      "ref": "535515ab0bdc7efbfb7161fe23c6bf7434e26b93",
+      "zip": "0341c9342db65e3bee71657d6a9776e189602909cd2f01966789986e56426e3c",
+      "manifest": "abe8232e527fd15015d097668caeb6470e7a3d2922db0700189ad4184031d12e"
+    },
+    {
+      "name": "routing",
+      "files": 79,
+      "ref": "55df7515cdd7769113e46dbeba7942c1ccab8590",
+      "zip": "7103fc078dfe90c7ddcd7d495ade384e601736daa91fd7928596799787657fef",
+      "manifest": "3102d7be10e995dc2049237c36b3c31509f841b6e9b7e89c2a1da2535723052d"
+    }
+  ],
+  "deployment": "NOT_PERFORMED",
+  "malware_certification": "NOT_ESTABLISHED",
+  "production_admission": "DENIED"
+}

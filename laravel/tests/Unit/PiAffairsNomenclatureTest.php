@@ -64,4 +64,48 @@ final class PiAffairsNomenclatureTest extends TestCase
             'locator' => 'QA',
         ]]);
     }
+    public function test_year_selection_and_version_ambiguity_are_independent_of_seed_order(): void
+    {
+        $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
+        $item=$data['nomenclature'][3];
+        $older=array_replace($item,['year'=>2025,'version'=>'QA_OLDER','label'=>'Historical label']);
+        $variant=array_replace($item,['version'=>'QA_OTHER_2026','label'=>'Different representation']);
+        $data['nomenclature']=[$older,...$data['nomenclature']];
+        $p=tempnam(sys_get_temp_dir(),'pi-affair-');
+        try {
+            file_put_contents($p,json_encode($data,JSON_THROW_ON_ERROR));
+            $s=new AffairFirstNomenclature($p);
+            $r=$s->classify($item['code'],2026);
+            self::assertSame('EXACT_LOCAL_OBSERVATION',$r['status']);
+            self::assertSame($item['version'],$r['match']['version']);
+            self::assertCount(1,$r['other_year_observations']);
+            $r=$s->classify($item['code'],2027);
+            self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$r['status']);
+            self::assertNull($r['match']);
+            self::assertSame([],$r['sectoral_discovery_candidates']);
+            $data['nomenclature'][]=$variant;
+            foreach([$data['nomenclature'],array_reverse($data['nomenclature'])] as $rows){
+                $data['nomenclature']=$rows;
+                file_put_contents($p,json_encode($data,JSON_THROW_ON_ERROR));
+                $r=$s->classify($item['code'],2026);
+                self::assertSame('VERSION_SCOPE_REVIEW_REQUIRED',$r['status']);
+                self::assertNull($r['match']);
+                self::assertCount(2,$r['same_year_candidates']);
+                self::assertSame([],$r['sectoral_discovery_candidates']);
+                self::assertSame('DENIED',$r['production_admission']);
+            }
+            // A longer prefix from another period must not defeat a shorter
+            // prefix in the requested year. Use the valid six-segment shape.
+            $program=array_replace($data['nomenclature'][0],[
+                'code'=>'2.11.11','year'=>2025,'version'=>'QA_OLDER_PROGRAM',
+                'level'=>'PROGRAM','parent_code'=>'2.11','label'=>'Historical program']);
+            $data['nomenclature'][]=$program;
+            file_put_contents($p,json_encode($data,JSON_THROW_ON_ERROR));
+            $r=$s->classify('2.11.11.2.01.9999',2025);
+            self::assertSame('PARENT_PREFIX_CANDIDATE',$r['status']);
+            self::assertSame('QA_OLDER_PROGRAM',$r['match']['version']);
+            self::assertSame('2.11.11',$r['match']['code']);
+        } finally {if(is_file($p))unlink($p);}
+    }
+
 }

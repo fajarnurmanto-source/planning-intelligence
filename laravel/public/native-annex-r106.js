@@ -57,14 +57,68 @@ function pdfLink(source,page,label){
  a.href='/api/qa-superior-r106/annex-pdf?source='+source+'#page='+encodeURIComponent(page);
  a.target='_blank';a.rel='noopener noreferrer';return a;
 }
+const stageLabels={
+ SOURCE_GUARD:'Memeriksa ketersediaan dan izin sumber',
+ BASE_VERIFYING:'Memverifikasi integritas dokumen awal',
+ BASE_EXTRACTING:'Mengekstrak teks dokumen awal',
+ BASE_RECONSTRUCTING:'Merekonstruksi tabel dokumen awal',
+ BASE_RECONSTRUCTED:'Tabel dokumen awal ditemukan',
+ CHANGE_VERIFYING:'Memverifikasi integritas dokumen perubahan',
+ CHANGE_EXTRACTING:'Mengekstrak teks dokumen perubahan',
+ CHANGE_RECONSTRUCTING:'Merekonstruksi tabel dokumen perubahan',
+ CHANGE_RECONSTRUCTED:'Tabel dokumen perubahan ditemukan',
+ RECONCILING:'Merekonsiliasi kedua dokumen',
+ RECONCILED:'Rekonsiliasi selesai; menunggu validasi hasil'
+};
+async function readReview(response,signal,onStage){
+ if(!response.headers?.get('Content-Type')?.toLowerCase().startsWith('application/x-ndjson'))return response.json();
+ if(!response.body?.getReader)hold();
+ const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+ let buffer='',result=null,terminal=false,last=-1,total=0;
+ const ordered=Object.keys(stageLabels);
+ function line(raw){
+  if(terminal||!raw||raw.length>2_000_000)hold();
+  const event=JSON.parse(raw);
+  if(event.type==='stage'){
+   const index=ordered.indexOf(event.stage);
+   if(index!==last+1)hold();
+   last=index;onStage(stageLabels[event.stage]);return;
+  }
+  if(event.type==='hold'&&event.numeric_admission===0&&event.production_admission==='DENIED'){
+   throw Error('Bukti PDF lokal atau pemeriksa belum tersedia. Hasil ditahan');
+  }
+  if(event.type!=='result'||last!==ordered.length-1)hold();
+  result=event.data;terminal=true;
+ }
+ try{
+  for(;;){
+   if(signal.aborted)hold();
+   const chunk=await reader.read();
+   if(chunk.done)break;
+   total+=chunk.value.byteLength;if(total>2_000_000)hold();
+   buffer+=decoder.decode(chunk.value,{stream:true});
+   let end;
+   while((end=buffer.indexOf('\n'))>=0){line(buffer.slice(0,end));buffer=buffer.slice(end+1)}
+  }
+  buffer+=decoder.decode();
+  if(buffer!==''||!terminal||signal.aborted)hold();
+  return result;
+ }finally{try{await reader.cancel()}catch(_){}reader.releaseLock()}
+}
 let busy=false;
 button.addEventListener('click',async()=>{
  if(busy)return;
  busy=true;let committing=false;button.disabled=true;status.textContent='Memeriksa bukti PDF lokal...';
+ const controller=new AbortController();const started=Date.now();
+ status.setAttribute('aria-live','polite');button.setAttribute('aria-busy','true');
+ let activeStage='Menunggu status dari pemeriksa';
+ const updateStage=()=>{status.textContent=activeStage+' · '+Math.floor((Date.now()-started)/1000)+' detik.'};
+ const ticker=setInterval(updateStage,5000);
+ const timeout=setTimeout(()=>controller.abort(),420000);
  summary.textContent='';body.replaceChildren();links.replaceChildren();
  try{
   const response=await fetch('/api/qa-superior-r106/annex-fiscal-review',
-   {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+   {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/x-ndjson'},signal:controller.signal});
   if(!response.ok){
    const messages={401:'Silakan login di PI',403:'Akses pemeriksaan ditolak',419:'Sesi pemeriksaan berakhir',
     422:'Parameter pemeriksaan tidak valid',429:'Batas pemeriksaan sementara tercapai',
@@ -74,7 +128,9 @@ button.addEventListener('click',async()=>{
     ? ' Coba lagi setelah '+Number(retry)+' detik.' : '';
    throw Error((messages[response.status]||'Pemeriksaan tidak dapat diselesaikan')+' (HTTP '+response.status+').'+delay);
   }
-  const data=checked(await response.json());
+  const data=checked(await readReview(response,controller.signal,label=>{activeStage=label;updateStage()}));
+  if(controller.signal.aborted)hold();
+  clearInterval(ticker);status.textContent='Memvalidasi enam rekening dan rujukan halaman…';
   // Stage every row before displaying any evidence. No partial output on rejection.
   const stagedLinks=[],stagedRows=[];
   for(const [key,instrument,sha,label,identityId] of sources){
@@ -101,9 +157,10 @@ button.addEventListener('click',async()=>{
   status.textContent='Enam rekening kandidat ditemukan. Perubahan lanjutan, kewenangan dan angka belum disahkan.';
  }catch(error){
   if(committing){summary.textContent='';body.replaceChildren();links.replaceChildren();}
+  if(controller.signal.aborted){status.textContent='Batas tunggu tercapai. Hasil tidak ditampilkan; pemeriksaan server mungkin masih berlangsung. Periksa kembali sebelum mencoba ulang.';return;}
   const msg=error?.message||'';
   status.textContent=/^(Silakan login di PI|Akses pemeriksaan ditolak|Sesi pemeriksaan berakhir|Parameter pemeriksaan tidak valid|Batas pemeriksaan sementara tercapai|Bukti PDF lokal atau pemeriksa belum tersedia|Pemeriksaan tidak dapat diselesaikan|Kontrak bukti R106 tidak sesuai)/.test(msg)?msg:'Bukti belum dapat diperiksa. Periksa arsip atau jalankan pemeriksaan kembali. Tidak ada hasil yang disahkan.';
  }
- finally{busy=false;button.disabled=false;}
+ finally{clearInterval(ticker);clearTimeout(timeout);busy=false;button.disabled=false;button.setAttribute('aria-busy','false');}
 });
 })();

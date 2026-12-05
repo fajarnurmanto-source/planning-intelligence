@@ -1,0 +1,17 @@
+{
+  "schema": "PI_VISUAL_PACKAGE_RESTORE_VALIDATION_V1",
+  "state": "PASS_QA_ONLY_SECURITY_HOLD_RETAINED",
+  "method": "Exact explicit download-only lock; SHA256 before linking/scripts; offline native restore; hash-locked runtime wheels; existing pinned models",
+  "native_archives": 31,
+  "native_files_sha256_equal": 261,
+  "model_config_files_sha256_equal": 4,
+  "tesseract": "5.5.5",
+  "opencv": "4.14.0.94",
+  "numpy": "2.5.5",
+  "pip_check": "PASS",
+  "pillow_runtime": false,
+  "production_mutation": "NONE",
+  "renderer": "NOT_RESTORED_NOT_APPROVED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

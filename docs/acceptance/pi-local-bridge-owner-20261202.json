@@ -1,0 +1,29 @@
+{
+  "schema": "PI_LOCAL_BRIDGE_OWNER_ACCEPTANCE_V1",
+  "scope": "MANUAL_QA_BENCHMARK_ONLY",
+  "commit": "c9336f26386ada88ceab7232b58e524f897d61fd",
+  "ci_run": 46821711584,
+  "owner_reported": {
+    "syntax": "PASS",
+    "static_contract": "PASS",
+    "php_version": "8.5.12",
+    "php_sha256": "AF0B3747753D2C1DB2C9709B10BF714F49820366810772BC417AEBD30CCAE8D9",
+    "operator_authorization": "YES",
+    "runner": "EXECUTED",
+    "receipt_sha256": "62ACD4E90CF0735F1D8AD633C52179EEA491F31BC8F31A9B3D43EF014625CD52",
+    "physical_pages": 141,
+    "word_count": 43571,
+    "mapped_words": 4837,
+    "held_words": 38734,
+    "candidate_money_cells": 156,
+    "baseline_count_guard": true
+  },
+  "receipt_independent_verification": "NOT_PERFORMED",
+  "vertical_recovery_count_delta": 0,
+  "semantic_accuracy": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "os_sandbox": "NOT_PROVEN",
+  "automatic_receipt_transport": "NOT_IMPLEMENTED",
+  "manual_runner_acceptance": "PASS"
+}

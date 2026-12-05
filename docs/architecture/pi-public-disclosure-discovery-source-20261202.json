@@ -1,0 +1,77 @@
+{
+  "schema": "PI_PUBLIC_DISCLOSURE_DISCOVERY_SEED_V1",
+  "status": "SEED_REGISTERED_ADAPTER_NOT_IMPLEMENTED",
+  "observed_on": "2026-12-02",
+  "seeds": [
+    {
+      "jurisdiction": "Kota Yogyakarta",
+      "publisher": "Pemerintah Kota Yogyakarta",
+      "url": "https://jogjakota.go.id/ipkd",
+      "source_type": "OFFICIAL_PUBLIC_DISCLOSURE_INDEX",
+      "observed_sections": [
+        {
+          "index_year": 2025,
+          "document_rows": 19
+        },
+        {
+          "index_year": 2024,
+          "document_rows": 16
+        }
+      ],
+      "observed_columns": [
+        "Dokumen",
+        "Tanggal Penetapan",
+        "Tanggal Unggah",
+        "Unduh File"
+      ],
+      "priority_types": [
+        "RPJMD",
+        "RKPD",
+        "RENJA-PD",
+        "KUA",
+        "PPAS",
+        "PERKADA_PENJABARAN_APBD",
+        "PERDA_APBD",
+        "PERDA_PERUBAHAN_APBD",
+        "DPA_SKPD",
+        "LKPD",
+        "PERTANGGUNGJAWABAN_APBD",
+        "OPINI_BPK",
+        "LAKIP",
+        "RUP",
+        "KEM_PPKF"
+      ],
+      "observed_link_hosts": [
+        "ppid-files.jogjakota.go.id",
+        "bpkad.jogjakota.go.id",
+        "tapem.jogjakota.go.id",
+        "jdih.jogjakota.go.id",
+        "sirup.lkpp.go.id",
+        "cloud.jogjakota.go.id"
+      ]
+    }
+  ],
+  "discovery_policy": {
+    "index_year_is_not_document_fiscal_year": true,
+    "retain_index_url_and_exact_label": true,
+    "retain_declared_adoption_and_upload_dates": true,
+    "follow_only_qualified_public_links": true,
+    "verify_redirect_and_destination_host": true,
+    "verify_media_type_size_hash": true,
+    "landing_page_is_not_document": true,
+    "record_document_year_and_version_from_content": true,
+    "distinct_publication_and_legal_effect": true,
+    "duplicate_hash_does_not_erase_provenance": true,
+    "rights_and_access_review_required": true,
+    "no_paid_api_or_billing": true,
+    "numeric_admission": "DENIED",
+    "production_admission": "DENIED"
+  },
+  "next": [
+    "qualify official PPID financial transparency and IPKD indexes across jurisdictions",
+    "implement bounded index parser separate from generic table ingestion",
+    "resolve official document landing pages and direct downloads",
+    "classify and reconcile fiscal year, instrument stage and version",
+    "feed qualified documents into universal acquisition queue"
+  ]
+}

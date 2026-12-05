@@ -1,0 +1,58 @@
+name: PI complex official Office qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-complex-office-qualification.yml'
+      - 'scripts/pi-complex-office-qualification.py'
+      - 'scripts/pi-real-structured-semantic.php'
+      - 'laravel/app/Services/Pi/Development/UniversalStructuredAcquisition.php'
+      - 'laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  complex-office:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Independent exact physical cell and merge range benchmark
+        run: python3 scripts/pi-complex-office-qualification.py "$RUNNER_TEMP"
+  real-semantic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Independent public selected semantic tuples
+        run: |
+          set -eu
+          url='https://www.medanamplas.medan.go.id/menu/Program/lkjip-kecamatan-medan-amplas-tahun-2025.html'
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 8000000 -o "$RUNNER_TEMP/medan.html" "$url" || { echo 'PI_MEDAN_SEMANTIC=EXTERNAL_SOURCE_HOLD'; exit 1; }
+          php scripts/pi-real-structured-semantic.php "$RUNNER_TEMP/medan.html" > "$RUNNER_TEMP/medan.json"
+          python3 - "$RUNNER_TEMP/medan.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]));ref=json.load(open('docs/acceptance/pi-medan-amplas-semantic-reference-v1.json'))
+          norm=lambda x:' '.join((x or '').split()).casefold()
+          actual=r['relations'];exact=missing=mismatch=0
+          for label,role,year,unit,raw in ref['expected']:
+              candidates=[x for x in actual if norm(x['indicator_raw'])==norm(label) and x['role_candidate']==role and x['year_candidate']==year]
+              if len(candidates)!=1:missing+=1;continue
+              x=candidates[0]
+              if x['unit_candidate']==unit and norm(x['raw'])==norm(raw) and x['state']=='EXPLICIT_HEADER_CONTEXT_CANDIDATE' and x['numeric_value'] is None:exact+=1
+              else:mismatch+=1
+          negative=sum(x['role_candidate']==ref['negative_role'] for x in actual)
+          out=dict(source_sha256=r['source_sha256'],state=r['state'],expected=len(ref['expected']),exact=exact,missing=missing,mismatch=mismatch,negative_false_positive=negative,relation_count=len(actual),held_tables=len(r.get('acquisition_table_holds',[])),numeric_admission=r['numeric_admission'],production_admission=r['production_admission'])
+          print('PI_MEDAN_SEMANTIC='+json.dumps(out),flush=True)
+          assert exact==len(ref['expected']) and negative==0 and r['numeric_admission']==0 and r['production_admission']=='DENIED'
+          PY

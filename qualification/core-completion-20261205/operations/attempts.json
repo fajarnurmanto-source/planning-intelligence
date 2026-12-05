@@ -1,0 +1,25 @@
+{
+  "schema": "PI_ARCHIVE_QUALIFICATION_ATTEMPTS_V1",
+  "final": "PASS",
+  "intermediate_failures": [
+    {
+      "scope": "New separate backup disk test fixture",
+      "cause": "Storage::fake does not define filesystems disk driver config",
+      "resolution": "Set local driver explicitly in test; preserve strict production driver guard"
+    },
+    {
+      "scope": "Windows repeated fake upload fixtures",
+      "cause": "UploadedFile fake tmpfile remains open/delete-pending during quota scan",
+      "resolution": "Closed temporary UploadedFile test fixture; no quota bypass"
+    },
+    {
+      "scope": "Official full catalogue qualification",
+      "cause": "Process default128MiB exhausted while encoding real catalogue",
+      "resolution": "Qualification process only768MiB; protected runtime unchanged"
+    }
+  ],
+  "raw_local_failure_log": "focused.json (preserved locally, excluded to avoid raw stack/response data in Git)",
+  "regression": "300 tests;299 passed;2188 assertions;1 POSIX-only skip;0 failures/errors",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

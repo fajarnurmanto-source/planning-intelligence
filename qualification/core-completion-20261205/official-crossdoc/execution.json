@@ -1,0 +1,26 @@
+{
+  "schema": "PI_OFFICIAL_CROSSDOC_EXECUTION_RECEIPT_V1",
+  "observed_at": "2026-12-05T09:02:37.3267453Z",
+  "result": "PASS",
+  "tests": 1,
+  "assertions": 25,
+  "duration_ms": 3254,
+  "php": "8.5.12 NTS Visual C++ 2022 x64",
+  "php_memory_limit_process_only": "768M",
+  "phpunit_config": "laravel/phpunit.xml",
+  "protected_runtime_changed": false,
+  "original_hashes_after_match": true,
+  "reference_frozen_before_prediction": true,
+  "public_target_download_hash_matches_existing_local_original": true,
+  "engine_changes": "NONE",
+  "helper_sha256": "3F310311C6AB359302BB24D9E77D26AD77671B33463A696807F580F9FECAC754",
+  "http_receipt_sha256": "E80FBA27ECAEF573605E86BC56D0B5ED5F96287D05F126B1880C2FD511C22C29",
+  "frozen_reference_sha256": "CE01B34ECA79720EC925ED9E0F3ECECFB5D681F8A7D468327522437548BD3FA3",
+  "limits": [
+    "selected1/1 only",
+    "other8relations not independently scored",
+    "no legal applicability or calibrated semantic accuracy",
+    "no protected owner runtime acceptance",
+    "source binaries remain QA only"
+  ]
+}

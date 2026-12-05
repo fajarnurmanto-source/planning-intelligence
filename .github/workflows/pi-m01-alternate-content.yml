@@ -1,0 +1,50 @@
+name: PI M01 focused alternate instrument identity
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-m01-alternate-content.yml'
+      - 'scripts/pi-m01-alternate-content.php'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies
+        working-directory: laravel
+        run: |
+          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Acquire only the two observed official representations
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          PI_DISCOVERY_ENABLED: 'true'
+          PI_DISCOVERY_SCHEDULED: 'false'
+        run: |
+          set -eu
+          mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
+          export PI_M01_QA_ROOT="$(mktemp -d)"
+          echo "PI_M01_PAIR_ROOT=$PI_M01_QA_ROOT" >> "$GITHUB_ENV"
+          set -o pipefail
+          php scripts/pi-m01-real-acceptance.php identity-pair | tee "$RUNNER_TEMP/pi-m01-identity-pair.log"
+          grep -qx 'PI_M01_IDENTITY_PAIR_ACQUISITION=PASS' "$RUNNER_TEMP/pi-m01-identity-pair.log"
+      - name: Independently scan and compare pinned official instrument headers
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam poppler-utils
+          sudo systemctl stop clamav-freshclam.service || true
+          timeout 240 sudo freshclam --stdout
+          php scripts/pi-m01-alternate-content.php "$PI_M01_PAIR_ROOT"

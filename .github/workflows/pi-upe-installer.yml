@@ -1,0 +1,44 @@
+name: PI UPE installer static acceptance
+on:
+  push:
+    branches: [codex/pi-oss-qualification-20261129]
+    paths:
+      - 'scripts/pi-upe-release01.ps1'
+      - '.github/workflows/pi-upe-installer.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Windows PowerShell parser and pinned candidate assets
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $tokens=$null
+          $errors=$null
+          $ast=[System.Management.Automation.Language.Parser]::ParseFile((Join-Path $pwd 'scripts/pi-upe-release01.ps1'),[ref]$tokens,[ref]$errors)
+          if($errors.Count){$errors|Format-List;throw 'PI_UPE_PARSE_HOLD'}
+          $raw=Get-Content scripts/pi-upe-release01.ps1 -Raw
+          $matches=[regex]::Matches($raw,"(?m)^ '([^']+)'=@\('([a-f0-9]{40})','([a-f0-9]{40})'\)")
+          if($matches.Count -ne 7){throw 'PI_UPE_SCOPE_HOLD'}
+          foreach($m in $matches){
+            $path='laravel/public/'+$m.Groups[1].Value
+            $actual=(git rev-parse ('HEAD:'+$path)).Trim()
+            if($actual -cne $m.Groups[3].Value){throw "PI_UPE_CANDIDATE_HOLD:$path"}
+            if($LASTEXITCODE -ne 0){throw 'PI_UPE_GIT_OBJECT_HOLD'}
+            if($path.EndsWith('.js')){node --check $path;if($LASTEXITCODE -ne 0){throw 'PI_UPE_JS_HOLD'}}
+          }
+          Write-Host 'PI_UPE_INSTALLER_PARSE=PASS'
+          Write-Host 'PI_UPE_CANDIDATE_PINS=7/7_PASS'
+      - name: Isolated Windows replacement and rollback matrix
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $receipt=@(& ./scripts/pi-upe-release01.ps1 -SelfTest)
+          $receipt|Write-Host
+          if($receipt -notcontains 'PI_UPE_ROLLBACK_MATRIX=3/3_PASS'){throw 'PI_UPE_ROLLBACK_MATRIX_HOLD'}

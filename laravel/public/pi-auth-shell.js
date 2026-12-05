@@ -42,7 +42,12 @@
       } catch {button.textContent='Coba lagi';button.disabled=false}
     }
     const search=document.createElement('button')
-    search.type='button';search.textContent='Cari di PI';search.setAttribute('aria-label','Cari di PI (Ctrl+K)')
+    search.type='button';search.className='pi-search-icon';search.title='Cari di PI (Ctrl+K)';search.setAttribute('aria-label','Cari di PI (Ctrl+K)')
+    Object.assign(search.style,{display:'inline-flex',alignItems:'center',justifyContent:'center',width:'38px',height:'38px',minWidth:'38px',padding:'0',background:'transparent',color:'#106965',border:'1px solid #b9d1ce',borderRadius:'8px',boxSizing:'border-box',flexShrink:'0'})
+    const ns='http://www.w3.org/2000/svg'
+    const svg=document.createElementNS(ns,'svg');for(const [k,v] of Object.entries({width:'20',height:'20',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v)
+    const lens=document.createElementNS(ns,'circle');lens.setAttribute('cx','11');lens.setAttribute('cy','11');lens.setAttribute('r','7')
+    const handle=document.createElementNS(ns,'path');handle.setAttribute('d','m16 16 4 4');svg.append(lens,handle);search.append(svg)
     const dialog=document.createElement('dialog')
     dialog.setAttribute('aria-label','Pencarian PI')
     Object.assign(dialog.style,{width:'min(640px, 92vw)',maxHeight:'80vh',background:'#102e37',color:'#eaf8f3',border:'1px solid #39726d',borderRadius:'12px',padding:'20px',boxSizing:'border-box'})

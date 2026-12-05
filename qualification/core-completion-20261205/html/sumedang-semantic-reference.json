@@ -1,0 +1,203 @@
+{
+  "source_sha256": "9CF7B24E421E0B4770FE8A6225409DA5CAD0B70178965F7EC1D5B7B99317B285",
+  "document_id": "SUMEDANG",
+  "reference_kind": "AI_ASSISTED_INDEPENDENT",
+  "scope": "SELECTED_LOCATORS",
+  "method": "SOURCE_HTML_TABLE_REVIEW_FROZEN_BEFORE_PI_PREDICTION",
+  "expected": [
+    {
+      "value_locator": "html#table=1/row=2/column=4",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2019,
+      "unit_candidate": "POINT",
+      "raw": "70.39",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=2/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=2/column=5",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2020,
+      "unit_candidate": "POINT",
+      "raw": "75.59",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=2/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=2/column=6",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2021,
+      "unit_candidate": "POINT",
+      "raw": "80.20",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=2/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=2/column=7",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2022,
+      "unit_candidate": "POINT",
+      "raw": "85.10",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=2/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=2/column=8",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2023,
+      "unit_candidate": "POINT",
+      "raw": "90.00",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=2/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=3/column=4",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2019,
+      "unit_candidate": "POINT",
+      "raw": "70.39",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=3/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=3/column=5",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2020,
+      "unit_candidate": "POINT",
+      "raw": "75.59",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=3/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=3/column=6",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2021,
+      "unit_candidate": "POINT",
+      "raw": "80.20",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=3/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=3/column=7",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2022,
+      "unit_candidate": "POINT",
+      "raw": "85.10",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=3/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=3/column=8",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2023,
+      "unit_candidate": "POINT",
+      "raw": "90.00",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=3/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=4/column=4",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2019,
+      "unit_candidate": "POINT",
+      "raw": "70.39",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=4/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=4/column=5",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2020,
+      "unit_candidate": "POINT",
+      "raw": "75.59",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=4/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=4/column=6",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2021,
+      "unit_candidate": "POINT",
+      "raw": "80.20",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=4/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=4/column=7",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2022,
+      "unit_candidate": "POINT",
+      "raw": "85.10",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=4/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=4/column=8",
+      "indicator_raw": "indek kepuasan masyarakat",
+      "role_candidate": "TARGET",
+      "year_candidate": 2023,
+      "unit_candidate": "POINT",
+      "raw": "90.00",
+      "state": "EXPLICIT_HEADER_CONTEXT_CANDIDATE",
+      "expectation": "PRESENT",
+      "indicator_locator": "html#table=1/row=4/column=2",
+      "value_state": "NONEMPTY_RAW"
+    },
+    {
+      "value_locator": "html#table=1/row=2/column=1",
+      "expectation": "ABSENT"
+    },
+    {
+      "value_locator": "html#table=1/row=2/column=9",
+      "expectation": "ABSENT"
+    },
+    {
+      "value_locator": "html#table=1/row=2/column=11",
+      "expectation": "ABSENT"
+    }
+  ],
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

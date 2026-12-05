@@ -39,24 +39,29 @@ final class AffairFirstNomenclature
             throw new RuntimeException('INVALID_CODE_OR_YEAR');
         }
         $data = $this->load();
-        $exact = null;
-        $prefix = null;
+        // Resolve temporal scope before selecting a record. Registry order is
+        // not evidence of precedence or of a legal amendment.
+        $exactRows=[];$prefixRows=[];
         foreach ($data['nomenclature'] as $item) {
-            if ($item['code'] === $code) {
-                $exact = $item;
-                break;
-            }
-            if (str_starts_with($code, $item['code'].'.')
-                && ($prefix === null || strlen($item['code']) > strlen($prefix['code']))) {
-                $prefix = $item;
-            }
+            if ($item['code'] === $code) $exactRows[]=$item;
+            elseif (str_starts_with($code,$item['code'].'.')) $prefixRows[]=$item;
         }
-        $match = $exact ?? $prefix;
-        $status = $exact !== null
-            ? ($exact['year'] !== $year ? 'YEAR_SCOPE_REVIEW_REQUIRED'
-                : ($exact['status'] === 'PREFIX_DERIVED_REVIEW_REQUIRED'
-                    ? 'PREFIX_DERIVED_REVIEW_REQUIRED' : 'EXACT_LOCAL_OBSERVATION'))
-            : ($prefix !== null ? 'PARENT_PREFIX_CANDIDATE' : 'ABSTAIN_UNMAPPED');
+        $pool=$exactRows ?: $prefixRows;
+        $matchType=$exactRows?'EXACT':($prefixRows?'PREFIX':'NONE');
+        $sameYear=array_values(array_filter($pool,static fn($item)=>$item['year']===$year));
+        if ($matchType==='PREFIX' && $sameYear) {
+            $length=max(array_map(static fn($item)=>strlen($item['code']),$sameYear));
+            $sameYear=array_values(array_filter($sameYear,static fn($item)=>strlen($item['code'])===$length));
+        }
+        $sort=static function(array $a,array $b):int {
+            return [$a['year'],$a['version'],$a['code']] <=> [$b['year'],$b['version'],$b['code']];
+        };
+        usort($sameYear,$sort);usort($pool,$sort);
+        $match=count($sameYear)===1?$sameYear[0]:null;
+        $status= !$pool?'ABSTAIN_UNMAPPED':(!$sameYear?'YEAR_SCOPE_REVIEW_REQUIRED':
+            (count($sameYear)>1?'VERSION_SCOPE_REVIEW_REQUIRED':
+            ($matchType==='PREFIX'?'PARENT_PREFIX_CANDIDATE':
+            ($match['status']==='PREFIX_DERIVED_REVIEW_REQUIRED'?'PREFIX_DERIVED_REVIEW_REQUIRED':'EXACT_LOCAL_OBSERVATION'))));
         $sectoral = [];
         if ($match !== null) {
             foreach ($data['sectoral_triggers'] as $trigger) {
@@ -71,7 +76,9 @@ final class AffairFirstNomenclature
         return [
             'schema' => 'PI_AFFAIR_FIRST_CLASSIFICATION_V1',
             'code' => $code, 'document_year' => $year, 'status' => $status,
-            'match_type' => $exact !== null ? 'EXACT' : ($prefix !== null ? 'PREFIX' : 'NONE'),
+            'match_type' => $matchType,
+            'same_year_candidates' => $sameYear,
+            'other_year_observations' => array_values(array_filter($pool,static fn($item)=>$item['year']!==$year)),
             'match' => $match, 'sectoral_discovery_candidates' => $sectoral,
             'national_master_verified' => false, 'authority' => 'NOT_ASSESSED',
             'legal_applicability' => 'NOT_ASSESSED', 'production_admission' => 'DENIED',

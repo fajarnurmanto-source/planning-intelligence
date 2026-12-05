@@ -1,0 +1,179 @@
+name: PI raster table qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-raster-table-qualification.yml'
+      - 'scripts/pi-raster-grid.py'
+      - 'scripts/pi-raster-cell-ocr.py'
+      - 'scripts/pi-raster-table.php'
+      - 'scripts/pi-raster-table-fixture.py'
+      - 'laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php'
+      - 'laravel/app/Services/Pi/Development/VisualDocumentEvidence.php'
+      - 'laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  raster-table:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provision local open source engines in disposable runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-opencv python3-pil fonts-dejavu-core tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng poppler-utils
+          /usr/bin/python3 -c 'import cv2; print(cv2.__version__)'
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Actual OCR and independent authored table reference
+        run: |
+          set -eu
+          export PATH="/usr/bin:$PATH"
+          python3 scripts/pi-raster-table-fixture.py "$RUNNER_TEMP/ruled.png"
+          sha=$(sha256sum "$RUNNER_TEMP/ruled.png" | cut -d' ' -f1)
+          php scripts/pi-raster-table.php "$RUNNER_TEMP/ruled.png" "$sha" > "$RUNNER_TEMP/ruled.json"
+          python3 - <<'PY'
+          import os,json,pathlib
+          r=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'ruled.json').read_text())
+          print('PI_RASTER_FIXTURE_DIAGNOSTIC='+json.dumps({k:r.get(k) for k in ['state','reason','rows','columns','mapped_words','held_words','grid']}))
+          assert r['state']=='POSITION_CANDIDATE' and (r['rows'],r['columns'])==(3,3)
+          assert r['grid']['ocr_input_raster_sha256']==r['ocr_input_raster_sha256']!=r['raster_sha256']
+          assert r['grid']['removed_rule_pixels']>0
+          expected=['Indikator','Target 2026','Realisasi 2025','Dokumen','12 Laporan','10 Laporan','Paket','0 Paket','3 Paket']
+          actual=[c['text'] for c in r['cells']]
+          assert actual==expected,actual
+          assert r['mapped_words']+r['held_words']==r['word_count']
+          assert len(r['semantic']['relations'])==4
+          print('PI_RASTER_SEMANTIC_FIXTURE_DIAGNOSTIC='+json.dumps([{k:x.get(k) for k in ('role_candidate','year_candidate','unit_candidate','value_state','state')} for x in r['semantic']['relations']]))
+          assert [(x['role_candidate'],x['year_candidate'],x['unit_candidate']) for x in r['semantic']['relations']]==[('TARGET',2026,'LAPORAN'),('REALISASI',2025,'LAPORAN'),('TARGET',2026,'PAKET'),('REALISASI',2025,'PAKET')]
+          assert r['semantic']['relations'][2]['value_state']=='EXPLICIT_ZERO_WITH_UNIT_LEXEME'
+          assert all(x['state']=='EXPLICIT_HEADER_CONTEXT_CANDIDATE' for x in r['semantic']['relations'])
+          assert r['numeric_admission']==0 and r['production_admission']=='DENIED'
+          print('PI_RASTER_GRID_EXACT_FIXTURE=PASS:9 cells; 4 role/year/unit relations')
+          PY
+      - name: Actual merged raster table and explicit multilevel semantics
+        run: |
+          set -eu
+          export PATH="/usr/bin:$PATH"
+          sha=$(sha256sum "$RUNNER_TEMP/merged.png" | cut -d' ' -f1)
+          php scripts/pi-raster-table.php "$RUNNER_TEMP/merged.png" "$sha" > "$RUNNER_TEMP/merged.json"
+          python3 - <<'PY'
+          import os,json,pathlib
+          r=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'merged.json').read_text())
+          print('PI_MERGED_RASTER_DIAGNOSTIC='+json.dumps({k:r.get(k) for k in ('state','reason','rows','columns','mapped_words','held_words','grid')}))
+          assert r['state']=='POSITION_CANDIDATE'
+          assert (r['rows'],r['columns'])==(4,3)
+          expected=[(1,2,1,1,'Indikator'),(1,1,2,3,'Tahun 2026'),(2,2,2,2,'Target'),(2,2,3,3,'Realisasi'),(3,3,1,1,'Dokumen'),(3,3,2,2,'12 Laporan'),(3,3,3,3,'10 Laporan'),(4,4,1,1,'Paket'),(4,4,2,2,'0 Paket'),(4,4,3,3,'3 Paket')]
+          actual=[(c['row'],c['row_end'],c['column'],c['column_end'],c['text']) for c in r['cells']]
+          assert actual==expected,actual
+          assert r['mapped_words']+r['held_words']==r['word_count']
+          assert [(x['role_candidate'],x['year_candidate'],x['unit_candidate']) for x in r['semantic']['relations']]==[('TARGET',2026,'LAPORAN'),('REALISASI',2026,'LAPORAN'),('TARGET',2026,'PAKET'),('REALISASI',2026,'PAKET')]
+          assert all(x['state']=='EXPLICIT_HEADER_CONTEXT_CANDIDATE' for x in r['semantic']['relations'])
+          print('PI_MERGED_RASTER_EXACT_FIXTURE=PASS:10 physical cells; 4 relations')
+          PY
+      - name: Gunungkidul independent selected table reference probe
+        if: ${{ always() && !cancelled() }}
+        run: |
+          set -eu
+          export PATH="/usr/bin:$PATH"
+          ref=docs/acceptance/pi-gunungkidul-scanned-table-visual-reference-v1.json
+          url=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["source_url"])' "$ref")
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 75 --max-filesize 83886080 -o "$RUNNER_TEMP/gunungkidul.pdf" "$url" || { echo 'PI_GUNUNGKIDUL_TABLE=EXTERNAL_SOURCE_HOLD'; exit 0; }
+          sha=$(sha256sum "$RUNNER_TEMP/gunungkidul.pdf" | cut -d' ' -f1)
+          pages=$(pdfinfo "$RUNNER_TEMP/gunungkidul.pdf" | awk '/^Pages:/ {print $2}')
+          echo "PI_GUNUNGKIDUL_SOURCE_SHA=$sha PAGES=$pages"
+          [ "$sha" = ba65a1f5700187720a7f0712c1ad072168ed61dd81fa42b091410416c124c3cf ] || { echo 'PI_GUNUNGKIDUL_TABLE=SOURCE_VERSION_HOLD'; exit 0; }
+          [ "$pages" = 148 ] || { echo 'PI_GUNUNGKIDUL_TABLE=SOURCE_SCOPE_HOLD'; exit 0; }
+          for page in 81 83; do
+            php scripts/pi-raster-table.php "$RUNNER_TEMP/gunungkidul.pdf" "$sha" "$page" "$pages" --cell-view > "$RUNNER_TEMP/gunungkidul-$page.json" || { echo "PI_GUNUNGKIDUL_TABLE=ENGINE_HOLD:$page"; continue; }
+            python3 - "$RUNNER_TEMP/gunungkidul-$page.json" "$ref" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]));ref=json.load(open(sys.argv[2]))
+          sample=next(x for x in ref['samples'] if x['physical_page']==r['page'])
+          out={k:r.get(k) for k in ('page','state','reason','rows','columns','mapped_words','held_words','word_count')}
+          out['expected_selected_rows']=len(sample['selected_target_rows'])
+          out['reference_status']='NOT_COMPARED'
+          if r['state']=='POSITION_CANDIDATE':
+              cv=r.get('cell_view',{});pairs=r.get('target_pairs',{})
+              out['cell_view_state']=cv.get('state');out['cell_ocr_words']=cv.get('word_count')
+              out['reference_status']=pairs.get('state','CELL_VIEW_HOLD')
+              # Preserve whole-page evidence; diagnostics for public table cells only.
+              assert len(r['whole_page_inventory']['fragments'])==r['word_count']
+              assert r['mapped_words']+r['held_words']==r['word_count']
+              if pairs.get('state')=='TARGET_PAIRS_CANDIDATE_ONLY':
+                  actual=[((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in pairs['pairs']]
+                  expected=[(x['unit'].casefold(),x['raw']) for x in sample['selected_target_rows']]
+                  out['actual_selected_rows']=len(actual)
+                  out['exact_by_ordinal']=sum(a==b for a,b in zip(actual,expected))
+                  out['actual_pairs']=actual
+                  out['header_binding']={k:v['state'] for k,v in pairs.get('header_binding',{}).items()}
+                  out['numbering_band']=pairs.get('numbering_band',{}).get('state') if pairs.get('numbering_band') else None
+                  out['reference_status']='EXACT_SELECTED_SCOPE_PASS' if actual==expected and all(x['state']=='TARGET_POSITION_CANDIDATE' for x in pairs['pairs']) else 'SELECTED_SCOPE_MISMATCH_HOLD'
+              print('PI_GUNUNGKIDUL_HEADER_DIAGNOSTIC='+json.dumps([{'row':c['row'],'row_end':c['row_end'],'column':c['column'],'column_end':c['column_end'],'text':c['text'],'whole_page':c['whole_page_text']} for c in cv.get('cells',[]) if c['row']<=4 or c['column']>=r['columns']-1],ensure_ascii=False))
+          print('PI_GUNUNGKIDUL_TABLE='+json.dumps(out))
+          PY
+          done
+          # Explicit independent input profile: original grayscale crop, not
+          # a replacement for the existing cleaned view or a gold-selected winner.
+          php scripts/pi-raster-table.php "$RUNNER_TEMP/gunungkidul.pdf" "$sha" 81 "$pages" --original-cell-view > "$RUNNER_TEMP/gunungkidul-original-81.json" || { echo 'PI_GUNUNGKIDUL_ORIGINAL_VIEW=ENGINE_HOLD'; exit 0; }
+          python3 - "$RUNNER_TEMP/gunungkidul-original-81.json" "$RUNNER_TEMP/gunungkidul-81.json" "$ref" <<'PY'
+          import json,sys,pathlib
+          r=json.load(open(sys.argv[1]));prev_path=pathlib.Path(sys.argv[2]);ref=json.load(open(sys.argv[3]))
+          if not prev_path.exists() or not prev_path.stat().st_size:
+              print('PI_GUNUNGKIDUL_ORIGINAL_VIEW=BASELINE_HOLD');sys.exit(0)
+          prev=json.loads(prev_path.read_text())
+          if r['state']!='POSITION_CANDIDATE' or prev['state']!='POSITION_CANDIDATE':
+              print('PI_GUNUNGKIDUL_ORIGINAL_VIEW=GRID_HOLD');sys.exit(0)
+          cv=r.get('cell_view',{});old=prev.get('cell_view',{})
+          if cv.get('state')!='ALTERNATE_CANDIDATES_ONLY' or old.get('state')!='ALTERNATE_CANDIDATES_ONLY':
+              print('PI_GUNUNGKIDUL_ORIGINAL_VIEW=CELL_VIEW_HOLD');sys.exit(0)
+          assert cv['profile']=='ORIGINAL_GRAYSCALE' and cv['input_sha256']==r['raster_sha256']
+          assert cv['input_sha256']!=old['input_sha256'] and old['input_sha256']==r['ocr_input_raster_sha256']
+          assert r['source_sha256']==prev['source_sha256'] and r['raster_sha256']==prev['raster_sha256']
+          assert r['cells']==prev['cells'] and r['word_count']==prev['word_count']
+          assert r['numeric_admission']==0 and cv['numeric_admission']==0 and r['production_admission']=='DENIED'
+          assert all('/profile=ORIGINAL_GRAYSCALE/' in w['locator'] for c in cv['cells'] for w in c['crop_words'])
+          sample=next(x for x in ref['samples'] if x['physical_page']==81)
+          expected=[(x['unit'].casefold(),x['raw']) for x in sample['selected_target_rows']]
+          pairs=r.get('target_pairs',{});actual=[((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in pairs.get('pairs',[])]
+          old_pairs=[((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in prev.get('target_pairs',{}).get('pairs',[])]
+          # The independent reference describes physical rows 4–11; preserve
+          # the denominator even when a numbering band is not recognized.
+          physical_expected={n:v for n,v in enumerate(expected,4)}
+          old_by_row={x['row']:((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in prev.get('target_pairs',{}).get('pairs',[])}
+          new_by_row={x['row']:((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in pairs.get('pairs',[])}
+          old_exact=sum(old_by_row.get(n)==v for n,v in physical_expected.items())
+          new_exact=sum(new_by_row.get(n)==v for n,v in physical_expected.items())
+          assert len(new_by_row)==len(actual)
+          assert pairs.get('state')!='NUMBERING_BAND_REVIEW_HOLD' or not actual
+          print('PI_GUNUNGKIDUL_ORIGINAL_VIEW='+json.dumps(dict(page=81,expected=len(expected),old_exact=old_exact,new_exact=new_exact,
+              actual_pairs=actual,physical_rows=sorted(new_by_row),pair_state=pairs.get('state'),raw_input=cv['input_sha256'],cleaned_input=old['input_sha256'],
+              reference_status='EXACT_SELECTED_SCOPE_PASS' if actual==expected and all(x['state']=='TARGET_POSITION_CANDIDATE' for x in pairs['pairs']) else 'SELECTED_SCOPE_MISMATCH_HOLD',
+              automatic_winner_selection='NOT_PERFORMED',numeric_admission=0,production_admission='DENIED')))
+          print('PI_GUNUNGKIDUL_ORIGINAL_CELL_DIAGNOSTIC='+json.dumps([dict(row=c['row'],column=c['column'],raw_crop=c['text'],whole_page=c['whole_page_text']) for c in cv['cells'] if c['row']<=3 or c['column']>=r['columns']-1],ensure_ascii=False))
+          PY
+          rm -f "$RUNNER_TEMP/gunungkidul.pdf" "$RUNNER_TEMP"/gunungkidul-*.json
+      - name: Bounded official scan table probe on already acquired source identity
+        if: ${{ always() && !cancelled() }}
+        run: |
+          set -eu
+          export PATH="/usr/bin:$PATH"
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 60 --max-filesize 25000000 -o "$RUNNER_TEMP/kukar.pdf" 'https://sakip.kukarkab.go.id/uploads/dokumen/1747981003_IKI%20DP3A%202025.pdf' || { echo 'PI_REAL_RASTER_TABLE=EXTERNAL_SOURCE_HOLD'; exit 0; }
+          echo "55cd057d486fc030f864807c93e35eaa6aceee9515160c1d2b2d3c239092b182  $RUNNER_TEMP/kukar.pdf" | sha256sum --check --strict || { echo 'PI_REAL_RASTER_TABLE=SOURCE_VERSION_HOLD'; exit 0; }
+          for page in 12 13 14; do
+            php scripts/pi-raster-table.php "$RUNNER_TEMP/kukar.pdf" 55CD057D486FC030F864807C93E35EAA6ACEEE9515160C1D2B2D3C239092B182 "$page" 63 > "$RUNNER_TEMP/grid-$page.json" || { echo "PI_REAL_RASTER_TABLE=ENGINE_HOLD:$page"; continue; }
+            python3 - "$RUNNER_TEMP/grid-$page.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          print('PI_REAL_RASTER_TABLE='+json.dumps({k:r.get(k) for k in ('page','state','reason','rows','columns','mapped_words','held_words','word_count','numeric_admission','production_admission')}))
+          PY
+          done
+          rm -f "$RUNNER_TEMP/kukar.pdf" "$RUNNER_TEMP"/grid-*.json
+      - name: State scope
+        if: always()
+        run: echo 'CANDIDATE_ONLY; NO OWNER DEPLOYMENT; NO GOLD CLAIM'

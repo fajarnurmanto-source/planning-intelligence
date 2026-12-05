@@ -1,0 +1,656 @@
+{
+  "schema": "PI_M01_CLOSURE_MATRIX_V1",
+  "baseline": "2cf3c603afa21f423bccfb39f629bcfc9d4c729d",
+  "baseline_ci": 46895901491,
+  "closure": "CLOSED_REPRESENTATIVE_CAPABILITY_AND_OWNER_OPERATIONAL_ACCEPTANCE",
+  "criteria": [
+    {
+      "id": "M01.01",
+      "required": "Actual IPKD catalogue and download with provenance",
+      "state": "PASS_REPRESENTATIVE_REAL",
+      "previous_evidence_state": "BOUNDED_REAL_SAMPLE_PASS"
+    },
+    {
+      "id": "M01.02",
+      "required": "Real PPID/DIP and detail-page adapters",
+      "state": "PASS_REPRESENTATIVE_REAL",
+      "previous_evidence_state": "REAL_DIP_AND_BANTUL_DETAIL_TO_PDF_48068498_BYTES_PASS_BOUNDED"
+    },
+    {
+      "id": "M01.03",
+      "required": "Verified provision-level obligation registry",
+      "state": "PASS_SCOPED_OFFICIAL_PROVISION_AND_TEMPORAL_TESTS",
+      "previous_evidence_state": "OFFICIAL_2026_PROVISION_TEXT_SERVICE_RULES_TEMPORAL_GUARDS_IMPLEMENTED_QA_PENDING"
+    },
+    {
+      "id": "M01.04",
+      "required": "Recovery from failed endpoint with independent fallback evidence",
+      "state": "PASS_REPRESENTATIVE_REAL_FALLBACK",
+      "previous_evidence_state": "REAL_BOUNDED_ALTERNATE_YOGYAKARTA_AND_BANTUL_ACQUISITION_PASS"
+    },
+    {
+      "id": "M01.05",
+      "required": "Alternative official sources with verified identity",
+      "state": "PASS_REAL_DISTINCT_REPRESENTATIONS_SAME_CONTENT_HEADER_AND_THREE_PAGE_SAMPLE",
+      "previous_evidence_state": "LOCAL_JDIH_INDEX_SCHEMA_HOLD_EXPLICIT_OBSERVED_PDF_FALLBACK_PENDING"
+    },
+    {
+      "id": "M01.06",
+      "required": "Content-bound document identity and version",
+      "state": "PASS_REPRESENTATIVE_REAL_VERSION_CANDIDATE",
+      "previous_evidence_state": "REAL_PINNED_APBD_ORIGINAL_AMENDMENT_CONTENT_CITATION_PASS_BOUNDED"
+    },
+    {
+      "id": "M01.07",
+      "required": "Persisted frontier resume and representative multi-year historical acquisition",
+      "state": "PASS_REPRESENTATIVE_REAL_RESUME_AND_FIVE_DOCUMENT_ARCHIVE",
+      "previous_evidence_state": "REAL_CROSS_PROCESS_AND_OBSERVED_ARCHIVE_5_OF_5_PASS_NATIONAL_HISTORY_OPEN"
+    },
+    {
+      "id": "M01.08",
+      "required": "Jurisdiction-neutral national discovery, reconciled administrative denominator, representative derived-source acquisition and truthful coverage reporting; not exhaustive collection",
+      "state": "PASS_REPRESENTATIVE_NATIONAL_DISCOVERY_AND_DERIVED_PDF_ACQUISITION",
+      "previous_evidence_state": "OFFICIAL_COUNTS_RECONCILED_CENTRAL_AND_REGISTERED_OPD_SEEDS_ADDED_OSS_PASS_FULL_ACQUISITION_OPEN"
+    },
+    {
+      "id": "M01.09",
+      "required": "Verified unchanged real refresh, controlled changed-byte history and actual scheduled execution on isolated/runtime-supported configuration",
+      "state": "PASS_REAL_SCHEDULED_EVENT_CONTROLLED_CHANGE_AND_HASH_HISTORY",
+      "previous_evidence_state": "HASH_LINKED_HISTORY_AND_HOSTED_SCHEDULER_REGISTRATION_PASS_REAL_CHANGE_OWNER_ACTIVATION_OPEN"
+    },
+    {
+      "id": "M01.10",
+      "required": "Schema variation and recovery",
+      "state": "PASS_REPRESENTATIVE_SCHEMA_AND_REAL_FALLBACK",
+      "previous_evidence_state": "REAL_KULONPROGO_THREE_DETAIL_CHILD_PDF_HASHES_PASS_BOUNDED"
+    },
+    {
+      "id": "M01.11",
+      "required": "Transport and quarantine safety, independent negative tests",
+      "state": "PASS_SCOPED_TRANSPORT_QUARANTINE_SECURITY_WITH_ADMISSION_DENIED",
+      "previous_evidence_state": "OWNER_FRAMEWORK_SECURITY_OPERATIONAL_PASS_TRANSPORT_QUARANTINE_BOUNDED_PASS_BROAD_RIGHTS_OPEN"
+    },
+    {
+      "id": "M01.12",
+      "required": "Annex relationships verified from source",
+      "state": "PASS_REPRESENTATIVE_REAL_SEPARATE_ANNEX",
+      "previous_evidence_state": "REAL_SEPARATE_PERKADA_PARENT_ANNEX_HASH_SCAN_NATIVE_BRIDGE_PASS_BOUNDED"
+    }
+  ],
+  "policy": "Representative capability acceptance (owner direction 3 December 2026): demonstrate every mandatory capability with proportionate actual diverse official-source samples plus deterministic positive/negative tests where external events are uncontrollable, and exact supported owner-runtime integration. Full national collection, all historical years, all publisher availability, and exhaustive case processing are operational scope, not milestone closure prerequisites. National capability means jurisdiction-neutral routing, official source discovery, resumable queues, bounded fallback and truthful coverage reporting; do not claim every jurisdiction reachable or acquired. Retain historical exact-source PASS receipts if the capability is unchanged; classify current external HOLD separately, never count a software fault as external. Real change detection may be exercised with controlled changed bytes and unchanged real refresh, not wait for a government publication change. Content identity is distinct from byte deduplication; independently verify official representations, retain different hashes, never claim full equivalence from headers alone. All rights, security, admission, protected deployment and independent controls remain mandatory. No arbitrary sample expansion or repeated egress unless a materially changed capability or missing evidence requires it. Applies to M01–M15.",
+  "latest_evidence": {
+    "commit": "29143fd5bf694659f14938cd57ae462252365ee3",
+    "ci_runs": [
+      46995101887,
+      46995101974
+    ],
+    "unit_tests": 17,
+    "assertions": 92,
+    "prior_real_run": 46992539938,
+    "ipkd": {
+      "candidates": 133,
+      "urls": 105,
+      "hash_verified": 7
+    },
+    "dip": {
+      "candidates": 5,
+      "hash_verified": 2
+    },
+    "ppid": {
+      "candidates": 123,
+      "urls": 121,
+      "scope": "OPD_ALTERNATE_ONLY"
+    },
+    "bantul": {
+      "candidates": 1360,
+      "landing_resolved": 2,
+      "archive_candidates": 5,
+      "archive_hash_verified": 5
+    },
+    "gunungkidul": {
+      "candidates": 34,
+      "hash_verified": 2,
+      "latest_run": 47105651767,
+      "primary": "TRANSFER_TIMEOUT",
+      "fallback": "PASS_TWO_HASH_VERIFIED_PDFS",
+      "source_identity_equivalence": "NOT_ASSESSED"
+    },
+    "candidate_acceptance": "PASS_BOUNDED",
+    "next_candidate_acceptance": "OSS_AND_HOSTED_OWNER_FIXTURE_PASS_REAL_CORPUS_PENDING_OWNER_PREFLIGHT_OPEN",
+    "full_m01_acceptance": "CLOSED_PASS_OWNER_REPORTED",
+    "security_content_candidate": {
+      "source": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
+      "sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262",
+      "rights_basis": "UU28/2014 Pasal42(b)",
+      "scope": "specific public regulation native prefix QA only",
+      "acceptance": "PASS_BOUNDED_REAL_IDENTITY_AND_EMBEDDED_ANNEX",
+      "commit": "57c2c1b5fdc20977e2d5b9cb41da348b54feb68c",
+      "ci_run": 46994270914,
+      "scanner": "ClamAV 1.5.4/28199",
+      "scan_exit": 0,
+      "physical_pages": 1586,
+      "observed_pages": 15,
+      "native_lines": 772,
+      "identity": "PERDA KOTA YOGYAKARTA 10/2024",
+      "fiscal_year": 2025,
+      "embedded_annex_pages": [
+        13,
+        15
+      ],
+      "version_identity": "UNRESOLVED",
+      "separate_annex": "OPEN"
+    },
+    "national_directory": {
+      "source": "https://direktori.info.go.id/",
+      "scopes": [
+        "PROVINCE",
+        "REGENCY_OR_CITY"
+      ],
+      "acceptance": "PASS_BOUNDED_DIRECTORY_DISCOVERY",
+      "registration_only": true,
+      "commit": "e9437abe40f181b8dc50e056eb39dd2bed643d54",
+      "ci_run": 46994682492,
+      "administrative_denominator": 552,
+      "matched_portals": 533,
+      "https_candidates": 527,
+      "http_only_holds": 6,
+      "unmatched_codes": [
+        "15",
+        "62",
+        "74",
+        "93",
+        "94",
+        "95",
+        "96",
+        "1105",
+        "1276",
+        "1402",
+        "1405",
+        "1509",
+        "1808",
+        "5309",
+        "7109",
+        "7304",
+        "9115",
+        "9508",
+        "9604"
+      ],
+      "province_matched": 31,
+      "regency_city_matched": 502,
+      "verified_receipts": 2,
+      "acquisition_coverage": "NOT_ASSESSED",
+      "official_roster_reconciliation": "OPEN",
+      "official_count_reconciliation": {
+        "state": "ALL_38_PROVINCE_COUNTS_RECONCILED",
+        "regencies": 416,
+        "cities": 98,
+        "source": "https://jdih.sumutprov.go.id/assets/reg/1753776905441_KEPMEN_NOMOR_300222430_TAHUN_2025.pdf",
+        "individual_codes": "OPEN"
+      }
+    },
+    "archive_backfill": {
+      "commit": "7d195666f849a8d188d09081074b92f82d338e8a",
+      "ci_run": 46993940810,
+      "observed_unique_urls": 5,
+      "verified": 5,
+      "unresolved": 0,
+      "scope": "OBSERVED_ARCHIVE_INDEX_ONLY",
+      "refresh": {
+        "commit": "29143fd5bf694659f14938cd57ae462252365ee3",
+        "ci_run": 46995101974,
+        "state": "REAL_REFRESH_OBSERVED",
+        "natural_rate_cooldown_seconds": 34,
+        "hash_change": false,
+        "candidate_change": "UNCHANGED",
+        "scheduler_runtime": "OPEN"
+      }
+    },
+    "detail_acquisition": {
+      "ci_run": 46993940810,
+      "bytes": 48068498,
+      "sha256": "4240afbe9a4ea043e428a90fc23fcab481b17704f859c05ce854c4cebc93be91",
+      "scope": "QUARANTINE_ONLY",
+      "second_verified_children": 2
+    },
+    "latest_source_candidate": {
+      "commit": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+      "oss_run": 47107866475,
+      "oss_state": "PASS",
+      "tests": 27,
+      "assertions": 155,
+      "phpunit_notices": 2,
+      "composer_advisories": 0,
+      "real_run": 47107866489,
+      "real_state": "PENDING_AT_CHECK",
+      "previous_real_run": 47105651767,
+      "previous_real_state": "IN_PROGRESS_AT_CHECK"
+    },
+    "next_regional_pair": {
+      "bima": "Four exact observed original/amendment parent and annex URLs; quarantine only; no content rights or relation inferred",
+      "kulonprogo": "Observed measurement-year 2025 catalogue; preserve fiscal year null",
+      "acceptance": "PENDING",
+      "commit": "30240639908be93e4089eadabc590953a08ebc74",
+      "oss_run": 46996235213,
+      "unit_tests": 18,
+      "assertions": 100,
+      "real_run": 46996235208,
+      "real_state": "in_progress",
+      "real_conclusion": null
+    },
+    "portal_probe": {
+      "state": "IMPLEMENTED_ACCEPTANCE_PENDING",
+      "scope": "bounded exact-host portal navigation; no acquisition authority",
+      "commit": "8fc6667797397a1e7135a77c29236bd205a4fe80",
+      "oss_run": 46996592621,
+      "real_run": 46996592678
+    },
+    "version_pair_candidate": {
+      "base": {
+        "number": "10/2024",
+        "sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262"
+      },
+      "amendment": {
+        "number_hint": "3/2025",
+        "sha256": "924a57950205cb5f31521b348c76cac4c6612e5e5fd055fee011bba6b17a4a76",
+        "official_metadata": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3772"
+      },
+      "state": "EXACT_HASH_AND_CITATION_SCOPED_QA_IMPLEMENTED_ACCEPTANCE_PENDING",
+      "scope": "No amendment content/version relation acceptance"
+    },
+    "failed_real_runs": [
+      {
+        "commit": "30240639908be93e4089eadabc590953a08ebc74",
+        "run": 46996235208,
+        "holds": [
+          "BIMA_ROBOTS_UNAVAILABLE_OR_RESTRICTED",
+          "KULONPROGO_3_LANDING_RESOLVED_NO_CHILD_FETCH"
+        ]
+      },
+      {
+        "commit": "8fc6667797397a1e7135a77c29236bd205a4fe80",
+        "run": 46996592678,
+        "holds": [
+          "BIMA_ROBOTS_UNAVAILABLE_OR_RESTRICTED",
+          "KULONPROGO_3_LANDING_RESOLVED_NO_CHILD_FETCH",
+          "PORTAL_PROBE_526_URLS_0_QUALIFIED_FIRST_6"
+        ]
+      }
+    ],
+    "security_lock": {
+      "commit": "149b177c0f94cfa022e48c66070d7b69deeb5797",
+      "oss_run": 47053777389,
+      "real_run": 47053777393,
+      "advisory": "GHSA-cq3g-fj94-c8p3",
+      "cve": "CVE-2026-142611",
+      "affected": "laravel/framework v13.40.0",
+      "target": "v13.43.0",
+      "state": "FRAMEWORK_SECURITY_UPDATE_OWNER_OPERATIONAL_PASS",
+      "production_mutation": "AUTHORIZED_FRAMEWORK_ONLY_CUTOVER_APPLIED",
+      "resolver_commit": "20494551c7b9289c4c693d29946481d7d485d33e",
+      "resolver_run": 47053513590,
+      "resolver_job": 144071129118,
+      "resolution": "PASS_RESOLUTION_AND_AUDIT",
+      "changes": [
+        {
+          "name": "laravel/framework",
+          "version": "v13.43.0",
+          "reference": "72aa7e151062e218704d8660f407e6070040d8bc"
+        }
+      ],
+      "composer_json_sha256": "9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98",
+      "composer_lock_sha256": "15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393",
+      "applied_commit": "0f4b6aced3ba2b35e7c6d9b8553d34d3fb9e9cf4",
+      "oss_tests": 20,
+      "oss_assertions": 111,
+      "hosted_regression_run": 47053777375,
+      "hosted_regression_per_os": {
+        "tests": 221,
+        "assertions": 1618
+      },
+      "real_state": "IN_PROGRESS_AT_LAST_CHECK",
+      "owner_report": {
+        "framework": "v13.40.0",
+        "sqlite_quick_check": "ok",
+        "user_count": 1,
+        "exit": 0,
+        "state": "AFFECTED_VERSION_CONFIRMED",
+        "baseline_lock_sha256": "765234ec24730ef195e6169b3679ebf0b45d5a73dd9354de430894dd53b3cddc"
+      },
+      "owner_payload": {
+        "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_packages": 119,
+        "state": "OWNER_SECURITY_OPERATIONAL_ACCEPTANCE_PASS",
+        "production_mutation": "AUTHORIZED_FRAMEWORK_ONLY_CUTOVER_APPLIED",
+        "run": 47055465057,
+        "job": 144077582781,
+        "artifact_id": 15694102709,
+        "sha256": {
+          "composer_json": "e4dc51cb1a988f06021f74fda0ff53f0897c43a5e13d43a9abcbf7e8d9a63d23",
+          "composer_lock": "3d5fba5cd2948e024a8992ff5432587fddc70c78b86cf501d90bfc1de7a2df6b",
+          "framework_zip": "756d3810b3824b51ed746512fe3a96eb683e259553d6c42639f0afb68449fc51"
+        },
+        "owner_staging": "PASS_OWNER_REPORTED",
+        "cutover": "PASS_OWNER_REPORTED_COMMITTED_PENDING_HTTP",
+        "staging_commit": "11bbe0eb71e7fb265a3fe0d4404f445ec950944b",
+        "staging_run": 47057265545,
+        "staging_job": 144083664221,
+        "owner_stage": "D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\1b8172d408d74ff2baf8d41ede825c5c",
+        "autoload_classes": 8062,
+        "owner_preflight": {
+          "state": "PASS_OWNER_REPORTED",
+          "free_gb": 209.74,
+          "required_gb": 0.06,
+          "listener_count": 1,
+          "pid": 4184,
+          "address": "127.0.0.1",
+          "port": 8820,
+          "root_match": true,
+          "port_match": true,
+          "php_match": true,
+          "launcher_exists": true,
+          "env_exists": true,
+          "production_mutation": "NONE"
+        },
+        "cutover_qualification": {
+          "commit": "a6c570d32369d28999bdffd3eb4429f79b0c7bb1",
+          "run": 47061470038,
+          "job": 144097755451,
+          "state": "PASS",
+          "rollback_boundaries": 6,
+          "autoload_smoke": "PASS",
+          "script_blob": "bc61f39a7a07fb6d410acaddb8beecb49c35c67c"
+        },
+        "owner_cutover": {
+          "script_integrity": "PASS",
+          "stopped_pid": 4184,
+          "authorization": "YES_TWICE",
+          "framework": "v13.43.0",
+          "autoload_smoke": "PASS",
+          "transaction": "COMMITTED_PENDING_HTTP",
+          "backup": "D:\\Research\\PlanningIntelligence\\PI_SECURITY_STAGING\\1b8172d408d74ff2baf8d41ede825c5c\\cutover-2cd7ba9127554f55a6bf600a3e42fe9b\\backup",
+          "protected_cutover": "PASS",
+          "operational_acceptance": "PASS"
+        },
+        "owner_browser_acceptance": {
+          "state": "PASS_OWNER_REPORTED",
+          "checks": 7,
+          "passed": 7,
+          "screenshot_observation": "Authenticated Regulatory Intelligence UI, seven listed regulatory documents, human review and production-denied guards displayed; no AI inference executed shown",
+          "scope": "existing owner runtime after framework-only security cutover; not deployment of M01 development source",
+          "post_restart_technical_receipt": "PASS"
+        },
+        "owner_runtime_receipt": {
+          "framework": "v13.43.0",
+          "composer_lock_sha256": "3d5fba5cd2948e024a8992ff5432587fddc70c78b86cf501d90bfc1de7a2df6b",
+          "backup": "PASS",
+          "sqlite_quick_check": "ok",
+          "user_count": 1,
+          "pid": 23184,
+          "address": "127.0.0.1",
+          "port": 8820,
+          "runtime_scope": "PASS",
+          "http_probe": {
+            "path": "/login",
+            "status": 404,
+            "classification": "TEST_ENDPOINT_NOT_DEFINED_IN_BASELINE_OR_CURRENT_ROUTES",
+            "verified_route_source": "laravel/routes/web.php",
+            "correct_public_ui": "/index.html",
+            "setup_status": "/api/auth/setup-status",
+            "auth_session": "/api/auth/session",
+            "actual_http_acceptance": "PASS_CORRECTED_ROUTES",
+            "corrected": {
+              "ui_http": 200,
+              "needs_setup": false,
+              "unauthenticated_http": 401
+            }
+          }
+        }
+      }
+    },
+    "national_navigation_batch": {
+      "commit": "a7d4633b8ac0185d9c77e3c411025a826459a32a",
+      "run": 47058146038,
+      "state": "PASS_BOUNDED_REAL_ACQUISITION",
+      "bantul_candidates": 1360,
+      "verified_across_batches": 2,
+      "overall_run": "FAIL_GUNUNGKIDUL_TRANSFER_TIMEOUT"
+    },
+    "real_regional_version": {
+      "commit": "0f4b6aced3ba2b35e7c6d9b8553d34d3fb9e9cf4",
+      "run": 47053777393,
+      "workflow": "FAIL_BIMA_ROBOTS_DIAGNOSTIC",
+      "version": "EXPLICIT_CITED_BUDGET_VERSION_CANDIDATE",
+      "kulonprogo_verified": 3,
+      "tapteng_verified": 2,
+      "portal_navigation_receipts": 2,
+      "tapteng_pins": [
+        "3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1",
+        "27332579198b73b2585a776264306932d124609243bea737b7117241ee12c8be"
+      ],
+      "annex_native_acceptance": "PASS_BOUNDED_EXPLICIT_HEADER"
+    },
+    "separate_annex": {
+      "commit": "6f8196bac30f099834639fa74038dd530382e788",
+      "run": 47056547626,
+      "state": "PASS_BOUNDED_EXPLICIT_HEADER",
+      "relation": "EXPLICIT_PERKADA_BRIDGE_ANNEX_CANDIDATE",
+      "overall_run": "FAIL",
+      "scope": "two actual pinned Tapteng PDFs, independent malware scans and native source headers; legal effect and production admission not assessed"
+    },
+    "obligation_2026": {
+      "source": "https://peraturan.bpk.go.id/Download/409333/Permendagri%20No.%202%20Tahun%202026.pdf",
+      "pages": [
+        4,
+        5,
+        6,
+        17,
+        18,
+        39,
+        40
+      ],
+      "effective_from": "2026-02-02",
+      "verified_rules": 8,
+      "state": "PROVISION_TEXT_AND_OSS_PASS_REAL_CORPUS_PENDING",
+      "artifact_compliance": "NOT_ASSESSED"
+    },
+    "alternate_identity": {
+      "state": "PASS_SAME_INSTRUMENT_CONTENT_HEADER_DISTINCT_REPRESENTATIONS",
+      "bpk_run": 47066947110,
+      "local_metadata": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3653",
+      "observed_download": "https://jdih.jogjakota.go.id/index.php/Pages/download_file/l6aWng70k3R3D70k3R3D",
+      "observed_pages": 1586,
+      "content_header": "Perda Kota Yogyakarta 10/2024 APBD FY2025",
+      "byte_identity": "NOT_YET_VERIFIED",
+      "run": 47105651767,
+      "bpkad_sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262",
+      "local_jdih_sha256": "979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84",
+      "local_jdih_url": "https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf",
+      "byte_match": false,
+      "content_equivalence": "FULL_NOT_ASSESSED",
+      "focused_run": 47110771208,
+      "focused_job": 144268643118,
+      "sample_text_equal": true,
+      "sample_pages": [
+        1,
+        3
+      ],
+      "physical_pages": 1586,
+      "independent_scans_exit": [
+        0,
+        0
+      ],
+      "identity_key": "681575281db5e351fdc8928a597ed9f68444636f09a830245e86d9daeca8ed95"
+    },
+    "owner_m01_candidate": {
+      "state": "OWNER_OPERATIONAL_ACCEPTANCE_PASS",
+      "baseline_commit": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+      "baseline_packages": 119,
+      "target_packages": 122,
+      "added": [
+        "spatie/crawler",
+        "spatie/robots-txt",
+        "symfony/dom-crawler"
+      ],
+      "scope_files": 18,
+      "production_mutation": "AUTHORIZED_M01_ONLY_CUTOVER_APPLIED",
+      "scheduler_activation": "NOT_AUTHORIZED",
+      "commit": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+      "hosted_run": 47107866760,
+      "hosted_jobs": [
+        144258374799,
+        144258375276
+      ],
+      "per_os": {
+        "unit_tests": 50,
+        "unit_assertions": 266,
+        "regression_tests": 14,
+        "regression_assertions": 176,
+        "disabled_scheduler_events": 0,
+        "enabled_scheduler_events": 16,
+        "network_executed": false
+      },
+      "artifact": {
+        "id": 15718903180,
+        "name": "pi-m01-owner-source-candidate",
+        "digest": "sha256:afe7f48251faff0158163f392202f13f4ac4cfa13791c7fa5725feaf65b00b68",
+        "scope": "SOURCE_AND_LOCK_ONLY"
+      },
+      "runtime_deployment": "APPLIED_VERIFIED_OWNER_REPORTED",
+      "owner_preflight": {
+        "state": "PASS_OWNER_REPORTED",
+        "files_pass": 18,
+        "files_hold": 0,
+        "manifest": "PASS",
+        "stage": "D:\\Research\\PlanningIntelligence\\PI_M01_STAGING\\c38bbc38791a4b82827689e7e1e2c2f9",
+        "production_mutation": "NONE"
+      },
+      "offline_stage": {
+        "commit": "2a2d8d9fe052e339878ca3a1086c42282fef0f68",
+        "run": 47114848888,
+        "job": 144282960577,
+        "state": "PASS",
+        "script_blob": "9a4b0b50e4c198cafd221f559052bded8c149b76",
+        "archive_manifest_sha256": "003434a302e0c9fcd89de7434e620b1002cc5728dcf4de148ca0d332ba1095df",
+        "artifact": 15725170552,
+        "added_packages": 3
+      },
+      "transaction": {
+        "commit": "21009dab26990371512cefe72db845c5a676cb9c",
+        "run": 47115412566,
+        "job": 144284958250,
+        "state": "PASS",
+        "script_blob": "4b3888b328089774806f9a5d320391e6860aa994",
+        "rollback_boundaries": [
+          1,
+          2,
+          3,
+          12,
+          24
+        ],
+        "normal_cutover": "PASS",
+        "scope": "hosted Windows fixture; not owner mutation or crash recovery"
+      },
+      "owner_stage": {
+        "state": "PASS_OWNER_REPORTED",
+        "stage": "D:\\Research\\PlanningIntelligence\\PI_M01_STAGING\\c38bbc38791a4b82827689e7e1e2c2f9",
+        "script_integrity": "PASS",
+        "package_operations": {
+          "installs": 3,
+          "updates": 0,
+          "removals": 0
+        },
+        "autoload_classes": 8138,
+        "offline_composer": "PASS",
+        "other_vendor_files": "UNCHANGED",
+        "baseline_unchanged": "PASS",
+        "production_mutation": "NONE"
+      },
+      "owner_operational_probe": {
+        "state": "HOLD_CUTOVER_NOT_VERIFIED",
+        "owner_output": "PI_M01_CUTOVER_NOT_VERIFIED",
+        "actual_lock_sha256": "NOT_REPORTED",
+        "expected_target_lock_sha256": "15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393",
+        "scope": "Probe stopped before further checks; no mutation from probe; do not infer cause or repeat staging"
+      },
+      "owner_operational_acceptance": {
+        "state": "PASS_OWNER_REPORTED",
+        "capability": "PASS_12_OF_12",
+        "protected_cutover": "PASS",
+        "deployed_files": "18/18",
+        "backup": "PASS",
+        "autoload": "PASS",
+        "transaction": "COMMITTED_PENDING_HTTP_THEN_HTTP_PASS",
+        "engine": "PASS",
+        "administrative_denominator": 552,
+        "admission_guard": "PASS",
+        "runtime_scope": "PASS",
+        "ui_http": 200,
+        "needs_setup": false,
+        "anonymous_session_http": 401,
+        "technical": "PASS",
+        "browser": {
+          "authenticated_workspace": "PASS_SCREENSHOT",
+          "document_catalogue": "PASS_SCREENSHOT",
+          "login_logout": "PASS_OWNER_CONFIRMED"
+        },
+        "scheduler_activation": "NOT_PERFORMED",
+        "production_admission": "DENIED",
+        "scope": "Owner PowerShell receipt, authenticated browser screenshot and explicit owner confirmation in successor chat; no independent remote access to owner machine."
+      }
+    },
+    "central_and_opd": {
+      "state": "CENTRAL_SEED_AND_EXACT_REGISTERED_OPD_LINK_POLICY_OSS_PASS_REAL_ACQUISITION_OPEN",
+      "central_seed": "bappenas-jdih-national-planning",
+      "catalogues": [
+        "https://jdih.bappenas.go.id/peraturan/undangundang",
+        "https://jdih.bappenas.go.id/peraturan/peraturanpresiden"
+      ],
+      "publisher_indexed_pdf": "https://jdih.bappenas.go.id/data/peraturan/2024uu059.pdf",
+      "source_bytes": "NOT_VERIFIED",
+      "central_excluded_from_regional_denominator": true,
+      "unknown_cross_hosts": "REVIEW_REQUIRED"
+    },
+    "representative_policy": {
+      "state": "ACTIVE_OWNER_SCOPE_CORRECTION",
+      "operational_backlog": [
+        "national bulk backfill",
+        "exhaustive historical years",
+        "individual directory code/name reconciliation",
+        "per-document rights and authenticity review before any subsequent admission"
+      ],
+      "not_closure_gates": true,
+      "scope_note": "No blanket rights or authenticity; operational backlog does not excuse missing capability.",
+      "remaining_acceptance": []
+    },
+    "previous_real_candidate": {
+      "commit": "c1e5d1f293f3547cb2283fe61ab5f6fbe30e53c4",
+      "run": 47105651767,
+      "overall": "FAIL",
+      "reason": "Tapteng reacquisition timeout and alternate different bytes; historical separate annex PASS retained; Gunungkidul fallback PASS 2 PDFs"
+    },
+    "scheduler": {
+      "commit": "703f425e367b13948727afee3d42cce1c05693b2",
+      "run": 47114676997,
+      "state": "PASS_ACTUAL_LARAVEL_SCHEDULED_EVENT_WITH_CONTROLLED_PRIOR",
+      "seed": "yogyakarta-bappeda-dip",
+      "candidates": 5,
+      "candidate_change": "CHANGED",
+      "prior_fixture_only": true,
+      "observation_chain": "PASS",
+      "actual_publisher_change": "NOT_ASSERTED",
+      "quarantine": "DISABLED",
+      "owner_persistent_activation": "NOT_PERFORMED"
+    },
+    "latest_real_repeat": {
+      "run": 47110771186,
+      "state": "FAIL",
+      "holds": [
+        "TAPTENG_PAIR_REACQUISITION",
+        "EXACT_BYTE_ALTERNATE_IDENTITY",
+        "BIMA_PAIR"
+      ],
+      "scope": "Historical representative annex proof and independent focused content identity PASS retained; latest repeated corpus not claimed PASS"
+    },
+    "delivery_optimization": "PI-DD-001 §4.6 item 10 ACTIVE; M01 closed, next package Document Intelligence M02–M05"
+  }
+}

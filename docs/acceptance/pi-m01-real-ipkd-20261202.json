@@ -1,0 +1,207 @@
+{
+  "schema": "PI_M01_REAL_ACCEPTANCE_V1",
+  "source": "https://jogjakota.go.id/ipkd",
+  "first_candidates": 133,
+  "first_attempts": [
+    {
+      "url": "https://jogjakota.go.id/ipkd",
+      "state": "HOLD",
+      "reason": "ROBOTS_UNAVAILABLE_OR_RESTRICTED"
+    },
+    {
+      "url": "https://bpkad.jogjakota.go.id/page/index/indeks-pengelolaan-keuangan-daerah-ipkd",
+      "state": "INDEX_READ",
+      "count": 133
+    }
+  ],
+  "second_attempts": [],
+  "document_urls": 105,
+  "type_hints": {
+    "RPJMD": 2,
+    "RKPD": 5,
+    "RENJA": 2,
+    "KUA": 5,
+    "PPAS": 5,
+    "APBD": 39,
+    "DPA": 10,
+    "LAKIP": 5,
+    "RUP": 6,
+    "LKPD": 2,
+    "RKA": 12
+  },
+  "quarantined": 6,
+  "hash_verified": 6,
+  "frontier_preserved": true,
+  "first_frontier": {
+    "INDEX_RETRY": 1,
+    "INDEX_COMPLETE": 1,
+    "DOCUMENT_PENDING": 105
+  },
+  "second_frontier": {
+    "INDEX_RETRY": 1,
+    "INDEX_COMPLETE": 1,
+    "DOCUMENT_RETRY": 2,
+    "DOCUMENT_COMPLETE": 6,
+    "DOCUMENT_PENDING": 97
+  },
+  "downloads": [
+    {
+      "item_id": "e83d796b7ea4d3c3cab08d5e7ea695aaa723a701fa98c5f4c8d97d145c39148d",
+      "state": "HOLD",
+      "reason": "DNS_NO_PUBLIC_IPV4"
+    },
+    {
+      "item_id": "8f008d6813e358879ff1f9f47ca76f44c045897ff0bb94c3a877c4779daf22d7",
+      "state": "DOCUMENT_HASH_VERIFIED_QUARANTINE",
+      "path": "pi/discovery/quarantine/8a81d48f5d8f4501379ad791a5b538dece7b8312336fd60178f05ab058345b92.pdf.bin",
+      "sha256": "8a81d48f5d8f4501379ad791a5b538dece7b8312336fd60178f05ab058345b92",
+      "size": 20246323,
+      "final_url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/perubahan-rencana-kerja-pemerintah-daerah-tahun-2025-20005.pdf",
+      "redirect_trail": [
+        {
+          "url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/perubahan-rencana-kerja-pemerintah-daerah-tahun-2025-20005.pdf",
+          "status": 200
+        }
+      ],
+      "rights": "UNASSESSED",
+      "malware_scan": "NOT_PERFORMED",
+      "content_identity": "UNASSESSED",
+      "extraction_authorized": false,
+      "prior_sha256": null,
+      "changed": false
+    },
+    {
+      "item_id": "1168792730069e638bd582c6b83138af96c454417252665cb7ed41ab798de0a0",
+      "state": "HOLD",
+      "reason": "TRANSFER_FAILED_OR_LIMIT"
+    },
+    {
+      "item_id": "e7115c7f52e342f93142702d7ed952aef61b3eb076115a2cfba13a12ad80181c",
+      "state": "DOCUMENT_HASH_VERIFIED_QUARANTINE",
+      "path": "pi/discovery/quarantine/27fb57c044b2e0617c4b2add258e32b44e23fdc5512e3068ec1ff746f2369031.pdf.bin",
+      "sha256": "27fb57c044b2e0617c4b2add258e32b44e23fdc5512e3068ec1ff746f2369031",
+      "size": 1781786,
+      "final_url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/perubahan-kebijakan-umum-apbd-tahun-anggaran-2025-20007.pdf",
+      "redirect_trail": [
+        {
+          "url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/perubahan-kebijakan-umum-apbd-tahun-anggaran-2025-20007.pdf",
+          "status": 200
+        }
+      ],
+      "rights": "UNASSESSED",
+      "malware_scan": "NOT_PERFORMED",
+      "content_identity": "UNASSESSED",
+      "extraction_authorized": false,
+      "prior_sha256": null,
+      "changed": false
+    },
+    {
+      "item_id": "a1037758e0f344df65a336e901e1568f8ab7659cfa0af67510c81c37a890cc41",
+      "state": "DOCUMENT_HASH_VERIFIED_QUARANTINE",
+      "path": "pi/discovery/quarantine/26229f836a73e5b4a08b06cb002207e94ad441d12963fc6ef5d647eb1e7d5325.pdf.bin",
+      "sha256": "26229f836a73e5b4a08b06cb002207e94ad441d12963fc6ef5d647eb1e7d5325",
+      "size": 7896164,
+      "final_url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/perubahan-prioritas-dan-plafon-anggaran-tahun-anggaran-2025-20008.pdf",
+      "redirect_trail": [
+        {
+          "url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/perubahan-prioritas-dan-plafon-anggaran-tahun-anggaran-2025-20008.pdf",
+          "status": 200
+        }
+      ],
+      "rights": "UNASSESSED",
+      "malware_scan": "NOT_PERFORMED",
+      "content_identity": "UNASSESSED",
+      "extraction_authorized": false,
+      "prior_sha256": null,
+      "changed": false
+    },
+    {
+      "item_id": "9c3579171fc4b3151c8e354f5692a4c299e8f8e285f3874450b10c102e4c62f6",
+      "state": "DOCUMENT_HASH_VERIFIED_QUARANTINE",
+      "path": "pi/discovery/quarantine/70e70f1fb7967e7ab6b070deacb5d9dbfa0678eb963cd828954ce895783d2aa1.pdf.bin",
+      "sha256": "70e70f1fb7967e7ab6b070deacb5d9dbfa0678eb963cd828954ce895783d2aa1",
+      "size": 5652572,
+      "final_url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-walikota-tentang-penjabaran-perubahan-apbd-tahun-angga-19932.pdf",
+      "redirect_trail": [
+        {
+          "url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-walikota-tentang-penjabaran-perubahan-apbd-tahun-angga-19932.pdf",
+          "status": 200
+        }
+      ],
+      "rights": "UNASSESSED",
+      "malware_scan": "NOT_PERFORMED",
+      "content_identity": "UNASSESSED",
+      "extraction_authorized": false,
+      "prior_sha256": null,
+      "changed": false
+    },
+    {
+      "item_id": "53bd9cc3ad54c5f69cd4ff5f87453175d31c470d9407d55ebebd768582ef0c92",
+      "state": "DOCUMENT_HASH_VERIFIED_QUARANTINE",
+      "path": "pi/discovery/quarantine/699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262.pdf.bin",
+      "sha256": "699105e10b4626e18aeb6e792aec4b69721c211e766449af0e5d9fdab3f7d262",
+      "size": 6456768,
+      "final_url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
+      "redirect_trail": [
+        {
+          "url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-apbd-tahun-anggaran-2025-16547.pdf",
+          "status": 200
+        }
+      ],
+      "rights": "UNASSESSED",
+      "malware_scan": "NOT_PERFORMED",
+      "content_identity": "UNASSESSED",
+      "extraction_authorized": false,
+      "prior_sha256": null,
+      "changed": false
+    },
+    {
+      "item_id": "58a992b57c6de4b45df5af0c8d4c1d82c5d673dce1b542908c415fc8ec5c2d7c",
+      "state": "DOCUMENT_HASH_VERIFIED_QUARANTINE",
+      "path": "pi/discovery/quarantine/924a57950205cb5f31521b348c76cac4c6612e5e5fd055fee011bba6b17a4a76.pdf.bin",
+      "sha256": "924a57950205cb5f31521b348c76cac4c6612e5e5fd055fee011bba6b17a4a76",
+      "size": 6597634,
+      "final_url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-perubahan-apbd-tahun-anggaran-2025-19931.pdf",
+      "redirect_trail": [
+        {
+          "url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/peraturan-daerah-tentang-perubahan-apbd-tahun-anggaran-2025-19931.pdf",
+          "status": 200
+        }
+      ],
+      "rights": "UNASSESSED",
+      "malware_scan": "NOT_PERFORMED",
+      "content_identity": "UNASSESSED",
+      "extraction_authorized": false,
+      "prior_sha256": null,
+      "changed": false
+    }
+  ],
+  "holds": [
+    {
+      "kind": "INDEX",
+      "url": "https://jogjakota.go.id/ipkd",
+      "state": "RETRY",
+      "reason": "ROBOTS_UNAVAILABLE_OR_RESTRICTED"
+    },
+    {
+      "kind": "DOCUMENT",
+      "url": "https://ppid-files.jogjakota.go.id/assets/instansi/ppid-files/files/perda-rpjmd-kota-yogyakarta-2025-2029-19925.pdf",
+      "state": "RETRY",
+      "reason": "DNS_NO_PUBLIC_IPV4"
+    },
+    {
+      "kind": "DOCUMENT",
+      "url": "https://bpkad.jogjakota.go.id/assets/instansi/bpkad/files/kepwal-perubahan-renja-pd-tahun-2025-24069.pdf",
+      "state": "RETRY",
+      "reason": "TRANSFER_FAILED_OR_LIMIT"
+    }
+  ],
+  "production_admission": "DENIED",
+  "full_m01_acceptance": "OPEN",
+  "commit": "5b5cac80a5e7edc730b7be257b34d93a1932719e",
+  "ci_run": 46908592753,
+  "job_id": 143557493774,
+  "qualification": "PASS_BOUNDED_SAMPLE",
+  "scope_limit": "Same PHP process, one jurisdiction, temporary CI disk, no content identity, no malware scan, no production admission",
+  "total_download_bytes": 48631247
+}

@@ -5,14 +5,19 @@ use App\Http\Controllers\Controller;
 use App\Services\Pi\Development\BpkQuarantineReadOnlyReview;
 use App\Services\Pi\Development\NativePdfAnnexIntelligence;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use RuntimeException;
 use Throwable;
 
 /** Tenant-authenticated, opt-in, read-only native annex reviewer. */
 final class R106NativeAnnexController extends Controller
 {
-    public function __invoke(NativePdfAnnexIntelligence $reader): JsonResponse
+    public function __invoke(NativePdfAnnexIntelligence $reader, Request $request): JsonResponse|StreamedResponse
     {
+        if ($request->header('Accept') === 'application/x-ndjson') {
+            return $this->streamReview($reader);
+        }
         try {
             $root = self::verifiedRoot();
             $base = $root.DIRECTORY_SEPARATOR.'YOG-APBD-DETAIL-2026'.DIRECTORY_SEPARATOR
@@ -30,6 +35,40 @@ final class R106NativeAnnexController extends Controller
                 'numeric_admission' => 0, 'production_admission' => 'DENIED',
             ], 503)->header('Cache-Control', 'private, no-store');
         }
+    }
+
+    /** Opt-in same-request progress; no queue, polling, persisted job or new route. */
+    private function streamReview(NativePdfAnnexIntelligence $reader): StreamedResponse
+    {
+        return response()->stream(function () use ($reader): void {
+            $emit = static function (array $event): void {
+                echo json_encode($event, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE)."\n";
+                if (ob_get_level() > 0) { @ob_flush(); }
+                flush();
+            };
+            $stage = static function (string $code) use ($emit): void {
+                $emit(['type'=>'stage','stage'=>$code]);
+            };
+            try {
+                $stage('SOURCE_GUARD');
+                $root = self::verifiedRoot();
+                $base = $root.DIRECTORY_SEPARATOR.'YOG-APBD-DETAIL-2026'.DIRECTORY_SEPARATOR
+                    .'e4aaa45f33b7254fdb7bbe3a0bc456999fd2ce3e19d8c07b874c640a5e1dee24.pdf';
+                $change = $root.DIRECTORY_SEPARATOR.'YOG-APBD-DETAIL-CHANGE3-2026'.DIRECTORY_SEPARATOR
+                    .'4e5194e6987468e30406911b277bacca73506b3bf93be413c0c19784ae3825ea.pdf';
+                $result = $reader->review($base, $change, null, $stage);
+                $emit(['type'=>'result','data'=>$result]);
+            } catch (Throwable $error) {
+                report($error);
+                $emit(['type'=>'hold','code'=>'R106_LOCAL_VERIFIED_PDF_OR_TEXT_LAYER_UNAVAILABLE',
+                    'numeric_admission'=>0,'production_admission'=>'DENIED']);
+            }
+        }, 200, [
+            'Content-Type'=>'application/x-ndjson; charset=UTF-8',
+            'Cache-Control'=>'private, no-store, no-transform',
+            'X-Content-Type-Options'=>'nosniff',
+            'X-Accel-Buffering'=>'no',
+        ]);
     }
 
     public static function verifiedRoot(): string

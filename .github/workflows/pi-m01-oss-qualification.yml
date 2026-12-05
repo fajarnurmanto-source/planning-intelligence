@@ -1,0 +1,41 @@
+name: PI M01 integrated OSS qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-m01-oss-qualification.yml'
+      - 'laravel/composer.json'
+      - 'laravel/composer.lock'
+      - 'laravel/app/Services/Pi/Discovery/**'
+      - 'laravel/app/Jobs/Pi/DiscoverOfficialPublications.php'
+      - 'laravel/config/pi_discovery.php'
+      - 'laravel/tests/Unit/PublicationDiscoveryTest.php'
+      - 'laravel/tests/Unit/PublicationFrontierRecoveryTest.php'
+      - 'laravel/routes/console.php'
+      - 'laravel/resources/pi/publication-source-candidates.json'
+      - 'laravel/resources/pi/publication-obligation-registry.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked installation and consolidated acceptance
+        working-directory: laravel
+        run: |
+          set -eu
+          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          composer --no-plugins --no-scripts check-platform-reqs
+          find app/Services/Pi/Discovery -name '*.php' -exec php -l {} \;
+          php vendor/bin/phpunit tests/Unit/PublicationDiscoveryTest.php tests/Unit/PublicationFrontierRecoveryTest.php
+          echo 'PI_M01_LOCKED_ADAPTER_ACCEPTANCE=PASS'
+      - name: Verify dependency files unchanged
+        if: always()
+        run: git diff --exit-code -- laravel/composer.json laravel/composer.lock

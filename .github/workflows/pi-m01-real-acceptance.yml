@@ -1,0 +1,118 @@
+name: PI M01 real official corpus acceptance
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-m01-real-acceptance.yml'
+      - 'scripts/pi-m01-real-acceptance.php'
+      - 'scripts/pi-m01-content-acceptance.php'
+      - 'laravel/composer.json'
+      - 'laravel/composer.lock'
+      - 'laravel/app/Services/Pi/Discovery/**'
+      - 'laravel/resources/pi/publication-source-candidates.json'
+      - 'laravel/resources/pi/publication-obligation-registry.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pi-m01-real-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  real-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies
+        id: locked_deps
+        working-directory: laravel
+        run: |
+          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Real official source acquisition in isolated QA storage
+        id: ipkd
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          PI_DISCOVERY_ENABLED: 'true'
+          PI_DISCOVERY_SCHEDULED: 'false'
+        run: |
+          set -eu
+          export PI_M01_QA_ROOT="$(mktemp -d)"
+          echo "PI_M01_IPKD_QA_ROOT=$PI_M01_QA_ROOT" >> "$GITHUB_ENV"
+          mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
+          set -o pipefail
+          php scripts/pi-m01-real-acceptance.php discover 2>&1 | tee "$RUNNER_TEMP/pi-m01-discover.log"
+          grep -qx 'PI_M01_DISCOVERY_CHECKPOINT=PASS' "$RUNNER_TEMP/pi-m01-discover.log"
+          php scripts/pi-m01-real-acceptance.php resume 2>&1 | tee "$RUNNER_TEMP/pi-m01-real.log"
+          grep -q '^PI_M01_REAL_RECEIPT={' "$RUNNER_TEMP/pi-m01-real.log"
+          grep -qx 'PI_M01_REAL_IPKD_ACQUISITION=PASS_BOUNDED_SAMPLE' "$RUNNER_TEMP/pi-m01-real.log"
+      - name: Real PPID catalogue discovery
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          PI_DISCOVERY_ENABLED: 'true'
+          PI_DISCOVERY_SCHEDULED: 'false'
+        run: |
+          set -eu
+          export PI_M01_QA_ROOT="$(mktemp -d)"
+          set -o pipefail
+          php scripts/pi-m01-real-acceptance.php ppid 2>&1 | tee "$RUNNER_TEMP/pi-m01-ppid.log"
+          grep -Exq 'PI_M01_PPID=(PASS_BOUNDED_DISCOVERY|PASS_OPD_ALTERNATE_ONLY)' "$RUNNER_TEMP/pi-m01-ppid.log"
+      - name: Independent real DIP and regional detail catalogue acceptance
+        if: (success() || failure()) && steps.locked_deps.conclusion == 'success'
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          PI_DISCOVERY_ENABLED: 'true'
+          PI_DISCOVERY_SCHEDULED: 'false'
+        run: |
+          set -eu
+          set -o pipefail
+          mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
+          status=0
+          for phase in dip regional regional-fallback gunungkidul directory kulonprogo tapteng alternate-identity bima; do
+            export PI_M01_QA_ROOT="$(mktemp -d)"
+            if [ "$phase" = tapteng ]; then echo "PI_M01_TAPTENG_QA_ROOT=$PI_M01_QA_ROOT" >> "$GITHUB_ENV"; fi
+            # Bima is an independent external-access diagnostic; the alternative pair is mandatory.
+            if [ "$phase" = bima ]; then
+              if ! php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log"; then
+                if grep -q '^PI_M01_BIMA_PAIR_RECEIPT=.*"candidates":0.*"reason":"ROBOTS_UNAVAILABLE_OR_RESTRICTED"' "$RUNNER_TEMP/pi-m01-$phase.log"; then
+                  echo "PI_M01_BIMA_EXTERNAL_ROBOTS_HOLD_RETAINED"
+                else
+                  status=1
+                fi
+              fi
+            else
+              php scripts/pi-m01-real-acceptance.php "$phase" 2>&1 | tee "$RUNNER_TEMP/pi-m01-$phase.log" || status=1
+            fi
+          done
+          exit "$status"
+      - name: Scoped regulatory rights, malware scan and actual native identity evidence
+        if: (success() || failure()) && steps.ipkd.conclusion == 'success'
+        timeout-minutes: 10
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam poppler-utils
+          sudo systemctl stop clamav-freshclam.service || true
+          timeout 240 sudo freshclam --stdout
+          php scripts/pi-m01-content-acceptance.php "$PI_M01_IPKD_QA_ROOT" "${PI_M01_TAPTENG_QA_ROOT:?TAPTENG_ROOT_REQUIRED}"

@@ -1,0 +1,28 @@
+{
+  "schema": "PI_PUBLIC_INDICATOR_REFERENCE_V1",
+  "source_url": "https://sippd25.jemberkab.go.id/index.php",
+  "reference_kind": "AI_ASSISTED_INDEPENDENT_PUBLIC_RENDERED_SELECTED_SCOPE",
+  "scope": "Selected three indicators, baseline and target values inspected from public rendered table before candidate execution. Live bytes not independently pinned.",
+  "rows": [
+    [
+      "Jumlah Penduduk",
+      "Jiwa",
+      "2.615.874,00",
+      "2.668.718,00"
+    ],
+    [
+      "Laju Pertumbuhan Penduduk",
+      "Persen",
+      "0,57",
+      "0,59"
+    ],
+    [
+      "Indeks Resiko Bencana (IRB)",
+      "Indeks",
+      "181,18",
+      "178,16"
+    ]
+  ],
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

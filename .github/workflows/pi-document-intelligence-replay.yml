@@ -1,0 +1,83 @@
+name: PI document intelligence durable replay and real semantic scope
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-document-intelligence-replay.yml'
+      - 'scripts/pi-evidence-replay.php'
+      - 'laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php'
+      - 'laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php'
+      - 'scripts/pi-jateng-semantic-qualification.php'
+      - 'qualification/core-completion-20261205/html/freeze-reference.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Local existing engines
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-opencv poppler-utils tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Pinned provincial two-row period semantic qualification
+        run: |
+          set -eu
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 2097152 -o "$RUNNER_TEMP/jateng.html" 'https://pemirsasdgs.jatengprov.go.id/tabulasi-prov/2019-2023' || { echo 'PI_JATENG_SEMANTIC=EXTERNAL_SOURCE_HOLD'; exit 0; }
+          # A dynamic publication may change bytes without changing the frozen
+          # selected source cells. Distinct representations keep their own hashes.
+          status=0
+          python3 qualification/core-completion-20261205/html/freeze-reference.py --compare-jateng "$RUNNER_TEMP/jateng.html" > "$RUNNER_TEMP/jateng-independent.json" || status=$?
+          cat "$RUNNER_TEMP/jateng-independent.json"
+          if [ "$status" = 3 ]; then echo 'PI_JATENG_SEMANTIC=SELECTED_SCOPE_VERSION_HOLD'; exit 0; fi
+          test "$status" = 0
+          php scripts/pi-jateng-semantic-qualification.php "$RUNNER_TEMP/jateng.html" "$RUNNER_TEMP/jateng-independent.json"
+      - name: Real public structured semantic selected reference
+        run: |
+          set -eu
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 2097152 -o "$RUNNER_TEMP/jember.html" 'https://sippd25.jemberkab.go.id/index.php' || { echo 'PI_JEMBER_SEMANTIC=EXTERNAL_SOURCE_HOLD'; exit 0; }
+          php -r 'require "laravel/vendor/autoload.php";$p=$argv[1];$r=(new App\Services\Pi\Development\PlanningHeaderColumnEvidence)->readStructuredTables("JEMBER",$p,hash_file("sha256",$p));echo json_encode($r,JSON_THROW_ON_ERROR);' "$RUNNER_TEMP/jember.html" > "$RUNNER_TEMP/jember-result.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])
+          r=json.loads((p/'jember-result.json').read_text());ref=json.load(open('docs/acceptance/pi-jember-indicator-reference-v1.json'))
+          actual=r['relations']; exact=0;missing=0;mismatch=0
+          for label,unit,baseline,target in ref['rows']:
+              for role,year,value in [('BASELINE',2024,baseline),('TARGET',2025,target)]:
+                  candidates=[x for x in actual if x['indicator_raw']==label and x['role_candidate']==role and x['year_candidate']==year]
+                  if len(candidates)!=1:missing+=1;continue
+                  x=candidates[0]
+                  if x['unit_candidate']==unit.upper() and x['raw']==value and x['numeric_value'] is None:exact+=1
+                  else:mismatch+=1
+          print('PI_JEMBER_SEMANTIC='+json.dumps(dict(sha=r['source_sha256'],state=r['state'],exact=exact,missing=missing,mismatch=mismatch,expected=6,relation_count=len(actual),production_admission=r['production_admission'])))
+          PY
+      - name: Real pinned scan bundle capture and independent process replay
+        run: |
+          set -eu
+          export PATH="/usr/bin:$PATH"
+          mkdir -m 700 "$RUNNER_TEMP/pi-replay"
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 75 --max-filesize 83886080 -o "$RUNNER_TEMP/gunungkidul.pdf" 'https://e-gov.gunungkidulkab.go.id/uploads/2026/58_DINAS%20PERDAGANGAN%20DAN%20TENAGA%20KERJA/69b7aad14a8f2Laporan_Kinerja.pdf' || { echo 'PI_REAL_REPLAY=EXTERNAL_SOURCE_HOLD'; exit 0; }
+          sha=BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF
+          echo "$(echo "$sha"|tr A-F a-f)  $RUNNER_TEMP/gunungkidul.pdf" | sha256sum --check --strict || { echo 'PI_REAL_REPLAY=SOURCE_VERSION_HOLD'; exit 0; }
+          php scripts/pi-evidence-replay.php capture "$RUNNER_TEMP/pi-replay" "$RUNNER_TEMP/gunungkidul.pdf" "$sha" 83 148 > "$RUNNER_TEMP/capture.json"
+          id=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["bundle_id"])' "$RUNNER_TEMP/capture.json")
+          php scripts/pi-evidence-replay.php replay "$RUNNER_TEMP/pi-replay" "$RUNNER_TEMP/gunungkidul.pdf" "$id" > "$RUNNER_TEMP/replay.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP']);a=json.loads((p/'capture.json').read_text());b=json.loads((p/'replay.json').read_text())
+          assert a['derived_sha256']==b['derived_sha256'] and b['state']=='REPLAY_MATCH'
+          assert b['whole_page_fragments']>0 and b['cell_view_words']>0 and b['held_words']>0
+          print('PI_REAL_REPLAY='+json.dumps(dict(capture=a,replay=b)))
+          PY
+          printf 'tamper' >> "$RUNNER_TEMP/pi-replay/$id.json"
+          if php scripts/pi-evidence-replay.php replay "$RUNNER_TEMP/pi-replay" "$RUNNER_TEMP/gunungkidul.pdf" "$id" > /dev/null 2>"$RUNNER_TEMP/tamper.txt"; then exit 1; fi
+          grep -Fxq PI_REPLAY_BUNDLE_HASH_HOLD "$RUNNER_TEMP/tamper.txt"
+          echo 'PI_REPLAY_TAMPER_NEGATIVE=PASS'
+          rm -rf "$RUNNER_TEMP/pi-replay" "$RUNNER_TEMP/gunungkidul.pdf"

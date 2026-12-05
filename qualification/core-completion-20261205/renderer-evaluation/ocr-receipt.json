@@ -1,0 +1,16 @@
+{
+  "schema": "PI_PDFIUM_SELECTED_OCR_EVALUATION_V1",
+  "source_head": "32faf149f0da4507c55b84f7aa09dddcffeb03b0",
+  "page": 83,
+  "expected": 6,
+  "actual": 7,
+  "exact": 1,
+  "word_count": 219,
+  "mapped": 116,
+  "held": 103,
+  "engine": "POSITION_CANDIDATE",
+  "security": "NOT_ASSESSED",
+  "production_mutation": "NONE",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

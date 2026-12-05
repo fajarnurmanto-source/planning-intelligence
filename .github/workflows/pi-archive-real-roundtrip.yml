@@ -1,0 +1,94 @@
+name: PI real document archive isolated browser acceptance
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-archive-real-roundtrip.yml'
+      - 'scripts/pi-archive-browser-qa.mjs'
+      - 'scripts/pi-archive-http-router.php'
+      - 'laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php'
+      - 'laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php'
+      - 'laravel/public/document-evidence-archive.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
+      APP_URL: http://127.0.0.1:19893
+      DB_CONNECTION: sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      PI_TENANT_ID: ID-DIY-YOG
+      PI_DOCUMENT_EVIDENCE_ENABLED: 'true'
+      PI_DOCUMENT_EVIDENCE_ARCHIVE_QUOTA_BYTES: '134217728'
+      PI_DOCUMENT_EVIDENCE_BACKUP_QUOTA_BYTES: '134217728'
+      PI_DOCUMENT_EVIDENCE_WARNING_PERCENT: '80'
+      PI_R89_CLOUD_ENABLED: 'false'
+      PI_JDIH_BPK_SEARCH_ENABLED: 'false'
+      PI_REGULATORY_AUTO_ANCESTRY_ENABLED: 'false'
+      PI_R93_CI_ORIGIN: http://127.0.0.1:19893
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Bind disposable runner paths
+        run: |
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "DB_DATABASE=$RUNNER_TEMP/archive.sqlite" >> "$GITHUB_ENV"
+          echo "LARAVEL_STORAGE_PATH=$RUNNER_TEMP/pi-archive-storage" >> "$GITHUB_ENV"
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Prepare exact pinned original and isolated runtime
+        run: |
+          set -eu
+          umask 077
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 16777216 -o "$RUNNER_TEMP/metro.xlsx" 'https://datakesehatan.metrokota.go.id/resources/49/download'
+          echo "18af0ca3a8d66f32ab07d5829693157655bfe83a1f4676bede27f7b46f25979c  $RUNNER_TEMP/metro.xlsx" | sha256sum --check --strict
+          # Reuse the independent Work reference, not a newly generated gold.
+          # External drift is a separately reported HOLD, never a new PASS.
+          if curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 8388608 -o "$RUNNER_TEMP/sumedang.pending" 'https://e-officedesa.sumedangkab.go.id/perencanaan_kinerja/detail_renstra/53/2026'; then
+            if echo "9cf7b24e421e0b4770fe8a6225409da5cad0b70178965f7ec1d5b7b99317b285  $RUNNER_TEMP/sumedang.pending" | sha256sum --check --strict; then
+              mv "$RUNNER_TEMP/sumedang.pending" "$RUNNER_TEMP/sumedang.html"
+            else
+              echo 'PI_ARCHIVE_REAL_HTML=SOURCE_VERSION_HOLD'
+            fi
+          else
+            echo 'PI_ARCHIVE_REAL_HTML=EXTERNAL_SOURCE_HOLD'
+          fi
+          mkdir -p "$LARAVEL_STORAGE_PATH"/framework/{cache/data,sessions,views} "$LARAVEL_STORAGE_PATH"/{logs,app/private} laravel/bootstrap/cache
+          touch "$DB_DATABASE"
+          (cd laravel && php artisan package:discover --ansi && php artisan migrate --force --no-interaction)
+          php scripts/pi-r93-ci-seed.php
+      - name: Actual browser upload replay and recovery
+        run: |
+          set -eu
+          (cd laravel && exec php -d variables_order=EGPCS -d upload_max_filesize=20M -d post_max_size=24M -S 127.0.0.1:19893 -t public "$(realpath ../scripts/pi-archive-http-router.php)") > "$RUNNER_TEMP/pi-archive-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 20); do
+            if curl --silent --fail --max-time 3 -H 'Accept: application/json' http://127.0.0.1:19893/api/auth/setup-status > "$RUNNER_TEMP/setup.json"; then ready=1; break; fi
+            sleep 0.25
+          done
+          if [ "$ready" != 1 ]; then
+            # Only exception class and first message line from disposable QA; no stack or session data.
+            grep -E 'ERROR:|PHP Fatal error' "$RUNNER_TEMP/pi-archive-server.log" | cut -c1-400 | tail -n 4 || true
+            echo 'PI_ARCHIVE_HTTP_PREFLIGHT=HOLD'
+            exit 1
+          fi
+          python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["needs_setup"] is False and len(x["csrf"])>20' "$RUNNER_TEMP/setup.json"
+          echo 'PI_ARCHIVE_HTTP_PREFLIGHT=PASS'
+          curl -fsS http://127.0.0.1:19893/login.html | grep -q 'id="submit"'
+          node scripts/pi-archive-browser-qa.mjs || { grep -Eo 'PI_[A-Z0-9_]+_HOLD|Allowed memory size of [0-9]+ bytes exhausted' "$RUNNER_TEMP/pi-archive-server.log" | sort -u | head -n 30 || true; exit 1; }
+      - name: Scope
+        if: always()
+        run: echo 'ISOLATED_HOSTED_QA_ONLY; NO_OWNER_RUNTIME; NO_PRODUCTION_ADMISSION'

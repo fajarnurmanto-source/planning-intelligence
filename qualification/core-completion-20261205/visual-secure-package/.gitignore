@@ -1,0 +1,8 @@
+native/
+solver-root/
+venv/
+wheelhouse/
+micromamba.exe
+gunungkidul.pdf
+tessdata/
+restore-validation/

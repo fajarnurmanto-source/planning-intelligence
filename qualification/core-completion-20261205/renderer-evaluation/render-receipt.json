@@ -1,0 +1,21 @@
+{
+  "schema": "PI_PDFIUM_RENDER_EVALUATION_V1",
+  "scope": "PINNED_ORIGINAL_P83_ONLY_QA_NOT_RUNTIME_ENGINE",
+  "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+  "page": 83,
+  "pages": 148,
+  "pypdfium2": "5.15.2",
+  "pdfium": "159.0.8149.0@sourcebuild-toolchained",
+  "shape": [
+    3200,
+    2297,
+    3
+  ],
+  "raster_sha256": "EC35B8DF800CF719EB04DDC1DBDBDFA9968BA7AA02FFF37C7D85DE1423119381",
+  "render_ms": 147.34,
+  "source_preserved": true,
+  "production_mutation": "NONE",
+  "security_clearance": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

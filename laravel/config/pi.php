@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'document_evidence'=>[
+        'enabled'=>env('PI_DOCUMENT_EVIDENCE_ENABLED',false),
+        // No implicit production quota; owner must approve the actual policy.
+        'archive_quota_bytes'=>env('PI_DOCUMENT_EVIDENCE_ARCHIVE_QUOTA_BYTES'),
+        // An explicitly configured local disk can target approved independent media.
+        // A different disk name alone is NOT evidence of physical DR or encryption.
+        'backup_disk'=>env('PI_DOCUMENT_EVIDENCE_BACKUP_DISK','local'),
+        'backup_quota_bytes'=>env('PI_DOCUMENT_EVIDENCE_BACKUP_QUOTA_BYTES'),
+        'warning_percent'=>env('PI_DOCUMENT_EVIDENCE_WARNING_PERCENT'),
+    ],
     'tenant_id' => env('PI_TENANT_ID', 'ID-DIY-YOG'),
     'legacy_users_path' => env('PI_LEGACY_USERS_PATH'),
     'normative_root' => [

@@ -1,0 +1,214 @@
+{
+  "schema": "PI_WINDOWS_VISUAL_QUALIFICATION_V1",
+  "date": "2026-12-05",
+  "source_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
+  "state": "ISOLATED_WINDOWS_SELECTED_SCOPE_PASS",
+  "packages": [
+    {
+      "filename": "numpy-2.3.5-cp314-cp314-win_amd64.whl",
+      "sha256": "E6A0BC88393D65807D751A614207B7129A310CA4FE76A74E5C7DA5FA5671417E",
+      "source_url": "https://files.pythonhosted.org/packages/a3/2e/235b4d96619931192c91660805e5e49242389742a7a82c27665021db690c/numpy-2.3.5-cp314-cp314-win_amd64.whl",
+      "pypi_digest_verified": true
+    },
+    {
+      "filename": "opencv_python_headless-4.10.0.84-cp37-abi3-win_amd64.whl",
+      "sha256": "AFCF28BD1209DD58810D33DEFB622B325D3CBE49DCD7A43A902982C33E5FAD05",
+      "source_url": "https://files.pythonhosted.org/packages/26/d0/22f68eb23eea053a31655960f133c0be9726c6a881547e6e9e7e2a946c4f/opencv_python_headless-4.10.0.84-cp37-abi3-win_amd64.whl",
+      "pypi_digest_verified": true
+    },
+    {
+      "filename": "pillow-12.3.0-cp314-cp314-win_amd64.whl",
+      "sha256": "FDAFC9CCE40277E0F7A0FEABCE0EE50DD2FA1800F3B38015E51296B5E814048D",
+      "source_url": "https://files.pythonhosted.org/packages/f1/e0/492879f69d94f91f60fc8cd05ba03650e9520afebb2fb7aa12777d7c7f38/pillow-12.3.0-cp314-cp314-win_amd64.whl",
+      "pypi_digest_verified": true
+    }
+  ],
+  "models_commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+  "models": [
+    {
+      "name": "eng.traineddata",
+      "sha256": "7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2",
+      "source_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata"
+    },
+    {
+      "name": "ind.traineddata",
+      "sha256": "69786901DA87AB8766C1EA7FBB10B28F2110C14DA3F6C8F2735DF131FBA95D88",
+      "source_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/ind.traineddata"
+    },
+    {
+      "name": "osd.traineddata",
+      "sha256": "9CF5D576FCC47564F11265841E5CA839001E7E6F38FF7F7AACF46D15A96B00FF",
+      "source_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/osd.traineddata"
+    }
+  ],
+  "tests": {
+    "regular_exact_cells": "9/9",
+    "regular_relations": "4/4",
+    "merged_exact_cells": "10/10",
+    "merged_relations": "4/4",
+    "real_p83_selected_pairs": "6/6",
+    "real_p83_words": 207,
+    "real_p83_cell_words": 144,
+    "real_p83_held_words": 108
+  },
+  "baseline_raster_run": {
+    "run": 47466883119,
+    "job": 145505777200,
+    "state": "SUCCESS",
+    "source": "b0938e6efe7de4c84a0fd45304189a68874c18ce",
+    "p81": "2/8_SELECTED_SCOPE_HOLD_RETAINED",
+    "p83": "6/6_SELECTED_SCOPE_PASS",
+    "regular": "9/9",
+    "merged": "10/10",
+    "kukar": "472_WORDS_RETAINED_GRID_HOLD"
+  },
+  "protected_worker": "NOT_QUALIFIED_OR_CHANGED",
+  "security": "PACKAGE_VULNERABILITY_ASSESSMENT_NOT_PERFORMED",
+  "production_admission": "DENIED",
+  "numeric_admission": 0,
+  "owner_poppler_26_09_selected_receipt": {
+    "source": "e92c55c351fc9c164e1dd063ffcf35b22283f0cf",
+    "origin": "OWNER_ISOLATED_CLI_RECEIPT_20261205",
+    "scope": "ISOLATED_CLI_SELECTED_P83_ONLY",
+    "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+    "physical_page": 83,
+    "expected": 6,
+    "actual_count": 6,
+    "exact": 6,
+    "words": 207,
+    "mapped_words": 99,
+    "held_words": 108,
+    "raw_raster_sha256": "7B8017D585A796377E1FA3863BC40AF253C441A8C72C711DF2BB65E76390D4A6",
+    "renderer": "pdftoppm 26.09.0",
+    "state": "EXACT_SELECTED_SCOPE_PASS",
+    "environment_restored": true,
+    "owner_runtime_mutation": "NONE_REPORTED",
+    "worker": "NOT_ASSESSED",
+    "package_security": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "owner_poppler_26_09_hosted_reference": {
+    "source": "e92c55c351fc9c164e1dd063ffcf35b22283f0cf",
+    "run": 47492134584,
+    "job": 145587043014,
+    "state": "SUCCESS",
+    "regular": "9/9 + 4 relations",
+    "merged": "10/10 + 4 relations",
+    "p83": "6/6 selected",
+    "p81": "2/8 cleaned; alternate numbering band HOLD"
+  },
+  "targeted_upstream_security_review": {
+    "date": "2026-12-05",
+    "state": "SECURITY_HOLD_BEFORE_UNTRUSTED_PROTECTED_WORKER",
+    "method": "Bounded public upstream advisory review; not complete binary SBOM or patch-level assessment; no exploit testing.",
+    "findings": [
+      {
+        "component": "OpenCV 4.10.0 (headless wheel 4.10.0.84)",
+        "reference": "https://osv.dev/vulnerability/CVE-2025-53644",
+        "advisory": "CVE-2025-53644",
+        "upstream": "Affected 4.10.0/4.11.0, fixed 4.12.0 for this issue",
+        "app_scope": "Existing adapters call cv2.imdecode; PHP validates PNG/JPEG type/dimensions; upstream issue references bundled OpenJPEG. Exact wheel patch composition and decoder reachability not established. Do not certify existing wheel for untrusted inputs.",
+        "action": "Resolve maintained patched binary-only compatible candidate, check current advisories and bundled codecs, requalify changed raster scope. Later OpenCV advisories also require assessment."
+      },
+      {
+        "component": "OpenCV newer releases",
+        "reference": "https://osv.dev/vulnerability/CVE-2026-135290",
+        "advisory": "CVE-2026-135290",
+        "app_scope": "YAML parser not invoked by current raster adapters; affected upstream through 4.14.0. A version bump alone is not security acceptance."
+      },
+      {
+        "component": "Tesseract 5.5.3",
+        "reference": "https://github.com/tesseract-ocr/tesseract/security/advisories/GHSA-96jm-jc65-f968",
+        "advisory": "GHSA-96jm-jc65-f968",
+        "app_scope": "Crafted legacy traineddata; exact trusted ind/eng/osd models pinned in isolated QA; user model intake not supported. Installed binary patch provenance not verified.",
+        "action": "Approved immutable models/config, restricted model path and write ACL; verify patched distribution and dependencies; no arbitrary model uploads."
+      },
+      {
+        "component": "Pillow 12.3.0",
+        "reference": "https://osv.dev/vulnerability/DHI-dfrz-3ysd-cuer-ynrl",
+        "advisory": "DHI-dfrz-3ysd-cuer-ynrl",
+        "app_scope": "Reported bundled OpenJPEG issue affecting wheel version; OSV describes Linux installed wheel, exact Windows binary not verified. Current production raster adapters import cv2 and numpy, Pillow used by fixture generator only.",
+        "action": "Do not include Pillow as a required production raster dependency unless another verified runtime path needs it; retain QA lock as evidence; assess QA separately."
+      },
+      {
+        "component": "Poppler 26.09.0",
+        "reference": "https://poppler.freedesktop.org/releases/",
+        "app_scope": "Exact three executables available, p83 selected scope PASS; distribution DLL/codec security, supported patch level still open.",
+        "action": "Verify maintained package release and full dependencies before worker approval."
+      }
+    ],
+    "release_conditions": "Keep exact qualified QA receipt and requirements lock immutable. Resolve supported secure package candidate via public official release metadata, hash-pinned binary wheels with provenance, no global install or paid service. Check advisory applicability and bundled dependencies, worker identity and restricted read-only model/binary paths, no untrusted code or model loading, bounded parser execution and quarantine. No protected activation on function-only PASS. No claim that one CVE fix certifies whole release.",
+    "package_changes": "NONE",
+    "owner_mutation": "NONE",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "secure_series_candidate": {
+    "state": "HOSTED_WINDOWS_PINNED_WHEELS_AND_GRID_COMPATIBILITY_PASS",
+    "selection": "Maintain OpenCV 4.x interface; 4.14.0 incorporates 4.12 fix for CVE-2025-53644. CVE-2026-135290 YAML remains upstream affected; adapter does not parse YAML, no blanket security approval. NumPy 2.5.5 candidate current public cp314 wheel. Pillow omitted from this two-wheel runtime candidate; old QA lock unchanged.",
+    "platform": "CPython 3.14 Windows AMD64",
+    "packages": [
+      {
+        "name": "opencv-python-headless",
+        "version": "4.14.0.94",
+        "wheel": "opencv_python_headless-4.14.0.94-cp37-abi3-win_amd64.whl",
+        "sha256": "cbed65415b8f6a9541c705afe3e64795840524d0ff3bc58f507826284a1dc64b",
+        "source": "https://pypi.org/project/opencv-python-headless/4.14.0.94/#files",
+        "upload": "2026-07-28",
+        "trusted_publishing": "NOT_REPORTED_AS_TRUSTED"
+      },
+      {
+        "name": "numpy",
+        "version": "2.5.5",
+        "wheel": "numpy-2.5.5-cp314-cp314-win_amd64.whl",
+        "sha256": "20145b11776d2f7570cd61351b156a51d3a341822282095baa819d87272bc710",
+        "source": "https://pypi.org/project/numpy/2.5.5/#files",
+        "upload": "2026-11-15",
+        "provenance": "PYPI_REPORTS_ATTESTATION_NOT_INDEPENDENTLY_VERIFIED"
+      }
+    ],
+    "native_engine_candidates": {
+      "tesseract": {
+        "version": "5.5.4",
+        "upstream_release": "https://github.com/tesseract-ocr/tesseract/releases/tag/5.5.4",
+        "advisory": "https://github.com/tesseract-ocr/tesseract/security/advisories/GHSA-96jm-jc65-f968",
+        "alternative": "https://anaconda.org/conda-forge/tesseract/files?channel=main&page=1&version=",
+        "win64_build": "tesseract-5.5.4-h8c7c6a5_0.conda",
+        "state": "DISTRIBUTION_AND_TRANSITIVE_DLL_LOCK_NOT_RESOLVED_NO_ACQUISITION"
+      },
+      "poppler": {
+        "version": "26.09.0",
+        "state": "OWNER_FUNCTIONAL_PASS_PATCH_DLL_REVIEW_OPEN"
+      }
+    },
+    "qualification": "Hosted Windows fresh venv download exact two binary wheels, hash verify, offline locked install, pip check, record native hashes/license/build metadata, existing grid adapter on authored regular/merged PNG fixtures with tamper hold. No actual Tesseract/OCR, owner worker or native vulnerability certification.",
+    "owner_mutation": "NONE",
+    "production_admission": "DENIED",
+    "receipt": {
+      "source": "46b0c1d765bb06cce0146eeace28295e9d0f2dcd",
+      "run": 47498891508,
+      "job": 145608184867,
+      "state": "PINNED_WHEELS_AND_GRID_COMPATIBILITY_PASS",
+      "python": "3.14.7",
+      "wheels": 2,
+      "exact_regular": 9,
+      "exact_merged": 10,
+      "coordinate_tolerance_pixels": 3,
+      "source_preserved": true,
+      "tampered_pin": "HOLD",
+      "native_inventory": {
+        "opencv": 2,
+        "numpy": 23,
+        "license_files": 24
+      },
+      "artifact": "pi-windows-visual-package-candidate",
+      "actual_ocr_and_semantics": "NOT_ASSESSED",
+      "native_security": "NOT_ASSESSED",
+      "tesseract_poppler": "NOT_QUALIFIED_BY_THIS_JOB",
+      "owner_worker": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  }
+}
