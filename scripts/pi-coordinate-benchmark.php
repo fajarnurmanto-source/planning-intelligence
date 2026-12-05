@@ -93,8 +93,28 @@ try{
     }
     if(count($supplementIds)>$r['held_words'])throw new RuntimeException('PI_CROSS_PAGE_GLOBAL_DENOMINATOR_HOLD');
     $reconciliation=$continuation->reconcile($diagnostics,array_merge($crossPage,$samePage));
+    // Intersect the complete observed fragment IDs with reconstructed money
+    // position candidates; retain the original denominator and raw tuples.
+    $affected=[];$incomplete=[];
+    foreach($overlapDiagnostics as $diag){
+        foreach($diag['affected_word_ids'] as $id)$affected[$id]=true;
+        if(!$diag['complete'])$incomplete[$diag['page']]=true;
+    }
+    $positionReview=[];
+    foreach(array_merge($money,$extraMoney) as $candidate){
+        $hits=array_values(array_filter($candidate['word_ids'],static fn($id)=>isset($affected[$id])));
+        if($hits||isset($incomplete[$candidate['page']])){
+            $positionReview[]=['page'=>$candidate['page'],'code'=>$candidate['code'],'column'=>$candidate['column'],
+                'affected_word_ids'=>$hits,'state'=>'REVIEW_REQUIRED'];
+        }
+    }
+    $overlapScope=['pages'=>count($overlapDiagnostics),'same_text_pairs'=>array_sum(array_column($overlapDiagnostics,'same_text_pairs')),
+        'different_text_pairs'=>array_sum(array_column($overlapDiagnostics,'different_text_pairs')),
+        'position_review_count'=>count($positionReview),'position_reviews'=>$positionReview,
+        'incomplete_pages'=>array_keys($incomplete),'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    fwrite(STDERR,'PI_GEOMETRY_LOCALIZED_REVIEW='.json_encode($overlapScope,JSON_THROW_ON_ERROR).PHP_EOL);
     $receipt=['schema'=>'PI_COORDINATE_BENCHMARK_V1','source_sha256'=>$sha,'physical_pages'=>$g['physical_pages'],'document_physical_pages'=>$pages,'first_page'=>$g['first_page'],'last_page'=>$g['last_page'],'engine'=>$g['engine'],
-        'overlap_diagnostics'=>$overlapDiagnostics,'attempts'=>$g['attempts'],'vector_attempts'=>$vectorAttempts,'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
+        'overlap_diagnostics'=>$overlapDiagnostics,'overlap_review_scope'=>$overlapScope,'attempts'=>$g['attempts'],'vector_attempts'=>$vectorAttempts,'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
         'vector_diagnostics'=>$diagnostics,'candidate_money_cells'=>count($money),'money_candidates'=>$money,'page_summary'=>$summary,'semantic_accuracy'=>'NOT_ASSESSED',
         'cross_page_scope_reconciliation'=>$reconciliation,
         'same_page_placeholder_supplement'=>$samePage,

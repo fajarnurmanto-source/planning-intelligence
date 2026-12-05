@@ -513,4 +513,43 @@ final class PdfCoordinateEvidenceTest extends TestCase
         self::assertFalse($d['complete']);
     }
 
+    public function test_nonidentical_overlap_routes_visual_review_without_destroying_native_positions():void
+    {
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([
+            $this->word('100',30,20,20).$this->word('900',32,20,20).$this->word('Other',90,20,20)
+        ]),self::SHA,1);
+        $service=new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition;
+        $calls=[];
+        $r=iterator_to_array($service->composePdfPages('LOCALIZED',self::SHA,1,1,1,$g,1,[],
+            function($n)use(&$calls){$calls[]=$n;return $this->visualInventory($n,1);}),false)[0];
+        self::assertSame([1],$calls);
+        self::assertSame('REVIEW_REQUIRED',$r['state']);
+        self::assertSame('GEOMETRY_CANDIDATE',$r['native_route']);
+        self::assertSame('OCR_CANDIDATE_ONLY',$r['ocr_route']);
+        self::assertSame(['100','900','Other'],array_column($r['native_catalogue']['records'],'text'));
+        $ids=array_column($g['pages'][0]['words'],'evidence_id');
+        self::assertSame(array_slice($ids,0,2),$r['native_overlap_review']['affected_word_ids']);
+        self::assertSame(array_slice($ids,0,2),$r['native_overlap_review']['conflicting_word_ids']);
+        self::assertSame(1,$r['native_overlap_review']['different_text_pairs']);
+        self::assertSame('NOT_PERFORMED',$r['native_overlap_review']['resolution']);
+        self::assertSame('DENIED',$r['production_admission']);
+        $held=iterator_to_array($service->composePdfPages('LOCALIZED',self::SHA,1,1,1,$g,0,[],
+            fn($n)=>throw new RuntimeException('UNEXPECTED')),false)[0];
+        self::assertSame('OCR_BUDGET_HOLD',$held['ocr_route']);
+        self::assertSame('REVIEW_REQUIRED',$held['state']);
+        self::assertSame($r['native_overlap_review'],$held['native_overlap_review']);
+    }
+
+    public function test_identical_shifted_text_not_automatically_deduplicated():void
+    {
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([
+            $this->word('Pagu',30,20,20).$this->word('Pagu',32,20,20)
+        ]),self::SHA,1);
+        $r=PdfCoordinateEvidence::overlapDiagnostic($g['pages'][0]['words']);
+        self::assertSame(1,$r['same_text_pairs']);
+        self::assertSame(0,$r['different_text_pairs']);
+        self::assertCount(2,$r['affected_word_ids']);
+        self::assertSame([],$r['conflicting_word_ids']);
+    }
+
 }

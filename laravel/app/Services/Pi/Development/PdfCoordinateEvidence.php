@@ -128,16 +128,19 @@ final class PdfCoordinateEvidence
     }
 
     /**
-     * Qualification-only overlap diagnostics. No page state, extraction,
-     * table mapping or admission may be changed by this unqualified heuristic.
-     * Bounded samples are evidence IDs and geometry, never word contents.
+     * Bounded geometric review signals, not proof of text identity or reading order.
+     * Preserve the position candidate baseline; mark affected word IDs for review.
+     * Samples contain evidence IDs and geometry, never word contents.
      */
     public static function overlapDiagnostic(array $words):array
     {
         $buckets=[];$boxes=[];$work=0;$limit=250000;$cell=32.0;$samples=[];$count=0;
-        $finish=static function(bool $limited)use(&$samples,&$count,&$work):array{
+        $same=0;$different=0;$affected=[];$conflicting=[];
+        $finish=static function(bool $limited)use(&$samples,&$count,&$work,&$same,&$different,&$affected,&$conflicting):array{
             return ['state'=>$limited?'DIAGNOSTIC_LIMIT_HOLD':'DIAGNOSTIC_ONLY',
-                'observed_pairs'=>$count,'sample_pairs'=>$samples,'work'=>$work,'complete'=>!$limited];
+                'observed_pairs'=>$count,'same_text_pairs'=>$same,'different_text_pairs'=>$different,
+                'affected_word_ids'=>array_keys($affected),'conflicting_word_ids'=>array_keys($conflicting),
+                'sample_pairs'=>$samples,'work'=>$work,'complete'=>!$limited];
         };
         foreach($words as $i=>$word){
             $b=array_map('floatval',$word['box']);
@@ -161,6 +164,12 @@ final class PdfCoordinateEvidence
                         $fraction=$w*$h/max($area,$other);
                         if($fraction<0.70)continue;
                         $count++;
+                        $identical=$words[$j]['text']===$word['text'];
+                        if($identical)$same++;else $different++;
+                        foreach([$words[$j]['evidence_id']??null,$word['evidence_id']??null] as $id){
+                            if(!is_string($id))continue;
+                            $affected[$id]=true;if(!$identical)$conflicting[$id]=true;
+                        }
                         if(count($samples)<8)$samples[]=[
                             'word_ids'=>[$words[$j]['evidence_id']??null,$word['evidence_id']??null],
                             'boxes'=>[$a,$b],'intersection_fraction'=>round($fraction,6),
