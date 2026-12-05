@@ -81,4 +81,42 @@ final class DocumentEvidenceBenchmark
             'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED',
         ];
     }
+
+    /** Exact selected relation tuples; reference scope is explicit, never whole-document accuracy by default. */
+    public function evaluateStructuredRelations(array $candidate,array $reference):array
+    {
+        if(($candidate['schema']??null)!=='PI_STRUCTURED_SEMANTIC_V1'||($candidate['numeric_admission']??null)!==0
+            ||($candidate['production_admission']??null)!=='DENIED'||($candidate['source_sha256']??null)!==($reference['source_sha256']??null)
+            ||($candidate['document_id']??null)!==($reference['document_id']??null)
+            ||!in_array($reference['reference_kind']??null,['SYNTHETIC_FIXTURE','AI_ASSISTED_INDEPENDENT','HUMAN_REVIEWED'],true)
+            ||!in_array($reference['scope']??null,['SELECTED_LOCATORS','COMPLETE_DECLARED_SCOPE'],true)
+            ||!is_array($reference['expected']??null)||!count($reference['expected'])||count($reference['expected'])>25000)
+            throw new RuntimeException('PI_RELATION_BENCHMARK_CONTRACT_HOLD');
+        $actual=[];$seen=[];$counts=['exact'=>0,'mismatch'=>0,'missing'=>0,'negative_correct'=>0,'negative_false_positive'=>0];
+        $keys=['indicator_locator','indicator_raw','raw','role_candidate','year_candidate','unit_candidate','value_state','state'];
+        $tuple=static function(array $r)use($keys):array{
+            $out=[];foreach($keys as $key){if(!array_key_exists($key,$r))throw new RuntimeException('PI_RELATION_BENCHMARK_TUPLE_HOLD');$out[$key]=$r[$key];}return $out;
+        };
+        foreach($candidate['relations'] as $r){
+            $loc=$r['value_locator'];
+            if(isset($actual[$loc])||$r['numeric_value']!==null)throw new RuntimeException('PI_RELATION_BENCHMARK_CANDIDATE_HOLD');
+            $actual[$loc]=$tuple($r);
+        }
+        foreach($reference['expected'] as $r){
+            $loc=$r['value_locator']??null;
+            if(!is_string($loc)||!$loc||isset($seen[$loc])||!in_array($r['expectation']??null,['PRESENT','ABSENT'],true))
+                throw new RuntimeException('PI_RELATION_BENCHMARK_REFERENCE_HOLD');
+            $seen[$loc]=true;
+            $out=$r['expectation']==='ABSENT'?(isset($actual[$loc])?'negative_false_positive':'negative_correct'):
+                (!isset($actual[$loc])?'missing':($actual[$loc]===$tuple($r)?'exact':'mismatch'));
+            $counts[$out]++;
+        }
+        $extras=count(array_diff_key($actual,$seen));$positive=$counts['exact']+$counts['missing']+$counts['mismatch'];
+        return ['schema'=>'PI_STRUCTURED_RELATION_BENCHMARK_V1','counts'=>$counts,'unreferenced_predictions'=>$extras,
+            'scope'=>$reference['scope'],'reference_kind'=>$reference['reference_kind'],'source_sha256'=>$candidate['source_sha256'],
+            'exact_rate_on_positive_reference'=>$positive?$counts['exact']/$positive:null,
+            'complete_scope_pass'=>$reference['scope']==='COMPLETE_DECLARED_SCOPE'&&$extras===0&&$counts['mismatch']===0&&$counts['missing']===0&&$counts['negative_false_positive']===0,
+            'reference_authentication'=>'NOT_PERFORMED','semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
 }

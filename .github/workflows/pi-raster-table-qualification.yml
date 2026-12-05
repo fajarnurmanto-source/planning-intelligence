@@ -86,6 +86,7 @@ jobs:
           sha=$(sha256sum "$RUNNER_TEMP/gunungkidul.pdf" | cut -d' ' -f1)
           pages=$(pdfinfo "$RUNNER_TEMP/gunungkidul.pdf" | awk '/^Pages:/ {print $2}')
           echo "PI_GUNUNGKIDUL_SOURCE_SHA=$sha PAGES=$pages"
+          [ "$sha" = ba65a1f5700187720a7f0712c1ad072168ed61dd81fa42b091410416c124c3cf ] || { echo 'PI_GUNUNGKIDUL_TABLE=SOURCE_VERSION_HOLD'; exit 0; }
           [ "$pages" = 148 ] || { echo 'PI_GUNUNGKIDUL_TABLE=SOURCE_SCOPE_HOLD'; exit 0; }
           for page in 81 83; do
             php scripts/pi-raster-table.php "$RUNNER_TEMP/gunungkidul.pdf" "$sha" "$page" "$pages" > "$RUNNER_TEMP/gunungkidul-$page.json" || { echo "PI_GUNUNGKIDUL_TABLE=ENGINE_HOLD:$page"; continue; }
@@ -102,12 +103,15 @@ jobs:
               for u in cells:
                   if norm(u['text']) not in ('satuan','unit'):continue
                   for v in cells:
-                      if norm(v['text']) not in ('target','target 2025'):continue
+                      if norm(v['text'])!='jumlah':continue
                       if u['row']!=v['row'] or u['column_end']>=v['column']:continue
                       if u['column']!=u['column_end'] or v['column']!=v['column_end']:continue
-                      pairs.append((u,v))
+                      parents=[h for h in cells if norm(h['text'])=='target' and h['row_end']<u['row'] and h['column']==u['column'] and h['column_end']==v['column']]
+                      if len(parents)==1:pairs.append((u,v))
               if len(pairs)==1:
                   u,v=pairs[0];start=max(u['row_end'],v['row_end'])+1
+                  number=[h for h in cells if h['row']==start and h['column']==u['column'] and h['column_end']==v['column'] and norm(h['text'])=='(4)']
+                  if len(number)==1:start+=1
                   actual=[]
                   for row in range(start,r['rows']+1):
                       uc=[c for c in cells if c['row']==row and c['column']==u['column'] and c['row_end']==row]

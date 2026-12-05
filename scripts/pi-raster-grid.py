@@ -26,7 +26,7 @@ def edges(mask):
     groups=np.split(hits,np.flatnonzero(np.diff(hits)>1)+1)
     return [int((g[0]+g[-1])//2) for g in groups]
 # Closed rectangular partitions: present, absent or ambiguous segments.
-def partition(xs,ys):
+def partition(xs,ys,hm,vm,x0,y0):
     nr,nc=len(ys)-1,len(xs)-1
     parent=list(range(nr*nc))
     def root(i):
@@ -45,13 +45,13 @@ def partition(xs,ys):
     absent=[]
     for r in range(nr+1):
         for c in range(nc):
-            z=segment(horizontal,'h',ys[r],xs[c],xs[c+1])
+            z=segment(hm,'h',ys[r]-y0,xs[c]-x0,xs[c+1]-x0)
             if z is None or (r in (0,nr) and z!=1):return None
             if z==0:
                 join((r-1)*nc+c,r*nc+c);absent.append(((r-1)*nc+c,r*nc+c))
     for r in range(nr):
         for c in range(nc+1):
-            z=segment(vertical,'v',xs[c],ys[r],ys[r+1])
+            z=segment(vm,'v',xs[c]-x0,ys[r]-y0,ys[r+1]-y0)
             if z is None or (c in (0,nc) and z!=1):return None
             if z==0:
                 join(r*nc+c-1,r*nc+c);absent.append((r*nc+c-1,r*nc+c))
@@ -71,20 +71,21 @@ def partition(xs,ys):
         out.append(dict(row=r0+1,row_end=r1+1,column=c0+1,column_end=c1+1))
     return sorted(out,key=lambda z:(z['row'],z['column']))
 candidates=[]
-for x,y,ww,hh,area in stats[1:]:
+for label,(x,y,ww,hh,area) in enumerate(stats[1:],1):
     x,y,ww,hh,area=map(int,(x,y,ww,hh,area))
     if ww<100 or hh<100 or area<500:continue
-    a=horizontal[y:y+hh,x:x+ww];b=vertical[y:y+hh,x:x+ww]
+    component=labels[y:y+hh,x:x+ww]==label
+    a=horizontal[y:y+hh,x:x+ww]*component;b=vertical[y:y+hh,x:x+ww]*component
     ys=[y+i for i in edges(np.count_nonzero(a,axis=1)>=max(25,0.12*ww))]
     xs=[x+i for i in edges(np.count_nonzero(b,axis=0)>=max(25,0.12*hh))]
     if len(xs)<3 or len(ys)<3 or len(xs)>101 or len(ys)>101:continue
     if min(np.diff(xs))<12 or min(np.diff(ys))<12 or (len(xs)-1)*(len(ys)-1)>1000:continue
     if max(xs[0]-x,x+ww-1-xs[-1],ys[0]-y,y+hh-1-ys[-1])>8:continue
-    cells=partition(xs,ys)
+    cells=partition(xs,ys,a,b,x,y)
     if cells is None:continue
-    candidates.append((xs,ys,cells))
+    candidates.append((xs,ys,cells,label))
 if len(candidates)!=1:emit("GRID_UNIQUE_CLOSED_FRAME_HOLD",candidate_count=len(candidates))
-xs,ys,cells=candidates[0]
+xs,ys,cells,label=candidates[0]
 if dest.exists() or dest.is_symlink():emit("GRID_DERIVATIVE_PATH_HOLD")
 # Isolate cell interiors without rescaling or shifting coordinates. Only pixels
 # identified by the directional rule masks in the qualified frame are whitened.
@@ -97,6 +98,7 @@ for y in ys:
 for x in xs:
     lo=max(0,y0-8);hi=min(h,y1+9);a=max(0,x-8);b=min(w,x+9)
     mask[lo:hi,a:b]|=vertical[lo:hi,a:b]
+mask[labels!=label]=0
 clean=gray.copy();clean[mask!=0]=255
 if not cv2.imwrite(str(dest),clean):emit("GRID_DERIVATIVE_WRITE_HOLD")
 derived=hashlib.sha256(dest.read_bytes()).hexdigest().upper()

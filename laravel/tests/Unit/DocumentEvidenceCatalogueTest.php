@@ -366,4 +366,37 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         $this->expectExceptionMessage('PI_RASTER_GRID_PARTITION_HOLD');$s->reconstructGrid($i);
     }
 
+
+    public function test_structured_semantic_csv_and_html_exact_reference_and_negative_controls():void
+    {
+        $fixtures=[
+            'csv'=>"Indikator,Target 2026,Realisasi 2025\nDokumen,12 Laporan,10 Laporan\nPaket,0 Paket,-\n",
+            'html'=>'<table><tr><th>Indikator</th><th>Target 2026</th><th>Realisasi 2025</th></tr><tr><td>Dokumen</td><td>12 Laporan</td><td>10 Laporan</td></tr><tr><td>Paket</td><td>0 Paket</td><td>-</td></tr></table>'];
+        foreach($fixtures as $format=>$raw)$this->localDocument($format,$raw,function(string $path,string $sha)use($format):void{
+            $s=new \App\Services\Pi\Development\PlanningHeaderColumnEvidence;
+            $r=$s->readStructuredTables('SEM-01',$path,$sha);
+            self::assertCount(4,$r['relations']);
+            $prefix=$format==='html'?'html#table=1/row=':'csv#row=';
+            $loc=static fn($row,$col)=>$prefix.$row.'/column='.$col;
+            $expected=[];
+            foreach([[2,2,'Dokumen','12 Laporan','TARGET',2026,'LAPORAN','NONEMPTY_RAW','EXPLICIT_HEADER_CONTEXT_CANDIDATE'],
+                [2,3,'Dokumen','10 Laporan','REALISASI',2025,'LAPORAN','NONEMPTY_RAW','EXPLICIT_HEADER_CONTEXT_CANDIDATE'],
+                [3,2,'Paket','0 Paket','TARGET',2026,'PAKET','EXPLICIT_ZERO_WITH_UNIT_LEXEME','EXPLICIT_HEADER_CONTEXT_CANDIDATE'],
+                [3,3,'Paket','-','REALISASI',2025,null,'DASH_MEANING_UNRESOLVED','CONTEXT_OR_VALUE_HOLD']] as [$row,$col,$indicator,$value,$role,$year,$unit,$vs,$state]){
+                $expected[]=['value_locator'=>$loc($row,$col),'expectation'=>'PRESENT','indicator_locator'=>$loc($row,1),
+                    'indicator_raw'=>$indicator,'raw'=>$value,'role_candidate'=>$role,'year_candidate'=>$year,
+                    'unit_candidate'=>$unit,'value_state'=>$vs,'state'=>$state];
+            }
+            $expected[]=['value_locator'=>$loc(9,9),'expectation'=>'ABSENT'];
+            $ref=['source_sha256'=>$r['source_sha256'],'document_id'=>'SEM-01','scope'=>'COMPLETE_DECLARED_SCOPE',
+                'reference_kind'=>'SYNTHETIC_FIXTURE','expected'=>$expected];
+            $bench=new DocumentEvidenceBenchmark;$score=$bench->evaluateStructuredRelations($r,$ref);
+            self::assertSame(4,$score['counts']['exact']);self::assertSame(1,$score['counts']['negative_correct']);
+            self::assertTrue($score['complete_scope_pass']);
+            $ref['expected'][0]['year_candidate']=2027;
+            self::assertSame(1,$bench->evaluateStructuredRelations($r,$ref)['counts']['mismatch']);
+            self::assertSame(0,$r['numeric_admission']);
+        });
+    }
+
 }

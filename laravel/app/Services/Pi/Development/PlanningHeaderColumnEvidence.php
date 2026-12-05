@@ -249,4 +249,99 @@ final class PlanningHeaderColumnEvidence
         return ['state'=>'SEMANTIC_CANDIDATES_ONLY','relations'=>$relations,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
+
+    /** Read explicit structured-table cells through existing acquisition engines.
+     * No formula evaluation, style inference, merged-value propagation or inferred periods. */
+    public function readStructuredTables(string $id,string $path,string $sha):array
+    {
+        $format=strtolower(pathinfo($path,PATHINFO_EXTENSION));
+        if(in_array($format,['html','htm'],true)){
+            $acq=(new UniversalStructuredAcquisition)->acquire($id,$path,$sha);
+            $records=$acq['records'];$source=$acq['source_sha256'];$route=$acq['state'];$coverage=[];
+        }elseif(in_array($format,['docx','xlsx','csv','tsv'],true)){
+            $acq=(new DocumentEvidenceCatalogue)->read($id,$path,$sha);
+            $records=$acq['records'];$source=$acq['source_sha256'];$route='CANDIDATE_ONLY';$coverage=$acq['coverage'];
+        }else throw new RuntimeException('PI_STRUCTURED_SEMANTIC_FORMAT_HOLD');
+        $base=['schema'=>'PI_STRUCTURED_SEMANTIC_V1','document_id'=>$id,'source_sha256'=>$source,
+            'format'=>$format,'source_record_count'=>count($records),'numeric_admission'=>0,'production_admission'=>'DENIED',
+            'semantic_accuracy'=>'NOT_ASSESSED','source_rights'=>'NOT_ASSESSED'];
+        if($route!=='CANDIDATE_ONLY')return $base+['state'=>'ACQUISITION_HOLD','relations'=>[],'table_receipts'=>[],'unbound_source_records'=>count($records)];
+        $groups=[];$seen=[];$ids=[];$unbound=0;
+        foreach($records as $rec){
+            $loc=$rec['locator'];$text=$rec['text'];$eid=$rec['evidence_id'];
+            if(isset($seen[$loc])||$eid!==strtoupper(hash('sha256',$source."\0".$loc))||$rec['text_sha256']!==strtoupper(hash('sha256',$text))
+                ||$rec['source_sha256']!==$source||$rec['document_id']!==$id)
+                throw new RuntimeException('PI_STRUCTURED_SEMANTIC_SOURCE_HOLD');
+            $seen[$loc]=true;$ids[$eid]=$rec;$m=$rec['metadata']??[];$g=null;$unsafe=false;
+            if(in_array($format,['csv','tsv'],true)){
+                $g='delimited';$row=$m['row'];$col=$m['column'];$ce=$col;$re=$row;
+            }elseif(in_array($format,['html','htm'],true)){
+                $g=$m['table_locator'];$row=$m['row_start'];$re=$m['row_end'];$col=$m['column_start'];$ce=$m['column_end'];
+            }elseif($format==='docx'&&$rec['kind']==='table_cell'){
+                $g=$m['table_locator'];$row=$m['row'];$re=$row;$col=$m['column_start'];$ce=$m['column_end'];
+                $unsafe=($m['vertical_merge']??'none')!=='none'||($m['nested_table_count']??0)>0;
+            }elseif($format==='xlsx'){
+                $g=$m['sheet'];$sheet=$coverage['sheets'][$g]??null;
+                if(!$sheet||!preg_match('/\A([A-Z]{1,3})([1-9]\d{0,6})\z/D',$m['cell'],$z))
+                    throw new RuntimeException('PI_STRUCTURED_SEMANTIC_COORDINATE_HOLD');
+                $row=(int)$z[2];$re=$row;$col=0;foreach(str_split($z[1]) as $l)$col=$col*26+ord($l)-64;$ce=$col;
+                // Merged spreadsheets retain structural evidence but are not flattened.
+                $unsafe=($sheet['merged_range_count']??0)>0||$sheet['visibility']!=='visible'||$m['formula_present']||$m['storage_type']==='e';
+            }
+            if($g===null){$unbound++;continue;}
+            if(!is_string($g)||!is_int($row)||!is_int($re)||!is_int($col)||!is_int($ce)||$row<1||$re<$row||$col<1||$ce<$col)
+                throw new RuntimeException('PI_STRUCTURED_SEMANTIC_COORDINATE_HOLD');
+            $groups[$g][]=['row'=>$row,'row_end'=>$re,'column'=>$col,'column_end'=>$ce,'text'=>$text,
+                'word_ids'=>[$eid],'locator'=>$loc,'unsafe'=>$unsafe,'kind'=>$rec['kind']];
+        }
+        $relations=[];$receipts=[];$allocated=0;
+        foreach($groups as $name=>$cells){
+            $occupied=[];$unsafe=false;$header=[];$rows=[];$headerEnd=1;$anchor=null;$slots=0;
+            foreach($cells as $c){
+                $unsafe=$unsafe||$c['unsafe'];
+                $area=($c['row_end']-$c['row']+1)*($c['column_end']-$c['column']+1);
+                if(($slots+=$area)>250000)throw new RuntimeException('PI_STRUCTURED_SEMANTIC_LIMIT_HOLD');
+                for($y=$c['row'];$y<=$c['row_end'];$y++)for($x=$c['column'];$x<=$c['column_end'];$x++){
+                    $key=$y.':'.$x;if(isset($occupied[$key]))$unsafe=true;$occupied[$key]=true;
+                }
+                if($c['row']===1&&$c['column']===1&&$c['column_end']===1&&mb_strtoupper(trim($c['text']),'UTF-8')==='INDIKATOR'){
+                    $anchor=$c;$headerEnd=$c['row_end'];
+                }
+            }
+            if($unsafe||$anchor===null){
+                $receipts[]=['table'=>(string)$name,'state'=>$unsafe?'STRUCTURE_OR_FORMULA_HOLD':'HEADER_SCOPE_HOLD','source_cells'=>count($cells),'relation_count'=>0];
+                continue;
+            }
+            foreach($cells as $c){
+                if($c['row']<=$headerEnd){if($c['row_end']>$headerEnd)$unsafe=true;$header[]=$c;}
+                else $rows[$c['row']][$c['column']]=$c;
+            }
+            if($unsafe){$receipts[]=['table'=>(string)$name,'state'=>'HEADER_SPAN_HOLD','source_cells'=>count($cells),'relation_count'=>0];continue;}
+            $tableCount=0;$tableIds=[];$words=array_values(array_intersect_key($ids,array_fill_keys(array_merge(...array_column($cells,'word_ids')),true)));
+            foreach($rows as $n=>$row){
+                $indicator=$row[1]??null;
+                if(!$indicator||$indicator['row_end']!==$n||$indicator['column_end']!==1||!preg_match('/\p{L}/u',$indicator['text']))continue;
+                foreach($row as $col=>$cell){
+                    if($col===1)continue;
+                    $r=$this->bindVectorCell($cell,$header,$words);
+                    if($cell['text']===''){$r['state']='CONTEXT_OR_VALUE_HOLD';$r['value_state']='EXPLICIT_EMPTY_CELL';}
+                    if($cell['row_end']!==$n||$cell['column_end']!==$col){$r['state']='MERGED_VALUE_HOLD';}
+                    $r['numeric_value']=null;
+                    $relations[]=['table'=>(string)$name,'indicator_locator'=>$indicator['locator'],'indicator_raw'=>$indicator['text'],
+                        'value_locator'=>$cell['locator'],'value_evidence_id'=>$cell['word_ids'][0],
+                        'indicator_evidence_id'=>$indicator['word_ids'][0]]+$r;
+                    $tableIds[$indicator['word_ids'][0]]=true;$tableIds[$cell['word_ids'][0]]=true;
+                    foreach($r['header_word_ids']??[] as $eid)$tableIds[$eid]=true;
+                    $tableCount++;
+                }
+            }
+            $allocated+=count($tableIds);
+            $receipts[]=['table'=>(string)$name,'state'=>$tableCount?'RELATIONS_CANDIDATE_ONLY':'NO_RELATIONS_HOLD',
+                'source_cells'=>count($cells),'relation_count'=>$tableCount,'referenced_source_cells'=>count($tableIds)];
+        }
+        if($allocated>count($records))throw new RuntimeException('PI_STRUCTURED_SEMANTIC_DENOMINATOR_HOLD');
+        return $base+['state'=>$relations?'SEMANTIC_CANDIDATES_ONLY':'NO_RELATIONS_HOLD','relations'=>$relations,
+            'table_receipts'=>$receipts,'unbound_source_records'=>count($records)-$allocated,'referenced_source_records'=>$allocated];
+    }
+
 }
