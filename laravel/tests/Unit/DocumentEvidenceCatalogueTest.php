@@ -421,4 +421,42 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         self::assertSame(0,$r['numeric_admission']);
     }
 
+
+    public function test_explicit_unit_column_baseline_target_and_unrelated_column():void
+    {
+        $raw='<table><tr><th>No</th><th>Indikator</th><th>Satuan</th><th>Baseline 2024</th><th>Target 2025</th><th>Capaian</th></tr>'
+            .'<tr><td>1</td><td>Indeks Pendidikan</td><td>Indeks</td><td>0,59</td><td>0,60</td><td>100</td></tr></table>';
+        $this->localDocument('html',$raw,function(string $path,string $sha):void{
+            $r=(new \App\Services\Pi\Development\PlanningHeaderColumnEvidence)->readStructuredTables('SEM',$path,$sha);
+            self::assertCount(2,$r['relations']);
+            self::assertSame(['BASELINE','TARGET'],array_column($r['relations'],'role_candidate'));
+            self::assertSame([2024,2025],array_column($r['relations'],'year_candidate'));
+            self::assertSame(['INDEKS','INDEKS'],array_column($r['relations'],'unit_candidate'));
+            self::assertSame(['0,59','0,60'],array_column($r['relations'],'raw'));
+            self::assertSame(['Indeks Pendidikan','Indeks Pendidikan'],array_column($r['relations'],'indicator_raw'));
+            self::assertSame([null,null],array_column($r['relations'],'numeric_value'));
+        });
+    }
+    public function test_raster_replay_exact_and_tamper_hold():void
+    {
+        $root=sys_get_temp_dir().DIRECTORY_SEPARATOR.'pi-replay-test-'.bin2hex(random_bytes(8));
+        mkdir($root,0700);$source=$root.DIRECTORY_SEPARATOR.'source.png';file_put_contents($source,'synthetic source identity');
+        try{
+            $sha=strtoupper(hash_file('sha256',$source));
+            $v=new \App\Services\Pi\Development\VisualDocumentEvidence;
+            $i=$v->parse($this->ocrTsv(),$sha,str_repeat('B',64),1,1,1000,800,'image',true);
+            $i['grid_observation']=['state'=>'GRID_UNIQUE_CLOSED_FRAME_HOLD'];
+            $s=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+            $r=$s->persist($root,$source,$i);
+            self::assertSame('PERSISTED_REPLAY_MATCH',$r['state']);
+            self::assertSame($r,$s->persist($root,$source,$i));
+            $a=$s->replay($root,$source,$r['bundle_id']);
+            self::assertSame(2,$a['whole_page_fragments']);self::assertSame(2,$a['held_words']);
+            self::assertSame('REPLAY_MATCH',$a['state']);
+            file_put_contents($root.DIRECTORY_SEPARATOR.$r['bundle_id'].'.json','tampered');
+            $this->expectExceptionMessage('PI_REPLAY_BUNDLE_HASH_HOLD');
+            $s->replay($root,$source,$r['bundle_id']);
+        }finally{foreach(glob($root.DIRECTORY_SEPARATOR.'*') as $file)unlink($file);rmdir($root);}
+    }
+
 }

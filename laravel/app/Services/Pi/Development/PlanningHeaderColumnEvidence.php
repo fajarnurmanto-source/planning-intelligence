@@ -308,6 +308,13 @@ final class PlanningHeaderColumnEvidence
                     $anchor=$c;$headerEnd=$c['row_end'];
                 }
             }
+            if(!$unsafe&&($explicit=$this->bindExplicitUnitRows($cells,$ids))!==null){
+                foreach($explicit['relations'] as $relation)$relations[]=['table'=>(string)$name]+$relation;
+                $allocated+=$explicit['used'];
+                $receipts[]=['table'=>(string)$name,'state'=>$explicit['relations']?'RELATIONS_CANDIDATE_ONLY':'NO_RELATIONS_HOLD',
+                    'source_cells'=>count($cells),'relation_count'=>count($explicit['relations']),'referenced_source_cells'=>$explicit['used']];
+                continue;
+            }
             if($unsafe||$anchor===null){
                 $receipts[]=['table'=>(string)$name,'state'=>$unsafe?'STRUCTURE_OR_FORMULA_HOLD':'HEADER_SCOPE_HOLD','source_cells'=>count($cells),'relation_count'=>0];
                 continue;
@@ -436,6 +443,54 @@ $uh=$label($u,'SATUAN');$jh=$label($j,'JUMLAH');if($uh===null||$jh===null)contin
                 'year_candidate'=>null,'indicator_binding'=>'NOT_ASSESSED','numeric_value'=>null];
         }
         return ['state'=>'TARGET_PAIRS_CANDIDATE_ONLY','pairs'=>$out,'header_binding'=>['target'=>$ph,'unit'=>$uh,'quantity'=>$jh],'numbering_band'=>$numberBand,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+
+    /** A separate unit column and explicit year-bearing role headers.
+     * Exact printed strings only; no conversion or semantic certification. */
+    private function bindExplicitUnitRows(array $cells,array $ids):?array
+    {
+        $header=array_values(array_filter($cells,static fn($c)=>$c['row']===1&&$c['row_end']===1&&$c['column']===$c['column_end']));
+        $norm=static fn($x)=>mb_strtoupper(trim(preg_replace('/\s+/u',' ',$x)),'UTF-8');
+        $indicator=[];$unit=[];$roles=[];
+        foreach($header as $c){
+            $label=$norm($c['text']);
+            if(in_array($label,['INDIKATOR','INDIKATOR KINERJA'],true))$indicator[]=$c;
+            if($label==='SATUAN')$unit[]=$c;
+            if(preg_match('/\A(BASELINE|TARGET|REALISASI) (?:TAHUN )?(20\d{2})\z/D',$label,$m))
+                $roles[]=['header'=>$c,'role'=>$m[1],'year'=>(int)$m[2]];
+        }
+        if(count($indicator)!==1||count($unit)!==1||!$roles)return null;
+        $ic=$indicator[0];$uc=$unit[0];$rows=[];$relations=[];$used=[];
+        foreach($cells as $c)if($c['row']>1)$rows[$c['row']][$c['column']]=$c;
+        foreach($rows as $row=>$r){
+            $i=$r[$ic['column']]??null;$u=$r[$uc['column']]??null;
+            foreach($roles as $role){
+                $h=$role['header'];$v=$r[$h['column']]??null;
+                if(!$v)continue; // Missing physical cell is not an explicit blank.
+                $ok=$i&&$u;
+                foreach([$i,$u,$v] as $c)if(!$c||$c['row_end']!==$row||$c['column_end']!==$c['column'])$ok=false;
+                $ok=$ok&&preg_match('/\p{L}/u',$i['text']??'')&&trim($u['text']??'')!=='';
+                $raw=$v['text'];$state=match(true){
+                    $raw==='' => 'EXPLICIT_EMPTY_CELL',
+                    trim($raw)==='-' => 'DASH_MEANING_UNRESOLVED',
+                    preg_match('/\A-?0(?:[.,]0+)?\z/D',$raw)===1 => 'EXPLICIT_ZERO_LEXEME',
+                    default => 'NONEMPTY_RAW'
+                };
+                $lexical=preg_match('/\A-?\d+(?:[.,]\d+)*\z/D',$raw)===1;
+                $ev=array_values(array_unique(array_merge($ic['word_ids'],$uc['word_ids'],$h['word_ids'],$i['word_ids']??[],$u['word_ids']??[],$v['word_ids'])));
+                foreach($ev as $eid){if(!isset($ids[$eid]))throw new RuntimeException('PI_UNIT_ROW_EVIDENCE_HOLD');$used[$eid]=true;}
+                $relations[]=['indicator_locator'=>$i['locator']??null,'indicator_raw'=>$i['text']??null,
+                    'value_locator'=>$v['locator'],'value_evidence_id'=>$v['word_ids'][0],
+                    'indicator_evidence_id'=>$i['word_ids'][0]??null,'unit_evidence_id'=>$u['word_ids'][0]??null,
+                    'unit_header_evidence_id'=>$uc['word_ids'][0],'indicator_header_evidence_id'=>$ic['word_ids'][0],
+                    'header_word_ids'=>$h['word_ids'],'role_candidate'=>$role['role'],'year_candidate'=>$role['year'],
+                    'unit_candidate'=>$ok?$norm($u['text']):null,'unit_raw'=>$u['text']??null,'raw'=>$raw,'value_state'=>$state,
+                    'state'=>$ok&&$lexical?'EXPLICIT_HEADER_CONTEXT_CANDIDATE':'CONTEXT_OR_VALUE_HOLD',
+                    'numeric_value'=>null,'semantic_certification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            }
+        }
+        return ['relations'=>$relations,'used'=>count($used)];
     }
 
 }
