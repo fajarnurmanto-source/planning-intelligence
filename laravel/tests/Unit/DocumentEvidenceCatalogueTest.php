@@ -399,4 +399,26 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         });
     }
 
+
+    public function test_target_pair_header_confusable_and_numeric_conflict_remain_evidenced():void
+    {
+        $sha=str_repeat('A',64);$raster=str_repeat('B',64);$n=0;
+        $cell=static function($r,$c,$ce,$text,$whole='')use(&$n):array{
+            return ['row'=>$r,'row_end'=>$r,'column'=>$c,'column_end'=>$ce,'text'=>$text,'word_ids'=>[$text.':'.(++$n)],
+                'whole_page_text'=>$whole,'whole_page_word_ids'=>$whole!==''?[$whole.':'.(++$n)]:[]];
+        };
+        $cells=[$cell(1,4,5,'Target'),$cell(2,4,4,'Satuan'),$cell(2,5,5,'Jumiah'),
+            $cell(3,1,1,'(1'),$cell(3,2,2,'(2)'),$cell(3,3,3,'{3)'),$cell(3,4,5,'td'),
+            $cell(4,4,4,'Dokumen'),$cell(4,5,5,'4','4'),$cell(5,4,4,'Indeks'),$cell(5,5,5,'4.5','45')];
+        $base=['source_sha256'=>$sha,'page'=>83,'ocr_input_raster_sha256'=>$raster,'rows'=>5];
+        $view=['state'=>'ALTERNATE_CANDIDATES_ONLY','source_sha256'=>$sha,'page'=>83,'input_sha256'=>$raster,'cells'=>$cells];
+        $s=new \App\Services\Pi\Development\PlanningHeaderColumnEvidence;
+        $r=$s->bindTargetPairs($view,$base);
+        self::assertSame('BOUNDED_OCR_I_L_CONFUSABLE_HEADER_CANDIDATE',$r['header_binding']['quantity']['state']);
+        self::assertSame(3,$r['numbering_band']['row']);self::assertCount(2,$r['pairs']);
+        self::assertSame('4',$r['pairs'][0]['raw']);self::assertSame('AGREEMENT',$r['pairs'][0]['value_view']);
+        self::assertSame('CONFLICT_HOLD',$r['pairs'][1]['value_view']);self::assertNull($r['pairs'][1]['raw']);
+        self::assertSame(0,$r['numeric_admission']);
+    }
+
 }

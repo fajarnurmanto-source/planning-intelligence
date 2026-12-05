@@ -353,27 +353,59 @@ final class PlanningHeaderColumnEvidence
             ||$view['page']!==$base['page']||$view['input_sha256']!==$base['ocr_input_raster_sha256'])
             throw new RuntimeException('PI_TARGET_PAIR_VIEW_HOLD');
         $cells=$view['cells'];$norm=static fn($v)=>mb_strtoupper(trim(preg_replace('/\s+/u',' ',$v)),'UTF-8');
-        $label=static function(array $c,string $wanted)use($norm):bool{
-            // Boundary-rule OCR artifacts are ignored for header vocabulary only;
-            // both raw strings and word evidence remain intact.
+        $label=static function(array $c,string $wanted)use($norm):?array{
+            // Limited OCR confusable in a closed header vocabulary. Never
+            // applies to numbers, arbitrary prose, or an inferred column.
             $clean=static fn($v)=>trim($norm($v)," |[]");
-            return ($c['word_ids']&&$clean($c['text'])===$wanted)
-                ||($c['whole_page_word_ids']&&$clean($c['whole_page_text'])===$wanted);
+            $exact=[];$alias=[];
+            foreach([[$c['text'],$c['word_ids']],[$c['whole_page_text'],$c['whole_page_word_ids']]] as [$raw,$ids]){
+                if(!$ids)continue;
+                $key=$clean($raw);
+                if($key===$wanted)$exact[]=['raw'=>$raw,'ids'=>$ids];
+                elseif($wanted==='JUMLAH'&&$key==='JUMIAH')$alias[]=['raw'=>$raw,'ids'=>$ids];
+            }
+            if($exact)return ['state'=>'EXACT_HEADER_LEXEME','evidence'=>$exact];
+            if($alias)return ['state'=>'BOUNDED_OCR_I_L_CONFUSABLE_HEADER_CANDIDATE','evidence'=>$alias];
+            return null;
         };
         $pairs=[];
         foreach($cells as $p){
-            if(!$label($p,'TARGET'))continue;
+$ph=$label($p,'TARGET');if($ph===null)continue;
             foreach($cells as $u)foreach($cells as $j){
-                if(!$label($u,'SATUAN')||!$label($j,'JUMLAH'))continue;
+$uh=$label($u,'SATUAN');$jh=$label($j,'JUMLAH');if($uh===null||$jh===null)continue;
                 if($u['row']!==$j['row']||$u['row']!==$p['row_end']+1||$u['column']!==$p['column']
                     ||$j['column_end']!==$p['column_end']||$u['column_end']+1!==$j['column'])continue;
-                $pairs[]=[$p,$u,$j];
+                $pairs[]=[$p,$u,$j,$ph,$uh,$jh];
             }
         }
         if(count($pairs)!==1)return ['state'=>'HEADER_BINDING_HOLD','pairs'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
-        [$p,$u,$j]=$pairs[0];$start=max($u['row_end'],$j['row_end'])+1;
-        foreach($cells as $c)if($c['row']===$start&&$c['column']===$p['column']&&$c['column_end']===$p['column_end']
-            &&(preg_match('/\A\(\d+\)\z/D',trim($norm($c['text'])," |[]"))||preg_match('/\A\(\d+\)\z/D',trim($norm($c['whole_page_text'])," |[]")))) {$start=$c['row_end']+1;break;}
+        [$p,$u,$j,$ph,$uh,$jh]=$pairs[0];$start=max($u['row_end'],$j['row_end'])+1;$numberBand=null;
+        $band=array_values(array_filter($cells,static fn($c)=>$c['row']===$start));
+        usort($band,static fn($a,$b)=>$a['column']<=>$b['column']);
+        $parentBand=array_values(array_filter($band,static fn($c)=>$c['column']===$p['column']&&$c['column_end']===$p['column_end']));
+        if(count($parentBand)===1&&count($band)>=3){
+            // Numbering row is structurally distinct: full parent span plus
+            // at least three successive numbered header markers in sibling cells.
+            $markers=[];$sequence=1;
+            foreach($band as $c){
+                if($c['column']>=$p['column'])break;
+                $matched=false;
+                foreach([[$c['text'],$c['word_ids']],[$c['whole_page_text'],$c['whole_page_word_ids']]] as [$raw,$ids]){
+                    $clean=trim($raw," |");
+                    if($ids&&preg_match('/\A[\(\{\[]?([1-9]\d?)[\)\}\]]?\z/D',$clean,$m)
+                        &&(int)$m[1]===$sequence&&preg_match('/[\(\{\[\)\}\]]/D',$clean)){
+                        $markers[]=['raw'=>$raw,'word_ids'=>$ids];$matched=true;break;
+                    }
+                }
+                if(!$matched)break;
+                $sequence++;
+            }
+            if(count($markers)>=3){
+                $numberBand=['row'=>$start,'state'=>'STRUCTURAL_NUMBERING_BAND_CANDIDATE','marker_evidence'=>$markers,
+                    'parent_raw'=>$parentBand[0]['text'],'parent_word_ids'=>$parentBand[0]['word_ids']];
+                $start=$parentBand[0]['row_end']+1;
+            }
+        }
         $out=[];
         for($r=$start;$r<=$base['rows'];$r++){
             $find=static fn($header)=>array_values(array_filter($cells,static fn($c)=>$c['row']===$r&&$c['row_end']===$r
@@ -397,13 +429,13 @@ final class PlanningHeaderColumnEvidence
                 return count($seen)===1?array_values($seen)[0]:['raw'=>null,'ids'=>[],'mode'=>count($seen)>1?'CONFLICT_HOLD':'NO_VALID_VIEW_HOLD'];
             };
             $unit=$pick($a,'/\A(?:PERSEN|INDEKS|UNIT|LAPORAN|DOKUMEN|PAKET|ORANG|KEGIATAN|%)\z/iuD');
-            $value=$pick($b,'/\A-?\d+(?:,\d+)?\z/D');
+            $value=$pick($b,'/\A-?\d+(?:[.,]\d+)?\z/D');
             $ok=$unit['ids']&&$value['ids'];
             $out[]=['row'=>$r,'state'=>$ok?'TARGET_POSITION_CANDIDATE':'UNIT_OR_VALUE_HOLD','unit_raw'=>$unit['raw'],'raw'=>$value['raw'],'unit_view'=>$unit['mode'],'value_view'=>$value['mode'],
                 'unit_word_ids'=>$unit['ids'],'value_word_ids'=>$value['ids'],'header_word_ids'=>array_values(array_unique(array_merge($p['word_ids'],$u['word_ids'],$j['word_ids'],$p['whole_page_word_ids'],$u['whole_page_word_ids'],$j['whole_page_word_ids']))),
                 'year_candidate'=>null,'indicator_binding'=>'NOT_ASSESSED','numeric_value'=>null];
         }
-        return ['state'=>'TARGET_PAIRS_CANDIDATE_ONLY','pairs'=>$out,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        return ['state'=>'TARGET_PAIRS_CANDIDATE_ONLY','pairs'=>$out,'header_binding'=>['target'=>$ph,'unit'=>$uh,'quantity'=>$jh],'numbering_band'=>$numberBand,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
 }
