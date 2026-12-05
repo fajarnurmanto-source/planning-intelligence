@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Owner isolated CLI binding match, corrected R107 rehearsal and synthetic cross-document HTTP PASS. Focused p83 WinGet Poppler26.09 actual selected qualification using existing QA, then security and durable worker/ACL/rights/DR protected staging. No repeated passing tests absent changes.",
+  "active_priority": "Owner isolated p83 6/6 WinGet26.09 and hosted raster PASS; no repeat absent material change. Resolve targeted dependency security holds in isolated candidate; durable binding, archive policy/ACL/rights/off-disk DR and actual protected acceptance. Retain original runtime unchanged.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -820,6 +820,74 @@
         "package_security": "NOT_ASSESSED",
         "environment_restored": true,
         "owner_mutation": "NONE_REPORTED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "visual_raster_receipt": {
+        "source": "e92c55c351fc9c164e1dd063ffcf35b22283f0cf",
+        "origin": "OWNER_ISOLATED_CLI_RECEIPT_20261205",
+        "scope": "ISOLATED_CLI_SELECTED_P83_ONLY",
+        "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+        "physical_page": 83,
+        "expected": 6,
+        "actual_count": 6,
+        "exact": 6,
+        "words": 207,
+        "mapped_words": 99,
+        "held_words": 108,
+        "raw_raster_sha256": "7B8017D585A796377E1FA3863BC40AF253C441A8C72C711DF2BB65E76390D4A6",
+        "renderer": "pdftoppm 26.09.0",
+        "state": "EXACT_SELECTED_SCOPE_PASS",
+        "environment_restored": true,
+        "owner_runtime_mutation": "NONE_REPORTED",
+        "worker": "NOT_ASSESSED",
+        "package_security": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "visual_security_review": {
+        "date": "2026-12-05",
+        "state": "SECURITY_HOLD_BEFORE_UNTRUSTED_PROTECTED_WORKER",
+        "method": "Bounded public upstream advisory review; not complete binary SBOM or patch-level assessment; no exploit testing.",
+        "findings": [
+          {
+            "component": "OpenCV 4.10.0 (headless wheel 4.10.0.84)",
+            "reference": "https://osv.dev/vulnerability/CVE-2025-53644",
+            "advisory": "CVE-2025-53644",
+            "upstream": "Affected 4.10.0/4.11.0, fixed 4.12.0 for this issue",
+            "app_scope": "Existing adapters call cv2.imdecode; PHP validates PNG/JPEG type/dimensions; upstream issue references bundled OpenJPEG. Exact wheel patch composition and decoder reachability not established. Do not certify existing wheel for untrusted inputs.",
+            "action": "Resolve maintained patched binary-only compatible candidate, check current advisories and bundled codecs, requalify changed raster scope. Later OpenCV advisories also require assessment."
+          },
+          {
+            "component": "OpenCV newer releases",
+            "reference": "https://osv.dev/vulnerability/CVE-2026-135290",
+            "advisory": "CVE-2026-135290",
+            "app_scope": "YAML parser not invoked by current raster adapters; affected upstream through 4.14.0. A version bump alone is not security acceptance."
+          },
+          {
+            "component": "Tesseract 5.5.3",
+            "reference": "https://github.com/tesseract-ocr/tesseract/security/advisories/GHSA-96jm-jc65-f968",
+            "advisory": "GHSA-96jm-jc65-f968",
+            "app_scope": "Crafted legacy traineddata; exact trusted ind/eng/osd models pinned in isolated QA; user model intake not supported. Installed binary patch provenance not verified.",
+            "action": "Approved immutable models/config, restricted model path and write ACL; verify patched distribution and dependencies; no arbitrary model uploads."
+          },
+          {
+            "component": "Pillow 12.3.0",
+            "reference": "https://osv.dev/vulnerability/DHI-dfrz-3ysd-cuer-ynrl",
+            "advisory": "DHI-dfrz-3ysd-cuer-ynrl",
+            "app_scope": "Reported bundled OpenJPEG issue affecting wheel version; OSV describes Linux installed wheel, exact Windows binary not verified. Current production raster adapters import cv2 and numpy, Pillow used by fixture generator only.",
+            "action": "Do not include Pillow as a required production raster dependency unless another verified runtime path needs it; retain QA lock as evidence; assess QA separately."
+          },
+          {
+            "component": "Poppler 26.09.0",
+            "reference": "https://poppler.freedesktop.org/releases/",
+            "app_scope": "Exact three executables available, p83 selected scope PASS; distribution DLL/codec security, supported patch level still open.",
+            "action": "Verify maintained package release and full dependencies before worker approval."
+          }
+        ],
+        "release_conditions": "Keep exact qualified QA receipt and requirements lock immutable. Resolve supported secure package candidate via public official release metadata, hash-pinned binary wheels with provenance, no global install or paid service. Check advisory applicability and bundled dependencies, worker identity and restricted read-only model/binary paths, no untrusted code or model loading, bounded parser execution and quarantine. No protected activation on function-only PASS. No claim that one CVE fix certifies whole release.",
+        "package_changes": "NONE",
+        "owner_mutation": "NONE",
         "numeric_admission": 0,
         "production_admission": "DENIED"
       }

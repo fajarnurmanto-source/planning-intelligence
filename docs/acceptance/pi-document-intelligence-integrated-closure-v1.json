@@ -15,10 +15,11 @@
         "Selected actual official complex HTML 173/173+99/99, existing parsers unchanged; isolated Windows visual capabilities qualified with pinned QA dependencies.",
         "Real bounded official Aceh Barat CSV49/49, TSV56/56 and World Bank Indonesia JSON26/26, XML26/26 exact independent raw references, zero missing/extra.",
         "A06/A07 bounded deterministic positive/negative controls for replacement glyphs, invalid UTF8, exact co-located conflicting lexemes, raw preservation, OCR review routing and tampered flags PASS; both OS regression, Renja346 and raster scope preserved.",
-        "A14/A15 existing M01 real reference/alternative recovery receipts reused within exact scope, with source rights and admission holds retained."
+        "A14/A15 existing M01 real reference/alternative recovery receipts reused within exact scope, with source rights and admission holds retained.",
+        "Owner isolated Windows exact p83 6/6 selected using WinGet Poppler26.09.0, 207 words99 mapped108 held, exact source pin and environment restored."
       ],
       "blockers": [
-        "Protected owner-runtime integration with exact approved visual dependency binding; current host QA environment is not production worker proof.",
+        "Isolated owner CLI binding and real p83 PASS. Durable protected worker identity/binding and exact binary/package security remain open; targeted public upstream advisory review establishes SECURITY_HOLD, no protected activation.",
         "Generalized font-encoding/overlap/reading-order coverage not certified; existing real hybrid and controlled rotation scopes remain bounded. Canonical representative acceptance and package reconciliation not yet complete."
       ]
     },
@@ -201,7 +202,7 @@
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
     "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
     "m04_explicit_reference": "PASS_SYNTHETIC_ARCHIVE_POSITIVE_NEGATIVE_ENDPOINT_REAL_CROSS_DOCUMENT_OPEN",
-    "owner_worker_binding": "OWNER_ISOLATED_CLI_BINDING_MATCH_DURABLE_WORKER_SECURITY_AND_RASTER_OPEN",
+    "owner_worker_binding": "OWNER_ISOLATED_CLI_BINDING_AND_RASTER_PASS_DURABLE_WORKER_SECURITY_HOLD",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
@@ -211,7 +212,8 @@
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
-    "owner_isolated_raster_requalification": "QA_SCRIPT_SOURCE_CANDIDATE_NOT_EXECUTED"
+    "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
+    "owner_visual_dependency_security": "UPSTREAM_ADVISORY_REVIEW_HOLD_BEFORE_PROTECTED_ACTIVATION"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -1673,6 +1675,84 @@
         "owner_mutation": "NONE_REPORTED",
         "numeric_admission": 0,
         "production_admission": "DENIED"
+      },
+      "visual_raster_receipt": {
+        "source": "e92c55c351fc9c164e1dd063ffcf35b22283f0cf",
+        "origin": "OWNER_ISOLATED_CLI_RECEIPT_20261205",
+        "scope": "ISOLATED_CLI_SELECTED_P83_ONLY",
+        "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+        "physical_page": 83,
+        "expected": 6,
+        "actual_count": 6,
+        "exact": 6,
+        "words": 207,
+        "mapped_words": 99,
+        "held_words": 108,
+        "raw_raster_sha256": "7B8017D585A796377E1FA3863BC40AF253C441A8C72C711DF2BB65E76390D4A6",
+        "renderer": "pdftoppm 26.09.0",
+        "state": "EXACT_SELECTED_SCOPE_PASS",
+        "environment_restored": true,
+        "owner_runtime_mutation": "NONE_REPORTED",
+        "worker": "NOT_ASSESSED",
+        "package_security": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "visual_security_review": {
+        "date": "2026-12-05",
+        "state": "SECURITY_HOLD_BEFORE_UNTRUSTED_PROTECTED_WORKER",
+        "method": "Bounded public upstream advisory review; not complete binary SBOM or patch-level assessment; no exploit testing.",
+        "findings": [
+          {
+            "component": "OpenCV 4.10.0 (headless wheel 4.10.0.84)",
+            "reference": "https://osv.dev/vulnerability/CVE-2025-53644",
+            "advisory": "CVE-2025-53644",
+            "upstream": "Affected 4.10.0/4.11.0, fixed 4.12.0 for this issue",
+            "app_scope": "Existing adapters call cv2.imdecode; PHP validates PNG/JPEG type/dimensions; upstream issue references bundled OpenJPEG. Exact wheel patch composition and decoder reachability not established. Do not certify existing wheel for untrusted inputs.",
+            "action": "Resolve maintained patched binary-only compatible candidate, check current advisories and bundled codecs, requalify changed raster scope. Later OpenCV advisories also require assessment."
+          },
+          {
+            "component": "OpenCV newer releases",
+            "reference": "https://osv.dev/vulnerability/CVE-2026-135290",
+            "advisory": "CVE-2026-135290",
+            "app_scope": "YAML parser not invoked by current raster adapters; affected upstream through 4.14.0. A version bump alone is not security acceptance."
+          },
+          {
+            "component": "Tesseract 5.5.3",
+            "reference": "https://github.com/tesseract-ocr/tesseract/security/advisories/GHSA-96jm-jc65-f968",
+            "advisory": "GHSA-96jm-jc65-f968",
+            "app_scope": "Crafted legacy traineddata; exact trusted ind/eng/osd models pinned in isolated QA; user model intake not supported. Installed binary patch provenance not verified.",
+            "action": "Approved immutable models/config, restricted model path and write ACL; verify patched distribution and dependencies; no arbitrary model uploads."
+          },
+          {
+            "component": "Pillow 12.3.0",
+            "reference": "https://osv.dev/vulnerability/DHI-dfrz-3ysd-cuer-ynrl",
+            "advisory": "DHI-dfrz-3ysd-cuer-ynrl",
+            "app_scope": "Reported bundled OpenJPEG issue affecting wheel version; OSV describes Linux installed wheel, exact Windows binary not verified. Current production raster adapters import cv2 and numpy, Pillow used by fixture generator only.",
+            "action": "Do not include Pillow as a required production raster dependency unless another verified runtime path needs it; retain QA lock as evidence; assess QA separately."
+          },
+          {
+            "component": "Poppler 26.09.0",
+            "reference": "https://poppler.freedesktop.org/releases/",
+            "app_scope": "Exact three executables available, p83 selected scope PASS; distribution DLL/codec security, supported patch level still open.",
+            "action": "Verify maintained package release and full dependencies before worker approval."
+          }
+        ],
+        "release_conditions": "Keep exact qualified QA receipt and requirements lock immutable. Resolve supported secure package candidate via public official release metadata, hash-pinned binary wheels with provenance, no global install or paid service. Check advisory applicability and bundled dependencies, worker identity and restricted read-only model/binary paths, no untrusted code or model loading, bounded parser execution and quarantine. No protected activation on function-only PASS. No claim that one CVE fix certifies whole release.",
+        "package_changes": "NONE",
+        "owner_mutation": "NONE",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "hosted_raster_receipt": {
+        "source": "e92c55c351fc9c164e1dd063ffcf35b22283f0cf",
+        "run": 47492134584,
+        "job": 145587043014,
+        "state": "SUCCESS",
+        "regular": "9/9 + 4 relations",
+        "merged": "10/10 + 4 relations",
+        "p83": "6/6 selected",
+        "p81": "2/8 cleaned; alternate numbering band HOLD"
       }
     }
   },
