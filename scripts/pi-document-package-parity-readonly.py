@@ -181,7 +181,14 @@ def observe(repo, head, root=None):
             state = classify(e, actual, pins[name], scope["security_owner_expected"])
         except (OSError, ValueError):
             state = "FILE_ACCESS_OR_PATH_HOLD"
-        results.append({"path": name, "state": state})
+        row = {"path": name, "state": state}
+        if state == "LOCAL_DRIFT_HOLD" and actual is not None:
+            # Fingerprint only, never return owner file contents or silently
+            # accept an historical variant as an approved predecessor.
+            row["observed_sha256"] = hashlib.sha256(actual).hexdigest()
+            row["observed_git_blobs"] = sorted(variants(actual))
+            row["observed_bytes"] = len(actual)
+        results.append(row)
     counts = {}
     for r in results:
         counts[r["state"]] = counts.get(r["state"], 0) + 1

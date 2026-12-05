@@ -200,14 +200,14 @@
     "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
     "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
-    "m04_explicit_reference": "BOUNDED_SYNTHETIC_PASS_ARCHIVE_CROSS_DOCUMENT_INTEGRATION_PENDING_CI",
-    "owner_worker_binding": "HOSTED_OFFLINE_CONTROLS_PASS_OWNER_CONTEXT_OPEN",
+    "m04_explicit_reference": "ARCHIVE_SELECTION_NEGATIVE_CONTROLS_PASS_POSITIVE_ENDPOINT_OPEN",
+    "owner_worker_binding": "OWNER_LISTENER_ABSENT_VISUAL_PROBE_NOT_EXECUTED",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
-    "owner_package_scope": "HOSTED_CANDIDATE_PINS_PASS_OWNER_PARITY_OPEN",
+    "owner_package_scope": "OWNER_OBSERVED_47_OF_48_KNOWN_ONE_DRIFT_HOLD",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "CURRENT_TARGET_RECHECK_REQUIRED_PRIOR_HOSTED_PASS",
+    "owner_package_staging": "PASS_HOSTED_LATEST_SOURCE_OWNER_DRIFT_HOLD",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN"
@@ -944,7 +944,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
+    "source_candidate": "ee1234c6c7c325551ed25707ddf10c301794b049",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1474,7 +1474,7 @@
       }
     },
     "rehearsal": {
-      "state": "PASS_PRIOR_QUALIFIED_SCOPE_CURRENT_TARGET_PENDING",
+      "state": "PASS_HOSTED_CURRENT_RUNTIME_SOURCE",
       "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover.",
       "receipt": {
         "source": "c06b02c9372b45fa63538945e92de9a5ff33274f",
@@ -1519,9 +1519,58 @@
         ],
         "restoration": "EXACT_INITIAL_INVENTORY",
         "power_loss_owner": "NOT_ASSESSED"
+      },
+      "latest_receipt": {
+        "source": "ee1234c6c7c325551ed25707ddf10c301794b049",
+        "run": 47490033012,
+        "state": "PASS",
+        "linux": {
+          "tests": 292,
+          "assertions": 2151
+        },
+        "windows": {
+          "tests": 292,
+          "assertions": 2144,
+          "skipped": 1
+        },
+        "staging": "PASS_BOTH_OS",
+        "browser": {
+          "run": 47490032993,
+          "state": "WORKFLOW_SUCCESS_DETAILS_NOT_RETRIEVED"
+        },
+        "positive_cross_document_api": "NOT_YET_QUALIFIED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
-    "target_scope_revision": "CURRENT_TREE_WITH_BOUNDED_ARCHIVE_CROSS_DOCUMENT_REFERENCE_PENDING_CI"
+    "target_scope_revision": "QUALIFIED_RUNTIME_SOURCE_EE1234C6",
+    "owner_preflight_receipt": {
+      "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
+      "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
+      "scope": 48,
+      "counts": {
+        "ADDITION_CANDIDATE": 21,
+        "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 13,
+        "TARGET_MATCH": 11,
+        "LOCAL_DRIFT_HOLD": 1,
+        "SECURITY_TARGET_AND_RECORDED_MATCH": 2
+      },
+      "drift": {
+        "path": "laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php",
+        "observed_hash": "NOT_REPORTED",
+        "recorded_baseline_blob": "3652edf8b72ed90b45e5f15f9810c3691b5e326e",
+        "target_blob": "94c7cb9a8b9c59157785e36346a6c3b57e260bc2",
+        "prior_accepted_r107_source": "1f0620fbf0c2571a6b8aa13fe5a719c0ca8da24b",
+        "prior_r107_blob": "3208874fc086596802fdc8421080f29e43e20e52",
+        "root_cause": "UNCONFIRMED_PENDING_EXACT_OWNER_FINGERPRINT"
+      },
+      "parity_exit": 3,
+      "listener_8820": "NOT_FOUND_AT_OBSERVATION",
+      "visual_probe_exit": 2,
+      "visual_probe": "NOT_EXECUTED_MISSING_PHP_ARGUMENT",
+      "owner_runtime_mutation": "NONE_REPORTED",
+      "owner_operational": "OPEN"
+    }
   },
   "m04_provincial_period_receipt": {
     "source": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
@@ -1767,7 +1816,29 @@
     }
   },
   "m04_cross_document_archive": {
-    "state": "SOURCE_CANDIDATE_PENDING_CI",
-    "scope": "Explicit 1–2 distinct same-tenant archive bundle IDs, existing verified source catalogue and target identities, 20000 aggregate records/12MB serialized catalogue scope, no network or immutable archive write; target ambiguity/missing/unavailable HOLD; historical actual version/annex candidate proof retained, generic cross-document actual positive endpoint proof OPEN."
+    "state": "HOSTED_REGRESSION_PASS_POSITIVE_ENDPOINT_OPEN",
+    "scope": "Explicit 1–2 distinct same-tenant archive bundle IDs, existing verified source catalogue and target identities, 20000 aggregate records/12MB serialized catalogue scope, no network or immutable archive write; target ambiguity/missing/unavailable HOLD; historical actual version/annex candidate proof retained, generic cross-document actual positive endpoint proof OPEN.",
+    "receipt": {
+      "source": "ee1234c6c7c325551ed25707ddf10c301794b049",
+      "run": 47490033012,
+      "state": "PASS",
+      "linux": {
+        "tests": 292,
+        "assertions": 2151
+      },
+      "windows": {
+        "tests": 292,
+        "assertions": 2144,
+        "skipped": 1
+      },
+      "staging": "PASS_BOTH_OS",
+      "browser": {
+        "run": 47490032993,
+        "state": "WORKFLOW_SUCCESS_DETAILS_NOT_RETRIEVED"
+      },
+      "positive_cross_document_api": "NOT_YET_QUALIFIED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
   }
 }

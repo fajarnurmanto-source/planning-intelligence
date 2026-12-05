@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Selected internal references real PASS; bounded same-tenant cross-document archive selector source candidate. Qualify actual positive target linkage and owner parity/worker/ACL/rights/DR; invoke consolidated read-only owner preflight. Preserve unsupported raster holds, no exhaustive repair or deployment.",
+  "active_priority": "Reconcile one observed NativePdfAnnexIntelligence owner drift by exact hashes; diagnose absent listener separately, collect CLI visual dependency observation without restart. Positive actual cross-document endpoint and protected worker/ACL/rights/DR acceptance remain open. Preserve all owner data and source, no authorized deployment.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -711,6 +711,55 @@
         "sumedang": 14534
       },
       "staging": "HOSTED_PASS_BOTH_OS",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "owner_document_preflight": {
+      "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
+      "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
+      "scope": 48,
+      "counts": {
+        "ADDITION_CANDIDATE": 21,
+        "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 13,
+        "TARGET_MATCH": 11,
+        "LOCAL_DRIFT_HOLD": 1,
+        "SECURITY_TARGET_AND_RECORDED_MATCH": 2
+      },
+      "drift": {
+        "path": "laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php",
+        "observed_hash": "NOT_REPORTED",
+        "recorded_baseline_blob": "3652edf8b72ed90b45e5f15f9810c3691b5e326e",
+        "target_blob": "94c7cb9a8b9c59157785e36346a6c3b57e260bc2",
+        "prior_accepted_r107_source": "1f0620fbf0c2571a6b8aa13fe5a719c0ca8da24b",
+        "prior_r107_blob": "3208874fc086596802fdc8421080f29e43e20e52",
+        "root_cause": "UNCONFIRMED_PENDING_EXACT_OWNER_FINGERPRINT"
+      },
+      "parity_exit": 3,
+      "listener_8820": "NOT_FOUND_AT_OBSERVATION",
+      "visual_probe_exit": 2,
+      "visual_probe": "NOT_EXECUTED_MISSING_PHP_ARGUMENT",
+      "owner_runtime_mutation": "NONE_REPORTED",
+      "owner_operational": "OPEN"
+    },
+    "m04_cross_document_archive_regression": {
+      "source": "ee1234c6c7c325551ed25707ddf10c301794b049",
+      "run": 47490033012,
+      "state": "PASS",
+      "linux": {
+        "tests": 292,
+        "assertions": 2151
+      },
+      "windows": {
+        "tests": 292,
+        "assertions": 2144,
+        "skipped": 1
+      },
+      "staging": "PASS_BOTH_OS",
+      "browser": {
+        "run": 47490032993,
+        "state": "WORKFLOW_SUCCESS_DETAILS_NOT_RETRIEVED"
+      },
+      "positive_cross_document_api": "NOT_YET_QUALIFIED",
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
