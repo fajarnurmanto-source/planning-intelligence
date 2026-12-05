@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05 remaining material structure/semantic scope, exact protected visual worker binding and archive operator preflight/approved policies, staging/rollback and owner acceptance. Hosted Metro and Sumedang archive qualification PASS; fix test throttle without weakening route. No redundant passing corpus testing, no owner mutation.",
+  "active_priority": "Hosted archive capacity and original HTML/XLSX roundtrip PASS; source package census completed. Resolve remaining M03/M04 scope and owner dependency/security/rights/ACL/capacity/DR, reconcile actual baseline and qualify package staging/rollback. No source-only status promotion or owner deployment.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -406,6 +406,52 @@
       },
       "numeric_admission": 0,
       "production_admission": "DENIED"
+    },
+    "archive_capacity_observation_receipt": {
+      "source": "97afccbc8b985e959e16657488af438e9cda2bcc",
+      "regression": {
+        "run": 47483745897,
+        "linux": {
+          "tests": 287,
+          "assertions": 2098,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 287,
+          "assertions": 2091,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "browser": {
+        "run": 47483745954,
+        "state": "SUCCESS",
+        "sumedang_fragments": 14534,
+        "metro_fragments": 8954
+      },
+      "durable": {
+        "run": 47483745832,
+        "state": "SUCCESS"
+      },
+      "unchanged_raster": {
+        "run": 47483229106,
+        "state": "SUCCESS"
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "owner_package_source_census": {
+      "source_candidate": "97afccbc8b985e959e16657488af438e9cda2bcc",
+      "counts": {
+        "total": 48,
+        "known_m01_source_matches": 11,
+        "reconcile_replacement": 14,
+        "reconcile_addition": 21,
+        "security_lock_verification": 2,
+        "inherited_pre_m01_undeployed": 19
+      },
+      "canonical_detail": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json#owner_package_source_scope",
+      "owner_parity": "OPEN"
     }
   },
   "delivery_optimization": {
