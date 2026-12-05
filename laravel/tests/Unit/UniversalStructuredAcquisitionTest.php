@@ -116,4 +116,11 @@ final class UniversalStructuredAcquisitionTest extends TestCase
         $r=$this->read('html','<table><tr><td><script>alert(1)</script>1</td></tr></table>');
         self::assertSame('NO_VALID_METHOD_HOLD',$r['state']);
     }
+
+    public function test_invalid_utf8_is_not_repaired_by_lossy_coercion():void
+    {
+        $this->expectExceptionMessage('PI_STRUCTURED_ENCODING_HOLD');
+        $this->read('json',"{\"value\":\"\xC3\x28\"}");
+    }
+
 }

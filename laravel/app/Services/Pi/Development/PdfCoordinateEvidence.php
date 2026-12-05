@@ -72,7 +72,7 @@ final class PdfCoordinateEvidence
         foreach($nodes as $i=>$page){
             $w=$this->number($page->getAttribute('width'));$h=$this->number($page->getAttribute('height'));
             if($w<=0||$h<=0||$w>20000||$h>20000)throw new RuntimeException('PI_COORD_DIMENSIONS_HOLD');
-            $words=[];$lines=[];$seen=[];$overlaps=0;
+            $words=[];$lines=[];
             foreach($xp->query('.//*[local-name()="line"]',$page) as $j=>$line){
                 $ids=[];
                 foreach($xp->query('./*[local-name()="word"]',$line) as $word){
@@ -84,9 +84,6 @@ final class PdfCoordinateEvidence
                     if($text===''||strlen($text)>65536)throw new RuntimeException('PI_COORD_WORD_HOLD');
                     $loc='pdf#page='.($firstPage+$i).'/word='.(count($words)+1);
                     $id=strtoupper(hash('sha256',$sha."\0".$loc));
-                    $key=json_encode([$b,$text],JSON_THROW_ON_ERROR);
-                    if(isset($seen[$key]))$overlaps++;
-                    $seen[$key]=true;
                     $words[]=['evidence_id'=>$id,'locator'=>$loc,'text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text)),'box'=>$b];
                     $ids[]=$id;
                 }
@@ -94,8 +91,7 @@ final class PdfCoordinateEvidence
             }
             if(count($words)!==$xp->query('.//*[local-name()="word"]',$page)->length)throw new RuntimeException('PI_COORD_WORD_DENOMINATOR_HOLD');
             $pages[]=['page'=>$firstPage+$i,'width'=>$w,'height'=>$h,'orientation'=>$w>$h?'LANDSCAPE':'PORTRAIT_OR_SQUARE',
-                'words'=>$words,'lines'=>$lines,'exact_duplicate_box_count'=>$overlaps,
-                'state'=>!$words?'OCR_REQUIRED':($overlaps?'OVERLAP_REVIEW_REQUIRED':'GEOMETRY_CANDIDATE')];
+                'words'=>$words,'lines'=>$lines]+self::reviewFlags($words);
         }
         return ['schema'=>'PI_PDF_COORDINATE_V1','source_sha256'=>$sha,'state'=>'CANDIDATE_ONLY','physical_pages'=>$expectedPages,'word_count'=>$total,
             'pages'=>$pages,'first_page'=>$firstPage,'last_page'=>$firstPage+$expectedPages-1,'document_physical_pages'=>$documentPages,'rotation_correction'=>'NOT_PERFORMED','grid_detection'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -106,4 +102,29 @@ final class PdfCoordinateEvidence
         if(!preg_match('/\A-?\d+(?:\.\d+)?\z/D',$v)||!is_finite((float)$v))throw new RuntimeException('PI_COORD_NUMBER_HOLD');
         return (float)$v;
     }
+
+    /** Linear-time exact co-location and explicit Unicode replacement checks.
+     * Not an arbitrary geometric overlap or font-decoding classifier. */
+    public static function reviewFlags(array $words):array
+    {
+        $pairs=[];$boxes=[];$duplicates=0;$conflicts=0;$encoding=0;
+        foreach($words as $word){
+            $text=$word['text'];
+            $box=json_encode(array_map('floatval',$word['box']),JSON_THROW_ON_ERROR);
+            $pair=json_encode([$box,$text],JSON_THROW_ON_ERROR);
+            if(isset($pairs[$pair]))$duplicates++;
+            $pairs[$pair]=true;
+            if(isset($boxes[$box])&&$boxes[$box]!==$text)$conflicts++;
+            $boxes[$box]??=$text;
+            if(str_contains($text,"\u{FFFD}"))$encoding++;
+        }
+        return ['exact_duplicate_box_count'=>$duplicates,'conflicting_colocated_word_count'=>$conflicts,
+            'replacement_character_word_count'=>$encoding,'state'=>match(true){
+                !$words=>'OCR_REQUIRED',
+                $duplicates>0||$conflicts>0=>'OVERLAP_REVIEW_REQUIRED',
+                $encoding>0=>'ENCODING_REVIEW_REQUIRED',
+                default=>'GEOMETRY_CANDIDATE'
+            }];
+    }
+
 }

@@ -313,7 +313,7 @@ final class DocumentEvidenceCatalogue
                 ||$last!==$first+count($pages)-1||$last>$documentPages||$documentPages>10000){
                 throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_RANGE_HOLD');
             }
-            $pageCoverage=[];$empty=0;$overlapPages=0;$wordCount=0;
+            $pageCoverage=[];$empty=0;$overlapPages=0;$encodingPages=0;$wordCount=0;
             $validNumber=static fn($n):bool=>(is_int($n)||is_float($n))&&is_finite((float)$n);
             foreach($pages as $i=>$page){
                 $n=$first+$i;$width=$page['width']??null;$height=$page['height']??null;
@@ -340,7 +340,6 @@ final class DocumentEvidenceCatalogue
                     }
                 }
                 if(count($orderedIds)!==count($words)){throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_DENOMINATOR_HOLD');}
-                $boxes=[];$duplicates=0;
                 foreach($words as $j=>$word){
                     $loc='pdf#page='.$n.'/word='.($j+1);$wordId=strtoupper(hash('sha256',$sha."\0".$loc));
                     $text=$word['text']??null;$box=$word['box']??null;
@@ -354,25 +353,28 @@ final class DocumentEvidenceCatalogue
                     if($box[0]<-1||$box[1]<-1||$box[2]>$width+1||$box[3]>$height+1||$box[2]<=$box[0]||$box[3]<=$box[1]){
                         throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_BOX_HOLD');
                     }
-                    $key=json_encode([$box,$text],JSON_THROW_ON_ERROR);
-                    if(isset($boxes[$key])){$duplicates++;}$boxes[$key]=true;
                     $add($loc,$text,'pdf_native_word_geometry',['page'=>$n,'line'=>$lineById[$wordId],
                         'box'=>$box,'coordinate_space'=>'POPPLER_NATIVE_POINTS','confidence'=>'NOT_ASSESSED']);
                     $wordCount++;
                 }
-                $state=!$words?'OCR_REQUIRED':($duplicates?'OVERLAP_REVIEW_REQUIRED':'GEOMETRY_CANDIDATE');
-                if(($page['state']??null)!==$state||($page['exact_duplicate_box_count']??null)!==$duplicates){
-                    throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_PAGE_STATE_HOLD');
+                $flags=PdfCoordinateEvidence::reviewFlags($words);
+                foreach($flags as $key=>$value){
+                    // Legacy inventory with no new flags remains replayable only
+                    // if recomputation finds zero new issues.
+                    $actual=$page[$key]??(in_array($key,['conflicting_colocated_word_count','replacement_character_word_count'],true)?0:null);
+                    if($actual!==$value)throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_PAGE_STATE_HOLD');
                 }
-                if(!$words){$empty++;}if($duplicates){$overlapPages++;}
+                if(!$words)$empty++;
+                if($flags['state']==='OVERLAP_REVIEW_REQUIRED')$overlapPages++;
+                if($flags['replacement_character_word_count']>0)$encodingPages++;
                 $pageCoverage[]=['page'=>$n,'width'=>$width,'height'=>$height,'orientation'=>$page['orientation'],
-                    'state'=>$state,'word_count'=>count($words),'exact_duplicate_box_count'=>$duplicates];
+                    'word_count'=>count($words)]+$flags;
             }
             if($wordCount!==$inventory['word_count']){throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_DENOMINATOR_HOLD');}
             $coverage=['scope'=>'NATIVE_WORD_GEOMETRY_ONLY','physical_pages'=>count($pages),'word_count'=>$wordCount,
                 'first_page'=>$first,'last_page'=>$last,'document_physical_pages'=>$documentPages,
                 'complete_document_scope'=>$first===1&&$last===$documentPages,
-                'pages_without_words'=>$empty,'overlap_review_pages'=>$overlapPages,'pages'=>$pageCoverage,
+                'pages_without_words'=>$empty,'overlap_review_pages'=>$overlapPages,'encoding_review_pages'=>$encodingPages,'pages'=>$pageCoverage,
                 'table_reconstruction'=>'NOT_PERFORMED','ocr'=>'NOT_PERFORMED'];
         }elseif($schema==='PI_VISUAL_EVIDENCE_INVENTORY_V1'){
             $format=$inventory['format']??null;$page=$inventory['page']??null;$docPages=$inventory['document_physical_pages']??null;

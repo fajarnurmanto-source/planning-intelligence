@@ -118,7 +118,7 @@ final class UniversalNativeDocumentAcquisition
                 }
             }
             $requested=in_array($page,$additionalVisualPages,true);
-            $needsVisual=$requested||in_array($nativeRoute,['OCR_REQUIRED','NATIVE_EXTRACTOR_HOLD','OVERLAP_REVIEW_REQUIRED'],true);
+            $needsVisual=$requested||in_array($nativeRoute,['OCR_REQUIRED','NATIVE_EXTRACTOR_HOLD','OVERLAP_REVIEW_REQUIRED','ENCODING_REVIEW_REQUIRED'],true);
             $ocrRoute='NOT_REQUESTED';$reason=null;
             if($needsVisual){
                 if($ocrBudget===0){$ocrRoute='OCR_BUDGET_HOLD';}

@@ -456,4 +456,32 @@ final class PdfCoordinateEvidenceTest extends TestCase
         self::assertSame('PROBE_FORMAT_HOLD',$s->parseImageList('invalid',51,52)['state']);
     }
 
+
+    public function test_colocated_conflicting_words_and_encoding_damage_hold_without_loss():void
+    {
+        $p=new PdfCoordinateEvidence;
+        $g=$p->parse($this->xml([$this->word('100',30,20).$this->word('900',30,20)]),self::SHA,1);
+        self::assertSame('OVERLAP_REVIEW_REQUIRED',$g['pages'][0]['state']);
+        self::assertSame(1,$g['pages'][0]['conflicting_colocated_word_count']);
+        self::assertSame(0,$g['pages'][0]['exact_duplicate_box_count']);
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('REVIEW',$g);
+        self::assertSame(['100','900'],array_column($c['records'],'text'));
+        self::assertSame(1,$c['coverage']['overlap_review_pages']);
+        $a=(new PdfNumberedTableGeometry)->reconstruct($g);
+        self::assertSame(0,$a['mapped_words']);self::assertSame(2,$a['held_words']);
+        $g=$p->parse($this->xml([$this->word("Pagu\u{FFFD}",30,20)]),self::SHA,1);
+        self::assertSame('ENCODING_REVIEW_REQUIRED',$g['pages'][0]['state']);
+        self::assertSame(1,$g['pages'][0]['replacement_character_word_count']);
+        $a=iterator_to_array((new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition)->composePdfPages(
+            'REVIEW',self::SHA,1,1,1,$g,1,[],fn($page)=>$this->visualInventory($page,1)),false);
+        self::assertSame('REVIEW_REQUIRED',$a[0]['state']);
+        self::assertSame('OCR_CANDIDATE_ONLY',$a[0]['ocr_route']);
+        self::assertSame("Pagu\u{FFFD}",$a[0]['native_catalogue']['records'][0]['text']);
+        self::assertSame(1,$a[0]['native_catalogue']['coverage']['encoding_review_pages']);
+        self::assertSame(0,$a[0]['numeric_admission']);
+        $g['pages'][0]['replacement_character_word_count']=0;
+        $this->expectExceptionMessage('PI_DOC_CATALOGUE_GEOMETRY_PAGE_STATE_HOLD');
+        (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('REVIEW',$g);
+    }
+
 }
