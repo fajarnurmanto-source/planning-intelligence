@@ -15,10 +15,37 @@ final class DocumentEvidenceArchiveController extends Controller
         abort_unless(config('pi.document_evidence.enabled',false)===true,503,'DOCUMENT_STORAGE_NOT_ENABLED');
         abort_unless(in_array($r->user()->role,['viewer','analyst','reviewer','institution_admin'],true),403);
         if(config('filesystems.disks.local.driver')!=='local')throw new RuntimeException('PI_ARCHIVE_PRIVATE_LOCAL_DISK_HOLD');
-        $relative=($backup?'document-evidence-backups/':'document-evidence/').hash('sha256',(string)$r->user()->tenant_id);
-        $root=Storage::disk('local')->path($relative);
-        if(is_link($root))throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
-        if(!is_dir($root)&&!mkdir($root,0700,true))throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+        $disk=Storage::disk('local');
+        $base=$disk->path('');
+        if(is_link(rtrim($base,'/\\'))||(!is_dir($base)&&!mkdir($base,0700,true)))
+            throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+        $canonical=realpath($base);
+        if($canonical===false)throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+        $normalize=static function(string $p):string{
+            $p=rtrim(str_replace('\\','/',$p),'/');
+            return DIRECTORY_SEPARATOR==='\\'?strtolower($p):$p;
+        };
+        $inside=static fn(string $a,string $b):bool=>$normalize($a)===$normalize($b)||str_starts_with($normalize($a),$normalize($b).'/');
+        // Never use a public web root or a publicly linked filesystem disk.
+        foreach([public_path(),config('filesystems.disks.public.root')] as $public){
+            if(!is_string($public)||$public==='')continue;
+            $pub=realpath($public)?:$public;
+            if($inside($canonical,$pub)||$inside($pub,$canonical))
+                throw new RuntimeException('PI_ARCHIVE_PUBLIC_ROOT_HOLD');
+        }
+        $root=$canonical;
+        foreach([$backup?'document-evidence-backups':'document-evidence',hash('sha256',(string)$r->user()->tenant_id)] as $part){
+            $next=$root.DIRECTORY_SEPARATOR.$part;
+            if(is_link($next)||(!is_dir($next)&&!mkdir($next,0700)))
+                throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+            $actual=realpath($next);
+            if($actual===false||$normalize($actual)!==$normalize($next))
+                throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
+            // POSIX mode only; Windows ACL must be verified by operator preflight.
+            if(DIRECTORY_SEPARATOR!=='\\'&&((fileperms($actual)&0077)!==0))
+                throw new RuntimeException('PI_ARCHIVE_DIRECTORY_MODE_HOLD');
+            $root=$actual;
+        }
         return $root;
     }
     public function store(Request $r,DocumentEvidenceReplay $s)
@@ -32,6 +59,7 @@ final class DocumentEvidenceArchiveController extends Controller
         $root=$this->root($r);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
         try{
             $r->file('file')->move($root,basename($tmp));
+            if(DIRECTORY_SEPARATOR!=='\\'&&!chmod($tmp,0600))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
             $result=$s->archiveDocument($root,$tmp,$v['document_id'],strtoupper(hash_file('sha256',$tmp)),isset($v['pdf_pages'])?(int)$v['pdf_pages']:null);
             return response()->json($result,201)->header('Cache-Control','private, no-store');
         }catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_UNAVAILABLE','numeric_admission'=>0,'production_admission'=>'DENIED'],503);}

@@ -45,10 +45,10 @@ Route::prefix('api')->group(function (): void {
 
     Route::middleware(['auth', 'pi.tenant'])->group(function (): void {
         Route::post('/document-evidence', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'store'])->middleware('throttle:3,1,document-archive-')->name('pi.document-evidence.store');
-        Route::get('/document-evidence/{id}', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'show'])->where('id','[A-F0-9]{64}')->name('pi.document-evidence.show');
+        Route::get('/document-evidence/{id}', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'show'])->where('id','[A-F0-9]{64}')->middleware('throttle:12,1,document-read-')->name('pi.document-evidence.show');
         Route::post('/document-evidence/{id}/backup', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'backup'])->where('id','[A-F0-9]{64}')->middleware('throttle:3,1,document-backup-')->name('pi.document-evidence.backup');
         Route::post('/document-evidence/{id}/restore', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'restore'])->where('id','[A-F0-9]{64}')->middleware('throttle:3,1,document-restore-')->name('pi.document-evidence.restore');
-        Route::get('/document-evidence/{id}/original', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'original'])->where('id','[A-F0-9]{64}')->name('pi.document-evidence.original');
+        Route::get('/document-evidence/{id}/original', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'original'])->where('id','[A-F0-9]{64}')->middleware('throttle:12,1,document-original-')->name('pi.document-evidence.original');
         Route::get('/auth/session', [SessionController::class, 'show'])->name('auth.session');
         Route::get('/ai-r69a/status', AiProviderStatusController::class)
             ->name('pi.ai.provider-status');

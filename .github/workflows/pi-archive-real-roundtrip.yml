@@ -1,0 +1,65 @@
+name: PI real document archive isolated browser acceptance
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-archive-real-roundtrip.yml'
+      - 'scripts/pi-archive-browser-qa.mjs'
+      - 'laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php'
+      - 'laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php'
+      - 'laravel/public/document-evidence-archive.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      APP_URL: http://127.0.0.1:19893
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ runner.temp }}/archive.sqlite
+      LARAVEL_STORAGE_PATH: ${{ runner.temp }}/pi-archive-storage
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      PI_TENANT_ID: ID-DIY-YOG
+      PI_DOCUMENT_EVIDENCE_ENABLED: 'true'
+      PI_R89_CLOUD_ENABLED: 'false'
+      PI_JDIH_BPK_SEARCH_ENABLED: 'false'
+      PI_REGULATORY_AUTO_ANCESTRY_ENABLED: 'false'
+      PI_R93_CI_ORIGIN: http://127.0.0.1:19893
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Prepare exact pinned original and isolated runtime
+        run: |
+          set -eu
+          umask 077
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 16777216 -o "$RUNNER_TEMP/metro.xlsx" 'https://datakesehatan.metrokota.go.id/resources/49/download'
+          echo "18af0ca3a8d66f32ab07d5829693157655bfe83a1f4676bede27f7b46f25979c  $RUNNER_TEMP/metro.xlsx" | sha256sum --check --strict
+          mkdir -p "$LARAVEL_STORAGE_PATH"/framework/{cache/data,sessions,views} "$LARAVEL_STORAGE_PATH"/{logs,app/private} laravel/bootstrap/cache
+          touch "$DB_DATABASE"
+          (cd laravel && php artisan package:discover --ansi && php artisan migrate --force --no-interaction)
+          php scripts/pi-r93-ci-seed.php
+      - name: Actual browser upload replay and recovery
+        run: |
+          set -eu
+          (cd laravel && exec php -d upload_max_filesize=20M -d post_max_size=24M -S 127.0.0.1:19893 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) > "$RUNNER_TEMP/pi-archive-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:19893/api/auth/setup-status >/dev/null; then break; fi
+            sleep 0.25
+          done
+          node scripts/pi-archive-browser-qa.mjs
+      - name: Scope
+        if: always()
+        run: echo 'ISOLATED_HOSTED_QA_ONLY; NO_OWNER_RUNTIME; NO_PRODUCTION_ADMISSION'

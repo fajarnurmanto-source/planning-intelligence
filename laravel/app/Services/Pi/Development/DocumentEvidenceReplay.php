@@ -97,6 +97,16 @@ final class DocumentEvidenceReplay
             'cell_view_words'=>$r['cell_view']['word_count']??0,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
+    private function privateFile(string $path):void
+    {
+        if(!is_file($path)||is_link($path))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
+        if(DIRECTORY_SEPARATOR!=='\\'){
+            if(!chmod($path,0600))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
+            clearstatcache(true,$path);
+            if((fileperms($path)&0077)!==0)throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
+        }
+    }
+
     /** Private application snapshots reuse the catalogue and its exact evidence IDs. */
     public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null):array
     {
@@ -114,10 +124,12 @@ final class DocumentEvidenceReplay
             $stage=$root.DIRECTORY_SEPARATOR.'.stage-'.bin2hex(random_bytes(16));
             if(!mkdir($stage,0700))throw new RuntimeException('PI_ARCHIVE_STAGE_HOLD');
             if(!copy($original,$stage.DIRECTORY_SEPARATOR.'source.'.$format))throw new RuntimeException('PI_ARCHIVE_COPY_HOLD');
+            $this->privateFile($stage.DIRECTORY_SEPARATOR.'source.'.$format);
             $this->source($stage.DIRECTORY_SEPARATOR.'source.'.$format,$sha);
             $fp=fopen($stage.DIRECTORY_SEPARATOR.'bundle.json','xb');
             try{if(!$fp||fwrite($fp,$raw)!==strlen($raw)||!fflush($fp)||(function_exists('fsync')&&!fsync($fp)))throw new RuntimeException('PI_ARCHIVE_WRITE_HOLD');}
             finally{if(is_resource($fp))fclose($fp);}
+            $this->privateFile($stage.DIRECTORY_SEPARATOR.'bundle.json');
             if(!rename($stage,$target))throw new RuntimeException('PI_ARCHIVE_COMMIT_HOLD');
         }
         return $this->inspectDocument($root,$bundle);
@@ -162,6 +174,7 @@ final class DocumentEvidenceReplay
         $stage=$destinationRoot.DIRECTORY_SEPARATOR.'.stage-'.bin2hex(random_bytes(16));
         if(!mkdir($stage,0700))throw new RuntimeException('PI_ARCHIVE_STAGE_HOLD');
         foreach(['bundle.json','source.'.$r['format']] as $name){if(!copy($src.DIRECTORY_SEPARATOR.$name,$stage.DIRECTORY_SEPARATOR.$name))throw new RuntimeException('PI_ARCHIVE_BACKUP_HOLD');}
+        foreach(['bundle.json','source.'.$r['format']] as $name)$this->privateFile($stage.DIRECTORY_SEPARATOR.$name);
         // Validate staged bytes before atomic visibility; original and backups stay intact.
         if(strtoupper(hash_file('sha256',$stage.DIRECTORY_SEPARATOR.'bundle.json'))!==$id)throw new RuntimeException('PI_ARCHIVE_BACKUP_HOLD');
         $this->source($stage.DIRECTORY_SEPARATOR.'source.'.$r['format'],$r['source_sha256']);

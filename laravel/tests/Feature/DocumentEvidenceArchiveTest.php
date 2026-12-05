@@ -33,4 +33,24 @@ final class DocumentEvidenceArchiveTest extends TestCase
   config(['pi.tenant_id'=>'OTHER']);$this->getJson('/api/document-evidence/'.$id)->assertStatus(409);
   config(['pi.document_evidence.enabled'=>false]);$this->upload()->assertStatus(503);
  }
+
+ public function test_archive_private_modes_and_linked_namespace_hold():void {
+  if(DIRECTORY_SEPARATOR==='\\'){$this->markTestSkipped('POSIX mode and symlink control; Windows ACL is an operator gate');}
+  $this->setupArchive();
+  $id=$this->upload()->assertCreated()->json('bundle_id');
+  $root=Storage::disk('local')->path('document-evidence/'.hash('sha256','ID-DIY-YOG'));
+  self::assertSame(0,fileperms($root)&0077);
+  self::assertSame(0,fileperms($root.'/'.$id.'/source.csv')&0077);
+  self::assertSame(0,fileperms($root.'/'.$id.'/bundle.json')&0077);
+  $this->postJson('/api/document-evidence/'.$id.'/backup')->assertOk();
+  $backup=Storage::disk('local')->path('document-evidence-backups/'.hash('sha256','ID-DIY-YOG')).'/'.$id;
+  self::assertSame(0,fileperms($backup.'/source.csv')&0077);
+  $namespace=dirname($root);$held=$namespace.'-forensic';
+  rename($namespace,$held);
+  try{
+   symlink($held,$namespace);
+   $this->getJson('/api/document-evidence/'.$id)->assertStatus(409);
+  }finally{unlink($namespace);rename($held,$namespace);}
+ }
+
 }
