@@ -195,7 +195,8 @@
     "structured_real_formats": "PASS_CSV49_TSV56_JSON26_XML26",
     "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
-    "m02_encoding_reading_order": "SOURCE_CANDIDATE_PENDING_CI"
+    "m02_encoding_reading_order": "RENJA_RASTER_PASS_REGRESSION_CORRECTION_PENDING",
+    "m04_explicit_reference": "SOURCE_CANDIDATE_PENDING_CI"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -772,5 +773,24 @@
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
+  },
+  "m02_encoding_reading_order_attempt": {
+    "source": "cf2474c576c5b4bb33441b2593f7bcc8e56f0e37",
+    "regression": {
+      "run": 47477455163,
+      "state": "FAIL",
+      "reason": "TypeError from malformed redundant locator regex in integrated table review"
+    },
+    "renja": {
+      "run": 47477455249,
+      "state": "SUCCESS"
+    },
+    "raster": {
+      "run": 47477455169,
+      "state": "SUCCESS"
+    },
+    "correction": "Reuse validated row evidence record; exact CI pending",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }

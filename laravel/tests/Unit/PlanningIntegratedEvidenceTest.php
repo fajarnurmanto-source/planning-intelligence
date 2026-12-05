@@ -181,4 +181,28 @@ final class PlanningIntegratedEvidenceTest extends TestCase
         self::assertSame('VISUAL_REVIEW_REQUIRED',$r['structure']['line_assignments'][4]['kind']);
         self::assertSame(0,$r['numeric_admission']);
     }
+    public function test_explicit_cross_document_references_do_not_guess_jurisdiction_or_version():void
+    {
+        $make=static function(string $id,string $sha,string $text):array{
+            return (new DocumentEvidenceCatalogue)->fromInventory($id,
+                (new FullDocumentInventory)->inventory($text,1,true)+['source_sha256'=>str_repeat($sha,64)]);
+        };
+        $source=$make('RENJA','A',"BAB I\nDasar penyusunan rencana pembangunan daerah tahunan.\nMengacu pada Peraturan Bupati Bantul Nomor 07 Tahun 2025 tentang rencana kerja.\nPeraturan Bupati Sleman Nomor 7 Tahun 2025 tentang rencana kerja.\nPeraturan Bupati Bantul Nomor 7 Tahun 2024 tentang rencana kerja.\n\f");
+        $target=$make('BANTUL','B',"PERATURAN BUPATI BANTUL\nNOMOR 7 TAHUN 2025\nTENTANG RENCANA KERJA PEMERINTAH DAERAH\n\f");
+        $engine=new \App\Services\Pi\Discovery\PublicationIdentityHints;
+        $r=$engine->explicitReferences($source,[$target]);
+        self::assertSame(['EXPLICIT_REFERENCE_CANDIDATE','UNRESOLVED_TARGET_HOLD','UNRESOLVED_TARGET_HOLD'],array_column($r['relations'],'state'));
+        self::assertSame(str_repeat('B',64),$r['relations'][0]['targets'][0]['source_sha256']);
+        self::assertSame($source['records'][2]['evidence_id'],$r['relations'][0]['source_evidence_id']);
+        self::assertSame('NOT_ASSESSED',$r['relations'][0]['legal_effect']);
+        self::assertSame(0,$r['numeric_admission']);
+        $other=$make('BANTUL-ALTERNATE','C',"PERATURAN BUPATI BANTUL\nNOMOR 7 TAHUN 2025\nTENTANG RENCANA KERJA PEMERINTAH DAERAH\nSALINAN\n\f");
+        $r=$engine->explicitReferences($source,[$target,$other]);
+        self::assertSame('MULTIPLE_TARGETS_REVIEW_REQUIRED',$r['relations'][0]['state']);
+        self::assertCount(2,$r['relations'][0]['targets']);
+        $target['records'][0]['text']='Altered';
+        $this->expectExceptionMessage('PI_DOC_CATALOGUE_SEARCH_RECORD_HOLD');
+        $engine->explicitReferences($source,[$target]);
+    }
+
 }

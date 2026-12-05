@@ -63,7 +63,7 @@
       "method": "Native extractor fallback; Unicode integrity",
       "status": "CI_PASS_SYNTHETIC",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "6f66b979 regression47472590739 PASS: explicit PDF replacement-character detection, native raw preservation, OCR alternative REVIEW_REQUIRED, invalid JSON UTF8 rejection and tamper guard. Arbitrary font encoding/mojibake not certified. Shared raw line/geometry encoding and reading-order review candidate pending CI."
+      "latest_source_observation": "6f66b979 regression47472590739 PASS: explicit PDF replacement-character detection, native raw preservation, OCR alternative REVIEW_REQUIRED, invalid JSON UTF8 rejection and tamper guard. Arbitrary font encoding/mojibake not certified. Shared raw line/geometry encoding and reading-order review candidate pending CI. cf2474c5 Renja/raster PASS; integrated regression FAIL due to redundant locator reparse, correction pending qualification."
     },
     {
       "id": "A07",
@@ -127,7 +127,7 @@
       "method": "Reference resolution; source rights; pinned acquisition",
       "status": "REAL_SAMPLE_PASS",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Reused M01 closed representative criteria M01.02/.05/.12: Bantul/Kulonprogo explicit landing PDF links and pinned child originals, distinct official representations and scoped annex identity; source rights and semantic/legal relations remain separate. See pi-m01-closure-matrix-v1.json. No new acquisition."
+      "latest_source_observation": "Reused M01 closed representative criteria M01.02/.05/.12: Bantul/Kulonprogo explicit landing PDF links and pinned child originals, distinct official representations and scoped annex identity; source rights and semantic/legal relations remain separate. See pi-m01-closure-matrix-v1.json. No new acquisition. Bounded explicit instrument reference matching candidate added, CI pending; no new legal relations admitted."
     },
     {
       "id": "A15",

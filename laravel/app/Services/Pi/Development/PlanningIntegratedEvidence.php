@@ -45,17 +45,14 @@ final class PlanningIntegratedEvidence
                 $map=$recovery['mapping'];
                 $numbered=(new PlanningNumberedColumnRecovery)->recover(array_map(static fn($r)=>$r['text'],$lookup[$p]),$row,$map);
                 $map=$numbered['mapping'];
-                $evidence=[];
+                $evidence=[];$reviewIds=[];
                 foreach(array_merge($row['header_signals'],$row['window']) as $w){
                     $r=$lookup[$p][$w['line']]??null;
                     if(!$r||$r['text_sha256']!==$w['sha256'])throw new RuntimeException('PI_INTEGRATED_TABLE_SOURCE_HOLD');
                     $evidence[$r['evidence_id']]=$r['locator'];
+                    if(PdfCoordinateEvidence::encodingSignals($r['text']))$reviewIds[$r['evidence_id']]=true;
                 }
-                $reviewIds=[];
-                foreach($evidence as $eid=>$locator){
-                    preg_match('//line=(d+)$/D',$locator,$m);
-                    if(PdfCoordinateEvidence::encodingSignals($lookup[$p][(int)$m[1]]['text']))$reviewIds[]=$eid;
-                }
+                $reviewIds=array_keys($reviewIds);
                 $table[]=['anchor'=>$lookup[$p][$row['line']]['locator'],'code'=>$row['code'],
                     'evidence'=>$evidence,'mapping'=>$map,'recovery'=>$recovery['attempt'],'numbered_recovery'=>$numbered['attempt'],
                     'state'=>$reviewIds?'ENCODING_REVIEW_REQUIRED':'UNVERIFIED_TABLE_CANDIDATE']
