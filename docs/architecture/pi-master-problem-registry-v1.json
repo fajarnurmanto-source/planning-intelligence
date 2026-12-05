@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Qualify exact historical source overlay and rollback rehearsal using existing canonical 48-file census. Resolve real semantic/raster holds, owner parity/security/worker binding/ACL/rights/DR and integrated protected acceptance. No owner mutation.",
+  "active_priority": "Jateng selected real semantic scope PASS; exact hosted source overlay and rollback PASS, Composer recorded hashes match. Qualify actual child-exit rehearsal; consolidate remaining material scan and narrative/reference scope, owner parity/worker and archive policies, actual protected staging and acceptance. No further repetition of passing corpus solely for closure.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -513,6 +513,50 @@
         "self_test": "PASS_BOTH_OS",
         "owner_runtime": "NOT_ACCESSED"
       }
+    },
+    "m04_provincial_period_real_receipt": {
+      "source": "e3bc2005e7356c8cc7991eb35e9c5b17be75fdbf",
+      "run": 47485396709,
+      "state": "PASS_SELECTED_REAL_SCOPE",
+      "source_sha256": "9DE2E83EBFD8DAB9D13E26C19CC6ABCD6CB20BF6ECBC735ECFE10C6DCB8DC31C",
+      "reference_sha256": "DE6B37F757E4CF772F6F6389A189A4C818B97B811832EF79AA1C9A5626BBEC44",
+      "byte_identity": "MATCH",
+      "structural": {
+        "expected": 173,
+        "exact": 173,
+        "missing": 0,
+        "extra": 0,
+        "mismatch": 0
+      },
+      "semantic": {
+        "expected": 44,
+        "exact": 44,
+        "expected_holds_verified": 16,
+        "candidates_verified": 28,
+        "full_relations": 4609
+      },
+      "distinct_representation_positive": "NOT_OBSERVED_ORIGINAL_MATCH",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "owner_package_staging_receipt": {
+      "source": "c06b02c9372b45fa63538945e92de9a5ff33274f",
+      "run": 47485235093,
+      "state": "PASS_LINUX_WINDOWS",
+      "scope_files": 48,
+      "staged_files": 35,
+      "staged_bytes": 419635,
+      "rollback_after_writes": [
+        1,
+        17,
+        35
+      ],
+      "protected_sentinels": 7,
+      "composer_json_recorded_match": true,
+      "composer_lock_recorded_match": true,
+      "owner_current": "NOT_OBSERVED",
+      "owner_staging": "NOT_PERFORMED",
+      "deployment": "NOT_AUTHORIZED"
     }
   },
   "delivery_optimization": {

@@ -322,6 +322,117 @@ def rehearsal(repo, head):
                 require(inventory(live) == initial, "REHEARSAL_ROLLBACK_SCOPE_HOLD")
                 if not isinstance(exc, InterruptedError) or str(exc) != "REHEARSAL_INJECTED_FAILURE":
                     raise
+
+        # Actual child-process exit with no exception handler or finally block.
+        # The child has no owner path; journal and backup exist outside the
+        # disposable live fixture, and recovery validates the entire scope
+        # before restoring any file. This is not power-loss durability proof.
+        child_code = r"""
+import hashlib,json,os,sys
+from pathlib import Path
+work=Path(sys.argv[1])
+plan=json.loads(sys.argv[2])
+fault=int(sys.argv[3])
+phase=sys.argv[4]
+stage=work/'stage'
+live=work/'live'
+journal=work/'intent.jsonl'
+def mark(index,name,state):
+    with journal.open('ab') as f:
+        f.write((json.dumps([index,name,state],separators=(',',':'))+'\n').encode())
+        f.flush()
+        os.fsync(f.fileno())
+for index,name in enumerate(plan,1):
+    target=live.joinpath(*name.split('/'))
+    data=stage.joinpath(*name.split('/')).read_bytes()
+    target.parent.mkdir(parents=True,exist_ok=True)
+    mark(index,name,'INTENT')
+    pending=target.with_name(target.name+'.pi-pending')
+    with pending.open('xb') as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    if index==fault and phase=='BEFORE_REPLACE':
+        os._exit(73)
+    os.replace(pending,target)
+    if index==fault and phase=='AFTER_REPLACE':
+        os._exit(73)
+    mark(index,name,'APPLIED')
+    if index==fault and phase=='AFTER_APPLIED':
+        os._exit(73)
+raise RuntimeError('INJECTED_EXIT_NOT_REACHED')
+"""
+        interruption_results = []
+        for fault, phase in [(failures[0], "BEFORE_REPLACE"),
+                             (failures[1], "AFTER_REPLACE"),
+                             (failures[-1], "AFTER_APPLIED")]:
+            crash = work / ("crash-" + phase)
+            crash.mkdir()
+            live = crash / "live"
+            backup = crash / "backup"
+            payload = crash / "stage"
+            live.mkdir(); backup.mkdir(); payload.mkdir()
+            for name, data in before.items():
+                put(live, name, data)
+            for name in planned:
+                put(payload, name, pins[name])
+                if name in before:
+                    put(backup, name, before[name])
+            require(inventory(live) == initial, "INTERRUPTION_FIXTURE_HOLD")
+            require(inventory(backup) == {n: initial[n] for n in planned if n in before},
+                    "INTERRUPTION_BACKUP_PIN_HOLD")
+            require(inventory(payload) == {n: sha(pins[n]) for n in planned},
+                    "INTERRUPTION_PAYLOAD_PIN_HOLD")
+            result = subprocess.run([sys.executable, "-B", "-c", child_code,
+                                     str(crash), json.dumps(planned), str(fault), phase],
+                                    capture_output=True, timeout=60)
+            require(result.returncode == 73, "INTERRUPTION_CHILD_EXIT_HOLD")
+            journal = read_safe(crash, "intent.jsonl")
+            require(journal is not None and journal.endswith(b"\n"), "INTERRUPTION_JOURNAL_HOLD")
+            events = [json.loads(line) for line in journal.splitlines()]
+            expected = []
+            for index, name in enumerate(planned[:fault], 1):
+                expected.append([index, name, "INTENT"])
+                if index < fault or phase == "AFTER_APPLIED":
+                    expected.append([index, name, "APPLIED"])
+            require(events == expected, "INTERRUPTION_JOURNAL_SEQUENCE_HOLD")
+            # Derive recovery scope from persisted intents; an intent with no
+            # APPLIED may have either original or exact staged bytes.
+            intents = [event[1] for event in events if event[2] == "INTENT"]
+            expected_live = dict(initial)
+            for name in intents[:-1]:
+                expected_live[name] = sha(pins[name])
+            last = intents[-1]
+            pending_name = last + ".pi-pending"
+            if phase == "BEFORE_REPLACE":
+                expected_live[pending_name] = sha(pins[last])
+            else:
+                expected_live[last] = sha(pins[last])
+            require(inventory(live) == expected_live, "INTERRUPTION_LIVE_DRIFT_HOLD")
+            require(inventory(backup) == {n: initial[n] for n in planned if n in before},
+                    "INTERRUPTION_BACKUP_DRIFT_HOLD")
+            # Do not begin restore if any protected, pending or source byte
+            # differs. All checks above precede this restoration loop.
+            for name in reversed(intents):
+                if name in before:
+                    data = read_safe(backup, name)
+                    require(data == before[name], "INTERRUPTION_RESTORE_PIN_HOLD")
+                    pending = live.joinpath(*PurePosixPath(name + ".pi-pending").parts)
+                    if pending.exists():
+                        require(read_safe(live, name + ".pi-pending") == pins[name],
+                                "INTERRUPTION_PENDING_PIN_HOLD")
+                        pending.unlink()
+                    put(live, name, data)
+                else:
+                    for suffix in ("", ".pi-pending"):
+                        p = live.joinpath(*PurePosixPath(name + suffix).parts)
+                        if p.exists():
+                            require(read_safe(live, name + suffix) == pins[name],
+                                    "INTERRUPTION_ADDITION_PIN_HOLD")
+                            p.unlink()
+            require(inventory(live) == initial, "INTERRUPTION_ROLLBACK_SCOPE_HOLD")
+            interruption_results.append({"after_intent": fault, "phase": phase,
+                                         "child_exit": 73, "restored": "EXACT_INITIAL_INVENTORY"})
         # Security target hash is observable without reading the owner lock.
         security_result = {}
         for name in sorted(security):
@@ -340,7 +451,9 @@ def rehearsal(repo, head):
         "rollback_after_writes": failures, "protected_sentinels": len(protected) + len(security),
         "security": security_result, "scope": "EXACT_GIT_SOURCE_OVERLAY_DISPOSABLE_FIXTURE_ONLY",
         "owner_runtime": "NOT_ACCESSED", "owner_staging": "NOT_PERFORMED",
-        "process_interruption_recovery": "NOT_ASSESSED",
+        "process_interruption_recovery": "PASS_DISPOSABLE_CHILD_EXIT_ONLY",
+        "interruption_recovery_cases": interruption_results,
+        "power_loss_and_owner_crash_recovery": "NOT_ASSESSED",
         "deployment": "NOT_AUTHORIZED", "numeric_admission": 0, "production_admission": "DENIED",
     }
 

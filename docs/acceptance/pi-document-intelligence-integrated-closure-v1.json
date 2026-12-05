@@ -35,7 +35,7 @@
         "Real Jateng multi-level years/merged spans173/173, Sumedang99/99; Windows regular9/merged10 selected scope PASS."
       ],
       "blockers": [
-        "Gunungkidul p81 6/8 unresolved; Kukar pp12–14 grid HOLD; Jateng semantic HOLD retained.",
+        "Gunungkidul p81 6/8 unresolved; Kukar pp12–14 grid HOLD; Jateng selected semantic scope PASS 47485396709.",
         "Representative real complex Office/HTML/scan scope verified; broader unsupported table scenarios not certified."
       ]
     },
@@ -49,10 +49,11 @@
         "DOCX/XLSX synthetic explicit semantic relations and formula guard; official p83 selected target-unit pairs exact; decimal conflict negative control",
         "Explicit arbitrary-position indicator and separate unit columns, baseline/target/realisasi year header candidates; synthetic positive/negative scope PASS",
         "Pinned Metro 2026 actual merged-header indicator/role/year/unit target 7/7 exact independent XML selected tuples, 2/2 unknown-unit negative controls; 137 relations, 90 explicit candidates, 47 held.",
-        "Real Sumedang15 selected semantic tuples+3 negatives and wrong-year/source drift controls; reference chronology disclosed."
+        "Real Sumedang15 selected semantic tuples+3 negatives and wrong-year/source drift controls; reference chronology disclosed.",
+        "Real Jateng pinned original: independent structure173/173, selected semantic44/44 including16 correct HOLD, 28 candidates, 4609 total relations not all independently verified. Run47485396709."
       ],
       "blockers": [
-        "Narrative/reference semantics and generic cross-document linkage remain incomplete; Jateng semantic HOLD.",
+        "Narrative/reference semantics and generic cross-document linkage remain incomplete; Jateng selected scope qualified, broader semantic linkage remains open.",
         "No general calibrated semantic accuracy or certified numeric/legal claims."
       ]
     },
@@ -68,7 +69,8 @@
         "Private tenant archive source integrated: original+catalogue hashes, role gates, replay, logical backup/restore and365day no-delete policy; focused36tests208assertionsPASS.",
         "Hosted Linux private mode and symbolic-link control PASS; Windows regression PASS with explicit POSIX-only skip; real raster replay/tamper PASS.",
         "Hosted authenticated Chrome actual Metro original archive upload/replay/download SHA/logical backup/restore and CSRF/public path/viewer/mobile controls PASS run47471659555.",
-        "Hosted exact pinned Sumedang HTML archive 14534 selected table fragments, raw original SHA, replay, backup/restore, safe download PASS 47483229125; Metro8954 retained."
+        "Hosted exact pinned Sumedang HTML archive 14534 selected table fragments, raw original SHA, replay, backup/restore, safe download PASS 47483229125; Metro8954 retained.",
+        "Hosted Linux/Windows exact 35-file source overlay and rollback after writes1/17/35, seven protected sentinels, Composer hashes match recorded owner receipts. Run47485235093; actual owner not observed."
       ],
       "blockers": [
         "Owner Windows ACL, rights/scanning, total capacity/retention policy and independent off-disk DR; protected integration/owner acceptance OPEN.",
@@ -184,7 +186,7 @@
   "gate": {
     "source_qualification": "PARTIAL_REPRESENTATIVE_FORMAT_STRUCTURE_AND_BROWSER_GATES_PASS",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
-    "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_AND_SUMEDANG_HTML_SCOPE_NARRATIVE_OPEN",
+    "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_SUMEDANG_JATENG_HTML_SCOPE_NARRATIVE_REFERENCE_OPEN",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
     "owner_operational": "NOT_EXECUTED",
     "numeric_admission": 0,
@@ -203,8 +205,8 @@
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
     "owner_package_scope": "HOSTED_CANDIDATE_PINS_PASS_OWNER_PARITY_OPEN",
-    "m04_provincial_period_semantics": "BOUNDED_CONTROLS_PASS_DISTINCT_REPRESENTATION_QUALIFICATION_PENDING",
-    "owner_package_staging": "HOSTED_EXACT_SOURCE_REHEARSAL_IMPLEMENTED_PENDING_CI"
+    "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
+    "owner_package_staging": "PASS_HOSTED_EXACT_SOURCE_OVERLAY_ROLLBACK_OWNER_OPEN"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -1468,8 +1470,28 @@
       }
     },
     "rehearsal": {
-      "state": "SOURCE_CANDIDATE_PENDING_CI",
-      "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover."
+      "state": "PASS_HOSTED_LINUX_WINDOWS",
+      "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover.",
+      "receipt": {
+        "source": "c06b02c9372b45fa63538945e92de9a5ff33274f",
+        "run": 47485235093,
+        "state": "PASS_LINUX_WINDOWS",
+        "scope_files": 48,
+        "staged_files": 35,
+        "staged_bytes": 419635,
+        "rollback_after_writes": [
+          1,
+          17,
+          35
+        ],
+        "protected_sentinels": 7,
+        "composer_json_recorded_match": true,
+        "composer_lock_recorded_match": true,
+        "owner_current": "NOT_OBSERVED",
+        "owner_staging": "NOT_PERFORMED",
+        "deployment": "NOT_AUTHORIZED"
+      },
+      "interruption_candidate": "ACTUAL_CHILD_EXIT_BEFORE_REPLACE_AFTER_REPLACE_AFTER_APPLIED_PENDING_CI"
     }
   },
   "m04_provincial_period_receipt": {
@@ -1512,6 +1534,31 @@
       "reference": "Existing 173 frozen selected raw-cell hashes and explicit spans, never regenerated; distinct observed representation SHA required, all 173 exact with zero extras/missing/mismatch before selected 44-relation comparison.",
       "state": "PENDING_CI",
       "whole_document_equivalence": "NOT_ASSESSED"
+    },
+    "real_selected_receipt": {
+      "source": "e3bc2005e7356c8cc7991eb35e9c5b17be75fdbf",
+      "run": 47485396709,
+      "state": "PASS_SELECTED_REAL_SCOPE",
+      "source_sha256": "9DE2E83EBFD8DAB9D13E26C19CC6ABCD6CB20BF6ECBC735ECFE10C6DCB8DC31C",
+      "reference_sha256": "DE6B37F757E4CF772F6F6389A189A4C818B97B811832EF79AA1C9A5626BBEC44",
+      "byte_identity": "MATCH",
+      "structural": {
+        "expected": 173,
+        "exact": 173,
+        "missing": 0,
+        "extra": 0,
+        "mismatch": 0
+      },
+      "semantic": {
+        "expected": 44,
+        "exact": 44,
+        "expected_holds_verified": 16,
+        "candidates_verified": 28,
+        "full_relations": 4609
+      },
+      "distinct_representation_positive": "NOT_OBSERVED_ORIGINAL_MATCH",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   }
 }
