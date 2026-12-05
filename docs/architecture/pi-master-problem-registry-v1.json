@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Complete representative independent real indicator-period tuples and complex Office/HTML via lawfully accessible alternate sources (Jember/HSS HTTP403 external HOLD); integrate replay storage policy and owner-safe staging only after source gates. Preserve real raster replay PASS, Renja346/346 and prior scan scope; do not repeat unchanged baseline.",
+  "active_priority": "Consolidate M02–M05 source qualification after representative Metro real complex workbook and selected indicator-year-unit target PASS; assess only remaining material gates, including actual complex HTML, protected runtime/storage/replay policy, Windows local visual dependencies and owner acceptance; no repeated optimization of passed samples.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -992,6 +992,88 @@
         "Replay code assumes operator-controlled local root, no arbitrary web input; storage/retention/permissions/backup and Windows engine installation remain deployment gates.",
         "Real semantic Jember and complex XLSX HSS acquisitions held by HTTP403; no authentication bypass.",
         "No new independent real complete indicator-period tuple qualification; source rights not assessed."
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "latest_complex_office_semantic_receipt": {
+      "source": "b0938e6efe7de4c84a0fd45304189a68874c18ce",
+      "source_prior": "0cf13f8b5c50f01493d028aa55230d44589f110f",
+      "complex_office_run": 47466506315,
+      "complex_office_job": 145504521121,
+      "complex_office_state": "EXACT_COMPLEX_OFFICE_SCOPE_PASS",
+      "metro": {
+        "source_url": "https://datakesehatan.metrokota.go.id/resources/49/download",
+        "publication_url": "https://datakesehatan.metrokota.go.id/datasets/renja",
+        "source_sha256": "18AF0CA3A8D66F32AB07D5829693157655BFE83A1F4676BEDE27F7B46F25979C",
+        "bytes": 507691,
+        "expected": 8954,
+        "exact": 8954,
+        "missing": 0,
+        "extra": 0,
+        "merged_ranges": 13,
+        "merged_ranges_match": true,
+        "sheet_count": 1,
+        "formula_cells": 384,
+        "reference": "Independent standard library OOXML physical cell hashes and declared merges; raw storage values, not numeric evaluation."
+      },
+      "real_semantic_run": 47466883294,
+      "real_semantic_job": 145505777963,
+      "real_semantic_state": "PASS_SELECTED_INDEPENDENT_XML_HEADER_RELATION_SCOPE",
+      "reference": {
+        "positive_rows": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          19,
+          20
+        ],
+        "exact": 7,
+        "expected": 7,
+        "negative_rows": [
+          11,
+          12
+        ],
+        "negative_correct": 2,
+        "negative_expected": 2,
+        "role": "TARGET",
+        "year": 2026,
+        "header_row": 6,
+        "relations": 137,
+        "explicit_context_candidates": 90,
+        "held": 47,
+        "scope": "Pinned workbook; selected independently parsed OOXML indicator/raw/unit/role/year/state tuples with observed merged header G6:G7 and H6:M6; not independently authenticated semantic gold or full sheet accuracy."
+      },
+      "semantic_route": "Explicit merged planning header scope with per-cell formula/error/merge exclusion; no inferred percentage or currency; legacy whole-sheet exclusion retained.",
+      "html_recovery": "Opt-in isolated table recovery preserving original source hash and hold receipts; strict default remains, synthetic inline percent positive and categorical negative controls passed.",
+      "medan": {
+        "url": "https://www.medanamplas.medan.go.id/menu/Program/lkjip-kecamatan-medan-amplas-tahun-2025.html",
+        "http": 403,
+        "state": "EXTERNAL_SOURCE_HOLD",
+        "run": 47466506315,
+        "job": 145504521466
+      },
+      "klaten": "NOT_NEEDED_AFTER_METRO_PASS",
+      "regression_run": 47466883125,
+      "regression": "PASS_WINDOWS_LINUX",
+      "tests_per_os": 270,
+      "assertions_per_os": 1951,
+      "raster_regression_run": 47466883119,
+      "raster_status": [
+        {
+          "name": "raster-table",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "prior_replay_receipt": "Preserved real Gunungkidul p83 replay qualification run47465630207.",
+      "limitations": [
+        "No whole-workbook semantic accuracy; 90 candidate relations include the seven selected exact reference tuples, 47 held.",
+        "No formula execution or numeric admission; style percentages, unknown units and unrelated columns remain unresolved.",
+        "Public rendered Medan HTML denied access; actual complex HTML semantics still unqualified; alternate source not to be bypassed.",
+        "Owner runtime, storage policy and Windows OCR/OpenCV qualification remain open; no deployment authorized."
       ],
       "numeric_admission": 0,
       "production_admission": "DENIED"

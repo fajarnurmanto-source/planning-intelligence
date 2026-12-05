@@ -1,7 +1,7 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
   "date": "2026-12-05",
-  "source": "c9e54a7bb130c603300105d69619423bfc8a7590",
+  "source": "b0938e6efe7de4c84a0fd45304189a68874c18ce",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
   "state": "NOT_READY_FOR_PROTECTED_OWNER_CUTOVER",
   "groups": [
@@ -10,11 +10,13 @@
       "state": "PARTIAL",
       "verified": [
         "Native PDF, selected official scanned-page OCR, synthetic same-page hybrid and rotated raster",
-        "Official supported Office and HTML samples; CSV/TSV JSON/XML source parsers and controls"
+        "Official supported Office and HTML samples; CSV/TSV JSON/XML source parsers and controls",
+        "Real Metro 2026 complex XLSX acquired and read; 8954/8954 independent raw cells exact, 13 merge ranges."
       ],
       "blockers": [
         "Real complex Office/HTML and heterogeneous mixed-region coverage, reproducible OCR model and executable environment; full owner acceptance not executed",
-        "HSS 2021 and 2025 public workbook direct URLs HTTP403; no original bytes acquired, complex Office comparison not performed."
+        "HSS 2021 and 2025 public workbook direct URLs HTTP403; no original bytes acquired, complex Office comparison not performed.",
+        "Complex XLSX representative acquisition gate now PASS; runtime and remaining format-specific qualification assessed separately."
       ]
     },
     {
@@ -25,12 +27,14 @@
         "Explicit Office/HTML spans and nested structure synthetic controls",
         "Actual regular raster 9/9 cells; merged raster 10/10 cells and explicit horizontal/vertical spans",
         "Official Gunungkidul pp81/83 detected grids",
-        "Official Gunungkidul p83 actual merged raster 6/6 selected ordered target/unit pairs exact; p81 2/8 exact; short-rule structure and numbering candidate"
+        "Official Gunungkidul p83 actual merged raster 6/6 selected ordered target/unit pairs exact; p81 2/8 exact; short-rule structure and numbering candidate",
+        "Real Metro 8954/8954 raw fragments, 13/13 merge ranges and 384 formula-bearing cells retained without evaluation."
       ],
       "blockers": [
         "Gunungkidul p81 6/8 selected pairs unresolved or mismatch; no claim of full page accuracy",
         "Kukar pp12–14 grid HOLD; real complex Office/HTML and broader representative table scenarios not yet qualified",
-        "HSS 2021 and 2025 public workbook direct URLs HTTP403; no original bytes acquired, complex Office comparison not performed."
+        "HSS 2021 and 2025 public workbook direct URLs HTTP403; no original bytes acquired, complex Office comparison not performed.",
+        "Do not require exhaustive correction of existing HOLDs for representative capability; remaining complex HTML and runtime scope not closed."
       ]
     },
     {
@@ -41,12 +45,12 @@
         "Raster fixture 4+4 exact role/year/unit relations",
         "CSV and HTML synthetic 4 exact tuples each, negative locator and wrong-year controls",
         "DOCX/XLSX synthetic explicit semantic relations and formula guard; official p83 selected target-unit pairs exact; decimal conflict negative control",
-        "Explicit arbitrary-position indicator and separate unit columns, baseline/target/realisasi year header candidates; synthetic positive/negative scope PASS"
+        "Explicit arbitrary-position indicator and separate unit columns, baseline/target/realisasi year header candidates; synthetic positive/negative scope PASS",
+        "Pinned Metro 2026 actual merged-header indicator/role/year/unit target 7/7 exact independent XML selected tuples, 2/2 unknown-unit negative controls; 137 relations, 90 explicit candidates, 47 held."
       ],
       "blockers": [
-        "Real independent indicator/role/year/unit relations across heterogeneous sources; Gunungkidul indicator binding not assessed and year null",
-        "Real complex Office/HTML semantic qualification, narrative/reference/conflict coverage",
-        "Jember real public selected reference six tuples prepared, direct runner HTTP403, not assessed."
+        "Real complex HTML semantic scope not qualified (Medan HTTP403); narrative/reference and conflict coverage to be reconciled against canonical acceptance criteria.",
+        "No whole-corpus semantic accuracy or certified values."
       ]
     },
     {
@@ -56,7 +60,8 @@
         "Source hashes, stable locators, exact denominator and baseline reconciliation, source admission denied",
         "Independent selected Renja visual and Office XML consistency; structured relation exact tuple benchmark",
         "Separate whole-page and per-cell OCR observations, crop provenance and geometry, conflict HOLD and indicator header anchor denominator",
-        "Real Gunungkidul page83 persisted hash-addressed QA bundle, separate process replay exact, original SHA verified, 207 whole-page/145 cell OCR words,108 held, tamper rejected."
+        "Real Gunungkidul page83 persisted hash-addressed QA bundle, separate process replay exact, original SHA verified, 207 whole-page/145 cell OCR words,108 held, tamper rejected.",
+        "Independent selected real workbook semantic reference and negative controls passed without numeric admission."
       ],
       "blockers": [
         "Owner production storage integration, access and retention policy, recovery/backup and operational qualification; QA bundle deleted after test",
@@ -170,20 +175,20 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "PARTIAL",
+    "source_qualification": "PARTIAL_REPRESENTATIVE_XLSX_GATES_PASS",
     "independent_real_complex_table": "PARTIAL_SELECTED_SCAN_SCOPE_PASS",
-    "independent_real_semantic": "PARTIAL_TARGET_UNIT_SCOPE_ONLY_JEMBER_EXTERNAL_HOLD",
+    "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_TARGET_SCOPE_OTHER_SCOPE_OPEN",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
     "owner_operational": "NOT_EXECUTED",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
-    "complex_office": "EXTERNAL_SOURCE_HOLD"
+    "complex_office": "PASS_REPRESENTATIVE_REAL_COMPLEX_XLSX"
   },
   "next_critical_path": [
-    "Acquire legally accessible official alternative complex Office/HTML sample and independent real indicator/role/year/unit reference; no bypass of 403.",
-    "Integrate replay storage policy/owner staging and verify remaining material scenario gates, preserve existing QA receipts.",
-    "Consolidated protected owner qualification only after source gates and explicit authorization."
+    "Reconcile remaining actual material M02–M05 source gates against roadmap, use lawful alternative complex HTML or explicit HOLD; avoid repeating accepted Metro and Gunungkidul scopes.",
+    "Complete protected runtime and storage/replay integration policy and Windows visual engine availability qualification, prepare bounded staging/backup/rollback package.",
+    "Owner operational acceptance only after source qualification and explicit authorization."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -332,6 +337,88 @@
       "Replay code assumes operator-controlled local root, no arbitrary web input; storage/retention/permissions/backup and Windows engine installation remain deployment gates.",
       "Real semantic Jember and complex XLSX HSS acquisitions held by HTTP403; no authentication bypass.",
       "No new independent real complete indicator-period tuple qualification; source rights not assessed."
+    ],
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "latest_complex_office_semantic_receipt": {
+    "source": "b0938e6efe7de4c84a0fd45304189a68874c18ce",
+    "source_prior": "0cf13f8b5c50f01493d028aa55230d44589f110f",
+    "complex_office_run": 47466506315,
+    "complex_office_job": 145504521121,
+    "complex_office_state": "EXACT_COMPLEX_OFFICE_SCOPE_PASS",
+    "metro": {
+      "source_url": "https://datakesehatan.metrokota.go.id/resources/49/download",
+      "publication_url": "https://datakesehatan.metrokota.go.id/datasets/renja",
+      "source_sha256": "18AF0CA3A8D66F32AB07D5829693157655BFE83A1F4676BEDE27F7B46F25979C",
+      "bytes": 507691,
+      "expected": 8954,
+      "exact": 8954,
+      "missing": 0,
+      "extra": 0,
+      "merged_ranges": 13,
+      "merged_ranges_match": true,
+      "sheet_count": 1,
+      "formula_cells": 384,
+      "reference": "Independent standard library OOXML physical cell hashes and declared merges; raw storage values, not numeric evaluation."
+    },
+    "real_semantic_run": 47466883294,
+    "real_semantic_job": 145505777963,
+    "real_semantic_state": "PASS_SELECTED_INDEPENDENT_XML_HEADER_RELATION_SCOPE",
+    "reference": {
+      "positive_rows": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20
+      ],
+      "exact": 7,
+      "expected": 7,
+      "negative_rows": [
+        11,
+        12
+      ],
+      "negative_correct": 2,
+      "negative_expected": 2,
+      "role": "TARGET",
+      "year": 2026,
+      "header_row": 6,
+      "relations": 137,
+      "explicit_context_candidates": 90,
+      "held": 47,
+      "scope": "Pinned workbook; selected independently parsed OOXML indicator/raw/unit/role/year/state tuples with observed merged header G6:G7 and H6:M6; not independently authenticated semantic gold or full sheet accuracy."
+    },
+    "semantic_route": "Explicit merged planning header scope with per-cell formula/error/merge exclusion; no inferred percentage or currency; legacy whole-sheet exclusion retained.",
+    "html_recovery": "Opt-in isolated table recovery preserving original source hash and hold receipts; strict default remains, synthetic inline percent positive and categorical negative controls passed.",
+    "medan": {
+      "url": "https://www.medanamplas.medan.go.id/menu/Program/lkjip-kecamatan-medan-amplas-tahun-2025.html",
+      "http": 403,
+      "state": "EXTERNAL_SOURCE_HOLD",
+      "run": 47466506315,
+      "job": 145504521466
+    },
+    "klaten": "NOT_NEEDED_AFTER_METRO_PASS",
+    "regression_run": 47466883125,
+    "regression": "PASS_WINDOWS_LINUX",
+    "tests_per_os": 270,
+    "assertions_per_os": 1951,
+    "raster_regression_run": 47466883119,
+    "raster_status": [
+      {
+        "name": "raster-table",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "prior_replay_receipt": "Preserved real Gunungkidul p83 replay qualification run47465630207.",
+    "limitations": [
+      "No whole-workbook semantic accuracy; 90 candidate relations include the seven selected exact reference tuples, 47 held.",
+      "No formula execution or numeric admission; style percentages, unknown units and unrelated columns remain unresolved.",
+      "Public rendered Medan HTML denied access; actual complex HTML semantics still unqualified; alternate source not to be bypassed.",
+      "Owner runtime, storage policy and Windows OCR/OpenCV qualification remain open; no deployment authorized."
     ],
     "numeric_admission": 0,
     "production_admission": "DENIED"
