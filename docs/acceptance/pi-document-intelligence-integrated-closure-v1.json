@@ -205,9 +205,9 @@
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
-    "owner_package_scope": "OWNER_OBSERVED_47_OF_48_KNOWN_ONE_DRIFT_HOLD",
+    "owner_package_scope": "OWNER_RECEIPTS_RECONCILED_48_OF_48_RECHECK_BEFORE_WRITES",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "PASS_HOSTED_LATEST_SOURCE_OWNER_DRIFT_HOLD",
+    "owner_package_staging": "HOSTED_PRIOR_SCOPE_PASS_CORRECTED_PREDECESSOR_REHEARSAL_PENDING",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN"
@@ -1030,13 +1030,16 @@
       },
       {
         "path": "laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php",
-        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
-        "baseline_git_blob": "3652edf8b72ed90b45e5f15f9810c3691b5e326e",
+        "baseline_reference": "1f0620fbf0c2571a6b8aa13fe5a719c0ca8da24b",
+        "baseline_git_blob": "3208874fc086596802fdc8421080f29e43e20e52",
         "target_git_blob": "94c7cb9a8b9c59157785e36346a6c3b57e260bc2",
         "target_bytes": 16736,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": true,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "R107_CRLF_SHA256_MATCH_OWNER_REPORTED",
+        "prior_assumed_baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "prior_assumed_baseline_git_blob": "3652edf8b72ed90b45e5f15f9810c3691b5e326e",
+        "owner_observed_sha256": "4721CEA65C4F66097B5991D289C92D5F28542AF3BAB89A8D1841C0CA8BB0B043"
       },
       {
         "path": "laravel/app/Services/Pi/Development/OfficeDocumentEvidence.php",
@@ -1474,7 +1477,7 @@
       }
     },
     "rehearsal": {
-      "state": "PASS_HOSTED_CURRENT_RUNTIME_SOURCE",
+      "state": "CORRECTED_OWNER_PREDECESSOR_REHEARSAL_PENDING",
       "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover.",
       "receipt": {
         "source": "c06b02c9372b45fa63538945e92de9a5ff33274f",
@@ -1569,7 +1572,29 @@
       "visual_probe_exit": 2,
       "visual_probe": "NOT_EXECUTED_MISSING_PHP_ARGUMENT",
       "owner_runtime_mutation": "NONE_REPORTED",
-      "owner_operational": "OPEN"
+      "owner_operational": "OPEN",
+      "drift_reconciliation": {
+        "state": "OWNER_REPORTED_SHA256_MATCH_PRIOR_DEPLOYED_R107_CRLF",
+        "path": "laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php",
+        "observed_sha256": "4721CEA65C4F66097B5991D289C92D5F28542AF3BAB89A8D1841C0CA8BB0B043",
+        "reference_commit": "1f0620fbf0c2571a6b8aa13fe5a719c0ca8da24b",
+        "reference_git_blob": "3208874fc086596802fdc8421080f29e43e20e52",
+        "reference_lf_sha256": "E8BA433ADB6D2164C41902C4E06C13789609A6B2504F9D648710E7A439DD64AA",
+        "reference_crlf_sha256": "4721CEA65C4F66097B5991D289C92D5F28542AF3BAB89A8D1841C0CA8BB0B043",
+        "previous_assumed_baseline_blob": "3652edf8b72ed90b45e5f15f9810c3691b5e326e",
+        "root_cause": "MANIFEST_PREDECESSOR_MISIDENTIFIED_HISTORICAL_R107_OWNER_DEPLOYMENT",
+        "fingerprint_command": "SHA256_OBTAINED_BEFORE_POWERSHELL_PYTHON_MULTILINE_SYNTAX_ERROR",
+        "owner_direct_access": "NOT_AVAILABLE",
+        "reconciled_counts": {
+          "ADDITION_CANDIDATE": 21,
+          "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 14,
+          "TARGET_MATCH": 11,
+          "SECURITY_TARGET_AND_RECORDED_MATCH": 2,
+          "LOCAL_DRIFT_HOLD": 0
+        },
+        "scope": "Reconciliation of owner receipts, not simultaneous rescan or deployment. Revalidate before protected writes.",
+        "runtime_mutation": "NONE"
+      }
     }
   },
   "m04_provincial_period_receipt": {
