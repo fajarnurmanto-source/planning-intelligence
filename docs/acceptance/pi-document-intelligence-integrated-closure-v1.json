@@ -1,7 +1,7 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
   "date": "2026-12-05",
-  "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
+  "source": "c9e54a7bb130c603300105d69619423bfc8a7590",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
   "state": "NOT_READY_FOR_PROTECTED_OWNER_CUTOVER",
   "groups": [
@@ -13,7 +13,8 @@
         "Official supported Office and HTML samples; CSV/TSV JSON/XML source parsers and controls"
       ],
       "blockers": [
-        "Real complex Office/HTML and heterogeneous mixed-region coverage, reproducible OCR model and executable environment; full owner acceptance not executed"
+        "Real complex Office/HTML and heterogeneous mixed-region coverage, reproducible OCR model and executable environment; full owner acceptance not executed",
+        "HSS 2021 and 2025 public workbook direct URLs HTTP403; no original bytes acquired, complex Office comparison not performed."
       ]
     },
     {
@@ -28,7 +29,8 @@
       ],
       "blockers": [
         "Gunungkidul p81 6/8 selected pairs unresolved or mismatch; no claim of full page accuracy",
-        "Kukar pp12–14 grid HOLD; real complex Office/HTML and broader representative table scenarios not yet qualified"
+        "Kukar pp12–14 grid HOLD; real complex Office/HTML and broader representative table scenarios not yet qualified",
+        "HSS 2021 and 2025 public workbook direct URLs HTTP403; no original bytes acquired, complex Office comparison not performed."
       ]
     },
     {
@@ -38,11 +40,13 @@
         "Selected Renja context 4 pagu +2 target",
         "Raster fixture 4+4 exact role/year/unit relations",
         "CSV and HTML synthetic 4 exact tuples each, negative locator and wrong-year controls",
-        "DOCX/XLSX synthetic explicit semantic relations and formula guard; official p83 selected target-unit pairs exact; decimal conflict negative control"
+        "DOCX/XLSX synthetic explicit semantic relations and formula guard; official p83 selected target-unit pairs exact; decimal conflict negative control",
+        "Explicit arbitrary-position indicator and separate unit columns, baseline/target/realisasi year header candidates; synthetic positive/negative scope PASS"
       ],
       "blockers": [
         "Real independent indicator/role/year/unit relations across heterogeneous sources; Gunungkidul indicator binding not assessed and year null",
-        "Real complex Office/HTML semantic qualification, narrative/reference/conflict coverage"
+        "Real complex Office/HTML semantic qualification, narrative/reference/conflict coverage",
+        "Jember real public selected reference six tuples prepared, direct runner HTTP403, not assessed."
       ]
     },
     {
@@ -51,11 +55,12 @@
       "verified": [
         "Source hashes, stable locators, exact denominator and baseline reconciliation, source admission denied",
         "Independent selected Renja visual and Office XML consistency; structured relation exact tuple benchmark",
-        "Separate whole-page and per-cell OCR observations, crop provenance and geometry, conflict HOLD and indicator header anchor denominator"
+        "Separate whole-page and per-cell OCR observations, crop provenance and geometry, conflict HOLD and indicator header anchor denominator",
+        "Real Gunungkidul page83 persisted hash-addressed QA bundle, separate process replay exact, original SHA verified, 207 whole-page/145 cell OCR words,108 held, tamper rejected."
       ],
       "blockers": [
-        "Durable integrated evidence persistence/replay and independent semantic accuracy across representative real formats; owner operational qualification",
-        "No calibrated general accuracy or certified gold"
+        "Owner production storage integration, access and retention policy, recovery/backup and operational qualification; QA bundle deleted after test",
+        "Independent real indicator-period semantic accuracy across representative formats; no calibrated general accuracy or certified gold"
       ]
     }
   ],
@@ -167,16 +172,18 @@
   "gate": {
     "source_qualification": "PARTIAL",
     "independent_real_complex_table": "PARTIAL_SELECTED_SCAN_SCOPE_PASS",
-    "independent_real_semantic": "PARTIAL_TARGET_UNIT_SCOPE_ONLY",
+    "independent_real_semantic": "PARTIAL_TARGET_UNIT_SCOPE_ONLY_JEMBER_EXTERNAL_HOLD",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
     "owner_operational": "NOT_EXECUTED",
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
+    "complex_office": "EXTERNAL_SOURCE_HOLD"
   },
   "next_critical_path": [
-    "Use selected real scan success as representative evidence, keep p81 unresolved as HOLD; qualify actual indicator/year relationships and real complex structured tables, not repeated baseline runs",
-    "Complete durable evidence replay and independent positive/negative scope assessment per M02–M05",
-    "Consolidated protected owner qualification after source gates, explicit authorization, backup/rollback"
+    "Acquire legally accessible official alternative complex Office/HTML sample and independent real indicator/role/year/unit reference; no bypass of 403.",
+    "Integrate replay storage policy/owner staging and verify remaining material scenario gates, preserve existing QA receipts.",
+    "Consolidated protected owner qualification only after source gates and explicit authorization."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -254,6 +261,77 @@
       "Real Office complex merges and semantic context qualification remain OPEN; Office tested routes synthetic",
       "No arbitrary OCR alias, numeric interpretation or indicator/year inference; general accuracy unmeasured",
       "Protected Windows runtime OpenCV dependencies not qualified; no owner deployment"
+    ],
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "latest_replay_and_unit_semantic_receipt": {
+    "source": "de474368eabf495178b12ccf74c734ceed4de6f4",
+    "regression_run": 47465630188,
+    "regression": "PASS_WINDOWS_LINUX",
+    "tests_per_os": 268,
+    "assertions_per_os": 1926,
+    "raster_regression_run": 47465630096,
+    "raster_regression": "PASS_EXISTING_SCOPE_REGULAR9_MERGED10_GUNUNGKIDUL_P83_6_OF_6_P81_2_OF_8_HOLD",
+    "replay_run": 47465630207,
+    "replay": {
+      "state": "PERSISTED_REPLAY_MATCH",
+      "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+      "page": 83,
+      "bundle_id": "16529F2ED7E2EEE3EF190D0A2D20D0591C565875664D66B410BEC420E7DF1E6B",
+      "bytes": 152184,
+      "derived_sha256": "87A41BD2F91E2CDB612BA6AA1B6D9158A2625782DBA66C3850E75D4BD4E1DAFE",
+      "whole_page_fragments": 207,
+      "held_words": 108,
+      "cell_view_words": 145,
+      "independent_process": "PASS",
+      "tamper_negative": "PASS",
+      "scope": "Disposable hosted local file QA, original must remain accessible; bundle removed at end; no production storage or owner runtime qualification"
+    },
+    "semantic": {
+      "explicit_separate_unit_column": "IMPLEMENTED_SYNTHETIC_PASS",
+      "roles": [
+        "BASELINE",
+        "TARGET",
+        "REALISASI"
+      ],
+      "period": "EXPLICIT_HEADER_ONLY",
+      "synthetic_negative": "Unrelated Capaian column not interpreted",
+      "jember": {
+        "reference": "public rendered selected scope, three indicators, six tuples; live bytes not pinned",
+        "source_url": "https://sippd25.jemberkab.go.id/index.php",
+        "state": "EXTERNAL_SOURCE_HOLD",
+        "http": 403,
+        "curl_exit": 22,
+        "exact": "NOT_MEASURED"
+      }
+    },
+    "complex_office": {
+      "source": "c9e54a7bb130c603300105d69619423bfc8a7590",
+      "run": 47465957607,
+      "state": "EXTERNAL_SOURCE_HOLD",
+      "workflow_conclusion": "failure",
+      "samples": [
+        {
+          "id": "HSS-KOMINFO-RENJA-2021",
+          "http": 403,
+          "curl_exit": 22
+        },
+        {
+          "id": "HSS-KOMINFOSAN-RKPD-2025",
+          "http": 403,
+          "curl_exit": 22
+        }
+      ],
+      "acquired": 0,
+      "parsed": 0,
+      "comparison": "NOT_PERFORMED"
+    },
+    "limitations": [
+      "Replay verifies bundle hash and re-derived output under current code; original bytes must remain accessible; not independent OCR rerun, authenticity certification, tenant storage or production persistence.",
+      "Replay code assumes operator-controlled local root, no arbitrary web input; storage/retention/permissions/backup and Windows engine installation remain deployment gates.",
+      "Real semantic Jember and complex XLSX HSS acquisitions held by HTTP403; no authentication bypass.",
+      "No new independent real complete indicator-period tuple qualification; source rights not assessed."
     ],
     "numeric_admission": 0,
     "production_admission": "DENIED"

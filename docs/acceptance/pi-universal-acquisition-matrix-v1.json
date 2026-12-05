@@ -939,6 +939,77 @@
       ],
       "numeric_admission": 0,
       "production_admission": "DENIED"
+    },
+    "latest_replay_and_unit_semantic_receipt": {
+      "source": "de474368eabf495178b12ccf74c734ceed4de6f4",
+      "regression_run": 47465630188,
+      "regression": "PASS_WINDOWS_LINUX",
+      "tests_per_os": 268,
+      "assertions_per_os": 1926,
+      "raster_regression_run": 47465630096,
+      "raster_regression": "PASS_EXISTING_SCOPE_REGULAR9_MERGED10_GUNUNGKIDUL_P83_6_OF_6_P81_2_OF_8_HOLD",
+      "replay_run": 47465630207,
+      "replay": {
+        "state": "PERSISTED_REPLAY_MATCH",
+        "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+        "page": 83,
+        "bundle_id": "16529F2ED7E2EEE3EF190D0A2D20D0591C565875664D66B410BEC420E7DF1E6B",
+        "bytes": 152184,
+        "derived_sha256": "87A41BD2F91E2CDB612BA6AA1B6D9158A2625782DBA66C3850E75D4BD4E1DAFE",
+        "whole_page_fragments": 207,
+        "held_words": 108,
+        "cell_view_words": 145,
+        "independent_process": "PASS",
+        "tamper_negative": "PASS",
+        "scope": "Disposable hosted local file QA, original must remain accessible; bundle removed at end; no production storage or owner runtime qualification"
+      },
+      "semantic": {
+        "explicit_separate_unit_column": "IMPLEMENTED_SYNTHETIC_PASS",
+        "roles": [
+          "BASELINE",
+          "TARGET",
+          "REALISASI"
+        ],
+        "period": "EXPLICIT_HEADER_ONLY",
+        "synthetic_negative": "Unrelated Capaian column not interpreted",
+        "jember": {
+          "reference": "public rendered selected scope, three indicators, six tuples; live bytes not pinned",
+          "source_url": "https://sippd25.jemberkab.go.id/index.php",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "http": 403,
+          "curl_exit": 22,
+          "exact": "NOT_MEASURED"
+        }
+      },
+      "complex_office": {
+        "source": "c9e54a7bb130c603300105d69619423bfc8a7590",
+        "run": 47465957607,
+        "state": "EXTERNAL_SOURCE_HOLD",
+        "workflow_conclusion": "failure",
+        "samples": [
+          {
+            "id": "HSS-KOMINFO-RENJA-2021",
+            "http": 403,
+            "curl_exit": 22
+          },
+          {
+            "id": "HSS-KOMINFOSAN-RKPD-2025",
+            "http": 403,
+            "curl_exit": 22
+          }
+        ],
+        "acquired": 0,
+        "parsed": 0,
+        "comparison": "NOT_PERFORMED"
+      },
+      "limitations": [
+        "Replay verifies bundle hash and re-derived output under current code; original bytes must remain accessible; not independent OCR rerun, authenticity certification, tenant storage or production persistence.",
+        "Replay code assumes operator-controlled local root, no arbitrary web input; storage/retention/permissions/backup and Windows engine installation remain deployment gates.",
+        "Real semantic Jember and complex XLSX HSS acquisitions held by HTTP403; no authentication bypass.",
+        "No new independent real complete indicator-period tuple qualification; source rights not assessed."
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   }
 }
