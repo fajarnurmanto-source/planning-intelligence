@@ -69,6 +69,26 @@
     "production_mutation": "NONE",
     "deployment_authorization": "NOT_GRANTED"
   },
+  "annual_policy_owner_mandate_20261206": {
+    "status": "ACTIVE_OWNER_MANDATE_NOT_IMPLEMENTATION_ACCEPTED",
+    "reference": "docs/PI_MASTER_ROADMAP_CANONICAL_20261108.md §3.1 Annual Policy Intelligence",
+    "target": "Automatic discovery, versioning and provision/annex extraction of target-period RKPD/APBD guidance, RKP and relevant fiscal/sectoral/region rules; scoped validation of drafts and revalidation after policy change.",
+    "controls": "Separate issue/effective/target dates, draft vs final, wrong year, applicability and exceptions. Missing target guidance is pending, not presumed equivalent to old guidance. Existing legal/numeric/production gates unchanged.",
+    "acceptance": "Representative actual guidance across two years, independent selected clause/annex checks and wrong-year/unknown/changed requirement controls integrated with target-period draft and review.",
+    "milestones": [
+      "M06",
+      "M07",
+      "M08",
+      "M09",
+      "M10",
+      "M12",
+      "M13",
+      "M14",
+      "M15"
+    ],
+    "audit_reference": "Roadmap §3.2 records proposed gap reconciliation; not new owner approval or acceptance.",
+    "source_commit": "032e573f6d9fb1870604d707692304e310466956"
+  },
   "groups": [
     {
       "id": "M01",
