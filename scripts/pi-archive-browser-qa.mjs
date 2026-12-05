@@ -125,6 +125,13 @@ try{
   await send('Emulation.setDeviceMetricsOverride',{
     width:1440,height:900,deviceScaleFactor:1,mobile:false,
   })
+  // Observe the running Linux browser's isolation, not just absence of a flag.
+  await send('Page.navigate',{url:'chrome://sandbox/'})
+  await until("document.readyState === 'complete' && document.body.innerText.includes('Seccomp-BPF sandbox')",'BROWSER_SANDBOX_STATUS')
+  const sandbox=await evalPage('document.body.innerText')
+  assert.match(sandbox,/Seccomp-BPF sandbox\s+Yes/i,'PI_ARCHIVE_SECCOMP_REQUIRED')
+  assert.ok(/PID namespaces\s+Yes/i.test(sandbox)||/SUID sandbox\s+Yes/i.test(sandbox),'PI_ARCHIVE_PROCESS_SANDBOX_REQUIRED')
+  console.log('PI_ARCHIVE_BROWSER_SANDBOX=PASS:Seccomp-BPF and process isolation observed')
   await navigate('/login.html')
   // PXT actual browser, isolated account only. No visual mock or production auth.
   await until("document.querySelector('#submit')?.disabled===false",'PXT_LOGIN_READY')
