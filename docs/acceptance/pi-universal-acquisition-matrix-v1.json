@@ -1093,5 +1093,31 @@
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
+  },
+  "latest_accelerated_qualification": {
+    "date": "2026-12-05",
+    "html": {
+      "jateng_structure": "173/173_SELECTED_CELLS_AND_SPANS",
+      "sumedang_structure": "99/99_SELECTED",
+      "sumedang_semantics": "15/15_SELECTED_AND_3_NEGATIVES",
+      "reference_chronology": "Structure frozen before prediction; semantic strings/years/locators frozen before prediction; benchmark fields completed from source geometry afterward. NOT fully blind semantic gold.",
+      "jateng_semantics": "HEADER_SCOPE_HOLD",
+      "rights": "NOT_ASSESSED",
+      "checkpoint": "qualification/core-completion-20261205/html/CHECKPOINT.md"
+    },
+    "windows": {
+      "scope": "ISOLATED_QA_ONLY_NOT_PROTECTED_WORKER",
+      "regular": "9/9_CELLS_4_RELATIONS",
+      "merged": "10/10_CELLS_4_RELATIONS",
+      "gunungkidul83": "6/6_SELECTED_PAIRS",
+      "crop_words": 144,
+      "linux_crop_words": 145,
+      "exact_cross_os_derivation": "NOT_CLAIMED",
+      "baseline_raster_run": 47466883119,
+      "baseline_raster_job": 145505777200,
+      "baseline_raster_result": "SUCCESS_RETAIN_EXISTING_HOLDS",
+      "checkpoint": "qualification/core-completion-20261205/windows/README.md"
+    },
+    "closure": "REPRESENTATIVE_SELECTED_GATES_ONLY_M02_M05_STILL_PARTIAL"
   }
 }

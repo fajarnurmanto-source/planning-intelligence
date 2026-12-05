@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'document_evidence'=>['enabled'=>env('PI_DOCUMENT_EVIDENCE_ENABLED',false)],
     'tenant_id' => env('PI_TENANT_ID', 'ID-DIY-YOG'),
     'legacy_users_path' => env('PI_LEGACY_USERS_PATH'),
     'normative_root' => [

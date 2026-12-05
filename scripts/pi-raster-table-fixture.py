@@ -1,7 +1,7 @@
 from PIL import Image,ImageDraw,ImageFont
-import sys
+import sys,os
 im=Image.new('L',(1600,850),255);d=ImageDraw.Draw(im)
-font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',44)
+font=ImageFont.truetype(os.environ.get('PI_RASTER_FIXTURE_FONT','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),44)
 xs=[50,550,1050,1550];ys=[70,300,530,760]
 for x in xs:d.line((x,ys[0],x,ys[-1]),fill=0,width=5)
 for y in ys:d.line((xs[0],y,xs[-1],y),fill=0,width=5)

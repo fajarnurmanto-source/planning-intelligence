@@ -249,43 +249,66 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Consolidate M02–M05 source qualification after representative Metro real complex workbook and selected indicator-year-unit target PASS; assess only remaining material gates, including actual complex HTML, protected runtime/storage/replay policy, Windows local visual dependencies and owner acceptance; no repeated optimization of passed samples.",
+  "active_priority": "Consolidated regression on current source and API/UI real archive roundtrip with saved official bytes, including CSRF, RBAC, corruption, conflicts and backup restore. Review storage security/Windows ACL, rights/scanning and operator retention/backup policy before protected deployment; current storage feature defaults disabled. Finish remaining material narrative/cross-document semantic scope, representative closure reconciliation, then one protected bundle/staging/rollback and owner acceptance. Do not repeat accepted Metro/scan/HTML scopes without source, dependency or contract change; retain p81 2/8 HOLD and Jateng semantic HOLD.",
   "current_source_observation": {
-    "commit": "21009dab26990371512cefe72db845c5a676cb9c",
-    "capability": "PASS_12_OF_12",
-    "owner_preflight": "PASS_18_OF_18",
-    "hosted_stage_run": 47114848888,
-    "transaction_run": 47115412566,
-    "owner_runtime_deployment": "APPLIED_VERIFIED_OWNER_REPORTED",
-    "closure": "CLOSED_PASS_OWNER_REPORTED",
-    "owner_stage": "PASS",
-    "transaction_state": "PASS",
-    "owner_operational_probe": "HOLD_CUTOVER_NOT_VERIFIED",
-    "owner_operational_acceptance": {
-      "state": "PASS_OWNER_REPORTED",
-      "capability": "PASS_12_OF_12",
-      "protected_cutover": "PASS",
-      "deployed_files": "18/18",
-      "backup": "PASS",
-      "autoload": "PASS",
-      "transaction": "COMMITTED_PENDING_HTTP_THEN_HTTP_PASS",
-      "engine": "PASS",
-      "administrative_denominator": 552,
-      "admission_guard": "PASS",
-      "runtime_scope": "PASS",
-      "ui_http": 200,
-      "needs_setup": false,
-      "anonymous_session_http": 401,
-      "technical": "PASS",
-      "browser": {
-        "authenticated_workspace": "PASS_SCREENSHOT",
-        "document_catalogue": "PASS_SCREENSHOT",
-        "login_logout": "PASS_OWNER_CONFIRMED"
+    "date": "2026-12-05",
+    "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
+    "package": "M02-M05_BOUNDED_ACCELERATED",
+    "source_commit": "COMMIT_CONTAINING_THIS_RECORD",
+    "qualification": {
+      "date": "2026-12-05",
+      "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
+      "state": "SOURCE_INTEGRATED_SELECTED_QUALIFICATION_NOT_PRODUCTION_CLOSED",
+      "html": {
+        "jateng_structure": "173/173_SELECTED_CELLS_AND_SPANS",
+        "sumedang_structure": "99/99_SELECTED",
+        "sumedang_semantics": "15/15_SELECTED_AND_3_NEGATIVES",
+        "reference_chronology": "Structure frozen before prediction; semantic strings/years/locators frozen before prediction; benchmark fields completed from source geometry afterward. NOT fully blind semantic gold.",
+        "jateng_semantics": "HEADER_SCOPE_HOLD",
+        "rights": "NOT_ASSESSED",
+        "checkpoint": "qualification/core-completion-20261205/html/CHECKPOINT.md"
       },
-      "scheduler_activation": "NOT_PERFORMED",
+      "windows": {
+        "scope": "ISOLATED_QA_ONLY_NOT_PROTECTED_WORKER",
+        "regular": "9/9_CELLS_4_RELATIONS",
+        "merged": "10/10_CELLS_4_RELATIONS",
+        "gunungkidul83": "6/6_SELECTED_PAIRS",
+        "crop_words": 144,
+        "linux_crop_words": 145,
+        "exact_cross_os_derivation": "NOT_CLAIMED",
+        "baseline_raster_run": 47466883119,
+        "baseline_raster_job": 145505777200,
+        "baseline_raster_result": "SUCCESS_RETAIN_EXISTING_HOLDS",
+        "checkpoint": "qualification/core-completion-20261205/windows/README.md"
+      },
+      "storage": {
+        "source": "Existing DocumentEvidenceReplay + Laravel private local Storage + existing catalogue",
+        "functional_scope": [
+          "Immutable original and catalogue snapshots",
+          "Tenant-derived private roots and role checks",
+          "Hash verification and deterministic re-reading",
+          "Minimum365day local policy with no automatic deletion",
+          "Verified logical backup and missing-archive restore without overwriting forensic corruption",
+          "Existing Evidence page upload integration, disabled by default until authorized operator activation"
+        ],
+        "focused": {
+          "tool": "phpunit",
+          "result": "passed",
+          "tests": 36,
+          "passed": 36,
+          "assertions": 208,
+          "duration_ms": 672
+        },
+        "real_document_roundtrip": "NOT_RUN",
+        "browser": "NOT_RUN",
+        "security_and_owner_policy": "OPEN",
+        "physical_backup_failure_domain": "SAME_DISK_LOGICAL_ONLY_NOT_DISASTER_RECOVERY"
+      },
+      "consolidated_regression": "NOT_RUN_AT_THIS_CHECKPOINT_QUOTA_STOP",
       "production_admission": "DENIED",
-      "scope": "Owner PowerShell receipt, authenticated browser screenshot and explicit owner confirmation in successor chat; no independent remote access to owner machine."
-    }
+      "milestones_closed": []
+    },
+    "production_mutation": "NONE"
   },
   "delivery_optimization": {
     "state": "ACTIVE_OWNER_MANDATE",

@@ -11,7 +11,8 @@
       "verified": [
         "Native PDF, selected official scanned-page OCR, synthetic same-page hybrid and rotated raster",
         "Official supported Office and HTML samples; CSV/TSV JSON/XML source parsers and controls",
-        "Real Metro 2026 complex XLSX acquired and read; 8954/8954 independent raw cells exact, 13 merge ranges."
+        "Real Metro 2026 complex XLSX acquired and read; 8954/8954 independent raw cells exact, 13 merge ranges.",
+        "Selected actual official complex HTML 173/173+99/99, existing parsers unchanged; isolated Windows visual capabilities qualified with pinned QA dependencies."
       ],
       "blockers": [
         "Real complex Office/HTML and heterogeneous mixed-region coverage, reproducible OCR model and executable environment; full owner acceptance not executed",
@@ -28,7 +29,8 @@
         "Actual regular raster 9/9 cells; merged raster 10/10 cells and explicit horizontal/vertical spans",
         "Official Gunungkidul pp81/83 detected grids",
         "Official Gunungkidul p83 actual merged raster 6/6 selected ordered target/unit pairs exact; p81 2/8 exact; short-rule structure and numbering candidate",
-        "Real Metro 8954/8954 raw fragments, 13/13 merge ranges and 384 formula-bearing cells retained without evaluation."
+        "Real Metro 8954/8954 raw fragments, 13/13 merge ranges and 384 formula-bearing cells retained without evaluation.",
+        "Real Jateng multi-level years/merged spans173/173, Sumedang99/99; Windows regular9/merged10 selected scope PASS."
       ],
       "blockers": [
         "Gunungkidul p81 6/8 selected pairs unresolved or mismatch; no claim of full page accuracy",
@@ -46,7 +48,8 @@
         "CSV and HTML synthetic 4 exact tuples each, negative locator and wrong-year controls",
         "DOCX/XLSX synthetic explicit semantic relations and formula guard; official p83 selected target-unit pairs exact; decimal conflict negative control",
         "Explicit arbitrary-position indicator and separate unit columns, baseline/target/realisasi year header candidates; synthetic positive/negative scope PASS",
-        "Pinned Metro 2026 actual merged-header indicator/role/year/unit target 7/7 exact independent XML selected tuples, 2/2 unknown-unit negative controls; 137 relations, 90 explicit candidates, 47 held."
+        "Pinned Metro 2026 actual merged-header indicator/role/year/unit target 7/7 exact independent XML selected tuples, 2/2 unknown-unit negative controls; 137 relations, 90 explicit candidates, 47 held.",
+        "Real Sumedang15 selected semantic tuples+3 negatives and wrong-year/source drift controls; reference chronology disclosed."
       ],
       "blockers": [
         "Real complex HTML semantic scope not qualified (Medan HTTP403); narrative/reference and conflict coverage to be reconciled against canonical acceptance criteria.",
@@ -61,7 +64,8 @@
         "Independent selected Renja visual and Office XML consistency; structured relation exact tuple benchmark",
         "Separate whole-page and per-cell OCR observations, crop provenance and geometry, conflict HOLD and indicator header anchor denominator",
         "Real Gunungkidul page83 persisted hash-addressed QA bundle, separate process replay exact, original SHA verified, 207 whole-page/145 cell OCR words,108 held, tamper rejected.",
-        "Independent selected real workbook semantic reference and negative controls passed without numeric admission."
+        "Independent selected real workbook semantic reference and negative controls passed without numeric admission.",
+        "Private tenant archive source integrated: original+catalogue hashes, role gates, replay, logical backup/restore and365day no-delete policy; focused36tests208assertionsPASS."
       ],
       "blockers": [
         "Owner production storage integration, access and retention policy, recovery/backup and operational qualification; QA bundle deleted after test",
@@ -186,9 +190,10 @@
     "complex_office": "PASS_REPRESENTATIVE_REAL_COMPLEX_XLSX"
   },
   "next_critical_path": [
-    "Reconcile remaining actual material M02–M05 source gates against roadmap, use lawful alternative complex HTML or explicit HOLD; avoid repeating accepted Metro and Gunungkidul scopes.",
-    "Complete protected runtime and storage/replay integration policy and Windows visual engine availability qualification, prepare bounded staging/backup/rollback package.",
-    "Owner operational acceptance only after source qualification and explicit authorization."
+    "Consolidated regression on current source and API/UI real archive roundtrip with saved official bytes, including CSRF, RBAC, corruption, conflicts and backup restore.",
+    "Review storage security/Windows ACL, rights/scanning and operator retention/backup policy before protected deployment; current storage feature defaults disabled.",
+    "Finish remaining material narrative/cross-document semantic scope, representative closure reconciliation, then one protected bundle/staging/rollback and owner acceptance.",
+    "Do not repeat accepted Metro/scan/HTML scopes without source, dependency or contract change; retain p81 2/8 HOLD and Jateng semantic HOLD."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -422,5 +427,58 @@
     ],
     "numeric_admission": 0,
     "production_admission": "DENIED"
+  },
+  "latest_accelerated_package": {
+    "date": "2026-12-05",
+    "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
+    "state": "SOURCE_INTEGRATED_SELECTED_QUALIFICATION_NOT_PRODUCTION_CLOSED",
+    "html": {
+      "jateng_structure": "173/173_SELECTED_CELLS_AND_SPANS",
+      "sumedang_structure": "99/99_SELECTED",
+      "sumedang_semantics": "15/15_SELECTED_AND_3_NEGATIVES",
+      "reference_chronology": "Structure frozen before prediction; semantic strings/years/locators frozen before prediction; benchmark fields completed from source geometry afterward. NOT fully blind semantic gold.",
+      "jateng_semantics": "HEADER_SCOPE_HOLD",
+      "rights": "NOT_ASSESSED",
+      "checkpoint": "qualification/core-completion-20261205/html/CHECKPOINT.md"
+    },
+    "windows": {
+      "scope": "ISOLATED_QA_ONLY_NOT_PROTECTED_WORKER",
+      "regular": "9/9_CELLS_4_RELATIONS",
+      "merged": "10/10_CELLS_4_RELATIONS",
+      "gunungkidul83": "6/6_SELECTED_PAIRS",
+      "crop_words": 144,
+      "linux_crop_words": 145,
+      "exact_cross_os_derivation": "NOT_CLAIMED",
+      "baseline_raster_run": 47466883119,
+      "baseline_raster_job": 145505777200,
+      "baseline_raster_result": "SUCCESS_RETAIN_EXISTING_HOLDS",
+      "checkpoint": "qualification/core-completion-20261205/windows/README.md"
+    },
+    "storage": {
+      "source": "Existing DocumentEvidenceReplay + Laravel private local Storage + existing catalogue",
+      "functional_scope": [
+        "Immutable original and catalogue snapshots",
+        "Tenant-derived private roots and role checks",
+        "Hash verification and deterministic re-reading",
+        "Minimum365day local policy with no automatic deletion",
+        "Verified logical backup and missing-archive restore without overwriting forensic corruption",
+        "Existing Evidence page upload integration, disabled by default until authorized operator activation"
+      ],
+      "focused": {
+        "tool": "phpunit",
+        "result": "passed",
+        "tests": 36,
+        "passed": 36,
+        "assertions": 208,
+        "duration_ms": 672
+      },
+      "real_document_roundtrip": "NOT_RUN",
+      "browser": "NOT_RUN",
+      "security_and_owner_policy": "OPEN",
+      "physical_backup_failure_domain": "SAME_DISK_LOGICAL_ONLY_NOT_DISASTER_RECOVERY"
+    },
+    "consolidated_regression": "NOT_RUN_AT_THIS_CHECKPOINT_QUOTA_STOP",
+    "production_admission": "DENIED",
+    "milestones_closed": []
   }
 }
