@@ -21,8 +21,6 @@ jobs:
       APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
       APP_URL: http://127.0.0.1:19893
       DB_CONNECTION: sqlite
-      DB_DATABASE: ${{ runner.temp }}/archive.sqlite
-      LARAVEL_STORAGE_PATH: ${{ runner.temp }}/pi-archive-storage
       SESSION_DRIVER: file
       CACHE_STORE: file
       QUEUE_CONNECTION: sync
@@ -36,6 +34,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Bind disposable runner paths
+        run: |
+          echo "DB_DATABASE=$RUNNER_TEMP/archive.sqlite" >> "$GITHUB_ENV"
+          echo "LARAVEL_STORAGE_PATH=$RUNNER_TEMP/pi-archive-storage" >> "$GITHUB_ENV"
       - name: Locked dependencies
         working-directory: laravel
         run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
