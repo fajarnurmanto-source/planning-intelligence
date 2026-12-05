@@ -195,8 +195,9 @@
     "structured_real_formats": "PASS_CSV49_TSV56_JSON26_XML26",
     "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
-    "m02_encoding_reading_order": "RENJA_RASTER_PASS_REGRESSION_CORRECTION_PENDING",
-    "m04_explicit_reference": "SOURCE_CANDIDATE_PENDING_CI"
+    "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
+    "m04_explicit_reference": "PASS_BOUNDED_SYNTHETIC_CONTROLS_REAL_SCOPE_OPEN",
+    "owner_worker_binding": "SOURCE_PREFLIGHT_EXTENSION_PENDING_CI_AND_OWNER_CONTEXT"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -791,6 +792,48 @@
     },
     "correction": "Reuse validated row evidence record; exact CI pending",
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "recovery": {
+      "source": "0aa1733adc8757f20504fd5ec69a96665e672866",
+      "regression": {
+        "run": 47479122053,
+        "linux": {
+          "tests": 282,
+          "assertions": 2050,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 282,
+          "assertions": 2043,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "oss": {
+        "run": 47479122162,
+        "state": "SUCCESS"
+      },
+      "renja": {
+        "run": 47477455249,
+        "state": "SUCCESS_UNCHANGED_GEOMETRY"
+      },
+      "raster": {
+        "run": 47477455169,
+        "state": "SUCCESS_UNCHANGED_RASTER"
+      },
+      "external_recheck": {
+        "run": 47479122176,
+        "state": "FAIL_EXTERNAL_HOLDS_RETAINED",
+        "note": "IPKD/OPD and regional selected acquisition successful; Tapteng timeouts, alternate identity HTTP/timeout, Bima robots HOLD, scoped Yogyakarta native identity passed but separate annex acceptance open. Historical M01 closure retained."
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  },
+  "m04_explicit_reference_receipt": {
+    "source": "0aa1733adc8757f20504fd5ec69a96665e672866",
+    "run": 47479122053,
+    "state": "PASS_BOUNDED_SYNTHETIC",
+    "scope": "Single-line exact local instrument identity; wrong issuer/year, ambiguous target, tampered source controls; no real reference accuracy certification or legal effect."
   }
 }

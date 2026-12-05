@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02 localized overlap representative evidence qualified; complete remaining material encoding/reading-order and protected Windows package, M03 structural and M04 semantic/reference gaps, M05 archive/ACL/rights/capacity/DR; integrated acceptance without redundant testing or owner mutation.",
+  "active_priority": "M02 encoding and localized overlap controls qualified; M04 explicit reference controls qualified within synthetic scope. Complete representative source/semantic gaps and owner Windows visual dependency binding, archive ACL/rights/capacity/DR, exact protected staging and owner acceptance; no repeated passing corpora or owner mutation.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -344,6 +344,42 @@
         "state": "PASS_UNCHANGED_SCOPE"
       },
       "limit": "No automatic conflict resolution or semantic certification; position candidates remain unadmitted.",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m02_m04_recovery_receipt": {
+      "source": "0aa1733adc8757f20504fd5ec69a96665e672866",
+      "regression": {
+        "run": 47479122053,
+        "linux": {
+          "tests": 282,
+          "assertions": 2050,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 282,
+          "assertions": 2043,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "oss": {
+        "run": 47479122162,
+        "state": "SUCCESS"
+      },
+      "renja": {
+        "run": 47477455249,
+        "state": "SUCCESS_UNCHANGED_GEOMETRY"
+      },
+      "raster": {
+        "run": 47477455169,
+        "state": "SUCCESS_UNCHANGED_RASTER"
+      },
+      "external_recheck": {
+        "run": 47479122176,
+        "state": "FAIL_EXTERNAL_HOLDS_RETAINED",
+        "note": "IPKD/OPD and regional selected acquisition successful; Tapteng timeouts, alternate identity HTTP/timeout, Bima robots HOLD, scoped Yogyakarta native identity passed but separate annex acceptance open. Historical M01 closure retained."
+      },
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }

@@ -21,3 +21,12 @@ Status: NOT READY FOR PROTECTED OWNER CUTOVER. Storage feature defaults disabled
 | Browser | Hosted Metro workflow47471659555 PASS for authenticated upload, raw download SHA, replay, backup/restore, unauthorized access, CSRF and viewport; owner operational browser still OPEN. |
 
 No source rights, full corpus accuracy, fiscal or legal authorization inferred. Narrative and generic cross-document semantics remain open.
+
+## Read-only visual dependency binding preflight
+Use the existing `scripts/pi-visual-runtime-probe.py` with the intended worker Python and the actual PHP CLI executable and existing `vendor/autoload.php`:
+
+```powershell
+& $WorkerPython -B $PinnedProbePath --php $WorkerPhp --autoload $ExistingAutoload --require-worker-binding
+```
+
+Require exact observed PHP/Symfony `ExecutableFinder` paths and hashes to match the Python process choices for tesseract, pdftoppm, pdfimages, pdftotext and Python, with no explicit executable override. Exit 3 retains a dependency HOLD. The probe must be executed under the intended worker identity and PATH; an interactive shell is not automatically equivalent. No installation, Laravel bootstrap, database write or OCR execution. `PHP_PATH_BINDING_MATCH` is an observation only, not a signed approval, DLL/package security audit, full model pin acceptance or protected runtime proof. Native WinGet/Scoop/WSL fallback remains unqualified by this comparison. Existing archive gates and explicit protected cutover authorization remain mandatory.

@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import platform
 import re
@@ -27,6 +28,77 @@ def pin(path):
         return {"state": "FILE_UNREADABLE_HOLD"}
 
 
+def executable_pin(path):
+    """Record the selected alias and its resolved executable bytes."""
+    if not path:
+        return {"state": "PATH_UNAVAILABLE_HOLD"}
+    try:
+        selected = Path(path).absolute()
+        result = pin(selected.resolve(strict=True))
+        result["selected_path"] = str(selected)
+        return result
+    except (OSError, RuntimeError, ValueError):
+        return {"state": "FILE_UNAVAILABLE_HOLD"}
+
+
+def same_executable(a, b):
+    return (a.get("state") == b.get("state") == "OBSERVED_ONLY"
+            and os.path.normcase(a.get("path", "")) == os.path.normcase(b.get("path", ""))
+            and a.get("sha256") == b.get("sha256"))
+
+
+def php_bindings(php, autoload, python_executable, engines):
+    """Compare the actual Symfony resolver used by VisualDocumentEvidence.
+    No application bootstrap, DB, environment dump or execution of PDFs.
+    Native Poppler fallback through installed paths/WSL remains unqualified.
+    """
+    if not php or not autoload:
+        return {"state": "PHP_BINDING_NOT_OBSERVED", "holds": ["php:REQUIRED_CONTEXT_MISSING"]}
+    php_pin = executable_pin(php)
+    loader = pin(autoload)
+    if php_pin["state"] != "OBSERVED_ONLY" or loader["state"] != "OBSERVED_ONLY":
+        return {"state": "PHP_BINDING_HOLD", "holds": ["php:PIN_HOLD"]}
+    code = r'''
+require $argv[1];
+$f=new \Symfony\Component\Process\ExecutableFinder;
+$out=[];
+foreach(["tesseract","pdftoppm","pdfimages","pdftotext"] as $n)$out[$n]=$f->find($n);
+$out["python"]=$f->find("python3")??$f->find("python");
+echo json_encode($out,JSON_THROW_ON_ERROR);
+'''
+    check = run([php_pin["path"], "-r", code, loader["path"]])
+    if check["state"] != "PASS":
+        return {"state": "PHP_BINDING_HOLD", "holds": ["php:RESOLVER_EXECUTION_HOLD"]}
+    try:
+        choices = json.loads(check["output"])
+        names = {"tesseract", "pdftoppm", "pdfimages", "pdftotext", "python"}
+        if not isinstance(choices, dict) or set(choices) != names or any(
+                value is not None and not isinstance(value, str) for value in choices.values()):
+            raise ValueError("unexpected resolver result")
+    except (ValueError, TypeError):
+        return {"state": "PHP_BINDING_HOLD", "holds": ["php:RESOLVER_OUTPUT_HOLD"]}
+    observed = {name: executable_pin(path) for name, path in choices.items()}
+    holds = []
+    for name in sorted(names):
+        expected = executable_pin(python_executable) if name == "python" else engines.get(name, {})
+        if expected.get("binding") == "EXPLICIT_AUDIT_ONLY":
+            holds.append(name + ":EXPLICIT_OVERRIDE_NOT_WORKER_BINDING")
+            continue
+        # engine() uses AVAILABLE_UNQUALIFIED to describe version execution;
+        # compare the actual selected bytes separately from version status.
+        if name != "python":
+            if expected.get("state") != "AVAILABLE_UNQUALIFIED":
+                holds.append(name + ":ENGINE_UNAVAILABLE_HOLD")
+                continue
+            expected = expected.get("executable_pin", {})
+        if not same_executable(expected, observed[name]):
+            holds.append(name + ":PHP_PYTHON_RESOLVER_MISMATCH")
+    return {"state": "PHP_PATH_BINDING_MATCH" if not holds else "PHP_BINDING_HOLD",
+            "holds": holds, "php": php_pin, "autoload": loader, "resolved": observed,
+            "scope": "INVOKING_PHP_CLI_AND_PYTHON_PROCESS_ONLY",
+            "native_fallback": "INSTALLED_PATH_AND_WSL_NOT_QUALIFIED"}
+
+
 def run(argv):
     # No shell; engines are local operator-selected executables. Bound time and
     # retained diagnostic output; do not expose unrelated environment variables.
@@ -44,7 +116,9 @@ def engine(name, explicit, version_flag):
     path = explicit or shutil.which(name)
     if path is None:
         return {"state": "PATH_UNAVAILABLE_HOLD", "binding": "WORKER_PATH"}
-    result = pin(path)
+    pinned = executable_pin(path)
+    result = dict(pinned)
+    result["executable_pin"] = pinned
     result["binding"] = "EXPLICIT_AUDIT_ONLY" if explicit else "WORKER_PATH"
     if result["state"] != "OBSERVED_ONLY":
         return result
@@ -80,11 +154,17 @@ def module(name, distribution):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("tesseract", "pdftoppm", "pdfimages"):
+    for name in ("tesseract", "pdftoppm", "pdfimages", "pdftotext"):
         parser.add_argument("--" + name)
+    parser.add_argument("--php", help="Actual intended PHP CLI executable")
+    parser.add_argument("--autoload", help="Existing application vendor/autoload.php; never bootstrap Laravel")
+    parser.add_argument("--require-worker-binding", action="store_true",
+                        help="Exit 3 unless all dependency observations and PHP/Python path comparisons pass")
     args = parser.parse_args()
+    if bool(args.php) != bool(args.autoload):
+        parser.error("--php and --autoload must be supplied together")
     engines = {n: engine(n, getattr(args, n), "--version" if n == "tesseract" else "-v")
-               for n in ("tesseract", "pdftoppm", "pdfimages")}
+               for n in ("tesseract", "pdftoppm", "pdfimages", "pdftotext")}
     tess = engines["tesseract"]
     models = {}
     tsv_config = {"state": "FILE_UNAVAILABLE_HOLD"}
@@ -109,14 +189,20 @@ def main():
     if tsv_config["state"] != "OBSERVED_ONLY":
         holds.append("tesseract:TSV_CONFIG_UNAVAILABLE_HOLD")
     holds += ["adapter:" + n for n, x in adapters.items() if x["state"] != "OBSERVED_ONLY"]
+    binding = php_bindings(args.php, args.autoload, sys.executable, engines)
+    if args.php or args.require_worker_binding:
+        holds += binding["holds"]
     print(json.dumps({"schema": "PI_VISUAL_RUNTIME_PROBE_V1", "platform": platform.platform(),
-        "python": {"version": platform.python_version(), "executable": pin(sys.executable)},
+        "python": {"version": platform.python_version(), "executable": executable_pin(sys.executable)},
+        "php_binding": binding,
         "engines": engines, "models": models, "tsv_config": tsv_config,
         "adapter_python_selected_on_path": shutil.which("python3") or shutil.which("python"), "packages": packages, "adapters": adapters,
         "state": "DEPENDENCY_HOLD" if holds else "AVAILABLE_UNQUALIFIED", "holds": holds,
         "model_pin_acceptance": "NOT_VERIFIED", "package_security": "NOT_ASSESSED",
         "scope": "INVOKING_PROCESS_ONLY; NOT_PROTECTED_WORKER_OR_OCR_QUALIFICATION",
         "numeric_admission": 0, "production_admission": "DENIED"}, indent=2))
+    if args.require_worker_binding and holds:
+        sys.exit(3)
 
 
 if __name__ == "__main__":

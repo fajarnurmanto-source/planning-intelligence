@@ -63,7 +63,7 @@
       "method": "Native extractor fallback; Unicode integrity",
       "status": "CI_PASS_SYNTHETIC",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "6f66b979 regression47472590739 PASS: explicit PDF replacement-character detection, native raw preservation, OCR alternative REVIEW_REQUIRED, invalid JSON UTF8 rejection and tamper guard. Arbitrary font encoding/mojibake not certified. Shared raw line/geometry encoding and reading-order review candidate pending CI. cf2474c5 Renja/raster PASS; integrated regression FAIL due to redundant locator reparse, correction pending qualification."
+      "latest_source_observation": "6f66b979 regression47472590739 PASS: explicit PDF replacement-character detection, native raw preservation, OCR alternative REVIEW_REQUIRED, invalid JSON UTF8 rejection and tamper guard. Arbitrary font encoding/mojibake not certified. Shared raw line/geometry encoding and reading-order review candidate pending CI. cf2474c5 Renja/raster PASS; integrated regression FAIL due to redundant locator reparse, correction pending qualification. 0aa1733a corrected integration, SEC47479122053 PASS both OS; bounded Unicode/Latin order review controls, no general recovery certification."
     },
     {
       "id": "A07",
@@ -127,7 +127,7 @@
       "method": "Reference resolution; source rights; pinned acquisition",
       "status": "REAL_SAMPLE_PASS",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Reused M01 closed representative criteria M01.02/.05/.12: Bantul/Kulonprogo explicit landing PDF links and pinned child originals, distinct official representations and scoped annex identity; source rights and semantic/legal relations remain separate. See pi-m01-closure-matrix-v1.json. No new acquisition. Bounded explicit instrument reference matching candidate added, CI pending; no new legal relations admitted."
+      "latest_source_observation": "Reused M01 closed representative criteria M01.02/.05/.12: Bantul/Kulonprogo explicit landing PDF links and pinned child originals, distinct official representations and scoped annex identity; source rights and semantic/legal relations remain separate. See pi-m01-closure-matrix-v1.json. No new acquisition. Bounded explicit instrument reference matching candidate added, CI pending; no new legal relations admitted. 0aa1733a SEC47479122053 bounded exact single-line reference positive/negative/ambiguity/tamper controls PASS; independent real semantic linkage still OPEN."
     },
     {
       "id": "A15",
@@ -1358,6 +1358,42 @@
         "state": "PASS_UNCHANGED_SCOPE"
       },
       "limit": "No automatic conflict resolution or semantic certification; position candidates remain unadmitted.",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m02_m04_recovery_receipt": {
+      "source": "0aa1733adc8757f20504fd5ec69a96665e672866",
+      "regression": {
+        "run": 47479122053,
+        "linux": {
+          "tests": 282,
+          "assertions": 2050,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 282,
+          "assertions": 2043,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "oss": {
+        "run": 47479122162,
+        "state": "SUCCESS"
+      },
+      "renja": {
+        "run": 47477455249,
+        "state": "SUCCESS_UNCHANGED_GEOMETRY"
+      },
+      "raster": {
+        "run": 47477455169,
+        "state": "SUCCESS_UNCHANGED_RASTER"
+      },
+      "external_recheck": {
+        "run": 47479122176,
+        "state": "FAIL_EXTERNAL_HOLDS_RETAINED",
+        "note": "IPKD/OPD and regional selected acquisition successful; Tapteng timeouts, alternate identity HTTP/timeout, Bima robots HOLD, scoped Yogyakarta native identity passed but separate annex acceptance open. Historical M01 closure retained."
+      },
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
