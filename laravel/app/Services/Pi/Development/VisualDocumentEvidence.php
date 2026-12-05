@@ -42,7 +42,7 @@ final class VisualDocumentEvidence
         if($ext==='pdf'&&$renderer===null){throw new RuntimeException('PI_VISUAL_POPPLER_UNAVAILABLE_HOLD');}
         $work=rtrim(sys_get_temp_dir(),DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'pi-visual-'.bin2hex(random_bytes(16));
         if(!mkdir($work,0700)){throw new RuntimeException('PI_VISUAL_TEMP_HOLD');}
-        $raster=$source;$rendered=$work.DIRECTORY_SEPARATOR.'page.png';
+        $raster=$source;$rendered=$work.DIRECTORY_SEPARATOR.'page.png';$cleaned=$work.DIRECTORY_SEPARATOR.'grid-cleaned.png';
         try{
             if($ext==='pdf'){
                 // No shell and no output beside the owner document.
@@ -61,26 +61,39 @@ final class VisualDocumentEvidence
             foreach($autoOrientation?['ind','eng','osd']:['ind','eng'] as $lang)
                 if(!in_array($lang,$languages,true))throw new RuntimeException('PI_VISUAL_LANGUAGE_UNAVAILABLE_HOLD');
             $psm=$detectGrid?11:($autoOrientation?1:3);
-            $tsv=$this->run([$tess,$raster,'stdout','-l','ind+eng','--psm',(string)$psm,'tsv'],75,self::MAX_TSV_BYTES);
-            $grid=null;
+            $grid=null;$ocrRaster=$raster;$ocrSha=$rasterSha;
             if($detectGrid){
                 $python=$finder->find('python3')??$finder->find('python');
                 $adapter=dirname(__DIR__,5).DIRECTORY_SEPARATOR.'scripts'.DIRECTORY_SEPARATOR.'pi-raster-grid.py';
                 if($python===null||!is_file($adapter)||is_link($adapter))$grid=['state'=>'GRID_ENGINE_UNAVAILABLE_HOLD'];
                 else{
-                    try{$grid=json_decode($this->run([$python,$adapter,$raster,$rasterSha],30,262144),true,32,JSON_THROW_ON_ERROR);}
+                    try{$grid=json_decode($this->run([$python,$adapter,$raster,$rasterSha,$cleaned],30,262144),true,32,JSON_THROW_ON_ERROR);}
                     catch(RuntimeException|\JsonException){$grid=['state'=>'GRID_ENGINE_EXECUTION_HOLD'];}
                 }
+                if(($grid['state']??null)==='CLOSED_RECTANGULAR_GRID_CANDIDATE'){
+                    if($this->imageDimensions($cleaned,'png')!==[$width,$height]
+                        ||($grid['raster_sha256']??null)!==$rasterSha)
+                        throw new RuntimeException('PI_RASTER_GRID_DERIVATIVE_SCOPE_HOLD');
+                    $ocrSha=strtoupper((string)hash_file('sha256',$cleaned));
+                    if(($grid['ocr_input_raster_sha256']??null)!==$ocrSha)
+                        throw new RuntimeException('PI_RASTER_GRID_DERIVATIVE_PIN_HOLD');
+                    $ocrRaster=$cleaned;
+                }
             }
+            // The derivative retains original coordinates. It removes detected rule pixels,
+            // not words by inference. Touching text can still be lost: no completeness claim.
+            $tsv=$this->run([$tess,$ocrRaster,'stdout','-l','ind+eng','--psm',(string)$psm,'tsv'],75,self::MAX_TSV_BYTES);
             if(!hash_equals($sha,strtoupper((string)hash_file('sha256',$source)))
-                ||!hash_equals($rasterSha,strtoupper((string)hash_file('sha256',$raster)))){
+                ||!hash_equals($rasterSha,strtoupper((string)hash_file('sha256',$raster)))
+                ||!hash_equals($ocrSha,strtoupper((string)hash_file('sha256',$ocrRaster)))){
                 throw new RuntimeException('PI_VISUAL_SOURCE_DRIFT_HOLD');
             }
-            return $this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image',$detectGrid)
+            return $this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image',$detectGrid,$ocrSha)
                 +['engine_version'=>$match[0],'language'=>'ind+eng','page_segmentation_mode'=>$psm,'rotation_correction'=>$autoOrientation?'ENGINE_OSD_ENABLED_UNVERIFIED':'NOT_PERFORMED',
                     'grid_observation'=>$grid,'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null];
         }finally{
             if(is_file($rendered)){unlink($rendered);}
+            if(is_file($cleaned)){unlink($cleaned);}
             rmdir($work);
         }
     }
@@ -97,13 +110,14 @@ final class VisualDocumentEvidence
         $grid=$inventory['grid_observation']??[];
         $words=$c['records'];$count=count($words);
         $base=['schema'=>'PI_RASTER_TABLE_V1','source_sha256'=>$c['source_sha256'],'raster_sha256'=>$inventory['raster_sha256'],
-            'page'=>$inventory['page'],'word_count'=>$count,'numeric_admission'=>0,'production_admission'=>'DENIED',
+            'page'=>$inventory['page'],'ocr_input_raster_sha256'=>$inventory['ocr_input_raster_sha256']??$inventory['raster_sha256'],'word_count'=>$count,'numeric_admission'=>0,'production_admission'=>'DENIED',
             'semantic_accuracy'=>'NOT_ASSESSED','ocr_accuracy'=>'NOT_ASSESSED'];
         if(($grid['state']??null)!=='CLOSED_RECTANGULAR_GRID_CANDIDATE')
             return $base+['state'=>'HOLD','reason'=>$grid['state']??'GRID_NOT_REQUESTED','cells'=>[],
                 'mapped_words'=>0,'held_words'=>$count,'held_word_ids'=>array_column($words,'evidence_id')];
         if(($grid['raster_sha256']??null)!==$inventory['raster_sha256']||($grid['width']??null)!==$inventory['width']
-            ||($grid['height']??null)!==$inventory['height'])throw new RuntimeException('PI_RASTER_GRID_PIN_HOLD');
+            ||($grid['height']??null)!==$inventory['height']
+            ||(isset($grid['ocr_input_raster_sha256'])&&$grid['ocr_input_raster_sha256']!==($inventory['ocr_input_raster_sha256']??null)))throw new RuntimeException('PI_RASTER_GRID_PIN_HOLD');
         $xs=$grid['x_edges']??null;$ys=$grid['y_edges']??null;
         foreach([[$xs,$inventory['width']],[$ys,$inventory['height']]] as [$edges,$limit]){
             if(!is_array($edges)||!array_is_list($edges)||count($edges)<3||count($edges)>101)
@@ -223,7 +237,7 @@ final class VisualDocumentEvidence
     }
 
     /** Candidate TSV evidence from a single raster. OCR confidence is not legal or semantic confidence. */
-    public function parse(string $tsv,string $sha,string $rasterSha,int $page,int $documentPages,int $width,int $height,string $format,bool $gridView=false):array
+    public function parse(string $tsv,string $sha,string $rasterSha,int $page,int $documentPages,int $width,int $height,string $format,bool $gridView=false,?string $ocrSha=null):array
     {
         if(!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||!preg_match('/\A[A-F0-9]{64}\z/D',$rasterSha)
             ||!in_array($format,['pdf','image'],true)||$page<1||$documentPages<1||$documentPages>10000||$page>$documentPages
@@ -232,6 +246,9 @@ final class VisualDocumentEvidence
             ||strlen($tsv)>self::MAX_TSV_BYTES||!preg_match('//u',$tsv)){
             throw new RuntimeException('PI_VISUAL_TSV_CONTRACT_HOLD');
         }
+        $ocrSha??=$rasterSha;
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$ocrSha)||(!$gridView&&$ocrSha!==$rasterSha))
+            throw new RuntimeException('PI_VISUAL_OCR_INPUT_PIN_HOLD');
         $rows=preg_split('/\r\n|\n/',$tsv);
         if(end($rows)===''){array_pop($rows);}
         if(array_shift($rows)!=="level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"){
@@ -267,13 +284,13 @@ final class VisualDocumentEvidence
             $fragments[]=['locator'=>$format.'#page='.$page.($gridView?'/ocr-grid-word=':'/ocr-word=').$number,'kind'=>'ocr_word_candidate',
                 'text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text)),'metadata'=>[
                     'page'=>$page,'word'=>$number,'box'=>[$x,$y,$x+$w,$y+$h],
-                    'coordinate_space'=>'RASTER_PIXELS','raster_sha256'=>$rasterSha,'ocr_confidence_raw'=>$conf,
+                    'coordinate_space'=>'RASTER_PIXELS','raster_sha256'=>$rasterSha,'ocr_input_raster_sha256'=>$ocrSha,'ocr_confidence_raw'=>$conf,
                     'tsv_row'=>$index+2,'tsv_row_sha256'=>strtoupper(hash('sha256',$raw))]];
         }
         if($pageRows!==1){throw new RuntimeException('PI_VISUAL_TSV_PAGE_HOLD');}
         return ['schema'=>'PI_VISUAL_EVIDENCE_INVENTORY_V1','format'=>$format,'source_sha256'=>$sha,
             'raster_sha256'=>$rasterSha,'page'=>$page,'document_physical_pages'=>$documentPages,'width'=>$width,'height'=>$height,
-            'ocr_view'=>$gridView?'RASTER_GRID':'STANDARD','fragment_count'=>count($fragments),'nonword_rows'=>$nonwords,'fragments'=>$fragments,
+            'ocr_input_raster_sha256'=>$ocrSha,'ocr_view'=>$gridView?'RASTER_GRID':'STANDARD','fragment_count'=>count($fragments),'nonword_rows'=>$nonwords,'fragments'=>$fragments,
             'state'=>$fragments?'OCR_CANDIDATE_ONLY':'OCR_NO_WORDS_REVIEW_REQUIRED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }

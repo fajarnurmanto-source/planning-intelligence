@@ -41,6 +41,8 @@ jobs:
           r=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'ruled.json').read_text())
           print('PI_RASTER_FIXTURE_DIAGNOSTIC='+json.dumps({k:r.get(k) for k in ['state','reason','rows','columns','mapped_words','held_words','grid']}))
           assert r['state']=='POSITION_CANDIDATE' and (r['rows'],r['columns'])==(3,3)
+          assert r['grid']['ocr_input_raster_sha256']==r['ocr_input_raster_sha256']!=r['raster_sha256']
+          assert r['grid']['removed_rule_pixels']>0
           expected=['Indikator','Target 2026','Realisasi 2025','Dokumen','12 Laporan','10 Laporan','Paket','0 Paket','3 Paket']
           actual=[c['text'] for c in r['cells']]
           assert actual==expected,actual
@@ -53,6 +55,7 @@ jobs:
           print('PI_RASTER_GRID_EXACT_FIXTURE=PASS:9 cells; 4 role/year/unit relations')
           PY
       - name: Bounded official scan table probe on already acquired source identity
+        if: ${{ always() && !cancelled() }}
         run: |
           set -eu
           export PATH="/usr/bin:$PATH"

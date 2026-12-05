@@ -388,6 +388,9 @@ final class DocumentEvidenceCatalogue
                 throw new RuntimeException('PI_DOC_CATALOGUE_VISUAL_CONTRACT_HOLD');
             }
             $view=$inventory['ocr_view']??'STANDARD';
+            $ocrSha=$inventory['ocr_input_raster_sha256']??$raster;
+            if(!is_string($ocrSha)||!preg_match('/\A[A-F0-9]{64}\z/D',$ocrSha)||($view==='STANDARD'&&$ocrSha!==$raster))
+                throw new RuntimeException('PI_DOC_CATALOGUE_VISUAL_INPUT_PIN_HOLD');
             if(!in_array($view,['STANDARD','RASTER_GRID'],true))throw new RuntimeException('PI_DOC_CATALOGUE_VISUAL_VIEW_HOLD');
             $lastRow=1;
             foreach($fragments as $i=>$f){
@@ -395,7 +398,7 @@ final class DocumentEvidenceCatalogue
                 $box=$m['box']??null;$conf=$m['ocr_confidence_raw']??null;$row=$m['tsv_row']??null;
                 if(($f['locator']??null)!==$loc||($f['kind']??null)!=='ocr_word_candidate'||!is_string($value)||$value===''
                     ||($f['text_sha256']??null)!==strtoupper(hash('sha256',$value))||!is_array($m)
-                    ||($m['page']??null)!==$page||($m['word']??null)!==$i+1||($m['raster_sha256']??null)!==$raster
+                    ||($m['page']??null)!==$page||($m['word']??null)!==$i+1||($m['raster_sha256']??null)!==$raster||($m['ocr_input_raster_sha256']??$raster)!==$ocrSha
                     ||($m['coordinate_space']??null)!=='RASTER_PIXELS'||!is_string($conf)
                     ||!preg_match('/\A\d{1,3}(?:\.\d{1,12})?\z/D',$conf)||(float)$conf>100
                     ||!is_int($row)||$row<=$lastRow||!is_string($m['tsv_row_sha256']??null)
@@ -409,7 +412,7 @@ final class DocumentEvidenceCatalogue
                 }
                 $lastRow=$row;$add($loc,$value,'ocr_word_candidate',$m);
             }
-            $coverage=['scope'=>'SINGLE_RASTER_OCR_CANDIDATES','ocr_view'=>$view,'page'=>$page,'document_physical_pages'=>$docPages,
+            $coverage=['scope'=>'SINGLE_RASTER_OCR_CANDIDATES','ocr_view'=>$view,'ocr_input_raster_sha256'=>$ocrSha,'page'=>$page,'document_physical_pages'=>$docPages,
                 'raster_sha256'=>$raster,'width'=>$width,'height'=>$height,'word_count'=>count($fragments),
                 'state'=>$inventory['state'],'engine_version'=>$inventory['engine_version']??null,
                 'language'=>$inventory['language']??null,'language_model_pin'=>$inventory['language_model_pin']??'NOT_VERIFIED',
