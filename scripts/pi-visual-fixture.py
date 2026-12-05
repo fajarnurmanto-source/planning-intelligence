@@ -41,7 +41,7 @@ rot=im2.rotate(90,expand=True)
 def make_pdf(dest,image,native):
     w,h=image.size
     commands=b"q "+str(w//2).encode()+b" 0 0 "+str(h//2).encode()+b" 0 0 cm /Im0 Do Q"
-    if native: commands+=b" BT /F1 18 Tf 20 490 Td (NATIVE HYBRID) Tj ET"
+    if native: commands+=b" BT /F1 14 Tf 20 480 Td (NATIVE HYBRID) Tj ET"
     media=f"[0 0 {w//2} {h//2}]".encode()
     objects=[b"<< /Type /Catalog /Pages 2 0 R >>",b"<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
         b"<< /Type /Page /Parent 2 0 R /MediaBox "+media+b" /Resources << /Font << /F1 5 0 R >> /XObject << /Im0 6 0 R >> >> /Contents 4 0 R >>",

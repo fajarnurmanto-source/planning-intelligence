@@ -111,6 +111,8 @@ jobs:
           p=pathlib.Path(os.environ['RUNNER_TEMP'])
           a=json.loads((p/'pi-same-page-hybrid.jsonl').read_text())
           b=json.loads((p/'pi-rotated-scan.jsonl').read_text())
+          for r in (a,b):
+              print('PI_SYNTHETIC_VISUAL_ROUTE='+json.dumps({k:r[k] for k in ('state','native_route','native_word_count','ocr_route','ocr_reason','image_probe_state','image_probe_page','visual_selection_basis','native_attempts')}),flush=True)
           assert a['state']=='DUAL_VIEW_RECONCILIATION_REQUIRED' and a['native_word_count']>0
           assert a['visual_selection_basis']=='SUBSTANTIAL_IMAGE_OBJECT_SIGNAL'
           assert a['image_probe_page']['substantial_image_objects']>0
@@ -125,6 +127,7 @@ jobs:
           print('PI_ACTUAL_ROTATED_RASTER_SELECTED_PHRASES=PASS')
           PY
       - name: Qualify independent official PDF samples with bounded source acquisition
+        if: ${{ always() && !cancelled() }}
         run: python3 scripts/pi-official-visual-qualification.py "$RUNNER_TEMP"
       - name: State scope
         if: always()
