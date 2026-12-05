@@ -158,14 +158,19 @@ try{
   await navigate('/regulatory-sources-r70b.html')
   await until("!!document.querySelector('#document-evidence-upload')",'ARCHIVE_FORM')
   // Browser real multipart request, no CSRF header must be rejected.
-  const csrf=await evalPage("(async()=>{const f=new FormData();f.append('document_id','QA-NEGATIVE');return (await fetch('/api/document-evidence',{method:'POST',body:f,credentials:'same-origin',headers:{Accept:'application/json'}})).status})()")
-  assert.equal(csrf,419)
+  // Laravel may accept a browser same-origin request via Fetch Metadata.
+  // Exercise a genuinely non-same-origin tokenless request using the disposable session.
+  const cookies=await send('Network.getCookies',{urls:['http://127.0.0.1:19893/']})
+  const cookie=cookies.cookies.map(c=>c.name+'='+c.value).join('; ')
+  const bad=await fetch('http://127.0.0.1:19893/api/document-evidence',{method:'POST',headers:{Cookie:cookie,Accept:'application/json','Content-Type':'application/json','Origin':'http://127.0.0.1:19894','Sec-Fetch-Site':'cross-site'},body:'{}'})
+  assert.ok([403,419].includes(bad.status),'ARCHIVE_CSRF_CROSS_SITE_'+bad.status)
   const root=await send('DOM.getDocument')
   const input=await send('DOM.querySelector',{nodeId:root.root.nodeId,selector:'#document-evidence-upload input[type=file]'})
   assert.ok(input.nodeId)
   await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[source]})
   await evalPage("document.querySelector('#document-evidence-upload [name=document_id]').value='QA-METRO'; document.querySelector('#document-evidence-upload [name=local_processing_rights]').checked=true; document.querySelector('#document-evidence-upload button').click()")
-  await until("document.querySelector('#document-evidence-state')?.textContent.startsWith('Bukti tersimpan')",'ARCHIVE_UPLOAD')
+  await until("document.querySelector('#document-evidence-state')?.textContent.match(/Bukti tersimpan|Penyimpanan ditahan/)",'ARCHIVE_UPLOAD')
+  assert.match(await evalPage("document.querySelector('#document-evidence-state').textContent"),/^Bukti tersimpan/,'ARCHIVE_UI_UPLOAD_HOLD')
   const href=await evalPage("document.querySelector('#document-evidence-result a').getAttribute('href')")
   assert.match(href,/^\/api\/document-evidence\/[A-F0-9]{64}\/original$/)
   const id=href.split('/')[3]

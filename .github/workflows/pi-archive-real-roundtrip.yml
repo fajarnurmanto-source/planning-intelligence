@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/pi-archive-real-roundtrip.yml'
       - 'scripts/pi-archive-browser-qa.mjs'
+      - 'scripts/pi-archive-http-router.php'
       - 'laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php'
       - 'laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php'
       - 'laravel/public/document-evidence-archive.js'
@@ -18,7 +19,8 @@ jobs:
     env:
       APP_ENV: testing
       APP_DEBUG: 'false'
-      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
       APP_URL: http://127.0.0.1:19893
       DB_CONNECTION: sqlite
       SESSION_DRIVER: file
@@ -36,6 +38,7 @@ jobs:
           persist-credentials: false
       - name: Bind disposable runner paths
         run: |
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
           echo "DB_DATABASE=$RUNNER_TEMP/archive.sqlite" >> "$GITHUB_ENV"
           echo "LARAVEL_STORAGE_PATH=$RUNNER_TEMP/pi-archive-storage" >> "$GITHUB_ENV"
       - name: Locked dependencies
@@ -54,13 +57,22 @@ jobs:
       - name: Actual browser upload replay and recovery
         run: |
           set -eu
-          (cd laravel/public && exec php -d upload_max_filesize=20M -d post_max_size=24M -S 127.0.0.1:19893 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) > "$RUNNER_TEMP/pi-archive-server.log" 2>&1 &
+          (cd laravel && exec php -d variables_order=EGPCS -d upload_max_filesize=20M -d post_max_size=24M -S 127.0.0.1:19893 -t public "$(realpath ../scripts/pi-archive-http-router.php)") > "$RUNNER_TEMP/pi-archive-server.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 40); do
-            if curl -fsS http://127.0.0.1:19893/api/auth/setup-status >/dev/null; then break; fi
+          ready=0
+          for i in $(seq 1 20); do
+            if curl --silent --fail --max-time 3 -H 'Accept: application/json' http://127.0.0.1:19893/api/auth/setup-status > "$RUNNER_TEMP/setup.json"; then ready=1; break; fi
             sleep 0.25
           done
+          if [ "$ready" != 1 ]; then
+            # Only exception class and first message line from disposable QA; no stack or session data.
+            grep -E 'ERROR:|PHP Fatal error' "$RUNNER_TEMP/pi-archive-server.log" | cut -c1-400 | tail -n 4 || true
+            echo 'PI_ARCHIVE_HTTP_PREFLIGHT=HOLD'
+            exit 1
+          fi
+          python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["needs_setup"] is False and len(x["csrf"])>20' "$RUNNER_TEMP/setup.json"
+          echo 'PI_ARCHIVE_HTTP_PREFLIGHT=PASS'
           curl -fsS http://127.0.0.1:19893/login.html | grep -q 'id="submit"'
           node scripts/pi-archive-browser-qa.mjs || { tail -n 30 "$RUNNER_TEMP/pi-archive-server.log"; exit 1; }
       - name: Scope
