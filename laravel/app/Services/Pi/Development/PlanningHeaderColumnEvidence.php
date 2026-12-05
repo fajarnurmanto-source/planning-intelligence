@@ -308,7 +308,7 @@ final class PlanningHeaderColumnEvidence
                     $anchor=$c;$headerEnd=$c['row_end'];
                 }
             }
-            if(!$unsafe&&($explicit=$this->bindExplicitUnitRows($cells,$ids))!==null){
+            if(!$unsafe&&($explicit=$this->bindProvincialPeriodRows($cells,$ids)??$this->bindExplicitUnitRows($cells,$ids))!==null){
                 foreach($explicit['relations'] as $relation)$relations[]=['table'=>(string)$name]+$relation;
                 $allocated+=$explicit['used'];
                 $receipts[]=['table'=>(string)$name,'state'=>$explicit['relations']?'RELATIONS_CANDIDATE_ONLY':'NO_RELATIONS_HOLD',
@@ -445,6 +445,90 @@ $uh=$label($u,'SATUAN');$jh=$label($j,'JUMLAH');if($uh===null||$jh===null)contin
         return ['state'=>'TARGET_PAIRS_CANDIDATE_ONLY','pairs'=>$out,'header_binding'=>['target'=>$ph,'unit'=>$uh,'quantity'=>$jh],'numbering_band'=>$numberBand,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
+
+
+    /** Provincial indicator series with explicit two-row period groups.
+     * National descriptor is separate evidence, never a fallback identifier.
+     * Baseline without a printed year remains HOLD. No conversion/comparison. */
+    private function bindProvincialPeriodRows(array $cells,array $ids):?array
+    {
+        $norm=static fn(string $x):string=>mb_strtoupper(trim(preg_replace('/\s+/u',' ',$x)),'UTF-8');
+        $top=[];$child=[];$rows=[];$named=[];$years=[];
+        foreach($cells as $c){
+            if($c['row']===1){
+                $top[$c['column']]=$c;$label=$norm($c['text']);
+                if(in_array($label,['KODE INDIKATOR','NAMA INDIKATOR NASIONAL','NAMA INDIKATOR PROVINSI','SATUAN','BASELINE'],true)){
+                    if(isset($named[$label])||$c['row_end']!==2||$c['column_end']!==$c['column'])return null;
+                    $named[$label]=$c;
+                }elseif(preg_match('/\A(?:19|20)\d{2}\z/D',$label)){
+                    if(isset($years[$label])||$c['row_end']!==1||$c['column_end']!==$c['column']+1)return null;
+                    $years[$label]=$c;
+                }
+            }elseif($c['row']===2)$child[$c['column']]=$c;
+            else $rows[$c['row']][$c['column']]=$c;
+        }
+        foreach(['KODE INDIKATOR','NAMA INDIKATOR NASIONAL','NAMA INDIKATOR PROVINSI','SATUAN','BASELINE'] as $key)
+            if(!isset($named[$key]))return null;
+        if(!$years||count($years)>30)return null;
+        $roles=[];$usedChild=[];
+        foreach($years as $year=>$p){
+            $seen=[];
+            for($col=$p['column'];$col<=$p['column_end'];$col++){
+                $h=$child[$col]??null;
+                if(!$h||$h['row_end']!==2||$h['column_end']!==$col)return null;
+                $role=$norm($h['text']);
+                if(!in_array($role,['TARGET','REALISASI'],true)||isset($seen[$role]))return null;
+                $seen[$role]=true;$usedChild[$col]=true;
+                $roles[$col]=['role'=>$role,'year'=>(int)$year,'headers'=>array_merge($p['word_ids'],$h['word_ids'])];
+            }
+        }
+        if(count($child)!==count($usedChild))return null;
+        $b=$named['BASELINE'];$roles[$b['column']]=['role'=>'BASELINE','year'=>null,'headers'=>$b['word_ids']];
+        ksort($roles);
+        $relations=[];$used=[];
+        $valid=static fn(?array $c,int $row):bool=>$c!==null&&$c['row']===$row&&$c['row_end']===$row&&$c['column_end']===$c['column']&&!PdfCoordinateEvidence::encodingSignals($c['text']);
+        $codeHeader=$named['KODE INDIKATOR'];$nationalHeader=$named['NAMA INDIKATOR NASIONAL'];$provHeader=$named['NAMA INDIKATOR PROVINSI'];$unitHeader=$named['SATUAN'];
+        foreach($rows as $n=>$row){
+            $code=$row[$codeHeader['column']]??null;$national=$row[$nationalHeader['column']]??null;
+            $prov=$row[$provHeader['column']]??null;$unit=$row[$unitHeader['column']]??null;
+            $identity=$valid($code,$n)&&$valid($prov,$n)&&$valid($national,$n)
+                &&preg_match('/\A\d+(?:\.\d+){2,5}(?:\.\([a-z]\))?\*?\z/iuD',trim($code['text']))===1
+                &&preg_match('/\p{L}/u',$prov['text'])===1;
+            $u=$valid($unit,$n)?trim($unit['text']):'';
+            $unitOk=$u!==''&&!in_array($norm($u),['-','–','—','NA','N/A','PM'],true);
+            foreach($roles as $col=>$role){
+                $v=$row[$col]??null;
+                if($v===null)continue; // Missing physical cell is not blank.
+                $raw=$v['text'];$trim=trim($raw);
+                $valueState=match(true){
+                    $raw==='' => 'EXPLICIT_EMPTY_CELL',
+                    in_array($trim,['-','–','—'],true) => 'DASH_MEANING_UNRESOLVED',
+                    in_array($norm($trim),['NA','N/A','PM'],true) => 'SOURCE_MARKER_MEANING_UNRESOLVED',
+                    preg_match('/\A-?0(?:[.,]0+)?\z/D',$trim)===1 => 'EXPLICIT_ZERO_LEXEME',
+                    default => 'NONEMPTY_RAW'
+                };
+                // Retain punctuation exactly. This only recognizes a numeric-like
+                // lexeme; a locale, scale or arithmetic value is not established.
+                $lexical=preg_match('/\A-?\d+(?:[.,]\d+)*\z/D',$trim)===1;
+                $ok=$identity&&$unitOk&&$valid($v,$n)&&$lexical&&$role['year']!==null;
+                $headerIds=array_values(array_unique(array_merge($role['headers'],$codeHeader['word_ids'],$nationalHeader['word_ids'],$provHeader['word_ids'],$unitHeader['word_ids'])));
+                $ev=array_values(array_unique(array_merge($headerIds,$code['word_ids']??[],$national['word_ids']??[],$prov['word_ids']??[],$unit['word_ids']??[],$v['word_ids'])));
+                foreach($ev as $eid){if(!isset($ids[$eid]))throw new RuntimeException('PI_PROVINCIAL_ROW_EVIDENCE_HOLD');$used[$eid]=true;}
+                $relations[]=['indicator_scope'=>'PROVINCIAL_EXPLICIT_COLUMN','indicator_code_raw'=>$code['text']??null,
+                    'indicator_code_evidence_id'=>$code['word_ids'][0]??null,
+                    'national_indicator_raw'=>$national['text']??null,'national_indicator_evidence_id'=>$national['word_ids'][0]??null,
+                    'indicator_equivalence'=>'NOT_ASSESSED',
+                    'indicator_locator'=>$prov['locator']??null,'indicator_raw'=>$prov['text']??null,'indicator_evidence_id'=>$prov['word_ids'][0]??null,
+                    'value_locator'=>$v['locator'],'value_evidence_id'=>$v['word_ids'][0],
+                    'unit_evidence_id'=>$unit['word_ids'][0]??null,'unit_header_evidence_id'=>$unitHeader['word_ids'][0],
+                    'indicator_header_evidence_id'=>$provHeader['word_ids'][0],'header_word_ids'=>$headerIds,
+                    'role_candidate'=>$role['role'],'year_candidate'=>$role['year'],'unit_candidate'=>$identity&&$unitOk?$norm($u):null,'unit_raw'=>$unit['text']??null,
+                    'raw'=>$raw,'value_state'=>$valueState,'state'=>$ok?'EXPLICIT_HEADER_CONTEXT_CANDIDATE':'CONTEXT_OR_VALUE_HOLD',
+                    'numeric_value'=>null,'semantic_certification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            }
+        }
+        return ['relations'=>$relations,'used'=>count($used)];
+    }
 
     /** A separate unit column and explicit year-bearing role headers.
      * Exact printed strings only; no conversion or semantic certification. */

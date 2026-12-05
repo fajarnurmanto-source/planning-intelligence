@@ -38,4 +38,35 @@ final class PlanningHeaderColumnEvidenceTest extends TestCase
         $this->expectException(\RuntimeException::class);
         (new PlanningHeaderColumnEvidence)->map($bad);
     }
+    public function test_provincial_period_headers_separate_identity_and_hold_unknown_year_and_markers():void
+    {
+        $html='<!doctype html><table><tr><th rowspan="2">Kode Indikator</th><th rowspan="2">Nama Indikator Nasional</th><th rowspan="2">Nama Indikator Provinsi</th><th rowspan="2">Satuan</th><th rowspan="2">Baseline</th><th colspan="2">2019</th><th colspan="2">2020</th></tr><tr><th>Target</th><th>Realisasi</th><th>Target</th><th>Realisasi</th></tr>'
+            .'<tr><td>1.2.1*</td><td>Nasional</td><td>Provinsi</td><td>%</td><td>100</td><td>10.57</td><td>10.58</td><td>0</td><td>NA</td></tr>'
+            .'<tr><td>1.3.1.(a)</td><td>Nasional lain</td><td>-</td><td>%</td><td>10</td><td>5</td><td>6</td><td></td><td>PM</td></tr></table>';
+        $p=tempnam(sys_get_temp_dir(),'pi-prov-');
+        $path=$p.'.html';rename($p,$path);
+        try{
+            file_put_contents($path,$html);
+            $r=(new PlanningHeaderColumnEvidence)->readStructuredTables('QA-PROV',$path,hash_file('sha256',$path),true);
+            self::assertCount(10,$r['relations']);
+            $a=$r['relations'];
+            self::assertSame(['BASELINE','TARGET','REALISASI','TARGET','REALISASI'],array_column(array_slice($a,0,5),'role_candidate'));
+            self::assertSame([null,2019,2019,2020,2020],array_column(array_slice($a,0,5),'year_candidate'));
+            self::assertSame('CONTEXT_OR_VALUE_HOLD',$a[0]['state']);
+            self::assertSame('Provinsi',$a[1]['indicator_raw']);
+            self::assertSame('Nasional',$a[1]['national_indicator_raw']);
+            self::assertSame('NOT_ASSESSED',$a[1]['indicator_equivalence']);
+            self::assertSame('EXPLICIT_HEADER_CONTEXT_CANDIDATE',$a[1]['state']);
+            self::assertSame('EXPLICIT_ZERO_LEXEME',$a[3]['value_state']);
+            self::assertSame('SOURCE_MARKER_MEANING_UNRESOLVED',$a[4]['value_state']);
+            self::assertSame('CONTEXT_OR_VALUE_HOLD',$a[4]['state']);
+            foreach(array_slice($a,5) as $row)self::assertSame('CONTEXT_OR_VALUE_HOLD',$row['state']);
+            self::assertSame(0,$r['numeric_admission']);
+            // Conflicting duplicate role under the same year must not bind.
+            file_put_contents($path,str_replace('<th>Target</th><th>Realisasi</th>','<th>Target</th><th>Target</th>',$html));
+            $bad=(new PlanningHeaderColumnEvidence)->readStructuredTables('QA-PROV',$path,hash_file('sha256',$path),true);
+            self::assertSame([],$bad['relations']);
+        }finally{unlink($path);}
+    }
+
 }

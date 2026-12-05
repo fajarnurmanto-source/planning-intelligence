@@ -6,6 +6,8 @@ on:
       - '.github/workflows/pi-document-intelligence-replay.yml'
       - 'scripts/pi-evidence-replay.php'
       - 'laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php'
+      - 'laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php'
+      - 'scripts/pi-jateng-semantic-qualification.php'
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +26,12 @@ jobs:
       - name: Locked dependencies
         working-directory: laravel
         run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Pinned provincial two-row period semantic qualification
+        run: |
+          set -eu
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 2097152 -o "$RUNNER_TEMP/jateng.html" 'https://pemirsasdgs.jatengprov.go.id/tabulasi-prov/2019-2023' || { echo 'PI_JATENG_SEMANTIC=EXTERNAL_SOURCE_HOLD'; exit 0; }
+          echo "9de2e83ebfd8dab9d13e26c19cc6abcd6cb20bf6ecbc735ecfe10c6dcb8dc31c  $RUNNER_TEMP/jateng.html" | sha256sum --check --strict || { echo 'PI_JATENG_SEMANTIC=SOURCE_VERSION_HOLD'; exit 0; }
+          php scripts/pi-jateng-semantic-qualification.php "$RUNNER_TEMP/jateng.html"
       - name: Real public structured semantic selected reference
         run: |
           set -eu
