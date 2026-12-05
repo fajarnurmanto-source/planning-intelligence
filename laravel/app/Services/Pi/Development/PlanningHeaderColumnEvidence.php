@@ -162,7 +162,7 @@ final class PlanningHeaderColumnEvidence
             }
         }
         // Explicitly printed target quantity unit, not a guessed conversion.
-        if(count($roles)===1&&isset($roles['TARGET'])&&!$units
+        if(count($roles)===1&&(isset($roles['TARGET'])||isset($roles['REALISASI']))&&!$units
             &&preg_match('/\A\d+(?:,\d+)?\h+(Laporan|Dokumen|Paket|Orang|Orang\/bulan|Persen|%|Unit|Kegiatan)\z/iuD',$raw,$m)){
             $units[mb_strtoupper($m[1],'UTF-8')]=true;
         }
@@ -206,6 +206,35 @@ final class PlanningHeaderColumnEvidence
         }
         $seen=[];foreach($out as $h)foreach($h['word_ids'] as $id){if(isset($seen[$id]))return [];$seen[$id]=true;}
         return $out;
+    }
+
+
+    /** Explicit first-row header and same-row indicator only, for closed raster grids.
+     * OCR strings remain candidates. No semantic claim about no-word cells.
+     */
+    public function bindRasterTable(array $table,array $inventory):array
+    {
+        $reconstructed=(new VisualDocumentEvidence)->reconstructGrid($inventory);
+        if($reconstructed!==$table||$table['state']!=='POSITION_CANDIDATE')throw new RuntimeException('PI_RASTER_SEMANTIC_SOURCE_HOLD');
+        $catalogue=(new DocumentEvidenceCatalogue)->fromInventory('RASTER-TABLE',$inventory);
+        $words=$catalogue['records'];$header=[];$rows=[];
+        foreach($table['cells'] as $c){if($c['row']===1)$header[]=$c;else $rows[$c['row']][$c['column']]=$c;}
+        if(count($header)!==$table['columns']||mb_strtoupper(trim($header[0]['text']),'UTF-8')!=='INDIKATOR'
+            ||!$header[0]['word_ids'])return ['state'=>'HEADER_SCOPE_HOLD','relations'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $relations=[];
+        foreach($rows as $n=>$row){
+            $indicator=$row[1]??null;
+            if(!$indicator||!$indicator['word_ids']||!preg_match('/\p{L}/u',$indicator['text']))continue;
+            foreach($row as $col=>$cell){
+                if($col===1)continue;
+                $r=$this->bindVectorCell($cell,$header,$words);
+                if(!$cell['word_ids']){$r['state']='OCR_NO_WORDS_REVIEW_REQUIRED';$r['value_state']='NO_OCR_WORDS_UNVERIFIED';}
+                $relations[]=['row'=>$n,'column'=>$col,'indicator_raw'=>$indicator['text'],'indicator_word_ids'=>$indicator['word_ids'],
+                    'value_word_ids'=>$cell['word_ids'],'source_sha256'=>$table['source_sha256'],'raster_sha256'=>$table['raster_sha256'],
+                    'page'=>$table['page']]+$r;
+            }
+        }
+        return ['state'=>'SEMANTIC_CANDIDATES_ONLY','relations'=>$relations,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
 }

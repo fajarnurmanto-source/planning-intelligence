@@ -1,0 +1,67 @@
+name: PI raster table qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-raster-table-qualification.yml'
+      - 'scripts/pi-raster-grid.py'
+      - 'scripts/pi-raster-table.php'
+      - 'scripts/pi-raster-table-fixture.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  raster-table:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provision local open source engines in disposable runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-opencv python3-pil fonts-dejavu-core tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng poppler-utils
+          /usr/bin/python3 -c 'import cv2; print(cv2.__version__)'
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Actual OCR and independent authored table reference
+        run: |
+          set -eu
+          export PATH="/usr/bin:$PATH"
+          python3 scripts/pi-raster-table-fixture.py "$RUNNER_TEMP/ruled.png"
+          sha=$(sha256sum "$RUNNER_TEMP/ruled.png" | cut -d' ' -f1)
+          php scripts/pi-raster-table.php "$RUNNER_TEMP/ruled.png" "$sha" > "$RUNNER_TEMP/ruled.json"
+          python3 - <<'PY'
+          import os,json,pathlib
+          r=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'ruled.json').read_text())
+          print('PI_RASTER_FIXTURE_DIAGNOSTIC='+json.dumps({k:r.get(k) for k in ['state','reason','rows','columns','mapped_words','held_words','grid']}))
+          assert r['state']=='POSITION_CANDIDATE' and (r['rows'],r['columns'])==(3,3)
+          expected=['Indikator','Target 2026','Realisasi 2025','Dokumen','12 Laporan','10 Laporan','Paket','0 Paket','3 Paket']
+          actual=[c['text'] for c in r['cells']]
+          assert actual==expected,actual
+          assert r['mapped_words']+r['held_words']==r['word_count']
+          assert len(r['semantic']['relations'])==4
+          assert [(x['role_candidate'],x['year_candidate'],x['unit_candidate']) for x in r['semantic']['relations']]==[('TARGET',2026,'LAPORAN'),('REALISASI',2025,'LAPORAN'),('TARGET',2026,'PAKET'),('REALISASI',2025,'PAKET')]
+          assert r['numeric_admission']==0 and r['production_admission']=='DENIED'
+          print('PI_RASTER_GRID_EXACT_FIXTURE=PASS:9 cells; 4 role/year/unit relations')
+          PY
+      - name: Bounded official scan table probe on already acquired source identity
+        run: |
+          set -eu
+          export PATH="/usr/bin:$PATH"
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 60 --max-filesize 25000000 -o "$RUNNER_TEMP/kukar.pdf" 'https://sakip.kukarkab.go.id/uploads/dokumen/1747981003_IKI%20DP3A%202025.pdf' || { echo 'PI_REAL_RASTER_TABLE=EXTERNAL_SOURCE_HOLD'; exit 0; }
+          echo "55cd057d486fc030f864807c93e35eaa6aceee9515160c1d2b2d3c239092b182  $RUNNER_TEMP/kukar.pdf" | sha256sum --check --strict || { echo 'PI_REAL_RASTER_TABLE=SOURCE_VERSION_HOLD'; exit 0; }
+          for page in 12 13 14; do
+            php scripts/pi-raster-table.php "$RUNNER_TEMP/kukar.pdf" 55CD057D486FC030F864807C93E35EAA6ACEEE9515160C1D2B2D3C239092B182 "$page" 63 > "$RUNNER_TEMP/grid-$page.json" || { echo "PI_REAL_RASTER_TABLE=ENGINE_HOLD:$page"; continue; }
+            python3 - "$RUNNER_TEMP/grid-$page.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          print('PI_REAL_RASTER_TABLE='+json.dumps({k:r.get(k) for k in ('page','state','reason','rows','columns','mapped_words','held_words','word_count','numeric_admission','production_admission')}))
+          PY
+          done
+          rm -f "$RUNNER_TEMP/kukar.pdf" "$RUNNER_TEMP"/grid-*.json
+      - name: State scope
+        if: always()
+        run: echo 'CANDIDATE_ONLY; NO OWNER DEPLOYMENT; NO GOLD CLAIM'

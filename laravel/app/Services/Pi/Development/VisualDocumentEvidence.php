@@ -13,8 +13,9 @@ final class VisualDocumentEvidence
     private const MAX_IMAGE_BYTES=32*1024*1024;
     private const MAX_TSV_BYTES=8*1024*1024;
 
-    public function read(string $path,string $sha,?int $page=null,?int $documentPages=null,bool $autoOrientation=false):array
+    public function read(string $path,string $sha,?int $page=null,?int $documentPages=null,bool $autoOrientation=false,bool $detectGrid=false):array
     {
+        if($detectGrid&&$autoOrientation)throw new RuntimeException('PI_RASTER_GRID_ORIENTATION_HOLD');
         $sha=strtoupper($sha);$ext=strtolower(pathinfo($path,PATHINFO_EXTENSION));
         if(!in_array($ext,['pdf','png','jpg','jpeg'],true)||!is_file($path)||is_link($path)||!is_readable($path)
             ||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||filesize($path)>80*1024*1024
@@ -59,21 +60,89 @@ final class VisualDocumentEvidence
             $languages=preg_split('/\R/',trim($this->run([$tess,'--list-langs'],10,65536)));
             foreach($autoOrientation?['ind','eng','osd']:['ind','eng'] as $lang)
                 if(!in_array($lang,$languages,true))throw new RuntimeException('PI_VISUAL_LANGUAGE_UNAVAILABLE_HOLD');
-            $psm=$autoOrientation?1:3;
+            $psm=$detectGrid?11:($autoOrientation?1:3);
             $tsv=$this->run([$tess,$raster,'stdout','-l','ind+eng','--psm',(string)$psm,'tsv'],75,self::MAX_TSV_BYTES);
+            $grid=null;
+            if($detectGrid){
+                $python=$finder->find('python3')??$finder->find('python');
+                $adapter=dirname(__DIR__,5).DIRECTORY_SEPARATOR.'scripts'.DIRECTORY_SEPARATOR.'pi-raster-grid.py';
+                if($python===null||!is_file($adapter)||is_link($adapter))$grid=['state'=>'GRID_ENGINE_UNAVAILABLE_HOLD'];
+                else{
+                    try{$grid=json_decode($this->run([$python,$adapter,$raster,$rasterSha],30,262144),true,32,JSON_THROW_ON_ERROR);}
+                    catch(RuntimeException|\JsonException){$grid=['state'=>'GRID_ENGINE_EXECUTION_HOLD'];}
+                }
+            }
             if(!hash_equals($sha,strtoupper((string)hash_file('sha256',$source)))
                 ||!hash_equals($rasterSha,strtoupper((string)hash_file('sha256',$raster)))){
                 throw new RuntimeException('PI_VISUAL_SOURCE_DRIFT_HOLD');
             }
             return $this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image')
                 +['engine_version'=>$match[0],'language'=>'ind+eng','page_segmentation_mode'=>$psm,'rotation_correction'=>$autoOrientation?'ENGINE_OSD_ENABLED_UNVERIFIED':'NOT_PERFORMED',
-                    'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null];
+                    'grid_observation'=>$grid,'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null];
         }finally{
             if(is_file($rendered)){unlink($rendered);}
             rmdir($work);
         }
     }
 
+
+
+    /** Map OCR words to one independently detected closed rectangular grid.
+     * No nearest-cell guesses; every OCR word is allocated once or explicitly held.
+     */
+    public function reconstructGrid(array $inventory):array
+    {
+        $c=(new DocumentEvidenceCatalogue)->fromInventory('RASTER-TABLE',$inventory);
+        if(($inventory['schema']??null)!=='PI_VISUAL_EVIDENCE_INVENTORY_V1')throw new RuntimeException('PI_RASTER_TABLE_CONTRACT_HOLD');
+        $grid=$inventory['grid_observation']??[];
+        $words=$c['records'];$count=count($words);
+        $base=['schema'=>'PI_RASTER_TABLE_V1','source_sha256'=>$c['source_sha256'],'raster_sha256'=>$inventory['raster_sha256'],
+            'page'=>$inventory['page'],'word_count'=>$count,'numeric_admission'=>0,'production_admission'=>'DENIED',
+            'semantic_accuracy'=>'NOT_ASSESSED','ocr_accuracy'=>'NOT_ASSESSED'];
+        if(($grid['state']??null)!=='CLOSED_RECTANGULAR_GRID_CANDIDATE')
+            return $base+['state'=>'HOLD','reason'=>$grid['state']??'GRID_NOT_REQUESTED','cells'=>[],
+                'mapped_words'=>0,'held_words'=>$count,'held_word_ids'=>array_column($words,'evidence_id')];
+        if(($grid['raster_sha256']??null)!==$inventory['raster_sha256']||($grid['width']??null)!==$inventory['width']
+            ||($grid['height']??null)!==$inventory['height'])throw new RuntimeException('PI_RASTER_GRID_PIN_HOLD');
+        $xs=$grid['x_edges']??null;$ys=$grid['y_edges']??null;
+        foreach([[$xs,$inventory['width']],[$ys,$inventory['height']]] as [$edges,$limit]){
+            if(!is_array($edges)||!array_is_list($edges)||count($edges)<3||count($edges)>101)
+                throw new RuntimeException('PI_RASTER_GRID_EDGES_HOLD');
+            $prev=-20;
+            foreach($edges as $e){
+                if(!is_int($e)||$e<0||$e>=$limit||$e-$prev<12)throw new RuntimeException('PI_RASTER_GRID_EDGES_HOLD');
+                $prev=$e;
+            }
+        }
+        $nr=count($ys)-1;$nc=count($xs)-1;
+        if($nr*$nc>1000||$count>5000)throw new RuntimeException('PI_RASTER_GRID_LIMIT_HOLD');
+        $cells=[];$held=[];$mapped=0;
+        for($r=0;$r<$nr;$r++)for($k=0;$k<$nc;$k++)$cells[$r*$nc+$k]=[
+            'row'=>$r+1,'column'=>$k+1,'column_end'=>$k+1,'box'=>[$xs[$k],$ys[$r],$xs[$k+1],$ys[$r+1]],
+            'words'=>[]];
+        foreach($words as $w){
+            $b=$w['metadata']['box'];$hits=[];
+            foreach($cells as $i=>$cell){
+                $a=$cell['box'];
+                if($b[0]>$a[0]&&$b[1]>$a[1]&&$b[2]<$a[2]&&$b[3]<$a[3])$hits[]=$i;
+            }
+            if(count($hits)!==1){$held[]=$w['evidence_id'];continue;}
+            $cells[$hits[0]]['words'][]=$w;$mapped++;
+        }
+        foreach($cells as &$cell){
+            // Stable physical line order; retain individual word evidence.
+            usort($cell['words'],static fn($a,$b)=>$a['metadata']['tsv_row']<=>$b['metadata']['tsv_row']);
+            $cell['text']=implode(' ',array_column($cell['words'],'text'));
+            $cell['word_ids']=array_column($cell['words'],'evidence_id');
+            $cell['state']=$cell['words']?'OCR_CELL_POSITION_CANDIDATE':'NO_OCR_WORDS_UNVERIFIED';
+            unset($cell['words']);
+        }unset($cell);
+        if($mapped+count($held)!==$count)throw new RuntimeException('PI_RASTER_GRID_DENOMINATOR_HOLD');
+        return $base+['state'=>$mapped?'POSITION_CANDIDATE':'HOLD','reason'=>$mapped?'CLOSED_GRID_CONTAINMENT':'NO_MAPPED_WORDS',
+            'grid'=>$grid,'rows'=>$nr,'columns'=>$nc,'cells'=>array_values($cells),'mapped_words'=>$mapped,
+            'held_words'=>count($held),'held_word_ids'=>$held,'empty_cell_semantics'=>'NOT_ASSESSED',
+            'grid_scope'=>'SINGLE_CLOSED_RECTANGULAR_GRID_ONLY'];
+    }
 
     /** Image-object presence is a routing signal only, not image coverage or text detection. */
     public function probePdfImages(string $path,string $sha,int $first,int $last):array

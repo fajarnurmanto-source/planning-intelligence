@@ -305,4 +305,29 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         });
     }
 
+
+    public function test_raster_table_preserves_boundary_words_and_explicit_semantic_holds():void
+    {
+        $tsv="level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            ."1\t1\t0\t0\t0\t0\t0\t0\t1000\t800\t-1\t\n";
+        foreach([[20,20,90,'Indikator'],[350,20,100,'Target'],[460,20,60,'2026'],[20,260,100,'Dokumen'],[350,260,30,'0'],[390,260,100,'Laporan'],[590,260,30,'-'],[290,500,30,'cross']] as $k=>[$x,$y,$w,$text])
+            $tsv.="5\t1\t1\t1\t1\t".($k+1)."\t$x\t$y\t$w\t20\t99.0\t$text\n";
+        $s=new \App\Services\Pi\Development\VisualDocumentEvidence;
+        $i=$s->parse($tsv,str_repeat('A',64),str_repeat('B',64),1,1,1000,800,'image');
+        $i['grid_observation']=['state'=>'CLOSED_RECTANGULAR_GRID_CANDIDATE','raster_sha256'=>str_repeat('B',64),
+            'width'=>1000,'height'=>800,'x_edges'=>[10,300,580,900],'y_edges'=>[10,200,700]];
+        $r=$s->reconstructGrid($i);
+        self::assertSame(7,$r['mapped_words']);self::assertSame(1,$r['held_words']);
+        self::assertSame('0 Laporan',$r['cells'][4]['text']);
+        self::assertSame('NO_OCR_WORDS_UNVERIFIED',$r['cells'][2]['state']);
+        $b=(new \App\Services\Pi\Development\PlanningHeaderColumnEvidence)->bindRasterTable($r,$i);
+        self::assertSame('TARGET',$b['relations'][0]['role_candidate']);
+        self::assertSame(2026,$b['relations'][0]['year_candidate']);
+        self::assertSame('LAPORAN',$b['relations'][0]['unit_candidate']);
+        self::assertSame('DASH_MEANING_UNRESOLVED',$b['relations'][1]['value_state']);
+        self::assertSame(0,$b['numeric_admission']);
+        $i['grid_observation']['raster_sha256']=str_repeat('C',64);
+        $this->expectExceptionMessage('PI_RASTER_GRID_PIN_HOLD');$s->reconstructGrid($i);
+    }
+
 }
