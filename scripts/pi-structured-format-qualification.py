@@ -54,7 +54,7 @@ for fmt,url in sources:
         if q.returncode:continue
         raw=path.read_bytes();sha=hashlib.sha256(raw).hexdigest().upper();r.update(sha256=sha,bytes=len(raw),state='INDEPENDENT_REFERENCE_HOLD')
         exp=reference(fmt,raw);r.update(expected=len(exp),state='ENGINE_HOLD')
-        q=subprocess.run(['php','-r','require "laravel/vendor/autoload.php";try{$p=$argv[1];$sha=$argv[2];$fmt=$argv[3];$r=in_array($fmt,["csv","tsv"],true)?(new App\Services\Pi\Development\DocumentEvidenceCatalogue)->read("PUBLIC-FORMAT",$p,$sha):(new App\Services\Pi\Development\UniversalStructuredAcquisition)->acquire("PUBLIC-FORMAT",$p,$sha);echo json_encode($r,JSON_THROW_ON_ERROR);}catch(Throwable $e){fwrite(STDERR,$e->getMessage());exit(1);}',str(path),sha,fmt],capture_output=True,timeout=40)
+        q=subprocess.run(['php','-r',r'require "laravel/vendor/autoload.php";try{$p=$argv[1];$sha=$argv[2];$fmt=$argv[3];$r=in_array($fmt,["csv","tsv"],true)?(new App\Services\Pi\Development\DocumentEvidenceCatalogue)->read("PUBLIC-FORMAT",$p,$sha):(new App\Services\Pi\Development\UniversalStructuredAcquisition)->acquire("PUBLIC-FORMAT",$p,$sha);echo json_encode($r,JSON_THROW_ON_ERROR);}catch(Throwable $e){fwrite(STDERR,$e->getMessage());exit(1);}',str(path),sha,fmt],capture_output=True,timeout=40)
         if q.returncode:r['engine_error']=q.stderr.decode()[:160];continue
         a=json.loads(q.stdout);assert a['source_sha256']==sha and a['numeric_admission']==0 and a['production_admission']=='DENIED'
         rec=a.get('records',[]);actual={v['locator']:v['text'] for v in rec}
