@@ -28,6 +28,47 @@
     "M15"
   ],
   "cross_cutting": "M05/M13/M14 controls apply from the first acquisition; ordering is not permission to defer safety",
+  "owner_product_mandate_20261206": {
+    "date": "2026-12-06",
+    "status": "ACTIVE_OWNER_APPROVED_PRODUCT_REQUIREMENT_IMPLEMENTATION_NOT_VERIFIED",
+    "canonical": "docs/PI_MASTER_ROADMAP_CANONICAL_20261108.md#31-mandat-pemilik-6-desember-2026--15n-continuous-planning-dan-global-search-active-mandatory",
+    "architecture": {
+      "superior": 1,
+      "specialized": [
+        "Regulatory",
+        "Planning",
+        "Fiscal",
+        "Development Control",
+        "Evaluation"
+      ],
+      "shared": [
+        "Evidence (retain workspace)",
+        "Performance",
+        "Other justified reused analytical capabilities"
+      ],
+      "object_centric": true
+    },
+    "capabilities": [
+      "Continuous Planning: evaluate prior period, draft next period, validate mandatory obligations, contradictions and coherence/continuity on every change.",
+      "Global Search: top-right universal authorized PI pages, files, contents, objects and outputs; exact/full-text/semantic where justified, deep-link and tenant-safe."
+    ],
+    "acceptance_scope_by_milestone": {
+      "M06": "Shared object identity and versioned hierarchy/taxonomy for programs, geography, institutions, services, beneficiaries and datasets.",
+      "M07": "Target-period mandatory obligations, normative authority/version and candidate contradictions in draft plans.",
+      "M08": "Object and cross-period lineage; vertical/horizontal coherence, new vs duplicate and changed nomenclature, continuation or discontinuation.",
+      "M09": "Draft fiscal/resource constraints and lawful allocation scenarios; existing numeric gate unchanged.",
+      "M10": "Planning formulation and evaluation-to-next-period loop; development control; draft additions/edits/continuation/termination; mandatory, contradiction and coherence validation, versioned review/export/reopen.",
+      "M11": "Shared tool selection and evidence-grounded suggestions; no automatic official approval.",
+      "M12": "Owner-approved 1+5+N projections, single user journey and PI-wide authorized global search for all discoverable pages, files, objects, drafts and analyses with locator deep links.",
+      "M13": "Incremental version/index refresh, recovery and truthful coverage/failure states.",
+      "M14": "Search tenant/RBAC before retrieval including snippets/counts/cache, reauthorize open, protect secrets/rights and immutable official/historical evidence.",
+      "M15": "Representative multi-period draft and global-search browser E2E, accessibility, evidence, review and coverage."
+    },
+    "priority": "Retain current renderer/operational holds and independent M06 work; audit existing implementation and map gaps before coding. No new milestone or closure credit.",
+    "historical_m01_closure": "PRESERVED; additional object acquisition coverage in relevant existing milestones.",
+    "production_mutation": "NONE",
+    "deployment_authorization": "NOT_GRANTED"
+  },
   "groups": [
     {
       "id": "M01",
