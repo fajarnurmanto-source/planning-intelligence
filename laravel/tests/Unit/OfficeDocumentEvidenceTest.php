@@ -126,4 +126,29 @@ final class OfficeDocumentEvidenceTest extends TestCase
         $this->read($this->package('xlsx',$p));
     }
 
+
+    public function test_office_semantic_routes_and_formula_negative_control():void
+    {
+        $rows=[['Indikator','Target 2026','Realisasi 2025'],['Dokumen','12 Laporan','10 Laporan'],['Paket','0 Paket','-']];
+        $s=new \App\Services\Pi\Development\PlanningHeaderColumnEvidence;
+        $p=$this->wordParts();$xml='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:tbl>';
+        foreach($rows as $row){$xml.='<w:tr>';foreach($row as $v)$xml.='<w:tc><w:p><w:r><w:t>'.$v.'</w:t></w:r></w:p></w:tc>';$xml.='</w:tr>';}
+        $p['word/document.xml']=$xml.'</w:tbl></w:body></w:document>';
+        $q=$this->package('docx',$p);$d=$s->readStructuredTables('OFFICE',$q,hash_file('sha256',$q));
+        $p=$this->bookParts();$xml='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+        foreach($rows as $i=>$row){$n=$i+1;$xml.='<row r="'.$n.'">';foreach($row as $k=>$v)$xml.='<c r="'.chr(65+$k).$n.'" t="inlineStr"><is><t>'.$v.'</t></is></c>';$xml.='</row>';}
+        $p['xl/worksheets/sheet1.xml']=$xml.'</sheetData></worksheet>';
+        $q=$this->package('xlsx',$p);$x=$s->readStructuredTables('OFFICE',$q,hash_file('sha256',$q));
+        foreach([$d,$x] as $result){
+            self::assertCount(4,$result['relations']);self::assertSame(['TARGET','REALISASI','TARGET','REALISASI'],array_column($result['relations'],'role_candidate'));
+            self::assertSame([2026,2025,2026,2025],array_column($result['relations'],'year_candidate'));
+            self::assertSame(['12 Laporan','10 Laporan','0 Paket','-'],array_column($result['relations'],'raw'));
+            self::assertSame(['LAPORAN','LAPORAN','PAKET',null],array_column($result['relations'],'unit_candidate'));
+            self::assertSame(0,$result['unbound_source_records']);self::assertSame(0,$result['numeric_admission']);
+        }
+        $p['xl/worksheets/sheet1.xml']=str_replace('<c r="B2" t="inlineStr"><is><t>12 Laporan</t></is></c>','<c r="B2"><f>1+1</f><v>2</v></c>',$p['xl/worksheets/sheet1.xml']);
+        $q=$this->package('xlsx',$p);$r=$s->readStructuredTables('OFFICE',$q,hash_file('sha256',$q));
+        self::assertSame('NO_RELATIONS_HOLD',$r['state']);self::assertSame('STRUCTURE_OR_FORMULA_HOLD',$r['table_receipts'][0]['state']);
+    }
+
 }

@@ -13,8 +13,9 @@ final class VisualDocumentEvidence
     private const MAX_IMAGE_BYTES=32*1024*1024;
     private const MAX_TSV_BYTES=8*1024*1024;
 
-    public function read(string $path,string $sha,?int $page=null,?int $documentPages=null,bool $autoOrientation=false,bool $detectGrid=false):array
+    public function read(string $path,string $sha,?int $page=null,?int $documentPages=null,bool $autoOrientation=false,bool $detectGrid=false,bool $cellView=false):array
     {
+        if($cellView&&!$detectGrid)throw new RuntimeException('PI_CELL_VIEW_SCOPE_HOLD');
         if($detectGrid&&$autoOrientation)throw new RuntimeException('PI_RASTER_GRID_ORIENTATION_HOLD');
         $sha=strtoupper($sha);$ext=strtolower(pathinfo($path,PATHINFO_EXTENSION));
         if(!in_array($ext,['pdf','png','jpg','jpeg'],true)||!is_file($path)||is_link($path)||!is_readable($path)
@@ -88,9 +89,19 @@ final class VisualDocumentEvidence
                 ||!hash_equals($ocrSha,strtoupper((string)hash_file('sha256',$ocrRaster)))){
                 throw new RuntimeException('PI_VISUAL_SOURCE_DRIFT_HOLD');
             }
+            $alternate=null;
+            if($cellView&&($grid['state']??null)==='CLOSED_RECTANGULAR_GRID_CANDIDATE'){
+                $adapter=dirname(__DIR__,5).DIRECTORY_SEPARATOR.'scripts'.DIRECTORY_SEPARATOR.'pi-raster-cell-ocr.py';
+                try{
+                    if(!is_file($adapter)||is_link($adapter)||$python===null)throw new RuntimeException('PI_CELL_ADAPTER_UNAVAILABLE_HOLD');
+                    $raw=$this->run([$python,$adapter,$ocrRaster,$ocrSha,json_encode($grid,JSON_THROW_ON_ERROR),$tess],115,4*1024*1024);
+                    $alternate=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+                }catch(RuntimeException|\JsonException){$alternate=['state'=>'CELL_ADAPTER_HOLD'];}
+                if($ocrSha!==strtoupper((string)hash_file('sha256',$ocrRaster)))throw new RuntimeException('PI_CELL_INPUT_DRIFT_HOLD');
+            }
             return $this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image',$detectGrid,$ocrSha)
                 +['engine_version'=>$match[0],'language'=>'ind+eng','page_segmentation_mode'=>$psm,'rotation_correction'=>$autoOrientation?'ENGINE_OSD_ENABLED_UNVERIFIED':'NOT_PERFORMED',
-                    'grid_observation'=>$grid,'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null];
+                    'grid_observation'=>$grid,'cell_ocr_observation'=>$alternate,'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null];
         }finally{
             if(is_file($rendered)){unlink($rendered);}
             if(is_file($cleaned)){unlink($cleaned);}
@@ -313,4 +324,53 @@ final class VisualDocumentEvidence
             'state'=>$fragments?'OCR_CANDIDATE_ONLY':'OCR_NO_WORDS_REVIEW_REQUIRED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
+
+    /** Alternate per-cell OCR evidence, validated against the existing partition.
+     * Keep both observations even if they disagree; no automatic overwrite. */
+    public function cellOcrView(array $inventory,array $table):array
+    {
+        if($table!==$this->reconstructGrid($inventory)||$table['state']!=='POSITION_CANDIDATE')
+            throw new RuntimeException('PI_CELL_VIEW_TABLE_HOLD');
+        $a=$inventory['cell_ocr_observation']??[];
+        if(($a['schema']??null)!=='PI_CELL_OCR_VIEW_V1')return ['state'=>'CELL_ADAPTER_HOLD','cells'=>[]];
+        if(($a['input_sha256']??null)!==$table['ocr_input_raster_sha256']||!is_array($a['cells']??null)
+            ||count($a['cells'])!==count($table['cells']))throw new RuntimeException('PI_CELL_VIEW_PIN_HOLD');
+        $out=[];$seen=[];$den=0;
+        foreach($table['cells'] as $k=>$base){
+            $z=$a['cells'][$k];
+            foreach(['row','row_end','column','column_end','box'] as $key)
+                if(($z[$key]??null)!==$base[$key])throw new RuntimeException('PI_CELL_VIEW_COORDINATE_HOLD');
+            $hash=$z['crop_sha256']??null;$width=$z['crop_width']??null;$height=$z['crop_height']??null;
+            if(!is_string($hash)||!preg_match('/\A[A-F0-9]{64}\z/D',$hash)||!is_int($width)||!is_int($height))
+                throw new RuntimeException('PI_CELL_VIEW_CROP_HOLD');
+            [$x0,$y0,$x1,$y1]=$base['box'];$margin=min(3,intdiv($x1-$x0,5),intdiv($y1-$y0,5));
+            if($width!==$x1-$x0-2*$margin+24||$height!==$y1-$y0-2*$margin+24
+                ||($z['origin']??null)!==[$x0+$margin-12,$y0+$margin-12])
+                throw new RuntimeException('PI_CELL_VIEW_CROP_HOLD');
+            $rec=$base;$rec['whole_page_text']=$base['text'];$rec['whole_page_word_ids']=$base['word_ids'];
+            $rec['crop_sha256']=$hash;$rec['crop_origin']=$z['origin'];$rec['crop_words']=[];$rec['crop_state']=$z['state'];
+            $rec['text']='';$rec['word_ids']=[];
+            if($z['state']==='TSV_CANDIDATE'){
+                $parsed=$this->parse($z['tsv'],$hash,$hash,1,1,$width,$height,'image');
+                foreach($parsed['fragments'] as $f){
+                    $m=$f['metadata'];$b=$m['box'];$o=$z['origin'];
+                    $box=[$b[0]+$o[0],$b[1]+$o[1],$b[2]+$o[0],$b[3]+$o[1]];
+                    $loc='pdf-or-image#page='.$table['page'].'/cell='.$base['row'].':'.$base['column'].'/crop='.$hash.'/word='.$m['word'];
+                    $eid=strtoupper(hash('sha256',$table['source_sha256']."\0".$loc));
+                    if(isset($seen[$eid]))throw new RuntimeException('PI_CELL_VIEW_DUPLICATE_HOLD');
+                    $seen[$eid]=true;$den++;
+                    $rec['crop_words'][]=['evidence_id'=>$eid,'locator'=>$loc,'text'=>$f['text'],'text_sha256'=>$f['text_sha256'],
+                        'box'=>$box,'ocr_confidence_raw'=>$m['ocr_confidence_raw'],'tsv_row_sha256'=>$m['tsv_row_sha256']];
+                    $rec['word_ids'][]=$eid;
+                }
+                $rec['text']=implode(' ',array_column($rec['crop_words'],'text'));
+                $rec['crop_state']=$rec['word_ids']?'OCR_CANDIDATE_ONLY':'NO_OCR_WORDS_UNVERIFIED';
+            }elseif(!in_array($z['state'],['BUDGET_HOLD','OCR_EXECUTION_HOLD'],true))throw new RuntimeException('PI_CELL_VIEW_STATE_HOLD');
+            $rec['agreement']=$rec['text']===$base['text']&&$rec['word_ids']?'EXACT_TEXT_AGREEMENT':'DISTINCT_OR_UNRESOLVED_VIEW';
+            $out[]=$rec;
+        }
+        return ['state'=>'ALTERNATE_CANDIDATES_ONLY','cells'=>$out,'word_count'=>$den,'input_sha256'=>$a['input_sha256'],
+            'source_sha256'=>$table['source_sha256'],'page'=>$table['page'],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
 }

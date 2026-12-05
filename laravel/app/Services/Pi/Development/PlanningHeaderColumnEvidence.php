@@ -344,4 +344,43 @@ final class PlanningHeaderColumnEvidence
             'table_receipts'=>$receipts,'unbound_source_records'=>count($records)-$allocated,'referenced_source_records'=>$allocated];
     }
 
+
+    /** Bind target parent and explicit Satuan/Jumlah descendants in the same row.
+     * Year remains unresolved unless explicitly on the header. */
+    public function bindTargetPairs(array $view,array $base):array
+    {
+        if(($view['state']??null)!=='ALTERNATE_CANDIDATES_ONLY'||$view['source_sha256']!==$base['source_sha256']
+            ||$view['page']!==$base['page']||$view['input_sha256']!==$base['ocr_input_raster_sha256'])
+            throw new RuntimeException('PI_TARGET_PAIR_VIEW_HOLD');
+        $cells=$view['cells'];$norm=static fn($v)=>mb_strtoupper(trim(preg_replace('/\s+/u',' ',$v)),'UTF-8');
+        $pairs=[];
+        foreach($cells as $p){
+            if($norm($p['text'])!=='TARGET'||!$p['word_ids'])continue;
+            foreach($cells as $u)foreach($cells as $j){
+                if($norm($u['text'])!=='SATUAN'||$norm($j['text'])!=='JUMLAH'||!$u['word_ids']||!$j['word_ids'])continue;
+                if($u['row']!==$j['row']||$u['row']!==$p['row_end']+1||$u['column']!==$p['column']
+                    ||$j['column_end']!==$p['column_end']||$u['column_end']+1!==$j['column'])continue;
+                $pairs[]=[$p,$u,$j];
+            }
+        }
+        if(count($pairs)!==1)return ['state'=>'HEADER_BINDING_HOLD','pairs'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        [$p,$u,$j]=$pairs[0];$start=max($u['row_end'],$j['row_end'])+1;
+        foreach($cells as $c)if($c['row']===$start&&$c['column']===$p['column']&&$c['column_end']===$p['column_end']
+            &&preg_match('/\A\(\d+\)\z/D',$norm($c['text']))) {$start=$c['row_end']+1;break;}
+        $out=[];
+        for($r=$start;$r<=$base['rows'];$r++){
+            $find=static fn($header)=>array_values(array_filter($cells,static fn($c)=>$c['row']===$r&&$c['row_end']===$r
+                &&$c['column']===$header['column']&&$c['column_end']===$header['column_end']));
+            $uc=$find($u);$jc=$find($j);
+            if(count($uc)!==1||count($jc)!==1){$out[]=['row'=>$r,'state'=>'ROW_STRUCTURE_HOLD'];continue;}
+            $a=$uc[0];$b=$jc[0];
+            $ok=$a['word_ids']&&$b['word_ids']&&preg_match('/\A(?:PERSEN|INDEKS|UNIT|LAPORAN|DOKUMEN|PAKET|ORANG|KEGIATAN|%)\z/uD',$norm($a['text']))
+                &&preg_match('/\A-?\d+(?:,\d+)?\z/D',$b['text']);
+            $out[]=['row'=>$r,'state'=>$ok?'TARGET_POSITION_CANDIDATE':'UNIT_OR_VALUE_HOLD','unit_raw'=>$a['text'],'raw'=>$b['text'],
+                'unit_word_ids'=>$a['word_ids'],'value_word_ids'=>$b['word_ids'],'header_word_ids'=>array_merge($p['word_ids'],$u['word_ids'],$j['word_ids']),
+                'year_candidate'=>null,'indicator_binding'=>'NOT_ASSESSED','numeric_value'=>null];
+        }
+        return ['state'=>'TARGET_PAIRS_CANDIDATE_ONLY','pairs'=>$out,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
 }
