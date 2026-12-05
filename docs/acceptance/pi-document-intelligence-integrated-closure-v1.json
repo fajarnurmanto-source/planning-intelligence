@@ -1,7 +1,7 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
   "date": "2026-12-05",
-  "source": "7658393c6df533af8ab2410467eaf1821b33d821",
+  "source": "000a2e76313df01261b23d30745e988c78dc2312",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
   "state": "NOT_READY_FOR_PROTECTED_OWNER_CUTOVER",
   "groups": [
@@ -12,11 +12,12 @@
         "Native PDF, selected official scanned-page OCR, synthetic same-page hybrid and rotated raster",
         "Official supported Office and HTML samples; CSV/TSV JSON/XML source parsers and controls",
         "Real Metro 2026 complex XLSX acquired and read; 8954/8954 independent raw cells exact, 13 merge ranges.",
-        "Selected actual official complex HTML 173/173+99/99, existing parsers unchanged; isolated Windows visual capabilities qualified with pinned QA dependencies."
+        "Selected actual official complex HTML 173/173+99/99, existing parsers unchanged; isolated Windows visual capabilities qualified with pinned QA dependencies.",
+        "Real bounded official Aceh Barat CSV49/49, TSV56/56 and World Bank Indonesia JSON26/26, XML26/26 exact independent raw references, zero missing/extra."
       ],
       "blockers": [
-        "Protected Windows worker dependency/ACL preflight and owner acceptance; remaining unsupported routes explicitly HOLD.",
-        "External HSS/Jember/Medan access holds retained, not a reason to repeat accepted representative Metro and Sumedang."
+        "Exact protected owner-runtime integration and worker/ACL preflight; reconcile remaining mandatory A01–A15 edge/reference controls including invalid encoding and overlap before full closure.",
+        "Unsupported routes and external sources remain explicit HOLD; no exhaustive acquisition prerequisite."
       ]
     },
     {
@@ -63,11 +64,12 @@
         "Real Gunungkidul page83 persisted hash-addressed QA bundle, separate process replay exact, original SHA verified, 207 whole-page/145 cell OCR words,108 held, tamper rejected.",
         "Independent selected real workbook semantic reference and negative controls passed without numeric admission.",
         "Private tenant archive source integrated: original+catalogue hashes, role gates, replay, logical backup/restore and365day no-delete policy; focused36tests208assertionsPASS.",
-        "Hosted Linux private mode and symbolic-link control PASS; Windows regression PASS with explicit POSIX-only skip; real raster replay/tamper PASS."
+        "Hosted Linux private mode and symbolic-link control PASS; Windows regression PASS with explicit POSIX-only skip; real raster replay/tamper PASS.",
+        "Hosted authenticated Chrome actual Metro original archive upload/replay/download SHA/logical backup/restore and CSRF/public path/viewer/mobile controls PASS run47471659555."
       ],
       "blockers": [
-        "Archive browser real-document qualification: HOLD (run47471167822); HTML archive roundtrip not run.",
-        "Owner Windows ACL, scanning/rights, storage capacity/retention and recovery policy, independent backup/DR and protected runtime acceptance OPEN."
+        "Owner Windows ACL, rights/scanning, total capacity/retention policy and independent off-disk DR; protected integration/owner acceptance OPEN.",
+        "Real HTML archive roundtrip not performed; scope-specific independent controls and general accuracy remain bounded."
       ]
     }
   ],
@@ -187,13 +189,12 @@
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
     "complex_office": "PASS_REPRESENTATIVE_REAL_COMPLEX_XLSX",
     "archive_hardening": "HOSTED_POSIX_AND_WINDOWS_REGRESSION_PASS_ACL_OWNER_OPEN",
-    "archive_real_browser": "HOLD"
+    "archive_real_browser": "PASS_HOSTED_METRO_ORIGINAL_UPLOAD_DOWNLOAD_REPLAY_BACKUP_RESTORE",
+    "structured_real_formats": "PASS_CSV49_TSV56_JSON26_XML26"
   },
   "next_critical_path": [
-    "Consolidated regression on current source and API/UI real archive roundtrip with saved official bytes, including CSRF, RBAC, corruption, conflicts and backup restore.",
-    "Review storage security/Windows ACL, rights/scanning and operator retention/backup policy before protected deployment; current storage feature defaults disabled.",
-    "Finish remaining material narrative/cross-document semantic scope, representative closure reconciliation, then one protected bundle/staging/rollback and owner acceptance.",
-    "Do not repeat accepted Metro/scan/HTML scopes without source, dependency or contract change; retain p81 2/8 HOLD and Jateng semantic HOLD."
+    "Close remaining material M02 capability controls against A01–A15; use existing representative data and deterministic negatives; no repeated passed browser or corpus.",
+    "Prepare integrated M02–M05 source package and safe owner runtime preflight, close M04 narrative/reference and M05 operational security/DR gates. Protected deployment only by explicit authorization."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -538,6 +539,99 @@
       "Narrative/cross-document reference semantics",
       "Protected staging/deployment and owner acceptance"
     ],
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "browser_and_structured_closure_receipt": {
+    "source": "000a2e76313df01261b23d30745e988c78dc2312",
+    "browser_source": "fca9eb22458db3eea3f00a6bf7f9e89e8a5a73b2",
+    "browser_run": 47471659555,
+    "browser_job": 145521415807,
+    "browser_state": "PASS_HOSTED_REAL_ARCHIVE_BROWSER",
+    "verified_browser": [
+      "HTTP setup preflight needs_setup false",
+      "Authenticated browser upload pinned Metro 8954 fragments",
+      "Original download exact source SHA",
+      "Persisted replay",
+      "Logical backup/restore",
+      "Cross-site tokenless request rejected",
+      "Public-path denial",
+      "Unauthenticated access denied; viewer read allowed and backup forbidden",
+      "Mobile overflow check"
+    ],
+    "browser_boundary": "Hosted Chrome/Linux disposable Laravel/SQLite, not owner runtime. QA router/variables_order and generated QA key; no production auth changes. Logical backup not disaster recovery.",
+    "structured_source": "000a2e76313df01261b23d30745e988c78dc2312",
+    "structured_run": 47472077349,
+    "structured_job": 145522786078,
+    "structured_state": "PASS_ALL_FOUR_SELECTED_ORIGINALS",
+    "formats": [
+      {
+        "format": "csv",
+        "url": "https://data.acehbaratkab.go.id/dataset/19104495-f6a3-4409-8a3b-765e2b6e852a/resource/0d4af186-c106-44d6-a6b2-e214cae4ccee/download/data-dan-informasi-dibagipakaikan.csv",
+        "state": "EXACT_RAW_SCOPE_PASS",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "http": "200",
+        "curl_exit": 0,
+        "sha256": "7E86163041737C760A5F4EA9B2957D150304D7215632D5F2F8A4340EC43E6545",
+        "bytes": 628,
+        "expected": 49,
+        "actual": 49,
+        "exact": 49,
+        "missing": 0,
+        "extra": 0
+      },
+      {
+        "format": "tsv",
+        "url": "https://data.acehbaratkab.go.id/datastore/dump/0d4af186-c106-44d6-a6b2-e214cae4ccee?format=tsv",
+        "state": "EXACT_RAW_SCOPE_PASS",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "http": "200",
+        "curl_exit": 0,
+        "sha256": "72814321DE6505AB745EDE4EDA9EFAD288BD9B601B2D5A88E5C5E8D5109FBDC1",
+        "bytes": 638,
+        "expected": 56,
+        "actual": 56,
+        "exact": 56,
+        "missing": 0,
+        "extra": 0
+      },
+      {
+        "format": "json",
+        "url": "https://api.worldbank.org/v2/country/IDN/indicator/SP.POP.TOTL?date=2023:2024&format=json",
+        "state": "EXACT_RAW_SCOPE_PASS",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "http": "200",
+        "curl_exit": 0,
+        "sha256": "EFA3B36EFF0CECAE71F6BBFAE15E3DBDF70BFFA11446CBBE5CE16DDBA49A0237",
+        "bytes": 488,
+        "expected": 26,
+        "actual": 26,
+        "exact": 26,
+        "missing": 0,
+        "extra": 0
+      },
+      {
+        "format": "xml",
+        "url": "https://api.worldbank.org/v2/country/IDN/indicator/SP.POP.TOTL?date=2023:2024",
+        "state": "EXACT_RAW_SCOPE_PASS",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "http": "200",
+        "curl_exit": 0,
+        "sha256": "AC21D37725DE368BEC199E9E3D5C3105E1FFC70B334B1B827E91E9C031A4C5F4",
+        "bytes": 724,
+        "expected": 26,
+        "actual": 26,
+        "exact": 26,
+        "missing": 0,
+        "extra": 0
+      }
+    ],
+    "structured_boundary": "Python csv/json/DOM independent raw references from same acquired original bytes; JSON/XML tree not entire lexical catalogue, CSV/TSV distinct originals; no semantic certification. Aceh Barat open-data resource Creative Commons Attribution per published resource page; World Bank public API documented, actual licensing/rights per dataset not certified.",
+    "prior_runner_failure": "47471999814 Python string literal syntax failure corrected before acquisition; not an engine failure",
     "numeric_admission": 0,
     "production_admission": "DENIED"
   }

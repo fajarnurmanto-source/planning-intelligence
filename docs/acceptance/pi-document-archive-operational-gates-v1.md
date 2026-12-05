@@ -5,7 +5,7 @@ Status: NOT READY FOR PROTECTED OWNER CUTOVER. Storage feature defaults disabled
 ## Verified scope
 - Work checkpoint exact CI Windows/Linux 272 tests, 1977 assertions each.
 - Archive hardening: Linux 273 tests/1984 assertions; Windows 273 tests/1977 assertions, POSIX-only test skipped. Real raster replay/tamper run47470943746 successful.
-- Real browser original Metro: run47471167822, observed HOLD. Earlier failure was server/login readiness; current workflow uses repository public directory and temporary database.
+- Real browser original Metro: run47471659555 PASS; HTTP preflight, authenticated upload, 8954 fragments, original SHA, replay, logical backup/restore, cross-site CSRF, public-path and viewer controls, mobile. Earlier run47471167822 HTTP500 at setup-status. Isolated hosted QA only.
 - No legal/numeric/production admission.
 
 ## Mandatory owner gates before enabling
@@ -18,6 +18,6 @@ Status: NOT READY FOR PROTECTED OWNER CUTOVER. Storage feature defaults disabled
 | Backup | Same-disk logical copy is not disaster recovery. Approve separate protected backup destination, encryption/access policy, inventory, recovery point and restore drill. |
 | Recovery | Demonstrate exact source + catalogue hashes on independent restored media; preserve conflicting/corrupt existing targets for forensic review. |
 | Deployment | Explicit owner approval, current dependency/security manifest, backup/rollback, isolated staging, account/DB/config/launcher preservation, feature stays disabled until approval. |
-| Browser | Verify authenticated upload, raw download SHA, replay, backup/restore, unauthorized access, CSRF and viewport; do not mark pending or failed jobs PASS. |
+| Browser | Hosted Metro workflow47471659555 PASS for authenticated upload, raw download SHA, replay, backup/restore, unauthorized access, CSRF and viewport; owner operational browser still OPEN. |
 
 No source rights, full corpus accuracy, fiscal or legal authorization inferred. Narrative and generic cross-document semantics remain open.
