@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Qualify official scanned/hybrid documents (actual raster evidence and independent selected reference), rotation and mixed-region detection; diversify unseen PDF and real complex Office/HTML merged structure; strengthen M04/M05 evidence/semantic evaluation. Preserve 346/346 pinned Renja result; no repeated owner action or runtime deployment.",
+  "active_priority": "Qualify real complex table structures and unseen heterogeneous planning/fiscal corpus; connect M04 exact semantic relations across formats and M05 independent evidence evaluation. No repeat pinned Renja/owner tests; no local runtime deployment until package qualification.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -356,18 +356,17 @@
     "geometry": "EXISTING_COORDINATE_ENGINE_REUSED; redundant TSV superseded",
     "scope": "SOURCE_ONLY_NO_OWNER_DEPLOYMENT",
     "remaining": [
-      "official scanned/hybrid and unseen diverse real corpus",
-      "rotation and mixed-region detection",
-      "cross-page exact independent anchor/value reference and baseline tuple reconciliation over all pages",
-      "T01–T25 generic structural gaps; HTML/Office spans and nested tables",
-      "M04 semantic role, year, unit, missingness and conflict gates",
-      "M05 independent gold and integrated owner qualification"
+      "real complex Office/HTML spans and unseen heterogeneous PDF tables",
+      "real mixed native/raster regions and spatial text-region detection; OCR model/coordinate reproducibility",
+      "scanned table reconstruction and complete-page independent OCR accuracy",
+      "M04 semantic relation gold, context/conflict and exact missingness/locale guards",
+      "M05 integrated independent evidence evaluation and owner qualification"
     ],
     "acceptance": "OPEN_M02_M03_M04_M05",
     "new_dependencies": 0,
     "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
-    "qualification": "PINNED_RENJA_AND_OFFICE_HTML_SUPPORTED_SCOPE_PASS_FULL_PACKAGE_OPEN",
+    "qualification": "OFFICIAL_SCAN_SELECTED_REFERENCE_AND_HYBRID_ROTATION_FIXTURE_PASS_FULL_PACKAGE_OPEN",
     "visual_scope": "opt-in single raster, no automatic routing or rotation correction",
     "hybrid_window": "SOURCE_IMPLEMENTED; explicit windows up to 20 pages; OCR budget up to 4; separate evidence views; nonblank scanned regions not automatically detected",
     "cross_page": "SOURCE_INTEGRATED_SUPPLEMENT_ONLY; existing baseline tuples unchanged by design; real exact-window comparison and synthetic actual engine OCR CI pending",
@@ -589,6 +588,89 @@
         "XLSX sample has no merge ranges, DOCX only five supported fragments, HTML only one independently matched row; real complex merged/nested corpus remains OPEN",
         "HTML normalized DOM only; no visual CSS, no formula evaluation, no propagation; bounded explicit spans, malformed overlap HOLD",
         "Official scanned/hybrid, rotation, mixed-region detection and independent unseen PDF/semantic qualification remain OPEN"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "official_visual_receipt": {
+      "source": "cfccd959bcd00c060e8b5737ceea0c312525e372",
+      "regression_run": 47451299174,
+      "regression": "PASS_WINDOWS_LINUX",
+      "per_os": {
+        "tests": 260,
+        "assertions": 1830
+      },
+      "initial_visual_run": 47451299149,
+      "initial_visual_result": "FAIL_SAME_PAGE_FIXTURE_NATIVE_BOUNDS_ASSERTION",
+      "fixture_corrected_source": "c01a7f1f28bed4a35c4b132ceb5a8b57aab15dc1",
+      "visual_run": 47451508761,
+      "visual_result": "SUCCESS",
+      "native_scan_two_page_fixture": "PASS",
+      "same_page_hybrid_fixture": "PASS",
+      "rotation_enabled_fixture_selected_phrases": "PASS",
+      "orientation_engine": "TESSERACT_PSM1_OSD_ENABLED_UNVERIFIED_GENERAL_ACCURACY",
+      "routing": "OPT_IN_BOUNDED_SUBSTANTIAL_IMAGE_OBJECT_SIGNAL_NOT_SPATIAL_COVERAGE",
+      "languages": "IND_ENG_PRESENT_OSD_IF_ENABLED",
+      "official_fallback_source": "72720f157ed2ab2846ceb6f8414000d2903870ed",
+      "official_scan_run": 47451781910,
+      "official_scan_result": "SUCCESS_SELECTED_SCOPE",
+      "official": [
+        {
+          "id": "BANTUL-KEPBUP-175-2025",
+          "sha256": "2624FDF56FD49775F82222F32C0C55E9E0DDBF5BFFC8F916BE3EA2A5D45CF62F",
+          "bytes": 87879,
+          "pages": 10,
+          "page": 1,
+          "native_words": 194,
+          "ocr_phrase_hits": 2,
+          "native_phrase_hits": 2,
+          "phrase_count": 2,
+          "classification": "NATIVE_DUAL_VIEW_EXPLICIT_SELECTION",
+          "reference": "VISUAL_PREVIEW_SELECTED_PHRASES_NOT_PREPINNED"
+        },
+        {
+          "id": "BANTEN-PK-2022",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "curl_exit": 60
+        },
+        {
+          "id": "BADUNG-PK-2025",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "curl_exit": 28
+        },
+        {
+          "id": "TEMANGGUNG-DUKCAPIL-RENJA-2025",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "http": 400
+        },
+        {
+          "id": "TEMANGGUNG-DINKOPDAG-LKJIP-2025",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "http": 400
+        },
+        {
+          "id": "KUKAR-DP3A-PK-2025",
+          "sha256": "55CD057D486FC030F864807C93E35EAA6ACEEE9515160C1D2B2D3C239092B182",
+          "bytes": 20981516,
+          "pages": 63,
+          "page": 12,
+          "native_words": 0,
+          "image_objects": 2,
+          "substantial_image_objects": 1,
+          "ocr_phrase_hits": 2,
+          "native_phrase_hits": 0,
+          "phrase_count": 2,
+          "classification": "IMAGE_BEARING_NO_NATIVE_WORDS",
+          "reference": "PUBLIC_SEARCH_PREVIEW_SELECTED_PHRASES_NOT_BYTE_PINNED"
+        }
+      ],
+      "limitations": [
+        "Selected phrases only; no full-page/document OCR accuracy",
+        "Official scan reference from public search preview; screenshots unavailable, no reference pre-pinned to retrieved bytes",
+        "Rotation fixture proves selected phrase reading on one 90-degree raster, not certified orientation correction for arbitrary documents",
+        "Image-object presence and pixel dimensions only; no text-region localization or coverage claim",
+        "Language models verified present, bytes not pinned",
+        "Real complex scanned table reconstruction and cross-view equivalence remain OPEN"
       ],
       "numeric_admission": 0,
       "production_admission": "DENIED"

@@ -37,25 +37,25 @@
       "id": "A03",
       "scenario": "Scanned PDF",
       "method": "OCR adapter; page validation",
-      "status": "OPEN",
+      "status": "REAL_SAMPLE_PASS",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Actual Tesseract ind+eng and Poppler synthetic native/scanned hybrid PASS; official scanned/hybrid independent corpus, automatic mixed-region detection and rotation OPEN"
+      "latest_source_observation": "Official Kutai Kartanegara IKI DP3A 2025, 63-page original, physical p12 zero native words and substantial image object, OCR 2/2 selected phrase matches; public preview not independently byte pinned; full-page accuracy OPEN."
     },
     {
       "id": "A04",
       "scenario": "Hybrid PDF",
       "method": "Page-level routing; OCR adapter",
-      "status": "OPEN",
+      "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Actual Tesseract ind+eng and Poppler synthetic native/scanned hybrid PASS; official scanned/hybrid independent corpus, automatic mixed-region detection and rotation OPEN"
+      "latest_source_observation": "Actual same-page native/raster synthetic fixture routes by substantial image object; separate views, real Bantul explicit native+OCR selected phrase match, real mixed-region qualification OPEN."
     },
     {
       "id": "A05",
       "scenario": "Rotation",
       "method": "Orientation detection; coordinate transform",
-      "status": "OPEN",
+      "status": "CI_PASS_SYNTHETIC",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Orientation metadata exists; correction not implemented"
+      "latest_source_observation": "Actual 90-degree synthetic raster with PSM1 OSD enabled, two selected phrases match; arbitrary rotation correction/real corpus OPEN."
     },
     {
       "id": "A06",
@@ -118,7 +118,7 @@
       "method": "OCR; spatial reconstruction",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Opt-in PNG/JPEG OCR word boxes; image table reconstruction not yet qualified"
+      "latest_source_observation": "Official image-bearing scan reading selected phrase PASS; scanned table cell reconstruction and independent numeric/semantic reference remain OPEN."
     },
     {
       "id": "A14",
@@ -292,7 +292,7 @@
       "method": "OCR grid and text consensus",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "OCR candidate word boxes source; OCR grid/consensus open"
+      "latest_source_observation": "Official image-bearing scan reading selected phrase PASS; scanned table cell reconstruction and independent numeric/semantic reference remain OPEN."
     },
     {
       "id": "T21",
@@ -603,6 +603,89 @@
         "XLSX sample has no merge ranges, DOCX only five supported fragments, HTML only one independently matched row; real complex merged/nested corpus remains OPEN",
         "HTML normalized DOM only; no visual CSS, no formula evaluation, no propagation; bounded explicit spans, malformed overlap HOLD",
         "Official scanned/hybrid, rotation, mixed-region detection and independent unseen PDF/semantic qualification remain OPEN"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "official_visual_receipt": {
+      "source": "cfccd959bcd00c060e8b5737ceea0c312525e372",
+      "regression_run": 47451299174,
+      "regression": "PASS_WINDOWS_LINUX",
+      "per_os": {
+        "tests": 260,
+        "assertions": 1830
+      },
+      "initial_visual_run": 47451299149,
+      "initial_visual_result": "FAIL_SAME_PAGE_FIXTURE_NATIVE_BOUNDS_ASSERTION",
+      "fixture_corrected_source": "c01a7f1f28bed4a35c4b132ceb5a8b57aab15dc1",
+      "visual_run": 47451508761,
+      "visual_result": "SUCCESS",
+      "native_scan_two_page_fixture": "PASS",
+      "same_page_hybrid_fixture": "PASS",
+      "rotation_enabled_fixture_selected_phrases": "PASS",
+      "orientation_engine": "TESSERACT_PSM1_OSD_ENABLED_UNVERIFIED_GENERAL_ACCURACY",
+      "routing": "OPT_IN_BOUNDED_SUBSTANTIAL_IMAGE_OBJECT_SIGNAL_NOT_SPATIAL_COVERAGE",
+      "languages": "IND_ENG_PRESENT_OSD_IF_ENABLED",
+      "official_fallback_source": "72720f157ed2ab2846ceb6f8414000d2903870ed",
+      "official_scan_run": 47451781910,
+      "official_scan_result": "SUCCESS_SELECTED_SCOPE",
+      "official": [
+        {
+          "id": "BANTUL-KEPBUP-175-2025",
+          "sha256": "2624FDF56FD49775F82222F32C0C55E9E0DDBF5BFFC8F916BE3EA2A5D45CF62F",
+          "bytes": 87879,
+          "pages": 10,
+          "page": 1,
+          "native_words": 194,
+          "ocr_phrase_hits": 2,
+          "native_phrase_hits": 2,
+          "phrase_count": 2,
+          "classification": "NATIVE_DUAL_VIEW_EXPLICIT_SELECTION",
+          "reference": "VISUAL_PREVIEW_SELECTED_PHRASES_NOT_PREPINNED"
+        },
+        {
+          "id": "BANTEN-PK-2022",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "curl_exit": 60
+        },
+        {
+          "id": "BADUNG-PK-2025",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "curl_exit": 28
+        },
+        {
+          "id": "TEMANGGUNG-DUKCAPIL-RENJA-2025",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "http": 400
+        },
+        {
+          "id": "TEMANGGUNG-DINKOPDAG-LKJIP-2025",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "http": 400
+        },
+        {
+          "id": "KUKAR-DP3A-PK-2025",
+          "sha256": "55CD057D486FC030F864807C93E35EAA6ACEEE9515160C1D2B2D3C239092B182",
+          "bytes": 20981516,
+          "pages": 63,
+          "page": 12,
+          "native_words": 0,
+          "image_objects": 2,
+          "substantial_image_objects": 1,
+          "ocr_phrase_hits": 2,
+          "native_phrase_hits": 0,
+          "phrase_count": 2,
+          "classification": "IMAGE_BEARING_NO_NATIVE_WORDS",
+          "reference": "PUBLIC_SEARCH_PREVIEW_SELECTED_PHRASES_NOT_BYTE_PINNED"
+        }
+      ],
+      "limitations": [
+        "Selected phrases only; no full-page/document OCR accuracy",
+        "Official scan reference from public search preview; screenshots unavailable, no reference pre-pinned to retrieved bytes",
+        "Rotation fixture proves selected phrase reading on one 90-degree raster, not certified orientation correction for arbitrary documents",
+        "Image-object presence and pixel dimensions only; no text-region localization or coverage claim",
+        "Language models verified present, bytes not pinned",
+        "Real complex scanned table reconstruction and cross-view equivalence remain OPEN"
       ],
       "numeric_admission": 0,
       "production_admission": "DENIED"
