@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/pi-renja-real-corpus.yml'
       - 'scripts/pi-renja-logical-acceptance.php'
+      - 'scripts/pi-renja-internal-reference-qualification.php'
+      - 'laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php'
       - 'scripts/pi-coordinate-benchmark.php'
       - 'laravel/app/Services/Pi/Development/PdfVectorTableGeometry.php'
       - 'laravel/app/Services/Pi/Development/PdfVectorGridEvidence.php'
@@ -56,6 +58,8 @@ jobs:
           set -eu
           php scripts/pi-coordinate-benchmark.php "$RUNNER_TEMP/renja.pdf" 481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368 141 > "$RUNNER_TEMP/pi-renja-receipt.json"
           php scripts/pi-renja-logical-acceptance.php "$RUNNER_TEMP/pi-renja-receipt.json"
+      - name: Independent selected internal table reference qualification
+        run: php scripts/pi-renja-internal-reference-qualification.php "$RUNNER_TEMP/renja.pdf"
       - name: Verify bounded Renja page window against full baseline tuples
         run: |
           set -eu

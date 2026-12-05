@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Distinct real Jateng representation qualified; raster original profile showed no demonstrated improvement, hold ambiguous numbering band and compare physical rows. Qualify explicit internal references; preserve p83 and existing baseline. Owner parity/worker/security/ACL/rights/DR acceptance still open.",
+  "active_priority": "Internal reference synthetic controls and raster numbering HOLD pass; qualify real two selected Renja references and tenant archive integration. Preserve unsupported OCR cases as explicit HOLD; do not repeatedly tune one document or expand corpus arbitrarily. Consolidate actual owner read-only parity/worker and storage policies, staged acceptance. No protected mutation.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -630,6 +630,41 @@
         "p81_original": "0/8 ordinal due numbering band shift; physical observations retained, no improved qualification",
         "p83": "6/6 PASS",
         "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m04_internal_reference_receipt": {
+      "source": "84a63b62001a24676cf25c7424984d2edd7e08cf",
+      "regression": {
+        "run": 47486706991,
+        "linux": {
+          "tests": 289,
+          "assertions": 2125
+        },
+        "windows": {
+          "tests": 289,
+          "assertions": 2118,
+          "skipped": 1
+        },
+        "state": "PASS"
+      },
+      "raster": {
+        "run": 47486706993,
+        "p81_cleaned": "2/8",
+        "p81_original": "NUMBERING_BAND_REVIEW_HOLD_NO_SHIFT",
+        "p83": "6/6",
+        "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
+      },
+      "durable": {
+        "run": 47486706967,
+        "jateng": "44/44 ORIGINAL_MATCH",
+        "jember": "HTTP403_HOLD"
+      },
+      "office": {
+        "run": 47486707015,
+        "metro": "8954/8954,13 merges PASS",
+        "real_semantic": "HTTP403_HOLD"
       },
       "numeric_admission": 0,
       "production_admission": "DENIED"

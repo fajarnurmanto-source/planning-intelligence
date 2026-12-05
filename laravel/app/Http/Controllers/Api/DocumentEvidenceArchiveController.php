@@ -85,7 +85,17 @@ final class DocumentEvidenceArchiveController extends Controller
     }
     public function show(Request $r,DocumentEvidenceReplay $s,string $id)
     {
-        try{return response()->json($s->inspectDocument($this->root($r),$id,$r->boolean('replay')))->header('Cache-Control','private, no-store');}
+        try{
+            $result=$s->inspectDocument($this->root($r),$id,$r->boolean('replay'));
+            if($r->boolean('references')){
+                // Read-only analysis of the verified tenant archive. Never
+                // rewrite the immutable catalogue or request external data.
+                $result['internal_table_references']=$result['format']==='pdf'
+                    ?(new \App\Services\Pi\Development\PlanningNarrativeStructure)->tableReferences($result['catalogue'])
+                    :['state'=>'FORMAT_SCOPE_HOLD','relations'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            }
+            return response()->json($result)->header('Cache-Control','private, no-store');
+        }
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_INTEGRITY_OR_ACCESS_HOLD','numeric_admission'=>0,'production_admission'=>'DENIED'],409);}
     }
     public function backup(Request $r,DocumentEvidenceReplay $s,string $id)

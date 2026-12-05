@@ -84,4 +84,17 @@ final class PlanningNarrativeStructureTest extends TestCase
         (new PlanningNarrativeStructure)->tableReferences($c);
     }
 
+    public function test_same_page_forward_reference_recovers_without_chapter_and_excludes_unrelated_caption():void
+    {
+        $c=$this->catalogue("Narasi pelaksanaan program pembangunan daerah tahun ini.\nCapaian indikator terdapat dalam Tabel 2.3\nberikut:\n\nTabel 2.3 Indikator kinerja pembangunan daerah\nData indikator dan satuan target tahunan.\nSebagaimana Tabel 3.1 berikut:\nKalimat lain yang bukan penghubung.\nTabel 3.1 Indikator layanan daerah\n\f",1);
+        $r=(new PlanningNarrativeStructure)->tableReferences($c);
+        self::assertSame(['EXPLICIT_TABLE_REFERENCE_CANDIDATE','CAPTION_CONTEXT_HOLD'],array_column($r['relations'],'state'));
+        self::assertSame('EXPLICIT_FORWARD_SAME_PAGE_ADJACENT_CAPTION',$r['relations'][0]['binding_basis']);
+        self::assertSame('pdf#page=1/line=5',$r['relations'][0]['targets'][0]['locator']);
+        self::assertSame('UNRESOLVED',$r['relations'][1]['binding_basis']);
+        self::assertSame(0,$r['numeric_admission']);
+        $contents=$this->catalogue("DAFTAR TABEL\nSebagaimana Tabel 3.1 berikut:\nTabel 3.1 Indikator pembangunan daerah\nDaftar judul tabel rencana pembangunan daerah.\n\f",1);
+        self::assertSame([],(new PlanningNarrativeStructure)->tableReferences($contents)['relations']);
+    }
+
 }

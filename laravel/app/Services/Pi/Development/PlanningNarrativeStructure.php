@@ -124,8 +124,18 @@ final class PlanningNarrativeStructure
     public function tableReferences(array $c):array
     {
         $structure=$this->build($c);
-        $index=[];$mentions=[];$relations=[];
+        $index=[];$positions=[];$mentions=[];$relations=[];$blockedPages=[];
         $key=static fn(string $label):string=>'TABEL '.$label;
+        $page=static fn(array $r):int=>(int)explode('/',substr($r['locator'],9),2)[0];
+        $clean=static fn(array $r):bool=>($r['metadata']['page_quality']??null)==='UNVERIFIED_TEXT_AVAILABLE'
+            &&!PdfCoordinateEvidence::encodingSignals($r['text']);
+        // Do not infer body from the absence of a TOC marker on an individual line.
+        // A known contents or outline page is unavailable to the local fallback.
+        foreach($structure['line_assignments'] as $i=>$a){
+            $r=$c['records'][$i];$positions[$r['evidence_id']]=$i;
+            if(in_array($a['kind'],['CONTENTS_HEADING','CONTENTS_TEXT','OUTLINE_TEXT'],true))
+                $blockedPages[$page($r)]=true;
+        }
         foreach($structure['line_assignments'] as $i=>$assignment){
             $r=$c['records'][$i];$raw=$r['text'];
             if($assignment['kind']==='TABLE_CAPTION_CANDIDATE'
@@ -135,23 +145,49 @@ final class PlanningNarrativeStructure
                     'text_sha256'=>$r['text_sha256'],'caption_raw'=>$raw,
                     'context_candidate'=>$assignment['context_candidate']];
             }
-            if($assignment['kind']!=='NARRATIVE'||$assignment['context_candidate']===null)continue;
-            // Explicit cue required; a bare mention or caption is not a link.
-            preg_match_all('/\b(?:lihat|pada|dalam|merujuk\h+pada|sebagaimana\h+(?:tercantum|disajikan|ditunjukkan)\h+(?:pada|dalam))\h+Tabel\h+(\d{1,2}(?:\.\d{1,3}){1,3})(?![\d.]|\h*[-–]\h*\d)/iu',$raw,$hits,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
+            $global=$assignment['kind']==='NARRATIVE'&&$assignment['context_candidate']!==null;
+            $local=in_array($assignment['kind'],['NARRATIVE','TABLE_LAYOUT_CANDIDATE','UNCLASSIFIED_TEXT'],true)
+                &&!isset($blockedPages[$page($r)])&&$clean($r);
+            if(!$global&&!$local)continue;
+            // "Sebagaimana Tabel ..." is a real explicit cue in planning
+            // documents. Local fallback additionally requires a following caption.
+            preg_match_all('/\b(?:lihat|pada|dalam|merujuk\h+pada|sebagaimana(?:\h+(?:tercantum|disajikan|ditunjukkan)\h+(?:pada|dalam))?)\h+Tabel\h+(\d{1,2}(?:\.\d{1,3}){1,3})(?![\d.]|\h*[-–]\h*\d)/iu',$raw,$hits,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
             foreach($hits as $m){
                 if(count($mentions)>=10000)throw new RuntimeException('PI_PLAN_TABLE_REFERENCE_LIMIT_HOLD');
+                $tail=substr($raw,$m[0][1]+strlen($m[0][0]));
+                $forward=$local&&preg_match('/\A\h*(?:berikut\h*:?)?\h*\z/iuD',$tail)===1;
+                if(!$global&&!$forward)continue;
                 $mentions[]=['label'=>$key($m[1][0]),'citation_raw'=>$m[0][0],
                     'character_offset'=>mb_strlen(substr($raw,0,$m[0][1]),'UTF-8'),
                     'source_evidence_id'=>$r['evidence_id'],'source_locator'=>$r['locator'],
-                    'source_text_sha256'=>$r['text_sha256']];
+                    'source_text_sha256'=>$r['text_sha256'],'global_context'=>$global,'forward_caption'=>$forward];
             }
         }
         foreach($mentions as $m){
-            $targets=$index[$m['label']]??[];
+            $targets=$index[$m['label']]??[];$local=false;
+            if(count($targets)===1&&$m['forward_caption']){
+                $a=$positions[$m['source_evidence_id']];$b=$positions[$targets[0]['evidence_id']];
+                $p=$page($c['records'][$a]);
+                // Adjacent same-page caption, allowing only blank lines or a
+                // wrapped "berikut:" connector. Never skip another content line.
+                $local=$b>$a&&$b-$a<=6&&$page($c['records'][$b])===$p&&!isset($blockedPages[$p]);
+                if($local)for($i=$a+1;$i<$b;$i++){
+                    $r=$c['records'][$i];
+                    if(!$clean($r)||$page($r)!==$p||!preg_match('/\A\h*(?:berikut\h*:?)?\h*\z/iuD',$r['text'])){
+                        $local=false;break;
+                    }
+                }
+            }
+            // Non-global local observations that do not establish adjacency
+            // remain explicit HOLD; do not present them as a resolved link.
             $state=count($targets)===0?'UNRESOLVED_CAPTION_HOLD':
                 (count($targets)>1?'AMBIGUOUS_CAPTION_HOLD':
-                ($targets[0]['context_candidate']===null?'CAPTION_CONTEXT_HOLD':'EXPLICIT_TABLE_REFERENCE_CANDIDATE'));
-            $relations[]=$m+['targets'=>$targets,'state'=>$state,'relation_admission'=>'NOT_PERFORMED'];
+                ($local||($m['global_context']&&$targets[0]['context_candidate']!==null)?
+                    'EXPLICIT_TABLE_REFERENCE_CANDIDATE':'CAPTION_CONTEXT_HOLD'));
+            $basis=$local?'EXPLICIT_FORWARD_SAME_PAGE_ADJACENT_CAPTION':
+                ($m['global_context']&&$state==='EXPLICIT_TABLE_REFERENCE_CANDIDATE'?'EXPLICIT_NARRATIVE_CONTEXT_UNIQUE_CAPTION':'UNRESOLVED');
+            unset($m['global_context'],$m['forward_caption']);
+            $relations[]=$m+['targets'=>$targets,'state'=>$state,'binding_basis'=>$basis,'relation_admission'=>'NOT_PERFORMED'];
         }
         return ['schema'=>'PI_INTERNAL_TABLE_REFERENCES_V1','source_sha256'=>$c['source_sha256'],
             'scope'=>'EXPLICIT_NARRATIVE_CUE_AND_NUMBERED_TABLE_CAPTION_ONLY',

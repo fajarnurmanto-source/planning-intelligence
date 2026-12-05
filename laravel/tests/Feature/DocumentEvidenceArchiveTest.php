@@ -144,4 +144,15 @@ final class DocumentEvidenceArchiveTest extends TestCase
   $this->getJson('/api/document-evidence/'.$a['bundle_id'])->assertOk();
  }
 
+ public function test_reference_request_preserves_non_pdf_archive_and_tenant_boundary():void {
+  $this->setupArchive();$a=$this->upload()->assertCreated()->json();$id=$a['bundle_id'];
+  $this->getJson('/api/document-evidence/'.$id.'?references=1')->assertOk()
+    ->assertJsonPath('internal_table_references.state','FORMAT_SCOPE_HOLD')
+    ->assertJsonCount(0,'internal_table_references.relations')
+    ->assertJsonPath('internal_table_references.numeric_admission',0);
+  $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertOk()->assertJsonPath('state','REPLAY_MATCH');
+  $this->actingAs(User::factory()->create(['tenant_id'=>'OTHER','role'=>'institution_admin']));
+  $this->getJson('/api/document-evidence/'.$id.'?references=1')->assertForbidden();
+ }
+
 }
