@@ -21,6 +21,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          # The canonical source rehearsal verifies historical baseline blobs.
+          fetch-depth: 0
       - name: Qualify bundled Windows PHP extensions
         if: runner.os == 'Windows'
         shell: pwsh
@@ -80,6 +82,7 @@ jobs:
         run: |
           python -B ../scripts/pi-document-package-parity-readonly.py --self-test
           python -B ../scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA"
+          python -B ../scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --hosted-rehearsal
       - name: Frontend regression
         run: |
           node --test tests/frontend/*.test.cjs tests/js/*.test.cjs

@@ -202,8 +202,9 @@
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
-    "owner_package_scope": "SOURCE_CENSUS_RECONCILED_READONLY_PREFLIGHT_CANDIDATE_PENDING_CI",
-    "m04_provincial_period_semantics": "PASS_BOUNDED_SYNTHETIC_REAL_SOURCE_VERSION_HOLD"
+    "owner_package_scope": "HOSTED_CANDIDATE_PINS_PASS_OWNER_PARITY_OPEN",
+    "m04_provincial_period_semantics": "PASS_BOUNDED_SYNTHETIC_REAL_SOURCE_VERSION_HOLD",
+    "owner_package_staging": "HOSTED_EXACT_SOURCE_REHEARSAL_IMPLEMENTED_PENDING_CI"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -1444,9 +1445,31 @@
     "preflight": {
       "script": "scripts/pi-document-package-parity-readonly.py",
       "mode": "READ_ONLY_NON_ATOMIC",
-      "candidate_pin_check": "PENDING_CI",
+      "candidate_pin_check": "PASS_LINUX_WINDOWS_47484772008",
       "owner_parity": "NOT_EXECUTED",
-      "security_boundary": "Exact owner SHA256 and target bytes independently compared; current target Laravel13.44.1, Symfony http-foundation/http-kernel/mailer/routing8.1.12; prior security reference fetch unavailable; no lock replacement or assumed owner equality."
+      "security_boundary": "Exact owner SHA256 and target bytes independently compared; current target Laravel13.44.1, Symfony http-foundation/http-kernel/mailer/routing8.1.12; prior security reference fetch unavailable; no lock replacement or assumed owner equality.",
+      "receipt": {
+        "source": "fb980bb1c561d0e46214a8369e988781dec937a0",
+        "run": 47484772008,
+        "state": "SUCCESS",
+        "linux": {
+          "tests": 288,
+          "assertions": 2116
+        },
+        "windows": {
+          "tests": 288,
+          "assertions": 2109,
+          "skipped": 1
+        },
+        "candidate_scope": 48,
+        "pin_check": "MATCH_BOTH_OS",
+        "self_test": "PASS_BOTH_OS",
+        "owner_runtime": "NOT_ACCESSED"
+      }
+    },
+    "rehearsal": {
+      "state": "SOURCE_CANDIDATE_PENDING_CI",
+      "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover."
     }
   },
   "m04_provincial_period_receipt": {

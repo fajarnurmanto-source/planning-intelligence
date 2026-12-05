@@ -1,4 +1,6 @@
-"""Read-only Document Intelligence package parity; never stage or deploy.
+"""Read-only Document Intelligence package parity; no owner staging or deployment.
+An explicit hosted-CI-only rehearsal stages exact source bytes and tests rollback
+inside a new disposable runner directory, never in an owner path.
 
 The existing integrated closure matrix is the sole source of the expected
 scope. Exact Git blob identity (and byte-equivalent LF/CRLF variants) is
@@ -190,6 +192,159 @@ def observe(repo, head, root=None):
                    "worker_binding_acl_rights_dr": "NOT_ASSESSED"}, 3 if hold else 0
 
 
+def rehearsal(repo, head):
+    require(os.environ.get("GITHUB_ACTIONS") == "true"
+            and os.environ.get("RUNNER_TEMP"), "HOSTED_REHEARSAL_ONLY_HOLD")
+    tmp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    require(tmp.is_dir() and tmp != repo and tmp not in repo.parents and repo not in tmp.parents,
+            "HOSTED_REHEARSAL_ROOT_HOLD")
+    require(checked_path(tmp) is not None, "HOSTED_REHEARSAL_ROOT_HOLD")
+    scope, entries, pins = inspect_candidate(repo, head)
+    security = {"laravel/composer.json", "laravel/composer.lock"}
+    # Resolve exact Git baseline bytes; never synthesize missing historical source.
+    # Composer security entries are observed only, not part of the write plan.
+    before = {}
+    planned = []
+    for e in entries:
+        name = e["path"]
+        if name in security:
+            before[name] = pins[name]  # disposable protected sentinel, not owner bytes
+            continue
+        base = e["baseline_git_blob"]
+        if base is not None:
+            b = git(repo, "cat-file", "blob", base)
+            require(len(b) <= MAX_FILE and blob_id(b) == base, "HISTORICAL_BASELINE_PIN_HOLD")
+            # Verify the recorded ref actually points to that exact blob.
+            ref = e["baseline_reference"]
+            require(HEX40.fullmatch(ref) is not None
+                    and git(repo, "rev-parse", ref + ":" + name).decode().strip() == base,
+                    "HISTORICAL_BASELINE_REF_HOLD")
+            before[name] = b
+        else:
+            ref = e["baseline_reference"]
+            require(HEX40.fullmatch(ref) is not None, "HISTORICAL_BASELINE_REF_HOLD")
+            # The ref must be locally available; distinguish absent path from
+            # missing commit or repository object.
+            require(git(repo, "rev-parse", ref + "^{commit}").decode().strip() == ref,
+                    "HISTORICAL_BASELINE_REF_HOLD")
+            tree = git(repo, "ls-tree", ref, "--", name)
+            require(not tree, "HISTORICAL_ADDITION_CONFLICT_HOLD")
+        if base != e["target_git_blob"]:
+            planned.append(name)
+    # Dependency sources and adapters before routes. No Composer write.
+    planned.sort(key=lambda n: (n.startswith("laravel/routes/"), n))
+    require(planned and not security.intersection(planned), "REHEARSAL_PLAN_HOLD")
+    protected = {
+        "laravel/.env": b"SYNTHETIC_TEST_ONLY\n",
+        "laravel/database/database.sqlite": b"SYNTHETIC_DATABASE_SENTINEL",
+        "laravel/vendor/composer/installed.php": b"SYNTHETIC_VENDOR_SENTINEL",
+        "launcher/BUKA-PI-HIDDEN.vbs": b"SYNTHETIC_LAUNCHER_SENTINEL",
+        "laravel/storage/app/private/retained.bin": b"SYNTHETIC_RETAINED_EVIDENCE",
+    }
+    require(not (set(protected) & set(pins)), "PROTECTED_SCOPE_HOLD")
+    before.update(protected)
+
+    def sha(b):
+        return hashlib.sha256(b).hexdigest()
+
+    def inventory(root):
+        actual = {}
+        for p in root.rglob("*"):
+            require(checked_path(root, p.relative_to(root).as_posix()) is not None,
+                    "REHEARSAL_INVENTORY_PATH_HOLD")
+            if p.is_file():
+                actual[p.relative_to(root).as_posix()] = sha(p.read_bytes())
+        return actual
+
+    def put(root, name, data):
+        p = root.joinpath(*PurePosixPath(name).parts)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        # All roots here are freshly created, isolated runner fixtures.
+        require(checked_path(root, p.parent.relative_to(root).as_posix()) is not None,
+                "REHEARSAL_PARENT_HOLD")
+        require(not p.exists() or checked_path(root, name) is not None,
+                "REHEARSAL_TARGET_HOLD")
+        temp = p.with_name(p.name + ".pi-pending")
+        with temp.open("xb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp, p)
+        require(sha(p.read_bytes()) == sha(data), "REHEARSAL_WRITE_PIN_HOLD")
+
+    initial = {n: sha(b) for n, b in before.items()}
+    wanted = initial | {n: sha(pins[n]) for n in planned}
+    failures = sorted({1, max(1, len(planned)//2), len(planned)})
+    with tempfile.TemporaryDirectory(prefix="pi-doc-package-", dir=tmp) as temp:
+        work = Path(temp)
+        stage = work / "stage"
+        stage.mkdir()
+        # Stage the actual exact payload; immutable manifest is the existing
+        # canonical scope, not a second deployment ledger.
+        for name in planned:
+            put(stage, name, pins[name])
+        require(inventory(stage) == {n: sha(pins[n]) for n in planned},
+                "REHEARSAL_STAGE_PIN_HOLD")
+        for fault in [*failures, 0]:
+            live = work / ("fixture-" + str(fault))
+            backup = work / ("backup-" + str(fault))
+            live.mkdir()
+            backup.mkdir()
+            for name, data in before.items():
+                put(live, name, data)
+            require(inventory(live) == initial, "REHEARSAL_FIXTURE_PIN_HOLD")
+            applied = []
+            try:
+                for name in planned:
+                    data = read_safe(stage, name)
+                    require(data is not None and data == pins[name], "REHEARSAL_STAGE_DRIFT_HOLD")
+                    old = read_safe(live, name)
+                    require(old == before.get(name), "REHEARSAL_BASELINE_DRIFT_HOLD")
+                    if old is not None:
+                        put(backup, name, old)
+                    # Track intent before replacement so an unexpected error is
+                    # also rolled back within this disposable fixture.
+                    applied.append(name)
+                    put(live, name, data)
+                    if fault and len(applied) == fault:
+                        raise InterruptedError("REHEARSAL_INJECTED_FAILURE")
+                require(fault == 0 and inventory(live) == wanted, "REHEARSAL_APPLIED_SCOPE_HOLD")
+            except Exception as exc:
+                for name in reversed(applied):
+                    p = live.joinpath(*PurePosixPath(name).parts)
+                    if name in before:
+                        b = read_safe(backup, name)
+                        require(b == before[name], "REHEARSAL_BACKUP_PIN_HOLD")
+                        put(live, name, b)
+                    elif p.exists():
+                        require(read_safe(live, name) == pins[name], "REHEARSAL_ROLLBACK_CONFLICT_HOLD")
+                        p.unlink()
+                require(inventory(live) == initial, "REHEARSAL_ROLLBACK_SCOPE_HOLD")
+                if not isinstance(exc, InterruptedError) or str(exc) != "REHEARSAL_INJECTED_FAILURE":
+                    raise
+        # Security target hash is observable without reading the owner lock.
+        security_result = {}
+        for name in sorted(security):
+            key = "composer_json_sha256" if name.endswith(".json") else "composer_lock_sha256"
+            target = sha(pins[name])
+            recorded = scope["security_owner_expected"][key]
+            security_result[name] = {
+                "target_sha256": target, "recorded_owner_sha256": recorded,
+                "state": "RECORDED_HASH_MATCH" if target == recorded else "RECORDED_HASH_DIFFERS_HOLD",
+                "owner_current": "NOT_OBSERVED", "mutation": "NONE",
+            }
+    return {
+        "state": "HOSTED_SOURCE_STAGING_ROLLBACK_PASS", "source_head": head,
+        "source_candidate": scope["source_candidate"], "scope_count": len(entries),
+        "staged_files": len(planned), "staged_bytes": sum(len(pins[n]) for n in planned),
+        "rollback_after_writes": failures, "protected_sentinels": len(protected) + len(security),
+        "security": security_result, "scope": "EXACT_GIT_SOURCE_OVERLAY_DISPOSABLE_FIXTURE_ONLY",
+        "owner_runtime": "NOT_ACCESSED", "owner_staging": "NOT_PERFORMED",
+        "process_interruption_recovery": "NOT_ASSESSED",
+        "deployment": "NOT_AUTHORIZED", "numeric_admission": 0, "production_admission": "DENIED",
+    }
+
+
 def self_test():
     a, b = b"baseline\n", b"target\n"
     e = {"path": "laravel/app/Example.php", "baseline_git_blob": blob_id(a), "target_git_blob": blob_id(b)}
@@ -227,6 +382,8 @@ def main():
     p.add_argument("--expected-head")
     p.add_argument("--owner-root", type=Path, help="Absolute existing directory containing laravel and scripts")
     p.add_argument("--self-test", action="store_true")
+    p.add_argument("--hosted-rehearsal", action="store_true",
+                   help="Exact source staging and rollback in disposable hosted CI only")
     args = p.parse_args()
     if args.self_test:
         self_test()
@@ -234,7 +391,11 @@ def main():
     try:
         require(args.expected_head is not None, "HEAD_PIN_REQUIRED")
         repo = Path(__file__).resolve().parent.parent
-        result, code = observe(repo, args.expected_head, args.owner_root)
+        if args.hosted_rehearsal:
+            require(args.owner_root is None, "REHEARSAL_OWNER_ROOT_FORBIDDEN")
+            result, code = rehearsal(repo, args.expected_head), 0
+        else:
+            result, code = observe(repo, args.expected_head, args.owner_root)
         print(json.dumps(result, indent=2))
         return code
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:

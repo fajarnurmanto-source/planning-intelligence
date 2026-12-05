@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Reconcile exact 48-file source scope and owner security lock; qualify read-only package preflight, resolve material real semantic/raster HOLDs, then integrated staging/rollback and explicit owner acceptance. Reuse existing qualified evidence; no repeated passing corpus solely for closure.",
+  "active_priority": "Qualify exact historical source overlay and rollback rehearsal using existing canonical 48-file census. Resolve real semantic/raster holds, owner parity/security/worker binding/ACL/rights/DR and integrated protected acceptance. No owner mutation.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -493,8 +493,26 @@
     "owner_package_preflight": {
       "source_candidate": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
       "script": "scripts/pi-document-package-parity-readonly.py",
-      "state": "CANDIDATE_PENDING_CI",
-      "owner_runtime": "NOT_ACCESSED"
+      "state": "PASS_HOSTED_CANDIDATE_SCOPE_OWNER_PARITY_OPEN",
+      "owner_runtime": "NOT_ACCESSED",
+      "receipt": {
+        "source": "fb980bb1c561d0e46214a8369e988781dec937a0",
+        "run": 47484772008,
+        "state": "SUCCESS",
+        "linux": {
+          "tests": 288,
+          "assertions": 2116
+        },
+        "windows": {
+          "tests": 288,
+          "assertions": 2109,
+          "skipped": 1
+        },
+        "candidate_scope": 48,
+        "pin_check": "MATCH_BOTH_OS",
+        "self_test": "PASS_BOTH_OS",
+        "owner_runtime": "NOT_ACCESSED"
+      }
     }
   },
   "delivery_optimization": {
