@@ -411,7 +411,7 @@ final class DocumentEvidenceCatalogue
                 'raster_sha256'=>$raster,'width'=>$width,'height'=>$height,'word_count'=>count($fragments),
                 'state'=>$inventory['state'],'engine_version'=>$inventory['engine_version']??null,
                 'language'=>$inventory['language']??null,'language_model_pin'=>$inventory['language_model_pin']??'NOT_VERIFIED',
-                'rotation_correction'=>'NOT_PERFORMED','table_reconstruction'=>'NOT_PERFORMED',
+                'rotation_correction'=>$inventory['rotation_correction']??'NOT_PERFORMED','page_segmentation_mode'=>$inventory['page_segmentation_mode']??null,'table_reconstruction'=>'NOT_PERFORMED',
                 'ocr_accuracy'=>'NOT_ASSESSED','coordinate_space'=>'RASTER_PIXELS'];
         }else{throw new RuntimeException('PI_DOC_CATALOGUE_SCHEMA_HOLD');}
         return [

@@ -440,4 +440,20 @@ final class PdfCoordinateEvidenceTest extends TestCase
         self::assertNull($s->bindVectorCell($c,[$h[1],$h[2]],$words)['year_candidate']);
     }
 
+
+    public function test_pdf_image_probe_distinguishes_masks_and_substantial_objects():void
+    {
+        $s=new \App\Services\Pi\Development\VisualDocumentEvidence;
+        $raw="page num type width height color comp bpc enc interp object ID x-ppi y-ppi size ratio\n-----------------\n"
+            ." 51 0 image 1200 900 rgb 3 8 image no 1 0 150 150 5K 1%\n"
+            ." 52 1 smask 1200 900 gray 1 8 image no 2 0 150 150 5K 1%\n"
+            ." 52 2 image 100 100 rgb 3 8 image no 3 0 150 150 1K 1%\n";
+        $r=$s->parseImageList($raw,51,52);
+        self::assertSame('OBJECT_INVENTORY_CANDIDATE',$r['state']);
+        self::assertSame([1,0],array_column($r['pages'],'substantial_image_objects'));
+        self::assertSame('NOT_ASSESSED',$r['spatial_coverage']);
+        self::assertSame('PROBE_SCOPE_HOLD',$s->parseImageList($raw,51,51)['state']);
+        self::assertSame('PROBE_FORMAT_HOLD',$s->parseImageList('invalid',51,52)['state']);
+    }
+
 }

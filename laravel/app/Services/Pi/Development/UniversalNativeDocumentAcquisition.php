@@ -49,7 +49,7 @@ final class UniversalNativeDocumentAcquisition
      * within an explicitly supplied budget. Nonblank hybrid pages require explicit selection.
      */
     public function pdfPages(string $id,string $path,string $sha,int $pages,int $first,int $last,
-        int $ocrBudget=0,array $additionalVisualPages=[]):\Generator
+        int $ocrBudget=0,array $additionalVisualPages=[],bool $probeImages=false,bool $autoOrientation=false):\Generator
     {
         $sha=strtoupper($sha);
         $this->pdfWindowContract($pages,$first,$last,$ocrBudget,$additionalVisualPages);
@@ -58,10 +58,18 @@ final class UniversalNativeDocumentAcquisition
             throw new RuntimeException('PI_NATIVE_WINDOW_SOURCE_HOLD');
         $inventory=(new PdfCoordinateEvidence)->read($path,$sha,$pages,$first,$last);
         $visual=new VisualDocumentEvidence;
-        foreach($this->composePdfPages($id,$sha,$pages,$first,$last,$inventory,$ocrBudget,$additionalVisualPages,
-            fn(int $page):array=>$visual->read($path,$sha,$page,$pages)) as $receipt){
+        $probe=$probeImages?$visual->probePdfImages($path,$sha,$first,$last):['state'=>'NOT_REQUESTED','pages'=>[]];
+        $auto=[];
+        foreach($probe['pages'] as $p)if($p['substantial_image_objects']>0)$auto[]=$p['page'];
+        $selected=array_values(array_unique(array_merge($additionalVisualPages,$auto)));
+        foreach($this->composePdfPages($id,$sha,$pages,$first,$last,$inventory,$ocrBudget,$selected,
+            fn(int $page):array=>$visual->read($path,$sha,$page,$pages,$autoOrientation)) as $receipt){
             if(strtoupper((string)hash_file('sha256',$path))!==$sha)
                 throw new RuntimeException('PI_NATIVE_WINDOW_SOURCE_DRIFT_HOLD');
+            $receipt['image_probe_state']=$probe['state'];
+            $receipt['image_probe_page']=array_values(array_filter($probe['pages'],static fn($p)=>$p['page']===$receipt['page']))[0]??null;
+            $receipt['visual_selection_basis']=in_array($receipt['page'],$additionalVisualPages,true)?'EXPLICIT':
+                (in_array($receipt['page'],$auto,true)?'SUBSTANTIAL_IMAGE_OBJECT_SIGNAL':'NATIVE_ROUTE');
             yield $receipt;
         }
     }
@@ -123,7 +131,7 @@ final class UniversalNativeDocumentAcquisition
                         $reason=$e->getMessage();
                         if(!in_array($reason,['PI_VISUAL_TESSERACT_UNAVAILABLE_HOLD','PI_VISUAL_POPPLER_UNAVAILABLE_HOLD',
                             'PI_VISUAL_PROCESS_EXIT_HOLD','PI_VISUAL_PROCESS_TIMEOUT_HOLD','PI_VISUAL_OUTPUT_LIMIT_HOLD',
-                            'PI_VISUAL_STDERR_LIMIT_HOLD'],true))throw $e;
+                            'PI_VISUAL_STDERR_LIMIT_HOLD','PI_VISUAL_LANGUAGE_UNAVAILABLE_HOLD'],true))throw $e;
                         $ocrRoute='OCR_EXECUTION_HOLD';$visual=null;
                     }
                     if($visual!==null){

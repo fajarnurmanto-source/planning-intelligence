@@ -13,7 +13,7 @@ final class VisualDocumentEvidence
     private const MAX_IMAGE_BYTES=32*1024*1024;
     private const MAX_TSV_BYTES=8*1024*1024;
 
-    public function read(string $path,string $sha,?int $page=null,?int $documentPages=null):array
+    public function read(string $path,string $sha,?int $page=null,?int $documentPages=null,bool $autoOrientation=false):array
     {
         $sha=strtoupper($sha);$ext=strtolower(pathinfo($path,PATHINFO_EXTENSION));
         if(!in_array($ext,['pdf','png','jpg','jpeg'],true)||!is_file($path)||is_link($path)||!is_readable($path)
@@ -55,19 +55,68 @@ final class VisualDocumentEvidence
             if(!preg_match('/\Atesseract[ \t]+[^\r\n]+/i',$version,$match)){
                 throw new RuntimeException('PI_VISUAL_ENGINE_VERSION_HOLD');
             }
-            // No automatic download; both language models must already be installed.
-            $tsv=$this->run([$tess,$raster,'stdout','-l','ind+eng','--psm','3','tsv'],75,self::MAX_TSV_BYTES);
+            // Check actual installed language list. Tesseract otherwise may silently fall back.
+            $languages=preg_split('/\R/',trim($this->run([$tess,'--list-langs'],10,65536)));
+            foreach($autoOrientation?['ind','eng','osd']:['ind','eng'] as $lang)
+                if(!in_array($lang,$languages,true))throw new RuntimeException('PI_VISUAL_LANGUAGE_UNAVAILABLE_HOLD');
+            $psm=$autoOrientation?1:3;
+            $tsv=$this->run([$tess,$raster,'stdout','-l','ind+eng','--psm',(string)$psm,'tsv'],75,self::MAX_TSV_BYTES);
             if(!hash_equals($sha,strtoupper((string)hash_file('sha256',$source)))
                 ||!hash_equals($rasterSha,strtoupper((string)hash_file('sha256',$raster)))){
                 throw new RuntimeException('PI_VISUAL_SOURCE_DRIFT_HOLD');
             }
             return $this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image')
-                +['engine_version'=>$match[0],'language'=>'ind+eng','page_segmentation_mode'=>3,
+                +['engine_version'=>$match[0],'language'=>'ind+eng','page_segmentation_mode'=>$psm,'rotation_correction'=>$autoOrientation?'ENGINE_OSD_ENABLED_UNVERIFIED':'NOT_PERFORMED',
                     'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null];
         }finally{
             if(is_file($rendered)){unlink($rendered);}
             rmdir($work);
         }
+    }
+
+
+    /** Image-object presence is a routing signal only, not image coverage or text detection. */
+    public function probePdfImages(string $path,string $sha,int $first,int $last):array
+    {
+        if($first<1||$last<$first||$last-$first+1>20||!is_file($path)||is_link($path)
+            ||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||strtoupper((string)hash_file('sha256',$path))!==$sha)
+            throw new RuntimeException('PI_VISUAL_IMAGE_PROBE_SOURCE_HOLD');
+        $exe=(new ExecutableFinder)->find('pdfimages');
+        if($exe===null)return ['state'=>'PROBE_UNAVAILABLE_HOLD','pages'=>[]];
+        try{$raw=$this->run([$exe,'-f',(string)$first,'-l',(string)$last,'-list',realpath($path)],20,1048576);}
+        catch(RuntimeException $e){
+            if(!in_array($e->getMessage(),['PI_VISUAL_PROCESS_EXIT_HOLD','PI_VISUAL_PROCESS_TIMEOUT_HOLD',
+                'PI_VISUAL_OUTPUT_LIMIT_HOLD','PI_VISUAL_STDERR_LIMIT_HOLD'],true))throw $e;
+            return ['state'=>'PROBE_EXECUTION_HOLD','pages'=>[]];
+        }
+        if(strtoupper((string)hash_file('sha256',$path))!==$sha)throw new RuntimeException('PI_VISUAL_SOURCE_DRIFT_HOLD');
+        return $this->parseImageList($raw,$first,$last);
+    }
+
+    public function parseImageList(string $raw,int $first,int $last):array
+    {
+        if($first<1||$last<$first||$last-$first+1>20||strlen($raw)>1048576)
+            throw new RuntimeException('PI_VISUAL_IMAGE_PROBE_SCOPE_HOLD');
+        $lines=preg_split('/\R/',trim($raw));
+        if(count($lines)<2||!preg_match('/\Apage\s+num\s+type\s+width\s+height\s+/i',$lines[0])
+            ||!preg_match('/\A-+\z/D',trim($lines[1])))return ['state'=>'PROBE_FORMAT_HOLD','pages'=>[]];
+        $pages=[];for($p=$first;$p<=$last;$p++)$pages[$p]=['page'=>$p,'image_objects'=>0,'substantial_image_objects'=>0];
+        $seen=[];
+        foreach(array_slice($lines,2) as $line){
+            if(!preg_match('/\A\s*(\d{1,5})\s+(\d{1,6})\s+(image|mask|smask|stencil)\s+(\d{1,8})\s+(\d{1,8})\s+/i',$line,$m))
+                return ['state'=>'PROBE_FORMAT_HOLD','pages'=>[]];
+            $p=(int)$m[1];$key=$p.':'.$m[2];$w=(int)$m[4];$h=(int)$m[5];
+            if(!isset($pages[$p])||isset($seen[$key])||$w<1||$h<1||count($seen)>=10000)
+                return ['state'=>'PROBE_SCOPE_HOLD','pages'=>[]];
+            $seen[$key]=true;
+            if(strtolower($m[3])==='image'){
+                $pages[$p]['image_objects']++;
+                // Deliberately not interpreted as physical page area.
+                if($w>=300&&$h>=300&&$w*$h>=250000)$pages[$p]['substantial_image_objects']++;
+            }
+        }
+        return ['state'=>'OBJECT_INVENTORY_CANDIDATE','pages'=>array_values($pages),
+            'spatial_coverage'=>'NOT_ASSESSED','text_presence'=>'NOT_ASSESSED'];
     }
 
     private function imageDimensions(string $path,string $ext):array

@@ -27,3 +27,31 @@ data.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode())
 for x in offsets[1:]: data.extend(f"{x:010d} 00000 n \n".encode())
 data.extend(f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{start}\n%%EOF\n".encode())
 out.write_bytes(data)
+
+# A true same-page hybrid and rotated scan fixture (separate from the original).
+# Image includes ample text for orientation/script detection.
+im2=Image.new("L",(1600,1000),255)
+d=ImageDraw.Draw(im2); f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",44)
+for i,line in enumerate(["DOKUMEN PERENCANAAN DAERAH","TARGET KINERJA TAHUN 2026",
+    "PELAYANAN MASYARAKAT DAN PEMBANGUNAN","PROGRAM DAN KEGIATAN PEMERINTAH",
+    "JUMLAH LAPORAN DAN DOKUMEN","PAGU ANGGARAN 12345","EVALUASI KINERJA PEMERINTAH DAERAH",
+    "PERENCANAAN DAN PENGENDALIAN"]):
+    d.text((60,70+i*105),line,font=f,fill=0)
+rot=im2.rotate(90,expand=True)
+def make_pdf(dest,image,native):
+    w,h=image.size
+    commands=b"q "+str(w//2).encode()+b" 0 0 "+str(h//2).encode()+b" 0 0 cm /Im0 Do Q"
+    if native: commands+=b" BT /F1 18 Tf 20 490 Td (NATIVE HYBRID) Tj ET"
+    media=f"[0 0 {w//2} {h//2}]".encode()
+    objects=[b"<< /Type /Catalog /Pages 2 0 R >>",b"<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox "+media+b" /Resources << /Font << /F1 5 0 R >> /XObject << /Im0 6 0 R >> >> /Contents 4 0 R >>",
+        stream(commands),b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        stream(zlib.compress(image.tobytes()),f"/Type /XObject /Subtype /Image /Width {w} /Height {h} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode".encode())]
+    buf=bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"); pos=[0]
+    for i,obj in enumerate(objects,1):
+        pos.append(len(buf));buf.extend(str(i).encode()+b" 0 obj\n"+obj+b"\nendobj\n")
+    x=len(buf);buf.extend(f"xref\n0 {len(pos)}\n0000000000 65535 f \n".encode())
+    for o in pos[1:]:buf.extend(f"{o:010d} 00000 n \n".encode())
+    buf.extend(f"trailer\n<< /Size {len(pos)} /Root 1 0 R >>\nstartxref\n{x}\n%%EOF\n".encode());dest.write_bytes(buf)
+make_pdf(out.with_name("pi-same-page-hybrid.pdf"),im2,True)
+make_pdf(out.with_name("pi-rotated-scan.pdf"),rot,False)

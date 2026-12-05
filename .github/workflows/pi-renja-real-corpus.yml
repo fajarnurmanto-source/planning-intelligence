@@ -14,6 +14,7 @@ on:
       - 'laravel/app/Services/Pi/Development/VisualDocumentEvidence.php'
       - 'scripts/pi-page-acquisition.php'
       - 'scripts/pi-visual-fixture.py'
+      - 'scripts/pi-official-visual-qualification.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -75,7 +76,7 @@ jobs:
         run: |
           set -eu
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng python3-pil fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng tesseract-ocr-osd python3-pil fonts-dejavu-core
           tesseract --version
           tesseract --list-langs
           command -v pdftoppm
@@ -96,6 +97,35 @@ jobs:
           assert b['numeric_admission']==0 and b['production_admission']=='DENIED'
           print('PI_ACTUAL_LOCAL_HYBRID_SYNTHETIC=PASS')
           PY
+      - name: Qualify actual same-page hybrid and orientation-enabled raster routes
+        run: |
+          set -eu
+          for name in pi-same-page-hybrid pi-rotated-scan; do
+            sha=$(sha256sum "$RUNNER_TEMP/$name.pdf" | cut -d' ' -f1)
+            mode=probe
+            if [ "$name" = pi-rotated-scan ]; then mode=probe-osd; fi
+            php scripts/pi-page-acquisition.php "$RUNNER_TEMP/$name.pdf" "$sha" 1 1 1 1 '' "$mode" > "$RUNNER_TEMP/$name.jsonl"
+          done
+          python3 - <<'PY'
+          import os,json,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])
+          a=json.loads((p/'pi-same-page-hybrid.jsonl').read_text())
+          b=json.loads((p/'pi-rotated-scan.jsonl').read_text())
+          assert a['state']=='DUAL_VIEW_RECONCILIATION_REQUIRED' and a['native_word_count']>0
+          assert a['visual_selection_basis']=='SUBSTANTIAL_IMAGE_OBJECT_SIGNAL'
+          assert a['image_probe_page']['substantial_image_objects']>0
+          assert b['native_word_count']==0 and b['state']=='OCR_CANDIDATE_ONLY'
+          assert b['ocr_catalogue']['coverage']['rotation_correction']=='ENGINE_OSD_ENABLED_UNVERIFIED'
+          for r in (a,b):
+              words=' '.join(x['text'] for x in r['ocr_catalogue']['records']).upper()
+              assert 'TARGET KINERJA TAHUN 2026' in words, 'target phrase absent'
+              assert 'PAGU ANGGARAN 12345' in words, 'budget phrase absent'
+              assert r['numeric_admission']==0 and r['production_admission']=='DENIED'
+          print('PI_ACTUAL_SAME_PAGE_HYBRID=PASS')
+          print('PI_ACTUAL_ROTATED_RASTER_SELECTED_PHRASES=PASS')
+          PY
+      - name: Qualify independent official PDF samples with bounded source acquisition
+        run: python3 scripts/pi-official-visual-qualification.py "$RUNNER_TEMP"
       - name: State scope
         if: always()
         run: echo 'HOSTED_QA_ONLY; NO_PRODUCTION_ADMISSION; NO_OWNER_RUNTIME_ACCESS'
