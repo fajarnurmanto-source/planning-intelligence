@@ -118,6 +118,47 @@ final class PlanningNarrativeStructure
             'observations'=>$observations,'structure_verification'=>'NOT_PERFORMED','table_reconstruction'=>'NOT_PERFORMED',
             'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
+
+    /** Explicit same-document table references. No fuzzy matching, inferred
+     * cross-page continuation, table contents, or numeric/legal admission. */
+    public function tableReferences(array $c):array
+    {
+        $structure=$this->build($c);
+        $index=[];$mentions=[];$relations=[];
+        $key=static fn(string $label):string=>'TABEL '.$label;
+        foreach($structure['line_assignments'] as $i=>$assignment){
+            $r=$c['records'][$i];$raw=$r['text'];
+            if($assignment['kind']==='TABLE_CAPTION_CANDIDATE'
+                &&preg_match('/\A\s*Tabel\h+(\d{1,2}(?:\.\d{1,3}){1,3})\h*[.:]?\h+([\p{L}].{1,240})\s*\z/iuD',$raw,$m)
+                &&!preg_match('/(?:\.{3,}|…|\h{3,}\d+\s*$)/u',$raw)){
+                $index[$key($m[1])][]=['evidence_id'=>$r['evidence_id'],'locator'=>$r['locator'],
+                    'text_sha256'=>$r['text_sha256'],'caption_raw'=>$raw,
+                    'context_candidate'=>$assignment['context_candidate']];
+            }
+            if($assignment['kind']!=='NARRATIVE'||$assignment['context_candidate']===null)continue;
+            // Explicit cue required; a bare mention or caption is not a link.
+            preg_match_all('/\b(?:lihat|pada|dalam|merujuk\h+pada|sebagaimana\h+(?:tercantum|disajikan|ditunjukkan)\h+(?:pada|dalam))\h+Tabel\h+(\d{1,2}(?:\.\d{1,3}){1,3})(?![\d.]|\h*[-–]\h*\d)/iu',$raw,$hits,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
+            foreach($hits as $m){
+                if(count($mentions)>=10000)throw new RuntimeException('PI_PLAN_TABLE_REFERENCE_LIMIT_HOLD');
+                $mentions[]=['label'=>$key($m[1][0]),'citation_raw'=>$m[0][0],
+                    'character_offset'=>mb_strlen(substr($raw,0,$m[0][1]),'UTF-8'),
+                    'source_evidence_id'=>$r['evidence_id'],'source_locator'=>$r['locator'],
+                    'source_text_sha256'=>$r['text_sha256']];
+            }
+        }
+        foreach($mentions as $m){
+            $targets=$index[$m['label']]??[];
+            $state=count($targets)===0?'UNRESOLVED_CAPTION_HOLD':
+                (count($targets)>1?'AMBIGUOUS_CAPTION_HOLD':
+                ($targets[0]['context_candidate']===null?'CAPTION_CONTEXT_HOLD':'EXPLICIT_TABLE_REFERENCE_CANDIDATE'));
+            $relations[]=$m+['targets'=>$targets,'state'=>$state,'relation_admission'=>'NOT_PERFORMED'];
+        }
+        return ['schema'=>'PI_INTERNAL_TABLE_REFERENCES_V1','source_sha256'=>$c['source_sha256'],
+            'scope'=>'EXPLICIT_NARRATIVE_CUE_AND_NUMBERED_TABLE_CAPTION_ONLY',
+            'caption_count'=>array_sum(array_map('count',$index)),'relations'=>$relations,
+            'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     private function chapterNumber(string $label):?int
     {
         if(ctype_digit($label)){return (int)$label;}

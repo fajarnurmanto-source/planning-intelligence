@@ -415,6 +415,14 @@ $uh=$label($u,'SATUAN');$jh=$label($j,'JUMLAH');if($uh===null||$jh===null)contin
                 $start=$parentBand[0]['row_end']+1;
             }
         }
+        // A merged band spanning the unit/quantity parent cannot be a
+        // physical data row. If its numbering text is not independently
+        // recognized, keep its identity unresolved rather than shift ordinals.
+        // Preserve historical default replay; the explicit alternate view holds.
+        if($profile==='ORIGINAL_GRAYSCALE'&&count($parentBand)===1&&$numberBand===null)
+            return ['state'=>'NUMBERING_BAND_REVIEW_HOLD','pairs'=>[],
+                'header_binding'=>['target'=>$ph,'unit'=>$uh,'quantity'=>$jh],
+                'unresolved_physical_row'=>$start,'numeric_admission'=>0,'production_admission'=>'DENIED'];
         $out=[];
         for($r=$start;$r<=$base['rows'];$r++){
             $find=static fn($header)=>array_values(array_filter($cells,static fn($c)=>$c['row']===$r&&$c['row_end']===$r

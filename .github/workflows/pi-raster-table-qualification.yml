@@ -142,10 +142,17 @@ jobs:
           expected=[(x['unit'].casefold(),x['raw']) for x in sample['selected_target_rows']]
           pairs=r.get('target_pairs',{});actual=[((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in pairs.get('pairs',[])]
           old_pairs=[((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in prev.get('target_pairs',{}).get('pairs',[])]
-          old_exact=sum(a==b for a,b in zip(old_pairs,expected));new_exact=sum(a==b for a,b in zip(actual,expected))
-          assert len(actual)<=len(expected) or pairs.get('state')=='TARGET_PAIRS_CANDIDATE_ONLY'
+          # The independent reference describes physical rows 4–11; preserve
+          # the denominator even when a numbering band is not recognized.
+          physical_expected={n:v for n,v in enumerate(expected,4)}
+          old_by_row={x['row']:((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in prev.get('target_pairs',{}).get('pairs',[])}
+          new_by_row={x['row']:((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in pairs.get('pairs',[])}
+          old_exact=sum(old_by_row.get(n)==v for n,v in physical_expected.items())
+          new_exact=sum(new_by_row.get(n)==v for n,v in physical_expected.items())
+          assert len(new_by_row)==len(actual)
+          assert pairs.get('state')!='NUMBERING_BAND_REVIEW_HOLD' or not actual
           print('PI_GUNUNGKIDUL_ORIGINAL_VIEW='+json.dumps(dict(page=81,expected=len(expected),old_exact=old_exact,new_exact=new_exact,
-              actual_pairs=actual,raw_input=cv['input_sha256'],cleaned_input=old['input_sha256'],
+              actual_pairs=actual,physical_rows=sorted(new_by_row),pair_state=pairs.get('state'),raw_input=cv['input_sha256'],cleaned_input=old['input_sha256'],
               reference_status='EXACT_SELECTED_SCOPE_PASS' if actual==expected and all(x['state']=='TARGET_POSITION_CANDIDATE' for x in pairs['pairs']) else 'SELECTED_SCOPE_MISMATCH_HOLD',
               automatic_winner_selection='NOT_PERFORMED',numeric_admission=0,production_admission='DENIED')))
           print('PI_GUNUNGKIDUL_ORIGINAL_CELL_DIAGNOSTIC='+json.dumps([dict(row=c['row'],column=c['column'],raw_crop=c['text'],whole_page=c['whole_page_text']) for c in cv['cells'] if c['row']<=3 or c['column']>=r['columns']-1],ensure_ascii=False))

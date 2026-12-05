@@ -206,8 +206,9 @@
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
     "owner_package_scope": "HOSTED_CANDIDATE_PINS_PASS_OWNER_PARITY_OPEN",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "PASS_HOSTED_INTERRUPTED_PROCESS_RECOVERY_PRIOR_QUALIFIED_SOURCE_CURRENT_SCOPE_RECHECK",
-    "m03_original_raster_view": "SOURCE_CANDIDATE_PENDING_REAL_QUALIFICATION"
+    "owner_package_staging": "CURRENT_TARGET_RECHECK_REQUIRED_PRIOR_HOSTED_PASS",
+    "m03_original_raster_view": "REAL_PROFILE_OBSERVED_NO_ACCURACY_GAIN_NUMBERING_GUARD_CANDIDATE",
+    "m04_internal_table_references": "SOURCE_CANDIDATE_PENDING_CI"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -941,7 +942,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "06c7808783df8af1031d2f3b266122005a1db13f",
+    "source_candidate": "b29bdca04719379a619f0200c32b437a097bbc9a",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1119,8 +1120,8 @@
         "path": "laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "a47457404f7808c27d795027a9640a9cc191a468",
-        "target_git_blob": "7192bb6452f752fde84ae272409106ecdd8d2b2a",
-        "target_bytes": 47632,
+        "target_git_blob": "752e56eb2fe6116d1b469074b7ce27f151358f01",
+        "target_bytes": 48284,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1139,8 +1140,8 @@
         "path": "laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "848a0834d42efd9cb1e16c2375be4746e48be5b3",
-        "target_bytes": 8874,
+        "target_git_blob": "8bdbcef9dbc349059580becf3ee510239615f278",
+        "target_bytes": 11604,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": true,
         "owner_observed": "NOT_MEASURED"
@@ -1518,7 +1519,7 @@
         "power_loss_owner": "NOT_ASSESSED"
       }
     },
-    "target_scope_revision": "CURRENT_TREE_WITH_EXPLICIT_ORIGINAL_GRAYSCALE_PROFILE_PENDING_CI; source_candidate is prior qualified checkpoint, target pins are current exact source bytes"
+    "target_scope_revision": "CURRENT_TREE_WITH_NUMBERING_BAND_HOLD_AND_INTERNAL_TABLE_REFERENCES_PENDING_CI"
   },
   "m04_provincial_period_receipt": {
     "source": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
@@ -1585,6 +1586,17 @@
       "distinct_representation_positive": "NOT_OBSERVED_ORIGINAL_MATCH",
       "numeric_admission": 0,
       "production_admission": "DENIED"
+    },
+    "distinct_representation_receipt": {
+      "run": 47486380805,
+      "state": "SUCCESS",
+      "jateng_distinct_representation": {
+        "source_sha256": "FE3EE0C1AD895DAA6CF048713E3A3A8364FC3A83B2EDF2F909B59E82C8309F8F",
+        "selected_semantic_exact": 44,
+        "expected_holds": 16,
+        "whole_document_equivalence": "NOT_ASSESSED"
+      },
+      "jember": "HTTP403_HOLD"
     }
   },
   "m03_original_raster_view": {
@@ -1593,6 +1605,57 @@
     "p83": "6/6 exact",
     "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD",
     "new_scope": "Original grayscale cell input, smaller margin, antialias preservation and bounded scale, same fixed grid; separate view and evidence IDs; no automatic winner or numeric admission",
+    "state": "PENDING_CI",
+    "receipt": {
+      "source": "b29bdca04719379a619f0200c32b437a097bbc9a",
+      "regression": {
+        "run": 47486380842,
+        "linux": {
+          "tests": 288,
+          "assertions": 2116
+        },
+        "windows": {
+          "tests": 288,
+          "assertions": 2109,
+          "skipped": 1
+        },
+        "state": "PASS"
+      },
+      "renja": {
+        "run": 47486380909,
+        "state": "PASS",
+        "positions": 346,
+        "anchors": 173
+      },
+      "durable": {
+        "run": 47486380805,
+        "state": "SUCCESS",
+        "jateng_distinct_representation": {
+          "source_sha256": "FE3EE0C1AD895DAA6CF048713E3A3A8364FC3A83B2EDF2F909B59E82C8309F8F",
+          "selected_semantic_exact": 44,
+          "expected_holds": 16,
+          "whole_document_equivalence": "NOT_ASSESSED"
+        },
+        "jember": "HTTP403_HOLD"
+      },
+      "office": {
+        "run": 47486380776,
+        "metro": "8954/8954 raw cells, 13 merges PASS",
+        "real_semantic": "HTTP403_HOLD"
+      },
+      "raster": {
+        "run": 47486380816,
+        "p81_default": "2/8",
+        "p81_original": "0/8 ordinal due numbering band shift; physical observations retained, no improved qualification",
+        "p83": "6/6 PASS",
+        "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  },
+  "m04_internal_table_references": {
+    "scope": "Complete validated native PDF catalogue, explicit cue, exact numbered table caption, unique context; duplicate/unresolved holds; no table content or legal inference",
     "state": "PENDING_CI"
   }
 }

@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Hosted interrupted-process recovery PASS. Qualify distinct original grayscale cell view on pinned p81; preserve default and conflicting raw evidence. Remaining owner parity/worker/rights/ACL/DR and actual integrated acceptance, narrative/reference linkage. No repeated passing scope without source changes.",
+  "active_priority": "Distinct real Jateng representation qualified; raster original profile showed no demonstrated improvement, hold ambiguous numbering band and compare physical rows. Qualify explicit internal references; preserve p83 and existing baseline. Owner parity/worker/security/ACL/rights/DR acceptance still open.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -586,6 +586,53 @@
       "prior_run": 47484405328,
       "state": "SOURCE_CANDIDATE_PENDING_CI",
       "p81": "2/8 exact prior; optional distinct input profile"
+    },
+    "m03_m04_latest_receipt": {
+      "source": "b29bdca04719379a619f0200c32b437a097bbc9a",
+      "regression": {
+        "run": 47486380842,
+        "linux": {
+          "tests": 288,
+          "assertions": 2116
+        },
+        "windows": {
+          "tests": 288,
+          "assertions": 2109,
+          "skipped": 1
+        },
+        "state": "PASS"
+      },
+      "renja": {
+        "run": 47486380909,
+        "state": "PASS",
+        "positions": 346,
+        "anchors": 173
+      },
+      "durable": {
+        "run": 47486380805,
+        "state": "SUCCESS",
+        "jateng_distinct_representation": {
+          "source_sha256": "FE3EE0C1AD895DAA6CF048713E3A3A8364FC3A83B2EDF2F909B59E82C8309F8F",
+          "selected_semantic_exact": 44,
+          "expected_holds": 16,
+          "whole_document_equivalence": "NOT_ASSESSED"
+        },
+        "jember": "HTTP403_HOLD"
+      },
+      "office": {
+        "run": 47486380776,
+        "metro": "8954/8954 raw cells, 13 merges PASS",
+        "real_semantic": "HTTP403_HOLD"
+      },
+      "raster": {
+        "run": 47486380816,
+        "p81_default": "2/8",
+        "p81_original": "0/8 ordinal due numbering band shift; physical observations retained, no improved qualification",
+        "p83": "6/6 PASS",
+        "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   },
   "delivery_optimization": {

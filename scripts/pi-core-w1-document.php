@@ -7,6 +7,7 @@ use App\Services\Pi\Development\DocumentEvidenceBenchmark;
 // Explicit offline, local document and owner-observed pin only.
 // Usage: php scripts/pi-core-w1-document.php DOCUMENT_ID FILE SHA256 [PDF_PAGE_COUNT_OR_DASH] [REFERENCE_JSON]
 try{
+    $internal=end($argv)==='--internal-references';if($internal){array_pop($argv);$argc--;}
     if(PHP_SAPI!=='cli'||$argc<4||$argc>6){throw new RuntimeException('PI_CORE_W1_ARGUMENT_HOLD');}
     $root=dirname(__DIR__);
     require $root.'/laravel/vendor/autoload.php';
@@ -30,6 +31,7 @@ try{
     }
     $catalogue=(new DocumentEvidenceCatalogue)->read($argv[1],$argv[2],$argv[3],$pageCount);
     $result=['catalogue'=>$catalogue,'network_requests'=>0,'production_admission'=>'DENIED'];
+    if($internal)$result['internal_table_references']=(new \App\Services\Pi\Development\PlanningNarrativeStructure)->tableReferences($catalogue);
     if($reference!==null){
         $result['benchmark']=(new DocumentEvidenceBenchmark)->evaluate($catalogue,$reference);
         $result['reference_receipt_sha256']=$referenceSha;

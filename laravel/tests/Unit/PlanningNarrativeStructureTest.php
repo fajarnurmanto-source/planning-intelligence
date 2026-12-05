@@ -66,4 +66,22 @@ final class PlanningNarrativeStructureTest extends TestCase
         $this->expectExceptionMessage('PI_PLAN_STRUCTURE_LINE_HOLD');
         (new PlanningNarrativeStructure)->build($c);
     }
+    public function test_explicit_table_reference_uses_unique_caption_not_contents_or_bare_mentions():void
+    {
+        $c=$this->catalogue("DAFTAR TABEL\nTabel 2.1 Daftar indikator ........ 10\nTabel 2.2 Daftar indikator ........ 12\nDaftar tabel rencana pembangunan daerah tahunan\n\fBAB II\n2.1 Evaluasi Program\nLihat Tabel 2.1 untuk rincian program pembangunan daerah.\nData pada Tabel 2.2 menjadi bahan evaluasi daerah.\nTabel 2.3 hanya disebut sebagai judul tanpa rujukan.\nLihat Tabel 2.9 untuk data yang belum tersedia.\nTabel 2.1 Indikator pembangunan daerah\nTabel 2.2 Target program pembangunan daerah\nTabel 2.2 Target program pembangunan daerah lanjutan\n\f",2);
+        $r=(new PlanningNarrativeStructure)->tableReferences($c);
+        self::assertSame(['EXPLICIT_TABLE_REFERENCE_CANDIDATE','AMBIGUOUS_CAPTION_HOLD','UNRESOLVED_CAPTION_HOLD'],array_column($r['relations'],'state'));
+        $a=$r['relations'][0];
+        self::assertSame('TABEL 2.1',$a['label']);
+        self::assertSame('pdf#page=2/line=7',$a['targets'][0]['locator']);
+        self::assertSame('pdf#page=2/line=3',$a['source_locator']);
+        self::assertSame('DENIED',$r['production_admission']);
+        self::assertSame(0,$r['numeric_admission']);
+        self::assertCount(2,$r['relations'][1]['targets']);
+        self::assertSame([],$r['relations'][2]['targets']);
+        $c['records'][0]['text']='changed';
+        $this->expectExceptionMessage('PI_PLAN_STRUCTURE_LINE_HOLD');
+        (new PlanningNarrativeStructure)->tableReferences($c);
+    }
+
 }
