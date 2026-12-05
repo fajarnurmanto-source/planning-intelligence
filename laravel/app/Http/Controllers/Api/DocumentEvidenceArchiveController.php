@@ -17,7 +17,10 @@ final class DocumentEvidenceArchiveController extends Controller
         $diskName=$backup?config('pi.document_evidence.backup_disk','local'):'local';
         if(!is_string($diskName)||!preg_match('/\A[A-Za-z][A-Za-z0-9_-]{0,63}\z/D',$diskName)
             ||config('filesystems.disks.'.$diskName.'.driver')!=='local')throw new RuntimeException('PI_ARCHIVE_PRIVATE_LOCAL_DISK_HOLD');
-        $disk=Storage::disk($diskName);
+        // Resolving a normal local adapter eagerly creates its root. Observation
+        // uses Laravel's lazy-root option without changing the registered disk.
+        $disk=$create?Storage::disk($diskName):Storage::build(array_replace(
+            config('filesystems.disks.'.$diskName),['lazy_root_creation'=>true]));
         $base=$disk->path('');
         if(is_link(rtrim($base,'/\\'))||(!is_dir($base)&&(!$create||!mkdir($base,0700,true))))
             throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');

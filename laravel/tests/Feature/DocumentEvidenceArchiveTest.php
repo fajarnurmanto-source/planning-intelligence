@@ -8,7 +8,7 @@ use Tests\TestCase;
 final class DocumentEvidenceArchiveTest extends TestCase
 {
  use LazilyRefreshDatabase;
- private function setupArchive():void {Storage::fake('local');config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.archive_quota_bytes'=>134217728,'pi.document_evidence.backup_quota_bytes'=>134217728,'pi.document_evidence.warning_percent'=>80]);$this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));}
+ private function setupArchive():void {Storage::fake('local');config(['filesystems.disks.local.root'=>Storage::disk('local')->path(''),'pi.document_evidence.enabled'=>true,'pi.document_evidence.archive_quota_bytes'=>134217728,'pi.document_evidence.backup_quota_bytes'=>134217728,'pi.document_evidence.warning_percent'=>80]);$this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));}
  // Windows fake tmpfile handles remain open after unlink and can appear delete-pending.
  // A closed upload path exercises the real move/cleanup contract on both platforms.
  private function closedUpload(string $name,string $bytes):UploadedFile {
@@ -246,7 +246,7 @@ final class DocumentEvidenceArchiveTest extends TestCase
 
 
  public function test_explicit_separate_local_backup_disk_and_operator_capacity_do_not_claim_disaster_recovery():void {
-  $this->setupArchive();config(['filesystems.disks.archive_backup.driver'=>'local']);Storage::fake('archive_backup');config(['pi.document_evidence.backup_disk'=>'archive_backup']);
+  $this->setupArchive();config(['filesystems.disks.archive_backup.driver'=>'local']);Storage::fake('archive_backup');config(['filesystems.disks.archive_backup.root'=>Storage::disk('archive_backup')->path(''),'pi.document_evidence.backup_disk'=>'archive_backup']);
   $receipt=$this->upload()->assertCreated()->json();$id=$receipt['bundle_id'];
   $this->postJson('/api/document-evidence/'.$id.'/backup')->assertOk();
   $suffix=hash('sha256','ID-DIY-YOG').'/'.$id;
@@ -272,5 +272,12 @@ final class DocumentEvidenceArchiveTest extends TestCase
    ->assertJsonPath('code','ARCHIVE_CAPACITY_POLICY_OR_STORAGE_HOLD');
   Storage::disk('local')->assertMissing('document-evidence');
   Storage::disk('local')->assertMissing('document-evidence-backups');
+ }
+ public function test_capacity_observation_does_not_create_the_filesystem_adapter_root():void {
+  $this->setupArchive();
+  $root=sys_get_temp_dir().DIRECTORY_SEPARATOR.'pi-capacity-readonly-'.bin2hex(random_bytes(12));
+  Storage::forgetDisk('local');config(['filesystems.disks.local.root'=>$root]);
+  $this->getJson('/api/document-evidence/capacity')->assertStatus(503);
+  self::assertDirectoryDoesNotExist($root);
  }
 }
