@@ -1,0 +1,34 @@
+name: PI official scanned corpus fallback qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-official-scanned-corpus.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scanned-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install existing local engines in disposable runner
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng tesseract-ocr-osd
+          tesseract --version
+          tesseract --list-langs
+      - name: Locked dependencies
+        working-directory: laravel
+        run: |
+          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Bounded official alternatives until confirmed image-bearing no-native page with selected phrase match
+        run: python3 scripts/pi-official-visual-qualification.py "$RUNNER_TEMP" scan-fallback
+      - name: State scope
+        if: always()
+        run: echo 'HOSTED_QA_ONLY; NO_PRODUCTION_ADMISSION; NO_OWNER_RUNTIME_ACCESS'
