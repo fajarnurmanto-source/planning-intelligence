@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Jateng selected real semantic scope PASS; exact hosted source overlay and rollback PASS, Composer recorded hashes match. Qualify actual child-exit rehearsal; consolidate remaining material scan and narrative/reference scope, owner parity/worker and archive policies, actual protected staging and acceptance. No further repetition of passing corpus solely for closure.",
+  "active_priority": "Hosted interrupted-process recovery PASS. Qualify distinct original grayscale cell view on pinned p81; preserve default and conflicting raw evidence. Remaining owner parity/worker/rights/ACL/DR and actual integrated acceptance, narrative/reference linkage. No repeated passing scope without source changes.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -557,6 +557,35 @@
       "owner_current": "NOT_OBSERVED",
       "owner_staging": "NOT_PERFORMED",
       "deployment": "NOT_AUTHORIZED"
+    },
+    "owner_package_interruption_receipt": {
+      "source": "06c7808783df8af1031d2f3b266122005a1db13f",
+      "run": 47485860434,
+      "state": "PASS_LINUX_WINDOWS",
+      "scope_files": 48,
+      "staged_files": 35,
+      "child_exit": 73,
+      "cases": [
+        {
+          "after_intent": 1,
+          "phase": "BEFORE_REPLACE"
+        },
+        {
+          "after_intent": 17,
+          "phase": "AFTER_REPLACE"
+        },
+        {
+          "after_intent": 35,
+          "phase": "AFTER_APPLIED"
+        }
+      ],
+      "restoration": "EXACT_INITIAL_INVENTORY",
+      "power_loss_owner": "NOT_ASSESSED"
+    },
+    "m03_original_raster_view": {
+      "prior_run": 47484405328,
+      "state": "SOURCE_CANDIDATE_PENDING_CI",
+      "p81": "2/8 exact prior; optional distinct input profile"
     }
   },
   "delivery_optimization": {

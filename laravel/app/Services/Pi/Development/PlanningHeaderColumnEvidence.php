@@ -356,8 +356,10 @@ final class PlanningHeaderColumnEvidence
      * Year remains unresolved unless explicitly on the header. */
     public function bindTargetPairs(array $view,array $base):array
     {
-        if(($view['state']??null)!=='ALTERNATE_CANDIDATES_ONLY'||$view['source_sha256']!==$base['source_sha256']
-            ||$view['page']!==$base['page']||$view['input_sha256']!==$base['ocr_input_raster_sha256'])
+        $profile=$view['profile']??'GRID_CLEANED_DEFAULT';
+        if(!in_array($profile,['GRID_CLEANED_DEFAULT','ORIGINAL_GRAYSCALE'],true)
+            ||($view['state']??null)!=='ALTERNATE_CANDIDATES_ONLY'||$view['source_sha256']!==$base['source_sha256']
+            ||$view['page']!==$base['page']||$view['input_sha256']!==($profile==='ORIGINAL_GRAYSCALE'?$base['raster_sha256']:$base['ocr_input_raster_sha256']))
             throw new RuntimeException('PI_TARGET_PAIR_VIEW_HOLD');
         $cells=$view['cells'];$norm=static fn($v)=>mb_strtoupper(trim(preg_replace('/\s+/u',' ',$v)),'UTF-8');
         $label=static function(array $c,string $wanted)use($norm):?array{

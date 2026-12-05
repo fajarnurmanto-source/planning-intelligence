@@ -206,7 +206,8 @@
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
     "owner_package_scope": "HOSTED_CANDIDATE_PINS_PASS_OWNER_PARITY_OPEN",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "PASS_HOSTED_EXACT_SOURCE_OVERLAY_ROLLBACK_OWNER_OPEN"
+    "owner_package_staging": "PASS_HOSTED_INTERRUPTED_PROCESS_RECOVERY_PRIOR_QUALIFIED_SOURCE_CURRENT_SCOPE_RECHECK",
+    "m03_original_raster_view": "SOURCE_CANDIDATE_PENDING_REAL_QUALIFICATION"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -940,7 +941,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
+    "source_candidate": "06c7808783df8af1031d2f3b266122005a1db13f",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1118,8 +1119,8 @@
         "path": "laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "a47457404f7808c27d795027a9640a9cc191a468",
-        "target_git_blob": "8bdb360497a1d3b5f78fc7aa7e40592fa439d808",
-        "target_bytes": 47431,
+        "target_git_blob": "7192bb6452f752fde84ae272409106ecdd8d2b2a",
+        "target_bytes": 47632,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1198,8 +1199,8 @@
         "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "9ce7b8b3b49fc9e7af156d662861e53c879b90db",
-        "target_bytes": 25147,
+        "target_git_blob": "7ed081bf384439d7e995d3cefd9267b40b95e5ca",
+        "target_bytes": 26249,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1418,8 +1419,8 @@
         "path": "scripts/pi-raster-cell-ocr.py",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "ba741c25f7f4a342f628f3e08097a42fb401ae08",
-        "target_bytes": 2991,
+        "target_git_blob": "5f3148dd47aefcbb032ad2b7e47741d6835283f0",
+        "target_bytes": 3719,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1470,7 +1471,7 @@
       }
     },
     "rehearsal": {
-      "state": "PASS_HOSTED_LINUX_WINDOWS",
+      "state": "PASS_PRIOR_QUALIFIED_SCOPE_CURRENT_TARGET_PENDING",
       "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover.",
       "receipt": {
         "source": "c06b02c9372b45fa63538945e92de9a5ff33274f",
@@ -1491,8 +1492,33 @@
         "owner_staging": "NOT_PERFORMED",
         "deployment": "NOT_AUTHORIZED"
       },
-      "interruption_candidate": "ACTUAL_CHILD_EXIT_BEFORE_REPLACE_AFTER_REPLACE_AFTER_APPLIED_PENDING_CI"
-    }
+      "interruption_candidate": "ACTUAL_CHILD_EXIT_BEFORE_REPLACE_AFTER_REPLACE_AFTER_APPLIED_PENDING_CI",
+      "interruption_receipt": {
+        "source": "06c7808783df8af1031d2f3b266122005a1db13f",
+        "run": 47485860434,
+        "state": "PASS_LINUX_WINDOWS",
+        "scope_files": 48,
+        "staged_files": 35,
+        "child_exit": 73,
+        "cases": [
+          {
+            "after_intent": 1,
+            "phase": "BEFORE_REPLACE"
+          },
+          {
+            "after_intent": 17,
+            "phase": "AFTER_REPLACE"
+          },
+          {
+            "after_intent": 35,
+            "phase": "AFTER_APPLIED"
+          }
+        ],
+        "restoration": "EXACT_INITIAL_INVENTORY",
+        "power_loss_owner": "NOT_ASSESSED"
+      }
+    },
+    "target_scope_revision": "CURRENT_TREE_WITH_EXPLICIT_ORIGINAL_GRAYSCALE_PROFILE_PENDING_CI; source_candidate is prior qualified checkpoint, target pins are current exact source bytes"
   },
   "m04_provincial_period_receipt": {
     "source": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
@@ -1560,5 +1586,13 @@
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
+  },
+  "m03_original_raster_view": {
+    "prior_run": 47484405328,
+    "p81": "2/8 exact, six unresolved (decimal/glyph conflict, unit OCR)",
+    "p83": "6/6 exact",
+    "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD",
+    "new_scope": "Original grayscale cell input, smaller margin, antialias preservation and bounded scale, same fixed grid; separate view and evidence IDs; no automatic winner or numeric admission",
+    "state": "PENDING_CI"
   }
 }

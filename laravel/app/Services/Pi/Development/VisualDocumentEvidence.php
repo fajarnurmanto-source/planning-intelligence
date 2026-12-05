@@ -13,9 +13,10 @@ final class VisualDocumentEvidence
     private const MAX_IMAGE_BYTES=32*1024*1024;
     private const MAX_TSV_BYTES=8*1024*1024;
 
-    public function read(string $path,string $sha,?int $page=null,?int $documentPages=null,bool $autoOrientation=false,bool $detectGrid=false,bool $cellView=false):array
+    public function read(string $path,string $sha,?int $page=null,?int $documentPages=null,bool $autoOrientation=false,bool $detectGrid=false,bool $cellView=false,string $cellProfile='GRID_CLEANED_DEFAULT'):array
     {
-        if($cellView&&!$detectGrid)throw new RuntimeException('PI_CELL_VIEW_SCOPE_HOLD');
+        if(!in_array($cellProfile,['GRID_CLEANED_DEFAULT','ORIGINAL_GRAYSCALE'],true)||($cellProfile!=='GRID_CLEANED_DEFAULT'&&!$cellView)||($cellView&&!$detectGrid))
+            throw new RuntimeException('PI_CELL_VIEW_SCOPE_HOLD');
         if($detectGrid&&$autoOrientation)throw new RuntimeException('PI_RASTER_GRID_ORIENTATION_HOLD');
         $sha=strtoupper($sha);$ext=strtolower(pathinfo($path,PATHINFO_EXTENSION));
         if(!in_array($ext,['pdf','png','jpg','jpeg'],true)||!is_file($path)||is_link($path)||!is_readable($path)
@@ -94,14 +95,19 @@ final class VisualDocumentEvidence
                 $adapter=dirname(__DIR__,5).DIRECTORY_SEPARATOR.'scripts'.DIRECTORY_SEPARATOR.'pi-raster-cell-ocr.py';
                 try{
                     if(!is_file($adapter)||is_link($adapter)||$python===null)throw new RuntimeException('PI_CELL_ADAPTER_UNAVAILABLE_HOLD');
-                    $raw=$this->run([$python,$adapter,$ocrRaster,$ocrSha,json_encode($grid,JSON_THROW_ON_ERROR),$tess],115,4*1024*1024);
+                    $original=$cellProfile==='ORIGINAL_GRAYSCALE';
+                    $args=[$python,$adapter,$original?$raster:$ocrRaster,$original?$rasterSha:$ocrSha,json_encode($grid,JSON_THROW_ON_ERROR),$tess];
+                    if($original)$args[]=$cellProfile;
+                    $raw=$this->run($args,115,4*1024*1024);
                     $alternate=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
                 }catch(RuntimeException|\JsonException){$alternate=['state'=>'CELL_ADAPTER_HOLD'];}
-                if($ocrSha!==strtoupper((string)hash_file('sha256',$ocrRaster)))throw new RuntimeException('PI_CELL_INPUT_DRIFT_HOLD');
+                if($ocrSha!==strtoupper((string)hash_file('sha256',$ocrRaster))||$rasterSha!==strtoupper((string)hash_file('sha256',$raster))
+                    ||$sha!==strtoupper((string)hash_file('sha256',$source)))throw new RuntimeException('PI_CELL_INPUT_DRIFT_HOLD');
             }
             return $this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image',$detectGrid,$ocrSha)
                 +['engine_version'=>$match[0],'language'=>'ind+eng','page_segmentation_mode'=>$psm,'rotation_correction'=>$autoOrientation?'ENGINE_OSD_ENABLED_UNVERIFIED':'NOT_PERFORMED',
-                    'grid_observation'=>$grid,'cell_ocr_observation'=>$alternate,'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null];
+                    'grid_observation'=>$grid,'cell_ocr_observation'=>$alternate,'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null]
+                +($cellProfile==='ORIGINAL_GRAYSCALE'?['cell_ocr_profile'=>$cellProfile]:[]);
         }finally{
             if(is_file($rendered)){unlink($rendered);}
             if(is_file($cleaned)){unlink($cleaned);}
@@ -333,7 +339,11 @@ final class VisualDocumentEvidence
             throw new RuntimeException('PI_CELL_VIEW_TABLE_HOLD');
         $a=$inventory['cell_ocr_observation']??[];
         if(($a['schema']??null)!=='PI_CELL_OCR_VIEW_V1')return ['state'=>'CELL_ADAPTER_HOLD','cells'=>[]];
-        if(($a['input_sha256']??null)!==$table['ocr_input_raster_sha256']||!is_array($a['cells']??null)
+        $profile=$inventory['cell_ocr_profile']??'GRID_CLEANED_DEFAULT';
+        if(!in_array($profile,['GRID_CLEANED_DEFAULT','ORIGINAL_GRAYSCALE'],true)||($a['profile']??'GRID_CLEANED_DEFAULT')!==$profile)
+            throw new RuntimeException('PI_CELL_VIEW_PROFILE_HOLD');
+        $original=$profile==='ORIGINAL_GRAYSCALE';
+        if(($a['input_sha256']??null)!==($original?$table['raster_sha256']:$table['ocr_input_raster_sha256'])||!is_array($a['cells']??null)
             ||count($a['cells'])!==count($table['cells']))throw new RuntimeException('PI_CELL_VIEW_PIN_HOLD');
         $out=[];$seen=[];$den=0;
         foreach($table['cells'] as $k=>$base){
@@ -343,8 +353,8 @@ final class VisualDocumentEvidence
             $hash=$z['crop_sha256']??null;$width=$z['crop_width']??null;$height=$z['crop_height']??null;
             if(!is_string($hash)||!preg_match('/\A[A-F0-9]{64}\z/D',$hash)||!is_int($width)||!is_int($height))
                 throw new RuntimeException('PI_CELL_VIEW_CROP_HOLD');
-            [$x0,$y0,$x1,$y1]=$base['box'];$margin=min(8,intdiv($x1-$x0,8),intdiv($y1-$y0,8));$scale=$z['scale']??null;
-            if(!in_array($scale,[1,2],true)||($z['padding']??null)!==12||!in_array($z['psm']??null,['6','7'],true)
+            [$x0,$y0,$x1,$y1]=$base['box'];$margin=min($original?4:8,intdiv($x1-$x0,8),intdiv($y1-$y0,8));$scale=$z['scale']??null;
+            if(!in_array($scale,$original?[1,2,3]:[1,2],true)||($z['padding']??null)!==12||!in_array($z['psm']??null,['6','7'],true)
                 ||$width!==($x1-$x0-2*$margin)*$scale+24||$height!==($y1-$y0-2*$margin)*$scale+24
                 ||($z['origin']??null)!==[$x0+$margin,$y0+$margin])
                 throw new RuntimeException('PI_CELL_VIEW_CROP_HOLD');
@@ -356,7 +366,7 @@ final class VisualDocumentEvidence
                 foreach($parsed['fragments'] as $f){
                     $m=$f['metadata'];$b=$m['box'];$o=$z['origin'];
                     $box=[$o[0]+($b[0]-12)/$scale,$o[1]+($b[1]-12)/$scale,$o[0]+($b[2]-12)/$scale,$o[1]+($b[3]-12)/$scale];
-                    $loc='pdf-or-image#page='.$table['page'].'/cell='.$base['row'].':'.$base['column'].'/crop='.$hash.'/word='.$m['word'];
+                    $loc='pdf-or-image#page='.$table['page'].'/cell='.$base['row'].':'.$base['column'].($original?'/profile=ORIGINAL_GRAYSCALE':'').'/crop='.$hash.'/word='.$m['word'];
                     $eid=strtoupper(hash('sha256',$table['source_sha256']."\0".$loc));
                     if(isset($seen[$eid]))throw new RuntimeException('PI_CELL_VIEW_DUPLICATE_HOLD');
                     $seen[$eid]=true;$den++;
@@ -371,7 +381,8 @@ final class VisualDocumentEvidence
             $out[]=$rec;
         }
         return ['state'=>'ALTERNATE_CANDIDATES_ONLY','cells'=>$out,'word_count'=>$den,'input_sha256'=>$a['input_sha256'],
-            'source_sha256'=>$table['source_sha256'],'page'=>$table['page'],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'source_sha256'=>$table['source_sha256'],'page'=>$table['page'],'numeric_admission'=>0,'production_admission'=>'DENIED']
+            +($original?['profile'=>$profile]:[]);
     }
 
 }
