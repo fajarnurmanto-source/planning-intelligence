@@ -313,17 +313,22 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         foreach([[20,20,90,'Indikator'],[350,20,100,'Target'],[460,20,60,'2026'],[20,260,100,'Dokumen'],[350,260,30,'0'],[390,260,100,'Laporan'],[590,260,30,'-'],[290,500,30,'cross']] as $k=>[$x,$y,$w,$text])
             $tsv.="5\t1\t1\t1\t1\t".($k+1)."\t$x\t$y\t$w\t20\t99.0\t$text\n";
         $s=new \App\Services\Pi\Development\VisualDocumentEvidence;
-        $i=$s->parse($tsv,str_repeat('A',64),str_repeat('B',64),1,1,1000,800,'image');
+        $i=$s->parse($tsv,str_repeat('A',64),str_repeat('B',64),1,1,1000,800,'image',true);
         $i['grid_observation']=['state'=>'CLOSED_RECTANGULAR_GRID_CANDIDATE','raster_sha256'=>str_repeat('B',64),
             'width'=>1000,'height'=>800,'x_edges'=>[10,300,580,900],'y_edges'=>[10,200,700]];
         $r=$s->reconstructGrid($i);
         self::assertSame(7,$r['mapped_words']);self::assertSame(1,$r['held_words']);
         self::assertSame('0 Laporan',$r['cells'][4]['text']);
+        $gridCatalogue=(new DocumentEvidenceCatalogue)->fromInventory('RASTER-TABLE',$i);
+        self::assertSame('image#page=1/ocr-grid-word=1',$gridCatalogue['records'][0]['locator']);
+        $standard=(new DocumentEvidenceCatalogue)->fromInventory('RASTER-TABLE',$s->parse($tsv,str_repeat('A',64),str_repeat('B',64),1,1,1000,800,'image'));
+        self::assertNotSame($standard['records'][0]['evidence_id'],$gridCatalogue['records'][0]['evidence_id']);
         self::assertSame('NO_OCR_WORDS_UNVERIFIED',$r['cells'][2]['state']);
         $b=(new \App\Services\Pi\Development\PlanningHeaderColumnEvidence)->bindRasterTable($r,$i);
         self::assertSame('TARGET',$b['relations'][0]['role_candidate']);
         self::assertSame(2026,$b['relations'][0]['year_candidate']);
         self::assertSame('LAPORAN',$b['relations'][0]['unit_candidate']);
+        self::assertSame('EXPLICIT_ZERO_WITH_UNIT_LEXEME',$b['relations'][0]['value_state']);
         self::assertSame('DASH_MEANING_UNRESOLVED',$b['relations'][1]['value_state']);
         self::assertSame(0,$b['numeric_admission']);
         $i['grid_observation']['raster_sha256']=str_repeat('C',64);

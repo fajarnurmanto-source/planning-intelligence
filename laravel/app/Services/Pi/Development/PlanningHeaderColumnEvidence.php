@@ -170,6 +170,7 @@ final class PlanningHeaderColumnEvidence
             $raw===''&&empty($cell['word_ids'])=>'EXPLICIT_EMPTY_CELL',
             in_array(trim($raw),['-','–','—'],true)=>'DASH_MEANING_UNRESOLVED',
             preg_match('/\A-?0(?:,0+)?\z/D',$raw)===1=>'EXPLICIT_ZERO_LEXEME',
+            $units&&preg_match('/\A0(?:,0+)?\h+(Laporan|Dokumen|Paket|Orang|Orang\/bulan|Persen|%|Unit|Kegiatan)\z/iuD',$raw)===1=>'EXPLICIT_ZERO_WITH_UNIT_LEXEME',
             default=>'NONEMPTY_RAW'
         };
         $role=count($roles)===1?array_key_first($roles):null;$year=count($years)===1?(int)array_key_first($years):null;

@@ -76,7 +76,7 @@ final class VisualDocumentEvidence
                 ||!hash_equals($rasterSha,strtoupper((string)hash_file('sha256',$raster)))){
                 throw new RuntimeException('PI_VISUAL_SOURCE_DRIFT_HOLD');
             }
-            return $this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image')
+            return $this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image',$detectGrid)
                 +['engine_version'=>$match[0],'language'=>'ind+eng','page_segmentation_mode'=>$psm,'rotation_correction'=>$autoOrientation?'ENGINE_OSD_ENABLED_UNVERIFIED':'NOT_PERFORMED',
                     'grid_observation'=>$grid,'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null];
         }finally{
@@ -93,7 +93,7 @@ final class VisualDocumentEvidence
     public function reconstructGrid(array $inventory):array
     {
         $c=(new DocumentEvidenceCatalogue)->fromInventory('RASTER-TABLE',$inventory);
-        if(($inventory['schema']??null)!=='PI_VISUAL_EVIDENCE_INVENTORY_V1')throw new RuntimeException('PI_RASTER_TABLE_CONTRACT_HOLD');
+        if(($inventory['schema']??null)!=='PI_VISUAL_EVIDENCE_INVENTORY_V1'||($inventory['ocr_view']??null)!=='RASTER_GRID')throw new RuntimeException('PI_RASTER_TABLE_CONTRACT_HOLD');
         $grid=$inventory['grid_observation']??[];
         $words=$c['records'];$count=count($words);
         $base=['schema'=>'PI_RASTER_TABLE_V1','source_sha256'=>$c['source_sha256'],'raster_sha256'=>$inventory['raster_sha256'],
@@ -223,7 +223,7 @@ final class VisualDocumentEvidence
     }
 
     /** Candidate TSV evidence from a single raster. OCR confidence is not legal or semantic confidence. */
-    public function parse(string $tsv,string $sha,string $rasterSha,int $page,int $documentPages,int $width,int $height,string $format):array
+    public function parse(string $tsv,string $sha,string $rasterSha,int $page,int $documentPages,int $width,int $height,string $format,bool $gridView=false):array
     {
         if(!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||!preg_match('/\A[A-F0-9]{64}\z/D',$rasterSha)
             ||!in_array($format,['pdf','image'],true)||$page<1||$documentPages<1||$documentPages>10000||$page>$documentPages
@@ -264,7 +264,7 @@ final class VisualDocumentEvidence
             $key=implode(':',array_slice($v,2,4));
             if(isset($seen[$key])){throw new RuntimeException('PI_VISUAL_TSV_DUPLICATE_WORD_HOLD');}
             $seen[$key]=true;$number=count($fragments)+1;
-            $fragments[]=['locator'=>$format.'#page='.$page.'/ocr-word='.$number,'kind'=>'ocr_word_candidate',
+            $fragments[]=['locator'=>$format.'#page='.$page.($gridView?'/ocr-grid-word=':'/ocr-word=').$number,'kind'=>'ocr_word_candidate',
                 'text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text)),'metadata'=>[
                     'page'=>$page,'word'=>$number,'box'=>[$x,$y,$x+$w,$y+$h],
                     'coordinate_space'=>'RASTER_PIXELS','raster_sha256'=>$rasterSha,'ocr_confidence_raw'=>$conf,
@@ -273,7 +273,7 @@ final class VisualDocumentEvidence
         if($pageRows!==1){throw new RuntimeException('PI_VISUAL_TSV_PAGE_HOLD');}
         return ['schema'=>'PI_VISUAL_EVIDENCE_INVENTORY_V1','format'=>$format,'source_sha256'=>$sha,
             'raster_sha256'=>$rasterSha,'page'=>$page,'document_physical_pages'=>$documentPages,'width'=>$width,'height'=>$height,
-            'fragment_count'=>count($fragments),'nonword_rows'=>$nonwords,'fragments'=>$fragments,
+            'ocr_view'=>$gridView?'RASTER_GRID':'STANDARD','fragment_count'=>count($fragments),'nonword_rows'=>$nonwords,'fragments'=>$fragments,
             'state'=>$fragments?'OCR_CANDIDATE_ONLY':'OCR_NO_WORDS_REVIEW_REQUIRED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }

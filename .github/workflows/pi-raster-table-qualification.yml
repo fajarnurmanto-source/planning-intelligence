@@ -7,6 +7,9 @@ on:
       - 'scripts/pi-raster-grid.py'
       - 'scripts/pi-raster-table.php'
       - 'scripts/pi-raster-table-fixture.py'
+      - 'laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php'
+      - 'laravel/app/Services/Pi/Development/VisualDocumentEvidence.php'
+      - 'laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php'
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,6 +47,8 @@ jobs:
           assert r['mapped_words']+r['held_words']==r['word_count']
           assert len(r['semantic']['relations'])==4
           assert [(x['role_candidate'],x['year_candidate'],x['unit_candidate']) for x in r['semantic']['relations']]==[('TARGET',2026,'LAPORAN'),('REALISASI',2025,'LAPORAN'),('TARGET',2026,'PAKET'),('REALISASI',2025,'PAKET')]
+          assert r['semantic']['relations'][2]['value_state']=='EXPLICIT_ZERO_WITH_UNIT_LEXEME'
+          assert all(x['state']=='EXPLICIT_HEADER_CONTEXT_CANDIDATE' for x in r['semantic']['relations'])
           assert r['numeric_admission']==0 and r['production_admission']=='DENIED'
           print('PI_RASTER_GRID_EXACT_FIXTURE=PASS:9 cells; 4 role/year/unit relations')
           PY

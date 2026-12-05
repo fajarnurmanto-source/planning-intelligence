@@ -387,9 +387,11 @@ final class DocumentEvidenceCatalogue
                 ||($inventory['state']??null)!==($fragments?'OCR_CANDIDATE_ONLY':'OCR_NO_WORDS_REVIEW_REQUIRED')){
                 throw new RuntimeException('PI_DOC_CATALOGUE_VISUAL_CONTRACT_HOLD');
             }
+            $view=$inventory['ocr_view']??'STANDARD';
+            if(!in_array($view,['STANDARD','RASTER_GRID'],true))throw new RuntimeException('PI_DOC_CATALOGUE_VISUAL_VIEW_HOLD');
             $lastRow=1;
             foreach($fragments as $i=>$f){
-                $loc=$format.'#page='.$page.'/ocr-word='.($i+1);$value=$f['text']??null;$m=$f['metadata']??null;
+                $loc=$format.'#page='.$page.($view==='RASTER_GRID'?'/ocr-grid-word=':'/ocr-word=').($i+1);$value=$f['text']??null;$m=$f['metadata']??null;
                 $box=$m['box']??null;$conf=$m['ocr_confidence_raw']??null;$row=$m['tsv_row']??null;
                 if(($f['locator']??null)!==$loc||($f['kind']??null)!=='ocr_word_candidate'||!is_string($value)||$value===''
                     ||($f['text_sha256']??null)!==strtoupper(hash('sha256',$value))||!is_array($m)
@@ -407,7 +409,7 @@ final class DocumentEvidenceCatalogue
                 }
                 $lastRow=$row;$add($loc,$value,'ocr_word_candidate',$m);
             }
-            $coverage=['scope'=>'SINGLE_RASTER_OCR_CANDIDATES','page'=>$page,'document_physical_pages'=>$docPages,
+            $coverage=['scope'=>'SINGLE_RASTER_OCR_CANDIDATES','ocr_view'=>$view,'page'=>$page,'document_physical_pages'=>$docPages,
                 'raster_sha256'=>$raster,'width'=>$width,'height'=>$height,'word_count'=>count($fragments),
                 'state'=>$inventory['state'],'engine_version'=>$inventory['engine_version']??null,
                 'language'=>$inventory['language']??null,'language_model_pin'=>$inventory['language_model_pin']??'NOT_VERIFIED',
