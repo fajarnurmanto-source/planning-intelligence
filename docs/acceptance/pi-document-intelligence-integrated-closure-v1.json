@@ -199,7 +199,7 @@
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
     "complex_office": "PASS_REPRESENTATIVE_REAL_COMPLEX_XLSX",
     "archive_hardening": "HOSTED_POSIX_AND_WINDOWS_REGRESSION_PASS_ACL_OWNER_OPEN",
-    "archive_real_browser": "PASS_HOSTED_METRO_ORIGINAL_UPLOAD_DOWNLOAD_REPLAY_BACKUP_RESTORE",
+    "archive_real_browser": "PASS_47531806741_WITH_ACTUAL_SECCOMP_AND_PROCESS_SANDBOX_STATUS",
     "structured_real_formats": "PASS_CSV49_TSV56_JSON26_XML26",
     "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
@@ -209,9 +209,9 @@
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "OWNER_READ_ONLY_OBSERVED_NO_POLICY_APPROVAL",
-    "owner_package_scope": "OWNER_RECEIPTS_RECONCILED_48_OF_48_RECHECK_BEFORE_WRITES",
+    "owner_package_scope": "ACTUAL_READ_ONLY_OWNER_SOURCE48_OF48_RECONCILED_RECHECK_BEFORE_WRITES",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "PASS_HOSTED_CORRECTED_R107_PREDECESSOR_OWNER_PROTECTED_OPEN",
+    "owner_package_staging": "PASS_HOSTED_CURRENT_DOCUMENT_PACKAGE_BOTH_OS_47530905125",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
@@ -952,15 +952,15 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
+    "source_candidate": "463fb69c98081141858235931cef78048abd6e81",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
     "method": "EXACT_GIT_TREE_BLOB_DELTA_AGAINST_RECORDED_PRE_M01_SOURCE_AND_EXPLICIT_M01_OVERLAY",
     "counts": {
-      "total": 48,
+      "total": 49,
       "known_m01_source_matches": 11,
-      "reconcile_replacement": 14,
+      "reconcile_replacement": 15,
       "reconcile_addition": 21,
       "security_lock_verification": 2,
       "inherited_pre_m01_undeployed": 19
@@ -1448,6 +1448,16 @@
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/public/regulatory-sources-r70b.css",
+        "baseline_reference": "8777657683adb5651af0f989add240270dd3ae93",
+        "baseline_git_blob": "b44a798f0a55fac5f49baecf6006729374bc6556",
+        "target_git_blob": "7bdb1b307674ee848268abfab0257334c18a0571",
+        "target_bytes": 4328,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "PENDING_READ_ONLY_49TH_FILE_CHECK"
       }
     ],
     "security_owner_expected": {
@@ -1457,7 +1467,7 @@
       "state": "OWNER_REPORTED_PREVIOUS_ACCEPTANCE_RECHECK_REQUIRED"
     },
     "scope_limit": "Source census only; Git blob identity is not owner SHA256 or complete owner runtime parity. Includes inherited source differences outside 18 applied M01 files, not deployment allowlist. Excludes data, env, DB, credentials, launcher, vendor, logs, tests and QA-only scripts. Actual observed owner baseline, source path dependency review, rights/security, protected staging, rollback and explicit approval required.",
-    "owner_runtime": "NOT_ACCESSED",
+    "owner_runtime": "READ_ONLY_OBSERVED_SOURCE_SCOPE48_NO_WRITES",
     "deployment": "NOT_AUTHORIZED",
     "preflight": {
       "script": "scripts/pi-document-package-parity-readonly.py",
@@ -1482,6 +1492,18 @@
         "pin_check": "MATCH_BOTH_OS",
         "self_test": "PASS_BOTH_OS",
         "owner_runtime": "NOT_ACCESSED"
+      },
+      "latest_owner_observation": {
+        "source": "8777657683adb5651af0f989add240270dd3ae93",
+        "state": "RECORDED_SCOPE_OBSERVED",
+        "receipt": "qualification/core-completion-20261205/operations/owner-parity.json",
+        "scope": 48,
+        "additions": 21,
+        "replacements": 14,
+        "target_matches": 11,
+        "security_matches": 2,
+        "unknown_drift": 0,
+        "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_ANY_APPROVED_WRITES"
       }
     },
     "rehearsal": {
@@ -1569,9 +1591,19 @@
         "staging": "PASS_CORRECTED_R107_PREDECESSOR_BOTH_OS",
         "synthetic_archive_positive": "PASS",
         "real_cross_document_positive": "OPEN"
+      },
+      "current_document_package": {
+        "run": 47530905125,
+        "state": "PASS_BOTH_OS",
+        "source": "8777657683adb5651af0f989add240270dd3ae93",
+        "scope_files": 48,
+        "staged_files": 35,
+        "rollback": "PASS_FIRST_MID_FINAL",
+        "interrupted_child_recovery": "PASS",
+        "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "SECURE_VISUAL_AND_ARCHIVE_OPERATIONAL_SOURCE_3EBF2F7A",
+    "target_scope_revision": "MOBILE_ARCHIVE_CONTROL_FIX_EXTENDS48_FILE_CENSUS_TO49",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2188,7 +2220,7 @@
     "date": "2026-12-05",
     "starting_head": "8ae65ec8c1846dc0f86e3863ed31c810efad6eca",
     "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
-    "qualification": "WINDOWS_SOURCE_PASS_HOSTED_NEW_HEAD_PENDING",
+    "qualification": "PASS_HOSTED_WINDOWS_LINUX_AND_REPRESENTATIVE_REAL_SCOPE_SECURITY_OWNER_HOLDS_REMAIN",
     "windows": {
       "tests": 300,
       "passed": 299,
@@ -2253,6 +2285,120 @@
     },
     "package_readiness": "SECURITY_AND_OWNER_OPERATIONAL_HOLD",
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "ci": {
+      "schema": "PI_INTEGRATED_DOCUMENT_CI_RECEIPT_V1",
+      "source_head": "8777657683adb5651af0f989add240270dd3ae93",
+      "regression": {
+        "run": 47530905125,
+        "state": "SUCCESS",
+        "linux": {
+          "tests": 300,
+          "assertions": 2195
+        },
+        "windows": {
+          "tests": 300,
+          "assertions": 2188,
+          "skipped": 1
+        },
+        "frontend": {
+          "passed": 138,
+          "total": 138
+        },
+        "asset_bundle": "CHECK_PASS_21_TO6",
+        "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
+        "staging": "EXACT48_SCOPE_35_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
+        "owner_access": "NONE_FROM_CI"
+      },
+      "renja": {
+        "run": 47530905004,
+        "state": "SUCCESS",
+        "scope": "346_POSITIONS173_ANCHORS_EXACT_SCOPE_RETAINED_AND_BOUNDED_HYBRID_ROTATION"
+      },
+      "raster": {
+        "run": 47530905094,
+        "state": "SUCCESS",
+        "scope": "EXISTING_REPRESENTATIVE_SCOPE_AND_UNSUPPORTED_HOLDS_RETAINED_NOT_CHANGED_WINDOWS_PACKAGE_SECURITY_CERTIFICATION"
+      },
+      "browser": {
+        "run": 47531806741,
+        "source_head": "8f13d617daba061ae17f68ef8a090e5402adbdf0",
+        "state": "SUCCESS",
+        "sandbox": "ACTUAL_CHROME_STATUS_SECCOMP_BPF_AND_PROCESS_ISOLATION_PASS",
+        "metro_fragments": 8954,
+        "sumedang_fragments": 14534,
+        "checks": [
+          "actual original upload",
+          "source download SHA",
+          "replay",
+          "logical backup and restore",
+          "CSRF",
+          "public-path denial",
+          "viewer access control",
+          "mobile"
+        ]
+      },
+      "owner_parity": {
+        "scope": 48,
+        "read_only": true,
+        "additions": 21,
+        "replacements": 14,
+        "target_matches": 11,
+        "security_matches": 2,
+        "drift": 0,
+        "receipt": "owner-parity.json",
+        "runtime_writes": "NONE"
+      },
+      "pr": {
+        "number": 81,
+        "draft": true,
+        "base": "codex/pi-integrated-candidate-20261128",
+        "head": "codex/pi-core-w1-document-intelligence",
+        "auto_merge": false
+      },
+      "additional_pr_checks": {
+        "initial_r88_failure": "GLOBAL_R70B_CARD_SELECTOR_COUNTED_NEW_ARCHIVE_SECTION;FIX_SCOPE_TO_SOURCE_LIST_NO_APP_OR_SCHEMA_CHANGE",
+        "initial_historical_fixture_failure": "FIXTURE_USED_LATER_LARAVEL_TREE_AGAINST_IMMUTABLE_NOVEMBER_MANIFEST;REHEARSE70449645_AND_ASSERT_LATER_TREE_REJECTED_NO_PRODUCTION_GUARD_CHANGE",
+        "correction_commit": "e605091b",
+        "state": "AWAITING_CI"
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "renderer_alternative": {
+      "candidate": "pypdfium2 5.15.2 / PDFium159.0.8149.0",
+      "state": "NOT_ADOPTED_SELECTED_SCOPE_REGRESSION_HOLD",
+      "expected": 6,
+      "actual": 7,
+      "exact": 1,
+      "receipt": "qualification/core-completion-20261205/renderer-evaluation/ocr-receipt.json",
+      "source_unchanged": true,
+      "security": "NOT_ASSESSED",
+      "runtime_integration": "NONE_QA_ONLY"
+    },
+    "owner_parity": {
+      "scope": 48,
+      "read_only": true,
+      "additions": 21,
+      "replacements": 14,
+      "target_matches": 11,
+      "security_matches": 2,
+      "drift": 0,
+      "receipt": "owner-parity.json",
+      "runtime_writes": "NONE"
+    },
+    "pull_request": {
+      "number": 81,
+      "url": "https://github.com/fajarnurmanto-source/planning-intelligence/pull/81",
+      "draft": true,
+      "merge": "NOT_AUTHORIZED_NOT_EXECUTED"
+    },
+    "mobile_archive_fix": {
+      "source": "463fb69c98081141858235931cef78048abd6e81",
+      "cause": "Long native file/select controls expanded mobile viewport390to455; actual R95 browser assertion retained",
+      "expected": "No horizontal expansion; no hidden overflow or weakened viewport assertion",
+      "scope_delta": "One existing CSS file added to canonical source census; prior48-file receipts retained historically",
+      "qualification": "PENDING_CI_AND_OWNER_READ_ONLY49"
+    }
   }
 }
