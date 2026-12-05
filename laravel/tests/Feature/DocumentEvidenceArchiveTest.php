@@ -9,7 +9,14 @@ final class DocumentEvidenceArchiveTest extends TestCase
 {
  use LazilyRefreshDatabase;
  private function setupArchive():void {Storage::fake('local');config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.archive_quota_bytes'=>134217728,'pi.document_evidence.backup_quota_bytes'=>134217728,'pi.document_evidence.warning_percent'=>80]);$this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));}
- private function upload(){return $this->postJson('/api/document-evidence',['file'=>UploadedFile::fake()->createWithContent('planning.csv',"Indikator,Target 2026,Satuan\nLayanan,12,orang\n"),'document_id'=>'QA-CSV','local_processing_rights'=>true]);}
+ // Windows fake tmpfile handles remain open after unlink and can appear delete-pending.
+ // A closed upload path exercises the real move/cleanup contract on both platforms.
+ private function closedUpload(string $name,string $bytes):UploadedFile {
+  $path=tempnam(sys_get_temp_dir(),'pi-archive-upload-');
+  if($path===false||file_put_contents($path,$bytes)!==strlen($bytes))throw new \RuntimeException('QA_UPLOAD_WRITE_HOLD');
+  return new UploadedFile($path,$name,null,null,true);
+ }
+ private function upload(){return $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('planning.csv',"Indikator,Target 2026,Satuan\nLayanan,12,orang\n"),'document_id'=>'QA-CSV','local_processing_rights'=>true]);}
  public function test_original_catalogue_persist_replay_backup_restore_and_retention_without_admission():void {
   $this->setupArchive();$a=$this->upload()->assertCreated()->assertJsonPath('numeric_admission',0)->assertJsonPath('production_admission','DENIED')->assertJsonPath('minimum_retention_days',365)->json();$id=$a['bundle_id'];
   $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertOk()->assertJsonPath('state','REPLAY_MATCH')->assertJsonCount(6,'catalogue.records');
@@ -94,7 +101,7 @@ final class DocumentEvidenceArchiveTest extends TestCase
   $this->setupArchive();
   $html='<!doctype html><html><body><p>Outside table</p><table><tr><th>Indikator</th><th>Target</th></tr><tr><td>Layanan</td><td>12</td></tr></table></body></html>';
   $upload=fn($scope,$name='test.html')=>$this->postJson('/api/document-evidence',[
-    'file'=>UploadedFile::fake()->createWithContent($name,$html),'document_id'=>'QA-HTML',
+    'file'=>$this->closedUpload($name,$html),'document_id'=>'QA-HTML',
     'local_processing_rights'=>true,'extraction_scope'=>$scope]);
   $native=$upload('NATIVE_DEFAULT')->assertCreated()->assertJsonPath('catalogue.coverage.scope','PARSED_DOM_NODES_AND_ATTRIBUTES')->json();
   $a=$upload('HTML_TABLES')->assertCreated()->assertJsonPath('extraction_scope','HTML_TABLES')
@@ -119,7 +126,7 @@ final class DocumentEvidenceArchiveTest extends TestCase
  public function test_invalid_extraction_scope_rejected_with_fresh_rate_budget():void {
   $this->setupArchive();
   $this->postJson('/api/document-evidence',[
-    'file'=>UploadedFile::fake()->createWithContent('test.html','<table><tr><td>x</td></tr></table>'),
+    'file'=>$this->closedUpload('test.html','<table><tr><td>x</td></tr></table>'),
     'document_id'=>'QA-HTML','local_processing_rights'=>true,'extraction_scope'=>'UNSUPPORTED'
   ])->assertStatus(422);
  }
@@ -237,4 +244,33 @@ final class DocumentEvidenceArchiveTest extends TestCase
   $this->getJson('/api/document-evidence/'.$source)->assertOk()->assertJsonPath('state','INTEGRITY_VERIFIED');
  }
 
+
+ public function test_explicit_separate_local_backup_disk_and_operator_capacity_do_not_claim_disaster_recovery():void {
+  $this->setupArchive();config(['filesystems.disks.archive_backup.driver'=>'local']);Storage::fake('archive_backup');config(['pi.document_evidence.backup_disk'=>'archive_backup']);
+  $receipt=$this->upload()->assertCreated()->json();$id=$receipt['bundle_id'];
+  $this->postJson('/api/document-evidence/'.$id.'/backup')->assertOk();
+  $suffix=hash('sha256','ID-DIY-YOG').'/'.$id;
+  Storage::disk('archive_backup')->assertExists('document-evidence-backups/'.$suffix.'/bundle.json');
+  Storage::disk('local')->assertMissing('document-evidence-backups/'.$suffix.'/bundle.json');
+  $this->getJson('/api/document-evidence/capacity')->assertOk()->assertJsonPath('automatic_deletion',false)
+   ->assertJsonPath('backup_scope','CONFIGURED_LOCAL_FILESYSTEM_COPY; PHYSICAL_INDEPENDENCE_AND_ENCRYPTION_NOT_PROVEN');
+  $root=Storage::disk('local')->path('document-evidence/'.hash('sha256','ID-DIY-YOG'));
+  rename($root.'/'.$id,$root.'/'.$id.'-retained-forensic');
+  $this->postJson('/api/document-evidence/'.$id.'/restore')->assertOk();
+  $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertOk()->assertJsonPath('source_sha256',$receipt['source_sha256']);
+  $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
+  $this->getJson('/api/document-evidence/capacity')->assertForbidden();
+ }
+ public function test_remote_or_missing_backup_disk_is_not_an_automatic_paid_or_network_fallback():void {
+  $this->setupArchive();$id=$this->upload()->assertCreated()->json('bundle_id');
+  foreach(['undefined_disk','s3','../local'] as $disk){config(['pi.document_evidence.backup_disk'=>$disk]);$this->postJson('/api/document-evidence/'.$id.'/backup')->assertStatus(409);}
+  $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertOk();
+ }
+ public function test_capacity_observation_does_not_initialize_unapproved_storage():void {
+  $this->setupArchive();
+  $this->getJson('/api/document-evidence/capacity')->assertStatus(503)
+   ->assertJsonPath('code','ARCHIVE_CAPACITY_POLICY_OR_STORAGE_HOLD');
+  Storage::disk('local')->assertMissing('document-evidence');
+  Storage::disk('local')->assertMissing('document-evidence-backups');
+ }
 }

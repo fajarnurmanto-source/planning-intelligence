@@ -1,0 +1,22 @@
+{
+  "schema": "PI_SECURE_VISUAL_CANDIDATE_RECEIPT_V1",
+  "state": "FUNCTIONAL_SELECTED_SCOPE_PASS_SECURITY_HOLD",
+  "tesseract": "5.5.5",
+  "opencv": "4.14.0.94",
+  "numpy": "2.5.5",
+  "pillow_runtime": false,
+  "renderer": "26.09.0",
+  "selected_exact": 6,
+  "selected_expected": 6,
+  "word_count": 216,
+  "mapped_words": 103,
+  "held_words": 113,
+  "binding_tests": 4,
+  "binding_assertions": 5,
+  "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+  "page": 83,
+  "renderer_security": "EXTERNAL_PACKAGE_SECURITY_HOLD",
+  "production_mutation": "NONE",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

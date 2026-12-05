@@ -13,6 +13,33 @@ final class VisualDocumentEvidence
     private const MAX_IMAGE_BYTES=32*1024*1024;
     private const MAX_TSV_BYTES=8*1024*1024;
 
+    /** Explicit deployment bindings take precedence over PATH. No persistent configuration writes. */
+    public function __construct(private readonly array $engineBindings=[]) {}
+
+    private function executable(string $name):?string
+    {
+        $key='PI_VISUAL_'.strtoupper($name);
+        $configured=$this->engineBindings[$name]??getenv($key);
+        if($configured!==false&&$configured!==null){
+            if(!is_string($configured)||$configured===''||str_contains($configured,"\0")
+                ||!preg_match('~\A(?:[A-Za-z]:[\\\\/]|/)~',$configured)
+                ||is_link($configured)||!is_file($configured)
+                ||(DIRECTORY_SEPARATOR!=='\\'&&(!is_readable($configured)||!is_executable($configured))))
+                throw new RuntimeException('PI_VISUAL_ENGINE_BINDING_HOLD:'.$name);
+            $real=realpath($configured);
+            if($real===false||preg_match('~[\\\\/]Microsoft[\\\\/]WindowsApps[\\\\/]~i',$real))
+                throw new RuntimeException('PI_VISUAL_ENGINE_BINDING_HOLD:'.$name);
+            return $real;
+        }
+        $finder=new ExecutableFinder;
+        foreach($name==='python'?(DIRECTORY_SEPARATOR==='\\'?['python','python3']:['python3','python']):[$name] as $command){
+            $found=$finder->find($command);
+            // App Execution Aliases are launchers, not a qualified interpreter.
+            if($found!==null&&!preg_match('~[\\\\/]Microsoft[\\\\/]WindowsApps[\\\\/]~i',$found))return $found;
+        }
+        return null;
+    }
+
     public function read(string $path,string $sha,?int $page=null,?int $documentPages=null,bool $autoOrientation=false,bool $detectGrid=false,bool $cellView=false,string $cellProfile='GRID_CLEANED_DEFAULT'):array
     {
         if(!in_array($cellProfile,['GRID_CLEANED_DEFAULT','ORIGINAL_GRAYSCALE'],true)||($cellProfile!=='GRID_CLEANED_DEFAULT'&&!$cellView)||($cellView&&!$detectGrid))
@@ -37,10 +64,9 @@ final class VisualDocumentEvidence
             if($page!==null||$documentPages!==null){throw new RuntimeException('PI_VISUAL_PAGE_SCOPE_HOLD');}
             $page=1;$documentPages=1;
         }
-        $finder=new ExecutableFinder;
-        $tess=$finder->find('tesseract');
+        $tess=$this->executable('tesseract');
         if($tess===null){throw new RuntimeException('PI_VISUAL_TESSERACT_UNAVAILABLE_HOLD');}
-        $renderer=$ext==='pdf'?$finder->find('pdftoppm'):null;
+        $renderer=$ext==='pdf'?$this->executable('pdftoppm'):null;
         if($ext==='pdf'&&$renderer===null){throw new RuntimeException('PI_VISUAL_POPPLER_UNAVAILABLE_HOLD');}
         $work=rtrim(sys_get_temp_dir(),DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'pi-visual-'.bin2hex(random_bytes(16));
         if(!mkdir($work,0700)){throw new RuntimeException('PI_VISUAL_TEMP_HOLD');}
@@ -65,7 +91,7 @@ final class VisualDocumentEvidence
             $psm=$detectGrid?11:($autoOrientation?1:3);
             $grid=null;$ocrRaster=$raster;$ocrSha=$rasterSha;
             if($detectGrid){
-                $python=$finder->find('python3')??$finder->find('python');
+                $python=$this->executable('python');
                 $adapter=dirname(__DIR__,5).DIRECTORY_SEPARATOR.'scripts'.DIRECTORY_SEPARATOR.'pi-raster-grid.py';
                 if($python===null||!is_file($adapter)||is_link($adapter))$grid=['state'=>'GRID_ENGINE_UNAVAILABLE_HOLD'];
                 else{
@@ -200,7 +226,7 @@ final class VisualDocumentEvidence
         if($first<1||$last<$first||$last-$first+1>20||!is_file($path)||is_link($path)
             ||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||strtoupper((string)hash_file('sha256',$path))!==$sha)
             throw new RuntimeException('PI_VISUAL_IMAGE_PROBE_SOURCE_HOLD');
-        $exe=(new ExecutableFinder)->find('pdfimages');
+        $exe=$this->executable('pdfimages');
         if($exe===null)return ['state'=>'PROBE_UNAVAILABLE_HOLD','pages'=>[]];
         try{$raw=$this->run([$exe,'-f',(string)$first,'-l',(string)$last,'-list',realpath($path)],20,1048576);}
         catch(RuntimeException $e){

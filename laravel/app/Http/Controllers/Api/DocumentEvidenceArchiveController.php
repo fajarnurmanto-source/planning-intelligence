@@ -10,14 +10,16 @@ use Throwable;
 /** Private tenant-scoped original+analysis snapshots. No reviewer or numeric admission. */
 final class DocumentEvidenceArchiveController extends Controller
 {
-    private function root(Request $r,bool $backup=false):string
+    private function root(Request $r,bool $backup=false,bool $create=true):string
     {
         abort_unless(config('pi.document_evidence.enabled',false)===true,503,'DOCUMENT_STORAGE_NOT_ENABLED');
         abort_unless(in_array($r->user()->role,['viewer','analyst','reviewer','institution_admin'],true),403);
-        if(config('filesystems.disks.local.driver')!=='local')throw new RuntimeException('PI_ARCHIVE_PRIVATE_LOCAL_DISK_HOLD');
-        $disk=Storage::disk('local');
+        $diskName=$backup?config('pi.document_evidence.backup_disk','local'):'local';
+        if(!is_string($diskName)||!preg_match('/\A[A-Za-z][A-Za-z0-9_-]{0,63}\z/D',$diskName)
+            ||config('filesystems.disks.'.$diskName.'.driver')!=='local')throw new RuntimeException('PI_ARCHIVE_PRIVATE_LOCAL_DISK_HOLD');
+        $disk=Storage::disk($diskName);
         $base=$disk->path('');
-        if(is_link(rtrim($base,'/\\'))||(!is_dir($base)&&!mkdir($base,0700,true)))
+        if(is_link(rtrim($base,'/\\'))||(!is_dir($base)&&(!$create||!mkdir($base,0700,true))))
             throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
         $canonical=realpath($base);
         if($canonical===false)throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
@@ -36,7 +38,7 @@ final class DocumentEvidenceArchiveController extends Controller
         $root=$canonical;
         foreach([$backup?'document-evidence-backups':'document-evidence',hash('sha256',(string)$r->user()->tenant_id)] as $part){
             $next=$root.DIRECTORY_SEPARATOR.$part;
-            if(is_link($next)||(!is_dir($next)&&!mkdir($next,0700)))
+            if(is_link($next)||(!is_dir($next)&&(!$create||!mkdir($next,0700))))
                 throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
             $actual=realpath($next);
             if($actual===false||$normalize($actual)!==$normalize($next))
@@ -163,5 +165,20 @@ final class DocumentEvidenceArchiveController extends Controller
         return response()->download($root.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR.'source.'.$b['format'],'source.'.$b['format'],
             ['Content-Type'=>'application/octet-stream','X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);}
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_INTEGRITY_OR_ACCESS_HOLD'],409);}
+    }
+
+    /** Operator visibility reuses the same no-delete quota accounting as writes. */
+    public function capacity(Request $r,DocumentEvidenceReplay $s)
+    {
+        abort_unless($r->user()->role==='institution_admin',403);
+        try{
+            $result=['schema'=>'PI_DOCUMENT_ARCHIVE_CAPACITY_V1','automatic_deletion'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            foreach(['archive'=>false,'backup'=>true] as $key=>$backup){
+                [$limit,$warning]=$this->capacityPolicy($backup);
+                $result[$key]=$s->archiveCapacityStatus($this->root($r,$backup,false),$limit,$warning);
+            }
+            $result['backup_scope']='CONFIGURED_LOCAL_FILESYSTEM_COPY; PHYSICAL_INDEPENDENCE_AND_ENCRYPTION_NOT_PROVEN';
+            return response()->json($result)->header('Cache-Control','private, no-store');
+        }catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'ARCHIVE_CAPACITY_POLICY_OR_STORAGE_HOLD','automatic_deletion'=>false],503);}
     }
 }

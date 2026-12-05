@@ -1,0 +1,34 @@
+{
+  "schema": "PI_OFFICIAL_CROSSDOC_FROZEN_REFERENCE_V1",
+  "frozen_at": "2026-12-05T08:57:36.4631306Z",
+  "chronology": "Selected visual reference authored before first PublicationIdentityHints prediction for this pair",
+  "source": {
+    "url": "https://dinsosnakertrans.jogjakota.go.id/assets/instansi/dinsosnakertrans/files/renja-2026-22259.pdf",
+    "selected_page": 7,
+    "pages": 141,
+    "sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+    "visual_item": 14
+  },
+  "target": {
+    "url": "https://jdih.jogjakota.go.id/asset/naskah/2024pd3405004.pdf",
+    "heading_page": 1,
+    "pages": 184,
+    "sha256": "9C3052743E381BE65CEC9A4BAC539D950AA4967D30D5401C96602FBA962B30B2"
+  },
+  "expected": {
+    "issuer_text": "KOTA YOGYAKARTA",
+    "instrument_year": 2024,
+    "instrument": "PERATURAN DAERAH",
+    "state": "EXPLICIT_REFERENCE_CANDIDATE",
+    "number": "4",
+    "target_count": 1
+  },
+  "visual_receipts": [
+    "2A020E84AD18F3FECE288132B011B0C5912E87686985577991C86A7FA6B07FF8",
+    "0EEFF460A27354F62E295ECCE88DB7DCC8E9FC68726526D3290521A9EE59FC38"
+  ],
+  "scope": "One selected explicit planning-document legal-foundation citation; not all relations or semantic/legal accuracy",
+  "legal_authenticity": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
