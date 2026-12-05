@@ -1405,7 +1405,11 @@
       "canonical": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json",
       "visual": "Tesseract5.5.5 candidate actual p83 6/6,216 words103 mapped113 held; Poppler security HOLD",
       "cross_document": "Official RenjaYogyakarta→Perda4/2024 selected1/1 via real archive HTTP, other relations not scored",
-      "operational": "Read-only Windows preflight completed; no approved worker/ACL/scan/DR or deployment"
+      "operational": "Read-only Windows preflight completed; no approved worker/ACL/scan/DR or deployment",
+      "ci_receipt": "qualification/core-completion-20261205/operations/ci-receipt.json",
+      "renderer_alternative": "PDFium5.15.2:7candidates,1/6selected exact;notadopted",
+      "current_package": "49_FILE_SOURCE_SCOPE_36_STAGED_WRITES_PASS_47532495773",
+      "mobile": "390PX_PASS_R88_47532499504"
     }
   }
 }

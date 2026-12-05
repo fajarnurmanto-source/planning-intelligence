@@ -209,9 +209,9 @@
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "OWNER_READ_ONLY_OBSERVED_NO_POLICY_APPROVAL",
-    "owner_package_scope": "ACTUAL_READ_ONLY_OWNER_SOURCE48_OF48_RECONCILED_RECHECK_BEFORE_WRITES",
+    "owner_package_scope": "ACTUAL_READ_ONLY_OWNER49_OF49_RECONCILED_PREVIOUS48_RECEIPT_RETAINED",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "PASS_HOSTED_CURRENT_DOCUMENT_PACKAGE_BOTH_OS_47530905125",
+    "owner_package_staging": "PASS_HOSTED49_SCOPE36_WRITES_BOTH_OS_47532495773",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
@@ -1467,7 +1467,7 @@
       "state": "OWNER_REPORTED_PREVIOUS_ACCEPTANCE_RECHECK_REQUIRED"
     },
     "scope_limit": "Source census only; Git blob identity is not owner SHA256 or complete owner runtime parity. Includes inherited source differences outside 18 applied M01 files, not deployment allowlist. Excludes data, env, DB, credentials, launcher, vendor, logs, tests and QA-only scripts. Actual observed owner baseline, source path dependency review, rights/security, protected staging, rollback and explicit approval required.",
-    "owner_runtime": "READ_ONLY_OBSERVED_SOURCE_SCOPE48_NO_WRITES",
+    "owner_runtime": "READ_ONLY_OBSERVED_SOURCE_SCOPE49_NO_WRITES",
     "deployment": "NOT_AUTHORIZED",
     "preflight": {
       "script": "scripts/pi-document-package-parity-readonly.py",
@@ -1494,17 +1494,18 @@
         "owner_runtime": "NOT_ACCESSED"
       },
       "latest_owner_observation": {
-        "source": "8777657683adb5651af0f989add240270dd3ae93",
+        "source": "5cbc646476de29e4d443d28e1437fac39393814f",
         "state": "RECORDED_SCOPE_OBSERVED",
-        "receipt": "qualification/core-completion-20261205/operations/owner-parity.json",
-        "scope": 48,
+        "receipt": "qualification/core-completion-20261205/operations/owner-parity49.json",
+        "scope": 49,
         "additions": 21,
-        "replacements": 14,
+        "replacements": 15,
         "target_matches": 11,
         "security_matches": 2,
         "unknown_drift": 0,
-        "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_ANY_APPROVED_WRITES"
-      }
+        "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_APPROVED_WRITES"
+      },
+      "current_candidate_pin_check": "PASS_BOTH_OS49_OF49_47532495773"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_CORRECTED_OWNER_PREDECESSOR",
@@ -1593,13 +1594,13 @@
         "real_cross_document_positive": "OPEN"
       },
       "current_document_package": {
-        "run": 47530905125,
+        "run": 47532495773,
         "state": "PASS_BOTH_OS",
-        "source": "8777657683adb5651af0f989add240270dd3ae93",
-        "scope_files": 48,
-        "staged_files": 35,
+        "source": "4570ee405cdbd4361025169dc68516812c6fdcdf",
+        "scope_files": 49,
+        "staged_files": 36,
         "rollback": "PASS_FIRST_MID_FINAL",
-        "interrupted_child_recovery": "PASS",
+        "interrupted_child_recovery": "PASS_DISPOSABLE_CHILD_EXIT_ONLY",
         "owner_writes": "NONE"
       }
     },
@@ -1884,6 +1885,13 @@
       }
     },
     "current_candidate": {
+      "source": "463fb69c98081141858235931cef78048abd6e81",
+      "scope_files": 49,
+      "qualification_source": "4570ee405cdbd4361025169dc68516812c6fdcdf",
+      "qualification": "PASS_HOSTED_BOTH_OS_47532495773",
+      "owner_runtime": "READ_ONLY49_OF49_NO_WRITES"
+    },
+    "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
       "delta_from_prior_target": [
         {
@@ -2288,9 +2296,9 @@
     "production_admission": "DENIED",
     "ci": {
       "schema": "PI_INTEGRATED_DOCUMENT_CI_RECEIPT_V1",
-      "source_head": "8777657683adb5651af0f989add240270dd3ae93",
+      "source_head": "4570ee405cdbd4361025169dc68516812c6fdcdf",
       "regression": {
-        "run": 47530905125,
+        "run": 47532495773,
         "state": "SUCCESS",
         "linux": {
           "tests": 300,
@@ -2307,7 +2315,7 @@
         },
         "asset_bundle": "CHECK_PASS_21_TO6",
         "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
-        "staging": "EXACT48_SCOPE_35_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
+        "staging": "EXACT49_SCOPE_36_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
         "owner_access": "NONE_FROM_CI"
       },
       "renja": {
@@ -2339,15 +2347,16 @@
         ]
       },
       "owner_parity": {
-        "scope": 48,
+        "scope": 49,
         "read_only": true,
         "additions": 21,
-        "replacements": 14,
+        "replacements": 15,
         "target_matches": 11,
         "security_matches": 2,
         "drift": 0,
-        "receipt": "owner-parity.json",
-        "runtime_writes": "NONE"
+        "receipt": "owner-parity49.json",
+        "runtime_writes": "NONE",
+        "previous_48_receipt": "owner-parity.json"
       },
       "pr": {
         "number": 81,
@@ -2357,13 +2366,62 @@
         "auto_merge": false
       },
       "additional_pr_checks": {
-        "initial_r88_failure": "GLOBAL_R70B_CARD_SELECTOR_COUNTED_NEW_ARCHIVE_SECTION;FIX_SCOPE_TO_SOURCE_LIST_NO_APP_OR_SCHEMA_CHANGE",
-        "initial_historical_fixture_failure": "FIXTURE_USED_LATER_LARAVEL_TREE_AGAINST_IMMUTABLE_NOVEMBER_MANIFEST;REHEARSE70449645_AND_ASSERT_LATER_TREE_REJECTED_NO_PRODUCTION_GUARD_CHANGE",
-        "correction_commit": "e605091b",
-        "state": "AWAITING_CI"
+        "initial_failures": {
+          "initial_r88_failure": "GLOBAL_R70B_CARD_SELECTOR_COUNTED_NEW_ARCHIVE_SECTION;FIX_SCOPE_TO_SOURCE_LIST_NO_APP_OR_SCHEMA_CHANGE",
+          "initial_historical_fixture_failure": "FIXTURE_USED_LATER_LARAVEL_TREE_AGAINST_IMMUTABLE_NOVEMBER_MANIFEST;REHEARSE70449645_AND_ASSERT_LATER_TREE_REJECTED_NO_PRODUCTION_GUARD_CHANGE",
+          "correction_commit": "e605091b",
+          "state": "AWAITING_CI"
+        },
+        "corrected_r88": {
+          "run": 47532499504,
+          "state": "SUCCESS",
+          "desktop_mobile": "PASS_SCOPED_SOURCE_CARDS_AND390PX_VIEWPORT",
+          "browser": "SANDBOX_DISABLE_FLAG_REMOVED"
+        },
+        "corrected_historical_fixture": {
+          "run": 47532117806,
+          "source": "e605091b73a2734b0d21c06adcc81275e67acb91",
+          "state": "SUCCESS",
+          "later_product_tree_rejected": true,
+          "immutable_release": "70449645eaf18ed27d2e14f0fd41c280c28be981",
+          "production_contract_changed": false
+        },
+        "current_head_launcher_check": {
+          "run": 47532499496,
+          "state": "SUCCESS",
+          "same_fixture_source_qualified": true
+        }
       },
       "numeric_admission": 0,
-      "production_admission": "DENIED"
+      "production_admission": "DENIED",
+      "previous_48_file_regression": {
+        "source": "8777657683adb5651af0f989add240270dd3ae93",
+        "run": 47530905125,
+        "state": "SUCCESS",
+        "linux": {
+          "tests": 300,
+          "assertions": 2195
+        },
+        "windows": {
+          "tests": 300,
+          "assertions": 2188,
+          "skipped": 1
+        },
+        "frontend": {
+          "passed": 138,
+          "total": 138
+        },
+        "asset_bundle": "CHECK_PASS_21_TO6",
+        "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
+        "staging": "EXACT48_SCOPE_35_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
+        "owner_access": "NONE_FROM_CI"
+      },
+      "mobile_fix": {
+        "source": "463fb69c98081141858235931cef78048abd6e81",
+        "file": "laravel/public/regulatory-sources-r70b.css",
+        "scope_delta": "48_TO49_ADD_EXISTING_CSS_REPLACEMENT",
+        "qualification": "R88_DESKTOP_AND390_MOBILE_PASS"
+      }
     },
     "renderer_alternative": {
       "candidate": "pypdfium2 5.15.2 / PDFium159.0.8149.0",
@@ -2377,15 +2435,16 @@
       "runtime_integration": "NONE_QA_ONLY"
     },
     "owner_parity": {
-      "scope": 48,
+      "scope": 49,
       "read_only": true,
       "additions": 21,
-      "replacements": 14,
+      "replacements": 15,
       "target_matches": 11,
       "security_matches": 2,
       "drift": 0,
-      "receipt": "owner-parity.json",
-      "runtime_writes": "NONE"
+      "receipt": "owner-parity49.json",
+      "runtime_writes": "NONE",
+      "previous_48_receipt": "owner-parity.json"
     },
     "pull_request": {
       "number": 81,
@@ -2398,7 +2457,9 @@
       "cause": "Long native file/select controls expanded mobile viewport390to455; actual R95 browser assertion retained",
       "expected": "No horizontal expansion; no hidden overflow or weakened viewport assertion",
       "scope_delta": "One existing CSS file added to canonical source census; prior48-file receipts retained historically",
-      "qualification": "PENDING_CI_AND_OWNER_READ_ONLY49"
-    }
+      "qualification": "PASS_R88_47532499504_AND_READ_ONLY_OWNER49_OF49",
+      "source_manifest_run": 47532495773
+    },
+    "handoff": "qualification/core-completion-20261205/operations/HANDOFF.md"
   }
 }

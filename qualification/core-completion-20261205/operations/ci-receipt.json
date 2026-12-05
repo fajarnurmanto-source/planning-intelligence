@@ -1,0 +1,129 @@
+{
+  "schema": "PI_INTEGRATED_DOCUMENT_CI_RECEIPT_V1",
+  "source_head": "4570ee405cdbd4361025169dc68516812c6fdcdf",
+  "regression": {
+    "run": 47532495773,
+    "state": "SUCCESS",
+    "linux": {
+      "tests": 300,
+      "assertions": 2195
+    },
+    "windows": {
+      "tests": 300,
+      "assertions": 2188,
+      "skipped": 1
+    },
+    "frontend": {
+      "passed": 138,
+      "total": 138
+    },
+    "asset_bundle": "CHECK_PASS_21_TO6",
+    "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
+    "staging": "EXACT49_SCOPE_36_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
+    "owner_access": "NONE_FROM_CI"
+  },
+  "renja": {
+    "run": 47530905004,
+    "state": "SUCCESS",
+    "scope": "346_POSITIONS173_ANCHORS_EXACT_SCOPE_RETAINED_AND_BOUNDED_HYBRID_ROTATION"
+  },
+  "raster": {
+    "run": 47530905094,
+    "state": "SUCCESS",
+    "scope": "EXISTING_REPRESENTATIVE_SCOPE_AND_UNSUPPORTED_HOLDS_RETAINED_NOT_CHANGED_WINDOWS_PACKAGE_SECURITY_CERTIFICATION"
+  },
+  "browser": {
+    "run": 47531806741,
+    "source_head": "8f13d617daba061ae17f68ef8a090e5402adbdf0",
+    "state": "SUCCESS",
+    "sandbox": "ACTUAL_CHROME_STATUS_SECCOMP_BPF_AND_PROCESS_ISOLATION_PASS",
+    "metro_fragments": 8954,
+    "sumedang_fragments": 14534,
+    "checks": [
+      "actual original upload",
+      "source download SHA",
+      "replay",
+      "logical backup and restore",
+      "CSRF",
+      "public-path denial",
+      "viewer access control",
+      "mobile"
+    ]
+  },
+  "owner_parity": {
+    "scope": 49,
+    "read_only": true,
+    "additions": 21,
+    "replacements": 15,
+    "target_matches": 11,
+    "security_matches": 2,
+    "drift": 0,
+    "receipt": "owner-parity49.json",
+    "runtime_writes": "NONE",
+    "previous_48_receipt": "owner-parity.json"
+  },
+  "pr": {
+    "number": 81,
+    "draft": true,
+    "base": "codex/pi-integrated-candidate-20261128",
+    "head": "codex/pi-core-w1-document-intelligence",
+    "auto_merge": false
+  },
+  "additional_pr_checks": {
+    "initial_failures": {
+      "initial_r88_failure": "GLOBAL_R70B_CARD_SELECTOR_COUNTED_NEW_ARCHIVE_SECTION;FIX_SCOPE_TO_SOURCE_LIST_NO_APP_OR_SCHEMA_CHANGE",
+      "initial_historical_fixture_failure": "FIXTURE_USED_LATER_LARAVEL_TREE_AGAINST_IMMUTABLE_NOVEMBER_MANIFEST;REHEARSE70449645_AND_ASSERT_LATER_TREE_REJECTED_NO_PRODUCTION_GUARD_CHANGE",
+      "correction_commit": "e605091b",
+      "state": "AWAITING_CI"
+    },
+    "corrected_r88": {
+      "run": 47532499504,
+      "state": "SUCCESS",
+      "desktop_mobile": "PASS_SCOPED_SOURCE_CARDS_AND390PX_VIEWPORT",
+      "browser": "SANDBOX_DISABLE_FLAG_REMOVED"
+    },
+    "corrected_historical_fixture": {
+      "run": 47532117806,
+      "source": "e605091b73a2734b0d21c06adcc81275e67acb91",
+      "state": "SUCCESS",
+      "later_product_tree_rejected": true,
+      "immutable_release": "70449645eaf18ed27d2e14f0fd41c280c28be981",
+      "production_contract_changed": false
+    },
+    "current_head_launcher_check": {
+      "run": 47532499496,
+      "state": "SUCCESS",
+      "same_fixture_source_qualified": true
+    }
+  },
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "previous_48_file_regression": {
+    "source": "8777657683adb5651af0f989add240270dd3ae93",
+    "run": 47530905125,
+    "state": "SUCCESS",
+    "linux": {
+      "tests": 300,
+      "assertions": 2195
+    },
+    "windows": {
+      "tests": 300,
+      "assertions": 2188,
+      "skipped": 1
+    },
+    "frontend": {
+      "passed": 138,
+      "total": 138
+    },
+    "asset_bundle": "CHECK_PASS_21_TO6",
+    "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
+    "staging": "EXACT48_SCOPE_35_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
+    "owner_access": "NONE_FROM_CI"
+  },
+  "mobile_fix": {
+    "source": "463fb69c98081141858235931cef78048abd6e81",
+    "file": "laravel/public/regulatory-sources-r70b.css",
+    "scope_delta": "48_TO49_ADD_EXISTING_CSS_REPLACEMENT",
+    "qualification": "R88_DESKTOP_AND390_MOBILE_PASS"
+  }
+}

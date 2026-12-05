@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-05",
-  "audit_head": "a1da78b5c6ff29c69bf7edf39e2487cbcf8a19e8",
+  "audit_head": "4570ee405cdbd4361025169dc68516812c6fdcdf",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Integrated M02–M05: secure candidate functional OCR and real official cross-document API proof PASS; renderer external security HOLD and actual owner ACL/policy/malware/off-disk recovery remain. Finish exact source and hosted package qualification, no M06 promotion.",
+  "active_priority": "M02–M05 source package qualified; PR81 draft. Resolve maintained patched Windows renderer (PDFium alternative regressed1/6, not adopted), then owner worker/ACL/quota/retention/rights/malware/independent encrypted recovery policies and protected acceptance. No M06 or admission promotion.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -1004,12 +1004,15 @@
       "date": "2026-12-05",
       "starting_head": "8ae65ec8c1846dc0f86e3863ed31c810efad6eca",
       "receipt": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json#latest_integrated_completion",
-      "qualification": "WINDOWS_300_TESTS_2188_ASSERTIONS_ONE_POSIX_SKIP_PASS_FRONTEND138_PASS",
+      "qualification": "HOSTED_WINDOWS300_2188_ONE_SKIP_LINUX300_2195_FRONTEND138_PASS_STAGING_AND_REAL_CORPORA_PASS",
       "cross_document": "REAL_SELECTED1_OF1_HTTP25_ASSERTIONS",
       "security": "POPPLER_EXTERNAL_PACKAGE_SECURITY_HOLD",
       "owner_runtime": "NOT_MODIFIED_LISTENER_NOT_OBSERVED",
       "readiness": "NOT_READY_FOR_PROTECTED_ACCEPTANCE",
-      "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341"
+      "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
+      "pull_request": 81,
+      "owner_actual_source": "READ_ONLY49_OF49_NO_DRIFT_PREVIOUS48_RETAINED",
+      "source_manifest_regression": 47532495773
     }
   },
   "delivery_optimization": {
@@ -2009,7 +2012,7 @@
         "date": "2026-12-05",
         "starting_head": "8ae65ec8c1846dc0f86e3863ed31c810efad6eca",
         "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
-        "qualification": "WINDOWS_SOURCE_PASS_HOSTED_NEW_HEAD_PENDING",
+        "qualification": "PASS_HOSTED_WINDOWS_LINUX_AND_REPRESENTATIVE_REAL_SCOPE_SECURITY_OWNER_HOLDS_REMAIN",
         "windows": {
           "tests": 300,
           "passed": 299,
@@ -2074,7 +2077,174 @@
         },
         "package_readiness": "SECURITY_AND_OWNER_OPERATIONAL_HOLD",
         "numeric_admission": 0,
-        "production_admission": "DENIED"
+        "production_admission": "DENIED",
+        "ci": {
+          "schema": "PI_INTEGRATED_DOCUMENT_CI_RECEIPT_V1",
+          "source_head": "4570ee405cdbd4361025169dc68516812c6fdcdf",
+          "regression": {
+            "run": 47532495773,
+            "state": "SUCCESS",
+            "linux": {
+              "tests": 300,
+              "assertions": 2195
+            },
+            "windows": {
+              "tests": 300,
+              "assertions": 2188,
+              "skipped": 1
+            },
+            "frontend": {
+              "passed": 138,
+              "total": 138
+            },
+            "asset_bundle": "CHECK_PASS_21_TO6",
+            "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
+            "staging": "EXACT49_SCOPE_36_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
+            "owner_access": "NONE_FROM_CI"
+          },
+          "renja": {
+            "run": 47530905004,
+            "state": "SUCCESS",
+            "scope": "346_POSITIONS173_ANCHORS_EXACT_SCOPE_RETAINED_AND_BOUNDED_HYBRID_ROTATION"
+          },
+          "raster": {
+            "run": 47530905094,
+            "state": "SUCCESS",
+            "scope": "EXISTING_REPRESENTATIVE_SCOPE_AND_UNSUPPORTED_HOLDS_RETAINED_NOT_CHANGED_WINDOWS_PACKAGE_SECURITY_CERTIFICATION"
+          },
+          "browser": {
+            "run": 47531806741,
+            "source_head": "8f13d617daba061ae17f68ef8a090e5402adbdf0",
+            "state": "SUCCESS",
+            "sandbox": "ACTUAL_CHROME_STATUS_SECCOMP_BPF_AND_PROCESS_ISOLATION_PASS",
+            "metro_fragments": 8954,
+            "sumedang_fragments": 14534,
+            "checks": [
+              "actual original upload",
+              "source download SHA",
+              "replay",
+              "logical backup and restore",
+              "CSRF",
+              "public-path denial",
+              "viewer access control",
+              "mobile"
+            ]
+          },
+          "owner_parity": {
+            "scope": 49,
+            "read_only": true,
+            "additions": 21,
+            "replacements": 15,
+            "target_matches": 11,
+            "security_matches": 2,
+            "drift": 0,
+            "receipt": "owner-parity49.json",
+            "runtime_writes": "NONE",
+            "previous_48_receipt": "owner-parity.json"
+          },
+          "pr": {
+            "number": 81,
+            "draft": true,
+            "base": "codex/pi-integrated-candidate-20261128",
+            "head": "codex/pi-core-w1-document-intelligence",
+            "auto_merge": false
+          },
+          "additional_pr_checks": {
+            "initial_failures": {
+              "initial_r88_failure": "GLOBAL_R70B_CARD_SELECTOR_COUNTED_NEW_ARCHIVE_SECTION;FIX_SCOPE_TO_SOURCE_LIST_NO_APP_OR_SCHEMA_CHANGE",
+              "initial_historical_fixture_failure": "FIXTURE_USED_LATER_LARAVEL_TREE_AGAINST_IMMUTABLE_NOVEMBER_MANIFEST;REHEARSE70449645_AND_ASSERT_LATER_TREE_REJECTED_NO_PRODUCTION_GUARD_CHANGE",
+              "correction_commit": "e605091b",
+              "state": "AWAITING_CI"
+            },
+            "corrected_r88": {
+              "run": 47532499504,
+              "state": "SUCCESS",
+              "desktop_mobile": "PASS_SCOPED_SOURCE_CARDS_AND390PX_VIEWPORT",
+              "browser": "SANDBOX_DISABLE_FLAG_REMOVED"
+            },
+            "corrected_historical_fixture": {
+              "run": 47532117806,
+              "source": "e605091b73a2734b0d21c06adcc81275e67acb91",
+              "state": "SUCCESS",
+              "later_product_tree_rejected": true,
+              "immutable_release": "70449645eaf18ed27d2e14f0fd41c280c28be981",
+              "production_contract_changed": false
+            },
+            "current_head_launcher_check": {
+              "run": 47532499496,
+              "state": "SUCCESS",
+              "same_fixture_source_qualified": true
+            }
+          },
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "previous_48_file_regression": {
+            "source": "8777657683adb5651af0f989add240270dd3ae93",
+            "run": 47530905125,
+            "state": "SUCCESS",
+            "linux": {
+              "tests": 300,
+              "assertions": 2195
+            },
+            "windows": {
+              "tests": 300,
+              "assertions": 2188,
+              "skipped": 1
+            },
+            "frontend": {
+              "passed": 138,
+              "total": 138
+            },
+            "asset_bundle": "CHECK_PASS_21_TO6",
+            "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
+            "staging": "EXACT48_SCOPE_35_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
+            "owner_access": "NONE_FROM_CI"
+          },
+          "mobile_fix": {
+            "source": "463fb69c98081141858235931cef78048abd6e81",
+            "file": "laravel/public/regulatory-sources-r70b.css",
+            "scope_delta": "48_TO49_ADD_EXISTING_CSS_REPLACEMENT",
+            "qualification": "R88_DESKTOP_AND390_MOBILE_PASS"
+          }
+        },
+        "renderer_alternative": {
+          "candidate": "pypdfium2 5.15.2 / PDFium159.0.8149.0",
+          "state": "NOT_ADOPTED_SELECTED_SCOPE_REGRESSION_HOLD",
+          "expected": 6,
+          "actual": 7,
+          "exact": 1,
+          "receipt": "qualification/core-completion-20261205/renderer-evaluation/ocr-receipt.json",
+          "source_unchanged": true,
+          "security": "NOT_ASSESSED",
+          "runtime_integration": "NONE_QA_ONLY"
+        },
+        "owner_parity": {
+          "scope": 49,
+          "read_only": true,
+          "additions": 21,
+          "replacements": 15,
+          "target_matches": 11,
+          "security_matches": 2,
+          "drift": 0,
+          "receipt": "owner-parity49.json",
+          "runtime_writes": "NONE",
+          "previous_48_receipt": "owner-parity.json"
+        },
+        "pull_request": {
+          "number": 81,
+          "url": "https://github.com/fajarnurmanto-source/planning-intelligence/pull/81",
+          "draft": true,
+          "merge": "NOT_AUTHORIZED_NOT_EXECUTED"
+        },
+        "mobile_archive_fix": {
+          "source": "463fb69c98081141858235931cef78048abd6e81",
+          "cause": "Long native file/select controls expanded mobile viewport390to455; actual R95 browser assertion retained",
+          "expected": "No horizontal expansion; no hidden overflow or weakened viewport assertion",
+          "scope_delta": "One existing CSS file added to canonical source census; prior48-file receipts retained historically",
+          "qualification": "PASS_R88_47532499504_AND_READ_ONLY_OWNER49_OF49",
+          "source_manifest_run": 47532495773
+        },
+        "handoff": "qualification/core-completion-20261205/operations/HANDOFF.md"
       }
     }
   },

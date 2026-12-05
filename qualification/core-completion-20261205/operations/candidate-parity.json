@@ -1,0 +1,12 @@
+{
+  "source_head": "8777657683adb5651af0f989add240270dd3ae93",
+  "source_candidate": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
+  "scope_count": 48,
+  "candidate_pins": "MATCH",
+  "production_admission": "DENIED",
+  "numeric_admission": 0,
+  "deployment": "NOT_AUTHORIZED",
+  "mode": "READ_ONLY_NON_ATOMIC",
+  "state": "CANDIDATE_SCOPE_MATCH",
+  "owner_runtime": "NOT_ACCESSED"
+}

@@ -97,3 +97,13 @@ The following recommendations are a single **unapproved** owner policy package; 
 Secure OCR candidate Tesseract5.5.5,OpenCV4.14.0.94,NumPy2.5.5 and pinned models passed actual selectedp83 6/6 with216words103mapped113held.31 native archives have SHA256 provenance, native/library/model/license inventory retained. Poppler26.09 is QA-only with **EXTERNAL_PACKAGE_SECURITY_HOLD**. Upstream26.12 is available but inspected Windows publisher remains26.09; conda-forge latest inspected26.11 and MSYS2 package index26.10 do not establish required fixes. No ad-hoc build or unsafe replacement is approved. See `qualification/core-completion-20261205/visual-secure-package/README.md`.
 
 M02–M05 remain PARTIAL; NOT_READY_FOR_PROTECTED_OWNER_CUTOVER. Numeric0, legal NOT_ASSESSED, fiscal BLOCKED, production DENIED; no reviewer decision created.
+
+
+## Package verification receipts
+
+SEC47530905125: Linux300tests/2195assertions and Windows300tests/2188assertions (one POSIX skip), frontend138/138, exact48-file source scope and35-write staging/rollback/interrupted-child recovery PASS. Browser47531806741 verifies actual Seccomp-BPF/process isolation before the existing Metro/Sumedang workflow. The owner source census was directly observed read-only48/48, not merely inferred from earlier receipts; no unknown drift or protected writes. See qualification/core-completion-20261205/operations/ci-receipt.json and owner-parity.json. Fresh OCR package restore verifies31 archives before hooks,261 native files and4 model/config hashes; upstream notices remain exact.
+
+A brief ready-made PDFium5.15.2 alternative test regressed the existing p83 selected tuple scope to1/6 with7 output pairs, versus retained6/6 Poppler QA. It is not integrated or approved; no evidence tuning or parallel production implementation. See qualification/core-completion-20261205/renderer-evaluation/. Security hold remains, not a request to approve an unsafe renderer. PR81 is draft, not merge-ready.
+
+
+Latest responsive fix: native file/select controls caused an observed390→455px mobile expansion. Existing scoped CSS fixes intrinsic control sizing and evidence hash wrapping without hiding overflow. This adds one existing CSS replacement to the canonical package:49 files,36 expected source writes; original48-file receipts retained. Actual read-only owner49/49 reconciliation and current SEC47532495773 Linux/Windows staging/rollback/interrupted-child recovery PASS. R8847532499504 actual desktop/mobile PASS. Historical release safety47532117806 PASS with later product-tree rejection; production contract and November manifest remain immutable. PR81 stays draft and protected acceptance remains denied pending renderer security and approved owner operational controls.
