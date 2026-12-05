@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Consolidated regression on current source and API/UI real archive roundtrip with saved official bytes, including CSRF, RBAC, corruption, conflicts and backup restore. Review storage security/Windows ACL, rights/scanning and operator retention/backup policy before protected deployment; current storage feature defaults disabled. Finish remaining material narrative/cross-document semantic scope, representative closure reconciliation, then one protected bundle/staging/rollback and owner acceptance. Do not repeat accepted Metro/scan/HTML scopes without source, dependency or contract change; retain p81 2/8 HOLD and Jateng semantic HOLD.",
+  "active_priority": "Complete exact current browser run and real archive roundtrip (Metro pinned original); qualify real HTML archive separately if needed, implement remaining security/operational gates and narrative/reference semantics; no repeated accepted structural corpus or owner cutover before authorization.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -1097,6 +1097,66 @@
         "No formula execution or numeric admission; style percentages, unknown units and unrelated columns remain unresolved.",
         "Public rendered Medan HTML denied access; actual complex HTML semantics still unqualified; alternate source not to be bypassed.",
         "Owner runtime, storage policy and Windows OCR/OpenCV qualification remain open; no deployment authorized."
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "archive_hardening_receipt": {
+      "work_head": "ceeff2292bb18f6000f93320fd42691d8798e49f",
+      "verified_work_ci": {
+        "regression": 47469810197,
+        "tests": 272,
+        "assertions_per_os": 1977,
+        "raster": 47469810134,
+        "replay": 47469810169,
+        "state": "SUCCESS"
+      },
+      "hardening_source": "d86a738c6d84be052a23f0324443abaa3caebb2c",
+      "regression": 47470943846,
+      "linux": {
+        "tests": 273,
+        "assertions": 1984,
+        "state": "PASS"
+      },
+      "windows": {
+        "tests": 273,
+        "assertions": 1977,
+        "skipped": 1,
+        "state": "PASS_WITH_POSIX_ONLY_SKIP"
+      },
+      "replay": 47470943746,
+      "replay_state": "SUCCESS_REAL_RASTER_TAMPER_CONTROL",
+      "browser": {
+        "initial_invalid_workflow": 47470942431,
+        "initial_browser": 47470996380,
+        "initial_result": "LOGIN_READY_HOLD",
+        "workflow_correction": "7658393c6df533af8ab2410467eaf1821b33d821",
+        "run": 47471167822,
+        "jobs": [
+          {
+            "id": 145519807908,
+            "status": "completed",
+            "conclusion": "failure",
+            "failed": [
+              "Actual browser upload replay and recovery"
+            ]
+          }
+        ],
+        "observed_marker": "HOLD",
+        "detail": "2026-12-05T03:05:12.9465415Z Error: PI_R95_BROWSER_WAIT_FAILED_PXT_LOGIN_READY\n2026-12-05T03:05:12.9666648Z ##[error]Process completed with exit code 1."
+      },
+      "controls": [
+        "Archive namespace and tenant directories cannot resolve through symlinks or into public root; POSIX restrictive mode check",
+        "Original and manifest private POSIX permissions on upload/archive/copy",
+        "Bounded read/replay/download requests",
+        "POSIX symlink and mode negative control"
+      ],
+      "remaining": [
+        "Windows NTFS ACL and private storage operator acceptance",
+        "Real HTML archive roundtrip not executed in this turn",
+        "Storage scanning, rights, quota, staging recovery, off-disk backup and restore under operator policy",
+        "Narrative/cross-document reference semantics",
+        "Protected staging/deployment and owner acceptance"
       ],
       "numeric_admission": 0,
       "production_admission": "DENIED"

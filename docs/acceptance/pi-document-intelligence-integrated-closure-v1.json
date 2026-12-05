@@ -1,7 +1,7 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
   "date": "2026-12-05",
-  "source": "b0938e6efe7de4c84a0fd45304189a68874c18ce",
+  "source": "7658393c6df533af8ab2410467eaf1821b33d821",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
   "state": "NOT_READY_FOR_PROTECTED_OWNER_CUTOVER",
   "groups": [
@@ -15,9 +15,8 @@
         "Selected actual official complex HTML 173/173+99/99, existing parsers unchanged; isolated Windows visual capabilities qualified with pinned QA dependencies."
       ],
       "blockers": [
-        "Real complex Office/HTML and heterogeneous mixed-region coverage, reproducible OCR model and executable environment; full owner acceptance not executed",
-        "HSS 2021 and 2025 public workbook direct URLs HTTP403; no original bytes acquired, complex Office comparison not performed.",
-        "Complex XLSX representative acquisition gate now PASS; runtime and remaining format-specific qualification assessed separately."
+        "Protected Windows worker dependency/ACL preflight and owner acceptance; remaining unsupported routes explicitly HOLD.",
+        "External HSS/Jember/Medan access holds retained, not a reason to repeat accepted representative Metro and Sumedang."
       ]
     },
     {
@@ -33,10 +32,8 @@
         "Real Jateng multi-level years/merged spans173/173, Sumedang99/99; Windows regular9/merged10 selected scope PASS."
       ],
       "blockers": [
-        "Gunungkidul p81 6/8 selected pairs unresolved or mismatch; no claim of full page accuracy",
-        "Kukar pp12–14 grid HOLD; real complex Office/HTML and broader representative table scenarios not yet qualified",
-        "HSS 2021 and 2025 public workbook direct URLs HTTP403; no original bytes acquired, complex Office comparison not performed.",
-        "Do not require exhaustive correction of existing HOLDs for representative capability; remaining complex HTML and runtime scope not closed."
+        "Gunungkidul p81 6/8 unresolved; Kukar pp12–14 grid HOLD; Jateng semantic HOLD retained.",
+        "Representative real complex Office/HTML/scan scope verified; broader unsupported table scenarios not certified."
       ]
     },
     {
@@ -52,8 +49,8 @@
         "Real Sumedang15 selected semantic tuples+3 negatives and wrong-year/source drift controls; reference chronology disclosed."
       ],
       "blockers": [
-        "Real complex HTML semantic scope not qualified (Medan HTTP403); narrative/reference and conflict coverage to be reconciled against canonical acceptance criteria.",
-        "No whole-corpus semantic accuracy or certified values."
+        "Narrative/reference semantics and generic cross-document linkage remain incomplete; Jateng semantic HOLD.",
+        "No general calibrated semantic accuracy or certified numeric/legal claims."
       ]
     },
     {
@@ -65,11 +62,12 @@
         "Separate whole-page and per-cell OCR observations, crop provenance and geometry, conflict HOLD and indicator header anchor denominator",
         "Real Gunungkidul page83 persisted hash-addressed QA bundle, separate process replay exact, original SHA verified, 207 whole-page/145 cell OCR words,108 held, tamper rejected.",
         "Independent selected real workbook semantic reference and negative controls passed without numeric admission.",
-        "Private tenant archive source integrated: original+catalogue hashes, role gates, replay, logical backup/restore and365day no-delete policy; focused36tests208assertionsPASS."
+        "Private tenant archive source integrated: original+catalogue hashes, role gates, replay, logical backup/restore and365day no-delete policy; focused36tests208assertionsPASS.",
+        "Hosted Linux private mode and symbolic-link control PASS; Windows regression PASS with explicit POSIX-only skip; real raster replay/tamper PASS."
       ],
       "blockers": [
-        "Owner production storage integration, access and retention policy, recovery/backup and operational qualification; QA bundle deleted after test",
-        "Independent real indicator-period semantic accuracy across representative formats; no calibrated general accuracy or certified gold"
+        "Archive browser real-document qualification: HOLD (run47471167822); HTML archive roundtrip not run.",
+        "Owner Windows ACL, scanning/rights, storage capacity/retention and recovery policy, independent backup/DR and protected runtime acceptance OPEN."
       ]
     }
   ],
@@ -180,14 +178,16 @@
   },
   "gate": {
     "source_qualification": "PARTIAL_REPRESENTATIVE_XLSX_GATES_PASS",
-    "independent_real_complex_table": "PARTIAL_SELECTED_SCAN_SCOPE_PASS",
-    "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_TARGET_SCOPE_OTHER_SCOPE_OPEN",
+    "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
+    "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_AND_SUMEDANG_HTML_SCOPE_NARRATIVE_OPEN",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
     "owner_operational": "NOT_EXECUTED",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
-    "complex_office": "PASS_REPRESENTATIVE_REAL_COMPLEX_XLSX"
+    "complex_office": "PASS_REPRESENTATIVE_REAL_COMPLEX_XLSX",
+    "archive_hardening": "HOSTED_POSIX_AND_WINDOWS_REGRESSION_PASS_ACL_OWNER_OPEN",
+    "archive_real_browser": "HOLD"
   },
   "next_critical_path": [
     "Consolidated regression on current source and API/UI real archive roundtrip with saved official bytes, including CSRF, RBAC, corruption, conflicts and backup restore.",
@@ -480,5 +480,65 @@
     "consolidated_regression": "NOT_RUN_AT_THIS_CHECKPOINT_QUOTA_STOP",
     "production_admission": "DENIED",
     "milestones_closed": []
+  },
+  "archive_hardening_receipt": {
+    "work_head": "ceeff2292bb18f6000f93320fd42691d8798e49f",
+    "verified_work_ci": {
+      "regression": 47469810197,
+      "tests": 272,
+      "assertions_per_os": 1977,
+      "raster": 47469810134,
+      "replay": 47469810169,
+      "state": "SUCCESS"
+    },
+    "hardening_source": "d86a738c6d84be052a23f0324443abaa3caebb2c",
+    "regression": 47470943846,
+    "linux": {
+      "tests": 273,
+      "assertions": 1984,
+      "state": "PASS"
+    },
+    "windows": {
+      "tests": 273,
+      "assertions": 1977,
+      "skipped": 1,
+      "state": "PASS_WITH_POSIX_ONLY_SKIP"
+    },
+    "replay": 47470943746,
+    "replay_state": "SUCCESS_REAL_RASTER_TAMPER_CONTROL",
+    "browser": {
+      "initial_invalid_workflow": 47470942431,
+      "initial_browser": 47470996380,
+      "initial_result": "LOGIN_READY_HOLD",
+      "workflow_correction": "7658393c6df533af8ab2410467eaf1821b33d821",
+      "run": 47471167822,
+      "jobs": [
+        {
+          "id": 145519807908,
+          "status": "completed",
+          "conclusion": "failure",
+          "failed": [
+            "Actual browser upload replay and recovery"
+          ]
+        }
+      ],
+      "observed_marker": "HOLD",
+      "detail": "2026-12-05T03:05:12.9465415Z Error: PI_R95_BROWSER_WAIT_FAILED_PXT_LOGIN_READY\n2026-12-05T03:05:12.9666648Z ##[error]Process completed with exit code 1."
+    },
+    "controls": [
+      "Archive namespace and tenant directories cannot resolve through symlinks or into public root; POSIX restrictive mode check",
+      "Original and manifest private POSIX permissions on upload/archive/copy",
+      "Bounded read/replay/download requests",
+      "POSIX symlink and mode negative control"
+    ],
+    "remaining": [
+      "Windows NTFS ACL and private storage operator acceptance",
+      "Real HTML archive roundtrip not executed in this turn",
+      "Storage scanning, rights, quota, staging recovery, off-disk backup and restore under operator policy",
+      "Narrative/cross-document reference semantics",
+      "Protected staging/deployment and owner acceptance"
+    ],
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }

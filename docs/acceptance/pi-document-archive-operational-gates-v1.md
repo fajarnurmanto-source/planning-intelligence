@@ -1,0 +1,23 @@
+# Private document archive: operational acceptance gates
+
+Status: NOT READY FOR PROTECTED OWNER CUTOVER. Storage feature defaults disabled. Source development and hosted QA only.
+
+## Verified scope
+- Work checkpoint exact CI Windows/Linux 272 tests, 1977 assertions each.
+- Archive hardening: Linux 273 tests/1984 assertions; Windows 273 tests/1977 assertions, POSIX-only test skipped. Real raster replay/tamper run47470943746 successful.
+- Real browser original Metro: run47471167822, observed HOLD. Earlier failure was server/login readiness; current workflow uses repository public directory and temporary database.
+- No legal/numeric/production admission.
+
+## Mandatory owner gates before enabling
+| Gate | Required evidence |
+|---|---|
+| Root and ACL | Dedicated private storage, not a web/public link or shared writable directory. Windows NTFS ACL verified for only the runtime service identity and explicitly authorized backup operators; deny untrusted write and reparse/junction changes. POSIX chmod is not Windows ACL evidence. |
+| Rights and malware | Record local processing authority and rights review. Untrusted original remains quarantined from execution; verify approved malware scanning/handling policy and safe download. Public GET and checkbox do not certify rights or malware safety. |
+| Capacity and staging | Set per-tenant capacity and alert thresholds; bounded request size/rate is not a total quota. Inspect orphan stage directories and interrupted writes under controlled maintenance; never automatically delete preserved evidence. |
+| Retention | Owner records retention schedule, legal holds, exceptions and reviewer responsibility. 365-day minimum is local default, not statutory retention approval. No automatic deletion. |
+| Backup | Same-disk logical copy is not disaster recovery. Approve separate protected backup destination, encryption/access policy, inventory, recovery point and restore drill. |
+| Recovery | Demonstrate exact source + catalogue hashes on independent restored media; preserve conflicting/corrupt existing targets for forensic review. |
+| Deployment | Explicit owner approval, current dependency/security manifest, backup/rollback, isolated staging, account/DB/config/launcher preservation, feature stays disabled until approval. |
+| Browser | Verify authenticated upload, raw download SHA, replay, backup/restore, unauthorized access, CSRF and viewport; do not mark pending or failed jobs PASS. |
+
+No source rights, full corpus accuracy, fiscal or legal authorization inferred. Narrative and generic cross-document semantics remain open.
