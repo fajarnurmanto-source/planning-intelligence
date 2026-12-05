@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Qualify pinned OpenCV4.14/NumPy2.5.5 Windows candidate with existing grid in isolated hosted runner, review native inventory and supported Tesseract5.5.4 Windows distribution. Preserve current owner p83 and existing QA lock. Protected security, binding and archive policy gates remain open.",
+  "active_priority": "Hosted pinned Windows wheel candidate qualification47498891508 active; consolidate archive owner operational observations after native security selection. No protected mutations, no owner reruns of passing scope. Actual ACL/rights/retention/independent DR and worker binding remain open.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -930,6 +930,30 @@
           }
         },
         "qualification": "Hosted Windows fresh venv download exact two binary wheels, hash verify, offline locked install, pip check, record native hashes/license/build metadata, existing grid adapter on authored regular/merged PNG fixtures with tamper hold. No actual Tesseract/OCR, owner worker or native vulnerability certification.",
+        "owner_mutation": "NONE",
+        "production_admission": "DENIED"
+      },
+      "archive_operational_preflight": {
+        "state": "READ_ONLY_SOURCE_CANDIDATE_NOT_EXECUTED",
+        "script": "scripts/pi-archive-owner-operational-preflight.ps1",
+        "observations": [
+          "source-default private archive and logical backup namespaces; existing ancestor or exact root",
+          "ancestor reparse/non-directory HOLD",
+          "Windows ACL rule classification without raw SIDs or account names, no effective-access approval",
+          "actual listener identity only when observed; no start",
+          "NTFS and volume free space/physical disk numbers",
+          "optional independent backup path overlap and same-disk HOLD; not DR proof",
+          "Defender status and signature age; no file scan"
+        ],
+        "not_assessed": [
+          "live config",
+          "approved quota and retention",
+          "authorized backup principals",
+          "effective ACL",
+          "malware policy",
+          "off-disk encryption and restore drill"
+        ],
+        "writes": "NONE",
         "owner_mutation": "NONE",
         "production_admission": "DENIED"
       }

@@ -205,7 +205,7 @@
     "owner_worker_binding": "OWNER_ISOLATED_CLI_BINDING_AND_RASTER_PASS_DURABLE_WORKER_SECURITY_HOLD",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
-    "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
+    "archive_capacity_observation": "HOSTED_CAPACITY_PASS_CONSOLIDATED_OWNER_PREFLIGHT_SOURCE_PENDING",
     "owner_package_scope": "OWNER_RECEIPTS_RECONCILED_48_OF_48_RECHECK_BEFORE_WRITES",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
     "owner_package_staging": "PASS_HOSTED_CORRECTED_R107_PREDECESSOR_OWNER_PROTECTED_OPEN",
@@ -1793,6 +1793,30 @@
           }
         },
         "qualification": "Hosted Windows fresh venv download exact two binary wheels, hash verify, offline locked install, pip check, record native hashes/license/build metadata, existing grid adapter on authored regular/merged PNG fixtures with tamper hold. No actual Tesseract/OCR, owner worker or native vulnerability certification.",
+        "owner_mutation": "NONE",
+        "production_admission": "DENIED"
+      },
+      "archive_operational_preflight": {
+        "state": "READ_ONLY_SOURCE_CANDIDATE_NOT_EXECUTED",
+        "script": "scripts/pi-archive-owner-operational-preflight.ps1",
+        "observations": [
+          "source-default private archive and logical backup namespaces; existing ancestor or exact root",
+          "ancestor reparse/non-directory HOLD",
+          "Windows ACL rule classification without raw SIDs or account names, no effective-access approval",
+          "actual listener identity only when observed; no start",
+          "NTFS and volume free space/physical disk numbers",
+          "optional independent backup path overlap and same-disk HOLD; not DR proof",
+          "Defender status and signature age; no file scan"
+        ],
+        "not_assessed": [
+          "live config",
+          "approved quota and retention",
+          "authorized backup principals",
+          "effective ACL",
+          "malware policy",
+          "off-disk encryption and restore drill"
+        ],
+        "writes": "NONE",
         "owner_mutation": "NONE",
         "production_admission": "DENIED"
       }
