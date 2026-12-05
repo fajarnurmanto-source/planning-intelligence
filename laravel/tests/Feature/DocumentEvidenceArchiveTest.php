@@ -113,7 +113,35 @@ final class DocumentEvidenceArchiveTest extends TestCase
   $this->postJson('/api/document-evidence/'.$id.'/restore')->assertOk()->assertJsonPath('extraction_scope','HTML_TABLES');
   $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertOk()->assertJsonPath('state','REPLAY_MATCH');
   $upload('HTML_TABLES','test.csv')->assertStatus(422);
-  $upload('UNSUPPORTED')->assertStatus(422);
+  // Three store requests used the real per-account minute budget.
+  $upload('UNSUPPORTED')->assertStatus(429);
+ }
+ public function test_invalid_extraction_scope_rejected_with_fresh_rate_budget():void {
+  $this->setupArchive();
+  $this->postJson('/api/document-evidence',[
+    'file'=>UploadedFile::fake()->createWithContent('test.html','<table><tr><td>x</td></tr></table>'),
+    'document_id'=>'QA-HTML','local_processing_rights'=>true,'extraction_scope'=>'UNSUPPORTED'
+  ])->assertStatus(422);
+ }
+ public function test_readonly_capacity_observation_counts_preserved_bytes_without_writes():void {
+  $this->setupArchive();
+  $a=$this->upload()->assertCreated()->json();
+  $root=Storage::disk('local')->path('document-evidence/'.hash('sha256','ID-DIY-YOG'));
+  $engine=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+  $before=scandir($root);
+  $status=$engine->archiveCapacityStatus($root,$a['capacity']['logical_bytes'],80);
+  self::assertSame('WARNING',$status['state']);
+  self::assertSame($a['capacity']['logical_bytes'],$status['logical_bytes']);
+  self::assertSame('READ_ONLY_NON_ATOMIC_OBSERVATION',$status['observation']);
+  self::assertSame('DENIED',$status['production_admission']);
+  self::assertSame($before,scandir($root));
+  mkdir($root.'/.stage-forensic',0700);
+  file_put_contents($root.'/.stage-forensic/retained.bin','held');
+  $status=$engine->archiveCapacityStatus($root,$a['capacity']['logical_bytes'],80);
+  self::assertSame('OVER_LIMIT_REVIEW_REQUIRED',$status['state']);
+  self::assertSame(4+$a['capacity']['logical_bytes'],$status['logical_bytes']);
+  self::assertSame('held',file_get_contents($root.'/.stage-forensic/retained.bin'));
+  $this->getJson('/api/document-evidence/'.$a['bundle_id'])->assertOk();
  }
 
 }

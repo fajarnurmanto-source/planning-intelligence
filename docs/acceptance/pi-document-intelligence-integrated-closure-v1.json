@@ -67,11 +67,12 @@
         "Independent selected real workbook semantic reference and negative controls passed without numeric admission.",
         "Private tenant archive source integrated: original+catalogue hashes, role gates, replay, logical backup/restore and365day no-delete policy; focused36tests208assertionsPASS.",
         "Hosted Linux private mode and symbolic-link control PASS; Windows regression PASS with explicit POSIX-only skip; real raster replay/tamper PASS.",
-        "Hosted authenticated Chrome actual Metro original archive upload/replay/download SHA/logical backup/restore and CSRF/public path/viewer/mobile controls PASS run47471659555."
+        "Hosted authenticated Chrome actual Metro original archive upload/replay/download SHA/logical backup/restore and CSRF/public path/viewer/mobile controls PASS run47471659555.",
+        "Hosted exact pinned Sumedang HTML archive 14534 selected table fragments, raw original SHA, replay, backup/restore, safe download PASS 47483229125; Metro8954 retained."
       ],
       "blockers": [
         "Owner Windows ACL, rights/scanning, total capacity/retention policy and independent off-disk DR; protected integration/owner acceptance OPEN.",
-        "Real HTML archive roundtrip not performed; scope-specific independent controls and general accuracy remain bounded."
+        "Selected HTML archive roundtrip PASS hosted; independent scope and general accuracy bounded; owner operational acceptance OPEN."
       ]
     }
   ],
@@ -199,7 +200,8 @@
     "m04_explicit_reference": "PASS_BOUNDED_SYNTHETIC_CONTROLS_REAL_SCOPE_OPEN",
     "owner_worker_binding": "HOSTED_OFFLINE_CONTROLS_PASS_OWNER_CONTEXT_OPEN",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
-    "archive_real_html": "EXPLICIT_TABLE_SCOPE_CORRECTION_PENDING"
+    "archive_real_html": "PASS_HOSTED_SUMEDANG_SELECTED_TABLE_SCOPE",
+    "archive_capacity_observation": "SOURCE_CANDIDATE_PENDING_CI"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -871,6 +873,30 @@
       "state": "FAIL_HTML_ARCHIVE_UI_HOLD",
       "metro": "preceding assertions passed",
       "sumedang": "pinned source obtained; HTTP upload held; root exception omitted by previous log tail"
+    },
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "archive_real_html_receipt": {
+    "source": "1b6c45bcb5c8b96c770cc6cbdc5baf7571e5c098",
+    "browser": {
+      "run": 47483229125,
+      "state": "SUCCESS",
+      "html": "PASS_SUMEDANG_14534_SELECTED_TABLE_FRAGMENTS_ORIGINAL_SHA_REPLAY_BACKUP_RESTORE_SAFE_DOWNLOAD",
+      "metro": "PASS_8954_FRAGMENTS_AND_AUTH_CSRF_VIEWER_MOBILE"
+    },
+    "durable": {
+      "run": 47483229127,
+      "state": "SUCCESS"
+    },
+    "raster": {
+      "run": 47483229106,
+      "state": "SUCCESS"
+    },
+    "regression": {
+      "run": 47483229297,
+      "state": "FAIL",
+      "reason": "Fourth store request in same account minute; 429 rather than expected 422; route permits 3/min. Test scope correction pending exact CI."
     },
     "numeric_admission": 0,
     "production_admission": "DENIED"

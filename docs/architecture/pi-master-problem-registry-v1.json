@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02 encoding and localized overlap controls qualified; M04 explicit reference controls qualified within synthetic scope. Complete representative source/semantic gaps and owner Windows visual dependency binding, archive ACL/rights/capacity/DR, exact protected staging and owner acceptance; no repeated passing corpora or owner mutation.",
+  "active_priority": "M02–M05 remaining material structure/semantic scope, exact protected visual worker binding and archive operator preflight/approved policies, staging/rollback and owner acceptance. Hosted Metro and Sumedang archive qualification PASS; fix test throttle without weakening route. No redundant passing corpus testing, no owner mutation.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -379,6 +379,30 @@
         "run": 47479122176,
         "state": "FAIL_EXTERNAL_HOLDS_RETAINED",
         "note": "IPKD/OPD and regional selected acquisition successful; Tapteng timeouts, alternate identity HTTP/timeout, Bima robots HOLD, scoped Yogyakarta native identity passed but separate annex acceptance open. Historical M01 closure retained."
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "archive_html_receipt": {
+      "source": "1b6c45bcb5c8b96c770cc6cbdc5baf7571e5c098",
+      "browser": {
+        "run": 47483229125,
+        "state": "SUCCESS",
+        "html": "PASS_SUMEDANG_14534_SELECTED_TABLE_FRAGMENTS_ORIGINAL_SHA_REPLAY_BACKUP_RESTORE_SAFE_DOWNLOAD",
+        "metro": "PASS_8954_FRAGMENTS_AND_AUTH_CSRF_VIEWER_MOBILE"
+      },
+      "durable": {
+        "run": 47483229127,
+        "state": "SUCCESS"
+      },
+      "raster": {
+        "run": 47483229106,
+        "state": "SUCCESS"
+      },
+      "regression": {
+        "run": 47483229297,
+        "state": "FAIL",
+        "reason": "Fourth store request in same account minute; 429 rather than expected 422; route permits 3/min. Test scope correction pending exact CI."
       },
       "numeric_admission": 0,
       "production_admission": "DENIED"

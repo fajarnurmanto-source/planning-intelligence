@@ -138,6 +138,25 @@ final class DocumentEvidenceReplay
     }
 
     /**
+     * Read-only capacity observation, including retained forensic/staging bytes.
+     * No lock file creation, no deletion, no application boot required.
+     * Concurrent writers can change usage: never use this as write admission.
+     */
+    public function archiveCapacityStatus(string $root,int $limit,int $warningPercent):array
+    {
+        if($limit<1||$warningPercent<1||$warningPercent>99)
+            throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
+        $usage=$this->archiveUsage($root);
+        $used=$usage['logical_bytes'];$free=disk_free_space($root);
+        if($free===false)throw new RuntimeException('PI_ARCHIVE_VOLUME_HEADROOM_HOLD');
+        return $usage+['limit_bytes'=>$limit,'warning_percent'=>$warningPercent,
+            'quota_remaining_bytes'=>max(0,$limit-$used),'volume_free_bytes'=>(int)$free,
+            'state'=>$used>$limit?'OVER_LIMIT_REVIEW_REQUIRED':($used/$limit*100>=$warningPercent?'WARNING':'WITHIN_LIMIT'),
+            'scope'=>'TENANT_ROOT_LOGICAL_BYTES','observation'=>'READ_ONLY_NON_ATOMIC_OBSERVATION',
+            'automatic_deletion'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    /**
      * Serialize application writes per tenant/root. Policy is explicit; the
      * owner must still approve NTFS ACLs and actual disk headroom. The callback
      * reserves upload/staged bytes before writing them; existing forensic
