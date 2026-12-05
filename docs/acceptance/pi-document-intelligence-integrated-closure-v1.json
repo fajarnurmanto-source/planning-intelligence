@@ -1,7 +1,7 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
   "date": "2026-12-05",
-  "source": "000a2e76313df01261b23d30745e988c78dc2312",
+  "source": "6f66b97928b3286813ddf4ddf5128066b8a6b1d7",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
   "state": "NOT_READY_FOR_PROTECTED_OWNER_CUTOVER",
   "groups": [
@@ -13,11 +13,13 @@
         "Official supported Office and HTML samples; CSV/TSV JSON/XML source parsers and controls",
         "Real Metro 2026 complex XLSX acquired and read; 8954/8954 independent raw cells exact, 13 merge ranges.",
         "Selected actual official complex HTML 173/173+99/99, existing parsers unchanged; isolated Windows visual capabilities qualified with pinned QA dependencies.",
-        "Real bounded official Aceh Barat CSV49/49, TSV56/56 and World Bank Indonesia JSON26/26, XML26/26 exact independent raw references, zero missing/extra."
+        "Real bounded official Aceh Barat CSV49/49, TSV56/56 and World Bank Indonesia JSON26/26, XML26/26 exact independent raw references, zero missing/extra.",
+        "A06/A07 bounded deterministic positive/negative controls for replacement glyphs, invalid UTF8, exact co-located conflicting lexemes, raw preservation, OCR review routing and tampered flags PASS; both OS regression, Renja346 and raster scope preserved.",
+        "A14/A15 existing M01 real reference/alternative recovery receipts reused within exact scope, with source rights and admission holds retained."
       ],
       "blockers": [
-        "Exact protected owner-runtime integration and worker/ACL preflight; reconcile remaining mandatory A01–A15 edge/reference controls including invalid encoding and overlap before full closure.",
-        "Unsupported routes and external sources remain explicit HOLD; no exhaustive acquisition prerequisite."
+        "Protected owner-runtime integration with exact approved visual dependency binding; current host QA environment is not production worker proof.",
+        "Generalized font-encoding/overlap/reading-order coverage not certified; existing real hybrid and controlled rotation scopes remain bounded. Canonical representative acceptance and package reconciliation not yet complete."
       ]
     },
     {
@@ -179,7 +181,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "PARTIAL_REPRESENTATIVE_XLSX_GATES_PASS",
+    "source_qualification": "PARTIAL_REPRESENTATIVE_FORMAT_STRUCTURE_AND_BROWSER_GATES_PASS",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_AND_SUMEDANG_HTML_SCOPE_NARRATIVE_OPEN",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -190,11 +192,12 @@
     "complex_office": "PASS_REPRESENTATIVE_REAL_COMPLEX_XLSX",
     "archive_hardening": "HOSTED_POSIX_AND_WINDOWS_REGRESSION_PASS_ACL_OWNER_OPEN",
     "archive_real_browser": "PASS_HOSTED_METRO_ORIGINAL_UPLOAD_DOWNLOAD_REPLAY_BACKUP_RESTORE",
-    "structured_real_formats": "PASS_CSV49_TSV56_JSON26_XML26"
+    "structured_real_formats": "PASS_CSV49_TSV56_JSON26_XML26",
+    "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS"
   },
   "next_critical_path": [
-    "Close remaining material M02 capability controls against A01–A15; use existing representative data and deterministic negatives; no repeated passed browser or corpus.",
-    "Prepare integrated M02–M05 source package and safe owner runtime preflight, close M04 narrative/reference and M05 operational security/DR gates. Protected deployment only by explicit authorization."
+    "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
+    "Qualify protected Windows dependency manifest/security and archive operational controls, package staging and rollback, obtain explicit owner authorization and exact owner operational acceptance."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -632,6 +635,54 @@
     ],
     "structured_boundary": "Python csv/json/DOM independent raw references from same acquired original bytes; JSON/XML tree not entire lexical catalogue, CSV/TSV distinct originals; no semantic certification. Aceh Barat open-data resource Creative Commons Attribution per published resource page; World Bank public API documented, actual licensing/rights per dataset not certified.",
     "prior_runner_failure": "47471999814 Python string literal syntax failure corrected before acquisition; not an engine failure",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "m02_edge_control_receipt": {
+    "source": "6f66b97928b3286813ddf4ddf5128066b8a6b1d7",
+    "regression": {
+      "run": 47472590739,
+      "linux": {
+        "tests": 275,
+        "assertions": 2000,
+        "state": "PASS"
+      },
+      "windows": {
+        "tests": 275,
+        "assertions": 1993,
+        "skipped": 1,
+        "state": "PASS_POSIX_ONLY_SKIP"
+      }
+    },
+    "renja": {
+      "run": 47472590746,
+      "state": "PASS_346_OF_346",
+      "anchors": 173,
+      "baseline": 238,
+      "supplement": 108,
+      "baseline_mutation": false
+    },
+    "raster": {
+      "run": 47472590664,
+      "state": "SUCCESS",
+      "regular_cells": "9/9",
+      "merged_cells": "10/10",
+      "gunungkidul_p83": "6/6 selected",
+      "gunungkidul_p81": "2/8 selected HOLD",
+      "kukar_held_words": 472
+    },
+    "edge_controls": [
+      "Exact co-located distinct PDF word lexemes: retain both, overlap review and no candidate table mapping",
+      "Explicit Unicode replacement character in native PDF extraction: retain raw, bounded OCR alternative, REVIEW_REQUIRED; no automatic correction",
+      "Invalid UTF-8 JSON rejected without lossy coercion",
+      "Catalogue recomputes review flags, tampered flag rejected; legacy inventory accepted only if new recomputation agrees"
+    ],
+    "limitations": [
+      "Exact co-location guard is not generalized geometric overlap detection or a proof of reading order.",
+      "Unicode replacement detection cannot identify arbitrary mojibake or recover unknown font encodings.",
+      "M01 existing reference resolution and fallback evidence reused, not claimed new legal/reference semantics.",
+      "Required protected Windows worker binding, dependency security/rights and operational acceptance not executed; package M02–M05 still open."
+    ],
     "numeric_admission": 0,
     "production_admission": "DENIED"
   }

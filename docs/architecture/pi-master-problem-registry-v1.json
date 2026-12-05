@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Close M02 first by reconciling A01–A15 mandatory capability evidence, targeted controls for encoding/overlap/references and exact protected owner-runtime integration; M05 browser gate PASS, remaining storage/ACL/recovery and narrative M04 within integrated M02–M05. No redundant corpus or browser repeats. No owner mutation before explicit authorization.",
+  "active_priority": "Consolidate M02 source-edge qualification and exact supported owner-runtime package with M03–M05; no repeated passing corpora. Resolve remaining broader overlap/encoding and narrative/reference semantics only where materially required, approve qualified visual dependency binding, storage ACL/rights/capacity/DR, protected staging/rollback and owner acceptance. No production mutation without authorization.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -1251,6 +1251,54 @@
       ],
       "structured_boundary": "Python csv/json/DOM independent raw references from same acquired original bytes; JSON/XML tree not entire lexical catalogue, CSV/TSV distinct originals; no semantic certification. Aceh Barat open-data resource Creative Commons Attribution per published resource page; World Bank public API documented, actual licensing/rights per dataset not certified.",
       "prior_runner_failure": "47471999814 Python string literal syntax failure corrected before acquisition; not an engine failure",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m02_edge_control_receipt": {
+      "source": "6f66b97928b3286813ddf4ddf5128066b8a6b1d7",
+      "regression": {
+        "run": 47472590739,
+        "linux": {
+          "tests": 275,
+          "assertions": 2000,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 275,
+          "assertions": 1993,
+          "skipped": 1,
+          "state": "PASS_POSIX_ONLY_SKIP"
+        }
+      },
+      "renja": {
+        "run": 47472590746,
+        "state": "PASS_346_OF_346",
+        "anchors": 173,
+        "baseline": 238,
+        "supplement": 108,
+        "baseline_mutation": false
+      },
+      "raster": {
+        "run": 47472590664,
+        "state": "SUCCESS",
+        "regular_cells": "9/9",
+        "merged_cells": "10/10",
+        "gunungkidul_p83": "6/6 selected",
+        "gunungkidul_p81": "2/8 selected HOLD",
+        "kukar_held_words": 472
+      },
+      "edge_controls": [
+        "Exact co-located distinct PDF word lexemes: retain both, overlap review and no candidate table mapping",
+        "Explicit Unicode replacement character in native PDF extraction: retain raw, bounded OCR alternative, REVIEW_REQUIRED; no automatic correction",
+        "Invalid UTF-8 JSON rejected without lossy coercion",
+        "Catalogue recomputes review flags, tampered flag rejected; legacy inventory accepted only if new recomputation agrees"
+      ],
+      "limitations": [
+        "Exact co-location guard is not generalized geometric overlap detection or a proof of reading order.",
+        "Unicode replacement detection cannot identify arbitrary mojibake or recover unknown font encodings.",
+        "M01 existing reference resolution and fallback evidence reused, not claimed new legal/reference semantics.",
+        "Required protected Windows worker binding, dependency security/rights and operational acceptance not executed; package M02–M05 still open."
+      ],
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }

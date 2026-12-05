@@ -61,16 +61,17 @@
       "id": "A06",
       "scenario": "Broken encoding",
       "method": "Native extractor fallback; Unicode integrity",
-      "status": "OPEN",
-      "full_acceptance": "OPEN"
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "6f66b979 regression47472590739 PASS: explicit PDF replacement-character detection, native raw preservation, OCR alternative REVIEW_REQUIRED, invalid JSON UTF8 rejection and tamper guard. Arbitrary font encoding/mojibake not certified."
     },
     {
       "id": "A07",
       "scenario": "Overlapping text",
       "method": "Coordinate extractor; ordering consensus",
-      "status": "OPEN",
+      "status": "CI_PASS_SYNTHETIC",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing overlap review guard, no ordering consensus"
+      "latest_source_observation": "6f66b979 exact co-location differing word lexemes plus prior exact duplicate controls PASS, retains both and holds table mapping; broader nonidentical geometric overlaps/ordering not certified."
     },
     {
       "id": "A08",
@@ -124,15 +125,17 @@
       "id": "A14",
       "scenario": "External references",
       "method": "Reference resolution; source rights; pinned acquisition",
-      "status": "OPEN",
-      "full_acceptance": "OPEN"
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Reused M01 closed representative criteria M01.02/.05/.12: Bantul/Kulonprogo explicit landing PDF links and pinned child originals, distinct official representations and scoped annex identity; source rights and semantic/legal relations remain separate. See pi-m01-closure-matrix-v1.json. No new acquisition."
     },
     {
       "id": "A15",
       "scenario": "Unavailable corrupt source",
       "method": "Alternative source discovery; integrity verification",
       "status": "PARTIAL",
-      "full_acceptance": "OPEN"
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Reused M01.04/.10/.11 actual endpoint fallback and transport/quarantine controls, controlled source hash and malformed input rejection; current external holds retained. No new source substitution or exhaustive corruption recovery claim."
     },
     {
       "id": "T01",
@@ -1243,6 +1246,54 @@
       ],
       "structured_boundary": "Python csv/json/DOM independent raw references from same acquired original bytes; JSON/XML tree not entire lexical catalogue, CSV/TSV distinct originals; no semantic certification. Aceh Barat open-data resource Creative Commons Attribution per published resource page; World Bank public API documented, actual licensing/rights per dataset not certified.",
       "prior_runner_failure": "47471999814 Python string literal syntax failure corrected before acquisition; not an engine failure",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m02_edge_control_receipt": {
+      "source": "6f66b97928b3286813ddf4ddf5128066b8a6b1d7",
+      "regression": {
+        "run": 47472590739,
+        "linux": {
+          "tests": 275,
+          "assertions": 2000,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 275,
+          "assertions": 1993,
+          "skipped": 1,
+          "state": "PASS_POSIX_ONLY_SKIP"
+        }
+      },
+      "renja": {
+        "run": 47472590746,
+        "state": "PASS_346_OF_346",
+        "anchors": 173,
+        "baseline": 238,
+        "supplement": 108,
+        "baseline_mutation": false
+      },
+      "raster": {
+        "run": 47472590664,
+        "state": "SUCCESS",
+        "regular_cells": "9/9",
+        "merged_cells": "10/10",
+        "gunungkidul_p83": "6/6 selected",
+        "gunungkidul_p81": "2/8 selected HOLD",
+        "kukar_held_words": 472
+      },
+      "edge_controls": [
+        "Exact co-located distinct PDF word lexemes: retain both, overlap review and no candidate table mapping",
+        "Explicit Unicode replacement character in native PDF extraction: retain raw, bounded OCR alternative, REVIEW_REQUIRED; no automatic correction",
+        "Invalid UTF-8 JSON rejected without lossy coercion",
+        "Catalogue recomputes review flags, tampered flag rejected; legacy inventory accepted only if new recomputation agrees"
+      ],
+      "limitations": [
+        "Exact co-location guard is not generalized geometric overlap detection or a proof of reading order.",
+        "Unicode replacement detection cannot identify arbitrary mojibake or recover unknown font encodings.",
+        "M01 existing reference resolution and fallback evidence reused, not claimed new legal/reference semantics.",
+        "Required protected Windows worker binding, dependency security/rights and operational acceptance not executed; package M02–M05 still open."
+      ],
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
