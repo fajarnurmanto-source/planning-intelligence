@@ -48,6 +48,15 @@ final class DocumentEvidenceArchiveController extends Controller
         }
         return $root;
     }
+    private function capacityPolicy(bool $backup=false):array
+    {
+        $limit=filter_var(config('pi.document_evidence.'.($backup?'backup_quota_bytes':'archive_quota_bytes')),
+            FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+        $warning=filter_var(config('pi.document_evidence.warning_percent'),
+            FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>99]]);
+        if($limit===false||$warning===false)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
+        return [$limit,$warning];
+    }
     public function store(Request $r,DocumentEvidenceReplay $s)
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
@@ -58,12 +67,18 @@ final class DocumentEvidenceArchiveController extends Controller
         abort_if($ext==='pdf'&&!isset($v['pdf_pages']),422);
         $root=$this->root($r);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
         try{
+            [$limit,$warning]=$this->capacityPolicy();
+            $size=$r->file('file')->getSize();
+            if(!is_int($size)||$size<0)throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
+            $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s):array{
+                try{
             $r->file('file')->move($root,basename($tmp));
             if(DIRECTORY_SEPARATOR!=='\\'&&!chmod($tmp,0600))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
-            $result=$s->archiveDocument($root,$tmp,$v['document_id'],strtoupper(hash_file('sha256',$tmp)),isset($v['pdf_pages'])?(int)$v['pdf_pages']:null);
+            return $s->archiveDocument($root,$tmp,$v['document_id'],strtoupper(hash_file('sha256',$tmp)),isset($v['pdf_pages'])?(int)$v['pdf_pages']:null,$reserve);
+                }finally{if(is_file($tmp)&&!is_link($tmp))unlink($tmp);}
+            });
             return response()->json($result,201)->header('Cache-Control','private, no-store');
         }catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_UNAVAILABLE','numeric_admission'=>0,'production_admission'=>'DENIED'],503);}
-        finally{if(is_file($tmp)&&!is_link($tmp))unlink($tmp);}
     }
     public function show(Request $r,DocumentEvidenceReplay $s,string $id)
     {
@@ -73,14 +88,22 @@ final class DocumentEvidenceArchiveController extends Controller
     public function backup(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         abort_unless($r->user()->role==='institution_admin',403);
-        try{return response()->json($s->copyDocument($this->root($r),$this->root($r,true),$id))->header('Cache-Control','private, no-store');}
+        try{
+            [$limit,$warning]=$this->capacityPolicy(true);$source=$this->root($r);$destination=$this->root($r,true);
+            return response()->json($s->withArchiveCapacity($destination,$limit,$warning,0,
+                fn(callable $reserve)=>$s->copyDocument($source,$destination,$id,$reserve)))->header('Cache-Control','private, no-store');
+        }
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_BACKUP_HOLD'],409);}
     }
 
     public function restore(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         abort_unless($r->user()->role==='institution_admin',403);
-        try{return response()->json($s->copyDocument($this->root($r,true),$this->root($r),$id))->header('Cache-Control','private, no-store');}
+        try{
+            [$limit,$warning]=$this->capacityPolicy();$source=$this->root($r,true);$destination=$this->root($r);
+            return response()->json($s->withArchiveCapacity($destination,$limit,$warning,0,
+                fn(callable $reserve)=>$s->copyDocument($source,$destination,$id,$reserve)))->header('Cache-Control','private, no-store');
+        }
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_RESTORE_HOLD'],409);}
     }
     public function original(Request $r,DocumentEvidenceReplay $s,string $id)

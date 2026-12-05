@@ -8,7 +8,7 @@ use Tests\TestCase;
 final class DocumentEvidenceArchiveTest extends TestCase
 {
  use LazilyRefreshDatabase;
- private function setupArchive():void {Storage::fake('local');config(['pi.document_evidence.enabled'=>true]);$this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));}
+ private function setupArchive():void {Storage::fake('local');config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.archive_quota_bytes'=>134217728,'pi.document_evidence.backup_quota_bytes'=>134217728,'pi.document_evidence.warning_percent'=>80]);$this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));}
  private function upload(){return $this->postJson('/api/document-evidence',['file'=>UploadedFile::fake()->createWithContent('planning.csv',"Indikator,Target 2026,Satuan\nLayanan,12,orang\n"),'document_id'=>'QA-CSV','local_processing_rights'=>true]);}
  public function test_original_catalogue_persist_replay_backup_restore_and_retention_without_admission():void {
   $this->setupArchive();$a=$this->upload()->assertCreated()->assertJsonPath('numeric_admission',0)->assertJsonPath('production_admission','DENIED')->assertJsonPath('minimum_retention_days',365)->json();$id=$a['bundle_id'];
@@ -51,6 +51,43 @@ final class DocumentEvidenceArchiveTest extends TestCase
    symlink($held,$namespace);
    $this->getJson('/api/document-evidence/'.$id)->assertStatus(409);
   }finally{unlink($namespace);rename($held,$namespace);}
+ }
+
+ public function test_capacity_requires_explicit_policy_and_preserves_orphan_and_existing_evidence():void {
+  $this->setupArchive();
+  config(['pi.document_evidence.archive_quota_bytes'=>null]);
+  $this->upload()->assertStatus(503);
+  config(['pi.document_evidence.archive_quota_bytes'=>134217728]);
+  $receipt=$this->upload()->assertCreated()->assertJsonPath('capacity.state','WITHIN_LIMIT')->json();
+  $id=$receipt['bundle_id'];
+  $root=Storage::disk('local')->path('document-evidence/'.hash('sha256','ID-DIY-YOG'));
+  $bytes=filesize($root.'/'.$id.'/source.csv')+filesize($root.'/'.$id.'/bundle.json');
+  self::assertSame($bytes,$receipt['capacity']['logical_bytes']);
+  mkdir($root.'/.stage-forensic',0700);
+  file_put_contents($root.'/.stage-forensic/retained.bin',str_repeat('x',1024));
+  config(['pi.document_evidence.archive_quota_bytes'=>$bytes+1024]);
+  $this->upload()->assertStatus(503);
+  $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertOk();
+  self::assertSame(1024,filesize($root.'/.stage-forensic/retained.bin'));
+  config(['pi.document_evidence.backup_quota_bytes'=>1]);
+  $this->postJson('/api/document-evidence/'.$id.'/backup')->assertStatus(409);
+  config(['pi.document_evidence.backup_quota_bytes'=>134217728,'pi.document_evidence.warning_percent'=>1]);
+  $this->postJson('/api/document-evidence/'.$id.'/backup')->assertOk();
+  // The archive at quota cannot restore an extra copy, and no original or
+  // forensic data is removed to make space.
+  rename($root.'/'.$id,$root.'/'.$id.'-forensic');
+  $this->postJson('/api/document-evidence/'.$id.'/restore')->assertStatus(409);
+  self::assertFileExists($root.'/'.$id.'-forensic/bundle.json');
+  self::assertFileExists($root.'/.stage-forensic/retained.bin');
+ }
+ public function test_capacity_warning_reports_usage_without_purge():void {
+  $this->setupArchive();
+  $a=$this->upload()->assertCreated()->json();
+  $bytes=$a['capacity']['logical_bytes'];
+  config(['pi.document_evidence.backup_quota_bytes'=>$bytes,'pi.document_evidence.warning_percent'=>80]);
+  $this->postJson('/api/document-evidence/'.$a['bundle_id'].'/backup')->assertOk()
+    ->assertJsonPath('capacity.state','WARNING')->assertJsonPath('capacity.logical_bytes',$bytes)
+    ->assertJsonPath('capacity.automatic_deletion',false);
  }
 
 }

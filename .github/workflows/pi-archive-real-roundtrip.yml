@@ -28,6 +28,9 @@ jobs:
       QUEUE_CONNECTION: sync
       PI_TENANT_ID: ID-DIY-YOG
       PI_DOCUMENT_EVIDENCE_ENABLED: 'true'
+      PI_DOCUMENT_EVIDENCE_ARCHIVE_QUOTA_BYTES: '134217728'
+      PI_DOCUMENT_EVIDENCE_BACKUP_QUOTA_BYTES: '134217728'
+      PI_DOCUMENT_EVIDENCE_WARNING_PERCENT: '80'
       PI_R89_CLOUD_ENABLED: 'false'
       PI_JDIH_BPK_SEARCH_ENABLED: 'false'
       PI_REGULATORY_AUTO_ANCESTRY_ENABLED: 'false'
@@ -50,6 +53,17 @@ jobs:
           umask 077
           curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 16777216 -o "$RUNNER_TEMP/metro.xlsx" 'https://datakesehatan.metrokota.go.id/resources/49/download'
           echo "18af0ca3a8d66f32ab07d5829693157655bfe83a1f4676bede27f7b46f25979c  $RUNNER_TEMP/metro.xlsx" | sha256sum --check --strict
+          # Reuse the independent Work reference, not a newly generated gold.
+          # External drift is a separately reported HOLD, never a new PASS.
+          if curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 8388608 -o "$RUNNER_TEMP/sumedang.pending" 'https://e-officedesa.sumedangkab.go.id/perencanaan_kinerja/detail_renstra/53/2026'; then
+            if echo "9cf7b24e421e0b4770fe8a6225409da5cad0b70178965f7ec1d5b7b99317b285  $RUNNER_TEMP/sumedang.pending" | sha256sum --check --strict; then
+              mv "$RUNNER_TEMP/sumedang.pending" "$RUNNER_TEMP/sumedang.html"
+            else
+              echo 'PI_ARCHIVE_REAL_HTML=SOURCE_VERSION_HOLD'
+            fi
+          else
+            echo 'PI_ARCHIVE_REAL_HTML=EXTERNAL_SOURCE_HOLD'
+          fi
           mkdir -p "$LARAVEL_STORAGE_PATH"/framework/{cache/data,sessions,views} "$LARAVEL_STORAGE_PATH"/{logs,app/private} laravel/bootstrap/cache
           touch "$DB_DATABASE"
           (cd laravel && php artisan package:discover --ansi && php artisan migrate --force --no-interaction)

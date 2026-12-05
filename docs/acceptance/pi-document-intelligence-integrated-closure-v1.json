@@ -197,7 +197,9 @@
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
     "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
     "m04_explicit_reference": "PASS_BOUNDED_SYNTHETIC_CONTROLS_REAL_SCOPE_OPEN",
-    "owner_worker_binding": "SOURCE_PREFLIGHT_EXTENSION_PENDING_CI_AND_OWNER_CONTEXT"
+    "owner_worker_binding": "HOSTED_OFFLINE_CONTROLS_PASS_OWNER_CONTEXT_OPEN",
+    "archive_capacity": "SOURCE_CANDIDATE_PENDING_CI_AND_OWNER_POLICY",
+    "archive_real_html": "PINNED_REAL_BROWSER_ROUNDTRIP_ADDED_PENDING"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -835,5 +837,11 @@
     "run": 47479122053,
     "state": "PASS_BOUNDED_SYNTHETIC",
     "scope": "Single-line exact local instrument identity; wrong issuer/year, ambiguous target, tampered source controls; no real reference accuracy certification or legal effect."
+  },
+  "owner_worker_binding_receipt": {
+    "source": "a70474eb04c7cbd778d7e5dc3f02da254521ac0f",
+    "run": 47482480197,
+    "state": "SUCCESS",
+    "scope": "Offline executable path/hash comparisons; no actual protected worker binding, package security or WSL fallback qualification."
   }
 }

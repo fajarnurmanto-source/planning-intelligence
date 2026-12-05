@@ -107,9 +107,79 @@ final class DocumentEvidenceReplay
         }
     }
 
-    /** Private application snapshots reuse the catalogue and its exact evidence IDs. */
-    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null):array
+
+    /** Count retained logical bytes including forensic, orphan staging and upload
+     * files. Never follow links, silently skip entries or delete evidence. */
+    private function archiveUsage(string $root):array
     {
+        if(is_link($root)||!is_dir($root)||($canonical=realpath($root))===false)
+            throw new RuntimeException('PI_ARCHIVE_CAPACITY_ROOT_HOLD');
+        $normalize=static fn(string $p):string=>DIRECTORY_SEPARATOR==='\\'?strtolower(str_replace('\\','/',$p)):$p;
+        $stack=[[$canonical,0]];$bytes=0;$entries=0;$files=0;
+        while($stack){
+            [$dir,$depth]=array_pop($stack);
+            foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
+                if(++$entries>50000||$entry->isLink())throw new RuntimeException('PI_ARCHIVE_CAPACITY_INVENTORY_HOLD');
+                $path=$entry->getPathname();$real=realpath($path);
+                if($real===false||$normalize($real)!==$normalize($path))
+                    throw new RuntimeException('PI_ARCHIVE_CAPACITY_PATH_HOLD');
+                if($entry->isDir()){
+                    if($depth>=8)throw new RuntimeException('PI_ARCHIVE_CAPACITY_DEPTH_HOLD');
+                    $stack[]=[$path,$depth+1];continue;
+                }
+                if(!$entry->isFile())throw new RuntimeException('PI_ARCHIVE_CAPACITY_ENTRY_HOLD');
+                clearstatcache(true,$path);
+                $size=filesize($path);
+                if(!is_int($size)||$size<0||$size>PHP_INT_MAX-$bytes)throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
+                $bytes+=$size;$files++;
+            }
+        }
+        return ['logical_bytes'=>$bytes,'file_count'=>$files,'entry_count'=>$entries];
+    }
+
+    /**
+     * Serialize application writes per tenant/root. Policy is explicit; the
+     * owner must still approve NTFS ACLs and actual disk headroom. The callback
+     * reserves upload/staged bytes before writing them; existing forensic
+     * artifacts count toward usage. This is not an OS quota or deletion engine.
+     */
+    public function withArchiveCapacity(string $root,int $limit,int $warningPercent,int $initialBytes,callable $operation):array
+    {
+        if($limit<1||$warningPercent<1||$warningPercent>99||$initialBytes<0)
+            throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
+        $this->archivePath($root,str_repeat('A',64)); // existing root validator
+        $lock=$root.DIRECTORY_SEPARATOR.'.capacity.lock';
+        if(is_link($lock)||(file_exists($lock)&&!is_file($lock)))
+            throw new RuntimeException('PI_ARCHIVE_CAPACITY_LOCK_PATH_HOLD');
+        $fp=@fopen($lock,'c+b');
+        if($fp===false)throw new RuntimeException('PI_ARCHIVE_CAPACITY_LOCK_HOLD');
+        try{
+            $this->privateFile($lock);
+            if(!flock($fp,LOCK_EX|LOCK_NB))throw new RuntimeException('PI_ARCHIVE_CAPACITY_BUSY_HOLD');
+            $reserve=function(int $additional)use($root,$limit):void{
+                $usage=$this->archiveUsage($root);
+                $used=$usage['logical_bytes'];
+                if($additional<0||$used>$limit||$additional>$limit-$used)
+                    throw new RuntimeException('PI_ARCHIVE_CAPACITY_LIMIT_HOLD');
+                $free=disk_free_space($root);
+                if($free===false||$free<$additional)
+                    throw new RuntimeException('PI_ARCHIVE_VOLUME_HEADROOM_HOLD');
+            };
+            $reserve($initialBytes);
+            $result=$operation($reserve);
+            $usage=$this->archiveUsage($root);
+            $used=$usage['logical_bytes'];
+            $result['capacity']=$usage+['limit_bytes'=>$limit,'warning_percent'=>$warningPercent,
+                'state'=>$used>$limit?'OVER_LIMIT_REVIEW_REQUIRED':($used/$limit*100>=$warningPercent?'WARNING':'WITHIN_LIMIT'),
+                'scope'=>'TENANT_ROOT_LOGICAL_BYTES','automatic_deletion'=>false];
+            return $result;
+        }finally{fclose($fp);}
+    }
+
+    /** Private application snapshots reuse the catalogue and its exact evidence IDs. */
+    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null,?callable $reserve=null):array
+    {
+        if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $this->source($original,$sha);
         $catalogue=(new DocumentEvidenceCatalogue)->read($id,$original,$sha,$pages);
         $format=strtolower(pathinfo($original,PATHINFO_EXTENSION));
@@ -121,6 +191,9 @@ final class DocumentEvidenceReplay
         $raw=$this->encode($data);$bundle=strtoupper(hash('sha256',$raw));
         $target=$this->archivePath($root,$bundle);
         if(!is_dir($target)){
+            $size=filesize($original);
+            if(!is_int($size)||$size<0)throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
+            $reserve($size+strlen($raw));
             $stage=$root.DIRECTORY_SEPARATOR.'.stage-'.bin2hex(random_bytes(16));
             if(!mkdir($stage,0700))throw new RuntimeException('PI_ARCHIVE_STAGE_HOLD');
             if(!copy($original,$stage.DIRECTORY_SEPARATOR.'source.'.$format))throw new RuntimeException('PI_ARCHIVE_COPY_HOLD');
@@ -167,10 +240,16 @@ final class DocumentEvidenceReplay
     }
 
     /** Verified logical backup/restore; never overwrite an existing archive or delete data. */
-    public function copyDocument(string $sourceRoot,string $destinationRoot,string $id):array
+    public function copyDocument(string $sourceRoot,string $destinationRoot,string $id,?callable $reserve=null):array
     {
+        if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $r=$this->inspectDocument($sourceRoot,$id);$src=$this->archivePath($sourceRoot,$id);$dst=$this->archivePath($destinationRoot,$id);
         if(is_dir($dst))return $this->inspectDocument($destinationRoot,$id);
+        $sourceBytes=filesize($src.DIRECTORY_SEPARATOR.'source.'.$r['format']);
+        $bundleBytes=filesize($src.DIRECTORY_SEPARATOR.'bundle.json');
+        if(!is_int($sourceBytes)||!is_int($bundleBytes)||$sourceBytes<0||$bundleBytes<0)
+            throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
+        $reserve($sourceBytes+$bundleBytes);
         $stage=$destinationRoot.DIRECTORY_SEPARATOR.'.stage-'.bin2hex(random_bytes(16));
         if(!mkdir($stage,0700))throw new RuntimeException('PI_ARCHIVE_STAGE_HOLD');
         foreach(['bundle.json','source.'.$r['format']] as $name){if(!copy($src.DIRECTORY_SEPARATOR.$name,$stage.DIRECTORY_SEPARATOR.$name))throw new RuntimeException('PI_ARCHIVE_BACKUP_HOLD');}

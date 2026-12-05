@@ -192,6 +192,36 @@ try{
   // Direct unsigned web paths are not valid download paths.
   const direct=await evalPage("(async()=>{let r=await fetch('/storage/document-evidence/"+tenant+"/"+id+"/source.xlsx');return r.status})()")
   assert.notEqual(direct,200)
+  // Same authenticated browser and retained independent HTML source pin.
+  const htmlSource=join(process.env.RUNNER_TEMP,'sumedang.html')
+  if(existsSync(htmlSource)){
+    const htmlHash='9CF7B24E421E0B4770FE8A6225409DA5CAD0B70178965F7EC1D5B7B99317B285'
+    assert.equal(createHash('sha256').update(readFileSync(htmlSource)).digest('hex').toUpperCase(),htmlHash)
+    // Use a fresh page so the previous success message cannot satisfy the wait.
+    await navigate('/regulatory-sources-r70b.html')
+    await until("!!document.querySelector('#document-evidence-upload')",'HTML_ARCHIVE_FORM')
+    const doc=await send('DOM.getDocument')
+    const file=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#document-evidence-upload input[type=file]'})
+    await send('DOM.setFileInputFiles',{nodeId:file.nodeId,files:[htmlSource]})
+    await evalPage("document.querySelector('#document-evidence-upload [name=document_id]').value='QA-SUMEDANG'; document.querySelector('#document-evidence-upload [name=local_processing_rights]').checked=true; document.querySelector('#document-evidence-upload button').click()")
+    await until("document.querySelector('#document-evidence-state')?.textContent.match(/Bukti tersimpan|Penyimpanan ditahan/)",'HTML_ARCHIVE_UPLOAD')
+    assert.match(await evalPage("document.querySelector('#document-evidence-state').textContent"),/^Bukti tersimpan/,'HTML_ARCHIVE_UI_HOLD')
+    const htmlHref=await evalPage("document.querySelector('#document-evidence-result a').getAttribute('href')")
+    const htmlId=htmlHref.split('/')[3]
+    const htmlReceipt=await api('/api/document-evidence/'+htmlId+'?replay=1')
+    assert.deepEqual(htmlReceipt,{status:200,state:'REPLAY_MATCH',source:htmlHash,count:14534,numeric:0,production:'DENIED'})
+    const downloaded=await evalPage("(async()=>{const r=await fetch("+JSON.stringify(htmlHref)+");const d=await crypto.subtle.digest('SHA-256',await r.arrayBuffer());return {status:r.status,hash:Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase(),type:r.headers.get('content-type'),nosniff:r.headers.get('x-content-type-options')}})()")
+    assert.equal(downloaded.status,200);assert.equal(downloaded.hash,htmlHash)
+    assert.match(downloaded.type,/application\/octet-stream/);assert.equal(downloaded.nosniff,'nosniff')
+    assert.equal((await api('/api/document-evidence/'+htmlId+'/backup','POST')).status,200)
+    const htmlArchive=join(process.env.LARAVEL_STORAGE_PATH,'app/private/document-evidence',tenant,htmlId)
+    renameSync(htmlArchive,htmlArchive+'-forensic')
+    assert.equal((await api('/api/document-evidence/'+htmlId+'/restore','POST')).status,200)
+    assert.equal((await api('/api/document-evidence/'+htmlId+'?replay=1')).state,'REPLAY_MATCH')
+    console.log('PI_ARCHIVE_REAL_HTML=PASS:Sumedang14534, original SHA, replay, backup/restore, safe download')
+  }else{
+    console.log('PI_ARCHIVE_REAL_HTML=NOT_EXECUTED_PINNED_ORIGINAL_UNAVAILABLE')
+  }
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
   assert.ok(await evalPage("document.documentElement.scrollWidth<=innerWidth+3"),'ARCHIVE_MOBILE_OVERFLOW')
   assert.equal((await api('/api/auth/logout','POST')).status,200)
