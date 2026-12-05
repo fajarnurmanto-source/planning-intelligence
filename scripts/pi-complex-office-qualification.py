@@ -1,6 +1,6 @@
 """Compare official workbook physical cells and merge ranges using independent XML.
 No formula execution, no redistribution of the original or extracted texts."""
-import pathlib, subprocess, sys, json, hashlib
+import pathlib, subprocess, sys, json, hashlib, re
 root=pathlib.Path(sys.argv[1])
 sources=[
  ("METRO-DINKES-RENJA-2026","https://datakesehatan.metrokota.go.id/resources/49/download"),
@@ -32,6 +32,15 @@ for name,url in sources:
         actual={x['locator']:x['text_sha256'] for x in r['records']}
         ranges={name:[m['range'] for m in s['merged_ranges']] for name,s in r['coverage']['sheets'].items()}
         out.update(actual=len(actual),exact=sum(actual.get(k)==v for k,v in expected['records'].items()),missing=len(expected['records'].keys()-actual.keys()),extra=len(actual.keys()-expected['records'].keys()),merge_ranges_match=ranges==expected['merged_ranges'],sheet_count=len(ranges),formula_cells=sum(bool(x['metadata'].get('formula_present')) for x in r['records']))
+        if name=="METRO-DINKES-RENJA-2026" and sha=="18AF0CA3A8D66F32AB07D5829693157655BFE83A1F4676BEDE27F7B46F25979C":
+            rows={}
+            for c in r['records']:
+                m=re.fullmatch(r'([A-Z]+)([0-9]+)',c['metadata']['cell'])
+                if not m:continue
+                n=int(m[2]);v=' '.join(c['text'].split())
+                if n<=20 and v and len(v)<=200:rows.setdefault(n,[]).append([m[1],v])
+            print('PI_METRO_HEADER_SCOPE='+json.dumps(rows,ensure_ascii=False),flush=True)
+            print('PI_METRO_MERGE_SCOPE='+json.dumps(ranges,ensure_ascii=False),flush=True)
         if actual==expected['records'] and ranges==expected['merged_ranges'] and merges>0 and r['production_admission']=='DENIED':
             out['state']='EXACT_COMPLEX_OFFICE_SCOPE_PASS';passed+=1
         else:out['state']='COMPLEX_SCOPE_HOLD'
