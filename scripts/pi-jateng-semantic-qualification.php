@@ -1,18 +1,36 @@
 <?php
 declare(strict_types=1);
 // Selected semantic qualification against pre-existing frozen raw-cell hashes.
-// No reference is generated from the candidate. Exact source bytes mandatory.
+// No reference generated from the candidate. Exact original or separately
+// hash-bound representation with independently matched selected raw scope.
 require __DIR__.'/../laravel/vendor/autoload.php';
 use App\Services\Pi\Development\PlanningHeaderColumnEvidence;
-$ref=json_decode(file_get_contents(__DIR__.'/../qualification/core-completion-20261205/html/jateng-reference.json'),true,512,JSON_THROW_ON_ERROR);
+$refPath=__DIR__.'/../qualification/core-completion-20261205/html/jateng-reference.json';
+$ref=json_decode(file_get_contents($refPath),true,512,JSON_THROW_ON_ERROR);
 $path=$argv[1]??'';
-if(!is_file($path)||strtoupper(hash_file('sha256',$path))!==$ref['source_sha256'])throw new RuntimeException('PI_JATENG_SEMANTIC_SOURCE_PIN_HOLD');
-$r=(new PlanningHeaderColumnEvidence)->readStructuredTables('JATENG',$path,$ref['source_sha256'],true);
+if(!is_file($path)||filesize($path)>2097152)throw new RuntimeException('PI_JATENG_SEMANTIC_SOURCE_PIN_HOLD');
+$sha=strtoupper(hash_file('sha256',$path));$byteIdentity=$sha===$ref['source_sha256']?'MATCH':'DISTINCT_BYTES';
+if($byteIdentity==='DISTINCT_BYTES'||isset($argv[2])){
+    if(!isset($argv[2])||!is_file($argv[2])||filesize($argv[2])>65536)throw new RuntimeException('PI_JATENG_REPRESENTATION_RECEIPT_HOLD');
+    $v=json_decode(file_get_contents($argv[2]),true,512,JSON_THROW_ON_ERROR);
+    if(($v['schema']??null)!=='PI_JATENG_INDEPENDENT_SELECTED_REPRESENTATION_V1'
+        ||($v['source_sha256']??null)!==$sha||($v['reference_source_sha256']??null)!==$ref['source_sha256']
+        ||($v['reference_sha256']??null)!==strtoupper(hash_file('sha256',$refPath))
+        ||($v['byte_identity']??null)!==$byteIdentity||($v['scope']??null)!=='FIRST_TABLE_FIRST_NINE_PHYSICAL_ROWS'
+        ||($v['state']??null)!=='SELECTED_SCOPE_MATCH'||($v['expected']??null)!==173||($v['exact']??null)!==173
+        ||($v['missing']??null)!==0||($v['extra']??null)!==0||($v['mismatch']??null)!==0
+        ||($v['whole_document_equivalence']??null)!=='NOT_ASSESSED'
+        ||($v['numeric_admission']??null)!==0||($v['production_admission']??null)!=='DENIED')
+        throw new RuntimeException('PI_JATENG_REPRESENTATION_RECEIPT_HOLD');
+}
+$r=(new PlanningHeaderColumnEvidence)->readStructuredTables('JATENG',$path,$sha,true);
+if(($r['source_sha256']??null)!==$sha||strtoupper(hash_file('sha256',$path))!==$sha)
+    throw new RuntimeException('PI_JATENG_SEMANTIC_SOURCE_DRIFT_HOLD');
 $h=[];foreach($ref['expected'] as $e)$h[$e['locator']]=$e['text_sha256'];
 $loc=static fn(int $row,int $col):string=>'html#table=1/row='.$row.'/column='.$col;
 $matches=[];foreach($r['relations'] as $a){$l=$a['value_locator'];if(isset($matches[$l]))throw new RuntimeException('PI_JATENG_SEMANTIC_DUPLICATE_HOLD');$matches[$l]=$a;}
 $hash=static fn(?string $s):string=>strtoupper(hash('sha256',$s??''));
-$eid=static fn(string $l):string=>strtoupper(hash('sha256',$ref['source_sha256']."\0".$l));
+$eid=static fn(string $l):string=>strtoupper(hash('sha256',$sha."\0".$l));
 $exact=0;$expected=0;$held=0;$fail=[];
 foreach([4,7,8,9] as $row){
     for($col=9;$col<=19;$col++){
@@ -37,7 +55,8 @@ foreach([4,7,8,9] as $row){
         if($ok){$exact++;if($wantHold)$held++;}else $fail[]=['locator'=>$l,'state'=>$a['state']??'MISSING','expected_hold'=>$wantHold];
     }
 }
-$out=['source_sha256'=>$ref['source_sha256'],'scope'=>'FOUR_SELECTED_PHYSICAL_ROWS_RAW_HASH_AND_EXPLICIT_HEADER_ROLE_YEAR_UNIT_SCOPE',
+$out=['source_sha256'=>$sha,'reference_source_sha256'=>$ref['source_sha256'],'byte_identity'=>$byteIdentity,
+    'whole_document_equivalence'=>'NOT_ASSESSED','scope'=>'FOUR_SELECTED_PHYSICAL_ROWS_RAW_HASH_AND_EXPLICIT_HEADER_ROLE_YEAR_UNIT_SCOPE',
     'expected'=>$expected,'exact'=>$exact,'expected_holds_verified'=>$held,'mismatch'=>$fail,'full_relations'=>count($r['relations']),
     'reference'=>'EXISTING_FROZEN_STRUCTURAL_HASHES_AND_PUBLIC_HEADER_LABELS; NOT_GENERAL_SEMANTIC_GOLD','numeric_admission'=>0,'production_admission'=>'DENIED'];
 echo 'PI_JATENG_SEMANTIC='.json_encode($out,JSON_THROW_ON_ERROR).PHP_EOL;

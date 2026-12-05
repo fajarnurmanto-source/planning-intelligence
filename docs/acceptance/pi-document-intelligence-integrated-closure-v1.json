@@ -203,7 +203,7 @@
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
     "owner_package_scope": "HOSTED_CANDIDATE_PINS_PASS_OWNER_PARITY_OPEN",
-    "m04_provincial_period_semantics": "PASS_BOUNDED_SYNTHETIC_REAL_SOURCE_VERSION_HOLD",
+    "m04_provincial_period_semantics": "BOUNDED_CONTROLS_PASS_DISTINCT_REPRESENTATION_QUALIFICATION_PENDING",
     "owner_package_staging": "HOSTED_EXACT_SOURCE_REHEARSAL_IMPLEMENTED_PENDING_CI"
   },
   "next_critical_path": [
@@ -1507,6 +1507,11 @@
       "semantic": "HTTP403"
     },
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "version_aware_candidate": {
+      "reference": "Existing 173 frozen selected raw-cell hashes and explicit spans, never regenerated; distinct observed representation SHA required, all 173 exact with zero extras/missing/mismatch before selected 44-relation comparison.",
+      "state": "PENDING_CI",
+      "whole_document_equivalence": "NOT_ASSESSED"
+    }
   }
 }

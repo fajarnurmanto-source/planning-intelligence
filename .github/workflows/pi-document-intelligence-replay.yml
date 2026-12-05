@@ -8,6 +8,7 @@ on:
       - 'laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php'
       - 'laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php'
       - 'scripts/pi-jateng-semantic-qualification.php'
+      - 'qualification/core-completion-20261205/html/freeze-reference.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,8 +31,14 @@ jobs:
         run: |
           set -eu
           curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 2097152 -o "$RUNNER_TEMP/jateng.html" 'https://pemirsasdgs.jatengprov.go.id/tabulasi-prov/2019-2023' || { echo 'PI_JATENG_SEMANTIC=EXTERNAL_SOURCE_HOLD'; exit 0; }
-          echo "9de2e83ebfd8dab9d13e26c19cc6abcd6cb20bf6ecbc735ecfe10c6dcb8dc31c  $RUNNER_TEMP/jateng.html" | sha256sum --check --strict || { echo 'PI_JATENG_SEMANTIC=SOURCE_VERSION_HOLD'; exit 0; }
-          php scripts/pi-jateng-semantic-qualification.php "$RUNNER_TEMP/jateng.html"
+          # A dynamic publication may change bytes without changing the frozen
+          # selected source cells. Distinct representations keep their own hashes.
+          status=0
+          python3 qualification/core-completion-20261205/html/freeze-reference.py --compare-jateng "$RUNNER_TEMP/jateng.html" > "$RUNNER_TEMP/jateng-independent.json" || status=$?
+          cat "$RUNNER_TEMP/jateng-independent.json"
+          if [ "$status" = 3 ]; then echo 'PI_JATENG_SEMANTIC=SELECTED_SCOPE_VERSION_HOLD'; exit 0; fi
+          test "$status" = 0
+          php scripts/pi-jateng-semantic-qualification.php "$RUNNER_TEMP/jateng.html" "$RUNNER_TEMP/jateng-independent.json"
       - name: Real public structured semantic selected reference
         run: |
           set -eu
