@@ -125,5 +125,21 @@
     "file": "laravel/public/regulatory-sources-r70b.css",
     "scope_delta": "48_TO49_ADD_EXISTING_CSS_REPLACEMENT",
     "qualification": "R88_DESKTOP_AND390_MOBILE_PASS"
+  },
+  "final_capacity_fix": {
+    "source": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
+    "root_cause": "Laravel local adapter constructor eagerly creates filesystem root before namespace guards",
+    "resolution": "Existing Laravel lazy_root_creation on on-demand read-only adapter; registered disks and production configuration unchanged",
+    "reproducer": "qualification/core-completion-20261205/operations/adapter-root-before.json",
+    "windows": {
+      "tests": 301,
+      "passed": 300,
+      "assertions": 2190,
+      "skipped": 1,
+      "state": "PASS",
+      "receipt": "qualification/core-completion-20261205/operations/consolidated-regression301.json"
+    },
+    "hosted": "LATEST_HEAD_CI_PENDING_AT_CHECKPOINT_SEE_PR81",
+    "owner_mutation": "NONE"
   }
 }

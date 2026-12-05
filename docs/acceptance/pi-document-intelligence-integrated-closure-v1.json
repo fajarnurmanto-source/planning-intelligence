@@ -211,7 +211,7 @@
     "archive_capacity_observation": "OWNER_READ_ONLY_OBSERVED_NO_POLICY_APPROVAL",
     "owner_package_scope": "ACTUAL_READ_ONLY_OWNER49_OF49_RECONCILED_PREVIOUS48_RECEIPT_RETAINED",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "PASS_HOSTED49_SCOPE36_WRITES_BOTH_OS_47532495773",
+    "owner_package_staging": "PREVIOUS49_FILE_STAGING_PASS_LATEST_LAZY_ADAPTER_FIX_CI_PENDING",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
@@ -952,7 +952,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "463fb69c98081141858235931cef78048abd6e81",
+    "source_candidate": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -970,8 +970,8 @@
         "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "3d6e30b4807c3c6abe266b46f6eb29494154003b",
-        "target_bytes": 12315,
+        "target_git_blob": "532052deb65b3d88598e843e1d7c7d66b81ac77f",
+        "target_bytes": 12598,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1505,7 +1505,7 @@
         "unknown_drift": 0,
         "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_APPROVED_WRITES"
       },
-      "current_candidate_pin_check": "PASS_BOTH_OS49_OF49_47532495773"
+      "current_candidate_pin_check": "FINAL_LAZY_ADAPTER_FIX_LOCAL_PASS_HOSTED_PENDING"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_CORRECTED_OWNER_PREDECESSOR",
@@ -1604,7 +1604,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "MOBILE_ARCHIVE_CONTROL_FIX_EXTENDS48_FILE_CENSUS_TO49",
+    "target_scope_revision": "CAPACITY_OBSERVATION_LAZY_LARAVEL_ADAPTER_ROOT",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1885,11 +1885,9 @@
       }
     },
     "current_candidate": {
-      "source": "463fb69c98081141858235931cef78048abd6e81",
+      "source": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
       "scope_files": 49,
-      "qualification_source": "4570ee405cdbd4361025169dc68516812c6fdcdf",
-      "qualification": "PASS_HOSTED_BOTH_OS_47532495773",
-      "owner_runtime": "READ_ONLY49_OF49_NO_WRITES"
+      "qualification": "WINDOWS301_2190_ONE_SKIP_PASS_HOSTED_PENDING"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -2460,6 +2458,22 @@
       "qualification": "PASS_R88_47532499504_AND_READ_ONLY_OWNER49_OF49",
       "source_manifest_run": 47532495773
     },
-    "handoff": "qualification/core-completion-20261205/operations/HANDOFF.md"
+    "handoff": "qualification/core-completion-20261205/operations/HANDOFF.md",
+    "final_capacity_fix": {
+      "source": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
+      "root_cause": "Laravel local adapter constructor eagerly creates filesystem root before namespace guards",
+      "resolution": "Existing Laravel lazy_root_creation on on-demand read-only adapter; registered disks and production configuration unchanged",
+      "reproducer": "qualification/core-completion-20261205/operations/adapter-root-before.json",
+      "windows": {
+        "tests": 301,
+        "passed": 300,
+        "assertions": 2190,
+        "skipped": 1,
+        "state": "PASS",
+        "receipt": "qualification/core-completion-20261205/operations/consolidated-regression301.json"
+      },
+      "hosted": "LATEST_HEAD_CI_PENDING_AT_CHECKPOINT_SEE_PR81",
+      "owner_mutation": "NONE"
+    }
   }
 }

@@ -37,3 +37,7 @@ M01 **CLOSED**; M02–M05 **PARTIAL**; M09 **BLOCKED**. Tidak ada milestone baru
 Runtime asli tidak diubah atau dinyalakan. Port 8820 tidak memiliki listener pada observasi; identitas worker tidak dapat disimpulkan. Database, akun, APP_KEY, konfigurasi/environment, launcher, bridge, arsip dan backup terlindungi tetap dipertahankan. Tidak ada perubahan ACL, migrasi produksi, aktivasi fitur, instalasi global atau pengeluaran layanan.
 
 Kuota terakhir saat menyusun laporan: **24% tersisa dari jendela 300 menit**. Batas hardstop 5% belum tercapai. Tahap source/QA mandiri selesai; kelanjutan operasional masih tertahan keamanan eksternal dan keputusan/persetujuan pemilik. Jangan menganggap laporan ini sebagai izin deployment atau melanjutkan otomatis setelah reset kuota.
+
+## Koreksi terakhir sebelum handoff
+
+Ending product source: `7f91d875a8bbdad7c663b82a1b44ea4cc39708e2`. Tes reproduksi menunjukkan adapter Laravel dapat membuat root filesystem sebelum guard observasi. Perbaikan memakai opsi existing lazy_root_creation pada adapter on-demand tanpa mengubah konfigurasi/disk terdaftar. Windows terbaru:301 tes/2190 assertion, satu POSIX skip PASS; manifest49 berkas diperbarui. CI source terakhir harus diperiksa pada PR81; hasil300tes sebelumnya adalah historis. Kuota terakhir teramati14%, belum mencapai hardstop5%. Tidak memulai fitur baru; selesaikan pengamanan/CI/report saja.

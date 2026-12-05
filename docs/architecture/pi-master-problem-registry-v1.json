@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-05",
-  "audit_head": "4570ee405cdbd4361025169dc68516812c6fdcdf",
+  "audit_head": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -1012,7 +1012,23 @@
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
       "pull_request": 81,
       "owner_actual_source": "READ_ONLY49_OF49_NO_DRIFT_PREVIOUS48_RETAINED",
-      "source_manifest_regression": 47532495773
+      "source_manifest_regression": 47532495773,
+      "final_capacity_fix": {
+        "source": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
+        "root_cause": "Laravel local adapter constructor eagerly creates filesystem root before namespace guards",
+        "resolution": "Existing Laravel lazy_root_creation on on-demand read-only adapter; registered disks and production configuration unchanged",
+        "reproducer": "qualification/core-completion-20261205/operations/adapter-root-before.json",
+        "windows": {
+          "tests": 301,
+          "passed": 300,
+          "assertions": 2190,
+          "skipped": 1,
+          "state": "PASS",
+          "receipt": "qualification/core-completion-20261205/operations/consolidated-regression301.json"
+        },
+        "hosted": "LATEST_HEAD_CI_PENDING_AT_CHECKPOINT_SEE_PR81",
+        "owner_mutation": "NONE"
+      }
     }
   },
   "delivery_optimization": {
@@ -2244,7 +2260,23 @@
           "qualification": "PASS_R88_47532499504_AND_READ_ONLY_OWNER49_OF49",
           "source_manifest_run": 47532495773
         },
-        "handoff": "qualification/core-completion-20261205/operations/HANDOFF.md"
+        "handoff": "qualification/core-completion-20261205/operations/HANDOFF.md",
+        "final_capacity_fix": {
+          "source": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
+          "root_cause": "Laravel local adapter constructor eagerly creates filesystem root before namespace guards",
+          "resolution": "Existing Laravel lazy_root_creation on on-demand read-only adapter; registered disks and production configuration unchanged",
+          "reproducer": "qualification/core-completion-20261205/operations/adapter-root-before.json",
+          "windows": {
+            "tests": 301,
+            "passed": 300,
+            "assertions": 2190,
+            "skipped": 1,
+            "state": "PASS",
+            "receipt": "qualification/core-completion-20261205/operations/consolidated-regression301.json"
+          },
+          "hosted": "LATEST_HEAD_CI_PENDING_AT_CHECKPOINT_SEE_PR81",
+          "owner_mutation": "NONE"
+        }
       }
     }
   },
