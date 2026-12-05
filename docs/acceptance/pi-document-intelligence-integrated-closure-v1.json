@@ -211,7 +211,7 @@
     "archive_capacity_observation": "OWNER_READ_ONLY_OBSERVED_NO_POLICY_APPROVAL",
     "owner_package_scope": "ACTUAL_READ_ONLY_OWNER49_OF49_RECONCILED_PREVIOUS48_RECEIPT_RETAINED",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "PREVIOUS49_FILE_STAGING_PASS_LATEST_LAZY_ADAPTER_FIX_CI_PENDING",
+    "owner_package_staging": "PASS_FINAL_LAZY_ADAPTER_SOURCE_47533264386_BOTH_OS",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
@@ -1505,7 +1505,7 @@
         "unknown_drift": 0,
         "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_APPROVED_WRITES"
       },
-      "current_candidate_pin_check": "FINAL_LAZY_ADAPTER_FIX_LOCAL_PASS_HOSTED_PENDING"
+      "current_candidate_pin_check": "PASS49_OF49_BOTH_OS_47533264386"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_CORRECTED_OWNER_PREDECESSOR",
@@ -1887,7 +1887,7 @@
     "current_candidate": {
       "source": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
       "scope_files": 49,
-      "qualification": "WINDOWS301_2190_ONE_SKIP_PASS_HOSTED_PENDING"
+      "qualification": "PASS_HOSTED301_LINUX2197_WINDOWS2190_ONE_SKIP"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -2472,7 +2472,24 @@
         "state": "PASS",
         "receipt": "qualification/core-completion-20261205/operations/consolidated-regression301.json"
       },
-      "hosted": "LATEST_HEAD_CI_PENDING_AT_CHECKPOINT_SEE_PR81",
+      "hosted": {
+        "source": "24e5ad9af53f509a46cf92399796c13bb5fc9ac7",
+        "regression_run": 47533264386,
+        "state": "PASS",
+        "linux": {
+          "tests": 301,
+          "assertions": 2197
+        },
+        "windows": {
+          "tests": 301,
+          "assertions": 2190,
+          "skipped": 1
+        },
+        "staging": "49_FILES36_WRITES_ROLLBACK_INTERRUPTED_CHILD_PASS_BOTH_OS",
+        "browser_run": 47533264395,
+        "browser": "PASS_ACTUAL_SECCOMP_AND_PROCESS_ISOLATION_METRO_SUMEDANG",
+        "other_pr_checks": "SOURCE_CHECKS_PASS_HISTORICAL_LAUNCHER47533268287_STILL_RUNNING_AT_CHECKPOINT"
+      },
       "owner_mutation": "NONE"
     }
   }

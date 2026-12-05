@@ -139,7 +139,24 @@
       "state": "PASS",
       "receipt": "qualification/core-completion-20261205/operations/consolidated-regression301.json"
     },
-    "hosted": "LATEST_HEAD_CI_PENDING_AT_CHECKPOINT_SEE_PR81",
+    "hosted": {
+      "source": "24e5ad9af53f509a46cf92399796c13bb5fc9ac7",
+      "regression_run": 47533264386,
+      "state": "PASS",
+      "linux": {
+        "tests": 301,
+        "assertions": 2197
+      },
+      "windows": {
+        "tests": 301,
+        "assertions": 2190,
+        "skipped": 1
+      },
+      "staging": "49_FILES36_WRITES_ROLLBACK_INTERRUPTED_CHILD_PASS_BOTH_OS",
+      "browser_run": 47533264395,
+      "browser": "PASS_ACTUAL_SECCOMP_AND_PROCESS_ISOLATION_METRO_SUMEDANG",
+      "other_pr_checks": "SOURCE_CHECKS_PASS_HISTORICAL_LAUNCHER47533268287_STILL_RUNNING_AT_CHECKPOINT"
+    },
     "owner_mutation": "NONE"
   }
 }

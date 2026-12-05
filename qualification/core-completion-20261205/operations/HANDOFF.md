@@ -41,3 +41,7 @@ Kuota terakhir saat menyusun laporan: **24% tersisa dari jendela 300 menit**. Ba
 ## Koreksi terakhir sebelum handoff
 
 Ending product source: `7f91d875a8bbdad7c663b82a1b44ea4cc39708e2`. Tes reproduksi menunjukkan adapter Laravel dapat membuat root filesystem sebelum guard observasi. Perbaikan memakai opsi existing lazy_root_creation pada adapter on-demand tanpa mengubah konfigurasi/disk terdaftar. Windows terbaru:301 tes/2190 assertion, satu POSIX skip PASS; manifest49 berkas diperbarui. CI source terakhir harus diperiksa pada PR81; hasil300tes sebelumnya adalah historis. Kuota terakhir teramati14%, belum mencapai hardstop5%. Tidak memulai fitur baru; selesaikan pengamanan/CI/report saja.
+
+## Hasil CI koreksi terakhir
+
+Source24e5ad9a: SEC47533264386 PASS Linux301tes/2197assertion, Windows301tes/2190assertion dengan satu POSIXskip; staging49berkas/36penulisan, rollback dan recovery child terputus PASS kedua OS. Browser47533264395 PASS dengan Seccomp/isolasi proses diamati. Launcher historis47533268287 masih berjalan saat checkpoint; jangan menganggap seluruh check HEAD akhir sudah PASS. Commit sesudahnya hanya dokumentasi hasil ini, tanpa perubahan kode produk.
