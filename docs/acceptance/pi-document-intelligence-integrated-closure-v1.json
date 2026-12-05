@@ -213,7 +213,7 @@
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
-    "owner_visual_dependency_security": "PATCHED_SERIES_WHEEL_CANDIDATE_PINNED_NATIVE_SECURITY_AND_COMPATIBILITY_OPEN"
+    "owner_visual_dependency_security": "WINDOWS_PINNED_WHEEL_GRID_COMPATIBILITY_PASS_NATIVE_SECURITY_AND_ACTUAL_OCR_OPEN"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -1755,7 +1755,7 @@
         "p81": "2/8 cleaned; alternate numbering band HOLD"
       },
       "visual_security_candidate": {
-        "state": "PINNED_WINDOWS_CANDIDATE_HOSTED_QUALIFICATION_PENDING",
+        "state": "HOSTED_WINDOWS_PINNED_WHEELS_AND_GRID_COMPATIBILITY_PASS",
         "selection": "Maintain OpenCV 4.x interface; 4.14.0 incorporates 4.12 fix for CVE-2025-53644. CVE-2026-135290 YAML remains upstream affected; adapter does not parse YAML, no blanket security approval. NumPy 2.5.5 candidate current public cp314 wheel. Pillow omitted from this two-wheel runtime candidate; old QA lock unchanged.",
         "platform": "CPython 3.14 Windows AMD64",
         "packages": [
@@ -1794,7 +1794,32 @@
         },
         "qualification": "Hosted Windows fresh venv download exact two binary wheels, hash verify, offline locked install, pip check, record native hashes/license/build metadata, existing grid adapter on authored regular/merged PNG fixtures with tamper hold. No actual Tesseract/OCR, owner worker or native vulnerability certification.",
         "owner_mutation": "NONE",
-        "production_admission": "DENIED"
+        "production_admission": "DENIED",
+        "receipt": {
+          "source": "46b0c1d765bb06cce0146eeace28295e9d0f2dcd",
+          "run": 47498891508,
+          "job": 145608184867,
+          "state": "PINNED_WHEELS_AND_GRID_COMPATIBILITY_PASS",
+          "python": "3.14.7",
+          "wheels": 2,
+          "exact_regular": 9,
+          "exact_merged": 10,
+          "coordinate_tolerance_pixels": 3,
+          "source_preserved": true,
+          "tampered_pin": "HOLD",
+          "native_inventory": {
+            "opencv": 2,
+            "numpy": 23,
+            "license_files": 24
+          },
+          "artifact": "pi-windows-visual-package-candidate",
+          "actual_ocr_and_semantics": "NOT_ASSESSED",
+          "native_security": "NOT_ASSESSED",
+          "tesseract_poppler": "NOT_QUALIFIED_BY_THIS_JOB",
+          "owner_worker": "NOT_ASSESSED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED"
+        }
       },
       "archive_operational_preflight": {
         "state": "READ_ONLY_SOURCE_CANDIDATE_NOT_EXECUTED",

@@ -145,7 +145,7 @@
     "production_admission": "DENIED"
   },
   "secure_series_candidate": {
-    "state": "PINNED_WINDOWS_CANDIDATE_HOSTED_QUALIFICATION_PENDING",
+    "state": "HOSTED_WINDOWS_PINNED_WHEELS_AND_GRID_COMPATIBILITY_PASS",
     "selection": "Maintain OpenCV 4.x interface; 4.14.0 incorporates 4.12 fix for CVE-2025-53644. CVE-2026-135290 YAML remains upstream affected; adapter does not parse YAML, no blanket security approval. NumPy 2.5.5 candidate current public cp314 wheel. Pillow omitted from this two-wheel runtime candidate; old QA lock unchanged.",
     "platform": "CPython 3.14 Windows AMD64",
     "packages": [
@@ -184,6 +184,31 @@
     },
     "qualification": "Hosted Windows fresh venv download exact two binary wheels, hash verify, offline locked install, pip check, record native hashes/license/build metadata, existing grid adapter on authored regular/merged PNG fixtures with tamper hold. No actual Tesseract/OCR, owner worker or native vulnerability certification.",
     "owner_mutation": "NONE",
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "receipt": {
+      "source": "46b0c1d765bb06cce0146eeace28295e9d0f2dcd",
+      "run": 47498891508,
+      "job": 145608184867,
+      "state": "PINNED_WHEELS_AND_GRID_COMPATIBILITY_PASS",
+      "python": "3.14.7",
+      "wheels": 2,
+      "exact_regular": 9,
+      "exact_merged": 10,
+      "coordinate_tolerance_pixels": 3,
+      "source_preserved": true,
+      "tampered_pin": "HOLD",
+      "native_inventory": {
+        "opencv": 2,
+        "numpy": 23,
+        "license_files": 24
+      },
+      "artifact": "pi-windows-visual-package-candidate",
+      "actual_ocr_and_semantics": "NOT_ASSESSED",
+      "native_security": "NOT_ASSESSED",
+      "tesseract_poppler": "NOT_QUALIFIED_BY_THIS_JOB",
+      "owner_worker": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
   }
 }
