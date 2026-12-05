@@ -1,0 +1,176 @@
+{
+  "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
+  "date": "2026-12-05",
+  "source": "aff8b035cbf5e22035cca71b398f4c7dc0ac2f4f",
+  "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
+  "state": "NOT_READY_FOR_PROTECTED_OWNER_CUTOVER",
+  "groups": [
+    {
+      "id": "M02",
+      "state": "PARTIAL",
+      "verified": [
+        "Native PDF, selected official scanned-page OCR, synthetic same-page hybrid and rotated raster",
+        "Official supported Office and HTML samples; CSV/TSV JSON/XML source parsers and controls"
+      ],
+      "blockers": [
+        "Real complex Office/HTML and heterogeneous mixed-region coverage, reproducible OCR model and executable environment; full owner acceptance not executed"
+      ]
+    },
+    {
+      "id": "M03",
+      "state": "PARTIAL",
+      "verified": [
+        "Pinned Renja 346/346 positions, 173/173 anchors",
+        "Explicit Office/HTML spans and nested structure synthetic controls",
+        "Actual regular raster 9/9 cells; merged raster 10/10 cells and explicit horizontal/vertical spans",
+        "Official Gunungkidul pp81/83 detected grids"
+      ],
+      "blockers": [
+        "Gunungkidul 14 selected target pairs HEADER_BINDING_HOLD; real cell accuracy not verified",
+        "Kukar pp12–14 grid HOLD; unresolved broader table scenario coverage"
+      ]
+    },
+    {
+      "id": "M04",
+      "state": "PARTIAL",
+      "verified": [
+        "Selected Renja context 4 pagu +2 target",
+        "Raster fixture 4+4 exact role/year/unit relations",
+        "CSV and HTML synthetic 4 exact tuples each, negative locator and wrong-year controls"
+      ],
+      "blockers": [
+        "Official Gunungkidul selected target parent/child header binding, heterogeneous real relation benchmark, Office semantic fixtures, narrative/reference and conflict coverage"
+      ]
+    },
+    {
+      "id": "M05",
+      "state": "PARTIAL",
+      "verified": [
+        "Source hashes, stable locators, exact denominator and baseline reconciliation, source admission denied",
+        "Independent selected Renja visual and Office XML consistency; structured relation exact tuple benchmark"
+      ],
+      "blockers": [
+        "Real independent semantic/cell reference beyond selected existing scope, complete retained held evidence transport/owner operational qualification; no calibrated general accuracy or certified gold"
+      ]
+    }
+  ],
+  "qualification_policy": {
+    "synthetic_ci_not_real_acceptance": true,
+    "require_positive_negative_and_unseen_real_fixture": true,
+    "require_source_provenance": true,
+    "require_attempt_receipt": true,
+    "require_no_silent_loss": true,
+    "require_conflict_hold": true,
+    "production_admission": "DENIED"
+  },
+  "latest_receipt": {
+    "source": "aff8b035cbf5e22035cca71b398f4c7dc0ac2f4f",
+    "first_merged_source": "a60ec7b0f42ddd88889efb3dca4b12b1adfc8c82",
+    "first_regression_run": 47457337012,
+    "first_raster_run": 47457337234,
+    "first_raster_result": "REGULAR_GRID_REGRESSION_HOLD; isolated text strokes contaminated projection",
+    "corrected_regression_run": 47457806843,
+    "regression": "PASS_WINDOWS_LINUX",
+    "tests_per_os": 264,
+    "assertions_per_os": 1869,
+    "raster_run": 47457806936,
+    "raster_job": "SUCCESS_WITH_REAL_SEMANTIC_HOLD",
+    "regular_fixture": {
+      "exact_cells": 9,
+      "relations": 4,
+      "mapped_words": 15,
+      "held_words": 0
+    },
+    "merged_fixture": {
+      "grid_rows": 4,
+      "grid_columns": 3,
+      "physical_cells": 10,
+      "exact_cells": 10,
+      "relations": 4,
+      "mapped_words": 15,
+      "held_words": 0,
+      "horizontal_span": "PASS",
+      "vertical_span": "PASS",
+      "overlap_negative_control": "PASS"
+    },
+    "official_gunungkidul": {
+      "sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+      "physical_pages": 148,
+      "reference": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE; preview rendition not independently byte verified",
+      "pages": [
+        {
+          "page": 81,
+          "rows": 11,
+          "columns": 6,
+          "mapped_words": 99,
+          "held_words": 162,
+          "word_count": 261,
+          "expected_selected_rows": 8,
+          "reference_status": "HEADER_BINDING_HOLD"
+        },
+        {
+          "page": 83,
+          "rows": 9,
+          "columns": 5,
+          "mapped_words": 99,
+          "held_words": 109,
+          "word_count": 208,
+          "expected_selected_rows": 6,
+          "reference_status": "HEADER_BINDING_HOLD"
+        }
+      ],
+      "total_words": 469,
+      "mapped_words": 198,
+      "held_words": 271,
+      "selected_rows_expected": 14,
+      "selected_rows_verified": 0,
+      "scope": "GEOMETRY_CANDIDATE_ONLY; no certified cell/semantic accuracy"
+    },
+    "official_kukar": {
+      "pages": [
+        12,
+        13,
+        14
+      ],
+      "held_words": 472,
+      "state": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
+    },
+    "structured_semantic": {
+      "routes": [
+        "csv",
+        "tsv",
+        "html",
+        "docx",
+        "xlsx"
+      ],
+      "tested_routes": [
+        "csv",
+        "html"
+      ],
+      "exact_positive_tuples_per_fixture": 4,
+      "negative_controls_per_fixture": 1,
+      "wrong_year_mismatch_control": "PASS",
+      "limitations": [
+        "Only explicit first-cell Indikator and supported header labels",
+        "DOCX vertical merge/nested scope and XLSX merges/hidden/formula/error scope HOLD; Office semantic adapters not yet qualified by focused fixtures",
+        "Synthetic exact tuple match not real semantic gold"
+      ]
+    },
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "gate": {
+    "source_qualification": "PARTIAL",
+    "independent_real_complex_table": "HOLD",
+    "independent_real_semantic": "HOLD",
+    "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
+    "owner_operational": "NOT_EXECUTED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "next_critical_path": [
+    "Retain original OCR evidence and separately scoped derivatives for replay, diagnose actual header cells in source-bound Gunungkidul pp81/83, qualify exact unit/value pairs and indicator anchor without relaxing reference",
+    "Qualify explicit complex Office/HTML real and focused Office semantic adapters; close remaining scenario gaps using representative independent and negative controls",
+    "Consolidated M02–M05 acceptance and protected owner staging/cutover only after source qualification, explicit authorization and backup/rollback"
+  ]
+}
