@@ -361,7 +361,12 @@ final class DocumentEvidenceCatalogue
                 foreach($flags as $key=>$value){
                     // Legacy inventory with no new flags remains replayable only
                     // if recomputation finds zero new issues.
-                    $actual=$page[$key]??(in_array($key,['conflicting_colocated_word_count','replacement_character_word_count'],true)?0:null);
+                    $default=match($key){
+                        'conflicting_colocated_word_count','replacement_character_word_count'=>0,
+                        'geometric_overlap_review_required','geometry_overlap_scan_limited'=>false,
+                        default=>null
+                    };
+                    $actual=array_key_exists($key,$page)?$page[$key]:$default;
                     if($actual!==$value)throw new RuntimeException('PI_DOC_CATALOGUE_GEOMETRY_PAGE_STATE_HOLD');
                 }
                 if(!$words)$empty++;

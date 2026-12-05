@@ -103,8 +103,8 @@ final class PdfCoordinateEvidence
         return (float)$v;
     }
 
-    /** Linear-time exact co-location and explicit Unicode replacement checks.
-     * Not an arbitrary geometric overlap or font-decoding classifier. */
+    /** Preserve raw words; flag exact conflicts and bounded substantial overlaps.
+     * A review signal, not a certified reading order or font-decoding classifier. */
     public static function reviewFlags(array $words):array
     {
         $pairs=[];$boxes=[];$duplicates=0;$conflicts=0;$encoding=0;
@@ -118,13 +118,54 @@ final class PdfCoordinateEvidence
             $boxes[$box]??=$text;
             if(str_contains($text,"\u{FFFD}"))$encoding++;
         }
+        [$geometricOverlap,$scanLimited]=self::substantialOverlap($words);
         return ['exact_duplicate_box_count'=>$duplicates,'conflicting_colocated_word_count'=>$conflicts,
-            'replacement_character_word_count'=>$encoding,'state'=>match(true){
+            'replacement_character_word_count'=>$encoding,'geometric_overlap_review_required'=>$geometricOverlap,
+            'geometry_overlap_scan_limited'=>$scanLimited,'state'=>match(true){
                 !$words=>'OCR_REQUIRED',
-                $duplicates>0||$conflicts>0=>'OVERLAP_REVIEW_REQUIRED',
+                $duplicates>0||$conflicts>0||$geometricOverlap||$scanLimited=>'OVERLAP_REVIEW_REQUIRED',
                 $encoding>0=>'ENCODING_REVIEW_REQUIRED',
                 default=>'GEOMETRY_CANDIDATE'
             }];
+    }
+
+    /**
+     * Spatial buckets avoid comparing all pairs on normal pages. Flag the first
+     * nonidentical rectangle sharing >= 70% of EACH word's area. Edge contact,
+     * small kerning overlap and a short word embedded in a much larger box are
+     * not by themselves conflicts. Cap bucket work, fail to review if exceeded.
+     * Exact rectangles are handled separately by reviewFlags().
+     */
+    private static function substantialOverlap(array $words):array
+    {
+        $buckets=[];$boxes=[];$work=0;$limit=250000;$cell=32.0;
+        foreach($words as $i=>$word){
+            $b=array_map('floatval',$word['box']);
+            $x0=(int)floor($b[0]/$cell);$x1=(int)floor($b[2]/$cell);
+            $y0=(int)floor($b[1]/$cell);$y1=(int)floor($b[3]/$cell);
+            if(($x1-$x0+1)*($y1-$y0+1)>4096)return [false,true];
+            $area=($b[2]-$b[0])*($b[3]-$b[1]);$seen=[];
+            for($x=$x0;$x<=$x1;$x++){
+                for($y=$y0;$y<=$y1;$y++){
+                    if(++$work>$limit)return [false,true];
+                    $key=$x.':'.$y;
+                    foreach($buckets[$key]??[] as $j){
+                        if(++$work>$limit)return [false,true];
+                        if(isset($seen[$j]))continue;
+                        $seen[$j]=true;$a=$boxes[$j];
+                        if($a===$b)continue;
+                        $w=min($a[2],$b[2])-max($a[0],$b[0]);
+                        $h=min($a[3],$b[3])-max($a[1],$b[1]);
+                        if($w<=0||$h<=0)continue;
+                        $other=($a[2]-$a[0])*($a[3]-$a[1]);
+                        if($w*$h>=0.70*max($area,$other))return [true,false];
+                    }
+                    $buckets[$key][]=$i;
+                }
+            }
+            $boxes[$i]=$b;
+        }
+        return [false,false];
     }
 
 }
