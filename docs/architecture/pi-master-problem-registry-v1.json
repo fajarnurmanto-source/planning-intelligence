@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Qualify real complex table structures and unseen heterogeneous planning/fiscal corpus; connect M04 exact semantic relations across formats and M05 independent evidence evaluation. No repeat pinned Renja/owner tests; no local runtime deployment until package qualification.",
+  "active_priority": "Use prepared Gunungkidul physical pages 81/83 visual reference for real complex scanned table qualification, extend OpenCV adapter to actual merged/partial ruled cell rectangles with strict denominator and no inferred values, then qualify real complex Office/HTML and M04/M05 independent semantic relation evaluation; preserve 346/346 Renja scope and all source-only guards.",
   "current_source_observation": {
     "commit": "21009dab26990371512cefe72db845c5a676cb9c",
     "capability": "PASS_12_OF_12",
@@ -366,7 +366,7 @@
     "new_dependencies": 0,
     "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
-    "qualification": "OFFICIAL_SCAN_SELECTED_REFERENCE_AND_HYBRID_ROTATION_FIXTURE_PASS_FULL_PACKAGE_OPEN",
+    "qualification": "RASTER_REGULAR_GRID_SYNTHETIC_AND_SEMANTIC_FIXTURE_PASS_REAL_GRID_HOLD_FULL_PACKAGE_OPEN",
     "visual_scope": "opt-in single raster, no automatic routing or rotation correction",
     "hybrid_window": "SOURCE_IMPLEMENTED; explicit windows up to 20 pages; OCR budget up to 4; separate evidence views; nonblank scanned regions not automatically detected",
     "cross_page": "SOURCE_INTEGRATED_SUPPLEMENT_ONLY; existing baseline tuples unchanged by design; real exact-window comparison and synthetic actual engine OCR CI pending",
@@ -671,6 +671,78 @@
         "Image-object presence and pixel dimensions only; no text-region localization or coverage claim",
         "Language models verified present, bytes not pinned",
         "Real complex scanned table reconstruction and cross-view equivalence remain OPEN"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "raster_table_receipt": {
+      "source": "439379ed39f41361bc47ac3ab400ea0451d4a47e",
+      "initial_grid_source": "f71b763571abe7be633a1edf7f69305228feb94b",
+      "initial_run": 47454446796,
+      "initial_result": "GRID_3X3_CORRECT_OCR_ONLY_2_WORDS_HOLD",
+      "view_identity_source": "66f9dc1bbd21e5daaee21dfc70fabb76fcab029a",
+      "derivative_source": "fabe71879235d90f7e2e81e5ccc48e595f509292",
+      "derivative_run": 47454952669,
+      "derivative_result": "9_EXACT_CELLS_PASS_HEADER_REALISASI_ROLE_HOLD",
+      "regression_run": 47455168445,
+      "regression": "PASS_WINDOWS_LINUX",
+      "per_os": {
+        "tests": 262,
+        "assertions": 1848
+      },
+      "raster_run": 47455168438,
+      "raster_job": "SUCCESS_SYNTHETIC_SCOPE_REAL_GRID_HOLD",
+      "fixture": {
+        "rows": 3,
+        "columns": 3,
+        "exact_cells": 9,
+        "expected_cells": 9,
+        "mapped_words": 15,
+        "held_words": 0,
+        "semantic_relations_exact": 4,
+        "semantic_relations_expected": 4,
+        "zero_with_unit": "PASS",
+        "original_raster_sha256": "C11C7969E57A634247154CFF6ADADE01C6940CB416B405C3F6042526D575F3F0",
+        "ocr_derivative_sha256": "CE6C4D0B61472E78FFC85C63A8617C038DCE14C9B9B395E1954E35BC17D505D5",
+        "removed_rule_pixels": 43604
+      },
+      "oss": {
+        "engine": "OpenCV 4.10.0 observed in hosted Ubuntu",
+        "license": "Apache-2.0 (4.5+)",
+        "license_url": "https://opencv.org/License/",
+        "method_url": "https://docs.opencv.org/4.9.0/dd/dd7/tutorial_morph_lines_detection.html",
+        "scope": "Python OpenCV installed only in disposable hosted Ubuntu; actual Windows runtime binary availability/security/package qualification not performed; no owner installation or paid service"
+      },
+      "real_probe": {
+        "document": "KUKAR-DP3A-PK-2025",
+        "sha256": "55CD057D486FC030F864807C93E35EAA6ACEEE9515160C1D2B2D3C239092B182",
+        "pages": [
+          {
+            "page": 12,
+            "held_words": 196
+          },
+          {
+            "page": 13,
+            "held_words": 190
+          },
+          {
+            "page": 14,
+            "held_words": 86
+          }
+        ],
+        "total_held_words": 472,
+        "state": "GRID_UNIQUE_CLOSED_FRAME_HOLD",
+        "independent_cell_reference": "NOT_AVAILABLE"
+      },
+      "baseline_renja_run": 47454952722,
+      "baseline_renja": "SUCCESS",
+      "limitations": [
+        "One closed regular axis-aligned rectangular grid only; merged, multiple, skewed and broken rules remain HOLD",
+        "Whole-page sparse OCR on separately hash-pinned line-mask derivative, not individual per-cell OCR; text touching rules can be lost",
+        "Exact synthetic cells and relations not real scanned-table accuracy; full page recall not established",
+        "Standard OCR and raster-grid OCR separate locators; model version/bytes not pinned",
+        "Real Kutai pages 12–14 all HOLD; no proof of table structure on those pages",
+        "Gunungkidul visual reference prepared, bytes and machine qualification pending"
       ],
       "numeric_admission": 0,
       "production_admission": "DENIED"
