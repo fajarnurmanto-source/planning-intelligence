@@ -1,0 +1,42 @@
+name: PI Metro real workbook scoped semantic qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-metro-semantic-qualification.yml'
+      - 'scripts/pi-metro-semantic-reference.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-target-relations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Independent pinned real workbook target reference
+        run: |
+          set -eu
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 45 --max-filesize 16777216 -o "$RUNNER_TEMP/metro.xlsx" 'https://datakesehatan.metrokota.go.id/resources/49/download'
+          echo "18af0ca3a8d66f32ab07d5829693157655bfe83a1f4676bede27f7b46f25979c  $RUNNER_TEMP/metro.xlsx" | sha256sum --check --strict
+          python3 scripts/pi-metro-semantic-reference.py "$RUNNER_TEMP/metro.xlsx" > "$RUNNER_TEMP/metro-ref.json"
+          php -r 'require "laravel/vendor/autoload.php";$r=(new App\Services\Pi\Development\PlanningHeaderColumnEvidence)->readWorkbookPlanTargets("METRO",$argv[1],hash_file("sha256",$argv[1]));echo json_encode($r,JSON_THROW_ON_ERROR);' "$RUNNER_TEMP/metro.xlsx" > "$RUNNER_TEMP/metro-result.json"
+          python3 - <<'PY'
+          import json,pathlib,os
+          p=pathlib.Path(os.environ['RUNNER_TEMP']);ref=json.loads((p/'metro-ref.json').read_text());r=json.loads((p/'metro-result.json').read_text())
+          assert r['source_sha256']==ref['source_sha256']
+          rows={x['row']:x for x in r['relations']}
+          assert len(rows)==len(r['relations'])
+          exact=sum(all(rows.get(x['row'],{}).get(k)==v for k,v in x.items()) for x in ref['expected'])
+          negative=sum(all(rows.get(x['row'],{}).get(k)==v for k,v in x.items()) for x in ref['negatives'])
+          out=dict(source_sha256=r['source_sha256'],exact=exact,expected=len(ref['expected']),negative_correct=negative,negative_expected=len(ref['negatives']),relation_count=len(rows),sheet_receipts=r['table_receipts'],numeric_admission=r['numeric_admission'],production_admission=r['production_admission'])
+          print('PI_METRO_REAL_SEMANTIC='+json.dumps(out),flush=True)
+          assert exact==len(ref['expected']) and negative==len(ref['negatives'])
+          assert r['numeric_admission']==0 and r['production_admission']=='DENIED'
+          PY
+          rm -f "$RUNNER_TEMP/metro.xlsx" "$RUNNER_TEMP/metro-ref.json" "$RUNNER_TEMP/metro-result.json"

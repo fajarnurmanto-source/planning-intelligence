@@ -151,4 +151,24 @@ final class OfficeDocumentEvidenceTest extends TestCase
         self::assertSame('NO_RELATIONS_HOLD',$r['state']);self::assertSame('STRUCTURE_OR_FORMULA_HOLD',$r['table_receipts'][0]['state']);
     }
 
+
+    public function test_scoped_workbook_plan_header_holds_formula_and_unlabelled_units():void
+    {
+        $p=$this->bookParts();
+        $p['xl/worksheets/sheet1.xml']='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+            .'<row r="1"><c r="A1" t="inlineStr"><is><t>Indikator Kinerja</t></is></c><c r="B1" t="inlineStr"><is><t>Rencana 2026</t></is></c></row>'
+            .'<row r="2"><c r="B2" t="inlineStr"><is><t>Target Capaian Kinerja</t></is></c><c r="C2" t="inlineStr"><is><t>Pagu</t></is></c></row>'
+            .'<row r="3"><c r="A3" t="inlineStr"><is><t>Jumlah Dokumen</t></is></c><c r="B3" t="inlineStr"><is><t>5 dokumen</t></is></c><c r="C3"><f>1+1</f><v>2</v></c></row>'
+            .'<row r="4"><c r="A4" t="inlineStr"><is><t>Jumlah Laporan</t></is></c><c r="B4" t="str"><f>1+1</f><v>2 laporan</v></c></row>'
+            .'<row r="5"><c r="A5" t="inlineStr"><is><t>Persentase Layanan</t></is></c><c r="B5"><v>1</v></c></row>'
+            .'</sheetData><mergeCells count="2"><mergeCell ref="A1:A2"/><mergeCell ref="B1:C1"/></mergeCells></worksheet>';
+        $q=$this->package('xlsx',$p);
+        $r=(new \App\Services\Pi\Development\PlanningHeaderColumnEvidence)->readWorkbookPlanTargets('PLAN',$q,hash_file('sha256',$q));
+        self::assertCount(3,$r['relations']);self::assertSame([2026,2026,2026],array_column($r['relations'],'year_candidate'));
+        self::assertSame(['DOKUMEN',null,null],array_column($r['relations'],'unit_candidate'));
+        self::assertSame(['EXPLICIT_HEADER_CONTEXT_CANDIDATE','CONTEXT_OR_VALUE_HOLD','CONTEXT_OR_VALUE_HOLD'],array_column($r['relations'],'state'));
+        self::assertSame([false,true,false],array_column($r['relations'],'formula_or_error_hold'));
+        self::assertSame(0,$r['numeric_admission']);
+    }
+
 }

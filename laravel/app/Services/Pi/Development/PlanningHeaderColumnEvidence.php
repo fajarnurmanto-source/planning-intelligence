@@ -496,4 +496,86 @@ $uh=$label($u,'SATUAN');$jh=$label($j,'JUMLAH');if($uh===null||$jh===null)contin
         return ['relations'=>$relations,'used'=>count($used)];
     }
 
+
+    /** Explicit scoped workbook planning header, not an interpretation of the entire sheet.
+     * Formulas and merged/conflicted data cells are held individually. The legacy
+     * whole-sheet semantic route retains its stricter exclusion rules. */
+    public function readWorkbookPlanTargets(string $id,string $path,string $sha):array
+    {
+        if(strtolower(pathinfo($path,PATHINFO_EXTENSION))!=='xlsx')throw new RuntimeException('PI_PLAN_WORKBOOK_FORMAT_HOLD');
+        $c=(new DocumentEvidenceCatalogue)->read($id,$path,$sha);
+        $base=['schema'=>'PI_WORKBOOK_PLAN_TARGETS_V1','source_sha256'=>$c['source_sha256'],'document_id'=>$id,
+            'source_record_count'=>count($c['records']),'scope'=>'EXPLICIT_MERGED_PLAN_HEADER_TARGET_ONLY',
+            'numeric_admission'=>0,'production_admission'=>'DENIED','source_rights'=>'NOT_ASSESSED'];
+        $sheets=[];$norm=static fn($x)=>mb_strtoupper(trim(preg_replace('/\s+/u',' ',$x)),'UTF-8');
+        foreach($c['records'] as $v){
+            $m=$v['metadata'];
+            if(!preg_match('/\A([A-Z]{1,3})([1-9]\d{0,6})\z/D',$m['cell'],$match)
+                ||$v['source_sha256']!==$c['source_sha256']||$v['document_id']!==$id
+                ||$v['evidence_id']!==strtoupper(hash('sha256',$c['source_sha256']."\0".$v['locator']))
+                ||$v['text_sha256']!==strtoupper(hash('sha256',$v['text'])))
+                throw new RuntimeException('PI_PLAN_WORKBOOK_RECORD_HOLD');
+            $col=0;foreach(str_split($match[1]) as $l)$col=$col*26+ord($l)-64;
+            $row=(int)$match[2];$sheets[$m['sheet']][$row][$col]=$v;
+        }
+        $relations=[];$receipts=[];
+        foreach($sheets as $name=>$rows){
+            $sheet=$c['coverage']['sheets'][$name];$merges=$sheet['merged_ranges'];
+            if($sheet['visibility']!=='visible'){$receipts[]=['sheet'=>$name,'state'=>'HIDDEN_SHEET_HOLD'];continue;}
+            $usable=static fn($v)=>$v!==null&&!$v['metadata']['formula_present']&&$v['metadata']['storage_type']!=='e';
+            $span=static function($row,$col)use($merges){
+                foreach($merges as $m)if($row>=$m['row_start']&&$row<=$m['row_end']&&$col>=$m['column_start']&&$col<=$m['column_end'])return $m;
+                return null;
+            };
+            $anchors=[];
+            foreach($rows as $r=>$cells){
+                if($r>50)continue; // Bounded explicit top header search.
+                foreach($cells as $col=>$parent){
+                    if(!$usable($parent)||!preg_match('/\ARENCANA (20\d{2})\z/D',$norm($parent['text']),$y))continue;
+                    $p=$span($r,$col);
+                    if(!$p||$p['row_start']!==$r||$p['row_end']!==$r||$p['column_start']!==$col
+                        ||$p['column_end']<=$col||$p['state']!=='EXPLICIT_MERGE_CANDIDATE')continue;
+                    $target=[];$indicator=[];
+                    foreach($rows[$r+1]??[] as $k=>$v){
+                        if($k>=$p['column_start']&&$k<=$p['column_end']&&$usable($v)&&$norm($v['text'])==='TARGET CAPAIAN KINERJA'&&!$span($r+1,$k))
+                            $target[]=[$k,$v];
+                    }
+                    foreach($cells as $k=>$v){
+                        if($k>=$p['column_start']||!$usable($v)||!in_array($norm($v['text']),['INDIKATOR KINERJA PROGRAM/KEGIATAN','INDIKATOR KINERJA'],true))continue;
+                        $i=$span($r,$k);
+                        if($i&&$i['row_start']===$r&&$i['row_end']===$r+1&&$i['column_start']===$k&&$i['column_end']===$k&&$i['state']==='EXPLICIT_MERGE_CANDIDATE')
+                            $indicator[]=[$k,$v];
+                    }
+                    if(count($target)===1&&count($indicator)===1)$anchors[]=['row'=>$r,'year'=>(int)$y[1],'parent'=>$parent,
+                        'indicator'=>$indicator[0],'target'=>$target[0]];
+                }
+            }
+            if(count($anchors)!==1){$receipts[]=['sheet'=>$name,'state'=>'UNIQUE_PLAN_HEADER_HOLD'];continue;}
+            $h=$anchors[0];[$ic,$ih]=$h['indicator'];[$tc,$th]=$h['target'];$n=0;$held=0;
+            foreach($rows as $row=>$cells){
+                if($row<=$h['row']+1)continue;
+                $i=$cells[$ic]??null;$v=$cells[$tc]??null;
+                if(!$i||!$v||trim($i['text'])===''||!preg_match('/\p{L}/u',$i['text']))continue;
+                $raw=$v['text'];$unit=null;
+                if(preg_match('/\A\d+(?:[.,]\d+)?\h+(Dokumen|Laporan|Paket|Orang|Orang\/bulan|Persen|Unit|Kegiatan)\z/iuD',$raw,$m))
+                    $unit=$norm($m[1]);
+                $ok=$usable($i)&&$usable($v)&&!$span($row,$ic)&&!$span($row,$tc)&&$unit!==null;
+                // Raw number without an explicit unit, formulas, errors, and merged
+                // data cells never become an explicit-context candidate.
+                if(!$ok)$held++;
+                $relations[]=['sheet'=>$name,'row'=>$row,'indicator_raw'=>$i['text'],'indicator_locator'=>$i['locator'],
+                    'indicator_evidence_id'=>$i['evidence_id'],'value_locator'=>$v['locator'],'value_evidence_id'=>$v['evidence_id'],
+                    'header_evidence_ids'=>[$ih['evidence_id'],$h['parent']['evidence_id'],$th['evidence_id']],
+                    'role_candidate'=>'TARGET','year_candidate'=>$h['year'],'unit_candidate'=>$ok?$unit:null,'raw'=>$raw,
+                    'state'=>$ok?'EXPLICIT_HEADER_CONTEXT_CANDIDATE':'CONTEXT_OR_VALUE_HOLD','numeric_value'=>null,
+                    'formula_or_error_hold'=>!$usable($i)||!$usable($v),'numeric_admission'=>0,'production_admission'=>'DENIED'];
+                $n++;
+            }
+            $receipts[]=['sheet'=>$name,'state'=>'SCOPED_TARGET_CANDIDATES_ONLY','header_row'=>$h['row'],'year'=>$h['year'],
+                'relation_count'=>$n,'held_relations'=>$held];
+        }
+        return $base+['state'=>$relations?'SEMANTIC_CANDIDATES_ONLY':'NO_RELATIONS_HOLD','relations'=>$relations,
+            'table_receipts'=>$receipts,'semantic_accuracy'=>'NOT_ASSESSED'];
+    }
+
 }
