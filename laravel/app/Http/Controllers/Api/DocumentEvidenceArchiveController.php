@@ -85,14 +85,52 @@ final class DocumentEvidenceArchiveController extends Controller
     }
     public function show(Request $r,DocumentEvidenceReplay $s,string $id)
     {
+        // Explicit selected same-tenant bundles only. No open-ended scan of
+        // private archives and no arbitrary path or network inputs.
+        $v=$r->validate(['reference_targets'=>['sometimes','required','array','min:1','max:2'],
+            'reference_targets.*'=>['required','string','distinct','regex:/\A[A-F0-9]{64}\z/D']]);
+        $ids=$v['reference_targets']??[];
+        if(!array_is_list($ids)||in_array($id,$ids,true))return response()->json(['code'=>'REFERENCE_TARGET_SELECTION_HOLD'],422);
         try{
-            $result=$s->inspectDocument($this->root($r),$id,$r->boolean('replay'));
+            $root=$this->root($r);
+            $result=$s->inspectDocument($root,$id,$r->boolean('replay'));
             if($r->boolean('references')){
                 // Read-only analysis of the verified tenant archive. Never
                 // rewrite the immutable catalogue or request external data.
                 $result['internal_table_references']=$result['format']==='pdf'
                     ?(new \App\Services\Pi\Development\PlanningNarrativeStructure)->tableReferences($result['catalogue'])
                     :['state'=>'FORMAT_SCOPE_HOLD','relations'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            }
+            if($ids){
+                $held=static fn(string $code):array=>['state'=>$code,'relations'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+                $relations=$held('FORMAT_SCOPE_HOLD');
+                if($result['format']==='pdf'){
+                    // Bound aggregate decoded catalogue cost before opening the
+                    // next manifest; retain the source response on analysis HOLD.
+                    try{
+                        $targets=[];$records=$result['fragment_count'];$seen=[$result['source_sha256']=>true];
+                        if($records>20000)throw new RuntimeException('PI_ARCHIVE_REFERENCE_RESOURCE_HOLD');
+                        $total=strlen(json_encode($result['catalogue'],JSON_THROW_ON_ERROR));
+                        if($total>12000000)throw new RuntimeException('PI_ARCHIVE_REFERENCE_RESOURCE_HOLD');
+                        foreach($ids as $target){
+                            $b=$s->inspectDocument($root,$target);
+                            if($b['format']!=='pdf'||isset($seen[$b['source_sha256']]))
+                                throw new RuntimeException('PI_ARCHIVE_REFERENCE_TARGET_HOLD');
+                            $records+=$b['fragment_count'];
+                            $total+=strlen(json_encode($b['catalogue'],JSON_THROW_ON_ERROR));
+                            if($records>20000||$total>12000000)
+                                throw new RuntimeException('PI_ARCHIVE_REFERENCE_RESOURCE_HOLD');
+                            $seen[$b['source_sha256']]=true;$targets[]=$b['catalogue'];unset($b);
+                        }
+                        $relations=(new \App\Services\Pi\Discovery\PublicationIdentityHints)->explicitReferences($result['catalogue'],$targets);
+                        $relations['state']='CANDIDATES_ONLY';$relations['target_bundle_ids']=$ids;
+                    }catch(RuntimeException|\JsonException $e){
+                        // Same response for missing, foreign, tampered or
+                        // unsupported targets; do not reveal other-tenant existence.
+                        $relations=$held('REFERENCE_SCOPE_OR_TARGET_HOLD');
+                    }
+                }
+                $result['cross_document_references']=$relations;
             }
             return response()->json($result)->header('Cache-Control','private, no-store');
         }

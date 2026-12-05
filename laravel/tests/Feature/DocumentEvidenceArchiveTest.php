@@ -155,4 +155,21 @@ final class DocumentEvidenceArchiveTest extends TestCase
   $this->getJson('/api/document-evidence/'.$id.'?references=1')->assertForbidden();
  }
 
+ public function test_explicit_cross_document_selection_validates_limits_and_preserves_non_pdf():void {
+  $this->setupArchive();$a=$this->upload()->assertCreated()->json();$id=$a['bundle_id'];
+  $url='/api/document-evidence/'.$id;
+  $target=str_repeat('A',64);
+  $this->getJson($url.'?reference_targets[]='.$target)->assertOk()
+    ->assertJsonPath('cross_document_references.state','FORMAT_SCOPE_HOLD')
+    ->assertJsonCount(0,'cross_document_references.relations')
+    ->assertJsonPath('cross_document_references.production_admission','DENIED');
+  $this->getJson($url.'?reference_targets[]='.$id)->assertStatus(422);
+  $this->getJson($url.'?reference_targets[]='.$target.'&reference_targets[]='.$target)->assertStatus(422);
+  $this->getJson($url.'?reference_targets[]=../private')->assertStatus(422);
+  $this->getJson($url.'?reference_targets[]='.$target.'&reference_targets[]='.str_repeat('B',64).'&reference_targets[]='.str_repeat('C',64))->assertStatus(422);
+  $this->getJson($url.'?replay=1')->assertOk()->assertJsonPath('state','REPLAY_MATCH');
+  $this->actingAs(User::factory()->create(['tenant_id'=>'OTHER','role'=>'institution_admin']));
+  $this->getJson($url.'?reference_targets[]='.$target)->assertForbidden();
+ }
+
 }

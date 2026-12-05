@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Internal reference synthetic controls and raster numbering HOLD pass; qualify real two selected Renja references and tenant archive integration. Preserve unsupported OCR cases as explicit HOLD; do not repeatedly tune one document or expand corpus arbitrarily. Consolidate actual owner read-only parity/worker and storage policies, staged acceptance. No protected mutation.",
+  "active_priority": "Selected internal references real PASS; bounded same-tenant cross-document archive selector source candidate. Qualify actual positive target linkage and owner parity/worker/ACL/rights/DR; invoke consolidated read-only owner preflight. Preserve unsupported raster holds, no exhaustive repair or deployment.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -666,6 +666,51 @@
         "metro": "8954/8954,13 merges PASS",
         "real_semantic": "HTTP403_HOLD"
       },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m04_internal_reference_real_receipt": {
+      "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
+      "regression": {
+        "run": 47489498785,
+        "linux": {
+          "tests": 291,
+          "assertions": 2139
+        },
+        "windows": {
+          "tests": 291,
+          "assertions": 2132,
+          "skipped": 1
+        },
+        "state": "PASS"
+      },
+      "renja": {
+        "run": 47489498778,
+        "expected": 2,
+        "exact": 2,
+        "contents_false_candidates": 0,
+        "relations": 6,
+        "captions": 9,
+        "selected": [
+          {
+            "label": "TABEL 2.3",
+            "source_locator": "pdf#page=50/line=29",
+            "target_locator": "pdf#page=50/line=32"
+          },
+          {
+            "label": "TABEL 3.1",
+            "source_locator": "pdf#page=72/line=2",
+            "target_locator": "pdf#page=72/line=4"
+          }
+        ]
+      },
+      "browser": {
+        "run": 47489498858,
+        "state": "PASS",
+        "metro": 8954,
+        "sumedang": 14534
+      },
+      "staging": "HOSTED_PASS_BOTH_OS",
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }

@@ -50,10 +50,11 @@
         "Explicit arbitrary-position indicator and separate unit columns, baseline/target/realisasi year header candidates; synthetic positive/negative scope PASS",
         "Pinned Metro 2026 actual merged-header indicator/role/year/unit target 7/7 exact independent XML selected tuples, 2/2 unknown-unit negative controls; 137 relations, 90 explicit candidates, 47 held.",
         "Real Sumedang15 selected semantic tuples+3 negatives and wrong-year/source drift controls; reference chronology disclosed.",
-        "Real Jateng pinned original: independent structure173/173, selected semantic44/44 including16 correct HOLD, 28 candidates, 4609 total relations not all independently verified. Run47485396709."
+        "Real Jateng pinned original: independent structure173/173, selected semantic44/44 including16 correct HOLD, 28 candidates, 4609 total relations not all independently verified. Run47485396709.",
+        "Real selected Renja internal table references 2/2, contents false candidates 0, 6 total relations not fully independently assessed; run47489498778."
       ],
       "blockers": [
-        "Narrative/reference semantics and generic cross-document linkage remain incomplete; Jateng selected scope qualified, broader semantic linkage remains open.",
+        "Selected internal reference scope PASS; general cross-document relation positive proof and protected owner runtime integration OPEN.",
         "No general calibrated semantic accuracy or certified numeric/legal claims."
       ]
     },
@@ -186,7 +187,7 @@
   "gate": {
     "source_qualification": "PARTIAL_REPRESENTATIVE_FORMAT_STRUCTURE_AND_BROWSER_GATES_PASS",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
-    "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_SUMEDANG_JATENG_HTML_SCOPE_NARRATIVE_REFERENCE_OPEN",
+    "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
     "owner_operational": "NOT_EXECUTED",
     "numeric_admission": 0,
@@ -199,7 +200,7 @@
     "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
     "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
-    "m04_explicit_reference": "PASS_BOUNDED_SYNTHETIC_CONTROLS_REAL_SCOPE_OPEN",
+    "m04_explicit_reference": "BOUNDED_SYNTHETIC_PASS_ARCHIVE_CROSS_DOCUMENT_INTEGRATION_PENDING_CI",
     "owner_worker_binding": "HOSTED_OFFLINE_CONTROLS_PASS_OWNER_CONTEXT_OPEN",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
@@ -208,7 +209,7 @@
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
     "owner_package_staging": "CURRENT_TARGET_RECHECK_REQUIRED_PRIOR_HOSTED_PASS",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
-    "m04_internal_table_references": "BOUNDED_SYNTHETIC_PASS_REAL_RENJA_AND_ARCHIVE_INTEGRATION_PENDING",
+    "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN"
   },
   "next_critical_path": [
@@ -943,7 +944,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "84a63b62001a24676cf25c7424984d2edd7e08cf",
+    "source_candidate": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -961,8 +962,8 @@
         "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "e6f5c7c9e3d0038754f9e3acc04f38863fa197d5",
-        "target_bytes": 8225,
+        "target_git_blob": "f3f1132cf6a2b3e3c31425b55d580e44799c61d3",
+        "target_bytes": 11048,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1520,7 +1521,7 @@
         "power_loss_owner": "NOT_ASSESSED"
       }
     },
-    "target_scope_revision": "CURRENT_TREE_WITH_EXPLICIT_REFERENCE_ARCHIVE_INTEGRATION_PENDING_CI"
+    "target_scope_revision": "CURRENT_TREE_WITH_BOUNDED_ARCHIVE_CROSS_DOCUMENT_REFERENCE_PENDING_CI"
   },
   "m04_provincial_period_receipt": {
     "source": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
@@ -1718,6 +1719,55 @@
       "reference_kind": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE_BEFORE_NEW_CANDIDATE",
       "preview_bytes": "NOT_INDEPENDENTLY_PINNED",
       "state": "PENDING_CI"
+    },
+    "real_receipt": {
+      "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
+      "regression": {
+        "run": 47489498785,
+        "linux": {
+          "tests": 291,
+          "assertions": 2139
+        },
+        "windows": {
+          "tests": 291,
+          "assertions": 2132,
+          "skipped": 1
+        },
+        "state": "PASS"
+      },
+      "renja": {
+        "run": 47489498778,
+        "expected": 2,
+        "exact": 2,
+        "contents_false_candidates": 0,
+        "relations": 6,
+        "captions": 9,
+        "selected": [
+          {
+            "label": "TABEL 2.3",
+            "source_locator": "pdf#page=50/line=29",
+            "target_locator": "pdf#page=50/line=32"
+          },
+          {
+            "label": "TABEL 3.1",
+            "source_locator": "pdf#page=72/line=2",
+            "target_locator": "pdf#page=72/line=4"
+          }
+        ]
+      },
+      "browser": {
+        "run": 47489498858,
+        "state": "PASS",
+        "metro": 8954,
+        "sumedang": 14534
+      },
+      "staging": "HOSTED_PASS_BOTH_OS",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
+  },
+  "m04_cross_document_archive": {
+    "state": "SOURCE_CANDIDATE_PENDING_CI",
+    "scope": "Explicit 1–2 distinct same-tenant archive bundle IDs, existing verified source catalogue and target identities, 20000 aggregate records/12MB serialized catalogue scope, no network or immutable archive write; target ambiguity/missing/unavailable HOLD; historical actual version/annex candidate proof retained, generic cross-document actual positive endpoint proof OPEN."
   }
 }
