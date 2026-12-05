@@ -1062,7 +1062,8 @@
             "observation": "Both 17-series packages listed Nov26"
           }
         ],
-        "limits": "Distribution advisories specific to Linux RPM; not transferable to Windows. No package signature, binary acquisition, current full dependency audit, OCR benchmark or protected Windows execution proven. Hosted isolated qualification is next; no second permanent Laravel runtime, no owner WSL/container install, no production security promotion."
+        "limits": "Distribution advisories specific to Linux RPM; not transferable to Windows. No package signature, binary acquisition, current full dependency audit, OCR benchmark or protected Windows execution proven. Hosted isolated qualification is next; no second permanent Laravel runtime, no owner WSL/container install, no production security promotion.",
+        "qualification": "HOSTED_DISPOSABLE_LINUX_CANDIDATE_JOB_PENDING"
       }
     },
     "m04_cross_document_archive_regression": {
