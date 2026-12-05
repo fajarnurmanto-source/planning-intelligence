@@ -552,4 +552,23 @@ final class PdfCoordinateEvidenceTest extends TestCase
         self::assertSame([],$r['conflicting_word_ids']);
     }
 
+    public function test_encoding_and_reversed_latin_word_review_preserves_raw_order():void
+    {
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([
+            $this->word('Kedua',90,20,20).$this->word('Pertama',30,20,20),
+            $this->word("Pagu\u{E000}",30,40,20).$this->word("R\u{00C3}\u{00A9}",90,40,20),
+            $this->word('سلام',90,60,20).$this->word('عالم',30,60,20)
+        ]),self::SHA,1);
+        $r=iterator_to_array((new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition)->composePdfPages(
+            'TEXT-REVIEW',self::SHA,1,1,1,$g,0,[],fn($n)=>throw new RuntimeException('UNEXPECTED')),false)[0];
+        self::assertSame('REVIEW_REQUIRED',$r['state']);
+        self::assertSame('OCR_BUDGET_HOLD',$r['ocr_route']);
+        self::assertSame(1,$r['native_text_review']['reversed_latin_pairs']);
+        self::assertSame(array_slice(array_column($g['pages'][0]['words'],'evidence_id'),0,2),$r['native_text_review']['reading_order_word_ids']);
+        self::assertSame([['PRIVATE_USE_GLYPH'],['POSSIBLE_MOJIBAKE']],array_column($r['native_text_review']['encoding_fragments'],'signals'));
+        self::assertSame(array_column($g['pages'][0]['words'],'text'),array_column($r['native_catalogue']['records'],'text'));
+        self::assertSame([],PdfCoordinateEvidence::encodingSignals("Café dan Bahasa Indonesia"));
+        self::assertSame('DENIED',$r['production_admission']);
+    }
+
 }

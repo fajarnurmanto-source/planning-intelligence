@@ -63,15 +63,15 @@
       "method": "Native extractor fallback; Unicode integrity",
       "status": "CI_PASS_SYNTHETIC",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "6f66b979 regression47472590739 PASS: explicit PDF replacement-character detection, native raw preservation, OCR alternative REVIEW_REQUIRED, invalid JSON UTF8 rejection and tamper guard. Arbitrary font encoding/mojibake not certified."
+      "latest_source_observation": "6f66b979 regression47472590739 PASS: explicit PDF replacement-character detection, native raw preservation, OCR alternative REVIEW_REQUIRED, invalid JSON UTF8 rejection and tamper guard. Arbitrary font encoding/mojibake not certified. Shared raw line/geometry encoding and reading-order review candidate pending CI."
     },
     {
       "id": "A07",
       "scenario": "Overlapping text",
       "method": "Coordinate extractor; ordering consensus",
-      "status": "CI_PASS_SYNTHETIC",
+      "status": "REAL_SAMPLE_PASS",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "6f66b979 exact co-location differing word lexemes plus prior exact duplicate controls PASS, retains both and holds table mapping; broader nonidentical geometric overlaps/ordering not certified."
+      "latest_source_observation": "93642b5b exact localized review controls and actual Renja47476825219 PASS, 28 overlaps on 10 pages, 14 identical/14 distinct, 0 direct money candidate overlaps, 346/346 retained. Automatic conflict resolution and generalized reading order not certified; full acceptance OPEN."
     },
     {
       "id": "A08",
@@ -1322,6 +1322,44 @@
       "baseline_raster_result": "SUCCESS_RETAIN_EXISTING_HOLDS",
       "checkpoint": "qualification/core-completion-20261205/windows/README.md"
     },
-    "closure": "REPRESENTATIVE_SELECTED_GATES_ONLY_M02_M05_STILL_PARTIAL"
+    "closure": "REPRESENTATIVE_SELECTED_GATES_ONLY_M02_M05_STILL_PARTIAL",
+    "m02_localized_overlap_receipt": {
+      "source": "93642b5be511c7e51980d2c876188eb16d384cbf",
+      "regression": {
+        "run": 47476825218,
+        "linux": {
+          "tests": 279,
+          "assertions": 2029,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 279,
+          "assertions": 2022,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "renja": {
+        "run": 47476825219,
+        "state": "PASS",
+        "anchors": 173,
+        "slots": 346,
+        "baseline": 238,
+        "supplement": 108,
+        "baseline_mutation": false,
+        "overlap_pages": 10,
+        "same_text_pairs": 14,
+        "different_text_pairs": 14,
+        "direct_money_candidate_overlap_count": 0,
+        "incomplete_pages": []
+      },
+      "raster": {
+        "run": 47476545957,
+        "state": "PASS_UNCHANGED_SCOPE"
+      },
+      "limit": "No automatic conflict resolution or semantic certification; position candidates remain unadmitted.",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
   }
 }

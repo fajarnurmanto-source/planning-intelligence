@@ -194,7 +194,8 @@
     "archive_real_browser": "PASS_HOSTED_METRO_ORIGINAL_UPLOAD_DOWNLOAD_REPLAY_BACKUP_RESTORE",
     "structured_real_formats": "PASS_CSV49_TSV56_JSON26_XML26",
     "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
-    "m02_nonidentical_overlap": "BASELINE_RECOVERY_PASS_LOCALIZED_REVIEW_CANDIDATE_PENDING"
+    "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
+    "m02_encoding_reading_order": "SOURCE_CANDIDATE_PENDING_CI"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -732,6 +733,44 @@
         "state": "SUCCESS"
       }
     },
-    "next": "Source-only localized review candidate; no automatic correction, admission or closure before qualification."
+    "next": "Source-only localized review candidate; no automatic correction, admission or closure before qualification.",
+    "localized_qualification": {
+      "source": "93642b5be511c7e51980d2c876188eb16d384cbf",
+      "regression": {
+        "run": 47476825218,
+        "linux": {
+          "tests": 279,
+          "assertions": 2029,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 279,
+          "assertions": 2022,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "renja": {
+        "run": 47476825219,
+        "state": "PASS",
+        "anchors": 173,
+        "slots": 346,
+        "baseline": 238,
+        "supplement": 108,
+        "baseline_mutation": false,
+        "overlap_pages": 10,
+        "same_text_pairs": 14,
+        "different_text_pairs": 14,
+        "direct_money_candidate_overlap_count": 0,
+        "incomplete_pages": []
+      },
+      "raster": {
+        "run": 47476545957,
+        "state": "PASS_UNCHANGED_SCOPE"
+      },
+      "limit": "No automatic conflict resolution or semantic certification; position candidates remain unadmitted.",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
   }
 }

@@ -89,16 +89,18 @@ final class FullDocumentInventory
         $zone='UNRESOLVED';
         $lineTotal=0; $lineBytes=0;
         foreach ($pages as $i=>$page) {
-            $markers=[]; $lines=[]; $pageCounts=[]; $hasText=trim($page)!=='';
+            $markers=[]; $lines=[]; $pageCounts=[]; $hasText=trim($page)!==''; $encodingReviewLines=0;
             if (!$hasText) { $blank++; }
             foreach (preg_split('/\r\n|\n|\r/u',$page) as $lineNo=>$line) {
+                $encodingSignals=PdfCoordinateEvidence::encodingSignals($line);
+                if($encodingSignals)$encodingReviewLines++;
                 if ($allLines) {
                     if (++$lineTotal>25000 || strlen($line)>65536 || ($lineBytes+=strlen($line))>24000000) {
                         throw new RuntimeException('PI_RDI_FULL_LINE_LIMIT_HOLD');
                     }
                     $lines[]=['line'=>$lineNo+1,'text'=>$line,'line_sha256'=>strtoupper(hash('sha256',$line))];
                 }
-                if (trim($line)==='') { continue; }
+                if (trim($line)===''||$encodingSignals) { continue; }
                 foreach ($patterns as $kind=>$regex) {
                     if (!preg_match($regex,$line)) { continue; }
                     // Zone is only a heading signal; not legal or structural scope.
@@ -121,7 +123,8 @@ final class FullDocumentInventory
             if ($hasText && !$markers) { $unclassified++; }
             $records[]=['pdf_page'=>$i+1,'text_bytes'=>strlen($page),
                 'text_sha256'=>strtoupper(hash('sha256',$page)),
-                'native_text_quality'=>['lexical_words'=>$wordCount,'state'=>$sparse?'SPARSE_OR_FRAGMENTED_REQUIRES_VISUAL':'UNVERIFIED_TEXT_AVAILABLE'],
+                'native_text_quality'=>['lexical_words'=>$wordCount,'encoding_review_lines'=>$encodingReviewLines,
+                    'state'=>$sparse?'SPARSE_OR_FRAGMENTED_REQUIRES_VISUAL':'UNVERIFIED_TEXT_AVAILABLE'],
                 'state'=>!$hasText?'NO_TEXT_OCR_OR_VISUAL_REQUIRED':(!$markers?'TEXT_UNCLASSIFIED':'TEXT_WITH_CANDIDATE_MARKERS'),
                 'marker_counts'=>$pageCounts,'markers'=>$markers]+($allLines?['lines'=>$lines]:[]);
         }

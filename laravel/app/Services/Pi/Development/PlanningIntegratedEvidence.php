@@ -25,7 +25,7 @@ final class PlanningIntegratedEvidence
                 $contexts[$p][$n]=$a['context_candidate'];
             }
             if(($r['metadata']['page_quality']??null)==='UNVERIFIED_TEXT_AVAILABLE'
-                &&!in_array($a['kind'],['CONTENTS_TEXT','OUTLINE_TEXT','CONTENTS_HEADING'],true)
+                &&!in_array($a['kind'],['CONTENTS_TEXT','OUTLINE_TEXT','CONTENTS_HEADING','VISUAL_REVIEW_REQUIRED'],true)
                 &&preg_match('/^\h*(?:\d{1,3}\.\h+)?(\d\.\d{2}\.\d{2}(?:\.\d\.\d{2}(?:\.\d{4})?)?)(?=\h|$)/u',$r['text'],$m)){
                 $anchors[$p][$n]=['code'=>$m[1],'window'=>[['sha256'=>$r['text_sha256']]]];
             }
@@ -51,8 +51,15 @@ final class PlanningIntegratedEvidence
                     if(!$r||$r['text_sha256']!==$w['sha256'])throw new RuntimeException('PI_INTEGRATED_TABLE_SOURCE_HOLD');
                     $evidence[$r['evidence_id']]=$r['locator'];
                 }
+                $reviewIds=[];
+                foreach($evidence as $eid=>$locator){
+                    preg_match('//line=(d+)$/D',$locator,$m);
+                    if(PdfCoordinateEvidence::encodingSignals($lookup[$p][(int)$m[1]]['text']))$reviewIds[]=$eid;
+                }
                 $table[]=['anchor'=>$lookup[$p][$row['line']]['locator'],'code'=>$row['code'],
-                    'evidence'=>$evidence,'mapping'=>$map,'recovery'=>$recovery['attempt'],'numbered_recovery'=>$numbered['attempt'],'state'=>'UNVERIFIED_TABLE_CANDIDATE'];
+                    'evidence'=>$evidence,'mapping'=>$map,'recovery'=>$recovery['attempt'],'numbered_recovery'=>$numbered['attempt'],
+                    'state'=>$reviewIds?'ENCODING_REVIEW_REQUIRED':'UNVERIFIED_TABLE_CANDIDATE']
+                    +($reviewIds?['encoding_review_evidence_ids'=>$reviewIds]:[]);
                 foreach($map['token_counts'] as $k=>$v)$tableCounts[$k]=($tableCounts[$k]??0)+$v;
             }
         }
@@ -61,7 +68,9 @@ final class PlanningIntegratedEvidence
                 $r=$lookup[$row['page']][$e['line']]??null;
                 if(!$r||$r['text_sha256']!==$e['sha256'])throw new RuntimeException('PI_INTEGRATED_FISCAL_SOURCE_HOLD');
                 $e['evidence_id']=$r['evidence_id'];$e['locator']=$r['locator'];
+                if(PdfCoordinateEvidence::encodingSignals($r['text']))$row['encoding_review_evidence_ids'][]=$r['evidence_id'];
             }unset($e);
+            if(!empty($row['encoding_review_evidence_ids']))$row['evidence_review_state']='ENCODING_REVIEW_REQUIRED';
         }unset($row);
         // Same-line explicit role/value only. No propagation to another indicator,
         // no nearest-number association, and no inference across page boundaries.

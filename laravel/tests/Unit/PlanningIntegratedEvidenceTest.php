@@ -171,4 +171,14 @@ final class PlanningIntegratedEvidenceTest extends TestCase
         self::assertSame('HOLD',$r['attempt']['state']);
         self::assertSame($primary,$r['mapping']);
     }
+    public function test_encoding_damage_cannot_be_used_for_narrative_role_candidate():void
+    {
+        $c=$this->catalogue("BAB II\n2.1 Evaluasi Program\nA. Program Pemberdayaan Sosial\nTarget program sebesar 90 persen.\nAnggaran sebesar Rp 20.000.000 \u{FFFD}.\nRealisasi program sebesar 92 persen.\n\f");
+        self::assertSame(1,$c['coverage']['pages_requiring_visual_review']);
+        self::assertSame(['REPLACEMENT_CHARACTER'],$c['records'][4]['metadata']['encoding_review_signals']);
+        $r=(new PlanningIntegratedEvidence)->build($c);
+        self::assertSame(['90 persen'],array_column($r['narrative_role_candidates'],'raw_value'));
+        self::assertSame('VISUAL_REVIEW_REQUIRED',$r['structure']['line_assignments'][4]['kind']);
+        self::assertSame(0,$r['numeric_admission']);
+    }
 }

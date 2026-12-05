@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Consolidate M02 source-edge qualification and exact supported owner-runtime package with M03–M05; no repeated passing corpora. Resolve remaining broader overlap/encoding and narrative/reference semantics only where materially required, approve qualified visual dependency binding, storage ACL/rights/capacity/DR, protected staging/rollback and owner acceptance. No production mutation without authorization.",
+  "active_priority": "M02 localized overlap representative evidence qualified; complete remaining material encoding/reading-order and protected Windows package, M03 structural and M04 semantic/reference gaps, M05 archive/ACL/rights/capacity/DR; integrated acceptance without redundant testing or owner mutation.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -308,7 +308,45 @@
       "production_admission": "DENIED",
       "milestones_closed": []
     },
-    "production_mutation": "NONE"
+    "production_mutation": "NONE",
+    "m02_localized_overlap_receipt": {
+      "source": "93642b5be511c7e51980d2c876188eb16d384cbf",
+      "regression": {
+        "run": 47476825218,
+        "linux": {
+          "tests": 279,
+          "assertions": 2029,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 279,
+          "assertions": 2022,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "renja": {
+        "run": 47476825219,
+        "state": "PASS",
+        "anchors": 173,
+        "slots": 346,
+        "baseline": 238,
+        "supplement": 108,
+        "baseline_mutation": false,
+        "overlap_pages": 10,
+        "same_text_pairs": 14,
+        "different_text_pairs": 14,
+        "direct_money_candidate_overlap_count": 0,
+        "incomplete_pages": []
+      },
+      "raster": {
+        "run": 47476545957,
+        "state": "PASS_UNCHANGED_SCOPE"
+      },
+      "limit": "No automatic conflict resolution or semantic certification; position candidates remain unadmitted.",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
   },
   "delivery_optimization": {
     "state": "ACTIVE_OWNER_MANDATE",

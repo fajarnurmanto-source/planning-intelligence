@@ -121,8 +121,10 @@ final class UniversalNativeDocumentAcquisition
             // review scope marks all implicated fragments, not every page fragment.
             $overlap=$native===null?null:PdfCoordinateEvidence::overlapDiagnostic($p['words']);
             $overlapReview=$overlap!==null&&($overlap['observed_pairs']>0||!$overlap['complete']);
+            $textReview=$native===null?null:PdfCoordinateEvidence::textReview($p);
+            $textReviewRequired=$textReview!==null&&($textReview['encoding_fragments']||$textReview['reversed_latin_pairs']>0);
             $requested=in_array($page,$additionalVisualPages,true);
-            $needsVisual=$requested||$overlapReview||in_array($nativeRoute,['OCR_REQUIRED','NATIVE_EXTRACTOR_HOLD','OVERLAP_REVIEW_REQUIRED','ENCODING_REVIEW_REQUIRED'],true);
+            $needsVisual=$requested||$overlapReview||$textReviewRequired||in_array($nativeRoute,['OCR_REQUIRED','NATIVE_EXTRACTOR_HOLD','OVERLAP_REVIEW_REQUIRED','ENCODING_REVIEW_REQUIRED'],true);
             $ocrRoute='NOT_REQUESTED';$reason=null;
             if($needsVisual){
                 if($ocrBudget===0){$ocrRoute='OCR_BUDGET_HOLD';}
@@ -148,7 +150,7 @@ final class UniversalNativeDocumentAcquisition
                 }
             }
             $state=match(true){
-                $overlapReview=>'REVIEW_REQUIRED',
+                $overlapReview||$textReviewRequired=>'REVIEW_REQUIRED',
                 $nativeRoute==='GEOMETRY_CANDIDATE'&&!$needsVisual=>'NATIVE_CANDIDATE_ONLY',
                 $nativeRoute==='OCR_REQUIRED'&&$ocrRoute==='OCR_CANDIDATE_ONLY'=>'OCR_CANDIDATE_ONLY',
                 $ocrRoute==='OCR_CANDIDATE_ONLY'&&$nativeRoute==='GEOMETRY_CANDIDATE'=>'DUAL_VIEW_RECONCILIATION_REQUIRED',
@@ -157,6 +159,7 @@ final class UniversalNativeDocumentAcquisition
             yield ['schema'=>'PI_PDF_PAGE_ACQUISITION_V1','document_id'=>$id,'source_sha256'=>$sha,
                 'page'=>$page,'document_physical_pages'=>$pages,'window'=>[$first,$last],
                 'native_route'=>$nativeRoute,'ocr_route'=>$ocrRoute,'ocr_reason'=>$reason,'state'=>$state,
+                'native_text_review'=>$textReviewRequired?$textReview:null,
                 'native_overlap_review'=>$overlapReview?[
                     'state'=>$overlap['complete']?'FRAGMENT_REVIEW_REQUIRED':'SCOPE_INCOMPLETE_REVIEW_REQUIRED',
                     'affected_word_ids'=>$overlap['affected_word_ids'],

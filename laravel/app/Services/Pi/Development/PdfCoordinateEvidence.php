@@ -185,4 +185,49 @@ final class PdfCoordinateEvidence
         return $finish(false);
     }
 
+    /** Explicit Unicode damage/suspicion signals, never a text repair. */
+    public static function encodingSignals(string $text):array
+    {
+        if(!preg_match('//u',$text))return ['INVALID_UTF8'];
+        $signals=[];
+        if(str_contains($text,"\u{FFFD}"))$signals[]='REPLACEMENT_CHARACTER';
+        if(preg_match('/[\x{0000}-\x{0008}\x{000B}\x{000E}-\x{001F}\x{007F}-\x{009F}]/u',$text))$signals[]='UNEXPECTED_CONTROL';
+        if(preg_match('/[\x{E000}-\x{F8FF}\x{F0000}-\x{FFFFD}\x{100000}-\x{10FFFD}]/u',$text))$signals[]='PRIVATE_USE_GLYPH';
+        if(preg_match('/[\x{FDD0}-\x{FDEF}\x{FFFE}\x{FFFF}]/u',$text))$signals[]='NONCHARACTER';
+        // Common UTF-8-as-Latin-1 signatures may also be legitimate text.
+        if(preg_match('/[\x{00C2}\x{00C3}][\x{0080}-\x{00BF}]/u',$text))$signals[]='POSSIBLE_MOJIBAKE';
+        return $signals;
+    }
+
+    /** Preserve original geometry order; flag strongly reversed adjacent
+     * Latin words on one horizontal baseline, not RTL or cross-line order. */
+    public static function textReview(array $page):array
+    {
+        $byId=[];$encoding=[];$order=[];$reversed=0;
+        foreach($page['words'] as $word){
+            $id=$word['evidence_id'];$byId[$id]=$word;
+            $signals=self::encodingSignals($word['text']);
+            if($signals)$encoding[]=['evidence_id'=>$id,'signals'=>$signals];
+        }
+        foreach($page['lines'] as $line){
+            $previous=null;
+            foreach($line['word_ids'] as $id){
+                $word=$byId[$id];
+                $latin=preg_match('/\A[\p{Latin}\p{M}\p{N}\p{P}\p{Zs}]+\z/u',$word['text'])===1
+                    &&preg_match('/\p{Latin}/u',$word['text'])===1;
+                if($previous!==null&&$latin){
+                    $a=$previous['box'];$b=$word['box'];
+                    $vertical=min($a[3],$b[3])-max($a[1],$b[1]);
+                    if($vertical>=0.8*max($a[3]-$a[1],$b[3]-$b[1])&&$b[2]+1.0<=$a[0]){
+                        $reversed++;
+                        $order[$previous['evidence_id']]=true;$order[$id]=true;
+                    }
+                }
+                $previous=$latin?$word:null;
+            }
+        }
+        return ['encoding_fragments'=>$encoding,'reversed_latin_pairs'=>$reversed,
+            'reading_order_word_ids'=>array_keys($order),'reading_order_resolution'=>'NOT_PERFORMED'];
+    }
+
 }

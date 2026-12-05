@@ -157,7 +157,7 @@ final class DocumentEvidenceCatalogue
                 if(($page['pdf_page']??null)!==$i+1||!is_array($page['markers']??null)){
                     throw new RuntimeException('PI_DOC_CATALOGUE_PAGE_ID_HOLD');
                 }
-                if(($page['native_text_quality']['state']??null)!=='UNVERIFIED_TEXT_AVAILABLE'){$pageHolds++;}
+                $pageReview=($page['native_text_quality']['state']??null)!=='UNVERIFIED_TEXT_AVAILABLE';
                 if($full){
                     if(!is_array($page['lines']??null)||!array_is_list($page['lines'])||!count($page['lines'])){
                         throw new RuntimeException('PI_DOC_CATALOGUE_LINE_DENOMINATOR_HOLD');
@@ -171,6 +171,7 @@ final class DocumentEvidenceCatalogue
                         }
                         $markers[$line]=$marker;
                     }
+                    $encodingReviewLines=0;
                     foreach($page['lines'] as $j=>$line){
                         $n=$j+1;$text=$line['text']??null;
                         if(($line['line']??null)!==$n||!is_string($text)
@@ -178,14 +179,20 @@ final class DocumentEvidenceCatalogue
                             ||(isset($markers[$n])&&($markers[$n]['line_sha256']??null)!==$line['line_sha256'])){
                             throw new RuntimeException('PI_DOC_CATALOGUE_LINE_INTEGRITY_HOLD');
                         }
+                        $encodingSignals=PdfCoordinateEvidence::encodingSignals($text);
+                        if($encodingSignals){$encodingReviewLines++;$pageReview=true;}
                         $add('pdf#page='.($i+1).'/line='.$n,$text,'pdf_native_text_line',[
                             'original_line_sha256'=>$line['line_sha256'],
                             'marker_kind'=>$markers[$n]['kind']??null,
                             'page_quality'=>$page['native_text_quality']['state']??'UNKNOWN',
-                        ]);
+                        ]+($encodingSignals?['encoding_review_signals'=>$encodingSignals]:[]));
                         $lineCount++;
                     }
+                    if(isset($page['native_text_quality']['encoding_review_lines'])
+                        &&$page['native_text_quality']['encoding_review_lines']!==$encodingReviewLines)
+                        throw new RuntimeException('PI_DOC_CATALOGUE_ENCODING_SCOPE_HOLD');
                 }else{
+                if(($page['native_text_quality']['encoding_review_lines']??0)>0)$pageReview=true;
                 foreach($page['markers'] as $marker){
                     $line=$marker['line']??null;$lineHash=$marker['line_sha256']??null;
                     if(!is_int($line)||$line<1||!is_string($lineHash)||!preg_match('/\A[A-F0-9]{64}\z/D',$lineHash)
@@ -198,6 +205,7 @@ final class DocumentEvidenceCatalogue
                     ]);
                 }
                 }
+                if($pageReview)$pageHolds++;
             }
             if($full&&$lineCount!==($inventory['line_count']??null)){
                 throw new RuntimeException('PI_DOC_CATALOGUE_LINE_DENOMINATOR_HOLD');

@@ -45,7 +45,7 @@ final class PlanningNarrativeStructure
             $atPageStart=($firstContent[$p]??null)===$n;$kind='UNCLASSIFIED_TEXT';$parent=null;$nodeKind=null;$label=null;
             $quality=$r['metadata']['page_quality']??'UNKNOWN';
             if($text===''){$kind='BLANK';}
-            elseif($quality!=='UNVERIFIED_TEXT_AVAILABLE'){
+            elseif($quality!=='UNVERIFIED_TEXT_AVAILABLE'||PdfCoordinateEvidence::encodingSignals($raw)){
                 $kind='VISUAL_REVIEW_REQUIRED';$chapter=$section=$program=$sectionCode=null;$zone='UNRESOLVED';
             }elseif(preg_match('/^DAFTAR\h+(?:ISI|TABEL|GAMBAR)$/iu',$text)){
                 $kind='CONTENTS_HEADING';$zone='CONTENTS';$chapter=$section=$program=$sectionCode=null;
