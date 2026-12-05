@@ -90,4 +90,30 @@ final class DocumentEvidenceArchiveTest extends TestCase
     ->assertJsonPath('capacity.automatic_deletion',false);
  }
 
+ public function test_explicit_html_table_archive_replays_original_and_reports_partial_scope():void {
+  $this->setupArchive();
+  $html='<!doctype html><html><body><p>Outside table</p><table><tr><th>Indikator</th><th>Target</th></tr><tr><td>Layanan</td><td>12</td></tr></table></body></html>';
+  $upload=fn($scope,$name='test.html')=>$this->postJson('/api/document-evidence',[
+    'file'=>UploadedFile::fake()->createWithContent($name,$html),'document_id'=>'QA-HTML',
+    'local_processing_rights'=>true,'extraction_scope'=>$scope]);
+  $native=$upload('NATIVE_DEFAULT')->assertCreated()->assertJsonPath('catalogue.coverage.scope','PARSED_DOM_NODES_AND_ATTRIBUTES')->json();
+  $a=$upload('HTML_TABLES')->assertCreated()->assertJsonPath('extraction_scope','HTML_TABLES')
+    ->assertJsonPath('catalogue.coverage.complete_document_scope',false)
+    ->assertJsonPath('catalogue.coverage.non_table_content','NOT_CATALOGUED')
+    ->assertJsonCount(4,'catalogue.records')->json();
+  self::assertNotSame($native['bundle_id'],$a['bundle_id']);
+  self::assertSame($native['source_sha256'],$a['source_sha256']);
+  self::assertSame(['Indikator','Target','Layanan','12'],array_column($a['catalogue']['records'],'text'));
+  $id=$a['bundle_id'];
+  $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertOk()
+    ->assertJsonPath('state','REPLAY_MATCH')->assertJsonPath('extraction_scope','HTML_TABLES');
+  $this->postJson('/api/document-evidence/'.$id.'/backup')->assertOk();
+  $root=Storage::disk('local')->path('document-evidence/'.hash('sha256','ID-DIY-YOG'));
+  rename($root.'/'.$id,$root.'/'.$id.'-forensic');
+  $this->postJson('/api/document-evidence/'.$id.'/restore')->assertOk()->assertJsonPath('extraction_scope','HTML_TABLES');
+  $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertOk()->assertJsonPath('state','REPLAY_MATCH');
+  $upload('HTML_TABLES','test.csv')->assertStatus(422);
+  $upload('UNSUPPORTED')->assertStatus(422);
+ }
+
 }

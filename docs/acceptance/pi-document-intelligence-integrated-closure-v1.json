@@ -198,8 +198,8 @@
     "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
     "m04_explicit_reference": "PASS_BOUNDED_SYNTHETIC_CONTROLS_REAL_SCOPE_OPEN",
     "owner_worker_binding": "HOSTED_OFFLINE_CONTROLS_PASS_OWNER_CONTEXT_OPEN",
-    "archive_capacity": "SOURCE_CANDIDATE_PENDING_CI_AND_OWNER_POLICY",
-    "archive_real_html": "PINNED_REAL_BROWSER_ROUNDTRIP_ADDED_PENDING"
+    "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
+    "archive_real_html": "EXPLICIT_TABLE_SCOPE_CORRECTION_PENDING"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -843,5 +843,36 @@
     "run": 47482480197,
     "state": "SUCCESS",
     "scope": "Offline executable path/hash comparisons; no actual protected worker binding, package security or WSL fallback qualification."
+  },
+  "archive_capacity_receipt": {
+    "source": "2e44346b029fb0a2680a36bd6f44f41a0807a6a8",
+    "regression": {
+      "run": 47482883168,
+      "linux": {
+        "tests": 284,
+        "assertions": 2067,
+        "state": "PASS"
+      },
+      "windows": {
+        "tests": 284,
+        "assertions": 2060,
+        "skipped": 1,
+        "state": "PASS"
+      }
+    },
+    "durable_replay": {
+      "run": 47482883142,
+      "state": "SUCCESS",
+      "tamper": "PASS",
+      "jember": "EXTERNAL_SOURCE_HOLD_403"
+    },
+    "browser": {
+      "run": 47482883159,
+      "state": "FAIL_HTML_ARCHIVE_UI_HOLD",
+      "metro": "preceding assertions passed",
+      "sumedang": "pinned source obtained; HTTP upload held; root exception omitted by previous log tail"
+    },
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }

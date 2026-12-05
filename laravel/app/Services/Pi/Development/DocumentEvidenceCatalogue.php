@@ -29,6 +29,41 @@ final class DocumentEvidenceCatalogue
     }
 
 
+    /** Explicit selected-table view, never a substitute for complete lexical DOM.
+     * Reuse the qualified structured table acquisition, preserving scope and holds. */
+    public function readHtmlTables(string $id,string $path,string $sha):array
+    {
+        $sha=strtoupper($sha);
+        if(!in_array(strtolower(pathinfo($path,PATHINFO_EXTENSION)),['html','htm'],true)
+            ||is_link($path)||!is_file($path)||!is_readable($path))
+            throw new RuntimeException('PI_DOC_CATALOGUE_HTML_TABLE_SOURCE_HOLD');
+        $r=(new UniversalStructuredAcquisition)->acquire($id,$path,$sha,true);
+        if(($r['state']??null)!=='CANDIDATE_ONLY'||($r['selected_method']??null)!=='HTML_TABLE_DOM'
+            ||($r['coverage']??null)!=='SELECTED_SUPPORTED_DOM_TABLES_ONLY'
+            ||($r['source_sha256']??null)!==$sha||($r['numeric_admission']??null)!==0
+            ||($r['production_admission']??null)!=='DENIED'||!is_array($r['table_holds']??null)
+            ||!is_array($r['records']??null)||!array_is_list($r['records'])||!count($r['records'])
+            ||count($r['records'])>self::MAX_RECORDS)
+            throw new RuntimeException('PI_DOC_CATALOGUE_HTML_TABLE_SCOPE_HOLD');
+        $total=0;
+        foreach($r['records'] as $record){
+            if(!is_string($record['text']??null)||($total+=strlen($record['text']))>self::MAX_TEXT_BYTES
+                ||!in_array($record['kind']??null,['cell','header_cell'],true)
+                ||($record['metadata']['layout_scope']??null)!=='PARSED_DOM_GRID_ONLY'
+                ||($record['metadata']['value_propagation']??null)!=='NOT_PERFORMED')
+                throw new RuntimeException('PI_DOC_CATALOGUE_HTML_TABLE_RECORD_HOLD');
+        }
+        $c=['schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','document_id'=>$id,'format'=>'html',
+            'source_sha256'=>$sha,'fragment_count'=>count($r['records']),
+            'coverage'=>['scope'=>'SELECTED_SUPPORTED_DOM_TABLES_ONLY','table_holds'=>$r['table_holds'],
+                'non_table_content'=>'NOT_CATALOGUED','active_content'=>'NOT_EXECUTED',
+                'complete_document_scope'=>false],
+            'source_rights'=>'NOT_ASSESSED','semantic_verification'=>'NOT_PERFORMED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED','records'=>$r['records']];
+        $this->search($c,'integrity-check',1);
+        return $c;
+    }
+
     /** Explicit local visual route; no cloud, no automatic fallback or source mutation. */
     public function readVisual(string $id,string $path,string $sha,?int $page=null,?int $documentPages=null):array
     {

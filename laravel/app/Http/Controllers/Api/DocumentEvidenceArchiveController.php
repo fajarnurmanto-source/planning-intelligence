@@ -61,20 +61,23 @@ final class DocumentEvidenceArchiveController extends Controller
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
         $v=$r->validate(['file'=>['required','file','max:20480'],'document_id'=>['required','regex:/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/D'],
-            'local_processing_rights'=>['required','accepted'],'pdf_pages'=>['nullable','integer','min:1','max:10000']]);
+            'local_processing_rights'=>['required','accepted'],'pdf_pages'=>['nullable','integer','min:1','max:10000'],
+            'extraction_scope'=>['nullable','in:NATIVE_DEFAULT,HTML_TABLES']]);
         $ext=strtolower($r->file('file')->getClientOriginalExtension());
         abort_unless(in_array($ext,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true),422);
         abort_if($ext==='pdf'&&!isset($v['pdf_pages']),422);
+        $scope=$v['extraction_scope']??'NATIVE_DEFAULT';
+        abort_if($scope==='HTML_TABLES'&&!in_array($ext,['html','htm'],true),422);
         $root=$this->root($r);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
         try{
             [$limit,$warning]=$this->capacityPolicy();
             $size=$r->file('file')->getSize();
             if(!is_int($size)||$size<0)throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
-            $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s):array{
+            $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s,$scope):array{
                 try{
             $r->file('file')->move($root,basename($tmp));
             if(DIRECTORY_SEPARATOR!=='\\'&&!chmod($tmp,0600))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
-            return $s->archiveDocument($root,$tmp,$v['document_id'],strtoupper(hash_file('sha256',$tmp)),isset($v['pdf_pages'])?(int)$v['pdf_pages']:null,$reserve);
+            return $s->archiveDocument($root,$tmp,$v['document_id'],strtoupper(hash_file('sha256',$tmp)),isset($v['pdf_pages'])?(int)$v['pdf_pages']:null,$reserve,$scope);
                 }finally{if(is_file($tmp)&&!is_link($tmp))unlink($tmp);}
             });
             return response()->json($result,201)->header('Cache-Control','private, no-store');

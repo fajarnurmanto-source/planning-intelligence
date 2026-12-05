@@ -176,18 +176,29 @@ final class DocumentEvidenceReplay
         }finally{fclose($fp);}
     }
 
+    private function documentCatalogue(string $id,string $original,string $sha,?int $pages,string $scope):array
+    {
+        $reader=new DocumentEvidenceCatalogue;
+        return match($scope){
+            'NATIVE_DEFAULT'=>$reader->read($id,$original,$sha,$pages),
+            'HTML_TABLES'=>$reader->readHtmlTables($id,$original,$sha),
+            default=>throw new RuntimeException('PI_ARCHIVE_EXTRACTION_SCOPE_HOLD')
+        };
+    }
+
     /** Private application snapshots reuse the catalogue and its exact evidence IDs. */
-    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null,?callable $reserve=null):array
+    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null,?callable $reserve=null,string $scope='NATIVE_DEFAULT'):array
     {
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $this->source($original,$sha);
-        $catalogue=(new DocumentEvidenceCatalogue)->read($id,$original,$sha,$pages);
+        $catalogue=$this->documentCatalogue($id,$original,$sha,$pages,$scope);
         $format=strtolower(pathinfo($original,PATHINFO_EXTENSION));
         $data=['schema'=>'PI_DOCUMENT_ARCHIVE_V1','source_sha256'=>$sha,'format'=>$format,'document_id'=>$id,
             'expected_pages'=>$pages,'created_at'=>gmdate('c'),'minimum_retention_days'=>365,
             'retention_policy'=>'NO_AUTOMATIC_DELETION; REVIEW_AFTER_MINIMUM; NOT_A_STATUTORY_POLICY',
             'catalogue'=>$catalogue,'source_rights'=>'USER_LOCAL_PROCESSING_ATTESTATION_NOT_LEGAL_ADMISSION',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if($scope!=='NATIVE_DEFAULT')$data['extraction_scope']=$scope;
         $raw=$this->encode($data);$bundle=strtoupper(hash('sha256',$raw));
         $target=$this->archivePath($root,$bundle);
         if(!is_dir($target)){
@@ -227,16 +238,23 @@ final class DocumentEvidenceReplay
             ||($b['production_admission']??null)!=='DENIED'||($b['minimum_retention_days']??null)!==365
             ||!in_array($b['format']??null,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true)
             ||($b['catalogue']['source_sha256']??null)!==($b['source_sha256']??null))throw new RuntimeException('PI_ARCHIVE_CONTRACT_HOLD');
+        $scope=$b['extraction_scope']??'NATIVE_DEFAULT';
+        if(!in_array($scope,['NATIVE_DEFAULT','HTML_TABLES'],true)
+            ||($scope==='HTML_TABLES'&&(!in_array($b['format'],['html','htm'],true)
+                ||($b['catalogue']['coverage']['scope']??null)!=='SELECTED_SUPPORTED_DOM_TABLES_ONLY'))
+            ||($scope==='NATIVE_DEFAULT'&&($b['catalogue']['coverage']['scope']??null)==='SELECTED_SUPPORTED_DOM_TABLES_ONLY'))
+            throw new RuntimeException('PI_ARCHIVE_EXTRACTION_SCOPE_HOLD');
         $original=$dir.DIRECTORY_SEPARATOR.'source.'.$b['format'];$this->source($original,$b['source_sha256']);
         (new DocumentEvidenceCatalogue)->search($b['catalogue'],'integrity-check',1);
         if($rederive){
-            $new=(new DocumentEvidenceCatalogue)->read($b['document_id'],$original,$b['source_sha256'],$b['expected_pages']);
+            $new=$this->documentCatalogue($b['document_id'],$original,$b['source_sha256'],$b['expected_pages'],$scope);
             if(!hash_equals(hash('sha256',$this->encode($b['catalogue'])),hash('sha256',$this->encode($new))))throw new RuntimeException('PI_ARCHIVE_DERIVATION_HOLD');
         }
         return ['schema'=>'PI_DOCUMENT_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,'state'=>$rederive?'REPLAY_MATCH':'INTEGRITY_VERIFIED',
             'source_sha256'=>$b['source_sha256'],'document_id'=>$b['document_id'],'format'=>$b['format'],
             'fragment_count'=>$b['catalogue']['fragment_count'],'catalogue'=>$b['catalogue'],'created_at'=>$b['created_at'],
-            'minimum_retention_days'=>365,'deletion'=>'NOT_IMPLEMENTED_NO_AUTOMATIC_PURGE','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'minimum_retention_days'=>365,'deletion'=>'NOT_IMPLEMENTED_NO_AUTOMATIC_PURGE','numeric_admission'=>0,'production_admission'=>'DENIED']
+            +($scope==='HTML_TABLES'?['extraction_scope'=>$scope]:[]);
     }
 
     /** Verified logical backup/restore; never overwrite an existing archive or delete data. */

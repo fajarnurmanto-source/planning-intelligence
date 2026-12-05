@@ -88,7 +88,7 @@ jobs:
           python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["needs_setup"] is False and len(x["csrf"])>20' "$RUNNER_TEMP/setup.json"
           echo 'PI_ARCHIVE_HTTP_PREFLIGHT=PASS'
           curl -fsS http://127.0.0.1:19893/login.html | grep -q 'id="submit"'
-          node scripts/pi-archive-browser-qa.mjs || { tail -n 30 "$RUNNER_TEMP/pi-archive-server.log"; exit 1; }
+          node scripts/pi-archive-browser-qa.mjs || { grep -Eo 'PI_[A-Z0-9_]+_HOLD|Allowed memory size of [0-9]+ bytes exhausted' "$RUNNER_TEMP/pi-archive-server.log" | sort -u | head -n 30 || true; exit 1; }
       - name: Scope
         if: always()
         run: echo 'ISOLATED_HOSTED_QA_ONLY; NO_OWNER_RUNTIME; NO_PRODUCTION_ADMISSION'
