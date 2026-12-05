@@ -10,34 +10,52 @@ use Throwable;
 /** Private tenant-scoped original+analysis snapshots. No reviewer or numeric admission. */
 final class DocumentEvidenceArchiveController extends Controller
 {
-    private function root(Request $r,bool $backup=false,bool $create=true):string
+    private function root(Request $r,bool $backup=false,bool $create=false):string
     {
         abort_unless(config('pi.document_evidence.enabled',false)===true,503,'DOCUMENT_STORAGE_NOT_ENABLED');
         abort_unless(in_array($r->user()->role,['viewer','analyst','reviewer','institution_admin'],true),403);
         $diskName=$backup?config('pi.document_evidence.backup_disk','local'):'local';
         if(!is_string($diskName)||!preg_match('/\A[A-Za-z][A-Za-z0-9_-]{0,63}\z/D',$diskName)
             ||config('filesystems.disks.'.$diskName.'.driver')!=='local')throw new RuntimeException('PI_ARCHIVE_PRIVATE_LOCAL_DISK_HOLD');
-        // Resolving a normal local adapter eagerly creates its root. Observation
-        // uses Laravel's lazy-root option without changing the registered disk.
-        $disk=$create?Storage::disk($diskName):Storage::build(array_replace(
-            config('filesystems.disks.'.$diskName),['lazy_root_creation'=>true]));
-        $base=$disk->path('');
-        if(is_link(rtrim($base,'/\\'))||(!is_dir($base)&&(!$create||!mkdir($base,0700,true))))
-            throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
-        $canonical=realpath($base);
-        if($canonical===false)throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+        // All paths use the same lazy adapter. Even explicit writes must
+        // validate the intended private location before creating any directory.
+        $disk=Storage::build(array_replace(config('filesystems.disks.'.$diskName),['lazy_root_creation'=>true]));
+        $base=rtrim($disk->path(''),'/\\');
         $normalize=static function(string $p):string{
             $p=rtrim(str_replace('\\','/',$p),'/');
             return DIRECTORY_SEPARATOR==='\\'?strtolower($p):$p;
         };
         $inside=static fn(string $a,string $b):bool=>$normalize($a)===$normalize($b)||str_starts_with($normalize($a),$normalize($b).'/');
-        // Never use a public web root or a publicly linked filesystem disk.
+        if($base===''||is_link($base)||(!is_dir($base)&&!$create))
+            throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+        // Refuse relative, traversal and aliased ancestors, including a
+        // missing root below a link. Resolve the nearest existing directory
+        // without walking through or creating an untrusted location.
+        $n=$normalize($base);
+        if(!(DIRECTORY_SEPARATOR==='\\'?preg_match('~\A[a-z]:/~D',$n):str_starts_with($n,'/'))
+            ||preg_match('~(?:\A|/)\.{1,2}(?:/|\z)~D',$n))
+            throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
+        $ancestor=$base;
+        while(!is_dir($ancestor)){
+            if(file_exists($ancestor)||is_link($ancestor)||dirname($ancestor)===$ancestor)
+                throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
+            $ancestor=dirname($ancestor);
+        }
+        $real=realpath($ancestor);
+        if($real===false||is_link($ancestor)||$normalize($real)!==$normalize($ancestor))
+            throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
+        // Compare planned and resolved public roots before any mkdir.
         foreach([public_path(),config('filesystems.disks.public.root')] as $public){
             if(!is_string($public)||$public==='')continue;
-            $pub=realpath($public)?:$public;
-            if($inside($canonical,$pub)||$inside($pub,$canonical))
-                throw new RuntimeException('PI_ARCHIVE_PUBLIC_ROOT_HOLD');
+            foreach(array_unique([$public,realpath($public)?:$public]) as $pub)
+                if($inside($base,$pub)||$inside($pub,$base))
+                    throw new RuntimeException('PI_ARCHIVE_PUBLIC_ROOT_HOLD');
         }
+        if(!is_dir($base)&&(!$create||!mkdir($base,0700,true)))
+            throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+        $canonical=realpath($base);
+        if($canonical===false||$normalize($canonical)!==$normalize($base))
+            throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
         $root=$canonical;
         foreach([$backup?'document-evidence-backups':'document-evidence',hash('sha256',(string)$r->user()->tenant_id)] as $part){
             $next=$root.DIRECTORY_SEPARATOR.$part;
@@ -73,9 +91,9 @@ final class DocumentEvidenceArchiveController extends Controller
         abort_if($ext==='pdf'&&!isset($v['pdf_pages']),422);
         $scope=$v['extraction_scope']??'NATIVE_DEFAULT';
         abort_if($scope==='HTML_TABLES'&&!in_array($ext,['html','htm'],true),422);
-        $root=$this->root($r);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
         try{
             [$limit,$warning]=$this->capacityPolicy();
+            $root=$this->root($r,false,true);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
             $size=$r->file('file')->getSize();
             if(!is_int($size)||$size<0)throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
             $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s,$scope):array{
@@ -145,7 +163,10 @@ final class DocumentEvidenceArchiveController extends Controller
     {
         abort_unless($r->user()->role==='institution_admin',403);
         try{
-            [$limit,$warning]=$this->capacityPolicy(true);$source=$this->root($r);$destination=$this->root($r,true);
+            [$limit,$warning]=$this->capacityPolicy(true);$source=$this->root($r);
+            // Verify before creating destination namespaces. copyDocument
+            // independently rechecks integrity before copying staged bytes.
+            $s->inspectDocument($source,$id);$destination=$this->root($r,true,true);
             return response()->json($s->withArchiveCapacity($destination,$limit,$warning,0,
                 fn(callable $reserve)=>$s->copyDocument($source,$destination,$id,$reserve)))->header('Cache-Control','private, no-store');
         }
@@ -156,7 +177,8 @@ final class DocumentEvidenceArchiveController extends Controller
     {
         abort_unless($r->user()->role==='institution_admin',403);
         try{
-            [$limit,$warning]=$this->capacityPolicy();$source=$this->root($r,true);$destination=$this->root($r);
+            [$limit,$warning]=$this->capacityPolicy();$source=$this->root($r,true);
+            $s->inspectDocument($source,$id);$destination=$this->root($r,false,true);
             return response()->json($s->withArchiveCapacity($destination,$limit,$warning,0,
                 fn(callable $reserve)=>$s->copyDocument($source,$destination,$id,$reserve)))->header('Cache-Control','private, no-store');
         }

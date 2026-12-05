@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05 source package qualified; PR81 draft. Resolve maintained patched Windows renderer (PDFium alternative regressed1/6, not adopted), then owner worker/ACL/quota/retention/rights/malware/independent encrypted recovery policies and protected acceptance. No M06 or admission promotion.",
+  "active_priority": "Handoff b4c6e7eb all observed CI PASS. Qualify all archive read paths no namespace creation, planned private-path guard and copy source preverification. Renderer external security HOLD unchanged; no unsupported distribution or owner mutation. Operational policy/worker/security/DR remain open.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -981,6 +981,64 @@
         "writes": "NONE",
         "owner_mutation": "NONE",
         "production_admission": "DENIED"
+      },
+      "latest_handoff_ci": {
+        "source": "b4c6e7eb560e1bb643fba325eecf8e65e58655da",
+        "regression": {
+          "run": 47533518977,
+          "linux": {
+            "tests": 301,
+            "assertions": 2197
+          },
+          "windows": {
+            "tests": 301,
+            "assertions": 2190,
+            "skipped": 1
+          },
+          "state": "PASS",
+          "staging": "PASS_BOTH_OS"
+        },
+        "pr_checks": [
+          47533522217,
+          47533522352,
+          47533522367,
+          47533522288,
+          47533522282
+        ],
+        "pr_checks_state": "ALL_FIVE_SUCCESS_AT_OBSERVATION",
+        "draft_pr": 81,
+        "merge": false
+      },
+      "renderer_recheck": {
+        "date": "2026-12-05",
+        "state": "EXTERNAL_PACKAGE_SECURITY_HOLD_RETAINED",
+        "sources": [
+          {
+            "url": "https://poppler.pages.freedesktop.org/poppler-web-page/",
+            "observation": "26.12 upstream signed source, released Dec3; not a supported Windows binary receipt"
+          },
+          {
+            "url": "https://packages.debian.org/en/poppler-utils",
+            "observation": "sid26.11.0-3, no fixed evidence for CVE-2026-131846 from tracker"
+          },
+          {
+            "url": "https://security-tracker.debian.org/tracker/CVE-2026-131846",
+            "observation": "No fixed version listed at observation"
+          },
+          {
+            "url": "https://ubuntu.com/security/CVE-2026-131846",
+            "observation": "Needs evaluation or fix deferred in listed supported releases"
+          },
+          {
+            "url": "https://packages.msys2.org/base/mingw-w64-poppler",
+            "observation": "No verified 26.12 fixed Windows distribution located"
+          },
+          {
+            "url": "https://anaconda.org/channels/conda-forge/packages/poppler/files",
+            "observation": "No verified fixed Win64 package located"
+          }
+        ],
+        "decision": "No unsafe substitution, no WSL/VM installation, no ad hoc build, no promotion of old renderer. Continue independent archive hardening; no universal assertion of package unavailability."
       }
     },
     "m04_cross_document_archive_regression": {

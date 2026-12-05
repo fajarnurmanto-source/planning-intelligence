@@ -1,3 +1,9 @@
+# Active checkpoint — Work/Codex handoff reconciled, archive read paths hardened, 5 December 2026 WIB
+
+b4c6e7eb SEC47533518977 PASS Linux301/2197 Windows301/2190 one POSIX skip, hosted49-file staging/rollback PASS; all five PR81 checks SUCCESS on observation, PR remains draft and unmerged. Owner49/49 previous receipt, actual new-dependency p83 6/6, official Renja->Perda 1/1 selected retained. Public renderer recheck: upstream26.12 signed source, Debian sid26.11.0-3 and Ubuntu status no verified second-CVE fix, MSYS2/conda Windows no verified fixed package located. External renderer security HOLD retained. Existing archive controller now defaults all root access to read-only lazy adapter, guards planned public or aliased path before mkdir, explicitly creates only writes after capacity policy, verifies copy source before creating destination and copy still rechecks. Focused missing root/namespace and policy/public-root controls pending CI; exact49-file target pin updated. No protected deployment or owner changes. M01 CLOSED M02–M05 PARTIAL M09 BLOCKED; actual worker/security/scan/ACL/retention/independent DR pending. Numeric0 production DENIED.
+
+--- Previous checkpoint retained ---
+
 # Active checkpoint — integrated document package and draft PR 81, 5 December 2026 WIB
 
 Latest source correction: 7f91d875a8bbdad7c663b82a1b44ea4cc39708e2. A failing reproduction proved Laravel eagerly created the filesystem adapter root during capacity observation. Reuse on-demand lazy_root_creation without changing registered disks; Windows301 tests /2190 assertions, one POSIX skip PASS. Exact49-file controller pin updated. Earlier hosted results remain historical; latest-source CI must be observed on PR81 before claiming hosted PASS. No owner change. Last quota observed14%; final reporting/verification only, hardstop5%.

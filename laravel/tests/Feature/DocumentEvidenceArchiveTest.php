@@ -280,4 +280,41 @@ final class DocumentEvidenceArchiveTest extends TestCase
   $this->getJson('/api/document-evidence/capacity')->assertStatus(503);
   self::assertDirectoryDoesNotExist($root);
  }
+ public function test_all_read_paths_and_missing_copy_source_leave_namespaces_uninitialized():void {
+  $this->setupArchive();
+  $root=sys_get_temp_dir().DIRECTORY_SEPARATOR.'pi-archive-readonly-'.bin2hex(random_bytes(12));
+  $backup=$root.'-backup';
+  Storage::forgetDisk('local');
+  config(['filesystems.disks.local.root'=>$root,'filesystems.disks.qa_backup'=>['driver'=>'local','root'=>$backup],
+      'pi.document_evidence.backup_disk'=>'qa_backup']);
+  $id=str_repeat('A',64);$url='/api/document-evidence/'.$id;
+  try{
+   $this->getJson($url)->assertStatus(409);
+   $this->getJson($url.'?replay=1')->assertStatus(409);
+   $this->getJson($url.'/original')->assertStatus(409);
+   $this->getJson('/api/document-evidence/capacity')->assertStatus(503);
+   $this->postJson($url.'/backup')->assertStatus(409);
+   $this->postJson($url.'/restore')->assertStatus(409);
+   self::assertFalse(file_exists($root));self::assertFalse(file_exists($backup));
+   // Existing private root alone does not authorize namespace creation.
+   mkdir($root,0700);
+   $this->getJson($url)->assertStatus(409);
+   $this->getJson($url.'/original')->assertStatus(409);
+   $this->postJson($url.'/backup')->assertStatus(409);
+   self::assertSame(['.','..'],scandir($root));self::assertFalse(file_exists($backup));
+  }finally{if(is_dir($root))rmdir($root);}
+ }
+ public function test_invalid_storage_policy_or_public_root_never_creates_planned_directory():void {
+  $this->setupArchive();
+  $root=sys_get_temp_dir().DIRECTORY_SEPARATOR.'pi-archive-policy-'.bin2hex(random_bytes(12));
+  Storage::forgetDisk('local');
+  config(['filesystems.disks.local.root'=>$root,'pi.document_evidence.archive_quota_bytes'=>null]);
+  $this->upload()->assertStatus(503);
+  self::assertFalse(file_exists($root));
+  $public=public_path('pi-archive-reject-'.bin2hex(random_bytes(12)));
+  config(['filesystems.disks.local.root'=>$public,'pi.document_evidence.archive_quota_bytes'=>134217728]);
+  $this->upload()->assertStatus(503);
+  self::assertFalse(file_exists($public));
+ }
+
 }

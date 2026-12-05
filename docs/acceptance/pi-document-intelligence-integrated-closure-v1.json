@@ -208,10 +208,10 @@
     "owner_worker_binding": "OWNER_ISOLATED_CLI_BINDING_AND_RASTER_PASS_DURABLE_WORKER_SECURITY_HOLD",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
-    "archive_capacity_observation": "OWNER_READ_ONLY_OBSERVED_NO_POLICY_APPROVAL",
+    "archive_capacity_observation": "ALL_READ_PATHS_NO_NAMESPACE_CREATION_SOURCE_CANDIDATE",
     "owner_package_scope": "ACTUAL_READ_ONLY_OWNER49_OF49_RECONCILED_PREVIOUS48_RECEIPT_RETAINED",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "PASS_FINAL_LAZY_ADAPTER_SOURCE_47533264386_BOTH_OS",
+    "owner_package_staging": "CURRENT_TARGET_RECHECK_REQUIRED_PRIOR_49_FILE_HOSTED_PASS",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
@@ -952,7 +952,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
+    "source_candidate": "b4c6e7eb560e1bb643fba325eecf8e65e58655da",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -970,8 +970,8 @@
         "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "532052deb65b3d88598e843e1d7c7d66b81ac77f",
-        "target_bytes": 12598,
+        "target_git_blob": "e22cd83b770ab722dbe3cb846f463001a6d77a2a",
+        "target_bytes": 13944,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "NOT_MEASURED"
@@ -1508,7 +1508,7 @@
       "current_candidate_pin_check": "PASS49_OF49_BOTH_OS_47533264386"
     },
     "rehearsal": {
-      "state": "PASS_HOSTED_CORRECTED_OWNER_PREDECESSOR",
+      "state": "CURRENT_TARGET_RECHECK_REQUIRED",
       "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover.",
       "receipt": {
         "source": "c06b02c9372b45fa63538945e92de9a5ff33274f",
@@ -1604,7 +1604,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "CAPACITY_OBSERVATION_LAZY_LARAVEL_ADAPTER_ROOT",
+    "target_scope_revision": "CURRENT_49_FILE_TARGET_PINS_ALL_ARCHIVE_READ_PATHS_NO_MUTATION_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1882,12 +1882,69 @@
         "writes": "NONE",
         "owner_mutation": "NONE",
         "production_admission": "DENIED"
+      },
+      "latest_handoff_ci": {
+        "source": "b4c6e7eb560e1bb643fba325eecf8e65e58655da",
+        "regression": {
+          "run": 47533518977,
+          "linux": {
+            "tests": 301,
+            "assertions": 2197
+          },
+          "windows": {
+            "tests": 301,
+            "assertions": 2190,
+            "skipped": 1
+          },
+          "state": "PASS",
+          "staging": "PASS_BOTH_OS"
+        },
+        "pr_checks": [
+          47533522217,
+          47533522352,
+          47533522367,
+          47533522288,
+          47533522282
+        ],
+        "pr_checks_state": "ALL_FIVE_SUCCESS_AT_OBSERVATION",
+        "draft_pr": 81,
+        "merge": false
+      },
+      "renderer_recheck": {
+        "date": "2026-12-05",
+        "state": "EXTERNAL_PACKAGE_SECURITY_HOLD_RETAINED",
+        "sources": [
+          {
+            "url": "https://poppler.pages.freedesktop.org/poppler-web-page/",
+            "observation": "26.12 upstream signed source, released Dec3; not a supported Windows binary receipt"
+          },
+          {
+            "url": "https://packages.debian.org/en/poppler-utils",
+            "observation": "sid26.11.0-3, no fixed evidence for CVE-2026-131846 from tracker"
+          },
+          {
+            "url": "https://security-tracker.debian.org/tracker/CVE-2026-131846",
+            "observation": "No fixed version listed at observation"
+          },
+          {
+            "url": "https://ubuntu.com/security/CVE-2026-131846",
+            "observation": "Needs evaluation or fix deferred in listed supported releases"
+          },
+          {
+            "url": "https://packages.msys2.org/base/mingw-w64-poppler",
+            "observation": "No verified 26.12 fixed Windows distribution located"
+          },
+          {
+            "url": "https://anaconda.org/channels/conda-forge/packages/poppler/files",
+            "observation": "No verified fixed Win64 package located"
+          }
+        ],
+        "decision": "No unsafe substitution, no WSL/VM installation, no ad hoc build, no promotion of old renderer. Continue independent archive hardening; no universal assertion of package unavailability."
       }
     },
     "current_candidate": {
-      "source": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
-      "scope_files": 49,
-      "qualification": "PASS_HOSTED301_LINUX2197_WINDOWS2190_ONE_SKIP"
+      "state": "CURRENT_TREE_TARGET_PINS_PENDING_CI",
+      "previous_qualified_source": "b4c6e7eb560e1bb643fba325eecf8e65e58655da"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -2491,6 +2548,37 @@
         "other_pr_checks": "SOURCE_CHECKS_PASS_HISTORICAL_LAUNCHER47533268287_STILL_RUNNING_AT_CHECKPOINT"
       },
       "owner_mutation": "NONE"
+    }
+  },
+  "archive_readonly_path_hardening": {
+    "state": "PENDING_CI",
+    "scope": "All reads, original download, copy source and capacity use lazy adapter and no creation. Explicit writes only create after policy, private-root validation; backup/restore preverify source before destination, copy rechecks. Missing/public root controls. No runtime changes.",
+    "prior_receipt": {
+      "source": "b4c6e7eb560e1bb643fba325eecf8e65e58655da",
+      "regression": {
+        "run": 47533518977,
+        "linux": {
+          "tests": 301,
+          "assertions": 2197
+        },
+        "windows": {
+          "tests": 301,
+          "assertions": 2190,
+          "skipped": 1
+        },
+        "state": "PASS",
+        "staging": "PASS_BOTH_OS"
+      },
+      "pr_checks": [
+        47533522217,
+        47533522352,
+        47533522367,
+        47533522288,
+        47533522282
+      ],
+      "pr_checks_state": "ALL_FIVE_SUCCESS_AT_OBSERVATION",
+      "draft_pr": 81,
+      "merge": false
     }
   }
 }
