@@ -125,7 +125,7 @@ final class PlanningHeaderColumnEvidence
                 elseif(preg_match('/\APRAKIRAAN CAPAIAN TARGET RENJA OPD TAHUN (20\d{2})\z/uD',$label,$m)){
                     $roles['PRAKIRAAN_CAPAIAN_TARGET']=true;$years[$m[1]]=true;
                 }
-                elseif(preg_match('/\AREALISASI(?: CAPAIAN RENJA OPD)?(?: TAHUN 20\d{2})?\z/uD',$label))$roles['REALISASI']=true;
+                elseif(preg_match('/\AREALISASI(?: CAPAIAN RENJA OPD)?(?: (?:TAHUN )?20\d{2})?\z/uD',$label))$roles['REALISASI']=true;
                 if(preg_match('/\(RP\)/u',$label))$units['IDR']=true;
                 if(preg_match('/\A(?:TARGET|REALISASI(?: CAPAIAN RENJA OPD)?)(?: TAHUN)? (20\d{2})\z/uD',$label,$m))$years[$m[1]]=true;
             }

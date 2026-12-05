@@ -48,6 +48,7 @@ jobs:
           assert actual==expected,actual
           assert r['mapped_words']+r['held_words']==r['word_count']
           assert len(r['semantic']['relations'])==4
+          print('PI_RASTER_SEMANTIC_FIXTURE_DIAGNOSTIC='+json.dumps([{k:x.get(k) for k in ('role_candidate','year_candidate','unit_candidate','value_state','state')} for x in r['semantic']['relations']]))
           assert [(x['role_candidate'],x['year_candidate'],x['unit_candidate']) for x in r['semantic']['relations']]==[('TARGET',2026,'LAPORAN'),('REALISASI',2025,'LAPORAN'),('TARGET',2026,'PAKET'),('REALISASI',2025,'PAKET')]
           assert r['semantic']['relations'][2]['value_state']=='EXPLICIT_ZERO_WITH_UNIT_LEXEME'
           assert all(x['state']=='EXPLICIT_HEADER_CONTEXT_CANDIDATE' for x in r['semantic']['relations'])

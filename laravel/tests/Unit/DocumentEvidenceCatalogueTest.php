@@ -335,4 +335,17 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         $this->expectExceptionMessage('PI_RASTER_GRID_PIN_HOLD');$s->reconstructGrid($i);
     }
 
+
+    public function test_raster_header_realisasi_without_tahun_binds_explicit_year_and_unit():void
+    {
+        $header='Realisasi 2025';$id=str_repeat('C',64);
+        $b=(new \App\Services\Pi\Development\PlanningHeaderColumnEvidence)->bindVectorCell(
+            ['column'=>2,'column_end'=>2,'text'=>'10 Laporan','word_ids'=>[str_repeat('D',64)]],
+            [['column'=>2,'column_end'=>2,'text'=>$header,'word_ids'=>[$id]]],
+            [['evidence_id'=>$id,'text'=>$header,'text_sha256'=>strtoupper(hash('sha256',$header))]]);
+        self::assertSame('REALISASI',$b['role_candidate']);self::assertSame(2025,$b['year_candidate']);
+        self::assertSame('LAPORAN',$b['unit_candidate']);self::assertSame('EXPLICIT_HEADER_CONTEXT_CANDIDATE',$b['state']);
+        self::assertNull($b['numeric_value']);
+    }
+
 }
