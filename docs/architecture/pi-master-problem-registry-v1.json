@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Reuse and verify prior isolated QA dependency set in scoped CLI, no global changes; qualify archive positive integration fixture and corrected predecessor rehearsal. Actual protected worker/package security, storage/ACL/rights/DR and staging/acceptance remain open. No owner mutation.",
+  "active_priority": "Owner isolated CLI binding match, corrected R107 rehearsal and synthetic cross-document HTTP PASS. Focused p83 WinGet Poppler26.09 actual selected qualification using existing QA, then security and durable worker/ACL/rights/DR protected staging. No repeated passing tests absent changes.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -798,29 +798,48 @@
         "owner_mutation": "NONE_REPORTED",
         "numeric_admission": 0,
         "production_admission": "DENIED"
+      },
+      "visual_qa_reuse_receipt": {
+        "origin": "OWNER_ISOLATED_CLI_RECEIPT_20261205",
+        "context": "ISOLATED_CLI_ONLY",
+        "state": "AVAILABLE_UNQUALIFIED",
+        "exit": 0,
+        "holds": [],
+        "binding": "PHP_PATH_BINDING_MATCH",
+        "qa_file_pins": "MATCH_OWNER_SCRIPT",
+        "python": "3.14.7",
+        "tesseract": "5.5.3.20260724",
+        "poppler": "26.09.0",
+        "packages": {
+          "opencv": "4.10.0.84",
+          "numpy": "2.3.5",
+          "pillow": "12.3.0"
+        },
+        "model_config_pins": "MATCH_OWNER_SCRIPT",
+        "worker": "NOT_ASSESSED",
+        "package_security": "NOT_ASSESSED",
+        "environment_restored": true,
+        "owner_mutation": "NONE_REPORTED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     "m04_cross_document_archive_regression": {
-      "source": "ee1234c6c7c325551ed25707ddf10c301794b049",
-      "run": 47490033012,
+      "source": "5e7ca6011f65e5826a04b18bbd03942919be9f1f",
+      "run": 47491388725,
       "state": "PASS",
       "linux": {
-        "tests": 292,
-        "assertions": 2151
+        "tests": 293,
+        "assertions": 2170
       },
       "windows": {
-        "tests": 292,
-        "assertions": 2144,
+        "tests": 293,
+        "assertions": 2163,
         "skipped": 1
       },
-      "staging": "PASS_BOTH_OS",
-      "browser": {
-        "run": 47490032993,
-        "state": "WORKFLOW_SUCCESS_DETAILS_NOT_RETRIEVED"
-      },
-      "positive_cross_document_api": "NOT_YET_QUALIFIED",
-      "numeric_admission": 0,
-      "production_admission": "DENIED"
+      "staging": "PASS_CORRECTED_R107_PREDECESSOR_BOTH_OS",
+      "synthetic_archive_positive": "PASS",
+      "real_cross_document_positive": "OPEN"
     }
   },
   "delivery_optimization": {

@@ -200,17 +200,18 @@
     "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
     "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
-    "m04_explicit_reference": "ARCHIVE_POSITIVE_AND_NEGATIVE_INTEGRATION_FIXTURE_PENDING_CI",
-    "owner_worker_binding": "OWNER_CLI_DEPENDENCY_HOLD_EXISTING_ISOLATED_QA_REUSE_PRECHECK",
+    "m04_explicit_reference": "PASS_SYNTHETIC_ARCHIVE_POSITIVE_NEGATIVE_ENDPOINT_REAL_CROSS_DOCUMENT_OPEN",
+    "owner_worker_binding": "OWNER_ISOLATED_CLI_BINDING_MATCH_DURABLE_WORKER_SECURITY_AND_RASTER_OPEN",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "HOSTED_REGRESSION_PASS_OWNER_POLICY_OPEN",
     "owner_package_scope": "OWNER_RECEIPTS_RECONCILED_48_OF_48_RECHECK_BEFORE_WRITES",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "HOSTED_PRIOR_SCOPE_PASS_CORRECTED_PREDECESSOR_REHEARSAL_PENDING",
+    "owner_package_staging": "PASS_HOSTED_CORRECTED_R107_PREDECESSOR_OWNER_PROTECTED_OPEN",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
-    "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN"
+    "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
+    "owner_isolated_raster_requalification": "QA_SCRIPT_SOURCE_CANDIDATE_NOT_EXECUTED"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -1477,7 +1478,7 @@
       }
     },
     "rehearsal": {
-      "state": "CORRECTED_OWNER_PREDECESSOR_REHEARSAL_PENDING",
+      "state": "PASS_HOSTED_CORRECTED_OWNER_PREDECESSOR",
       "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover.",
       "receipt": {
         "source": "c06b02c9372b45fa63538945e92de9a5ff33274f",
@@ -1544,6 +1545,23 @@
         "positive_cross_document_api": "NOT_YET_QUALIFIED",
         "numeric_admission": 0,
         "production_admission": "DENIED"
+      },
+      "corrected_predecessor_receipt": {
+        "source": "5e7ca6011f65e5826a04b18bbd03942919be9f1f",
+        "run": 47491388725,
+        "state": "PASS",
+        "linux": {
+          "tests": 293,
+          "assertions": 2170
+        },
+        "windows": {
+          "tests": 293,
+          "assertions": 2163,
+          "skipped": 1
+        },
+        "staging": "PASS_CORRECTED_R107_PREDECESSOR_BOTH_OS",
+        "synthetic_archive_positive": "PASS",
+        "real_cross_document_positive": "OPEN"
       }
     },
     "target_scope_revision": "QUALIFIED_RUNTIME_SOURCE_EE1234C6",
@@ -1628,6 +1646,30 @@
         "pillow": "12.3.0_IMPORTED_UNQUALIFIED",
         "prior_isolated_qa": "qualification/core-completion-20261205/windows/probe-isolated-qa.json",
         "reuse_plan": "Observe existing temporary QA Python3 alias, installed Tesseract and pinned tessdata, scoped PATH/TESSDATA_PREFIX restored after CLI probe; no global writes or installs. Prefer consistent observed WinGet Poppler 26.09; prior QA renderer differs, requalify affected raster scope before approval. Temporary QA not durable worker. Full binary/package security and durable protected binding still open.",
+        "owner_mutation": "NONE_REPORTED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "visual_qa_reuse_receipt": {
+        "origin": "OWNER_ISOLATED_CLI_RECEIPT_20261205",
+        "context": "ISOLATED_CLI_ONLY",
+        "state": "AVAILABLE_UNQUALIFIED",
+        "exit": 0,
+        "holds": [],
+        "binding": "PHP_PATH_BINDING_MATCH",
+        "qa_file_pins": "MATCH_OWNER_SCRIPT",
+        "python": "3.14.7",
+        "tesseract": "5.5.3.20260724",
+        "poppler": "26.09.0",
+        "packages": {
+          "opencv": "4.10.0.84",
+          "numpy": "2.3.5",
+          "pillow": "12.3.0"
+        },
+        "model_config_pins": "MATCH_OWNER_SCRIPT",
+        "worker": "NOT_ASSESSED",
+        "package_security": "NOT_ASSESSED",
+        "environment_restored": true,
         "owner_mutation": "NONE_REPORTED",
         "numeric_admission": 0,
         "production_admission": "DENIED"
@@ -1903,8 +1945,25 @@
       "production_admission": "DENIED"
     },
     "positive_fixture": {
-      "state": "PENDING_CI",
-      "scope": "Synthetic valid PDF bytes with independently supplied deterministic native text catalogue, same-tenant unique and ambiguous relation, foreign/missing/tampered target HOLD, source preserved; not PDF extraction or actual official cross-document qualification."
+      "state": "PASS_BOTH_OS_47491388725",
+      "scope": "Synthetic valid PDF bytes with independently supplied deterministic native text catalogue, same-tenant unique and ambiguous relation, foreign/missing/tampered target HOLD, source preserved; not PDF extraction or actual official cross-document qualification.",
+      "receipt": {
+        "source": "5e7ca6011f65e5826a04b18bbd03942919be9f1f",
+        "run": 47491388725,
+        "state": "PASS",
+        "linux": {
+          "tests": 293,
+          "assertions": 2170
+        },
+        "windows": {
+          "tests": 293,
+          "assertions": 2163,
+          "skipped": 1
+        },
+        "staging": "PASS_CORRECTED_R107_PREDECESSOR_BOTH_OS",
+        "synthetic_archive_positive": "PASS",
+        "real_cross_document_positive": "OPEN"
+      }
     }
   }
 }
