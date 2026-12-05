@@ -249,7 +249,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Handoff b4c6e7eb all observed CI PASS. Qualify all archive read paths no namespace creation, planned private-path guard and copy source preverification. Renderer external security HOLD unchanged; no unsupported distribution or owner mutation. Operational policy/worker/security/DR remain open.",
+  "active_priority": "Resolve renderer via maintained Linux backport candidate isolated qualification; protected document scope49 PASS retained. Independent M06 source-only year/version resolver hardening pending CI, not formal milestone transition. Owner operational/security/DR approval open.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -1039,6 +1039,30 @@
           }
         ],
         "decision": "No unsafe substitution, no WSL/VM installation, no ad hoc build, no promotion of old renderer. Continue independent archive hardening; no universal assertion of package unavailability."
+      },
+      "renderer_backport_candidate": {
+        "state": "MAINTAINED_LINUX_BACKPORT_CANDIDATE_NOT_ACQUIRED_OR_QUALIFIED",
+        "distribution": "openEuler 24.03 LTS SP4 x86_64",
+        "candidate": "poppler and poppler-utils 23.12.0-17.oe2403sp4",
+        "evidence": [
+          {
+            "advisory": "OESA-2026-4917",
+            "url": "https://osv.dev/vulnerability/OESA-2026-4917",
+            "cve": "CVE-2026-107705",
+            "fixed": "23.12.0-16.oe2403sp4"
+          },
+          {
+            "advisory": "OESA-2026-5109",
+            "url": "https://osv.dev/vulnerability/OESA-2026-5109",
+            "cve": "CVE-2026-131846",
+            "fixed": "23.12.0-17.oe2403sp4"
+          },
+          {
+            "url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP4/update/x86_64/Packages/",
+            "observation": "Both 17-series packages listed Nov26"
+          }
+        ],
+        "limits": "Distribution advisories specific to Linux RPM; not transferable to Windows. No package signature, binary acquisition, current full dependency audit, OCR benchmark or protected Windows execution proven. Hosted isolated qualification is next; no second permanent Laravel runtime, no owner WSL/container install, no production security promotion."
       }
     },
     "m04_cross_document_archive_regression": {
@@ -1104,6 +1128,37 @@
         },
         "owner_mutation": "NONE"
       }
+    },
+    "archive_readonly_path_hardening": {
+      "source": "28265661f01388340eb9a1f4756b4a7fc74cfe97",
+      "regression": {
+        "run": 47534177149,
+        "linux": {
+          "tests": 303,
+          "assertions": 2214
+        },
+        "windows": {
+          "tests": 303,
+          "assertions": 2207,
+          "skipped": 1
+        },
+        "state": "PASS",
+        "staging": "PASS_BOTH_OS"
+      },
+      "browser": {
+        "run": 47534177104,
+        "state": "SUCCESS"
+      },
+      "scope": 49
+    },
+    "m06_source_only": {
+      "state": "SOURCE_ONLY_DEPENDENCY_INDEPENDENT_PREPARATION_PENDING_CI",
+      "scope": "Existing AffairFirstNomenclature selects exact same-year record before version resolution; multiple same-year versions HOLD without first-row precedence; wrong-year exact/prefix no match or sectoral discovery; longest same-year prefix candidate only. No taxonomy source acquisition, legal or national-master admission.",
+      "files": [
+        "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php",
+        "laravel/tests/Unit/PiAffairsNomenclatureTest.php"
+      ],
+      "document_package_scope": "EXCLUDED_FROM_CURRENT_49_FILE_PROTECTED_DOCUMENT_PACKAGE; NO DEPLOYMENT OR M06 CLOSURE"
     }
   },
   "delivery_optimization": {

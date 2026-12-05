@@ -208,15 +208,15 @@
     "owner_worker_binding": "OWNER_ISOLATED_CLI_BINDING_AND_RASTER_PASS_DURABLE_WORKER_SECURITY_HOLD",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
-    "archive_capacity_observation": "ALL_READ_PATHS_NO_NAMESPACE_CREATION_SOURCE_CANDIDATE",
+    "archive_capacity_observation": "PASS_ALL_ARCHIVE_READ_PATHS_NO_CREATION_HOSTED_OWNER_POLICY_OPEN",
     "owner_package_scope": "ACTUAL_READ_ONLY_OWNER49_OF49_RECONCILED_PREVIOUS48_RECEIPT_RETAINED",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
-    "owner_package_staging": "CURRENT_TARGET_RECHECK_REQUIRED_PRIOR_49_FILE_HOSTED_PASS",
+    "owner_package_staging": "PASS_49_FILE_SOURCE_28265661_HOSTED_BOTH_OS",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
-    "owner_visual_dependency_security": "TESSERACT_5_5_5_CLOSURE_AND_ACTUAL_OCR_PASS_POPPLER_EXTERNAL_PACKAGE_SECURITY_HOLD",
+    "owner_visual_dependency_security": "WINDOWS_RENDERER_HOLD_LINUX_MAINTAINED_BACKPORT_CANDIDATE_FOUND_NOT_QUALIFIED",
     "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR"
   },
   "next_critical_path": [
@@ -1508,7 +1508,7 @@
       "current_candidate_pin_check": "PASS49_OF49_BOTH_OS_47533264386"
     },
     "rehearsal": {
-      "state": "CURRENT_TARGET_RECHECK_REQUIRED",
+      "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
       "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover.",
       "receipt": {
         "source": "c06b02c9372b45fa63538945e92de9a5ff33274f",
@@ -1940,11 +1940,57 @@
           }
         ],
         "decision": "No unsafe substitution, no WSL/VM installation, no ad hoc build, no promotion of old renderer. Continue independent archive hardening; no universal assertion of package unavailability."
+      },
+      "renderer_backport_candidate": {
+        "state": "MAINTAINED_LINUX_BACKPORT_CANDIDATE_NOT_ACQUIRED_OR_QUALIFIED",
+        "distribution": "openEuler 24.03 LTS SP4 x86_64",
+        "candidate": "poppler and poppler-utils 23.12.0-17.oe2403sp4",
+        "evidence": [
+          {
+            "advisory": "OESA-2026-4917",
+            "url": "https://osv.dev/vulnerability/OESA-2026-4917",
+            "cve": "CVE-2026-107705",
+            "fixed": "23.12.0-16.oe2403sp4"
+          },
+          {
+            "advisory": "OESA-2026-5109",
+            "url": "https://osv.dev/vulnerability/OESA-2026-5109",
+            "cve": "CVE-2026-131846",
+            "fixed": "23.12.0-17.oe2403sp4"
+          },
+          {
+            "url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP4/update/x86_64/Packages/",
+            "observation": "Both 17-series packages listed Nov26"
+          }
+        ],
+        "limits": "Distribution advisories specific to Linux RPM; not transferable to Windows. No package signature, binary acquisition, current full dependency audit, OCR benchmark or protected Windows execution proven. Hosted isolated qualification is next; no second permanent Laravel runtime, no owner WSL/container install, no production security promotion."
       }
     },
     "current_candidate": {
-      "state": "CURRENT_TREE_TARGET_PINS_PENDING_CI",
-      "previous_qualified_source": "b4c6e7eb560e1bb643fba325eecf8e65e58655da"
+      "state": "HOSTED_QUALIFIED_DOCUMENT_SOURCE_SCOPE",
+      "source": "28265661f01388340eb9a1f4756b4a7fc74cfe97",
+      "receipt": {
+        "source": "28265661f01388340eb9a1f4756b4a7fc74cfe97",
+        "regression": {
+          "run": 47534177149,
+          "linux": {
+            "tests": 303,
+            "assertions": 2214
+          },
+          "windows": {
+            "tests": 303,
+            "assertions": 2207,
+            "skipped": 1
+          },
+          "state": "PASS",
+          "staging": "PASS_BOTH_OS"
+        },
+        "browser": {
+          "run": 47534177104,
+          "state": "SUCCESS"
+        },
+        "scope": 49
+      }
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -2551,7 +2597,7 @@
     }
   },
   "archive_readonly_path_hardening": {
-    "state": "PENDING_CI",
+    "state": "PASS_HOSTED_BOTH_OS_AND_BROWSER",
     "scope": "All reads, original download, copy source and capacity use lazy adapter and no creation. Explicit writes only create after policy, private-root validation; backup/restore preverify source before destination, copy rechecks. Missing/public root controls. No runtime changes.",
     "prior_receipt": {
       "source": "b4c6e7eb560e1bb643fba325eecf8e65e58655da",
@@ -2579,6 +2625,37 @@
       "pr_checks_state": "ALL_FIVE_SUCCESS_AT_OBSERVATION",
       "draft_pr": 81,
       "merge": false
+    },
+    "receipt": {
+      "source": "28265661f01388340eb9a1f4756b4a7fc74cfe97",
+      "regression": {
+        "run": 47534177149,
+        "linux": {
+          "tests": 303,
+          "assertions": 2214
+        },
+        "windows": {
+          "tests": 303,
+          "assertions": 2207,
+          "skipped": 1
+        },
+        "state": "PASS",
+        "staging": "PASS_BOTH_OS"
+      },
+      "browser": {
+        "run": 47534177104,
+        "state": "SUCCESS"
+      },
+      "scope": 49
     }
+  },
+  "next_package_source_only": {
+    "state": "SOURCE_ONLY_DEPENDENCY_INDEPENDENT_PREPARATION_PENDING_CI",
+    "scope": "Existing AffairFirstNomenclature selects exact same-year record before version resolution; multiple same-year versions HOLD without first-row precedence; wrong-year exact/prefix no match or sectoral discovery; longest same-year prefix candidate only. No taxonomy source acquisition, legal or national-master admission.",
+    "files": [
+      "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php",
+      "laravel/tests/Unit/PiAffairsNomenclatureTest.php"
+    ],
+    "document_package_scope": "EXCLUDED_FROM_CURRENT_49_FILE_PROTECTED_DOCUMENT_PACKAGE; NO DEPLOYMENT OR M06 CLOSURE"
   }
 }
