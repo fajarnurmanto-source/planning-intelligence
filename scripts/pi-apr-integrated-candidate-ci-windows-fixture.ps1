@@ -5,13 +5,25 @@ $ErrorActionPreference='Stop'
 if($env:GITHUB_ACTIONS -cne 'true' -or -not $env:RUNNER_TEMP){throw 'PI_APR_INTEGRATED_FIXTURE_CI_ONLY'}
 . (Join-Path $PSScriptRoot 'pi-apr-integrated-release-contract.ps1')
 $executor=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$pin=([string](& git -C $executor rev-parse HEAD)).Trim()
+$executorPin=([string](& git -C $executor rev-parse HEAD)).Trim()
+# Rehearse the immutable November release payload, not a later product tree.
+# Current Document Intelligence source has its own exact 48-file package rehearsal.
+$pin='70449645eaf18ed27d2e14f0fd41c280c28be981'
 $source=Join-Path $env:RUNNER_TEMP ('pi-integrated-release-'+[guid]::NewGuid().ToString('N'))
 & git -C $executor worktree add --detach $source $pin
 if($LASTEXITCODE -ne 0){throw 'PI_APR_INTEGRATED_FIXTURE_CHECKOUT_HOLD'}
 $manifestPath=Join-Path $source 'docs\acceptance\pi-integrated-release-manifest-20261128.json'
 $manifestSha=(Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash
 $contract=Get-PiAprIntegratedRelease -Repo $source -Commit $pin -ExpectedManifestSha $manifestSha
+$executorTree=([string](& git -C $executor rev-parse ($executorPin+':laravel'))).Trim()
+if($LASTEXITCODE -ne 0){throw 'PI_APR_INTEGRATED_FIXTURE_EXECUTOR_TREE_HOLD'}
+if($executorTree -cne $contract.Manifest.candidate_laravel_tree){
+ try{
+  Get-PiAprIntegratedRelease -Repo $executor -Commit $executorPin -ExpectedManifestSha $manifestSha|Out-Null
+  throw 'PI_APR_INTEGRATED_FIXTURE_NEW_TREE_ACCEPTED'
+ }catch{if($_.Exception.Message -cne 'PI_APR_INTEGRATED_PRODUCT_TREE_DRIFT_HOLD'){throw}}
+ Write-Output 'PI_APR_INTEGRATED_LATER_PRODUCT_TREE_REJECTED=PASS'
+}
 $fixture=Join-Path $env:RUNNER_TEMP ('pi-integrated-fixture-'+[guid]::NewGuid().ToString('N'))
 $root=Join-Path $fixture 'laravel';$launcher=Join-Path $fixture 'launcher'
 New-Item -ItemType Directory -Path $root,$launcher -Force|Out-Null

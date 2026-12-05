@@ -27,7 +27,7 @@ async function startChrome(){
   let stderr=''
   let spawnError=false
   spawned=spawn(chrome,[
-  '--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
+  '--headless=new','--disable-gpu','--disable-dev-shm-usage',
   '--no-first-run','--disable-background-networking','--disable-extensions',
   '--remote-allow-origins=*','--remote-debugging-port=0',
   '--user-data-dir='+profile,'--window-size=1440,900','about:blank',
@@ -460,11 +460,11 @@ try{
   for(const mobile of [false,true]){
     await pxtCheck('/regulatory-sources-r70b.html',mobile)
     await until("document.querySelector('#r70b-sources')?.getAttribute('aria-busy')==='false'",'PXT_EVIDENCE_READY')
-    const state=await evalPage("({cards:document.querySelectorAll('.r70b-item').length,state:document.querySelector('#r70b-state').textContent,verified:document.querySelector('#r70b-verified').textContent,pdfs:document.querySelectorAll('.r70b-actions a[href*=\"/api/qa-regulatory-r70b/pdf\"]').length,notice:document.querySelector('.notice').textContent})")
+    const state=await evalPage("({cards:document.querySelectorAll('#r70b-sources .r70b-item').length,state:document.querySelector('#r70b-state').textContent,verified:document.querySelector('#r70b-verified').textContent,pdfs:document.querySelectorAll('#r70b-sources .r70b-actions a[href*=\"/api/qa-regulatory-r70b/pdf\"]').length,notice:document.querySelector('.notice').textContent})")
     if(state.cards===7){
       assert.equal(Number(state.verified),state.pdfs)
       assert.match(state.state,/Pemeriksaan hukum dan angka tetap ditahan/)
-      assert.ok(await evalPage("Array.from(document.querySelectorAll('.r70b-provenance')).every(e=>!e.open)"))
+      assert.ok(await evalPage("Array.from(document.querySelectorAll('#r70b-sources .r70b-provenance')).every(e=>!e.open)"))
     }else{
       assert.equal(state.cards,0);assert.equal(state.verified,'—');assert.equal(state.pdfs,0)
       assert.match(state.state,/belum dapat diperiksa|Akses daftar sumber tidak diberikan/)
