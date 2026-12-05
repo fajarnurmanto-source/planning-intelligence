@@ -22,6 +22,7 @@ final class PdfNumberedTableGeometry
         $results=[];$total=0;$mapped=0;$holds=0;
         foreach($inventory['pages'] as $i=>$p){
             if($p['page']!==$first+$i||!is_array($p['words']))throw new RuntimeException('PI_GEOMETRY_PAGE_HOLD');
+            $seen=[];
             foreach($p['words'] as $j=>$word){
                 $loc='pdf#page='.($first+$i).'/word='.($j+1);
                 $b=$word['box']??null;
@@ -32,11 +33,11 @@ final class PdfNumberedTableGeometry
                 foreach($b as $v)if(!is_numeric($v)||!is_finite((float)$v))throw new RuntimeException('PI_GEOMETRY_BOX_HOLD');
                 if($b[0]<-1||$b[1]<-1||$b[2]>$p['width']+1||$b[3]>$p['height']+1||$b[2]<=$b[0]||$b[3]<=$b[1])
                     throw new RuntimeException('PI_GEOMETRY_BOX_HOLD');
+                $key=json_encode($b,JSON_THROW_ON_ERROR);
+                if(isset($seen[$key]))$p['state']='OVERLAP_REVIEW_REQUIRED';
+                $seen[$key]=true;
                 if(++$total>250000)throw new RuntimeException('PI_GEOMETRY_LIMIT_HOLD');
             }
-            // Never trust a supplied candidate state over the raw geometry.
-            $flags=PdfCoordinateEvidence::reviewFlags($p['words']);
-            if($flags['state']!=='GEOMETRY_CANDIDATE')$p['state']=$flags['state'];
             $r=$this->page($p);
             $mapped+=$r['mapped_words'];$holds+=$r['held_words'];
             $results[]=$r;

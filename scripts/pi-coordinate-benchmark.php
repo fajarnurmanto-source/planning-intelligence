@@ -16,6 +16,16 @@ try{
     if($g['state']!=='CANDIDATE_ONLY'){
         echo json_encode($g,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT).PHP_EOL;exit(3);
     }
+    // Unqualified heuristic must never mutate the existing benchmark baseline.
+    $overlapDiagnostics=[];
+    foreach($g['pages'] as $nativePage){
+        $diag=PdfCoordinateEvidence::overlapDiagnostic($nativePage['words']);
+        if($diag['observed_pairs']>0||!$diag['complete']){
+            $entry=['page'=>$nativePage['page']]+$diag;
+            $overlapDiagnostics[]=$entry;
+            fwrite(STDERR,'PI_GEOMETRY_OVERLAP_DIAGNOSTIC='.json_encode($entry,JSON_THROW_ON_ERROR).PHP_EOL);
+        }
+    }
     $r=(new PdfNumberedTableGeometry)->reconstruct($g);
     $summary=[];$money=[];$vectorAttempts=[];$diagnostics=[];$crossPage=[];$previous=null;$supplementIds=[];$extraMoney=[];$samePage=[];
     $continuation=new \App\Services\Pi\Development\PdfCrossPageContinuation;
@@ -84,7 +94,7 @@ try{
     if(count($supplementIds)>$r['held_words'])throw new RuntimeException('PI_CROSS_PAGE_GLOBAL_DENOMINATOR_HOLD');
     $reconciliation=$continuation->reconcile($diagnostics,array_merge($crossPage,$samePage));
     $receipt=['schema'=>'PI_COORDINATE_BENCHMARK_V1','source_sha256'=>$sha,'physical_pages'=>$g['physical_pages'],'document_physical_pages'=>$pages,'first_page'=>$g['first_page'],'last_page'=>$g['last_page'],'engine'=>$g['engine'],
-        'attempts'=>$g['attempts'],'vector_attempts'=>$vectorAttempts,'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
+        'overlap_diagnostics'=>$overlapDiagnostics,'attempts'=>$g['attempts'],'vector_attempts'=>$vectorAttempts,'word_count'=>$r['word_count'],'mapped_words'=>$r['mapped_words'],'held_words'=>$r['held_words'],
         'vector_diagnostics'=>$diagnostics,'candidate_money_cells'=>count($money),'money_candidates'=>$money,'page_summary'=>$summary,'semantic_accuracy'=>'NOT_ASSESSED',
         'cross_page_scope_reconciliation'=>$reconciliation,
         'same_page_placeholder_supplement'=>$samePage,

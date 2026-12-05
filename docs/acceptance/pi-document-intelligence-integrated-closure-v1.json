@@ -193,7 +193,8 @@
     "archive_hardening": "HOSTED_POSIX_AND_WINDOWS_REGRESSION_PASS_ACL_OWNER_OPEN",
     "archive_real_browser": "PASS_HOSTED_METRO_ORIGINAL_UPLOAD_DOWNLOAD_REPLAY_BACKUP_RESTORE",
     "structured_real_formats": "PASS_CSV49_TSV56_JSON26_XML26",
-    "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS"
+    "m02_edge_controls": "PASS_BOUNDED_ENCODING_AND_EXACT_COLOCATION_CONTROLS",
+    "m02_nonidentical_overlap": "REGRESSION_FOUND_BLOCKING_HEURISTIC_WITHDRAWN_RECOVERY_PENDING"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -683,6 +684,28 @@
       "M01 existing reference resolution and fallback evidence reused, not claimed new legal/reference semantics.",
       "Required protected Windows worker binding, dependency security/rights and operational acceptance not executed; package M02–M05 still open."
     ],
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "m02_nonidentical_overlap_attempt": {
+    "source": "770372113fe29ebd0823acc502cb4c1cf3fb9a5d",
+    "regression": {
+      "run": 47474463371,
+      "state": "SUCCESS"
+    },
+    "raster": {
+      "run": 47474463350,
+      "state": "SUCCESS"
+    },
+    "renja": {
+      "run": 47474463342,
+      "state": "FAIL",
+      "anchors": 161,
+      "slots": 322,
+      "required_anchors": 173,
+      "required_slots": 346
+    },
+    "disposition": "Restore previous page/table admission; diagnostic only; new CI and recovery pending. No closure credit.",
     "numeric_admission": 0,
     "production_admission": "DENIED"
   }

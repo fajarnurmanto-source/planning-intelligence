@@ -9,7 +9,6 @@ final class PdfVectorTableGeometry
     {
         $n=count($page['words']);$hold=static fn($reason)=>['page'=>$page['page'],'state'=>'HOLD','reason'=>$reason,'mapped_words'=>0,'held_words'=>$n,'bands'=>[]];
         if($page['state']!=='GEOMETRY_CANDIDATE'||$grid['state']!=='GRID_CANDIDATE'||$n>5000)return $hold('VECTOR_NOT_QUALIFIED');
-        if(PdfCoordinateEvidence::reviewFlags($page['words'])['state']!=='GEOMETRY_CANDIDATE')return $hold('VECTOR_NOT_QUALIFIED');
         $rect=$grid['rectangles'];$cells=[];$held=[];$wordDiagnostics=[];
         foreach($page['words'] as $w){
             $b=$w['box'];$hits=[];

@@ -1,3 +1,9 @@
+# Active checkpoint — recover real Renja regression, 5 December 2026 WIB
+
+77037211 exact push regression47474463371 Linux/Windows SUCCESS and raster47474463350 SUCCESS, but pinned Renja47474463342 FAILED: 161 anchors/322 slots vs 173/346 baseline; broad 70% nonidentical overlap page veto was overbroad. Restore prior qualified e75277bc page admission and table/catalogue behavior exactly; retain bounded nonidentical overlap only as a qualification diagnostic in existing benchmark, with per-page pair IDs/geometry and same-text indicator, no raw text in logs. Existing exact co-location, Unicode replacement, OCR review and admission guards retained. New targeted diagnostic tests; exact-SHA CI and actual baseline recovery PENDING. Do not certify generalized overlap/reading order, do not change acceptance denominator or waive failed run. M02–M05 PARTIAL, M01 CLOSED, M09 BLOCKED. No owner mutation or deployment, numeric0 production DENIED. Next inspect actual pair diagnostics, qualify narrowly scoped controls without sacrificing verified baseline, consolidate remaining source and owner acceptance.
+
+--- Previous checkpoint retained ---
+
 # Active checkpoint — bounded nonidentical PDF overlap candidate, 5 December 2026 WIB
 
 Source-only continuation from e75277bc: existing coordinate review expanded to bounded spatial-bucket nonidentical substantial word overlap (70% of both boxes), explicit resource-limit HOLD, raw preservation, OCR alternate and shared catalogue/numbered/vector table guard. Targeted positive/negative/tamper/legacy tests added. Qualification is PENDING exact-SHA CI and affected real corpus; not a general reading-order/font classifier. All previous evidence retained within unchanged scopes; M02–M05 PARTIAL, M01 CLOSED, M09 BLOCKED; no owner mutation, no M06, numeric0 production DENIED. Continue package gaps after qualification; no premature closure.

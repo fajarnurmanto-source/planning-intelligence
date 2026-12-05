@@ -484,53 +484,33 @@ final class PdfCoordinateEvidenceTest extends TestCase
         (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('REVIEW',$g);
     }
 
-    public function test_shifted_substantial_overlap_is_preserved_and_held():void
+    public function test_nonidentical_overlap_is_bounded_diagnostic_not_page_admission():void
     {
-        $p=new PdfCoordinateEvidence;
-        // Boxes cross spatial-bucket boundary at x=32; unequal coordinates.
-        $g=$p->parse($this->xml([$this->word('100',30,20,20).$this->word('900',32,20,20)]),self::SHA,1);
+        $g=(new PdfCoordinateEvidence)->parse($this->xml([
+            $this->word('100',30,20,20).$this->word('900',32,20,20)
+        ]),self::SHA,1);
         $page=$g['pages'][0];
-        self::assertTrue($page['geometric_overlap_review_required']);
-        self::assertFalse($page['geometry_overlap_scan_limited']);
-        self::assertSame(0,$page['conflicting_colocated_word_count']);
-        self::assertSame('OVERLAP_REVIEW_REQUIRED',$page['state']);
-        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('SHIFTED',$g);
+        $d=PdfCoordinateEvidence::overlapDiagnostic($page['words']);
+        self::assertSame('DIAGNOSTIC_ONLY',$d['state']);
+        self::assertSame(1,$d['observed_pairs']);
+        self::assertTrue($d['complete']);
+        self::assertFalse($d['sample_pairs'][0]['same_text']);
+        self::assertSame(array_column($page['words'],'evidence_id'),$d['sample_pairs'][0]['word_ids']);
+        self::assertSame('GEOMETRY_CANDIDATE',$page['state']);
+        self::assertSame(0,$g['numeric_admission']);
+        self::assertSame('DENIED',$g['production_admission']);
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('DIAG',$g);
         self::assertSame(['100','900'],array_column($c['records'],'text'));
-        $a=iterator_to_array((new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition)->composePdfPages(
-            'SHIFTED',self::SHA,1,1,1,$g,1,[],fn($n)=>$this->visualInventory($n,1)),false);
-        self::assertSame('REVIEW_REQUIRED',$a[0]['state']);
-        self::assertSame('OCR_CANDIDATE_ONLY',$a[0]['ocr_route']);
-        $g['pages'][0]['state']='GEOMETRY_CANDIDATE';
-        $g['pages'][0]['geometric_overlap_review_required']=false;
-        $n=(new PdfNumberedTableGeometry)->reconstruct($g);
-        self::assertSame(2,$n['held_words']);
-        $v=(new \App\Services\Pi\Development\PdfVectorTableGeometry)->reconstruct(
-            $g['pages'][0],['state'=>'GRID_CANDIDATE','rectangles'=>[]]);
-        self::assertSame(2,$v['held_words']);
-        $this->expectExceptionMessage('PI_DOC_CATALOGUE_GEOMETRY_PAGE_STATE_HOLD');
-        (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('SHIFTED',$g);
     }
-
-    public function test_minor_overlap_and_edge_contact_are_not_automatically_conflicts():void
+    public function test_overlap_diagnostic_excludes_minor_overlap_and_caps_work():void
     {
         $g=(new PdfCoordinateEvidence)->parse($this->xml([
             $this->word('Alpha',30,20,20).$this->word('Beta',48,20,20).$this->word('Gamma',68,20,20)
         ]),self::SHA,1);
-        self::assertFalse($g['pages'][0]['geometric_overlap_review_required']);
-        self::assertFalse($g['pages'][0]['geometry_overlap_scan_limited']);
-        self::assertSame('GEOMETRY_CANDIDATE',$g['pages'][0]['state']);
-        // Legacy zero-risk inventory is still accepted.
-        unset($g['pages'][0]['geometric_overlap_review_required'],$g['pages'][0]['geometry_overlap_scan_limited']);
-        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('LEGACY',$g);
-        self::assertSame(3,$c['fragment_count']);
-    }
-
-    public function test_overlap_resource_limit_routes_to_review_not_candidate():void
-    {
-        $r=PdfCoordinateEvidence::reviewFlags([['box'=>[0,0,20000,20000],'text'=>'Oversized']]);
-        self::assertTrue($r['geometry_overlap_scan_limited']);
-        self::assertFalse($r['geometric_overlap_review_required']);
-        self::assertSame('OVERLAP_REVIEW_REQUIRED',$r['state']);
+        self::assertSame(0,PdfCoordinateEvidence::overlapDiagnostic($g['pages'][0]['words'])['observed_pairs']);
+        $d=PdfCoordinateEvidence::overlapDiagnostic([['box'=>[0,0,20000,20000],'text'=>'Oversized']]);
+        self::assertSame('DIAGNOSTIC_LIMIT_HOLD',$d['state']);
+        self::assertFalse($d['complete']);
     }
 
 }
