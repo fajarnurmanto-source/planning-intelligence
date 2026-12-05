@@ -28,7 +28,7 @@ async function startChrome(){
   let stderr=''
   let spawnError=false
   spawned=spawn(chrome,[
-  '--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
+  '--headless=new','--disable-gpu','--disable-dev-shm-usage',
   '--no-first-run','--disable-background-networking','--disable-extensions',
   '--remote-allow-origins=*','--remote-debugging-port=0',
   '--user-data-dir='+profile,'--window-size=1440,900','about:blank',
