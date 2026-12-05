@@ -1,0 +1,23 @@
+name: PI complex official Office qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-complex-office-qualification.yml'
+      - 'scripts/pi-complex-office-qualification.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  complex-office:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Independent exact physical cell and merge range benchmark
+        run: python3 scripts/pi-complex-office-qualification.py "$RUNNER_TEMP"
