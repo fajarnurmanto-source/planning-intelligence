@@ -54,14 +54,15 @@ jobs:
       - name: Actual browser upload replay and recovery
         run: |
           set -eu
-          (cd laravel && exec php -d upload_max_filesize=20M -d post_max_size=24M -S 127.0.0.1:19893 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) > "$RUNNER_TEMP/pi-archive-server.log" 2>&1 &
+          (cd laravel/public && exec php -d upload_max_filesize=20M -d post_max_size=24M -S 127.0.0.1:19893 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) > "$RUNNER_TEMP/pi-archive-server.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 40); do
             if curl -fsS http://127.0.0.1:19893/api/auth/setup-status >/dev/null; then break; fi
             sleep 0.25
           done
-          node scripts/pi-archive-browser-qa.mjs
+          curl -fsS http://127.0.0.1:19893/login.html | grep -q 'id="submit"'
+          node scripts/pi-archive-browser-qa.mjs || { tail -n 30 "$RUNNER_TEMP/pi-archive-server.log"; exit 1; }
       - name: Scope
         if: always()
         run: echo 'ISOLATED_HOSTED_QA_ONLY; NO_OWNER_RUNTIME; NO_PRODUCTION_ADMISSION'
