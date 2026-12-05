@@ -353,11 +353,18 @@ final class PlanningHeaderColumnEvidence
             ||$view['page']!==$base['page']||$view['input_sha256']!==$base['ocr_input_raster_sha256'])
             throw new RuntimeException('PI_TARGET_PAIR_VIEW_HOLD');
         $cells=$view['cells'];$norm=static fn($v)=>mb_strtoupper(trim(preg_replace('/\s+/u',' ',$v)),'UTF-8');
+        $label=static function(array $c,string $wanted)use($norm):bool{
+            // Boundary-rule OCR artifacts are ignored for header vocabulary only;
+            // both raw strings and word evidence remain intact.
+            $clean=static fn($v)=>trim($norm($v)," |[]");
+            return ($c['word_ids']&&$clean($c['text'])===$wanted)
+                ||($c['whole_page_word_ids']&&$clean($c['whole_page_text'])===$wanted);
+        };
         $pairs=[];
         foreach($cells as $p){
-            if($norm($p['text'])!=='TARGET'||!$p['word_ids'])continue;
+            if(!$label($p,'TARGET'))continue;
             foreach($cells as $u)foreach($cells as $j){
-                if($norm($u['text'])!=='SATUAN'||$norm($j['text'])!=='JUMLAH'||!$u['word_ids']||!$j['word_ids'])continue;
+                if(!$label($u,'SATUAN')||!$label($j,'JUMLAH'))continue;
                 if($u['row']!==$j['row']||$u['row']!==$p['row_end']+1||$u['column']!==$p['column']
                     ||$j['column_end']!==$p['column_end']||$u['column_end']+1!==$j['column'])continue;
                 $pairs[]=[$p,$u,$j];
@@ -366,7 +373,7 @@ final class PlanningHeaderColumnEvidence
         if(count($pairs)!==1)return ['state'=>'HEADER_BINDING_HOLD','pairs'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
         [$p,$u,$j]=$pairs[0];$start=max($u['row_end'],$j['row_end'])+1;
         foreach($cells as $c)if($c['row']===$start&&$c['column']===$p['column']&&$c['column_end']===$p['column_end']
-            &&preg_match('/\A\(\d+\)\z/D',$norm($c['text']))) {$start=$c['row_end']+1;break;}
+            &&(preg_match('/\A\(\d+\)\z/D',trim($norm($c['text'])," |[]"))||preg_match('/\A\(\d+\)\z/D',trim($norm($c['whole_page_text'])," |[]")))) {$start=$c['row_end']+1;break;}
         $out=[];
         for($r=$start;$r<=$base['rows'];$r++){
             $find=static fn($header)=>array_values(array_filter($cells,static fn($c)=>$c['row']===$r&&$c['row_end']===$r
@@ -374,10 +381,26 @@ final class PlanningHeaderColumnEvidence
             $uc=$find($u);$jc=$find($j);
             if(count($uc)!==1||count($jc)!==1){$out[]=['row'=>$r,'state'=>'ROW_STRUCTURE_HOLD'];continue;}
             $a=$uc[0];$b=$jc[0];
-            $ok=$a['word_ids']&&$b['word_ids']&&preg_match('/\A(?:PERSEN|INDEKS|UNIT|LAPORAN|DOKUMEN|PAKET|ORANG|KEGIATAN|%)\z/uD',$norm($a['text']))
-                &&preg_match('/\A-?\d+(?:,\d+)?\z/D',$b['text']);
-            $out[]=['row'=>$r,'state'=>$ok?'TARGET_POSITION_CANDIDATE':'UNIT_OR_VALUE_HOLD','unit_raw'=>$a['text'],'raw'=>$b['text'],
-                'unit_word_ids'=>$a['word_ids'],'value_word_ids'=>$b['word_ids'],'header_word_ids'=>array_merge($p['word_ids'],$u['word_ids'],$j['word_ids']),
+            // Use both independently observed strings; do not choose conflicting
+            // syntactically valid numbers by confidence, expected value or arithmetic.
+            $pick=static function(array $c,string $pattern)use($norm):array{
+                $seen=[];
+                foreach([[$c['text'],$c['word_ids'],'CELL'],[$c['whole_page_text'],$c['whole_page_word_ids'],'WHOLE_PAGE']] as [$raw,$ids,$mode]){
+                    if(!$ids)continue;
+                    $clean=trim($raw," |[]");
+                    if(preg_match($pattern,$clean)){
+                        $key=$norm($clean);$seen[$key]=isset($seen[$key])?
+                            ['raw'=>$seen[$key]['raw'],'ids'=>array_values(array_unique(array_merge($seen[$key]['ids'],$ids))),'mode'=>'AGREEMENT']:
+                            ['raw'=>$clean,'ids'=>$ids,'mode'=>$mode];
+                    }
+                }
+                return count($seen)===1?array_values($seen)[0]:['raw'=>null,'ids'=>[],'mode'=>count($seen)>1?'CONFLICT_HOLD':'NO_VALID_VIEW_HOLD'];
+            };
+            $unit=$pick($a,'/\A(?:PERSEN|INDEKS|UNIT|LAPORAN|DOKUMEN|PAKET|ORANG|KEGIATAN|%)\z/iuD');
+            $value=$pick($b,'/\A-?\d+(?:,\d+)?\z/D');
+            $ok=$unit['ids']&&$value['ids'];
+            $out[]=['row'=>$r,'state'=>$ok?'TARGET_POSITION_CANDIDATE':'UNIT_OR_VALUE_HOLD','unit_raw'=>$unit['raw'],'raw'=>$value['raw'],'unit_view'=>$unit['mode'],'value_view'=>$value['mode'],
+                'unit_word_ids'=>$unit['ids'],'value_word_ids'=>$value['ids'],'header_word_ids'=>array_values(array_unique(array_merge($p['word_ids'],$u['word_ids'],$j['word_ids'],$p['whole_page_word_ids'],$u['whole_page_word_ids'],$j['whole_page_word_ids']))),
                 'year_candidate'=>null,'indicator_binding'=>'NOT_ASSESSED','numeric_value'=>null];
         }
         return ['state'=>'TARGET_PAIRS_CANDIDATE_ONLY','pairs'=>$out,'numeric_admission'=>0,'production_admission'=>'DENIED'];

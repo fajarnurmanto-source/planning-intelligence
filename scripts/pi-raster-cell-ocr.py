@@ -14,19 +14,34 @@ for z in rects:
     x0,x1=xs[z['column']-1],xs[z['column_end']]
     y0,y1=ys[z['row']-1],ys[z['row_end']]
     if not(0<=x0<x1<w and 0<=y0<y1<h):sys.exit(2)
-    margin=min(3,(x1-x0)//5,(y1-y0)//5)
+    margin=min(8,(x1-x0)//8,(y1-y0)//8)
     crop=im[y0+margin:y1-margin,x0+margin:x1-margin]
-    # Keep source-aligned crop; pad only, no inferred text or resizing.
+    # Remove residual border rules only along the outer crop strips.
+    _,ink=cv2.threshold(crop,0,255,cv2.THRESH_BINARY_INV|cv2.THRESH_OTSU)
+    ch0,cw0=ink.shape
+    hh=cv2.morphologyEx(ink,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_RECT,(max(8,int(cw0*.80)),1)))
+    vv=cv2.morphologyEx(ink,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_RECT,(1,max(8,int(ch0*.80)))))
+    edge=np.zeros_like(ink);edge[:8,:]|=hh[:8,:];edge[-8:,:]|=hh[-8:,:]
+    edge[:,:8]|=vv[:,:8];edge[:,-8:]|=vv[:,-8:]
+    ink[edge!=0]=0
+    crop=255-ink
+    scale=2 if min(ch0,cw0)<180 and crop.size*4<=2000000 else 1
+    if scale==2:crop=cv2.resize(crop,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC)
     crop=cv2.copyMakeBorder(crop,12,12,12,12,cv2.BORDER_CONSTANT,value=255)
+    # One-line recognition for narrow cells with only one occupied horizontal band;
+    # no numeric whitelist or expected value used.
+    ys_ink=np.flatnonzero(np.any(ink!=0,axis=1))
+    bands=np.split(ys_ink,np.flatnonzero(np.diff(ys_ink)>5)+1) if len(ys_ink) else []
+    mode='7' if len(bands)==1 else '6'
     ok,enc=cv2.imencode('.png',crop)
     if not ok:sys.exit(2)
     blob=enc.tobytes();ch,cw=crop.shape
     q=dict(**z,box=[x0,y0,x1,y1],crop_sha256=hashlib.sha256(blob).hexdigest().upper(),
-           crop_width=cw,crop_height=ch,origin=[x0+margin-12,y0+margin-12])
+           crop_width=cw,crop_height=ch,origin=[x0+margin,y0+margin],scale=scale,padding=12,psm=mode)
     if time.monotonic()>=deadline:
         q.update(state='BUDGET_HOLD');out.append(q);continue
     try:
-        r=subprocess.run([tess,'stdin','stdout','-l','ind+eng','--psm','6','tsv'],input=blob,
+        r=subprocess.run([tess,'stdin','stdout','-l','ind+eng','--psm',mode,'tsv'],input=blob,
                          stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=min(8,max(1,deadline-time.monotonic())))
         if r.returncode or len(r.stdout)>65536:q.update(state='OCR_EXECUTION_HOLD')
         else:q.update(state='TSV_CANDIDATE',tsv=r.stdout.decode('utf-8',errors='strict'))

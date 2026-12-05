@@ -106,10 +106,11 @@ jobs:
               assert len(r['whole_page_inventory']['fragments'])==r['word_count']
               assert r['mapped_words']+r['held_words']==r['word_count']
               if pairs.get('state')=='TARGET_PAIRS_CANDIDATE_ONLY':
-                  actual=[(x.get('unit_raw','').casefold(),x.get('raw','')) for x in pairs['pairs']]
+                  actual=[((x.get('unit_raw') or '').casefold(),x.get('raw') or '') for x in pairs['pairs']]
                   expected=[(x['unit'].casefold(),x['raw']) for x in sample['selected_target_rows']]
                   out['actual_selected_rows']=len(actual)
                   out['exact_by_ordinal']=sum(a==b for a,b in zip(actual,expected))
+                  out['actual_pairs']=actual
                   out['reference_status']='EXACT_SELECTED_SCOPE_PASS' if actual==expected and all(x['state']=='TARGET_POSITION_CANDIDATE' for x in pairs['pairs']) else 'SELECTED_SCOPE_MISMATCH_HOLD'
               print('PI_GUNUNGKIDUL_HEADER_DIAGNOSTIC='+json.dumps([{'row':c['row'],'row_end':c['row_end'],'column':c['column'],'column_end':c['column_end'],'text':c['text'],'whole_page':c['whole_page_text']} for c in cv.get('cells',[]) if c['row']<=4 or c['column']>=r['columns']-1],ensure_ascii=False))
           print('PI_GUNUNGKIDUL_TABLE='+json.dumps(out))

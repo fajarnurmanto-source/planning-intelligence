@@ -343,24 +343,25 @@ final class VisualDocumentEvidence
             $hash=$z['crop_sha256']??null;$width=$z['crop_width']??null;$height=$z['crop_height']??null;
             if(!is_string($hash)||!preg_match('/\A[A-F0-9]{64}\z/D',$hash)||!is_int($width)||!is_int($height))
                 throw new RuntimeException('PI_CELL_VIEW_CROP_HOLD');
-            [$x0,$y0,$x1,$y1]=$base['box'];$margin=min(3,intdiv($x1-$x0,5),intdiv($y1-$y0,5));
-            if($width!==$x1-$x0-2*$margin+24||$height!==$y1-$y0-2*$margin+24
-                ||($z['origin']??null)!==[$x0+$margin-12,$y0+$margin-12])
+            [$x0,$y0,$x1,$y1]=$base['box'];$margin=min(8,intdiv($x1-$x0,8),intdiv($y1-$y0,8));$scale=$z['scale']??null;
+            if(!in_array($scale,[1,2],true)||($z['padding']??null)!==12||!in_array($z['psm']??null,['6','7'],true)
+                ||$width!==($x1-$x0-2*$margin)*$scale+24||$height!==($y1-$y0-2*$margin)*$scale+24
+                ||($z['origin']??null)!==[$x0+$margin,$y0+$margin])
                 throw new RuntimeException('PI_CELL_VIEW_CROP_HOLD');
             $rec=$base;$rec['whole_page_text']=$base['text'];$rec['whole_page_word_ids']=$base['word_ids'];
-            $rec['crop_sha256']=$hash;$rec['crop_origin']=$z['origin'];$rec['crop_words']=[];$rec['crop_state']=$z['state'];
+            $rec['crop_sha256']=$hash;$rec['crop_origin']=$z['origin'];$rec['crop_scale']=$scale;$rec['crop_padding']=12;$rec['crop_psm']=$z['psm'];$rec['crop_words']=[];$rec['crop_state']=$z['state'];
             $rec['text']='';$rec['word_ids']=[];
             if($z['state']==='TSV_CANDIDATE'){
                 $parsed=$this->parse($z['tsv'],$hash,$hash,1,1,$width,$height,'image');
                 foreach($parsed['fragments'] as $f){
                     $m=$f['metadata'];$b=$m['box'];$o=$z['origin'];
-                    $box=[$b[0]+$o[0],$b[1]+$o[1],$b[2]+$o[0],$b[3]+$o[1]];
+                    $box=[$o[0]+($b[0]-12)/$scale,$o[1]+($b[1]-12)/$scale,$o[0]+($b[2]-12)/$scale,$o[1]+($b[3]-12)/$scale];
                     $loc='pdf-or-image#page='.$table['page'].'/cell='.$base['row'].':'.$base['column'].'/crop='.$hash.'/word='.$m['word'];
                     $eid=strtoupper(hash('sha256',$table['source_sha256']."\0".$loc));
                     if(isset($seen[$eid]))throw new RuntimeException('PI_CELL_VIEW_DUPLICATE_HOLD');
                     $seen[$eid]=true;$den++;
                     $rec['crop_words'][]=['evidence_id'=>$eid,'locator'=>$loc,'text'=>$f['text'],'text_sha256'=>$f['text_sha256'],
-                        'box'=>$box,'ocr_confidence_raw'=>$m['ocr_confidence_raw'],'tsv_row_sha256'=>$m['tsv_row_sha256']];
+                        'box'=>$box,'crop_box'=>$b,'ocr_confidence_raw'=>$m['ocr_confidence_raw'],'tsv_row_sha256'=>$m['tsv_row_sha256']];
                     $rec['word_ids'][]=$eid;
                 }
                 $rec['text']=implode(' ',array_column($rec['crop_words'],'text'));

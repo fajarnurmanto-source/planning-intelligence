@@ -42,16 +42,40 @@ def partition(xs,ys,hm,vm,x0,y0):
         if axis=='h':a=mask[max(0,pos-4):pos+5,lo:hi];coverage=np.mean(np.any(a,axis=0))
         else:a=mask[lo:hi,max(0,pos-4):pos+5];coverage=np.mean(np.any(a,axis=1))
         return 1 if coverage>=0.90 else 0 if coverage<=0.05 else None
+    short_rules=[]
+    def qualified_short(axis,pos,start,end):
+        # A short divider may be removed by the page-wide morphology kernel.
+        # Only test axes already observed in other parts of the same grid.
+        length=end-start
+        kernel=max(25,(w if axis=='h' else h)//30)
+        if length>kernel+8 or length<12:return False
+        a,b=start+3,end-2
+        if b<=a:return False
+        if axis=='h':
+            patch=bw[max(0,pos-5):pos+6,a:b]
+            k=cv2.getStructuringElement(cv2.MORPH_RECT,(max(5,int((b-a)*0.75)),1))
+            strong=cv2.morphologyEx(patch,cv2.MORPH_OPEN,k)
+            coverage=np.mean(np.any(strong,axis=0))
+        else:
+            patch=bw[a:b,max(0,pos-5):pos+6]
+            k=cv2.getStructuringElement(cv2.MORPH_RECT,(1,max(5,int((b-a)*0.75))))
+            strong=cv2.morphologyEx(patch,cv2.MORPH_OPEN,k)
+            coverage=np.mean(np.any(strong,axis=1))
+        if coverage<0.90:return False
+        short_rules.append(dict(axis=axis,pos=pos,start=start,end=end))
+        return True
     absent=[]
     for r in range(nr+1):
         for c in range(nc):
             z=segment(hm,'h',ys[r]-y0,xs[c]-x0,xs[c+1]-x0)
+            if z!=1 and qualified_short('h',ys[r],xs[c],xs[c+1]):z=1
             if z is None or (r in (0,nr) and z!=1):return None
             if z==0:
                 join((r-1)*nc+c,r*nc+c);absent.append(((r-1)*nc+c,r*nc+c))
     for r in range(nr):
         for c in range(nc+1):
             z=segment(vm,'v',xs[c]-x0,ys[r]-y0,ys[r+1]-y0)
+            if z!=1 and qualified_short('v',xs[c],ys[r],ys[r+1]):z=1
             if z is None or (c in (0,nc) and z!=1):return None
             if z==0:
                 join(r*nc+c-1,r*nc+c);absent.append((r*nc+c-1,r*nc+c))
@@ -69,7 +93,7 @@ def partition(xs,ys,hm,vm,x0,y0):
                 if r<r1 and (i,i+nc) not in absent:return None
                 if c<c1 and (i,i+1) not in absent:return None
         out.append(dict(row=r0+1,row_end=r1+1,column=c0+1,column_end=c1+1))
-    return sorted(out,key=lambda z:(z['row'],z['column']))
+    return sorted(out,key=lambda z:(z['row'],z['column'])),short_rules
 candidates=[]
 for label,(x,y,ww,hh,area) in enumerate(stats[1:],1):
     x,y,ww,hh,area=map(int,(x,y,ww,hh,area))
@@ -81,11 +105,12 @@ for label,(x,y,ww,hh,area) in enumerate(stats[1:],1):
     if len(xs)<3 or len(ys)<3 or len(xs)>101 or len(ys)>101:continue
     if min(np.diff(xs))<12 or min(np.diff(ys))<12 or (len(xs)-1)*(len(ys)-1)>1000:continue
     if max(xs[0]-x,x+ww-1-xs[-1],ys[0]-y,y+hh-1-ys[-1])>8:continue
-    cells=partition(xs,ys,a,b,x,y)
-    if cells is None:continue
-    candidates.append((xs,ys,cells,label))
+    partitioned=partition(xs,ys,a,b,x,y)
+    if partitioned is None:continue
+    cells,short_rules=partitioned
+    candidates.append((xs,ys,cells,label,short_rules))
 if len(candidates)!=1:emit("GRID_UNIQUE_CLOSED_FRAME_HOLD",candidate_count=len(candidates))
-xs,ys,cells,label=candidates[0]
+xs,ys,cells,label,short_rules=candidates[0]
 if dest.exists() or dest.is_symlink():emit("GRID_DERIVATIVE_PATH_HOLD")
 # Isolate cell interiors without rescaling or shifting coordinates. Only pixels
 # identified by the directional rule masks in the qualified frame are whitened.
@@ -99,8 +124,21 @@ for x in xs:
     lo=max(0,y0-8);hi=min(h,y1+9);a=max(0,x-8);b=min(w,x+9)
     mask[lo:hi,a:b]|=vertical[lo:hi,a:b]
 mask[labels!=label]=0
+# Only qualified short-rule bands on observed axes, never an inferred grid line.
+for rule in short_rules:
+    pos,start,end=rule['pos'],rule['start'],rule['end']
+    if rule['axis']=='v':
+        lo,hi=max(0,pos-5),min(w,pos+6)
+        band=bw[start:end+1,lo:hi]
+        k=cv2.getStructuringElement(cv2.MORPH_RECT,(1,max(5,int((end-start)*0.65))))
+        mask[start:end+1,lo:hi]|=cv2.morphologyEx(band,cv2.MORPH_OPEN,k)
+    else:
+        lo,hi=max(0,pos-5),min(h,pos+6)
+        band=bw[lo:hi,start:end+1]
+        k=cv2.getStructuringElement(cv2.MORPH_RECT,(max(5,int((end-start)*0.65)),1))
+        mask[lo:hi,start:end+1]|=cv2.morphologyEx(band,cv2.MORPH_OPEN,k)
 clean=gray.copy();clean[mask!=0]=255
 if not cv2.imwrite(str(dest),clean):emit("GRID_DERIVATIVE_WRITE_HOLD")
 derived=hashlib.sha256(dest.read_bytes()).hexdigest().upper()
 emit("CLOSED_RECTANGULAR_GRID_CANDIDATE",raster_sha256=sha,width=w,height=h,x_edges=xs,y_edges=ys,
-     ocr_input_raster_sha256=derived,removed_rule_pixels=int(np.count_nonzero(mask)),transform="DIRECTIONAL_RULE_MASK_ONLY_SAME_COORDINATES",engine="OpenCV "+cv2.__version__,method="MORPHOLOGY_SEGMENT_RECTANGULAR_PARTITION",cell_rectangles=cells,merged_cell_support="EXPLICIT_SEGMENT_PARTITION_CANDIDATE")
+     ocr_input_raster_sha256=derived,removed_rule_pixels=int(np.count_nonzero(mask)),transform="DIRECTIONAL_RULE_MASK_ONLY_SAME_COORDINATES",engine="OpenCV "+cv2.__version__,method="MORPHOLOGY_SEGMENT_RECTANGULAR_PARTITION",cell_rectangles=cells,short_rule_candidates=short_rules,merged_cell_support="EXPLICIT_SEGMENT_PARTITION_CANDIDATE")
