@@ -252,11 +252,11 @@ final class PlanningHeaderColumnEvidence
 
     /** Read explicit structured-table cells through existing acquisition engines.
      * No formula evaluation, style inference, merged-value propagation or inferred periods. */
-    public function readStructuredTables(string $id,string $path,string $sha):array
+    public function readStructuredTables(string $id,string $path,string $sha,bool $isolateHtmlTables=false):array
     {
         $format=strtolower(pathinfo($path,PATHINFO_EXTENSION));
         if(in_array($format,['html','htm'],true)){
-            $acq=(new UniversalStructuredAcquisition)->acquire($id,$path,$sha);
+            $acq=(new UniversalStructuredAcquisition)->acquire($id,$path,$sha,$isolateHtmlTables);
             $records=$acq['records'];$source=$acq['source_sha256'];$route=$acq['state'];$coverage=[];
         }elseif(in_array($format,['docx','xlsx','csv','tsv'],true)){
             $acq=(new DocumentEvidenceCatalogue)->read($id,$path,$sha);
@@ -264,7 +264,7 @@ final class PlanningHeaderColumnEvidence
         }else throw new RuntimeException('PI_STRUCTURED_SEMANTIC_FORMAT_HOLD');
         $base=['schema'=>'PI_STRUCTURED_SEMANTIC_V1','document_id'=>$id,'source_sha256'=>$source,
             'format'=>$format,'source_record_count'=>count($records),'numeric_admission'=>0,'production_admission'=>'DENIED',
-            'semantic_accuracy'=>'NOT_ASSESSED','source_rights'=>'NOT_ASSESSED'];
+            'semantic_accuracy'=>'NOT_ASSESSED','source_rights'=>'NOT_ASSESSED','acquisition_table_holds'=>$acq['table_holds']??[]];
         if($route!=='CANDIDATE_ONLY')return $base+['state'=>'ACQUISITION_HOLD','relations'=>[],'table_receipts'=>[],'unbound_source_records'=>count($records)];
         $groups=[];$seen=[];$ids=[];$unbound=0;
         foreach($records as $rec){
@@ -460,32 +460,35 @@ $uh=$label($u,'SATUAN');$jh=$label($j,'JUMLAH');if($uh===null||$jh===null)contin
             if(preg_match('/\A(BASELINE|TARGET|REALISASI) (?:TAHUN )?(20\d{2})\z/D',$label,$m))
                 $roles[]=['header'=>$c,'role'=>$m[1],'year'=>(int)$m[2]];
         }
-        if(count($indicator)!==1||count($unit)!==1||!$roles)return null;
-        $ic=$indicator[0];$uc=$unit[0];$rows=[];$relations=[];$used=[];
+        if(count($indicator)!==1||count($unit)>1||!$roles)return null;
+        if(!$unit&&$indicator[0]['column']===1)return null; // Keep existing combined-value route for first-column indicator tables.
+        $ic=$indicator[0];$uc=$unit[0]??null;$rows=[];$relations=[];$used=[];
         foreach($cells as $c)if($c['row']>1)$rows[$c['row']][$c['column']]=$c;
         foreach($rows as $row=>$r){
-            $i=$r[$ic['column']]??null;$u=$r[$uc['column']]??null;
+            $i=$r[$ic['column']]??null;$u=$uc===null?null:($r[$uc['column']]??null);
             foreach($roles as $role){
                 $h=$role['header'];$v=$r[$h['column']]??null;
                 if(!$v)continue; // Missing physical cell is not an explicit blank.
-                $ok=$i&&$u;
-                foreach([$i,$u,$v] as $c)if(!$c||$c['row_end']!==$row||$c['column_end']!==$c['column'])$ok=false;
-                $ok=$ok&&preg_match('/\p{L}/u',$i['text']??'')&&trim($u['text']??'')!=='';
+                $ok=$i!==null;
+                foreach($uc===null?[$i,$v]:[$i,$u,$v] as $c)if(!$c||$c['row_end']!==$row||$c['column_end']!==$c['column'])$ok=false;
+                $ok=$ok&&preg_match('/\p{L}/u',$i['text']??'')&&($uc===null||trim($u['text']??'')!=='');
                 $raw=$v['text'];$state=match(true){
                     $raw==='' => 'EXPLICIT_EMPTY_CELL',
                     trim($raw)==='-' => 'DASH_MEANING_UNRESOLVED',
                     preg_match('/\A-?0(?:[.,]0+)?\z/D',$raw)===1 => 'EXPLICIT_ZERO_LEXEME',
                     default => 'NONEMPTY_RAW'
                 };
-                $lexical=preg_match('/\A-?\d+(?:[.,]\d+)*\z/D',$raw)===1;
-                $ev=array_values(array_unique(array_merge($ic['word_ids'],$uc['word_ids'],$h['word_ids'],$i['word_ids']??[],$u['word_ids']??[],$v['word_ids'])));
+                $inlinePercent=$uc===null&&preg_match('/\A-?\d+(?:[.,]\d+)*\h*%\z/uD',$raw)===1;
+                $lexical=$inlinePercent||($uc!==null&&preg_match('/\A-?\d+(?:[.,]\d+)*\z/D',$raw)===1);
+                $unitRaw=$uc===null?($inlinePercent?'%':null):($u['text']??null);
+                $ev=array_values(array_unique(array_merge($ic['word_ids'],$uc['word_ids']??[],$h['word_ids'],$i['word_ids']??[],$u['word_ids']??[],$v['word_ids'])));
                 foreach($ev as $eid){if(!isset($ids[$eid]))throw new RuntimeException('PI_UNIT_ROW_EVIDENCE_HOLD');$used[$eid]=true;}
                 $relations[]=['indicator_locator'=>$i['locator']??null,'indicator_raw'=>$i['text']??null,
                     'value_locator'=>$v['locator'],'value_evidence_id'=>$v['word_ids'][0],
-                    'indicator_evidence_id'=>$i['word_ids'][0]??null,'unit_evidence_id'=>$u['word_ids'][0]??null,
-                    'unit_header_evidence_id'=>$uc['word_ids'][0],'indicator_header_evidence_id'=>$ic['word_ids'][0],
+                    'indicator_evidence_id'=>$i['word_ids'][0]??null,'unit_evidence_id'=>$inlinePercent?$v['word_ids'][0]:($u['word_ids'][0]??null),
+                    'unit_header_evidence_id'=>$uc['word_ids'][0]??null,'indicator_header_evidence_id'=>$ic['word_ids'][0],
                     'header_word_ids'=>$h['word_ids'],'role_candidate'=>$role['role'],'year_candidate'=>$role['year'],
-                    'unit_candidate'=>$ok?$norm($u['text']):null,'unit_raw'=>$u['text']??null,'raw'=>$raw,'value_state'=>$state,
+                    'unit_candidate'=>$ok&&$unitRaw!==null?$norm($unitRaw):null,'unit_raw'=>$unitRaw,'raw'=>$raw,'value_state'=>$state,
                     'state'=>$ok&&$lexical?'EXPLICIT_HEADER_CONTEXT_CANDIDATE':'CONTEXT_OR_VALUE_HOLD',
                     'numeric_value'=>null,'semantic_certification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
             }

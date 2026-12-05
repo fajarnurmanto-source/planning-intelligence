@@ -3,8 +3,8 @@ No formula execution, no redistribution of the original or extracted texts."""
 import pathlib, subprocess, sys, json, hashlib
 root=pathlib.Path(sys.argv[1])
 sources=[
- ("HSS-KOMINFO-RENJA-2021","https://opendata.hulusungaiselatankab.go.id/dataset/9fa1b154-d948-43c7-a38d-11cba7f88361/resource/1a6fa314-1f65-448a-a9ad-3001e42f235c/download/evaluasi-renja-dinas-komunikasi-dan-informatika.xlsx"),
- ("HSS-KOMINFOSAN-RKPD-2025","https://opendata.hulusungaiselatankab.go.id/dataset/9fa1b154-d948-43c7-a38d-11cba7f88361/resource/aa23fea7-6ffa-44e0-a1a3-4f40cecc1e2d/download/evaluasi-rkpd-dinas-komunikasi-informatika-statistik-dan-persandian.xlsx")]
+ ("METRO-DINKES-RENJA-2026","https://datakesehatan.metrokota.go.id/resources/49/download"),
+ ("KLATEN-RPJMD-INVESTASI-2025","https://satudata.klaten.go.id/dataset/99b1413f-2a5b-4785-a342-333ace899424/resource/ba7cd619-4afb-4da3-98e2-0745688394c8/download/realisasi-total-terhadap-target-investasi.xlsx")]
 passed=0
 for name,url in sources:
     p=root/(name+'.xlsx')

@@ -1,0 +1,39 @@
+{
+  "schema": "PI_SELECTED_SEMANTIC_REFERENCE_V1",
+  "url": "https://www.medanamplas.medan.go.id/menu/Program/lkjip-kecamatan-medan-amplas-tahun-2025.html",
+  "reference_kind": "AI_ASSISTED_INDEPENDENT_PUBLIC_RENDERED_SELECTED_SCOPE",
+  "scope": "Tabel 3.1, selected rows 3 and 4; explicitly printed percentage unit, target and realization year 2025; rendered reference not independently byte-pinned.",
+  "expected": [
+    [
+      "Persentase Masyarakat yang mendapatkan manfaat",
+      "TARGET",
+      2025,
+      "%",
+      "100%"
+    ],
+    [
+      "Persentase Masyarakat yang mendapatkan manfaat",
+      "REALISASI",
+      2025,
+      "%",
+      "100%"
+    ],
+    [
+      "Persentase penanganan permasalahan gangguan ketentraman dan ketertiban umum serta konflik sosial",
+      "TARGET",
+      2025,
+      "%",
+      "100%"
+    ],
+    [
+      "Persentase penanganan permasalahan gangguan ketentraman dan ketertiban umum serta konflik sosial",
+      "REALISASI",
+      2025,
+      "%",
+      "100%"
+    ]
+  ],
+  "negative_role": "CAPAIAN",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

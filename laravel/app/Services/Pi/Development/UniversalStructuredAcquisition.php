@@ -12,7 +12,7 @@ final class UniversalStructuredAcquisition
 {
     private const MAX_BYTES=8000000;
     private const MAX_RECORDS=25000;
-    public function acquire(string $id,string $path,string $sha):array
+    public function acquire(string $id,string $path,string $sha,bool $isolateHtmlTables=false):array
     {
         $sha=strtoupper($sha);
         if(!preg_match('/\A[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\z/D',$id)
@@ -25,7 +25,7 @@ final class UniversalStructuredAcquisition
         if(!preg_match('//u',$text)||str_contains($text,"\0"))throw new RuntimeException('PI_STRUCTURED_ENCODING_HOLD');
         $ext=strtolower(pathinfo($path,PATHINFO_EXTENSION));
         $scenario=match($ext){'csv','tsv'=>'A10','html','htm'=>'A11','json','xml'=>'A12',default=>throw new RuntimeException('PI_STRUCTURED_FORMAT_HOLD')};
-        $methods=[];
+        $methods=[];$tableHolds=[];
         $wrap=function(callable $parse)use($id,$sha):array{
             $cells=$parse();
             if($cells===null||!count($cells))return ['state'=>'HOLD','reason'=>'NO_COMPLETE_SUPPORTED_STRUCTURE','source_sha256'=>$sha,'numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -50,7 +50,7 @@ final class UniversalStructuredAcquisition
         }elseif($ext==='xml'){
             $methods['XML_TREE']=fn()=>$wrap(fn()=>$this->xml($text));
         }else{
-            $methods['HTML_TABLE_DOM']=fn()=>$wrap(fn()=>$this->html($text));
+            $methods['HTML_TABLE_DOM']=function()use($wrap,$text,$isolateHtmlTables,&$tableHolds){return $wrap(function()use($text,$isolateHtmlTables,&$tableHolds){return $this->html($text,$isolateHtmlTables,$tableHolds);});};
         }
         $r=(new UniversalAcquisitionRecovery)->execute($scenario,$sha,$methods,function(array $r)use($sha,$id):array{
             $seen=[];
@@ -66,6 +66,7 @@ final class UniversalStructuredAcquisition
         if(strtoupper(hash_file('sha256',$path))!==$sha)throw new RuntimeException('PI_STRUCTURED_SOURCE_DRIFT_HOLD');
         $r['format']=$ext;$r['source_mutation']=false;$r['qualification']='CANDIDATE_ONLY_NOT_REAL_ACCEPTANCE';
         $r['coverage']=$scenario==='A11'?'PARSED_DOM_TABLE_GRID_ONLY':'SUPPORTED_STRUCTURES_ONLY';$r['semantic_accuracy']='NOT_ASSESSED';
+        if($scenario==='A11'&&$isolateHtmlTables){$r['table_holds']=$tableHolds;$r['coverage']='SELECTED_SUPPORTED_DOM_TABLES_ONLY';}
         return $r;
     }
 
@@ -199,7 +200,7 @@ final class UniversalStructuredAcquisition
     }
 
     /** Parsed DOM table structure, not CSS/rendered layout. Spans retain one physical value. */
-    private function html(string $text):?array
+    private function html(string $text,bool $isolate=false,array &$holds=[]):?array
     {
         if(preg_match('/<!\s*ENTITY\b|<\?xml-stylesheet/i',$text)
             ||preg_match('/<!\s*DOCTYPE\b(?!\s+html\s*>)/i',$text))return null;
@@ -289,7 +290,16 @@ final class UniversalStructuredAcquisition
             return true;
         };
         if(!$find($doc,0))return null;
-        foreach($rootTables as $i=>$table)if(!$tables($table,'html#table='.($i+1),1))return null;
+        foreach($rootTables as $i=>$table){
+            $prefix='html#table='.($i+1);$before=count($out);
+            if(!$tables($table,$prefix,1)){
+                if(!$isolate)return null;
+                $out=array_slice($out,0,$before);
+                $holds[]=['table_locator'=>$prefix,'state'=>'UNSUPPORTED_OR_AMBIGUOUS_TABLE_HOLD'];
+                // Global resource counters are never reset by recovery.
+                if($nodeCount>250000||$slots>250000||$tableCount>1024)return null;
+            }
+        }
         return $out?:null;
     }
 }

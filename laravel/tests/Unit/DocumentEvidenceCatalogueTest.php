@@ -459,4 +459,27 @@ final class DocumentEvidenceCatalogueTest extends TestCase
         }finally{foreach(glob($root.DIRECTORY_SEPARATOR.'*') as $file)unlink($file);rmdir($root);}
     }
 
+
+    public function test_html_isolated_table_recovery_and_inline_percent_with_category_hold():void
+    {
+        $html='<table><tr><td><input></td></tr></table><table><tr><th>No</th><th>Indikator Kinerja</th><th>Target 2025</th><th>Realisasi 2025</th><th>Capaian 2025</th></tr>'
+            .'<tr><td>1</td><td>Persentase Layanan</td><td>100%</td><td>90%</td><td>90%</td></tr>'
+            .'<tr><td>2</td><td>Indeks Mutu</td><td>B (88)</td><td>A (90)</td><td>102%</td></tr></table>';
+        $this->localDocument('html',$html,function(string $path,string $sha):void{
+            $s=new \App\Services\Pi\Development\PlanningHeaderColumnEvidence;
+            $strict=$s->readStructuredTables('SEM',$path,$sha);
+            self::assertSame('ACQUISITION_HOLD',$strict['state']);
+            $r=$s->readStructuredTables('SEM',$path,$sha,true);
+            self::assertCount(1,$r['acquisition_table_holds']);
+            self::assertSame('html#table=1',$r['acquisition_table_holds'][0]['table_locator']);
+            self::assertCount(4,$r['relations']);
+            self::assertSame(['%','%',null,null],array_column($r['relations'],'unit_candidate'));
+            self::assertSame(['EXPLICIT_HEADER_CONTEXT_CANDIDATE','EXPLICIT_HEADER_CONTEXT_CANDIDATE','CONTEXT_OR_VALUE_HOLD','CONTEXT_OR_VALUE_HOLD'],array_column($r['relations'],'state'));
+            self::assertSame(['TARGET','REALISASI','TARGET','REALISASI'],array_column($r['relations'],'role_candidate'));
+            self::assertSame([2025,2025,2025,2025],array_column($r['relations'],'year_candidate'));
+            self::assertSame('html#table=2/row=2/column=3',$r['relations'][0]['value_locator']);
+            self::assertSame(0,$r['numeric_admission']);
+        });
+    }
+
 }
