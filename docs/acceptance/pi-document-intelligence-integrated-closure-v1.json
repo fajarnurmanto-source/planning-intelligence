@@ -213,7 +213,7 @@
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
-    "owner_visual_dependency_security": "UPSTREAM_ADVISORY_REVIEW_HOLD_BEFORE_PROTECTED_ACTIVATION"
+    "owner_visual_dependency_security": "PATCHED_SERIES_WHEEL_CANDIDATE_PINNED_NATIVE_SECURITY_AND_COMPATIBILITY_OPEN"
   },
   "next_critical_path": [
     "Complete remaining material canonical M02–M05 source requirements; rely on verified representative format and browser corpus instead of repeated optimization.",
@@ -1753,6 +1753,48 @@
         "merged": "10/10 + 4 relations",
         "p83": "6/6 selected",
         "p81": "2/8 cleaned; alternate numbering band HOLD"
+      },
+      "visual_security_candidate": {
+        "state": "PINNED_WINDOWS_CANDIDATE_HOSTED_QUALIFICATION_PENDING",
+        "selection": "Maintain OpenCV 4.x interface; 4.14.0 incorporates 4.12 fix for CVE-2025-53644. CVE-2026-135290 YAML remains upstream affected; adapter does not parse YAML, no blanket security approval. NumPy 2.5.5 candidate current public cp314 wheel. Pillow omitted from this two-wheel runtime candidate; old QA lock unchanged.",
+        "platform": "CPython 3.14 Windows AMD64",
+        "packages": [
+          {
+            "name": "opencv-python-headless",
+            "version": "4.14.0.94",
+            "wheel": "opencv_python_headless-4.14.0.94-cp37-abi3-win_amd64.whl",
+            "sha256": "cbed65415b8f6a9541c705afe3e64795840524d0ff3bc58f507826284a1dc64b",
+            "source": "https://pypi.org/project/opencv-python-headless/4.14.0.94/#files",
+            "upload": "2026-07-28",
+            "trusted_publishing": "NOT_REPORTED_AS_TRUSTED"
+          },
+          {
+            "name": "numpy",
+            "version": "2.5.5",
+            "wheel": "numpy-2.5.5-cp314-cp314-win_amd64.whl",
+            "sha256": "20145b11776d2f7570cd61351b156a51d3a341822282095baa819d87272bc710",
+            "source": "https://pypi.org/project/numpy/2.5.5/#files",
+            "upload": "2026-11-15",
+            "provenance": "PYPI_REPORTS_ATTESTATION_NOT_INDEPENDENTLY_VERIFIED"
+          }
+        ],
+        "native_engine_candidates": {
+          "tesseract": {
+            "version": "5.5.4",
+            "upstream_release": "https://github.com/tesseract-ocr/tesseract/releases/tag/5.5.4",
+            "advisory": "https://github.com/tesseract-ocr/tesseract/security/advisories/GHSA-96jm-jc65-f968",
+            "alternative": "https://anaconda.org/conda-forge/tesseract/files?channel=main&page=1&version=",
+            "win64_build": "tesseract-5.5.4-h8c7c6a5_0.conda",
+            "state": "DISTRIBUTION_AND_TRANSITIVE_DLL_LOCK_NOT_RESOLVED_NO_ACQUISITION"
+          },
+          "poppler": {
+            "version": "26.09.0",
+            "state": "OWNER_FUNCTIONAL_PASS_PATCH_DLL_REVIEW_OPEN"
+          }
+        },
+        "qualification": "Hosted Windows fresh venv download exact two binary wheels, hash verify, offline locked install, pip check, record native hashes/license/build metadata, existing grid adapter on authored regular/merged PNG fixtures with tamper hold. No actual Tesseract/OCR, owner worker or native vulnerability certification.",
+        "owner_mutation": "NONE",
+        "production_admission": "DENIED"
       }
     }
   },
