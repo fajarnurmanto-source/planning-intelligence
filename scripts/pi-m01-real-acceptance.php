@@ -165,6 +165,31 @@ if($phase==='directory'){
             $secondBatch=$service->runNavigationBatch(true,min(4,$ready));
         }
     }
+    // Inspect retained originals from this actual navigation run without
+    // reacquiring any document. Report unsupported scopes separately.
+    $policyProof=['verified'=>[],'unqualified'=>[],'holds'=>[]];
+    $catalogue=app(\App\Services\Pi\Discovery\PublicationCandidateCatalogue::class);
+    $national=$frontier->load($disk,'national-navigation-indexes');
+    foreach($national['items'] as $sourceItem){
+        $seedId=$sourceItem['last_success']['seed_id']??$sourceItem['last_result']['seed_id']??null;
+        if(!is_string($seedId)||!preg_match('/\Anational-\d{2,4}-[a-f0-9]{24}\z/D',$seedId))continue;
+        foreach($frontier->load($disk,$seedId)['items'] as $document){
+            $last=$document['last_success']??[];
+            if(($last['state']??null)!=='DOCUMENT_HASH_VERIFIED_QUARANTINE')continue;
+            if(!isset($last['public_source_policy'])){
+                $policyProof['unqualified'][]=['seed'=>$seedId,'url'=>$document['url'],'sha256'=>$last['sha256']];continue;
+            }
+            try{
+                $verified=$catalogue->verifiedPublicOriginal($last['observation_receipt_path'],$disk);
+                $policyProof['verified'][]=['seed'=>$seedId,'url'=>$document['url'],'sha256'=>$verified['sha256'],
+                    'receipt'=>$verified['observation_receipt_path'],'network_used'=>$verified['network_used']];
+            }catch(\Throwable $e){
+                $policyProof['holds'][]=['seed'=>$seedId,'url'=>$document['url'],'reason'=>'RETAINED_PUBLIC_ORIGINAL_VERIFICATION_HOLD'];
+            }
+        }
+    }
+    $policyProof['state']=$policyProof['verified']?'REAL_DYNAMIC_PUBLIC_ORIGINAL_VERIFIED':'NO_QUALIFIED_DYNAMIC_ORIGINAL_OBSERVED';
+    echo 'PI_M01_DYNAMIC_PUBLIC_ORIGINAL_RECEIPT='.json_encode($policyProof,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
     $batch['qa_followup']=$secondBatch;
     $batch['verified_across_batches']=$firstBatch['hash_verified_this_batch']+($secondBatch['hash_verified_this_batch']??0);
     echo 'PI_M01_NAVIGATION_BATCH_RECEIPT='.json_encode($batch,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).PHP_EOL;
