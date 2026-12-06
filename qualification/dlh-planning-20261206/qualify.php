@@ -57,7 +57,7 @@ if($mode==='acquire'){
             fclose($out);$out=null;
             if(!hash_equals($row['response_sha256'],strtoupper(hash_file('sha256',$path))))throw new RuntimeException('INPUT_HASH_HOLD');
             if(!chmod($path,0444))throw new RuntimeException('INPUT_MODE_HOLD');
-            $rows[]=$row+['state'=>'ACQUIRED_QUARANTINED','sha256'=>$row['response_sha256'],'prior_visual_copy_byte_equivalence'=>'NOT_ASSERTED','extraction_scope'=>'ISOLATED_SELECTED_QUALIFICATION_ONLY'];
+            $rows[]=$row+['state'=>'ACQUIRED_QUARANTINED','sha256'=>$row['response_sha256'],'prior_visual_copy_byte_equivalence'=>'NOT_ASSERTED','extraction_scope'=>'ISOLATED_SELECTED_QUALIFICATION_ONLY','internal_use_policy'=>'PUBLIC_OFFICIAL_INTERNAL_USE','manual_rights_review_required_for_internal_use'=>false,'policy_scope'=>'EXACT_OBSERVED_OFFICIAL_DLH_PUBLISHER_DOCUMENT_ONLY'];
             $created=false;
         }catch(Throwable $e){
             $reason=preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'UNCLASSIFIED_HOLD';

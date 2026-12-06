@@ -168,6 +168,30 @@
     "blocking_policy": "Keep genuine required dependencies closed; defer nonviable methods or replace with narrower truthful methods; no false completion. Existing external renderer and owner operation holds retained.",
     "production_mutation": "NONE"
   },
+  "public_official_internal_use_owner_mandate_20261206": {
+    "status": "ACTIVE_MANDATORY",
+    "scope": "Deliberately openly published official government documents for PI internal analysis",
+    "classification": "PUBLIC_OFFICIAL_INTERNAL_USE",
+    "automatic": [
+      "lawful acquisition",
+      "retention",
+      "isolated extraction",
+      "indexing",
+      "internal analysis"
+    ],
+    "manual_review": "Material exceptions only; no repetitive per-document rights approval in scoped category",
+    "preserve": [
+      "official provenance",
+      "access restrictions",
+      "personal/sensitive data protection",
+      "third-party restrictions",
+      "hash/version/retention",
+      "malware/isolation",
+      "evidence/semantic/numeric/legal/fiscal/production gates",
+      "protected deployment boundaries"
+    ],
+    "implementation_status": "QUALIFICATION_SCOPE_ONLY; PROTECTED_DISCOVERY_ARCHIVE_INTEGRATION_OPEN"
+  },
   "groups": [
     {
       "id": "M01",
