@@ -970,7 +970,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "f466d53595b70c6d8287475fe520fe47de144222",
+    "source_candidate": "ac3119e357e4a9f23bd2bb4c01f481275dc2a488",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1028,18 +1028,18 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "0b0ab265c97a68b8c6f425e42bc55601ed99519e",
-        "target_git_blob": "4aaf6ae837beafe17c0ebc59c18c3ef68e235831",
-        "target_bytes": 34690,
+        "target_git_blob": "898cd5397b7bc6721cc660822b7fc62bd742622e",
+        "target_bytes": 37882,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "RECHECK_REQUIRED"
       },
       {
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "84d74cc3a0ab2ac589fd27d4d76ebd8188a1efbb",
-        "target_bytes": 71461,
+        "target_git_blob": "9301fd43bd38fde5d5a97e45603bb5df6b0c585f",
+        "target_bytes": 79852,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1635,7 +1635,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_QUALIFIED_ARCHIVE_AUTO_ADMISSION_AND_BOUNDED_NATIVE_PREFIX_PENDING_CI",
+    "target_scope_revision": "50_FILE_RESUMABLE_NATIVE_PAGE_WINDOWS_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2000,10 +2000,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "f466d53595b70c6d8287475fe520fe47de144222",
+      "source": "ac3119e357e4a9f23bd2bb4c01f481275dc2a488",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_regression_head": "18a5ae96eaeb25fa5a5aa8ab4b6c5bdcce748c39"
+      "prior_regression_head": "01a8430391b9d558b036a83aaefd9c3e1552ff29"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -5691,6 +5691,65 @@
     "qualification": "PENDING",
     "owner_runtime": "NOT_ACCESSED",
     "scheduler_activation": "NOT_AUTHORIZED_NOT_PERFORMED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "previous_qualification": {
+      "head": "01a8430391b9d558b036a83aaefd9c3e1552ff29",
+      "regression": "SUCCESS",
+      "regression_run": 47628399683,
+      "worker_run": 47628399730,
+      "job": 146015030608,
+      "worker": "FAILURE_QA_NATIVE_PREFIX_RETAINED_SPARSE_NOT_QUALIFIED",
+      "observed": "Tapteng transfer timeout; exact Yogyakarta JDIH SHA979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84 acquired, scan/1586 pages, full-read PI_RDI_FULL_LINE_LIMIT_HOLD, retained prefix20 confirmed. Auto sparse admission actual NOT_REACHED.",
+      "durable_run": 47628399645,
+      "durable": "SUCCESS"
+    }
+  },
+  "previous_50_scope_before_native_window_continuation": {
+    "source_candidate": "f466d53595b70c6d8287475fe520fe47de144222",
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "f466d53595b70c6d8287475fe520fe47de144222",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_regression_head": "18a5ae96eaeb25fa5a5aa8ab4b6c5bdcce748c39"
+    },
+    "target_scope_revision": "50_FILE_QUALIFIED_ARCHIVE_AUTO_ADMISSION_AND_BOUNDED_NATIVE_PREFIX_PENDING_CI",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "0b0ab265c97a68b8c6f425e42bc55601ed99519e",
+        "target_git_blob": "4aaf6ae837beafe17c0ebc59c18c3ef68e235831",
+        "target_bytes": 34690,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "84d74cc3a0ab2ac589fd27d4d76ebd8188a1efbb",
+        "target_bytes": 71461,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      }
+    ],
+    "regression_head": "01a8430391b9d558b036a83aaefd9c3e1552ff29",
+    "regression_run": 47628399683,
+    "real_worker_run": 47628399730,
+    "real_worker": "REAL_PREFIX_RETAINED_FULL_LINE_LIMIT_HOLD",
+    "eight_workflows": "SUCCESS"
+  },
+  "retained_native_window_continuation_20261206": {
+    "source": "ac3119e357e4a9f23bd2bb4c01f481275dc2a488",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Immutable per-window sidecars bound to verified existing 20-page prefix archive, absolute physical page/line locators and source-derived evidence IDs, 20-page batches, next-range and predecessor hash validation, exact source and pinned extractor, fresh scan, same tenant capacity lock; no PDF duplication per window. Stale requests no extractor, gap and tamper HOLD. Separate native status with real physical denominator; no claim semantic accuracy, OCR coverage or cross-window inference. Current status scans bounded 500 manifests/256MiB; single-window 2MB output, no scheduler, no scan renewal or full series backup/restore yet; existing copyDocument copies prefix only.",
+    "tests": "Absolute locator, missing page guard; existing real worker workflow distinguishes successful actual 20+20+20 page native windows from sparse OCR acceptance; stale, gap, tamper controls; no false full-document claim.",
+    "qualification": "PENDING",
+    "owner_runtime": "NOT_ACCESSED",
     "numeric_admission": 0,
     "production_admission": "DENIED"
   }
