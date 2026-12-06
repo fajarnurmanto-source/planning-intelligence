@@ -966,7 +966,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "a246361008be75ea2c83833b3d45b24c0fafd96b",
+    "source_candidate": "3ba8a8c4172f4888d30e82f3527b62b952c0faa1",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1227,8 +1227,8 @@
         "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "138abbdaf778df53565d00e6300ed472f8d83451",
-        "target_bytes": 33675,
+        "target_git_blob": "1563d4b8d05c33ce23f78d04d6af6d58e31caa07",
+        "target_bytes": 33741,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1257,8 +1257,8 @@
         "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
-        "target_git_blob": "56021d707ca74eccb778718878778247a270b6b0",
-        "target_bytes": 20081,
+        "target_git_blob": "b656df1f542837e099f061c6c3cff579450728f4",
+        "target_bytes": 21768,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1267,8 +1267,8 @@
         "path": "laravel/app/Services/Pi/Discovery/PublicationDiscoveryService.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "dded5c32f6e39d725849615a24d3ac47cf1a2ea9",
-        "target_git_blob": "44c8ec38677ef50ad8993bbb3092b56a5a58e2a2",
-        "target_bytes": 18292,
+        "target_git_blob": "2b43e6800f8a183efb31dda86fbb8bb06d217269",
+        "target_bytes": 18623,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1277,11 +1277,11 @@
         "path": "laravel/app/Services/Pi/Discovery/PublicationFrontier.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "49e94a36eae73cc1c30a65aa77ff74fa98906d43",
-        "target_git_blob": "49e94a36eae73cc1c30a65aa77ff74fa98906d43",
-        "target_bytes": 6212,
+        "target_git_blob": "79cfb3d5e27701581344ccf95f46d784a265450a",
+        "target_bytes": 6445,
         "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "RECHECK_REQUIRED"
       },
       {
         "path": "laravel/app/Services/Pi/Discovery/PublicationIdentityHints.php",
@@ -1367,8 +1367,8 @@
         "path": "laravel/public/document-evidence-archive.js",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "11d5be03f21fff5f6f4793da260cdfc69691de14",
-        "target_bytes": 3521,
+        "target_git_blob": "ee79494450f2cec50cf49809ef30aa547aa1ea2c",
+        "target_bytes": 3922,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1457,11 +1457,11 @@
         "path": "scripts/pi-raster-grid.py",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "05bc65fcfcbd8c789f9575f5192c73dab518b05d",
-        "target_bytes": 7409,
+        "target_git_blob": "1e4ae2633e6d19e3592c46d46639a34e82ac6f4d",
+        "target_bytes": 10559,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "RECHECK_REQUIRED"
       },
       {
         "path": "laravel/public/regulatory-sources-r70b.css",
@@ -1477,8 +1477,8 @@
         "path": "laravel/app/Services/Pi/Development/NativeRasterPlanningEvidence.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "c652cbf7630f20107ccb56a71097800ae1db606e",
-        "target_bytes": 20877,
+        "target_git_blob": "e0ac68dceca7e7f4baa050a4b58001eadcf7f272",
+        "target_bytes": 22188,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1628,7 +1628,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_LANDING_PROVENANCE_CANDIDATE_PENDING_CI",
+    "target_scope_revision": "50_FILE_CLOSED_SUBFRAME_AND_SOURCE_LINEAGE_CANDIDATE_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1993,7 +1993,7 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "a246361008be75ea2c83833b3d45b24c0fafd96b",
+      "source": "3ba8a8c4172f4888d30e82f3527b62b952c0faa1",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
       "prior_qualified_head": "ef2293f4ee68ce32abc44538ff8873935512ce30"
