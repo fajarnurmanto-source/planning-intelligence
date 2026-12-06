@@ -3,3 +3,4 @@ ci-*.txt
 
 /hosted-scan-renewal-*/
 /hosted-durable-retry-*/
+/owner-renewal-preflight-committed-20261206.json

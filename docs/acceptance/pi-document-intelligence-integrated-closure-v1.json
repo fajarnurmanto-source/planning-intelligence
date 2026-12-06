@@ -1535,18 +1535,18 @@
         "owner_runtime": "NOT_ACCESSED"
       },
       "latest_owner_observation": {
-        "source": "0cfed5fc8f7415c4fa33133d44669a16e5ac3cef",
-        "state": "RECORDED_SCOPE_OBSERVED",
-        "receipt": "qualification/public-source-lineage-20261206/owner-parity50.json",
+        "source": "861863cde5cdc7678a7f590197fe5c493e76339c",
+        "state": "OBSERVATION_HOLD",
+        "receipt": "qualification/core-completion-20261205/operations/owner-renewal-preflight-summary-20261206.json",
         "scope": 50,
         "counts": {
           "ADDITION_CANDIDATE": 22,
-          "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 19,
-          "TARGET_MATCH": 7,
+          "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 20,
+          "TARGET_MATCH": 6,
           "SECURITY_TARGET_AND_RECORDED_MATCH": 2
         },
         "unknown_drift": 0,
-        "mode": "READ_ONLY_NON_ATOMIC",
+        "mode": "READ_ONLY_INVOKING_SHELL_AND_SOURCE_DEFAULT_NAMESPACES",
         "owner_mutation": "NONE"
       },
       "current_candidate_pin_check": "PASS_LINUX_WINDOWS_47647585607"
@@ -2012,13 +2012,14 @@
       }
     },
     "current_candidate": {
-      "state": "REGRESSION_QUALIFIED_REAL_DURABLE_RETRY_PENDING",
+      "state": "BOUNDED_SOURCE_QUALIFIED_OWNER_GATES_OPEN",
       "source": "2def34666d19bb6af8b816d323adadd388ea41bc",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
       "prior_qualified_head": "1b95bf6ac5f5576ac1a2bccf698cea4a1628849d",
       "regression_run": 47647585607,
-      "qualified_head": "bcd0800827b7471ffccf60476aaed8b3723eaecc"
+      "qualified_head": "bcd0800827b7471ffccf60476aaed8b3723eaecc",
+      "real_worker_run": 47647438761
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",

@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Verify current real durable-retry qualification47647438761; finish native-window-to-visual bridge and representative recovery. Immutable scan renewal and cache-eviction-safe retry source implemented with bounded qualification; archive indexing/scale, history catch-up, full operational-state backup and owner acceptance remain OPEN. Preserve M01 closure and existing maintained dependency evidence.",
+  "active_priority": "Renewal and durable retry bounded qualification PASS. Next: native-window-to-visual bridge, historical source receipt backlog/fairness and archive traversal/index scalability. Preserve full operational-state backup/owner approval gates; invoking-shell Windows preflight OBSERVATION_HOLD is not actual worker acceptance.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -1367,14 +1367,39 @@
     },
     "retained_scan_renewal_durable_retry_20261206": {
       "source": "bcd0800827b7471ffccf60476aaed8b3723eaecc",
-      "receipt": "qualification/core-completion-20261205/operations/scan-renewal-retry-observation-20261206.json",
+      "receipt": "qualification/core-completion-20261205/operations/scan-renewal-durable-retry-final-20261206.json",
       "renewal_run": 47646665980,
       "regression_run": 47647585607,
       "real_durable_retry_run": 47647438761,
-      "real_durable_retry_state": "IN_PROGRESS_AT_CHECKPOINT",
+      "real_durable_retry_state": "SUCCESS_BOUNDED_NATIVE_PREFIX_SCOPE",
       "source_scope": 50,
       "owner_mutation": "NONE",
-      "milestone_closure": "NONE"
+      "milestone_closure": "NONE",
+      "owner_preflight_summary": "qualification/core-completion-20261205/operations/owner-renewal-preflight-summary-20261206.json",
+      "failure_classes": [
+        {
+          "failure_class": "STALE_SECURITY_SCAN",
+          "root_cause_status": "SOURCE_RESOLVED_BOUNDED_RENEWAL",
+          "detector": "24h continuation freshness gate",
+          "recovery": "Approved same-tenant exact scanner/source pins, append-only renewal receipt, next scheduled tick resume; no extraction merely to renew",
+          "verification": "REAL_CLAMAV_NATIVE_SCOPE_AND_POSIX_AUTORENEW_CONTROL_PASS",
+          "remaining": "Owner scanner policy/binding and real sparse-specific renewal acceptance not closed"
+        },
+        {
+          "failure_class": "CACHE_CLEAR_RETRY_BUDGET_RESET",
+          "root_cause_status": "SOURCE_RESOLVED_PRIVATE_PERSISTENCE",
+          "detector": "Hash-envelope counters, checkpoint key binding and process flock",
+          "recovery": "One-way legacy import, persisted intent/cooldown/exhaustion, malformed state HOLD without cache fallback",
+          "verification": "BOTH_OS_CONTROLS_AND_REAL_WORKER_CACHE_EVICTION_ATTEMPT_PRESERVATION_PASS",
+          "remaining": "Whole-namespace independent recovery/power-loss and broad multi-document scale not qualified"
+        },
+        {
+          "failure_class": "OWNER_WORKER_BINDING_NOT_QUALIFIED",
+          "root_cause_status": "READ_ONLY_INVOKING_SHELL_OBSERVATION_HOLD",
+          "verification": "50 source entries observed without unknown drift; engine/model binding does not match qualified profile",
+          "recovery": "Requires an authorized concrete worker/storage/backup/cutover package; no automatic owner mutation"
+        }
+      ]
     }
   },
   "delivery_optimization": {
