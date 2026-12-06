@@ -15,7 +15,7 @@ function setup(fetch){
  const ids={},exports=[]
  const TestURL=class extends URL{static createObjectURL(blob){exports.push(blob);return 'blob:fixture'}static revokeObjectURL(){}}
  function el(tag){return {tag,textContent:'',children:[],disabled:false,hidden:false,checked:false,value:'',events:{},dataset:{},appendChild(n){this.children.push(n)},replaceChildren(){this.children=[]},setAttribute(k,v){this[k]=v},addEventListener(k,fn){this.events[k]=fn},click(){}}}
- for(const id of ['r88-controls','r88-run','r88-results','r88-context','r88-status','r88-export','r89-preview','r89-run','r89-consent','r89-data','r89-results','r89-status','r89-provider','r88-draft-title','r88-draft-indicator','r88-draft-target','r88-draft-unit','r88-draft-location','r88-draft-reason','r88-draft-save','r88-draft-open','r88-draft-status'])ids[id]=el(id)
+ for(const id of ['r88-controls','r88-run','r88-results','r88-context','r88-status','r88-export','r89-preview','r89-run','r89-consent','r89-data','r89-results','r89-status','r89-provider','r88-draft-title','r88-draft-indicator','r88-draft-target','r88-draft-unit','r88-draft-location','r88-draft-reason','r88-draft-save','r88-draft-open','r88-draft-status','r88-draft-artifact','r88-draft-rpjmd_period','r88-draft-evaluation_year','r88-draft-rkpd_year','r88-draft-screen','r88-draft-screen-results'])ids[id]=el(id)
  const filters={year:'2026',as_of:'2026-11-21',code:'2.11.11.2.01.0004',target_year:'',target_code:'',draft_action:'CONTINUE'}
  ids['r89-provider'].value='gemini'
  const fields=Object.fromEntries(Object.keys(filters).map(name=>[name,{get value(){return filters[name]},set value(v){filters[name]=v},disabled:false}]))
@@ -233,4 +233,32 @@ test('portable proposal reopens without inventing source evidence when fresh fet
  assert.equal(u.ids['r88-results'].children.length,0);assert.equal(u.ids['r88-export'].disabled,true)
  assert.match(u.ids['r88-draft-status'].textContent,/belum berhasil/)
  const held=await u.saveDraft();assert.equal(held.evidence,null)
+})
+
+
+test('declared content screen binds selected guidance to exact year/version and does not promote lexical matches',async()=>{
+ const d=fixture(),code=d.filters.code
+ d.continuity.planning_document_evidence={status:'PLANNED_CONTINUATION_OBSERVED_REVIEW_REQUIRED',numeric_comparison:'BLOCKED',actual_results_asserted:false,annual_plan_adoption_asserted:false,observations:[{jurisdiction_id:'ID-DIY-YOG',code,observed_on:'2026-11-21',artifact_stage:'UNVERIFIED_PUBLIC_COPY',indicator_role:'PLANNED_OUTPUT',source_sha256:null,indicator_label_summary:'QA kelompok aktif',unit:'Kelompok',periods:[{year:2026,target_literal:'45'},{year:2027,target_literal:'45'}],document_label:'Synthetic QA',organization_label:'QA',scope_note:'Synthetic only',locator:'QA p1',source_url:'https://lingkunganhidup.jogjakota.go.id/qa',evidence_state:'SYNTHETIC_QA'}]}
+ d.annual_guidance.groups[0]={artifact:'RKPD',status:'EVIDENCE_AVAILABLE_REVIEW_REQUIRED',requirements:[{regulation_version_id:'REG-PMD14-2026',source_sha256:'6175D5DFDEAFF3BEBBC16D32B1A8B3612624B733459C72647535BF08388778CB',target_year:2027,locator:'Pasal 2 ayat (1)',physical_page:4,status:'SELECTED_PROVISION_CANDIDATE_NOT_LEGAL_ADMISSION',summary:'Synthetic UI control'}]}
+ const u=setup(async()=>response(d))
+ for(const [k,v] of Object.entries({title:'QA',reason:'QA',artifact:'RKPD',rpjmd_period:'2025–2029',evaluation_year:'2026',indicator:'QA kelompok aktif',unit:'Orang',target:'50',location:'QA'}))u.ids['r88-draft-'+k].value=v
+ await u.submit()
+ const saved=await u.saveDraft(),rows=Object.fromEntries(saved.content_screening.rows.map(x=>[x.id,x.status]))
+ assert.equal(rows.RPJMD_REFERENCE,'LITERAL_MATCH_REVIEW_REQUIRED')
+ assert.equal(rows.EVALUATION_REFERENCE_YEAR,'LITERAL_DIFFERENCE_REVIEW_REQUIRED')
+ assert.equal(rows.INDICATOR_TEXT,'LITERAL_MATCH_REVIEW_REQUIRED')
+ assert.equal(rows.UNIT_TEXT,'LITERAL_DIFFERENCE_REVIEW_REQUIRED')
+ assert.equal(rows.TARGET_LITERAL,'LITERAL_DIFFERENCE_REVIEW_REQUIRED')
+ assert.equal(saved.content_screening.numeric_comparison,'BLOCKED')
+ assert.equal(saved.content_screening.ready_for_adoption,false)
+ u.ids['r88-draft-screen'].events.click();assert.ok(u.ids['r88-draft-screen-results'].children.length>0)
+ u.ids['r88-draft-unit'].events.input();assert.equal(u.ids['r88-draft-screen-results'].children.length,0)
+ d.annual_guidance.groups[0].requirements[0].source_sha256='B'.repeat(64)
+ await u.submit()
+ const changed=await u.saveDraft()
+ assert.ok(changed.content_screening.rows.some(x=>x.id==='RKPD_REFERENCE'&&x.status==='HOLD_GUIDANCE_EVIDENCE'))
+ assert.ok(!changed.content_screening.rows.some(x=>x.id==='EVALUATION_REFERENCE_YEAR'))
+ delete saved.proposal.artifact;delete saved.proposal.rpjmd_period;delete saved.proposal.evaluation_year;delete saved.proposal.rkpd_year
+ await u.openDraft(JSON.stringify(saved))
+ assert.equal(u.ids['r88-draft-artifact'].value,'')
 })

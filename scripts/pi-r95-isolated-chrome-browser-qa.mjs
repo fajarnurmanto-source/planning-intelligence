@@ -366,6 +366,12 @@ try{
   assert.ok(await evalPage("document.querySelector('#r88-draft-title').value==='Usulan QA persampahan' && document.querySelector('#r89-preview').disabled"))
   await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.draft_action.value='CONTINUE';f.elements.target_year.value='';f.elements.target_code.value='';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
   console.log('PI_R88_PORTABLE_WORKING_COPY_ROUNDTRIP_REVALIDATION=PASS')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-12-06';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));f.requestSubmit()})()")
+  await until("document.querySelector('#r88-planned-continuity')?.textContent.includes('2027: 45 Kelompok') && document.querySelector('#r88-results').getAttribute('aria-busy')==='false'",'R88_CONTENT_SCREEN_CONTEXT')
+  await evalPage("(()=>{for(const [k,v] of Object.entries({artifact:'RKPD',rpjmd_period:'2025–2029',evaluation_year:'2026',indicator:'Kelompok masyarakat dan pihak lain yang aktif dalam pengelolaan sampah berbasis masyarakat',unit:'Orang',target:'50',location:'QA'}))document.querySelector('#r88-draft-'+k).value=v;document.querySelector('#r88-draft-screen').click()})()")
+  assert.ok(await evalPage("(()=>{const x=document.querySelector('#r88-draft-screen-results');return x.querySelector('[data-check=RPJMD_REFERENCE]')?.dataset.status==='LITERAL_MATCH_REVIEW_REQUIRED'&&x.querySelector('[data-check=EVALUATION_REFERENCE_YEAR]')?.dataset.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED'&&x.querySelector('[data-check=UNIT_TEXT]')?.dataset.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED'&&x.querySelector('[data-check=TARGET_LITERAL]')?.dataset.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED'})()"))
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.target_year.value='';f.elements.target_code.value='';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
+  console.log('PI_R88_DECLARED_CONTENT_SCREEN_REAL_REFERENCE=PASS')
 
   await until("document.querySelector('#r100-count-metadata')?.textContent === '18'",'R100_INDEX_READY')
   const sourceState=await evalPage("({"+

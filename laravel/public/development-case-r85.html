@@ -76,6 +76,10 @@
               <label>Target usulan<input id="r88-draft-target" maxlength="80"></label>
               <label>Satuan<input id="r88-draft-unit" maxlength="80"></label>
               <label>Lokasi/cakupan<input id="r88-draft-location" maxlength="300"></label>
+              <label>Jenis dokumen tujuan<select id="r88-draft-artifact"><option value="">Belum ditentukan</option><option value="RKPD">RKPD</option><option value="RENJA">Renja perangkat daerah</option></select></label>
+              <label>Periode RPJMD rujukan<input id="r88-draft-rpjmd_period" maxlength="20" placeholder="2025–2029"></label>
+              <label>Tahun evaluasi RKPD rujukan<input id="r88-draft-evaluation_year" maxlength="4" inputmode="numeric"></label>
+              <label>Tahun RKPD rujukan Renja<input id="r88-draft-rkpd_year" maxlength="4" inputmode="numeric"></label>
             </div>
             <label for="r88-draft-reason">Alasan dan kebutuhan perubahan</label>
             <textarea id="r88-draft-reason" rows="4" maxlength="4000"></textarea>
@@ -83,7 +87,9 @@
               <button id="r88-draft-save" type="button" class="secondary-btn">Simpan berkas rancangan</button>
               <label>Buka berkas rancangan dan periksa ulang<input id="r88-draft-open" type="file" accept=".json,application/json"></label>
             </div>
-            <p id="r88-draft-status" role="status" aria-live="polite">Rancangan belum disimpan. Pemeriksaan bukti tidak menilai narasi usulan.</p>
+            <p id="r88-draft-status" role="status" aria-live="polite">Rancangan belum disimpan.</p>
+            <button id="r88-draft-screen" type="button" class="secondary-btn">Telaah isi dan acuan rancangan</button>
+            <div id="r88-draft-screen-results" aria-live="polite"></div>
           </section>
           <p id="r88-status" role="status" aria-live="polite">Pilih Periksa kesesuaian untuk memuat bukti.</p>
           <p id="r88-context" class="pi-crosswalk-context">Belum ada konteks crosswalk yang diterima. Filter ini terpisah dari kasus contoh di atas.</p>

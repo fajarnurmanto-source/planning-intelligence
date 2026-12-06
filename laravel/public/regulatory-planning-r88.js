@@ -58,6 +58,7 @@
     resetSemantic('Crosswalk belum siap; tidak ada panggilan AI.')
     get('r89-preview').disabled = true
     data = null
+    clearScreen()
     get('r88-export').disabled = true
     get('r88-results').replaceChildren()
     get('r88-status').textContent = `ABSTAIN · ${message}`
@@ -371,7 +372,8 @@
   // Portable working copies are deliberately separate from the server review ledger.
   // Imported evidence is never rendered/admitted. A fresh authenticated crosswalk
   // is the sole authority for the displayed comparison at the selected cutoff.
-  const draftFields={title:200,indicator:300,target:80,unit:80,location:300,reason:4000}
+  const draftFields={title:200,indicator:300,target:80,unit:80,location:300,reason:4000,artifact:8,rpjmd_period:20,evaluation_year:4,rkpd_year:4}
+  const optionalDraftFields=new Set(['artifact','rpjmd_period','evaluation_year','rkpd_year'])
   const draftKeys=['year','as_of','code','target_year','target_code','draft_action']
   let draftEdit=0, openSequence=0, opening=false
   const draftStatus=message=>{get('r88-draft-status').textContent=message}
@@ -388,9 +390,12 @@
     return Object.fromEntries(draftKeys.map(k=>[k,f[k]]))
   }
   const validateProposal=p=>{
-    if(!p||typeof p!=='object'||!Object.entries(draftFields).every(([k,n])=>typeof p[k]==='string'&&p[k].length<=n)
-      ||!p.title.trim()||!p.reason.trim())throw Error('DRAFT_PROPOSAL_HOLD')
-    return Object.fromEntries(Object.keys(draftFields).map(k=>[k,p[k].trim()]))
+    if(!p||typeof p!=='object'||Array.isArray(p))throw Error('DRAFT_PROPOSAL_HOLD')
+    // Older V1 portable files lacked the optional declared reference fields.
+    const v=Object.fromEntries(Object.keys(draftFields).map(k=>[k,optionalDraftFields.has(k)&&!Object.hasOwn(p,k)?'':p[k]]))
+    if(!Object.entries(draftFields).every(([k,n])=>typeof v[k]==='string'&&v[k].length<=n)
+      ||!v.title.trim()||!v.reason.trim()||!['','RKPD','RENJA'].includes(v.artifact))throw Error('DRAFT_PROPOSAL_HOLD')
+    return Object.fromEntries(Object.keys(draftFields).map(k=>[k,v[k].trim()]))
   }
   const readContext=()=>{
     const q=currentFilters(),f=Object.fromEntries(draftKeys.map(k=>[k,q.get(k)]))
@@ -406,6 +411,80 @@
     continuity:d.continuity,
     relations:d.relations
   })
+  // Only these previously selected provisions have an implemented literal check.
+  // Scope and pin must match the fresh server read model. Not a general legal rulepack.
+  const selectedGuidance={
+    2026:{id:'REG-PMD10-2025',pin:'31CA28DDFA4CA837E8209A6C72F82159FB88AE7F3E82A2A3C83FD23524660274',
+      rp:'Pasal 2 ayat (1) dan (3)',rpPage:4,renja:'Pasal 3 ayat (1) dan (2)',renjaPage:5},
+    2027:{id:'REG-PMD14-2026',pin:'6175D5DFDEAFF3BEBBC16D32B1A8B3612624B733459C72647535BF08388778CB',
+      rp:'Pasal 2 ayat (1)',rpPage:4,renja:'Pasal 2 ayat (3)',renjaPage:5,evaluation:'2025'}
+  }
+  const normalize=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('id-ID')
+  const screenProposal=(context,p,model)=>{
+    const rows=[]
+    const push=(id,status,detail,evidence=null)=>rows.push({id,status,detail,evidence})
+    const checkLiteral=(id,value,expected,evidence)=>{
+      const actual=normalize(value),wanted=normalize(expected)
+      const status=!actual?'HOLD_DECLARATION_MISSING':actual===wanted?'LITERAL_MATCH_REVIEW_REQUIRED':'LITERAL_DIFFERENCE_REVIEW_REQUIRED'
+      push(id,status,(!actual?'Acuan belum diisi. ':actual===wanted?'Teks acuan cocok. ':'Acuan berbeda; periksa alasan dan keberlakuannya. ')+'Rujukan yang teramati: '+expected+'. Belum membuktikan substansi atau kepatuhan.',evidence)
+    }
+    if(context.target_year<=context.year)push('PERIOD','HOLD_INVALID_FORWARD_PERIOD','Tahun tujuan harus setelah tahun referensi.')
+    if(context.draft_action!=='STOP'){
+      const missing=['indicator','target','unit','location'].filter(k=>!p[k])
+      push('PROPOSAL_FIELDS',missing.length?'HOLD_DECLARATION_MISSING':'DECLARED_FIELDS_REVIEW_REQUIRED',missing.length?'Masukan belum lengkap: '+missing.join(', ')+'.':'Indikator, target, satuan dan lokasi telah diisi; kualitas dan kelayakannya belum dinilai.')
+    }
+    if(!model||context.target_year<=context.year){
+      push('SOURCE_CONTEXT','HOLD_FRESH_EVIDENCE','Periksa konteks melalui server PI terlebih dahulu.')
+    }else{
+      const planning=model.continuity.planning_document_evidence
+      if(context.draft_action!=='STOP'&&planning.status==='PLANNED_CONTINUATION_OBSERVED_REVIEW_REQUIRED'&&planning.observations.length===1){
+        const o=planning.observations[0],q=o.periods.find(x=>x.year===context.target_year)
+        if(q&&typeof o.indicator_label_summary==='string'&&typeof o.unit==='string'&&typeof q.target_literal==='string'){
+          const ev={source_url:o.source_url,locator:o.locator,evidence_state:o.evidence_state,year:q.year}
+          checkLiteral('INDICATOR_TEXT',p.indicator,o.indicator_label_summary,ev)
+          checkLiteral('UNIT_TEXT',p.unit,o.unit,ev)
+          checkLiteral('TARGET_LITERAL',p.target,q.target_literal,ev)
+        }else push('PLANNED_REFERENCE','HOLD_EVIDENCE_SCOPE','Bukti indikator/target belum mencukupi.')
+      }else if(context.draft_action!=='STOP')push('PLANNED_REFERENCE','HOLD_EVIDENCE_SCOPE','Belum ada satu rujukan rencana yang cocok dengan kode, periode, dan tanggal acuan.')
+      const rule=selectedGuidance[context.target_year]
+      const group=model.annual_guidance.groups.find(g=>g.artifact==='RKPD')
+      const pick=(locator,page)=>rule&&group?.status==='EVIDENCE_AVAILABLE_REVIEW_REQUIRED'&&Array.isArray(group.requirements)
+        ?group.requirements.find(r=>r.regulation_version_id===rule.id&&r.source_sha256===rule.pin&&r.target_year===context.target_year&&r.locator===locator&&r.physical_page===page&&r.status==='SELECTED_PROVISION_CANDIDATE_NOT_LEGAL_ADMISSION'):null
+      const provenance=r=>({regulation_version_id:r.regulation_version_id,source_sha256:r.source_sha256,source_url:r.source_url,locator:r.locator,physical_page:r.physical_page})
+      if(!p.artifact)push('GUIDANCE_SCOPE','HOLD_DECLARATION_MISSING','Tentukan jenis dokumen tujuan untuk pemeriksaan acuan tahunan.')
+      else if(p.artifact==='RKPD'){
+        const r=rule?pick(rule.rp,rule.rpPage):null
+        if(r){
+          checkLiteral('RPJMD_REFERENCE',p.rpjmd_period.replace(/[–—−]/gu,'-').replace(/\s*-\s*/gu,'-'),'2025-2029',provenance(r))
+          if(rule.evaluation)checkLiteral('EVALUATION_REFERENCE_YEAR',p.evaluation_year,rule.evaluation,provenance(r))
+        }else push('RKPD_REFERENCE','HOLD_GUIDANCE_EVIDENCE','Tidak ada aturan pemeriksaan terpilih yang cocok dengan versi pedoman tahun tujuan.')
+      }else{
+        const r=rule?pick(rule.renja,rule.renjaPage):null
+        if(r)checkLiteral('RENJA_RKPD_REFERENCE_YEAR',p.rkpd_year,String(context.target_year),provenance(r))
+        else push('RENJA_RKPD_REFERENCE_YEAR','HOLD_GUIDANCE_EVIDENCE','Rujukan pedoman yang cocok belum tersedia.')
+      }
+    }
+    push('SUBSTANTIVE_REVIEW','HOLD_FULL_SUBSTANTIVE_ASSESSMENT','Kesamaan teks bukan kesetaraan indikator; perbedaan teks bukan pelanggaran. Alasan, kewenangan, substansi, manfaat, lokasi dan pendanaan masih memerlukan bukti dan telaah.')
+    return {schema:'PI_R88_DECLARED_CONTENT_SCREEN_V1',status:'LIMITED_LITERAL_SCREEN_ONLY',
+      context,rows,guidance_revalidation_token:model?.annual_guidance.revalidation_token??null,
+      proposal_substance_assessed:false,legal_harmonization:'NOT_ASSESSED',numeric_comparison:'BLOCKED',production_admission:'DENIED',ready_for_adoption:false}
+  }
+  const freshModel=()=>data&&sameFilters()&&!crosswalkBusy&&!runBusy?data:null
+  const clearScreen=()=>get('r88-draft-screen-results').replaceChildren()
+  const renderScreen=()=>{
+    clearScreen()
+    const root=get('r88-draft-screen-results')
+    try{
+      const result=screenProposal(readContext(),validateProposal(readProposal()),freshModel())
+      add(root,'h4','Pemeriksaan terbatas terhadap masukan penyusun')
+      for(const item of result.rows){
+        const row=add(root,'article','');row.dataset.check=item.id;row.dataset.status=item.status
+        add(row,'strong',item.id+' · '+item.status);add(row,'p',item.detail)
+        if(item.evidence){add(row,'p',item.evidence.locator);sourceLink(row,item.evidence.source_url)}
+      }
+    }catch(_){add(root,'p','Lengkapi judul, alasan dan konteks yang valid untuk telaah isi.')}
+  }
+  get('r88-draft-screen').addEventListener('click',renderScreen)
   const makeCopy=()=>{
     const context=readContext(),proposal=validateProposal(readProposal())
     const current=data&&sameFilters()&&!crosswalkBusy&&!runBusy
@@ -413,6 +492,7 @@
       context,proposal,saved_at:new Date().toISOString(),
       evidence_state:current?'PRELIMINARY_CONTEXT_REVIEW_SNAPSHOT':'NOT_REVIEWED',
       evidence:current?evidenceSnapshot(data):null,
+      content_screening:screenProposal(context,proposal,current?data:null),
       proposal_substance_assessed:false,official_adoption:false,ready_for_adoption:false,
       legal_harmonization:'NOT_ASSESSED',numeric_comparison:'BLOCKED',production_admission:'DENIED'}
   }
@@ -426,7 +506,7 @@
     return {context:validateContext(v.context),proposal:validateProposal(v.proposal),prior:v.evidence}
   }
   for(const k of Object.keys(draftFields))get('r88-draft-'+k).addEventListener('input',()=>{
-    draftEdit++;draftStatus('Masukan berubah. Narasi usulan belum dinilai; simpan kembali bila diperlukan.')
+    draftEdit++;clearScreen();draftStatus('Masukan berubah. Jalankan telaah isi kembali; narasi usulan belum dinilai.')
   })
   get('r88-draft-save').addEventListener('click',()=>{
     if(opening||runBusy||crosswalkBusy){draftStatus('Tunggu pemeriksaan aktif selesai.');return}
@@ -462,6 +542,7 @@
       await runCrosswalk({preventDefault(){}})
       if(appliedEdit!==draftEdit){draftStatus('Rancangan berubah saat pemeriksaan. Periksa ulang konteks.');return}
       if(!data||!sameFilters()){draftStatus('Rancangan terbuka, tetapi verifikasi ulang sumber belum berhasil. Bukti lama tidak ditampilkan.');return}
+      renderScreen()
       const same=parsed.prior!==null&&JSON.stringify(parsed.prior)===JSON.stringify(evidenceSnapshot(data))
       draftStatus(parsed.prior===null?'Rancangan terbuka; telaah awal baru diperoleh pada tanggal acuan tersimpan.':same?'Rancangan terbuka; snapshot cocok dengan telaah ulang pada tanggal acuan tersimpan.':'Rancangan terbuka; snapshot berbeda. Gunakan telaah baru dan periksa perubahan bukti.')
     }catch(_){draftStatus('Berkas rancangan tidak valid atau tidak didukung. Tidak ada bukti impor yang diterima.')}
