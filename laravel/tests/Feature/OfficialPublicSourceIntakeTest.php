@@ -220,6 +220,16 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD')->assertExitCode(3);
     }
 
+    public function test_qualification_schedule_requires_explicit_approval_and_config():void
+    {
+        config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.qualification_scheduled'=>false]);
+        $this->artisan('pi:document-evidence:qualification-tick')->expectsOutputToContain('"state":"DISABLED"')->assertExitCode(0);
+        config(['pi.document_evidence.qualification_scheduled'=>true,'pi.document_evidence.qualification_worker_approved'=>false]);
+        $this->artisan('pi:document-evidence:qualification-tick')->expectsOutputToContain('PI_ARCHIVE_QUALIFICATION_WORKER_APPROVAL_HOLD')->assertExitCode(3);
+        config(['pi.document_evidence.qualification_worker_approved'=>true,'pi.document_evidence.qualification_tenant'=>null]);
+        $this->artisan('pi:document-evidence:qualification-tick')->expectsOutputToContain('PI_ARCHIVE_QUALIFICATION_CONFIG_HOLD')->assertExitCode(3);
+    }
+
     public function test_native_window_schedule_requires_explicit_config_and_worker_approval():void
     {
         config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.native_window_scheduled'=>false]);

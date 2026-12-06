@@ -341,3 +341,16 @@ Schedule::command('pi:document-evidence:native-window-tick')->everyFifteenMinute
     ->timezone('Asia/Jakarta')->withoutOverlapping(15)
     ->when(static fn()=>config('pi.document_evidence.enabled',false)===true
         &&config('pi.document_evidence.native_window_scheduled',false)===true);
+
+
+// Qualification of retained official originals only, opt-in. Existing
+// capacity lock serializes qualification, native windows and sparse OCR.
+Artisan::command('pi:document-evidence:qualification-tick',function():int{
+    $r=app(\App\Services\Pi\Development\DocumentEvidenceReplay::class)->scheduledQualificationTick();
+    $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
+    return $r['state']==='HOLD'?3:0;
+})->purpose('Qualify one retained official original with approved pinned workers');
+Schedule::command('pi:document-evidence:qualification-tick')->everyFifteenMinutes()
+    ->timezone('Asia/Jakarta')->withoutOverlapping(15)
+    ->when(static fn()=>config('pi.document_evidence.enabled',false)===true
+        &&config('pi.document_evidence.qualification_scheduled',false)===true);
