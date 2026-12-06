@@ -424,5 +424,41 @@
     "review_decision": "NO_ACTIVE_DECISION",
     "production_admission": "DENIED",
     "national_nomenclature": "INCOMPLETE"
-  }
+  },
+  "planning_observations": [
+    {
+      "id": "YOG-DLH-RENSTRA-OBS-0004-20261206",
+      "jurisdiction_id": "ID-DIY-YOG",
+      "organization_label": "Dinas Lingkungan Hidup Kota Yogyakarta",
+      "artifact_type": "RENSTRA",
+      "artifact_stage": "UNVERIFIED_PUBLIC_COPY",
+      "document_label": "Renstra DLH Kota Yogyakarta 2025–2029",
+      "document_version": "PUBLIC_COPY_OBSERVED_20261206",
+      "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+      "source_sha256": null,
+      "observed_on": "2026-12-06",
+      "evidence_state": "OFFICIAL_PUBLIC_PDF_VISUAL_OBSERVATION_UNPINNED",
+      "rights": "NOT_ASSESSED",
+      "locator": "pdf#page=101; printed page 90; table target dan pagu indikatif; subactivity .0004 row and following output row; 2026/2027 target columns",
+      "hierarchy_locator": "pdf#page=105; printed page 94; priority 7 program/activity and subactivity .0004",
+      "code": "2.11.11.2.01.0004",
+      "parent_code": "2.11.11.2.01",
+      "level": "SUB_KEGIATAN",
+      "label": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+      "indicator_label_summary": "Kelompok masyarakat dan pihak lain yang aktif dalam pengelolaan sampah berbasis masyarakat",
+      "indicator_role": "PLANNED_OUTPUT",
+      "unit": "Kelompok",
+      "periods": [
+        {
+          "year": 2026,
+          "target_literal": "45"
+        },
+        {
+          "year": 2027,
+          "target_literal": "45"
+        }
+      ],
+      "scope_note": "Cover 2025–2029, table columns 2026–2030. Only the two explicitly inspected 2026/2027 cells are recorded. No proof of final adoption, annual Renja, fiscal admission, operational definition, actual results, or independent native extraction."
+    }
+  ]
 }
