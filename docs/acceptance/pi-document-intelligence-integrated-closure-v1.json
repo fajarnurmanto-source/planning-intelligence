@@ -251,7 +251,11 @@
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
     "autonomous_recovery": "DURABLE_RETRY_AND_REAL_PAGE_SCOPED_VISUAL_CONTINUATION_PASS; MULTI_DOCUMENT_SCALE_AND_OWNER_OPEN"
   },
-  "next_critical_path": "Archive scale and bounded historical receipt backlog; recurring multi-document recovery; owner operational/security/storage/independent recovery and explicitly authorized cutover. Preserve real native-window OCR candidate receipt, no full-document or numeric admission.",
+  "next_critical_path": [
+    "Scale archive index and bounded historical receipt discovery catch-up; verify recurring multi-document recovery and fairness.",
+    "Owner effective worker binding, ACL, storage/scan policy, independent encrypted DR and explicitly authorized operational cutover.",
+    "Preserve real native-window OCR candidate receipt; no full-document, semantic, numeric or production admission."
+  ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
     "per_cell_source": "9883f633ed5859a18a8535dfe8369e1cda238631",
