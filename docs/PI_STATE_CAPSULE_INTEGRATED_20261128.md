@@ -1,3 +1,9 @@
+# Active checkpoint — Laravel-native continuation failure isolation, 6 December 2026 WIB
+
+Prior 29fbcd9b: retained worker47640927188, regression47640927139, browser47640927189, M01 qualification47640927167 SUCCESS; independent replay failed on official response without selected table. 8d7496661624c3e016c6561af25ac0ac915af95a emits truthful selected-scope HOLD for missing table; workflow47641597403 SUCCESS, not a new source semantic PASS. Source dccc26b45b94a6487622dcd385ca4bd9b37510f0 extends existing Laravel file-cache atomic locks and bounded attempt intent to sparse/native checkpoints, with max3 transient retries, cooldown, shared capacity wait without budget consumption, terminal item hold, and malformed qualification retry state isolation. 7302e573ca26e9ec4a0ef7c59249ae28fa265319 reconciles 50-file candidate scope; exact regression47642137093 observed IN_PROGRESS. No new dependency or schema. Operational cache eviction may reset budget; controlled multi-document recurrence/exhaustion and actual owner verification remain OPEN. Source-only next: focused failure controls, automatic discovery receipt retention, approved scan renewal, native-to-visual bridge; retain existing safety gates. M01 CLOSED, M02–M05 PARTIAL, no owner mutation, deployment, merge, cost or production admission.
+
+---
+
 # Active checkpoint — autonomous retained document qualification and native queue, 6 December 2026 WIB
 
 Starting 7911eda81687eb961c145d67564fa8eb132c6991: all6 workflows SUCCESS incl regression47639603494. Source-only scope unchanged from earlier protected export PASS47639161897. Prior maintained Windows exact/durable restore PASS and actual native/OCR/structural/semantic evidence preserved. Owner reaffirmed mandatory PI-DD-001/PI-APR-001 autonomous safe recovery; no milestone closed.
