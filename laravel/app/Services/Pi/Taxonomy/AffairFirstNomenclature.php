@@ -90,7 +90,7 @@ final class AffairFirstNomenclature
      * A repeated code or label alone cannot establish a continuing program.
      * Registry observations are not a national master or indicator evidence.
      */
-    public function comparePeriods(string $sourceCode, int $sourceYear, string $targetCode, int $targetYear): array
+    public function comparePeriods(string $sourceCode, int $sourceYear, string $targetCode, int $targetYear, ?string $asOf = null): array
     {
         $source = $this->classify($sourceCode, $sourceYear);
         $target = $this->classify($targetCode, $targetYear);
@@ -135,6 +135,7 @@ final class AffairFirstNomenclature
             'source' => $source,
             'target' => $target,
             'signals' => $signals,
+            'planning_document_evidence' => $this->planningEvidence($sourceCode, $sourceYear, $targetCode, $targetYear, $asOf),
             'reason' => $reason,
             'equivalence_asserted' => false,
             'continuity_asserted' => false,
@@ -143,6 +144,48 @@ final class AffairFirstNomenclature
             'numeric_comparison' => 'BLOCKED',
             'production_admission' => 'DENIED',
         ];
+    }
+
+    /**
+     * A multi-year planning table is evidence of stated intention only.
+     * Never substitute it for an annual nomenclature observation or a realised result.
+     */
+    private function planningEvidence(string $sourceCode, int $sourceYear, string $targetCode, int $targetYear, ?string $asOf): array
+    {
+        $result = [
+            'status' => 'ABSTAIN_NO_SCOPED_PLANNING_OBSERVATION',
+            'as_of' => $asOf,
+            'observations' => [],
+            'actual_results_asserted' => false,
+            'annual_plan_adoption_asserted' => false,
+            'numeric_comparison' => 'BLOCKED',
+        ];
+        if ($asOf === null || !$this->validDate($asOf) || $targetYear <= $sourceYear || $sourceCode !== $targetCode) {
+            return $result;
+        }
+        foreach ($this->load()['planning_observations'] ?? [] as $row) {
+            if ($row['code'] !== $sourceCode || $row['observed_on'] > $asOf) {
+                continue;
+            }
+            $periods = array_column($row['periods'], null, 'year');
+            if (!isset($periods[$sourceYear], $periods[$targetYear])) {
+                continue;
+            }
+            $row['periods'] = [$periods[$sourceYear], $periods[$targetYear]];
+            $result['observations'][] = $row;
+        }
+        if (count($result['observations']) === 1) {
+            $result['status'] = 'PLANNED_CONTINUATION_OBSERVED_REVIEW_REQUIRED';
+        } elseif (count($result['observations']) > 1) {
+            $result['status'] = 'PLANNING_ARTIFACT_VERSION_REVIEW_REQUIRED';
+        }
+        return $result;
+    }
+
+    private function validDate(string $value): bool
+    {
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        return $date !== false && $date->format('Y-m-d') === $value;
     }
 
     /**
@@ -237,6 +280,45 @@ final class AffairFirstNomenclature
             }
             $seen[$key] = true;
         }
+        $observations = $data['planning_observations'] ?? [];
+        if (!is_array($observations) || !array_is_list($observations)) {
+            throw new RuntimeException('PLANNING_OBSERVATION_SCHEMA_INVALID');
+        }
+        $observationIds = [];
+        foreach ($observations as $row) {
+            if (!is_array($row)) throw new RuntimeException('PLANNING_OBSERVATION_INVALID');
+            foreach (['id','organization_label','document_label','document_version','locator','hierarchy_locator','code','parent_code','label','indicator_label_summary','unit','scope_note'] as $field) {
+                if (!is_string($row[$field] ?? null) || trim($row[$field]) === '') {
+                    throw new RuntimeException('PLANNING_OBSERVATION_FIELD_INVALID');
+                }
+            }
+            if (isset($observationIds[$row['id']])
+                || ($row['jurisdiction_id'] ?? null) !== 'ID-DIY-YOG'
+                || ($row['artifact_type'] ?? null) !== 'RENSTRA'
+                || ($row['artifact_stage'] ?? null) !== 'UNVERIFIED_PUBLIC_COPY'
+                || ($row['indicator_role'] ?? null) !== 'PLANNED_OUTPUT'
+                || ($row['level'] ?? null) !== 'SUB_KEGIATAN'
+                || ($row['evidence_state'] ?? null) !== 'OFFICIAL_PUBLIC_PDF_VISUAL_OBSERVATION_UNPINNED'
+                || ($row['rights'] ?? null) !== 'NOT_ASSESSED'
+                || !array_key_exists('source_sha256',$row) || $row['source_sha256'] !== null
+                || !preg_match('/\A\d{1,2}(?:\.\d{1,4}){1,5}\z/D',$row['code'])
+                || !str_starts_with($row['code'],$row['parent_code'].'.')
+                || !is_string($row['observed_on'] ?? null) || !$this->validDate($row['observed_on'])
+                || !$this->safeSource($row['source_url'] ?? null)
+                || !is_array($row['periods'] ?? null) || !array_is_list($row['periods']) || count($row['periods']) < 2) {
+                throw new RuntimeException('PLANNING_OBSERVATION_SCOPE_INVALID');
+            }
+            $observationIds[$row['id']] = true;
+            $years = [];
+            foreach ($row['periods'] as $period) {
+                if (!is_array($period) || !is_int($period['year'] ?? null) || $period['year'] < 2000 || $period['year'] > 2100
+                    || isset($years[$period['year']]) || !is_string($period['target_literal'] ?? null)
+                    || !preg_match('/\A\d+(?:[.,]\d+)?\z/D',$period['target_literal'])) {
+                    throw new RuntimeException('PLANNING_OBSERVATION_PERIOD_INVALID');
+                }
+                $years[$period['year']] = true;
+            }
+        }
         foreach ($data['sectoral_triggers'] as $trigger) {
             if (! isset($ids[$trigger['affair_id'] ?? ''])) {
                 throw new RuntimeException('SECTORAL_TRIGGER_INVALID');
@@ -263,7 +345,7 @@ final class AffairFirstNomenclature
             && in_array(strtolower((string) ($parts['host'] ?? '')), [
                 'jdih.kemenkeu.go.id', 'jdih.jogjakota.go.id',
                 'peraturan.bpk.go.id', 'peraturan.go.id', 'www.peraturan.go.id',
-                'bkad.kepriprov.go.id',
+                'bkad.kepriprov.go.id', 'lingkunganhidup.jogjakota.go.id',
             ], true);
     }
 }
