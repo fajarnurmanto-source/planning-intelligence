@@ -970,7 +970,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "c1fc7816fd0009edabd85ed3a4b9298f71c62cc6",
+    "source_candidate": "81ac9a43b5412aba6921e66ab0cf61f1d3128b47",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1038,8 +1038,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "68bcc87f3994c33024d363676a02f4464f580e56",
-        "target_bytes": 49090,
+        "target_git_blob": "13515aea10396814e3b07f19ee39aa4e6f37b51a",
+        "target_bytes": 54887,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1635,7 +1635,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_RESUMABLE_SPARSE_OCR_CANDIDATE_PENDING_CI",
+    "target_scope_revision": "50_FILE_SPARSE_CHECKPOINT_RECONCILIATION_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2000,10 +2000,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "c1fc7816fd0009edabd85ed3a4b9298f71c62cc6",
+      "source": "81ac9a43b5412aba6921e66ab0cf61f1d3128b47",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_regression_head": "394a818388be2b1043dddabe8057510fddee77d8"
+      "prior_qualified_head": "e00b6edfe09b66d18cf2e8fe2b619532744d9307"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -5366,6 +5366,111 @@
     "qualification": "PENDING_EXTERNAL_SOURCE_AVAILABILITY",
     "owner_runtime": "NOT_ACCESSED",
     "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "real_qualification": {
+      "head": "e00b6edfe09b66d18cf2e8fe2b619532744d9307",
+      "run": 47622263433,
+      "job": 145995774089,
+      "artifact": 15976515946,
+      "state": "PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE",
+      "source_sha256": "3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1",
+      "physical_pages": 12,
+      "native_only_pages": [
+        1,
+        2
+      ],
+      "native_fragments": 28,
+      "first_pages": [
+        3,
+        4
+      ],
+      "next_pages": [
+        5,
+        6
+      ],
+      "ocr_candidate_counts": {
+        "3": 227,
+        "4": 372,
+        "5": 318,
+        "6": 283
+      },
+      "remaining_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "first_bundle": "070453AB7B08F90F023CF2C033CC1AFFDCA16E7AD46E0B3795912ABB3BF9D7E8",
+      "latest_bundle": "5BA0C7DB9CE5E25B24AE0C72ABBDB64BDB1C50863A4B82109C598B4A706B615D",
+      "native_reparsed": false,
+      "network_used": false,
+      "prior_bundle_unchanged": true,
+      "logical_restore": "PASS",
+      "tamper": "HOLD",
+      "independent_semantic_reference": "NOT_ESTABLISHED",
+      "language_model_pin": "NOT_VERIFIED",
+      "production_admission": "DENIED"
+    }
+  },
+  "previous_50_scope_before_sparse_checkpoint": {
+    "source_candidate": "c1fc7816fd0009edabd85ed3a4b9298f71c62cc6",
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "c1fc7816fd0009edabd85ed3a4b9298f71c62cc6",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_regression_head": "394a818388be2b1043dddabe8057510fddee77d8"
+    },
+    "target_scope_revision": "50_FILE_RESUMABLE_SPARSE_OCR_CANDIDATE_PENDING_CI",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "68bcc87f3994c33024d363676a02f4464f580e56",
+        "target_bytes": 49090,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      }
+    ],
+    "qualified_head": "e00b6edfe09b66d18cf2e8fe2b619532744d9307",
+    "regression_run": 47622263473,
+    "real_worker_run": 47622263433,
+    "workflows": "ALL_10_SUCCESS",
+    "managed_corpus_run": 47619932606,
+    "managed_corpus": "FAILURE"
+  },
+  "retained_sparse_checkpoint_20261206": {
+    "source": "81ac9a43b5412aba6921e66ab0cf61f1d3128b47",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Server-only one bounded step under existing root capacity lock. Resolve longest validated immutable sparse lineage, including siblings, reject fork/corrupt manifest; stale expected-head returns current verified head without OCR. No mutable cursor or new store, no native reparse/network. Distinguish candidate, held and deferred pages. Bound 512 other manifests and 256MiB total manifest bytes; large tenant index remains future work. Existing worker pins/scan age/capacity/history limits retained. No automatic scheduler activation.",
+    "qualification": "Existing real worker workflow tests stale replay with empty worker bindings and restored predecessor/descendant lookup; pending. No independent OCR accuracy claim.",
+    "owner_runtime": "NOT_ACCESSED",
+    "numeric_admission": 0,
     "production_admission": "DENIED"
+  },
+  "managed_corpus_47619932606_final": {
+    "head": "93ccb096b493d4dc1f014186b03ea531680b134c",
+    "run": 47619932606,
+    "job": 145991318986,
+    "conclusion": "FAILURE",
+    "qualified_scopes": [
+      "Yogyakarta IPKD bounded seven hashes",
+      "PPID OPD alternate",
+      "regional DIP/detail/fallback",
+      "Gunungkidul alternate acquisition",
+      "Kulon Progo quarantine",
+      "Yogyakarta selected identity/version/embedded annex"
+    ],
+    "holds": [
+      "National directory discovery HOLD",
+      "Tapteng pair four TRANSFER_TIMEOUT",
+      "Bima robots restricted/unavailable",
+      "alternate identity different bytes"
+    ],
+    "do_not_substitute": "Separate Tapteng retained OCR worker PASS does not close full pair or managed corpus."
   }
 }
