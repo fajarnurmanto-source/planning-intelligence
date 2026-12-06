@@ -62,7 +62,7 @@ def php_bindings(php, autoload, python_executable, engines):
 require $argv[1];
 $f=new \Symfony\Component\Process\ExecutableFinder;
 $out=[];
-foreach(["tesseract","pdftoppm","pdfimages","pdftotext"] as $n)$out[$n]=$f->find($n);
+foreach(["tesseract","pdftoppm","pdfimages","pdftotext","pdfinfo"] as $n)$out[$n]=$f->find($n);
 $out["python"]=$f->find("python3")??$f->find("python");
 echo json_encode($out,JSON_THROW_ON_ERROR);
 '''
