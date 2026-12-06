@@ -17,6 +17,8 @@ return [
         'sparse_anchor'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHOR'),
         'sparse_anchors'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHORS'),
         'sparse_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_AUTO_ADMIT',false),
+        // Same approved sparse tenant/worker; only already retained physical windows.
+        'native_window_visual_enabled'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_VISUAL_ENABLED',false),
         'native_window_scheduled'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_SCHEDULED',false),
         'native_window_worker_approved'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_WORKER_APPROVED',false),
         'native_window_tenant'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_TENANT'),

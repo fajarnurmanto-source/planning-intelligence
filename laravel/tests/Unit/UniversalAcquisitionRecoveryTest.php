@@ -111,6 +111,23 @@ final class UniversalAcquisitionRecoveryTest extends TestCase
         $r->verifyNativeWindow($c,'QA-WINDOW',self::SHA,1586,21,22);
     }
 
+    public function test_sparse_window_routing_keeps_absolute_pages_and_never_claims_full_coverage():void
+    {
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->nativeWindow('QA-WINDOW',self::SHA,1586,21,24,
+            "Banyak kata pada halaman yang cukup lengkap.\f\fNomor 1\fTeks sangat singkat\f");
+        $n=new UniversalNativeDocumentAcquisition;
+        $p=$n->sparsePagePlan($c,2,[],true);
+        self::assertSame([21,24],$p['native_sample_pages']);
+        self::assertSame(1586,$p['physical_pages']);
+        self::assertFalse($p['complete_document_scope']);
+        self::assertSame([21],$p['native_only_pages']);
+        self::assertSame([22,23],$p['selected_pages']);
+        self::assertSame([24],$p['deferred_pages']);
+        self::assertSame([24],$n->sparsePagePlan($c,2,[22,23],true)['selected_pages']);
+        $this->expectExceptionMessage('PI_SPARSE_PLAN_SCOPE_HOLD');
+        $n->sparsePagePlan($c,1);
+    }
+
     public function test_sparse_page_plan_rejects_partial_native_prefix_as_full_document():void
     {
         $i=(new \App\Services\Pi\Development\FullDocumentInventory)->inventory("satu\fdua\f",2,true)

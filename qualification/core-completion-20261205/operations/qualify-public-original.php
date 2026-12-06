@@ -16,10 +16,10 @@ $receiptFile=getenv('PI_PUBLIC_QA_RECEIPT');
 if(!is_string($receiptFile)||dirname($receiptFile)!==$root)throw new RuntimeException('QA_RECEIPT_PATH_HOLD');
 // Both exact originals were independently observed in prior real runs.
 $samples=[
-    ['seed'=>'tapteng-apbd-pair','url'=>'https://tapteng.go.id/ipkd/v1/download/26',
-        'sha'=>'3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1'],
     ['seed'=>'yogyakarta-local-jdih-apbd','url'=>'https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf',
         'sha'=>'979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84'],
+    ['seed'=>'tapteng-apbd-pair','url'=>'https://tapteng.go.id/ipkd/v1/download/26',
+        'sha'=>'3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1'],
 ];
 $out=['schema'=>'PI_REAL_OFFICIAL_RETAINED_WORKER_QA_V1','production_admission'=>'DENIED',
     'numeric_admission'=>0,'owner_runtime'=>'NOT_RUN','state'=>'HOLD','sample_attempts'=>[]];
@@ -184,6 +184,30 @@ try{
             ||($tick['checkpoint']['windows'][2]['sample_pages']??null)!==[61,80])
             throw new RuntimeException('QA_NATIVE_WINDOW_SCHEDULE_TICK_HOLD');
         $out['native_window_scheduled_tick']=$tick;
+        $before=$service->nativeVisualStatus($pilot,$prefix);
+        config(['pi.document_evidence.sparse_scheduled'=>true,'pi.document_evidence.sparse_worker_approved'=>true,
+            'pi.document_evidence.sparse_tenant'=>$tenant,'pi.document_evidence.sparse_auto_admit'=>true,
+            'pi.document_evidence.native_window_visual_enabled'=>true]);
+        if($before['pending']){
+            $visualTick=$service->scheduledSparseTick();
+            $after=$service->nativeVisualStatus($pilot,$prefix);
+            if(($visualTick['state']??null)!=='TICK_OBSERVED'||($visualTick['admission']??null)!=='EXISTING_NATIVE_WINDOW_VISUAL'
+                ||count($after['records'])!==1||$after['native_predecessor_sha256']!==$before['native_predecessor_sha256'])
+                throw new RuntimeException('QA_NATIVE_VISUAL_SCHEDULER_HOLD');
+            $page=$after['records'][0]['page'];
+            $repeat=$service->advanceNativeVisual($pilot,$prefix,$page,[],134217728,80);
+            if($repeat['action']!=='ALREADY_OBSERVED_NO_OCR'||$repeat['records']!==$after['records'])
+                throw new RuntimeException('QA_NATIVE_VISUAL_REPLAY_HOLD');
+            $copy=$with($root.'/backup',fn($reserve)=>$service->copyDocument($pilot,$root.'/backup',$prefix,$reserve));
+            $restore=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$prefix,$reserve));
+            if($copy['native_visual_status']['records']!==$after['records']||$restore['native_visual_status']['records']!==$after['records'])
+                throw new RuntimeException('QA_NATIVE_VISUAL_RESTORE_HOLD');
+            $out['native_window_visual_bridge']=['state'=>$after['records'][0]['state']==='OCR_CANDIDATE_ONLY'
+                ?'PASS_REAL_WINDOW_OCR_CANDIDATE':'ATTEMPT_RETAINED_HOLD_OR_NO_WORDS',
+                'page'=>$page,'record'=>$after['records'][0],'native_observed_pages'=>$after['native_observed_pages'],
+                'native_reparsed'=>false,'idempotence'=>'PASS','logical_restore'=>'PASS','full_visual_coverage'=>'NOT_ASSESSED'];
+        }else $out['native_window_visual_bridge']=['state'=>'NO_VISUAL_CANDIDATES_IN_OBSERVED_WINDOWS'];
+        config(['pi.document_evidence.sparse_scheduled'=>false,'pi.document_evidence.native_window_visual_enabled'=>false]);
         config(['pi.document_evidence.native_window_scheduled'=>false]);
         if($service->scheduledNativeWindowTick()['state']!=='DISABLED')throw new RuntimeException('QA_NATIVE_WINDOW_SCHEDULE_DISABLE_HOLD');
         // Check gap and hash rejection without changing retained originals.

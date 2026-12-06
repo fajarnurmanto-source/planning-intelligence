@@ -189,12 +189,24 @@ final class UniversalNativeDocumentAcquisition
      * full page denominator and a stable prioritized queue, not just OCR hits.
      * Sparse is a routing signal, never a claim that a page contains an image.
      */
-    public function sparsePagePlan(array $catalogue,int $budget,array $previouslyAttempted=[]):array
+    public function sparsePagePlan(array $catalogue,int $budget,array $previouslyAttempted=[],bool $window=false):array
     {
         $reader=new DocumentEvidenceCatalogue;$reader->search($catalogue,'integrity-check',1);
-        $pages=$catalogue['coverage']['physical_pages']??null;
+        $coverage=$catalogue['coverage']??[];
+        $pages=$coverage['physical_pages']??null;$first=1;$last=$pages;
+        if($window){
+            $range=$coverage['sample_pages']??null;$total=$coverage['source_physical_pages']??null;
+            if(!in_array($coverage['scope']??null,['NATIVE_PREFIX_PAGE_SAMPLE','NATIVE_PHYSICAL_PAGE_WINDOW'],true)
+                ||!is_array($range)||!array_is_list($range)||count($range)!==2
+                ||!is_int($range[0])||!is_int($range[1])||!is_int($total)||$total>10000
+                ||$range[0]<1||$range[1]<$range[0]||$range[1]>$total||$range[1]-$range[0]+1!==$pages
+                ||$pages>20||($coverage['complete_document_scope']??null)!==false
+                ||(($coverage['scope']??null)==='NATIVE_PREFIX_PAGE_SAMPLE'&&$range[0]!==1))
+                throw new RuntimeException('PI_SPARSE_PLAN_SCOPE_HOLD');
+            [$first,$last]=$range;$pages=$total;
+        }
         if($budget<0||$budget>4||($catalogue['format']??null)!=='pdf'
-            ||($catalogue['coverage']['scope']??null)!=='ALL_NATIVE_TEXT_LINES'
+            ||(!$window&&($coverage['scope']??null)!=='ALL_NATIVE_TEXT_LINES')
             ||!is_int($pages)||$pages<1||$pages>10000
             ||($catalogue['coverage']['native_line_count']??null)!==$catalogue['fragment_count']
             ||($catalogue['coverage']['omitted_native_lines']??null)!==0)
@@ -204,7 +216,7 @@ final class UniversalNativeDocumentAcquisition
             if(($v['kind']??null)!=='pdf_native_text_line'||!preg_match('~\Apdf#page=([1-9]\d*)/line=([1-9]\d*)\z~D',$v['locator'],$m))
                 throw new RuntimeException('PI_SPARSE_PLAN_LOCATOR_HOLD');
             $p=(int)$m[1];$line=(int)$m[2];$quality=$v['metadata']['page_quality']??null;
-            if($p>$pages||$line!==($lines[$p]??0)+1
+            if($p<$first||$p>$last||$line!==($lines[$p]??0)+1
                 ||!in_array($quality,['SPARSE_OR_FRAGMENTED_REQUIRES_VISUAL','UNVERIFIED_TEXT_AVAILABLE'],true)
                 ||(isset($map[$p])&&$map[$p]['quality']!==$quality))
                 throw new RuntimeException('PI_SPARSE_PLAN_PAGE_HOLD');
@@ -214,7 +226,7 @@ final class UniversalNativeDocumentAcquisition
             if(PdfCoordinateEvidence::encodingSignals($v['text']))$map[$p]['encoding_review_lines']++;
         }
         $queue=[];$native=[];
-        for($p=1;$p<=$pages;$p++){
+        for($p=$first;$p<=$last;$p++){
             if(!isset($map[$p]))throw new RuntimeException('PI_SPARSE_PLAN_DENOMINATOR_HOLD');
             $v=$map[$p];
             if($v['nonblank_lines']===0)$reason='NO_NATIVE_TEXT';
@@ -234,7 +246,8 @@ final class UniversalNativeDocumentAcquisition
             'selected_pages'=>array_slice($remaining,0,$budget),
             'deferred_pages'=>array_slice($remaining,$budget),
             'visual_completeness'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED']
-            +($previouslyAttempted?['previously_attempted_pages'=>$previouslyAttempted]:[]);
+            +($previouslyAttempted?['previously_attempted_pages'=>$previouslyAttempted]:[])
+            +($window?['native_sample_pages'=>[$first,$last],'complete_document_scope'=>false]:[]);
     }
 
     private function pdfWindowContract(int $pages,int $first,int $last,int $ocrBudget,array $additional):void

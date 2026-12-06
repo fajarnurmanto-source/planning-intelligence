@@ -1037,12 +1037,24 @@ final class DocumentEvidenceReplay
                         ?$e->getMessage():'PI_ARCHIVE_SPARSE_QUEUE_ITEM_HOLD'];
                 }
             }
+            $nativeReady=[];
+            if($automatic&&config('pi.document_evidence.native_window_visual_enabled',false)===true){
+                $exclude=array_fill_keys(array_column($index,'source_sha256'),true);
+                $bridge=$this->nativeVisualOpportunity($root,$tenant,$workers,$exclude);
+                $observed=array_merge($observed,$bridge['queue']);$nativeReady=$bridge['ready'];
+            }
             $ready=self::selectSparseQueueItem($observed);
             if($ready===null){
                 $holds=array_filter($observed,static fn($v)=>$v['state']==='HOLD');
                 $waiting=array_filter($observed,static fn($v)=>$v['state']==='COOLDOWN');
                 return $base+['state'=>$holds?'HOLD':($waiting?'QUEUE_WAITING':'QUEUE_IDLE'),'reason'=>$holds?'PI_ARCHIVE_SPARSE_QUEUE_NO_READY_WITH_HOLDS':null,
                     'queue'=>$observed,'admission'=>$automatic?'EXISTING_QUALIFIED_TENANT_ARCHIVES':'EXPLICIT_ANCHORS'];
+            }
+            if(isset($nativeReady[$ready])){
+                $job=$nativeReady[$ready];
+                $out=$job['renew']?$this->scheduledScanRenewal($root,$tenant,$job['receipt'],$limit,$warning):
+                    $this->runContinuation($job['key'],fn()=> $this->advanceNativeVisual($root,$ready,$job['page'],$workers,$limit,$warning));
+                return $base+$out+['selected_anchor'=>$ready,'queue'=>$observed,'admission'=>'EXISTING_NATIVE_WINDOW_VISUAL'];
             }
             $headId=$heads[$ready]['bundle_id'];
             if(!$this->scanFresh($heads[$ready]))return $base+$this->scheduledScanRenewal($root,$tenant,$heads[$ready],$limit,$warning)
@@ -1072,7 +1084,7 @@ final class DocumentEvidenceReplay
      * verified prefix archive. The original PDF is not duplicated per window.
      * Read-only status validates contiguous ranges and predecessor hashes.
      */
-    public function nativeWindowStatus(string $root,string $prefix):array
+    public function nativeWindowStatus(string $root,string $prefix,bool $includeVisualRouting=false):array
     {
         $p=$this->inspectDocument($root,$prefix);$q=$p['qualification']??[];
         if(($p['state']??null)!=='QUARANTINED_ORIGINAL_VERIFIED'
@@ -1096,7 +1108,14 @@ final class DocumentEvidenceReplay
             }
         }
         ksort($files,SORT_STRING);$next=21;$previous=$prefix;$views=[];$fragments=$q['candidate_fragment_count'];
-        $reader=new DocumentEvidenceCatalogue;
+        $reader=new DocumentEvidenceCatalogue;$routing=[];
+        if($includeVisualRouting){
+            $raw=file_get_contents($this->archivePath($root,$prefix).DIRECTORY_SEPARATOR.'bundle.json',false,null,0,self::MAX_BYTES+1);
+            if(!is_string($raw)||strtoupper(hash('sha256',$raw))!==$prefix)throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_INTEGRITY_HOLD');
+            $native=json_decode($raw,true,96,JSON_THROW_ON_ERROR)['qualification']['candidate_catalogue'];
+            $plan=(new UniversalNativeDocumentAcquisition)->sparsePagePlan($native,0,[],true);
+            foreach($plan['visual_review_queue'] as $v)$routing[]=$v+['native_observation_sha256'=>$prefix];
+        }
         foreach($files as $name=>[$first,$last]){
             if($first!==$next||$last!==min($first+19,$pages)||$first>$pages)
                 throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_GAP_HOLD');
@@ -1117,6 +1136,10 @@ final class DocumentEvidenceReplay
                 throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_INTEGRITY_HOLD');
             $catalogue=$v['catalogue']??[];
             $reader->verifyNativeWindow($catalogue,$id,$sha,$pages,$first,$last);
+            if($includeVisualRouting){
+                $plan=(new UniversalNativeDocumentAcquisition)->sparsePagePlan($catalogue,0,[],true);
+                foreach($plan['visual_review_queue'] as $route)$routing[]=$route+['native_observation_sha256'=>$hash];
+            }
             $views[]=['sample_pages'=>[$first,$last],'sha256'=>$hash,'file_sha256'=>strtoupper(hash('sha256',$raw)),
                 'bytes'=>$size,'candidate_fragment_count'=>$catalogue['fragment_count']];
             $fragments+=$catalogue['fragment_count'];$previous=$hash;$next=$last+1;
@@ -1127,7 +1150,141 @@ final class DocumentEvidenceReplay
             'candidate_fragment_count'=>$fragments,'windows'=>$views,
             'state'=>$next>$pages?'ALL_PHYSICAL_PAGES_NATIVE_OBSERVED':'NATIVE_WINDOWS_REMAIN',
             'visual_completeness'=>'NOT_ASSESSED','semantic_accuracy'=>'NOT_ASSESSED',
-            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'numeric_admission'=>0,'production_admission'=>'DENIED']
+            +($includeVisualRouting?['visual_routing'=>$routing]:[]);
+    }
+
+    /** Window visual observations are independent immutable per-page sidecars.
+     * The native chain supplies the only eligible page set; no unobserved page,
+     * native-only page, duplicate original, or unreviewed text is exported.
+     */
+    public function nativeVisualStatus(string $root,string $prefix):array
+    {
+        $native=$this->nativeWindowStatus($root,$prefix,true);
+        $p=$this->inspectDocument($root,$prefix);
+        $sha=$native['source_sha256'];$pages=$native['physical_pages'];
+        $routing=array_column($native['visual_routing'],null,'page');
+        $dir=dirname($this->archivePath($root,$prefix)).DIRECTORY_SEPARATOR.'.native-visual-'.$prefix;
+        $records=[];$pins=null;$bytes=0;
+        if(is_link($dir)||(file_exists($dir)&&!is_dir($dir)))throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_PATH_HOLD');
+        if(is_dir($dir)){
+            if(realpath($dir)!==$dir||(DIRECTORY_SEPARATOR!=='\\'&&(fileperms($dir)&0077)!==0))
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_PATH_HOLD');
+            foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
+                $name=$entry->getFilename();
+                if($entry->isLink()||!$entry->isFile())throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_PATH_HOLD');
+                if(preg_match('/\A\.stage-[a-f0-9]{32}\z/D',$name))continue;
+                if(!preg_match('/\A([0-9]{5})\.json\z/D',$name,$m)||!isset($routing[(int)$m[1]]))
+                    throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_PAGE_HOLD');
+                $page=(int)$m[1];$size=$entry->getSize();
+                if($size<1||$size>self::MAX_BYTES||($bytes+=$size)>268435456)
+                    throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_SIZE_HOLD');
+                $raw=file_get_contents($entry->getPathname(),false,null,0,self::MAX_BYTES+1);
+                if(!is_string($raw)||strlen($raw)!==$size)throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_SIZE_HOLD');
+                $e=json_decode($raw,true,96,JSON_THROW_ON_ERROR);$v=$e['observation']??null;$hash=$e['sha256']??null;
+                $workerPins=$v['worker_sha256']??null;$a=$v['attempt']??null;
+                if(!is_array($v)||!is_string($hash)||!hash_equals($hash,strtoupper(hash('sha256',$this->encode($v))))
+                    ||($v['schema']??null)!=='PI_RETAINED_NATIVE_VISUAL_PAGE_V1'||($v['prefix_bundle_id']??null)!==$prefix
+                    ||($v['source_sha256']??null)!==$sha||($v['physical_pages']??null)!==$pages
+                    ||($v['routing']??null)!==$routing[$page]||!is_array($a)||($a['page']??null)!==$page
+                    ||!is_array($workerPins)||array_keys($workerPins)!==['pdftoppm','tesseract']
+                    ||($pins!==null&&$pins!==$workerPins)||($v['numeric_admission']??null)!==0
+                    ||($v['production_admission']??null)!=='DENIED'||($v['semantic_accuracy']??null)!=='NOT_ASSESSED')
+                    throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_INTEGRITY_HOLD');
+                foreach($workerPins as $pin)if(!is_string($pin)||!preg_match('/\A[A-F0-9]{64}\z/D',$pin))
+                    throw new RuntimeException('PI_ARCHIVE_SPARSE_PIN_HOLD');
+                $pins=$workerPins;
+                $row=$this->inspectVisualAttempts([$a],$p['document_id'],$sha,$pages)[0];
+                $records[$page]=['file'=>$name,'sha256'=>$hash,'file_sha256'=>strtoupper(hash('sha256',$raw)),'bytes'=>$size]+$row;
+            }
+        }
+        ksort($records,SORT_NUMERIC);
+        $pending=array_values(array_diff_key($routing,$records));
+        $rank=['NO_NATIVE_TEXT'=>0,'SPARSE_NATIVE_TEXT'=>1,'ENCODING_REVIEW'=>2];
+        usort($pending,static fn($a,$b)=>[$rank[$a['reason']],$a['page']]<=>[$rank[$b['reason']],$b['page']]);
+        return ['schema'=>'PI_NATIVE_VISUAL_STATUS_V1','prefix_bundle_id'=>$prefix,'source_sha256'=>$sha,
+            'physical_pages'=>$pages,'native_observed_pages'=>$native['native_observed_pages'],
+            'remaining_native_pages'=>$native['remaining_pages'],'native_predecessor_sha256'=>$native['predecessor_sha256'],
+            'visual_review_pages'=>count($routing),'records'=>array_values($records),'pending'=>$pending,'worker_sha256'=>$pins,
+            'visual_completeness'=>'NOT_ASSESSED','semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    public function advanceNativeVisual(string $root,string $prefix,int $page,array $workers,int $limit,int $warning):array
+    {
+        return $this->withArchiveCapacity($root,$limit,$warning,0,function(callable $reserve)use($root,$prefix,$page,$workers):array{
+            $s=$this->nativeVisualStatus($root,$prefix);
+            foreach($s['records'] as $v)if($v['page']===$page)
+                return $s+['action'=>'ALREADY_OBSERVED_NO_OCR'];
+            $route=array_column($s['pending'],null,'page')[$page]??null;
+            if($route===null)throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_PAGE_HOLD');
+            $p=$this->inspectDocument($root,$prefix);
+            if(!$this->scanFresh($p))throw new RuntimeException('PI_ARCHIVE_SPARSE_SCAN_STALE_HOLD');
+            if(array_keys($workers)!==['pdftoppm','tesseract'])throw new RuntimeException('PI_ARCHIVE_SPARSE_WORKER_SCOPE_HOLD');
+            $pins=[];
+            foreach($workers as $name=>$b){
+                if(!is_string($b['path']??null)||!is_string($b['sha256']??null))throw new RuntimeException('PI_ARCHIVE_SPARSE_WORKER_SCOPE_HOLD');
+                $this->pinnedWorker($b['path'],$b['sha256']);$pins[$name]=$b['sha256'];
+            }
+            if($s['worker_sha256']!==null&&$s['worker_sha256']!==$pins)throw new RuntimeException('PI_ARCHIVE_SPARSE_WORKER_DRIFT_HOLD');
+            $original=$this->archivePath($root,$prefix).DIRECTORY_SEPARATOR.'source.pdf';
+            $attempt=$this->runSparseBatch($original,$s['source_sha256'],$s['physical_pages'],$p['document_id'],
+                ['selected_pages'=>[$page]],$workers)[0];
+            if(($attempt['reason']??null)==='PI_VISUAL_PROCESS_TIMEOUT_HOLD')throw new RuntimeException('PI_VISUAL_PROCESS_TIMEOUT_HOLD');
+            $this->inspectVisualAttempts([$attempt],$p['document_id'],$s['source_sha256'],$s['physical_pages']);
+            $v=['schema'=>'PI_RETAINED_NATIVE_VISUAL_PAGE_V1','prefix_bundle_id'=>$prefix,'source_sha256'=>$s['source_sha256'],
+                'physical_pages'=>$s['physical_pages'],'routing'=>$route,'worker_sha256'=>$pins,'attempt'=>$attempt,
+                'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            $raw=$this->encode(['sha256'=>strtoupper(hash('sha256',$this->encode($v))),'observation'=>$v]);$reserve(strlen($raw));
+            $this->writePrivateRecord(dirname($this->archivePath($root,$prefix)).DIRECTORY_SEPARATOR.'.native-visual-'.$prefix,
+                sprintf('%05d.json',$page),$raw);
+            return $this->nativeVisualStatus($root,$prefix)+['action'=>'BOUNDED_NATIVE_VISUAL_PAGE_RETAINED'];
+        });
+    }
+
+    /** Same sparse scheduler and durable retry; independently route each page
+     * so a terminal failure or cooldown does not block the remaining pages.
+     */
+    private function nativeVisualOpportunity(string $root,string $tenant,array $workers,array $exclude):array
+    {
+        $groups=[];$queue=[];$ready=[];
+        foreach($this->quarantineManifests($root) as $id=>$b){
+            if(($b['qualification']['extractor_scope']??null)!=='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK')continue;
+            $sha=$b['source_sha256']??null;
+            if(!is_string($sha)||!preg_match('/\A[A-F0-9]{64}\z/D',$sha))throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_SOURCE_HOLD');
+            $groups[$sha][]=$id;
+        }
+        foreach($groups as $sha=>$ids){
+            if(count($ids)!==1||isset($exclude[$sha])){
+                $queue[]=['source_sha256'=>$sha,'state'=>'HOLD','reason'=>'PI_ARCHIVE_NATIVE_VISUAL_DUPLICATE_SOURCE_HOLD'];continue;
+            }
+            $id=$ids[0];
+            try{
+                $s=$this->nativeVisualStatus($root,$id);$p=$this->inspectDocument($root,$id);
+                $pins=array_map(static fn($v)=>$v['sha256'],$workers);
+                if($s['worker_sha256']!==null&&$s['worker_sha256']!==$pins)throw new RuntimeException('PI_ARCHIVE_SPARSE_WORKER_DRIFT_HOLD');
+                $waiting=false;$held=false;$selected=null;$renew=!$this->scanFresh($p);
+                if($s['pending']&&$renew){
+                    $scan=$this->scanRenewalOpportunity($tenant,$p);
+                    if($scan['state']==='READY')$selected=['renew'=>true,'receipt'=>$p];
+                    else{$waiting=$scan['state']==='COOLDOWN';$held=!$waiting;}
+                }else foreach($s['pending'] as $route){
+                    $key=$this->continuationKey('native-visual',$tenant,$route['native_observation_sha256'].'|'.$route['page']);
+                    try{$retry=$this->continuationState($key);}
+                    catch(RuntimeException){$held=true;continue;}
+                    if($retry['state']==='READY'){$selected=['renew'=>false,'page'=>$route['page'],'key'=>$key];break;}
+                    if($retry['state']==='COOLDOWN')$waiting=true;else $held=true;
+                }
+                $state=$selected!==null?'READY':($held?'HOLD':($waiting?'COOLDOWN':'NO_UNATTEMPTED_OBSERVED_PAGES'));
+                $queue[]=['anchor'=>$id,'source_sha256'=>$sha,'attempted_pages'=>count($s['records']),
+                    'deferred_pages'=>count($s['pending']),'native_observed_pages'=>$s['native_observed_pages'],
+                    'state'=>$state,'kind'=>'NATIVE_WINDOW_VISUAL'];
+                if($selected!==null)$ready[$id]=$selected;
+            }catch(RuntimeException|\JsonException $e){
+                $queue[]=['anchor'=>$id,'state'=>'HOLD','kind'=>'NATIVE_WINDOW_VISUAL',
+                    'reason'=>preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'PI_ARCHIVE_NATIVE_VISUAL_ITEM_HOLD'];
+            }
+        }
+        return ['queue'=>$queue,'ready'=>$ready];
     }
 
     /** One exact next window, serialized with the existing tenant quota lock.
@@ -1625,6 +1782,13 @@ final class DocumentEvidenceReplay
             throw new RuntimeException('PI_ARCHIVE_SPARSE_REPLAY_HOLD');
         foreach($pins as $pin)if(!is_string($pin)||!preg_match('/\A[A-F0-9]{64}\z/D',$pin))
             throw new RuntimeException('PI_ARCHIVE_SPARSE_PIN_HOLD');
+        $v['attempts']=$this->inspectVisualAttempts($attempts,$native['document_id'],$sha,$pages);
+        $v['replay']='RETAINED_OBSERVATION_VALIDATED_NOT_FRESH_OCR';
+        return $v;
+    }
+
+    private function inspectVisualAttempts(array $attempts,string $documentId,string $sha,int $pages):array
+    {
         $rows=[];$reader=new DocumentEvidenceCatalogue;
         foreach($attempts as $a){
             if(($a['state']??null)==='OCR_EXECUTION_HOLD'){
@@ -1636,14 +1800,13 @@ final class DocumentEvidenceReplay
                 ||($i['source_sha256']??null)!==$sha||($i['format']??null)!=='pdf'
                 ||($i['page']??null)!==$a['page']||($i['document_physical_pages']??null)!==$pages)
                 throw new RuntimeException('PI_ARCHIVE_SPARSE_PAGE_HOLD');
-            $c=$reader->fromInventory($native['document_id'],$i);
+            $c=$reader->fromInventory($documentId,$i);
             if(($a['state']??null)!==($c['fragment_count']?'OCR_CANDIDATE_ONLY':'OCR_NO_WORDS_REVIEW_REQUIRED'))
                 throw new RuntimeException('PI_ARCHIVE_SPARSE_STATE_HOLD');
             $rows[]=['page'=>$a['page'],'state'=>$a['state'],'candidate_fragment_count'=>$c['fragment_count'],
                 'raster_sha256'=>$i['raster_sha256'],'catalogue_sha256'=>strtoupper(hash('sha256',$this->encode($c)))];
         }
-        $v['attempts']=$rows;$v['replay']='RETAINED_OBSERVATION_VALIDATED_NOT_FRESH_OCR';
-        return $v;
+        return $rows;
     }
 
     /** Verified logical backup/restore; never overwrite an existing archive or delete data. */
@@ -1690,6 +1853,33 @@ final class DocumentEvidenceReplay
         return $target;
     }
 
+    private function copyNativeVisual(string $sourceRoot,string $destinationRoot,string $id,array $snapshot,callable $reserve):array
+    {
+        $target=$this->nativeVisualStatus($destinationRoot,$id);
+        if($target['worker_sha256']!==null&&$snapshot['worker_sha256']!==null&&$target['worker_sha256']!==$snapshot['worker_sha256'])
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_BACKUP_CONFLICT_HOLD');
+        $source=array_column($snapshot['records'],null,'page');$existing=array_column($target['records'],null,'page');
+        foreach(array_intersect_key($source,$existing) as $page=>$record)if($existing[$page]!==$record)
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_BACKUP_CONFLICT_HOLD');
+        $pending=array_diff_key($source,$existing);$reserve(array_sum(array_column($pending,'bytes')));
+        $src=dirname($this->archivePath($sourceRoot,$id)).DIRECTORY_SEPARATOR.'.native-visual-'.$id;
+        $dst=dirname($this->archivePath($destinationRoot,$id)).DIRECTORY_SEPARATOR.'.native-visual-'.$id;
+        foreach($pending as $record){
+            $path=$src.DIRECTORY_SEPARATOR.$record['file'];
+            if(is_link($src)||realpath($src)!==$src||is_link($path)||!is_file($path))
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_BACKUP_PATH_HOLD');
+            $raw=file_get_contents($path,false,null,0,self::MAX_BYTES+1);
+            if(!is_string($raw)||strlen($raw)!==$record['bytes']||strtoupper(hash('sha256',$raw))!==$record['file_sha256'])
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_BACKUP_HASH_HOLD');
+            $this->writePrivateRecord($dst,$record['file'],$raw);
+        }
+        $actual=$this->nativeVisualStatus($destinationRoot,$id);
+        $restored=array_column($actual['records'],null,'page');
+        foreach($source as $page=>$record)if(($restored[$page]??null)!==$record)
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_BACKUP_REPLAY_HOLD');
+        return $actual;
+    }
+
     private function copyScanRenewals(string $sourceRoot,string $destinationRoot,string $id,array $snapshot,callable $reserve):void
     {
         $target=$this->inspectDocument($destinationRoot,$id)['security_scan_renewal']['records']??[];
@@ -1720,6 +1910,7 @@ final class DocumentEvidenceReplay
         $r=$this->inspectDocument($sourceRoot,$id);$src=$this->archivePath($sourceRoot,$id);$dst=$this->archivePath($destinationRoot,$id);
         $snapshot=($r['qualification']['extractor_scope']??null)==='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK'
             ?$this->nativeWindowStatus($sourceRoot,$id):null;
+        $visualSnapshot=$snapshot!==null?$this->nativeVisualStatus($sourceRoot,$id):null;
         if(!is_dir($dst)){
         $sourceBytes=filesize($src.DIRECTORY_SEPARATOR.'source.'.$r['format']);
         $bundleBytes=filesize($src.DIRECTORY_SEPARATOR.'bundle.json');
@@ -1740,6 +1931,7 @@ final class DocumentEvidenceReplay
         if($snapshot!==null){
             $result['native_window_status']=$this->copyNativeWindows($sourceRoot,$destinationRoot,$id,$snapshot,$reserve);
             $result['native_window_backup_scope']='VERIFIED_CONTIGUOUS_SOURCE_SNAPSHOT_OR_NEWER_MATCHING_PREFIX';
+            $result['native_visual_status']=$this->copyNativeVisual($sourceRoot,$destinationRoot,$id,$visualSnapshot,$reserve);
         }
         return $result;
     }
