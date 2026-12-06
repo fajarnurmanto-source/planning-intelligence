@@ -8,6 +8,8 @@ on:
       - 'qualification/dlh-planning-20261206/qualify.php'
       - 'qualification/dlh-planning-20261206/regions.php'
       - 'qualification/dlh-planning-20261206/native-frame.php'
+      - 'qualification/dlh-planning-20261206/native-grid.php'
+      - 'laravel/app/Services/Pi/Development/NativeRasterPlanningEvidence.php'
 permissions:
   contents: read
 jobs:
@@ -22,6 +24,8 @@ jobs:
           persist-credentials: false
       - name: Locked dependencies in disposable runner
         run: composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Focused native-raster composition controls
+        run: (cd laravel && vendor/bin/phpunit tests/Unit/NativeRasterPlanningEvidenceTest.php)
       - name: Existing secure transport and isolated input
         run: |
           set -euo pipefail
@@ -38,7 +42,7 @@ jobs:
           sed 's|https://repo.openeuler.org|https://repo.huaweicloud.com/openeuler|g' qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile > "$RUNNER_TEMP/pi-dlh.Dockerfile"
           timeout 420s docker build --platform linux/amd64 --build-arg "BASE=$base" -f "$RUNNER_TEMP/pi-dlh.Dockerfile" -t pi-dlh:qa qualification/core-completion-20261205/renderer-evaluation
           echo "PI_DLH_IMAGE=$(docker image inspect --format '{{.Id}}' pi-dlh:qa)" >> "$GITHUB_ENV"
-      - name: Native render frame and existing vector diagnostics with no network
+      - name: Existing raster grid and native word composition
         run: |
           set -euo pipefail
           bin="$RUNNER_TEMP/pi-dlh-bin"
@@ -58,14 +62,22 @@ jobs:
           pdf="$PI_DLH_INPUT/DLH-RENSTRA.pdf"
           pdfinfo -f 101 -l 101 -box "$pdf" > qualification/dlh-planning-20261206/renstra-page101-boxes.txt
           pdftoppm -f 101 -l 101 -scale-to 1600 -singlefile -png "$pdf" > qualification/dlh-planning-20261206/renstra-page101.png
-          php -d memory_limit=768M qualification/dlh-planning-20261206/native-frame.php
+          if ! /usr/bin/python3 -c 'import cv2,numpy'; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends python3-opencv
+          fi
+          /usr/bin/python3 scripts/pi-raster-grid.py qualification/dlh-planning-20261206/renstra-page101.png 77FB834241951D9DF4750380C750F72D2CF0EEA9AD5EB561197017391C757929 "$RUNNER_TEMP/pi-grid-clean.png" > qualification/dlh-planning-20261206/grid-receipt.json
+          php -d memory_limit=768M qualification/dlh-planning-20261206/native-grid.php
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: pi-dlh-planning-receipts
           path: |
             qualification/dlh-planning-20261206/acquisition-receipt.json
-            qualification/dlh-planning-20261206/frame-receipt.json
+            qualification/dlh-planning-20261206/grid-receipt.json
+            qualification/dlh-planning-20261206/native-grid-receipt.json
+            qualification/dlh-planning-20261206/native-grid-inventory.json
             qualification/dlh-planning-20261206/renstra-page101.png
             qualification/dlh-planning-20261206/renstra-page101-boxes.txt
+          retention-days: 7
           if-no-files-found: warn

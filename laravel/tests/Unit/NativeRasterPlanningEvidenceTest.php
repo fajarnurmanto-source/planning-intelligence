@@ -1,0 +1,68 @@
+<?php
+declare(strict_types=1);
+namespace Tests\Unit;
+
+use App\Services\Pi\Development\NativeRasterPlanningEvidence;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+final class NativeRasterPlanningEvidenceTest extends TestCase
+{
+    private function fixture():array
+    {
+        $sha=str_repeat('A',64);$raster=str_repeat('B',64);
+        $rects=[];$words=[];$lines=[];
+        $add=function(int $r,int $re,int $c,int $ce,string $text='')use(&$rects,&$words,&$lines,$sha){
+            $rects[]=['row'=>$r,'row_end'=>$re,'column'=>$c,'column_end'=>$ce];
+            if($text==='')return;
+            $loc='pdf#page=1/word='.(count($words)+1);$id=strtoupper(hash('sha256',$sha."\0".$loc));
+            $words[]=['locator'=>$loc,'evidence_id'=>$id,'text'=>$text,'text_sha256'=>strtoupper(hash('sha256',$text)),
+                'box'=>[($c-1)*100+10,($r-1)*50+10,($ce)*100-10,$r*50-10]];
+            $lines[]=['line'=>count($lines)+1,'word_ids'=>[$id]];
+        };
+        $add(1,3,1,1,'PROGRAM KEGIATAN SUBKEGIATAN');
+        $add(1,3,2,2,'INDIKATOR OUTCOME / OUTPUT');
+        $add(1,1,3,4,'TARGET DAN PAGU INDIKATIF TAHUN');
+        $add(1,3,5,5,'KETERANGAN');
+        $add(2,2,3,4,'2027');$add(3,3,3,3,'TARGE T');$add(3,3,4,4,'PAGU');
+        for($c=1;$c<=5;$c++)$add(4,4,$c,$c,'(0'.$c.')');
+        $add(5,5,1,1,'2.11.11.2.01.0004 - QA');$add(5,5,2,2);$add(5,5,3,3);$add(5,5,4,4,'1000');$add(5,5,5,5);
+        $add(6,6,1,1,'Output QA');$add(6,6,2,2,'Jumlah peserta (Kelompok)');$add(6,6,3,3,'45');$add(6,6,4,4,'1000');$add(6,6,5,5);
+        $native=['schema'=>'PI_PDF_COORDINATE_V1','state'=>'CANDIDATE_ONLY','source_sha256'=>$sha,'word_count'=>count($words),'numeric_admission'=>0,'production_admission'=>'DENIED',
+            'pages'=>[['page'=>1,'state'=>'GEOMETRY_CANDIDATE','width'=>520.0,'height'=>320.0,'words'=>$words,'lines'=>$lines]]];
+        $grid=['state'=>'CLOSED_RECTANGULAR_GRID_CANDIDATE','raster_sha256'=>$raster,'width'=>520,'height'=>320,
+            'x_edges'=>[0,100,200,300,400,500],'y_edges'=>[0,50,100,150,200,250,300],'cell_rectangles'=>$rects];
+        $frame=['source_sha256'=>$sha,'raster_sha256'=>$raster,'page'=>1,'rotation'=>0,'origin'=>[0,0],'media_crop_equal'=>true,'size'=>[520,320],'native_size'=>[520.0,320.0]];
+        return [$native,$grid,$frame];
+    }
+    public function test_dynamic_partition_and_explicit_header_bind_only_native_literals():void
+    {
+        $r=(new NativeRasterPlanningEvidence)->reconstruct(...$this->fixture());
+        self::assertSame(5,$r['columns']);self::assertSame($r['word_count'],$r['mapped_words']+$r['held_words']);
+        self::assertCount(1,$r['semantic']['relations']);
+        $v=$r['semantic']['relations'][0];
+        self::assertSame(['2.11.11.2.01.0004',2027,'TARGET','Kelompok','45'],[$v['code'],$v['year'],$v['role'],$v['unit_raw'],$v['raw']]);
+        self::assertNull($v['numeric_value']);self::assertSame('DENIED',$r['production_admission']);
+        self::assertNotEmpty($v['header_word_ids']);
+    }
+    public function test_boundary_word_does_not_become_a_target():void
+    {
+        [$n,$g,$f]=$this->fixture();
+        foreach($n['pages'][0]['words'] as &$w)if($w['text']==='45')$w['box']=[195,260,245,280];unset($w);
+        $r=(new NativeRasterPlanningEvidence)->reconstruct($n,$g,$f);
+        self::assertCount(0,$r['semantic']['relations']);self::assertSame(1,$r['held_words']);
+        self::assertSame($r['word_count'],$r['mapped_words']+$r['held_words']);
+    }
+    public function test_bad_frame_is_rejected():void
+    {
+        [$n,$g,$f]=$this->fixture();$f['rotation']=90;
+        $this->expectException(RuntimeException::class);$this->expectExceptionMessage('PI_NATIVE_RASTER_FRAME_HOLD');
+        (new NativeRasterPlanningEvidence)->reconstruct($n,$g,$f);
+    }
+    public function test_duplicate_partition_is_rejected():void
+    {
+        [$n,$g,$f]=$this->fixture();$g['cell_rectangles'][]=$g['cell_rectangles'][0];
+        $this->expectException(RuntimeException::class);$this->expectExceptionMessage('PI_NATIVE_RASTER_PARTITION_HOLD');
+        (new NativeRasterPlanningEvidence)->reconstruct($n,$g,$f);
+    }
+}
