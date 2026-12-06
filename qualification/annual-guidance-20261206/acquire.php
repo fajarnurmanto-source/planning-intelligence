@@ -7,6 +7,10 @@ use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\Repository;
 use Illuminate\Cache\ArrayStore;
 use App\Services\Pi\Discovery\SecurePublicationHttp;
+use App\Services\Pi\Discovery\OfficialIndexParser;
+use Symfony\Component\DomCrawler\Crawler;
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
 
 $app=new Container;
 $app->instance(RateLimiter::class,new RateLimiter(new Repository(new ArrayStore)));
@@ -35,6 +39,68 @@ $alternatives=[
          'observation'=>'Publisher watermarked SALINAN; identity observed, byte equivalence not established'],
     ],
 ];
+// Explicit, official metadata pages with the exact regulation identity observed
+// in public search. Resolve only publisher-provided links; never guess endpoints.
+$catalogues=[
+    2026=>[
+        ['publisher'=>'JDIH Kabupaten Badung','url'=>'https://jdih.badungkab.go.id/produk-hukum/peraturan-perundang-undangan/peraturan-menteri-dalam-negeri/peraturan-menteri-dalam-negeri-nomor-10-tahun-2025-tentang-pedoman-penyusunan-rencana-kerja-pemerintah-daerah-tahun-2026','hosts'=>['jdih.badungkab.go.id'],'profile'=>'DETAIL','number'=>10,'issue_year'=>2025],
+        ['publisher'=>'Bapelitbang Kabupaten Gorontalo','url'=>'https://bapelitbangda.gorontalokab.go.id/dokumen/lainnya','hosts'=>['bapelitbangda.gorontalokab.go.id'],'profile'=>'CARD','number'=>10,'issue_year'=>2025],
+    ],
+    2027=>[
+        ['publisher'=>'Ditjen Peraturan Perundang-undangan','url'=>'https://peraturan.go.id/id/permendagri-no-14-tahun-2026','hosts'=>['peraturan.go.id'],'profile'=>'DETAIL','number'=>14,'issue_year'=>2026],
+        ['publisher'=>'Bapelitbang Kabupaten Gorontalo','url'=>'https://bapelitbangda.gorontalokab.go.id/dokumen/lainnya','hosts'=>['bapelitbangda.gorontalokab.go.id'],'profile'=>'CARD','number'=>14,'issue_year'=>2026],
+    ],
+];
+$metadataCache=[];
+$parser=new OfficialIndexParser;
+$resolveCatalogue=static function(array $candidate,int $year)use($http,$parser,&$metadataCache):array{
+    $url=$candidate['url'];
+    if(!array_key_exists($url,$metadataCache)){
+        try{$metadataCache[$url]=$http->get($url,$candidate['hosts'],2000000);}
+        catch(Throwable $e){$metadataCache[$url]=$e;}
+    }
+    $r=$metadataCache[$url];
+    if($r instanceof Throwable)throw new RuntimeException($r->getMessage());
+    if($r['status']!==200||!str_starts_with(strtolower($r['headers']['content-type'][0]??''),'text/html'))
+        throw new RuntimeException('OFFICIAL_CATALOGUE_RESPONSE_HOLD');
+    $crawler=new Crawler($r['body'],$r['final_url']);
+    $normalize=static fn(string $v):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??''));
+    $identity='~(?:permendagri|peraturan menteri dalam negeri)\s*(?:no\.?|nomor)\s*'.$candidate['number'].'\s+tahun\s+'.$candidate['issue_year'].'\b~iu';
+    $links=[];
+    if($candidate['profile']==='DETAIL'){
+        $matched=false;
+        foreach($crawler->filter('h1,h2,h3') as $heading){
+            $t=$normalize($heading->textContent);
+            if(preg_match($identity,$t)&&str_contains($t,'pedoman penyusunan')&&str_contains($t,'rencana kerja pemerintah daerah')&&preg_match('/\b'.$year.'\b/',$t)){$matched=true;break;}
+        }
+        if(!$matched)throw new RuntimeException('CATALOGUE_IDENTITY_HOLD');
+        $links=$parser->landingPdfLinks($r['body'],$r['final_url'],$candidate['hosts']);
+    }else{
+        foreach($crawler->filter('h2,h3,h4') as $heading){
+            if(!preg_match($identity,$normalize($heading->textContent)))continue;
+            // Nearest single-document card only: identity + target year +
+            // explicit download anchor; never evaluate scripts or synthesize URLs.
+            $node=$heading->parentNode;
+            for($depth=0;$depth<4&&$node instanceof DOMElement;$depth++,$node=$node->parentNode){
+                $card=new Crawler($node);
+                if($card->filter('h2,h3,h4')->count()!==1)break;
+                $t=$normalize($node->textContent);
+                if(!str_contains($t,'pedoman')||!str_contains($t,'rkpd')||!preg_match('/\b'.$year.'\b/',$t))continue;
+                foreach($card->filter('a[href]') as $anchor){
+                    if(!preg_match('/\A(?:unduh(?: dokumen)?|download(?: dokumen)?)\z/iu',$normalize($anchor->textContent)))continue;
+                    try{$u=UriResolver::resolve(new Uri($r['final_url']),new Uri(trim($anchor->getAttribute('href'))))->withFragment('');}catch(Throwable){continue;}
+                    if($u->getScheme()!=='https'||$u->getUserInfo()!==''||$u->getPort()!==null||!in_array(strtolower($u->getHost()),$candidate['hosts'],true))continue;
+                    $link=(string)$u;
+                    if($link===$r['final_url'])continue;
+                    $links[$link]='publisher_card_download';
+                }
+                if($links)break;
+            }
+        }
+    }
+    if(count($links)!==1)throw new RuntimeException(count($links)===0?'NO_EXPLICIT_OFFICIAL_PDF_LINK':'OFFICIAL_PDF_LINK_AMBIGUITY_HOLD');
+    return ['url'=>array_key_first($links),'catalogue_final_url'=>$r['final_url'],'catalogue_sha256'=>strtoupper($r['sha256'])];
+};
 $receipts=[];
 foreach($reference['sources'] as $source){
     $year=$yearById[$source['id']]??throw new RuntimeException('UNKNOWN_REFERENCE_ID');
@@ -59,10 +125,24 @@ foreach($reference['sources'] as $source){
         // through the same secure transport. Explicit recheck is opt-in for a
         // later qualification window, not a bypass of the provider's restrictions.
         $retryPrimary=getenv('PI_ANNUAL_RECHECK_BPK')==='true';
-        $candidates=$hosted&&!$retryPrimary?($alternatives[$year]??[]):array_merge([$primary],$alternatives[$year]??[]);
+        $retryAlternates=getenv('PI_ANNUAL_RECHECK_ALTERNATES')==='true';
+        $candidates=$hosted&&!$retryPrimary?[]:[$primary];
         $attempts=[];
         if($hosted&&!$retryPrimary)$attempts[]=['publisher'=>'JDIH BPK','url'=>$url,
             'state'=>'DEFERRED_PREVIOUS_HTTP_403','prior_run'=>47589908367];
+        if($hosted&&!$retryAlternates){
+            foreach($alternatives[$year]??[] as $alt)$attempts[]=['publisher'=>$alt['publisher'],'url'=>$alt['url'],
+                'state'=>'DEFERRED_PREVIOUS_ROBOTS_HOLD','prior_run'=>47590375443];
+        }else{$candidates=array_merge($candidates,$alternatives[$year]??[]);}
+        foreach($catalogues[$year]??[] as $meta){
+            try{
+                $resolved=$resolveCatalogue($meta,$year);
+                $attempts[]=['publisher'=>$meta['publisher'],'catalogue'=>$meta['url'],'state'=>'OFFICIAL_LINK_CANDIDATE_FOUND']+$resolved;
+                $candidates[]=['publisher'=>$meta['publisher'],'catalogue'=>$meta['url'],'hosts'=>$meta['hosts']]+$resolved;
+            }catch(Throwable $e){
+                $attempts[]=['publisher'=>$meta['publisher'],'catalogue'=>$meta['url'],'state'=>'CATALOGUE_HOLD','reason'=>$e->getMessage()];
+            }
+        }
         $selected=null;
         foreach($candidates as $candidate){
             $attempt=['publisher'=>$candidate['publisher'],'catalogue'=>$candidate['catalogue'],
@@ -115,7 +195,7 @@ foreach($reference['sources'] as $source){
 $ready=count($receipts)===count($yearById)&&count(array_filter($receipts,static fn($r)=>in_array($r['state'],['ACQUIRED_QUARANTINED','REUSED_PINNED_INPUT'],true)))===count($yearById);
 $fresh=$ready&&count(array_filter($receipts,static fn($r)=>$r['fresh_acquisition']??false))===count($yearById);
 $receipt=$hosted?'hosted-acquisition.json':'acquisition.json';
-$result=['schema'=>'PI_ANNUAL_GUIDANCE_PINNED_ACQUISITION_V3','sources'=>$receipts,
+$result=['schema'=>'PI_ANNUAL_GUIDANCE_PINNED_ACQUISITION_V4','sources'=>$receipts,
     'ready_for_selected_native_qualification'=>$ready,'fresh_acquisition_pass'=>$fresh,
     'production_mutation'=>'NONE','production_admission'=>'DENIED'];
 file_put_contents(__DIR__.'/'.$receipt,json_encode($result,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)."\n");
