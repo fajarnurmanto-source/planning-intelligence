@@ -65,7 +65,7 @@
       results.replaceChildren()
       retry.hidden=!catalogueFailed||loading;
       const terms=normalize(input.value).split(' ').filter(Boolean)
-      if(!terms.length){status.textContent=catalogueFailed?'Katalog dokumen belum tersedia. Pencarian fitur tetap dapat digunakan; pilih Muat ulang katalog.':loading?'Memuat katalog dokumen…':'Ketik kata kunci untuk mencari fitur dan katalog produk hukum.';return}
+      if(!terms.length){status.textContent=(catalogueFailed?'Katalog dokumen belum tersedia. Pencarian fitur tetap dapat digunakan; pilih Muat ulang katalog.':loading?'Memuat katalog dokumen…':'Ketik kata kunci untuk mencari fitur dan katalog produk hukum.')+' · '+guidanceState;return}
       const entries=[]
       for(const a of document.querySelectorAll('nav[data-pi-app-nav] a.pi-app-item[href]')){
         const u=new URL(a.href,location.href)
@@ -116,7 +116,7 @@
           for(const g of d.annual_guidance.groups)for(const item of g.requirements){
             if(typeof item.summary!=='string'||typeof item.locator!=='string'||!Number.isInteger(item.physical_page))throw Error('GUIDANCE_RECORD')
             found.push({label:item.locator+' · '+item.summary,kind:'Ringkasan pasal terpilih '+d.annual_guidance.target_year+' · halaman '+item.physical_page,
-              keywords:g.artifact+' '+item.regulation_version_id,href:'/development-case-r85.html?annual_target_year='+d.annual_guidance.target_year+'#r86-lifecycle'})
+              keywords:g.artifact+' '+item.regulation_version_id,href:'/development-case-r85.html?'+new URLSearchParams({annual_target_year:d.annual_guidance.target_year,annual_as_of:asOf})+'#r86-lifecycle'})
           }
         }
         if(request!==guidanceRequest)return

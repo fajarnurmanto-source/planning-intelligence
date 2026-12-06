@@ -216,13 +216,13 @@
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
-    "owner_visual_dependency_security": "WINDOWS_RENDERER_HOLD_LINUX_MAINTAINED_BACKPORT_CANDIDATE_FOUND_NOT_QUALIFIED",
+    "owner_visual_dependency_security": "HOSTED_LINUX_MAINTAINED_BACKPORT6_OF6_PASS_WINDOWS_WORKER_AND_FULL_SECURITY_HOLD",
     "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR"
   },
   "next_critical_path": [
-    "Obtain maintained Windows renderer carrying verified required security fixes through a mature distributor; verify native closure/provenance/licenses and rerun only renderer-affected pinned real OCR. Do not build an ad-hoc resolver or waive known security findings.",
-    "Complete current source manifest reconciliation and hosted regression/staging/rollback; preserve accepted format/semantic/browser corpus.",
-    "Consolidate owner policy for private NTFS roots and worker ACL, tenant quotas/warnings, retention/legal holds, malware handling/privacy, independently protected encrypted backup and real restore drill. No protected changes until explicit authorization and security hold resolved."
+    "Observe annual native47588882397 and latest R88 shared-search/deep-link CI, record actual selected provision denominator; do not infer PASS from source/tests.",
+    "Continue output-level independent government knowledge work under approved1+5+N mandate; retain all unsupported and owner/security gates.",
+    "Protected Windows worker, private ACL/rights/malware/quota/retention/encrypted independent recovery still require authorization; no runtime start or deployment."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -2658,5 +2658,45 @@
       "laravel/tests/Unit/PiAffairsNomenclatureTest.php"
     ],
     "document_package_scope": "EXCLUDED_FROM_CURRENT_49_FILE_PROTECTED_DOCUMENT_PACKAGE; NO DEPLOYMENT OR M06 CLOSURE"
+  },
+  "independent_annual_guidance_20261206": {
+    "starting_head": "ff83c4c7dcf4820a52d1b282ae0ad981b95994f0",
+    "source_commits": [
+      "45ad611d68ae399d5cfca3ab198c6ed774394d47",
+      "39d90d13827ab50f6813c1fb03df7d9d80fe063d"
+    ],
+    "state": "SOURCE_IMPLEMENTED_PARTIAL_ACCEPTANCE",
+    "scope": "Existing R86 composition, exact target-year guidance, selected official provisions and shared search summaries; no second engine/runtime/database",
+    "local": {
+      "regression_tests": 306,
+      "assertions": 2250,
+      "skipped": 1,
+      "frontend_passed": 138
+    },
+    "official_acquisition": "qualification/annual-guidance-20261206/acquisition.json",
+    "reference": "qualification/annual-guidance-20261206/frozen-reference.json",
+    "renderer": "qualification/annual-guidance-20261206/renderer-observation.json",
+    "native": {
+      "initial_run": 47587851708,
+      "state": "CANCELLED_SLOW_REPOSITORY_METADATA_BEFORE_EXTRACTION",
+      "cause": "DNF reached package download only after567.6s",
+      "retry": 47588882397,
+      "status": "IN_PROGRESS_AT_CHECKPOINT",
+      "mitigation": "Publisher-listed Huawei mirror; identical exact package versions and GPG key/checks;420s build cap; fresh hosted receipt namespace"
+    },
+    "browser": {
+      "annual_slice_run": 47587856693,
+      "state": "PASS",
+      "shared_search": "LATEST_SOURCE_DEEP_LINK_CHECK_PENDING"
+    },
+    "limits": [
+      "Only registered RKPD2026/2027 selected provisions; no automatic annual discovery completion",
+      "APBD2027 date/provisions remain REVIEW_REQUIRED;2028 pending, no prior-year substitution",
+      "Shared search only navigation/metadata and selected guidance summaries; private archive full-content incremental index remains OPEN",
+      "No Windows worker, local runtime, owner ACL/DR or production admission"
+    ],
+    "protected49": "UNCHANGED_PATHS_AND_PINS",
+    "owner_mutation": "NONE",
+    "remaining_quota_at_checkpoint": 10
   }
 }
