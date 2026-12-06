@@ -54,6 +54,9 @@ final class RegulatoryPlanningCrosswalkTest extends TestCase
             ->assertJsonPath('continuity.comparison_year', 2027)
             ->assertJsonPath('continuity.status', 'ABSTAIN_MISSING_COMPARISON_VERSION')
             ->assertJsonPath('continuity.continuity_asserted', false)
+            ->assertJsonPath('continuity.planning_document_evidence.status', 'PLANNED_CONTINUATION_OBSERVED_REVIEW_REQUIRED')
+            ->assertJsonPath('continuity.planning_document_evidence.observations.0.periods.1.target_literal', '45')
+            ->assertJsonPath('continuity.planning_document_evidence.numeric_comparison', 'BLOCKED')
             ->assertJsonPath('annual_guidance.target_year', 2027)
             ->assertJsonPath('annual_guidance.groups.0.status', 'EVIDENCE_AVAILABLE_REVIEW_REQUIRED')
             ->assertJsonPath('interpretation.numeric_comparison', 'BLOCKED');
@@ -71,6 +74,7 @@ final class RegulatoryPlanningCrosswalkTest extends TestCase
             ->assertJsonPath('continuity.status', 'ABSTAIN_EVIDENCE_NOT_OBSERVED')
             ->assertJsonPath('continuity.source', null)
             ->assertJsonPath('continuity.target', null)
+            ->assertJsonCount(0, 'continuity.planning_document_evidence.observations')
             ->assertJsonPath('binding.status', 'ABSTAIN_UNBOUND_CODE')
             ->assertJsonCount(0, 'relations');
         $this->getJson(self::URL.'?year=2027&target_year=2028')->assertOk()
