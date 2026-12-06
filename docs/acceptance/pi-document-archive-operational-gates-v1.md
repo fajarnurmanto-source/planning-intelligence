@@ -140,3 +140,19 @@ One consolidated owner acceptance sequence, do not perform protected writes from
 5. Actual owner runtime/browser acceptance: representative official PDF native/hybrid/OCR and structured Office/HTML, table and selected semantic evidence, negative HOLD/tenant controls, original+catalogue+native-window series hashes, independent restore. Record actual receipts and close only satisfied canonical M02/M03/M04/M05. Do not use hosted QA or same-disk logical restore as physical DR or production proof.
 
 Remaining owner-side conditions are materially distinct from renderer availability, which is functionally cleared. No fake closure, numeric/legal/admission promotion.
+
+
+## Exact restore PASS and consolidated owner preflight
+
+Run47633524740 job146031274944 restored the exact 54 native packages and matched all327 installed native hashes/sizes, with the same real p83 selected6/6. All7 workflows PASS at d09c72a8. Durable compressed lock projection derived from the verified original artifact is now checked into the repository. No solving or expiring artifact required when using the new mode; targeted hosted replay pending. Original ZIP remains valid and should be retained.
+
+```powershell
+# Separate exact candidate checkout; Python3.14.7 and locked PHP vendor already present.
+& $WorkerPython -I -B (Join-Path $CandidateRoot 'scripts/pi-windows-maintained-renderer-qualification.py') --verify-committed-lock
+# Optional isolated restore only, explicit new destination; no live runtime writes.
+& $WorkerPython -I -B (Join-Path $CandidateRoot 'scripts/pi-windows-maintained-renderer-qualification.py') --restore-committed-lock --destination $IsolatedQaDestination
+# One read-only observation; variables must refer to actual owner paths and exact candidate SHA.
+& (Join-Path $CandidateRoot 'scripts/pi-m02-m05-owner-preflight.ps1') -ExpectedHead $ExactCandidateHead -OwnerRoot $OwnerRoot -WorkerPython $WorkerPython -WorkerPhp $WorkerPhp -IndependentBackupRoot $ApprovedIndependentBackupRoot
+```
+
+If no backup root selected, omit the last parameter. OwnerRoot contains laravel and scripts, not the laravel directory itself. Invoke in the intended worker environment; no forced PATH. Exit3 observation HOLD, exit0 observations collected only, not security clearance or authorization. The receipt includes local executable paths; review before sharing. Actual service identity, approved storage policy, effective ACL, physical independent encrypted restore and cutover authorization still necessary. No owner execution claimed. No milestone closed from hosted evidence alone.
