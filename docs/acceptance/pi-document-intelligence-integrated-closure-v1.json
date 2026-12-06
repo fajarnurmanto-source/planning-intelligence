@@ -216,7 +216,7 @@
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
-    "owner_operational": "OWNER_LOCAL_ACL_AND_REAL_CLAMAV_SCAN_PASS; AUTOMATED_RESTIC_CANDIDATE; OFF_DEVICE_DR_AND_CUTOVER_OPEN",
+    "owner_operational": "OWNER_LOCAL_ACL_CLI_BINDING_SCAN_AND_NONINTERACTIVE_LOCAL_RESTORE_PASS; LIVE_SCHEDULER_EFFECTIVE_ACCESS_POLICY_INDEPENDENT_DR_CUTOVER_OPEN",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -252,9 +252,9 @@
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
   },
   "next_critical_path": [
-    "Qualify noninteractive provider provisioning and restore, then execute same operation under actual owner identity without password prompt.",
-    "Consolidated explicit operating policy, protected frozen source cutover and opt-in provider scheduler; actual tenant processing and archive snapshot acceptance.",
-    "Independent media and provider recovery-key custody remain HOLD; do not waive or claim commercial deployment ready."
+    "Prepare authorized protected local cutover of frozen 48 overlay files plus 2 verify-only Composer entries, preserving owner runtime state and rollback; no additional representative parser qualification.",
+    "Discover actual scheduler identity and existing launcher/service topology read-only, then bind approved provider policy and workers; actual tenant archive qualification and scheduled backup acceptance.",
+    "Separate approved independent media and off-device recovery-key custody remain mandatory for commercial production; local D does not close this gate. Continue independent M06–M08 source work."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -6457,7 +6457,7 @@
     }
   },
   "provider_recovery_20261206": {
-    "state": "HOSTED_FUNCTIONAL_RECEIPT_PASS_WORKFLOW_EXIT_FIX_PENDING_OWNER_NOT_RUN",
+    "state": "HOSTED_CI_AND_OWNER_REAL_SAMPLE_NONINTERACTIVE_LOCAL_RESTORE_PASS",
     "policy": "Zero routine tenant intervention. Provider credential, no tenant prompt. DPAPI CurrentUser automatic 256-bit RNG; persisted before initialization, repository/config and vault binding, no silent replacement, process-only password, optional approved public CMS escrow, archive backup CLI bridge uses existing per-tenant capacity writer lock. Separate operations sidecar, frozen 50-file package unchanged. No scheduler activation without owner identity and policy approval.",
     "owner_prior": {
       "head": "4528dea01e0512036b6a8688d0812c5aaf492443",
@@ -6490,6 +6490,30 @@
       "actual_owner": "NOT_RUN",
       "scheduler": "NOT_ACTIVATED",
       "independent_dr": "HOLD"
+    },
+    "owner_actual_receipt": {
+      "head": "5dbb0ef9704c1843165a91bfa7d6039b36d4e879",
+      "hosted_workflow": 47669357655,
+      "hosted_job": 146144609939,
+      "hosted_conclusion": "SUCCESS",
+      "integrated_regression": 47669357649,
+      "integrated_conclusion": "SUCCESS",
+      "state": "PASS_LOCAL_ENCRYPTED_EXACT_RESTORE",
+      "snapshot": "1b5a0c548bbeed9501bc27fc09dc435ab9d8c26aa7e01d969c8a5ca357bac198",
+      "files": 4,
+      "bytes": 4604518,
+      "hash_parity": "PASS",
+      "repository_check": "PASS",
+      "scope": "OWNER_REAL_SAMPLE",
+      "credential": "DPAPI_CURRENT_USER_AUTOMATIC",
+      "manual_password_input": false,
+      "escrow": "PROVIDER_RECOVERY_CERTIFICATE_NOT_CONFIGURED",
+      "independent_dr": "SAME_DISK_HOLD",
+      "repository_budget": "40_GIB_PRECHECK_NOT_OS_QUOTA",
+      "observed_at": "2026-12-06T15:52:14.9989453Z",
+      "live_scheduler": "NOT_RUN",
+      "deployment": "NOT_EXECUTED",
+      "production_admission": "DENIED"
     }
   }
 }

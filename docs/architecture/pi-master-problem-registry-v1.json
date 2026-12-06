@@ -2970,10 +2970,10 @@
         "existing_mechanism": "DocumentEvidenceReplay capacity lock, tenant root guard, scan freshness and existing preflight",
         "required_behavior": "Bound/hold writes, no uncontrolled deletion, retain originals; approved independent recovery, resume after real prerequisites.",
         "state": "PARTIAL",
-        "evidence": "Hosted archive capacity guards and logical restore; actual owner storage policy OPEN.; prior exact regression47652249704 SUCCESS; bounded archive routing index and historical receipt continuation source d45a6152396fa2737e89bf73d131756fc3e0ea77 pending qualification.; exact regression47662265002 SUCCESS, controlled real Gunungkidul same-byte historical refresh47662265004 PASS with two bundles/no duplicate; 513/514 synthetic index and cache eviction PASS.; 47662858312 actual independent Tapteng/Gunungkidul originals, controlled prior exhaustion persists after cache eviction, ready source qualified, no reparse; regression47662858318 SUCCESS.; live capacity regression47663437995 SUCCESS, previous real multi-document recovery47662858312 SUCCESS.; Restic actual hosted encrypted backup/check/exact restore47663915235 PASS41 files/38061762 bytes/7 PDF copies. Same runner not independent media.",
-        "remaining": "Actual approved independent media, service identity/effective ACL, scan/quota/retention policy and cutover/operational acceptance.",
+        "evidence": "Hosted archive capacity guards and logical restore; actual owner storage policy OPEN.; prior exact regression47652249704 SUCCESS; bounded archive routing index and historical receipt continuation source d45a6152396fa2737e89bf73d131756fc3e0ea77 pending qualification.; exact regression47662265002 SUCCESS, controlled real Gunungkidul same-byte historical refresh47662265004 PASS with two bundles/no duplicate; 513/514 synthetic index and cache eviction PASS.; 47662858312 actual independent Tapteng/Gunungkidul originals, controlled prior exhaustion persists after cache eviction, ready source qualified, no reparse; regression47662858318 SUCCESS.; live capacity regression47663437995 SUCCESS, previous real multi-document recovery47662858312 SUCCESS.; Restic actual hosted encrypted backup/check/exact restore47663915235 PASS41 files/38061762 bytes/7 PDF copies. Same runner not independent media.; actual owner noninteractive Restic DPAPI restore snapshot1b5a0c548bbeed9501bc27fc09dc435ab9d8c26aa7e01d969c8a5ca357bac198,4 files4604518 bytes, exact hashes/check PASS; hosted47669357655 and regression47669357649 SUCCESS.",
+        "remaining": "Actual live provider scheduler, effective service access, authorized protected cutover, independent media and recovery-key custody. Same disk HOLD.",
         "current_source_change": "dbd05da874b1809b38e960c8f11f04cced1037b4",
-        "current_source_state": "HOSTED_EXTERNAL_BACKUP_PASS_OWNER_OPEN"
+        "current_source_state": "OWNER_REAL_AUTOMATIC_LOCAL_ENCRYPTED_RESTORE_PASS"
       },
       {
         "failure_class": "APR-RUNTIME-STARTUP-AUTH",
@@ -3052,11 +3052,35 @@
     "restic_run": 47663915235
   },
   "commercial_provider_operations_20261206": {
-    "state": "SOURCE_IMPLEMENTED_PENDING_WINDOWS_CI",
+    "state": "HOSTED_CI_AND_OWNER_REAL_LOCAL_RESTORE_PASS",
     "mandate": "Zero routine tenant/operator intervention; provider-side infrastructure secret provisioning, maintenance, recovery, tenant boundary, explicit initial operator policy; never silently rotate lost credential or expose it to renters.",
     "source": "scripts/pi-restic-operations.ps1",
     "bridge": "scripts/pi-restic-archive-tick.php",
-    "owner": "NOT_ACTIVATED",
-    "independent_dr": "HOLD"
+    "owner": "OWNER_REAL_SAMPLE_PASS_NOT_SCHEDULER_ACTIVATED",
+    "independent_dr": "HOLD",
+    "receipt": {
+      "head": "5dbb0ef9704c1843165a91bfa7d6039b36d4e879",
+      "hosted_workflow": 47669357655,
+      "hosted_job": 146144609939,
+      "hosted_conclusion": "SUCCESS",
+      "integrated_regression": 47669357649,
+      "integrated_conclusion": "SUCCESS",
+      "state": "PASS_LOCAL_ENCRYPTED_EXACT_RESTORE",
+      "snapshot": "1b5a0c548bbeed9501bc27fc09dc435ab9d8c26aa7e01d969c8a5ca357bac198",
+      "files": 4,
+      "bytes": 4604518,
+      "hash_parity": "PASS",
+      "repository_check": "PASS",
+      "scope": "OWNER_REAL_SAMPLE",
+      "credential": "DPAPI_CURRENT_USER_AUTOMATIC",
+      "manual_password_input": false,
+      "escrow": "PROVIDER_RECOVERY_CERTIFICATE_NOT_CONFIGURED",
+      "independent_dr": "SAME_DISK_HOLD",
+      "repository_budget": "40_GIB_PRECHECK_NOT_OS_QUOTA",
+      "observed_at": "2026-12-06T15:52:14.9989453Z",
+      "live_scheduler": "NOT_RUN",
+      "deployment": "NOT_EXECUTED",
+      "production_admission": "DENIED"
+    }
   }
 }
