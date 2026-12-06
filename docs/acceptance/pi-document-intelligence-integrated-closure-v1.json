@@ -970,7 +970,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "1385c8136db072a7623a707ed03e5b241c6f842b",
+    "source_candidate": "462045b7babe17cd45adb1dbfaf7613646cf56a9",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1038,8 +1038,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "9e0f05440435fe24ae547225c0f5213f2c363ecb",
-        "target_bytes": 38681,
+        "target_git_blob": "73cf31d8146f9a289aec4fcc15fc24870e92a0ea",
+        "target_bytes": 44071,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1211,8 +1211,8 @@
         "path": "laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "38c08ca28b70fc2c7768f250d27add06ee36010c",
-        "target_bytes": 14887,
+        "target_git_blob": "0d9096905495b1d83afdb6be7c65470e1e039ae9",
+        "target_bytes": 18014,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": true,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1536,7 +1536,7 @@
         "mode": "READ_ONLY_NON_ATOMIC",
         "owner_mutation": "NONE"
       },
-      "current_candidate_pin_check": "PASS_LINUX_WINDOWS_47620245991"
+      "current_candidate_pin_check": "PENDING_EXACT_CANDIDATE_CI"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
@@ -1635,7 +1635,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_CLOSED_SUBFRAME_AND_SOURCE_LINEAGE_CANDIDATE_PENDING_CI",
+    "target_scope_revision": "50_FILE_RETAINED_SPARSE_OCR_CANDIDATE_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1999,13 +1999,11 @@
       }
     },
     "current_candidate": {
-      "state": "FUNCTIONAL_SOURCE_QUALIFIED_OWNER_GATES_OPEN",
-      "source": "1385c8136db072a7623a707ed03e5b241c6f842b",
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "462045b7babe17cd45adb1dbfaf7613646cf56a9",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "de37ccc65ca4d6016cc07bcb5b22a4219750099f",
-      "qualified_head": "0cfed5fc8f7415c4fa33133d44669a16e5ac3cef",
-      "regression_run": 47620245991
+      "prior_qualified_head": "61a65c13742dd09b0567bc0fa87f9ce4c9cb7aea"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -5260,5 +5258,55 @@
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "owner_runtime": "NOT_ACCESSED"
+  },
+  "previous_50_scope_before_retained_sparse_recovery": {
+    "source_candidate": "1385c8136db072a7623a707ed03e5b241c6f842b",
+    "current_candidate": {
+      "state": "FUNCTIONAL_SOURCE_QUALIFIED_OWNER_GATES_OPEN",
+      "source": "1385c8136db072a7623a707ed03e5b241c6f842b",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_qualified_head": "de37ccc65ca4d6016cc07bcb5b22a4219750099f",
+      "qualified_head": "0cfed5fc8f7415c4fa33133d44669a16e5ac3cef",
+      "regression_run": 47620245991
+    },
+    "target_scope_revision": "50_FILE_CLOSED_SUBFRAME_AND_SOURCE_LINEAGE_CANDIDATE_PENDING_CI",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "9e0f05440435fe24ae547225c0f5213f2c363ecb",
+        "target_bytes": 38681,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "38c08ca28b70fc2c7768f250d27add06ee36010c",
+        "target_bytes": 14887,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "RECHECK_REQUIRED"
+      }
+    ],
+    "qualified_head": "61a65c13742dd09b0567bc0fa87f9ce4c9cb7aea",
+    "regression_run": 47620539462,
+    "regression": "SUCCESS",
+    "corpus_run": 47619932606,
+    "corpus": "IN_PROGRESS_AT_OBSERVATION"
+  },
+  "retained_sparse_recovery_20261206": {
+    "source": "462045b7babe17cd45adb1dbfaf7613646cf56a9",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Reuse native lexical inventory and existing VisualDocumentEvidence; bounded plan prioritizes empty, sparse, encoding-review pages. Full physical-page denominator, selected/deferred lists; server-only explicit pinned renderer and Tesseract, max 4 pages; native catalogue preserved; retained OCR inventories and raster hashes replay-validated; metadata-only quarantine inspection. No HTTP/scheduler activation, no semantic admission, no actual visual completeness or model pin claim.",
+    "tests": "Sparse selection and missing page controls in UniversalAcquisitionRecoveryTest; existing real worker workflow extends previous Tapteng sample with two selected page OCR, actual nonempty candidate required, backup/restore and tamper. Prior hosted original unavailable; within this run reuse same acquired original for native and OCR.",
+    "real_qualification": "PENDING",
+    "owner_runtime": "NOT_ACCESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }
