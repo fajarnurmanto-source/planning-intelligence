@@ -89,6 +89,48 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         $catalogue->verifiedPublicOriginal($observation,$disk);
     }
 
+    public function test_dynamic_public_source_revalidates_directory_navigation_and_exact_index():void
+    {
+        Storage::fake('local');$disk=Storage::disk('local');$c=new PublicationCandidateCatalogue;
+        $r=new OfficialSourceRegistry;
+        $portal=['jurisdiction_code'=>'3402','jurisdiction'=>'Kabupaten Bantul','url'=>'https://bantulkab.go.id','state'=>'DIRECTORY_PORTAL_CANDIDATE'];
+        $dir=['state'=>'DISCOVERY_CANDIDATES','source_kind'=>'NATIONAL_PPID_DIRECTORY','scope'=>'REGENCY_OR_CITY',
+            'requested_url'=>'https://direktori.info.go.id/search/?tipe=Pemerintah+Daerah',
+            'numeric_admission'=>0,'production_admission'=>'DENIED','candidates'=>[$portal]];
+        $dp=$c->persist($dir,$disk);
+        $nav=$r->portalIndexCandidates($portal,'<title>Pemerintah Kabupaten Bantul</title><a href="/ipkd.html">IPKD</a>','https://bantulkab.go.id/');
+        $nav['directory_receipt_path']=$dp;$np=$c->persist($nav,$disk);
+        $index='https://bantulkab.go.id/ipkd.html';$url='https://bantulkab.go.id/apbd.pdf';
+        $id='national-3402-'.substr(hash('sha256',$index),0,24);
+        $indexSha=hash('sha256','synthetic index');
+        // Synthetic receipt tests the existing navigation chain, not live acquisition.
+        $candidate=['id'=>hash('sha256',$url),'url'=>$url,'label'=>'APBD 2026','index_url'=>$index,
+            'index_sha256'=>$indexSha,'state'=>'PUBLIC_LINK_FOUND','identity_hints'=>['type_candidates'=>['APBD']]];
+        $receipt=['state'=>'DISCOVERY_CANDIDATES','seed_id'=>$id,'jurisdiction'=>$portal['jurisdiction'],
+            'requested_url'=>$index,'redirect_trail'=>[['url'=>$index,'status'=>200]],
+            'navigation_binding'=>['directory_receipt_path'=>$dp,'navigation_receipt_path'=>$np,
+                'jurisdiction_code'=>'3402','portal_url'=>$portal['url']],
+            'index_sha256'=>$indexSha,'candidates'=>[$candidate],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $ip=$c->persist($receipt,$disk);$p=$candidate+['catalogue_receipt_path'=>$ip];
+        $item=['kind'=>'DOCUMENT','url'=>$url,'provenance'=>[$p]];
+        $bytes="%PDF-1.4\nfixture\n%%EOF\n";$sha=hash('sha256',$bytes);$path='pi/discovery/quarantine/'.$sha.'.pdf.bin';
+        $disk->put($path,$bytes);
+        $result=['state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','path'=>$path,'sha256'=>$sha,'size'=>strlen($bytes),
+            'final_url'=>$url,'redirect_trail'=>[['url'=>$url,'status'=>200]],'extraction_authorized'=>false];
+        $policy=$c->publicSourcePolicy($id,$item,$result,$disk);
+        self::assertSame('PUBLIC_OFFICIAL_INTERNAL_USE',$policy['classification']);
+        self::assertSame($receipt['navigation_binding'],$policy['basis'][0]['navigation_binding']);
+        self::assertNull($c->publicSourcePolicy('national-3401-'.substr(hash('sha256',$index),0,24),$item,$result,$disk));
+        $wrong=$receipt;$wrong['requested_url']='https://bantulkab.go.id/other';
+        $bad=$item;$bad['provenance'][0]['catalogue_receipt_path']=$c->persist($wrong,$disk);
+        self::assertNull($c->publicSourcePolicy($id,$bad,$result,$disk));
+        $result['public_source_policy']=$policy;$result['public_source_provenance']=[$p];
+        $observation=$c->persistObservation($id,hash('sha256','DOCUMENT'."\0".$url),$item,$result,1796500000,$disk);
+        self::assertSame($sha,$c->verifiedPublicOriginal($observation,$disk)['sha256']);
+        $disk->put($np,$disk->get($np).' ');
+        self::assertNull($c->publicSourcePolicy($id,$item,$result,$disk));
+    }
+
     public function test_observation_tampering_and_unknown_receipts_hold():void
     {
         Storage::fake('local');$disk=Storage::disk('local');$catalogue=new PublicationCandidateCatalogue;

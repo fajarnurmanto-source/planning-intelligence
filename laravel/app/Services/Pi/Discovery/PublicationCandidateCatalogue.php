@@ -46,13 +46,19 @@ final class PublicationCandidateCatalogue
     }
 
     /** Scoped public-use classification, not permission to extract or publish quarantined bytes.
-     * Only a registered publisher's exact catalogue occurrence or explicit observed link qualifies.
-     * Unknown, landing-page-only and dynamically discovered publishers remain held here.
+     * Registered publishers and receipt-bound national navigation sources qualify.
+     * Unknown or landing-only sources remain held.
      */
     public function publicSourcePolicy(string $seedId,array $item,array $result,\Illuminate\Contracts\Filesystem\Filesystem $disk):?array
     {
         try{
-            $seed=(new OfficialSourceRegistry)->get($seedId);
+            $registry=new OfficialSourceRegistry;
+            $dynamic=null;
+            if(preg_match('/\Anational-\d{2,4}-[a-f0-9]{24}\z/D',$seedId)){
+                $dynamic=$this->navigationPublicSeed($seedId,$item,$disk,$registry);
+                if($dynamic===null)return null;
+                $seed=$dynamic;
+            }else $seed=$registry->get($seedId);
             $http=new SecurePublicationHttp;
             if(($item['kind']??null)!=='DOCUMENT'||($result['state']??null)!=='DOCUMENT_HASH_VERIFIED_QUARANTINE'
                 ||($result['extraction_authorized']??null)!==false
@@ -80,6 +86,11 @@ final class PublicationCandidateCatalogue
                     $receipt=$this->verifiedRead($p['catalogue_receipt_path'],$disk);
                     if(($receipt['seed_id']??null)!==$seedId||($receipt['jurisdiction']??null)!==$seed['jurisdiction']
                         ||($receipt['state']??null)!=='DISCOVERY_CANDIDATES')continue;
+                    if($dynamic!==null&&(($receipt['requested_url']??null)!==$seed['url']
+                        ||($receipt['navigation_binding']??null)!==[
+                            'directory_receipt_path'=>$seed['directory_receipt_path'],
+                            'navigation_receipt_path'=>$seed['navigation_receipt_path'],
+                            'jurisdiction_code'=>$seed['jurisdiction_code'],'portal_url'=>$seed['portal_url']]))continue;
                     foreach($receipt['candidates']??[] as $candidate){
                         if(($candidate['url']??null)!==$url||($candidate['id']??null)!==($p['id']??null)
                             ||($candidate['label']??null)!==($p['label']??null)
@@ -89,7 +100,8 @@ final class PublicationCandidateCatalogue
                         if(empty($candidate['identity_hints']['type_candidates']))continue;
                         $officialHost($candidate['index_url']);
                         $basis[]=['kind'=>'OFFICIAL_CATALOGUE_OCCURRENCE','catalogue_receipt_path'=>$p['catalogue_receipt_path'],
-                            'id'=>$candidate['id'],'label'=>$candidate['label'],'index_url'=>$candidate['index_url']];
+                            'id'=>$candidate['id'],'label'=>$candidate['label'],'index_url'=>$candidate['index_url']]
+                            +($dynamic!==null?['navigation_binding'=>$receipt['navigation_binding']]:[]);
                     }
                 }elseif(($p['discovery_method']??null)==='EXPLICIT_OBSERVED_OFFICIAL_LINK'){
                     foreach($seed['observed_documents']??[] as $v){
@@ -107,6 +119,54 @@ final class PublicationCandidateCatalogue
                 'document_stage'=>'UNVERIFIED_PUBLIC_COPY','malware_privacy_restriction_review'=>'PENDING',
                 'extraction_authorized'=>false,'production_admission'=>'DENIED'];
         }catch(\RuntimeException|\InvalidArgumentException|\JsonException $e){return null;}
+    }
+
+    /** Revalidate immutable directory and portal receipts using the existing
+     * national navigation validator. No dependency on the mutable frontier.
+     * Only the direct observed publication index qualifies in this scope.
+     */
+    private function navigationPublicSeed(string $id,array $item,\Illuminate\Contracts\Filesystem\Filesystem $disk,
+        OfficialSourceRegistry $registry):?array
+    {
+        $matches=[];
+        foreach($item['provenance']??[] as $p){
+            if(!is_array($p)||!is_string($p['catalogue_receipt_path']??null))continue;
+            $receipt=$this->verifiedRead($p['catalogue_receipt_path'],$disk);
+            if(($receipt['seed_id']??null)!==$id||($receipt['state']??null)!=='DISCOVERY_CANDIDATES')continue;
+            $b=$receipt['navigation_binding']??null;
+            if(!is_array($b)||!is_string($b['portal_url']??null)||!is_string($b['navigation_receipt_path']??null)
+                ||!is_string($b['directory_receipt_path']??null)
+                ||!preg_match('/\A\d{2,4}\z/D',(string)($b['jurisdiction_code']??'')))continue;
+            $nav=$this->verifiedRead($b['navigation_receipt_path'],$disk);
+            if(($nav['directory_receipt_path']??null)!==$b['directory_receipt_path'])continue;
+            $validated=$registry->navigationSeeds(['items'=>[[
+                'kind'=>'INDEX','url'=>$b['portal_url'],'status'=>'COMPLETE',
+                'provenance'=>[['jurisdiction_code'=>$b['jurisdiction_code']]],
+                'last_result'=>['qualification'=>'PORTAL_NAVIGATION_EVIDENCE','jurisdiction_code'=>$b['jurisdiction_code'],
+                    'receipt_path'=>$b['navigation_receipt_path'],'sha256'=>$nav['index_sha256']??null]
+            ]]],$this,$disk);
+            $seed=$validated['seeds'][$receipt['requested_url']??'']??null;
+            if(!is_array($seed)||$seed['id']!==$id||$seed['jurisdiction']!==($receipt['jurisdiction']??null)
+                ||$seed['directory_receipt_path']!==$b['directory_receipt_path']
+                ||$seed['navigation_receipt_path']!==$b['navigation_receipt_path'])continue;
+            $trail=$receipt['redirect_trail']??[];
+            if(!is_array($trail)||!array_is_list($trail)||count($trail)<1||count($trail)>4
+                ||($trail[0]['url']??null)!==$seed['url'])continue;
+            $guard=new SecurePublicationHttp;
+            foreach($trail as $i=>$hop){
+                if(!is_array($hop)||!is_string($hop['url']??null))continue 2;
+                $guard->host($hop['url'],$seed['allowed_hosts']);
+                if($i===count($trail)-1?($hop['status']??null)!==200:!in_array($hop['status']??null,[301,302,303,307,308],true))continue 2;
+            }
+            $final=$trail[count($trail)-1]['url'];
+            $occurrences=array_values(array_filter($receipt['candidates']??[],static fn($v)=>
+                ($v['url']??null)===($item['url']??null)&&($v['id']??null)===($p['id']??null)
+                &&($v['label']??null)===($p['label']??null)&&($v['index_url']??null)===$final));
+            if(count($occurrences)!==1)continue;
+            $key=hash('sha256',json_encode($seed,JSON_THROW_ON_ERROR));
+            $matches[$key]=$seed;
+        }
+        return count($matches)===1?reset($matches):null;
     }
 
     /** Server-only retained-original lookup. No HTTP, tenant exposure or extraction admission.
