@@ -189,7 +189,7 @@ final class UniversalNativeDocumentAcquisition
      * full page denominator and a stable prioritized queue, not just OCR hits.
      * Sparse is a routing signal, never a claim that a page contains an image.
      */
-    public function sparsePagePlan(array $catalogue,int $budget):array
+    public function sparsePagePlan(array $catalogue,int $budget,array $previouslyAttempted=[]):array
     {
         $reader=new DocumentEvidenceCatalogue;$reader->search($catalogue,'integrity-check',1);
         $pages=$catalogue['coverage']['physical_pages']??null;
@@ -225,11 +225,16 @@ final class UniversalNativeDocumentAcquisition
         }
         $rank=['NO_NATIVE_TEXT'=>0,'SPARSE_NATIVE_TEXT'=>1,'ENCODING_REVIEW'=>2];
         usort($queue,static fn($a,$b)=>[$rank[$a['reason']],$a['page']]<=>[$rank[$b['reason']],$b['page']]);
+        $ordered=array_column($queue,'page');
+        if(!array_is_list($previouslyAttempted)||$previouslyAttempted!==array_slice($ordered,0,count($previouslyAttempted)))
+            throw new RuntimeException('PI_SPARSE_PLAN_HISTORY_HOLD');
+        $remaining=array_slice($ordered,count($previouslyAttempted));
         return ['schema'=>'PI_SPARSE_PAGE_PLAN_V1','source_sha256'=>$catalogue['source_sha256'],
             'physical_pages'=>$pages,'budget'=>$budget,'native_only_pages'=>$native,'visual_review_queue'=>$queue,
-            'selected_pages'=>array_column(array_slice($queue,0,$budget),'page'),
-            'deferred_pages'=>array_column(array_slice($queue,$budget),'page'),
-            'visual_completeness'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'selected_pages'=>array_slice($remaining,0,$budget),
+            'deferred_pages'=>array_slice($remaining,$budget),
+            'visual_completeness'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED']
+            +($previouslyAttempted?['previously_attempted_pages'=>$previouslyAttempted]:[]);
     }
 
     private function pdfWindowContract(int $pages,int $first,int $last,int $ocrBudget,array $additional):void

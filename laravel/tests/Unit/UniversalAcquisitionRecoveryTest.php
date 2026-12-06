@@ -78,8 +78,24 @@ final class UniversalAcquisitionRecoveryTest extends TestCase
         self::assertSame([4],$p['deferred_pages']);
         self::assertSame(['NO_NATIVE_TEXT','SPARSE_NATIVE_TEXT','SPARSE_NATIVE_TEXT'],array_column($p['visual_review_queue'],'reason'));
         self::assertSame([2,3,4],$n->sparsePagePlan($c,0)['deferred_pages']);
+        $next=$n->sparsePagePlan($c,2,$p['selected_pages']);
+        self::assertSame([4],$next['selected_pages']);
+        self::assertSame([],$next['deferred_pages']);
+        self::assertSame([2,3],$next['previously_attempted_pages']);
+        self::assertSame([],$n->sparsePagePlan($c,2,[2,3,4])['selected_pages']);
         self::assertSame('NOT_ASSESSED',$p['visual_completeness']);
         self::assertSame('DENIED',$p['production_admission']);
+    }
+
+    public function test_sparse_page_plan_rejects_skipped_or_repeated_history():void
+    {
+        $i=(new \App\Services\Pi\Development\FullDocumentInventory)->inventory("\f\f\f",3,true)
+            +['source_sha256'=>self::SHA];
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('QA-SPARSE',$i);
+        foreach([[2],[1,1],[1,3],[1,2,3,4]] as $bad){
+            try{(new UniversalNativeDocumentAcquisition)->sparsePagePlan($c,2,$bad);self::fail('History must hold');}
+            catch(RuntimeException $e){self::assertSame('PI_SPARSE_PLAN_HISTORY_HOLD',$e->getMessage());}
+        }
     }
 
     public function test_sparse_page_plan_rejects_missing_physical_page():void
