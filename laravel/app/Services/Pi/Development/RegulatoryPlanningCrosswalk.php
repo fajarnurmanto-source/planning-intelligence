@@ -62,7 +62,7 @@ final class RegulatoryPlanningCrosswalk
             }
             $definitions[] = $definition + ['provenance' => array_column($proof, 'provenance')];
         }
-        $continuity = $classifier->comparePeriods($code, $year, $targetCode, $targetYear);
+        $continuity = $classifier->comparePeriods($code, $year, $targetCode, $targetYear, $asOf);
         // The existing local seed has a single documented observation cutoff.
         // Do not expose its candidates in a historical reconstruction earlier
         // than that cutoff. This is not the legal effective date of any code.
