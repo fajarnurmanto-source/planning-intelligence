@@ -459,8 +459,27 @@ final class DocumentEvidenceReplay
         $pages=(int)$m[1];$this->source($original,$sha);$this->pinnedWorker($pdfInfo,$pdfInfoSha);
         // Explicit extractor binding uses the existing all-lines inventory;
         // NativePdfAnnexIntelligence returns exactly one command in this mode.
-        $inventory=(new FullDocumentInventory)->read($original,$sha,$pages,$extractor,false,null,true);
-        $catalogue=(new DocumentEvidenceCatalogue)->fromInventory($p['document_id'],$inventory);
+        $extractorScope='EXPLICIT_POPPLER_NO_FALLBACK';$nativeHold=null;
+        try{
+            $inventory=(new FullDocumentInventory)->read($original,$sha,$pages,$extractor,false,null,true);
+            $catalogue=(new DocumentEvidenceCatalogue)->fromInventory($p['document_id'],$inventory);
+        }catch(RuntimeException $e){
+            // Preserve the actual full-read hold, and retain only a separately
+            // bounded native prefix. Never describe a prefix as full coverage.
+            $nativeHold=$e->getMessage();
+            if($pages<=20||!in_array($nativeHold,['PI_RDI_FULL_LINE_LIMIT_HOLD','PI_RDI_TEXT_SIZE_HOLD',
+                'PI_RDI_STDERR_SIZE_HOLD','PI_RDI_EXPLICIT_EXTRACTOR_TIMEOUT_HOLD','PI_RDI_EXPLICIT_EXTRACTOR_EXIT_HOLD',
+                'PI_RDI_PAGE_COUNT_HOLD','PI_RDI_TEXT_BOUNDARY_HOLD','PI_RDI_EXTRACTOR_OR_PAGE_COUNT_HOLD'],true))throw $e;
+            $this->source($original,$sha);$this->pinnedWorker($extractor,$extractorSha);
+            $prefix=$this->boundedWorkerOutput([$extractor,'-f','1','-l','20','-layout','-enc','UTF-8',$original,'-'],75,2000000);
+            $inventory=(new FullDocumentInventory)->inventory($prefix,20,true)+['source_sha256'=>$sha,'engine'=>'EXPLICIT_POPPLER_PREFIX'];
+            $catalogue=(new DocumentEvidenceCatalogue)->fromInventory($p['document_id'],$inventory);
+            $catalogue['coverage']['scope']='NATIVE_PREFIX_PAGE_SAMPLE';
+            $catalogue['coverage']['source_physical_pages']=$pages;
+            $catalogue['coverage']['sample_pages']=[1,20];
+            $catalogue['coverage']['complete_document_scope']=false;
+            $extractorScope='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK';
+        }
         $this->source($original,$sha);$this->pinnedWorker($extractor,$extractorSha);
         // Re-read the immutable parent manifest, verify exact bytes, never rewrite it.
         $parentRaw=file_get_contents($dir.DIRECTORY_SEPARATOR.'bundle.json');
@@ -473,10 +492,11 @@ final class DocumentEvidenceReplay
             'scan_output_sha256'=>strtoupper(hash('sha256',$scan)),
             'malware_scan'=>'NO_DETECTION_BOUNDED_OFFICIAL_SIGNATURE_SCAN','pdfinfo_sha256'=>$pdfInfoSha,
             'pdfinfo_output_sha256'=>strtoupper(hash('sha256',$info)),'physical_pages'=>$pages,
-            'extractor_sha256'=>$extractorSha,'extractor_scope'=>'EXPLICIT_POPPLER_NO_FALLBACK',
+            'extractor_sha256'=>$extractorSha,'extractor_scope'=>$extractorScope,
             'candidate_catalogue'=>$catalogue,'privacy_review'=>'NOT_ASSESSED','worker_operational_approval'=>'NOT_ASSESSED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
-        if($ocrBudget>0){
+        if($nativeHold!==null)$data['qualification']['native_full_read_hold']=$nativeHold;
+        if($ocrBudget>0&&$nativeHold===null){
             $plan=(new UniversalNativeDocumentAcquisition)->sparsePagePlan($catalogue,$ocrBudget);
             $attempts=$this->runSparseBatch($original,$sha,$pages,$p['document_id'],$plan,$visualWorkers);
             $data['qualification']['sparse_recovery']=['schema'=>'PI_RETAINED_SPARSE_RECOVERY_V1','plan'=>$plan,
@@ -898,7 +918,7 @@ final class DocumentEvidenceReplay
             if(!is_array($q)||($q['schema']??null)!=='PI_PUBLIC_ORIGINAL_SCAN_NATIVE_CANDIDATE_V1'
                 ||($q['source_sha256']??null)!==$sha||($q['parent_bundle_id']??null)!==strtoupper(hash('sha256',$this->encode($parentData)))
                 ||($q['scan_exit']??null)!==0||($q['malware_scan']??null)!=='NO_DETECTION_BOUNDED_OFFICIAL_SIGNATURE_SCAN'
-                ||($q['extractor_scope']??null)!=='EXPLICIT_POPPLER_NO_FALLBACK'
+                ||!in_array($q['extractor_scope']??null,['EXPLICIT_POPPLER_NO_FALLBACK','EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK'],true)
                 ||($q['privacy_review']??null)!=='NOT_ASSESSED'||($q['worker_operational_approval']??null)!=='NOT_ASSESSED'
                 ||($q['numeric_admission']??null)!==0||($q['production_admission']??null)!=='DENIED'
                 ||!is_int($q['physical_pages']??null)||$q['physical_pages']<1||$q['physical_pages']>10000
@@ -909,9 +929,25 @@ final class DocumentEvidenceReplay
             foreach(['scanner_sha256','scan_output_sha256','pdfinfo_sha256','pdfinfo_output_sha256','extractor_sha256'] as $k)
                 if(!preg_match('/\A[A-F0-9]{64}\z/D',$q[$k]??''))throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_PIN_HOLD');
             (new DocumentEvidenceCatalogue)->search($catalogue,'integrity-check',1);
+            $coverage=$catalogue['coverage']??[];
+            if($q['extractor_scope']==='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK'){
+                if($q['physical_pages']<=20||($coverage['scope']??null)!=='NATIVE_PREFIX_PAGE_SAMPLE'
+                    ||($coverage['physical_pages']??null)!==20||($coverage['sample_pages']??null)!==[1,20]
+                    ||($coverage['source_physical_pages']??null)!==$q['physical_pages']||($coverage['complete_document_scope']??null)!==false
+                    ||!is_string($q['native_full_read_hold']??null)||!preg_match('/\API_RDI_[A-Z0-9_]+\z/D',$q['native_full_read_hold'])
+                    ||isset($q['sparse_recovery'])||isset($q['sparse_continuations']))
+                    throw new RuntimeException('PI_ARCHIVE_NATIVE_PREFIX_SCOPE_HOLD');
+                foreach($catalogue['records'] as $record){
+                    if(($record['kind']??null)!=='pdf_native_text_line'
+                        ||!preg_match('~\Apdf#page=([1-9]\d*)/line=[1-9]\d*\z~D',$record['locator'],$m)||(int)$m[1]>20)
+                        throw new RuntimeException('PI_ARCHIVE_NATIVE_PREFIX_SCOPE_HOLD');
+                }
+            }elseif(($coverage['scope']??null)!=='ALL_NATIVE_TEXT_LINES'||($coverage['physical_pages']??null)!==$q['physical_pages']
+                ||isset($q['native_full_read_hold']))throw new RuntimeException('PI_ARCHIVE_NATIVE_FULL_SCOPE_HOLD');
             // Metadata only. Unreviewed text never crosses the quarantine boundary.
             $qualified=$q;unset($qualified['candidate_catalogue']);
             $qualified['candidate_fragment_count']=$catalogue['fragment_count'];
+            if($q['extractor_scope']==='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK')$qualified['candidate_coverage']=$coverage;
             if(isset($q['sparse_recovery'])){
                 $qualified['sparse_recovery']=$this->inspectSparseRecovery($q['sparse_recovery'],$catalogue,$sha,$q['physical_pages']);
                 if(array_key_exists('sparse_continuations',$q)){

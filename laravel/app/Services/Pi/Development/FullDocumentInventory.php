@@ -24,18 +24,26 @@ final class FullDocumentInventory
         $native = new NativePdfAnnexIntelligence;
         foreach ($native->extractorCommands($file, $extractor) as $candidate) {
             // Same established executable discovery, bounded Symfony process.
+            $process=null;
             try {
                 $process = new Process($candidate['argv']);
                 $process->setTimeout(180);
-                $body='';
-                $process->run(static function (string $type, string $chunk) use (&$body): void {
-                    if ($type !== Process::OUT) { return; }
+                $body='';$stderrBytes=0;
+                $process->run(static function (string $type, string $chunk) use (&$body,&$stderrBytes,$process): void {
+                    if ($type !== Process::OUT) {
+                        $stderrBytes+=strlen($chunk);$process->clearErrorOutput();
+                        if($stderrBytes>65536)throw new RuntimeException('PI_RDI_STDERR_SIZE_HOLD');
+                        return;
+                    }
                     if (strlen($body)+strlen($chunk)>60_000_000) {
                         throw new RuntimeException('PI_RDI_TEXT_SIZE_HOLD');
                     }
-                    $body.=$chunk;
+                    $body.=$chunk;$process->clearOutput();
                 });
-                if (!$process->isSuccessful()) { continue; }
+                if (!$process->isSuccessful()) {
+                    if($extractor!==null)throw new RuntimeException('PI_RDI_EXPLICIT_EXTRACTOR_EXIT_HOLD');
+                    continue;
+                }
                 $result = $this->inventory($body, $expectedPages, $allLines);
                 if ($layout) { $result['layout_candidates'] = (new DocumentLayoutReconstructor)->reconstruct($body, $expectedPages); }
                 if ($multilineAmendment !== null) {
@@ -50,7 +58,12 @@ final class FullDocumentInventory
                 return ['source_sha256'=>$sha,'engine'=>$candidate['label']] + $result;
             } catch (\Exception $e) {
                 if ($e->getMessage() === 'PI_RDI_SOURCE_DRIFT') { throw $e; }
-            }
+                if($extractor!==null){
+                    if($e instanceof \Symfony\Component\Process\Exception\ProcessTimedOutException)
+                        throw new RuntimeException('PI_RDI_EXPLICIT_EXTRACTOR_TIMEOUT_HOLD',0,$e);
+                    if(preg_match('/\API_RDI_[A-Z0-9_]+\z/D',$e->getMessage()))throw $e;
+                }
+            }finally{if($process!==null&&$process->isRunning())$process->stop(0.5);}
         }
         throw new RuntimeException('PI_RDI_EXTRACTOR_OR_PAGE_COUNT_HOLD');
     }

@@ -62,6 +62,8 @@ jobs:
             source="$1"
           elif [[ "$tool" = pdftotext && "$#" = 5 && "$1" = -layout && "$2" = -enc && "$3" = UTF-8 && "$5" = - ]]; then
             source="$4"
+          elif [[ "$tool" = pdftotext && "$#" = 9 && "$1" = -f && "$2" = 1 && "$3" = -l && "$4" = 20 && "$5" = -layout && "$6" = -enc && "$7" = UTF-8 && "$9" = - ]]; then
+            source="$8"
           elif [[ "$tool" = pdftoppm && "$#" = 10 && "$1" = -f && "$3" = -l && "$2" = "$4" && "$2" =~ ^[1-9][0-9]*$ && "$5" = -scale-to && "$6" = 3200 && "$7" = -singlefile && "$8" = -png ]]; then
             source="$9"
             output="${10}"
@@ -85,6 +87,8 @@ jobs:
             docker run "${args[@]}" pdfinfo /input.pdf
           elif [[ "$tool" = pdftoppm ]]; then
             (set -o noclobber; docker run "${args[@]}" pdftoppm -f "$2" -l "$4" -scale-to 3200 -singlefile -png /input.pdf > "$output.png")
+          elif [[ "$#" = 9 ]]; then
+            docker run "${args[@]}" pdftotext -f 1 -l 20 -layout -enc UTF-8 /input.pdf -
           else
             docker run "${args[@]}" pdftotext -layout -enc UTF-8 /input.pdf -
           fi

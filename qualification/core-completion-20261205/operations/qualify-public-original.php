@@ -75,6 +75,10 @@ try{
     }
     $q=$with($root.'/archive',fn($reserve)=>$service->qualifyRetainedPublicOriginal($root.'/archive',$parent,...[...$bindings,$reserve,2,$visual]));
     $id=$q['bundle_id'];$out['qualified_bundle_id']=$id;$out['qualification']=$q['qualification'];
+    if(($q['qualification']['extractor_scope']??null)==='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK'){
+        $out['native_prefix_state']='RETAINED_BOUNDED_PREFIX_ONLY';
+        throw new RuntimeException('QA_NATIVE_PREFIX_RETAINED_SPARSE_NOT_QUALIFIED');
+    }
     if($q['qualification']['candidate_fragment_count']<1||$q['qualification']['physical_pages']<2
         ||$q['fragment_count']!==0||$q['download_authorized']!==false||$q['extraction_authorized']!==false
         ||$q['qualification']['parent_bundle_id']!==$parent||$id===$parent)
@@ -138,7 +142,8 @@ try{
     $tenant='QA-SPARSE-ISOLATED';
     config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.sparse_scheduled'=>true,
         'pi.document_evidence.sparse_worker_approved'=>true,'pi.document_evidence.sparse_tenant'=>$tenant,
-        'pi.document_evidence.sparse_anchor'=>$firstId,'pi.document_evidence.sparse_budget'=>2,
+        'pi.document_evidence.sparse_anchor'=>null,'pi.document_evidence.sparse_anchors'=>null,
+        'pi.document_evidence.sparse_auto_admit'=>true,'pi.document_evidence.sparse_budget'=>2,
         'pi.document_evidence.archive_quota_bytes'=>134217728,'pi.document_evidence.warning_percent'=>80,
         'pi.document_evidence.sparse_workers'=>$visual]);
     $pilot=$service->tenantArchiveRoot($tenant,false,true);
@@ -146,7 +151,8 @@ try{
     $with($pilot,fn($reserve)=>$service->copyDocument($root.'/archive',$pilot,$id,$reserve));
     $tick=$service->scheduledSparseTick();
     $checkpoint=$tick['checkpoint']??[];
-    if($tick['state']!=='TICK_OBSERVED'||($checkpoint['requested_head']??null)!==$id
+    if($tick['state']!=='TICK_OBSERVED'||($tick['admission']??null)!=='EXISTING_QUALIFIED_TENANT_ARCHIVES'
+        ||($checkpoint['requested_head']??null)!==$id
         ||($checkpoint['action']??null)!=='BOUNDED_BATCH_ATTEMPTED'
         ||($checkpoint['deferred_pages']??null)!==array_slice($last['plan']['deferred_pages'],2)
         ||$checkpoint['network_used']!==false||$checkpoint['native_reparsed']!==false)
