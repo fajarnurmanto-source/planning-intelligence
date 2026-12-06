@@ -76,7 +76,6 @@ try{
     // Exercise ordinary scheduler entrypoint, not an ad hoc qualification call.
     // Same already retained real official bytes; explicit disposable tenant.
     $tenant='QA-SPARSE-ISOLATED';$pilot=$service->tenantArchiveRoot($tenant,false,true);
-    $with($pilot,fn($reserve)=>$service->copyDocument($root.'/archive',$pilot,$parent,$reserve));
     config(['cache.stores.file.path'=>$root.'/qualification-cache',
         'cache.stores.file.lock_path'=>$root.'/qualification-locks',
         'pi.document_evidence.enabled'=>true,'pi.document_evidence.qualification_scheduled'=>true,
@@ -88,6 +87,13 @@ try{
             'pdfinfo'=>['path'=>$bindings[2],'sha256'=>$bindings[3]],
             'extractor'=>['path'=>$bindings[4],'sha256'=>$bindings[5]],
         ]]);
+    config(['pi.document_evidence.retention_auto_admit'=>true,'pi.document_evidence.retention_seeds'=>$seed]);
+    $intake=$service->scheduledQualificationTick();
+    if(($intake['state']??null)!=='TICK_OBSERVED'||($intake['action']??null)!=='RETAIN_DISCOVERED_ORIGINAL'
+        ||($intake['checkpoint']['bundle_id']??null)!==$parent||($intake['observation_receipt_path']??null)!==$obs
+        ||($intake['network_used']??null)!==false)
+        throw new RuntimeException('QA_AUTOMATIC_DISCOVERY_RETENTION_HOLD');
+    $out['automatic_discovery_retention']='ACTUAL_FRONTIER_RECEIPT_RETAINED_EXACT_PARENT';
     $key='pi:retained-qualification:'.hash('sha256',$tenant."\0".strtoupper($sha));
     $cache=\Illuminate\Support\Facades\Cache::store('file');
     // Simulated interrupted attempt: no worker may be re-run until due.
