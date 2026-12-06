@@ -212,7 +212,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "BRIDGE_REGRESSION_47650503717_PASS_REAL_NO_VISUAL_CANDIDATES; WINDOW_FIRST_CANDIDATE_PENDING_CI",
+    "source_qualification": "BRIDGE_PRIOR_REGRESSION_PASS; MIXED_SOURCE_CONTRACT_CORRECTED_PENDING_CI",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -984,15 +984,15 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "20cd646ba2bba0c7b9388378cb974da78d6b7cdd",
+    "source_candidate": "2be77d8abec5824e4f5aa8d8c98e173907164079",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
     "method": "EXACT_GIT_TREE_BLOB_DELTA_AGAINST_RECORDED_PRE_M01_SOURCE_AND_EXPLICIT_M01_OVERLAY",
     "counts": {
       "total": 50,
-      "known_m01_source_matches": 8,
-      "reconcile_replacement": 18,
+      "known_m01_source_matches": 7,
+      "reconcile_replacement": 19,
       "reconcile_addition": 22,
       "security_lock_verification": 2,
       "inherited_pre_m01_undeployed": 19
@@ -1265,9 +1265,9 @@
         "path": "laravel/app/Services/Pi/Discovery/OfficialSourceRegistry.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "86d89607c35a38562e3a78e733daee45c1fad8a0",
-        "target_git_blob": "3f02f13cbea02f3f26a58e4fc965cf9136792de6",
-        "target_bytes": 40573,
-        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "target_git_blob": "1fc6b62ec0c4fb9d4d82ca35073e1c847a9252b2",
+        "target_bytes": 40727,
+        "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
       },
@@ -1285,8 +1285,8 @@
         "path": "laravel/app/Services/Pi/Discovery/PublicationDiscoveryService.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "dded5c32f6e39d725849615a24d3ac47cf1a2ea9",
-        "target_git_blob": "aaafb0170f551ab75c9f061feca83dadd8c997cc",
-        "target_bytes": 18629,
+        "target_git_blob": "b55d98a597ef59e597b2449bf2a571b1496ad632",
+        "target_bytes": 19171,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1649,7 +1649,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_WINDOW_FIRST_MIXED_DOCUMENT_CANDIDATE_PENDING_CI",
+    "target_scope_revision": "50_FILE_WINDOW_FIRST_PROVENANCE_CORRECTED_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2014,12 +2014,11 @@
     },
     "current_candidate": {
       "state": "SOURCE_IMPLEMENTED_PENDING_CI",
-      "source": "20cd646ba2bba0c7b9388378cb974da78d6b7cdd",
+      "source": "2be77d8abec5824e4f5aa8d8c98e173907164079",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
       "prior_qualified_head": "fcc185e076d311f8f0d181a6867bf85acb79d9ed",
-      "prior_regression_run": 47650503717,
-      "prior_real_worker_run": 47650503704
+      "prior_regression_run": 47650503717
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -6198,9 +6197,16 @@
   },
   "window_first_strategy_20261206": {
     "source": "20cd646ba2bba0c7b9388378cb974da78d6b7cdd",
-    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "state": "SOURCE_CONTRACT_CORRECTED_PENDING_CI",
     "scope": "Optional explicit configured threshold 21–10000 pages, default null full-read-first preserved. Above threshold, choose native prefix deliberately before full parser; explicit strategy metadata records full_read_attempted false, policy HOLD is not a failed parser claim. Existing sparse/native/scan gates unchanged. Registered official Gunungkidul eSakip report exact source URL and prior observed SHA; official reporting portal lists department, exact listing link was not independently reverified. Actual source acquisition must pass ordinary host/robots/TLS/hash/policy checks. QA prioritizes prior 148-page scanned report, threshold100, selected bounded native windows to100 including page83; Yogyakarta and Tapteng fallback remain. Positive window-to-OCR, replay, tamper and restore only if eligible pages and actual OCR evidence observed. No owner activation.",
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "failed_attempt": {
+      "head": "25fa4d99dd83755cce4b7651f49373b0313d81c5",
+      "regression": 47651260437,
+      "m01_oss": 47651260387,
+      "reason": "Expected registered seed count 12 vs actual13 (same administrative jurisdictions); real worker47651260367 held OBSERVED_DOCUMENT_SCOPE_HOLD before acquisition; strict QA wrapper also lacked exact third hash.",
+      "corrected_source": "2be77d8abec5824e4f5aa8d8c98e173907164079"
+    }
   }
 }
