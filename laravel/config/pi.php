@@ -10,6 +10,15 @@ return [
         'backup_disk'=>env('PI_DOCUMENT_EVIDENCE_BACKUP_DISK','local'),
         'backup_quota_bytes'=>env('PI_DOCUMENT_EVIDENCE_BACKUP_QUOTA_BYTES'),
         'warning_percent'=>env('PI_DOCUMENT_EVIDENCE_WARNING_PERCENT'),
+        // Explicit owner pilot only. No implicit worker or tenant selection.
+        'sparse_scheduled'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_SCHEDULED',false),
+        'sparse_tenant'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_TENANT'),
+        'sparse_anchor'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHOR'),
+        'sparse_budget'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_BUDGET',1),
+        'sparse_workers'=>[
+            'pdftoppm'=>['path'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_RENDERER'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_RENDERER_SHA256')],
+            'tesseract'=>['path'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_TESSERACT'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_TESSERACT_SHA256')],
+        ],
     ],
     'tenant_id' => env('PI_TENANT_ID', 'ID-DIY-YOG'),
     'legacy_users_path' => env('PI_LEGACY_USERS_PATH'),

@@ -196,6 +196,15 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         self::assertNull($c->publicSourcePolicy($id,$child,$childResult,$disk));
     }
 
+    public function test_sparse_scheduler_defaults_to_disabled_and_holds_unconfigured_pilot():void
+    {
+        config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.sparse_scheduled'=>false]);
+        $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('"state":"DISABLED"')->assertExitCode(0);
+        config(['pi.document_evidence.sparse_scheduled'=>true,'pi.document_evidence.sparse_tenant'=>null,
+            'pi.document_evidence.sparse_anchor'=>null]);
+        $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD')->assertExitCode(3);
+    }
+
     public function test_observation_tampering_and_unknown_receipts_hold():void
     {
         Storage::fake('local');$disk=Storage::disk('local');$catalogue=new PublicationCandidateCatalogue;

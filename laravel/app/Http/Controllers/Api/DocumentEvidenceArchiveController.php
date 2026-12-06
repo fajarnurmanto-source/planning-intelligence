@@ -14,62 +14,7 @@ final class DocumentEvidenceArchiveController extends Controller
     {
         abort_unless(config('pi.document_evidence.enabled',false)===true,503,'DOCUMENT_STORAGE_NOT_ENABLED');
         abort_unless(in_array($r->user()->role,['viewer','analyst','reviewer','institution_admin'],true),403);
-        $diskName=$backup?config('pi.document_evidence.backup_disk','local'):'local';
-        if(!is_string($diskName)||!preg_match('/\A[A-Za-z][A-Za-z0-9_-]{0,63}\z/D',$diskName)
-            ||config('filesystems.disks.'.$diskName.'.driver')!=='local')throw new RuntimeException('PI_ARCHIVE_PRIVATE_LOCAL_DISK_HOLD');
-        // All paths use the same lazy adapter. Even explicit writes must
-        // validate the intended private location before creating any directory.
-        $disk=Storage::build(array_replace(config('filesystems.disks.'.$diskName),['lazy_root_creation'=>true]));
-        $base=rtrim($disk->path(''),'/\\');
-        $normalize=static function(string $p):string{
-            $p=rtrim(str_replace('\\','/',$p),'/');
-            return DIRECTORY_SEPARATOR==='\\'?strtolower($p):$p;
-        };
-        $inside=static fn(string $a,string $b):bool=>$normalize($a)===$normalize($b)||str_starts_with($normalize($a),$normalize($b).'/');
-        if($base===''||is_link($base)||(!is_dir($base)&&!$create))
-            throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
-        // Refuse relative, traversal and aliased ancestors, including a
-        // missing root below a link. Resolve the nearest existing directory
-        // without walking through or creating an untrusted location.
-        $n=$normalize($base);
-        if(!(DIRECTORY_SEPARATOR==='\\'?preg_match('~\A[a-z]:/~D',$n):str_starts_with($n,'/'))
-            ||preg_match('~(?:\A|/)\.{1,2}(?:/|\z)~D',$n))
-            throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
-        $ancestor=$base;
-        while(!is_dir($ancestor)){
-            if(file_exists($ancestor)||is_link($ancestor)||dirname($ancestor)===$ancestor)
-                throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
-            $ancestor=dirname($ancestor);
-        }
-        $real=realpath($ancestor);
-        if($real===false||is_link($ancestor)||$normalize($real)!==$normalize($ancestor))
-            throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
-        // Compare planned and resolved public roots before any mkdir.
-        foreach([public_path(),config('filesystems.disks.public.root')] as $public){
-            if(!is_string($public)||$public==='')continue;
-            foreach(array_unique([$public,realpath($public)?:$public]) as $pub)
-                if($inside($base,$pub)||$inside($pub,$base))
-                    throw new RuntimeException('PI_ARCHIVE_PUBLIC_ROOT_HOLD');
-        }
-        if(!is_dir($base)&&(!$create||!mkdir($base,0700,true)))
-            throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
-        $canonical=realpath($base);
-        if($canonical===false||$normalize($canonical)!==$normalize($base))
-            throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
-        $root=$canonical;
-        foreach([$backup?'document-evidence-backups':'document-evidence',hash('sha256',(string)$r->user()->tenant_id)] as $part){
-            $next=$root.DIRECTORY_SEPARATOR.$part;
-            if(is_link($next)||(!is_dir($next)&&(!$create||!mkdir($next,0700))))
-                throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
-            $actual=realpath($next);
-            if($actual===false||$normalize($actual)!==$normalize($next))
-                throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
-            // POSIX mode only; Windows ACL must be verified by operator preflight.
-            if(DIRECTORY_SEPARATOR!=='\\'&&((fileperms($actual)&0077)!==0))
-                throw new RuntimeException('PI_ARCHIVE_DIRECTORY_MODE_HOLD');
-            $root=$actual;
-        }
-        return $root;
+        return (new DocumentEvidenceReplay)->tenantArchiveRoot((string)$r->user()->tenant_id,$backup,$create);
     }
     private function capacityPolicy(bool $backup=false):array
     {

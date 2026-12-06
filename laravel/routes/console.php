@@ -316,3 +316,16 @@ Artisan::command('pi:discovery:coverage {--details}',function():int{
     if(!$this->option('details'))unset($r['rows']);
     $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE));return 0;
 })->purpose('Report actual local publication coverage separately from registered source counts');
+
+
+// Disabled by default; one explicitly selected existing tenant/archive pilot.
+// Never start a scheduler or modify an owner's environment from this command.
+Artisan::command('pi:document-evidence:sparse-tick',function():int{
+    $r=app(\App\Services\Pi\Development\DocumentEvidenceReplay::class)->scheduledSparseTick();
+    $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
+    return $r['state']==='HOLD'?3:0;
+})->purpose('Advance one explicitly configured retained document OCR recovery batch');
+Schedule::command('pi:document-evidence:sparse-tick')->everyFifteenMinutes()
+    ->timezone('Asia/Jakarta')->withoutOverlapping(15)
+    ->when(static fn()=>config('pi.document_evidence.enabled',false)===true
+        &&config('pi.document_evidence.sparse_scheduled',false)===true);

@@ -110,6 +110,71 @@ final class DocumentEvidenceReplay
 
     /** Count retained logical bytes including forensic, orphan staging and upload
      * files. Never follow links, silently skip entries or delete evidence. */
+    /** Shared tenant archive namespace guard. Callers must enforce authorization.
+     * Scheduled pilot uses existing namespaces only; never accepts a raw path.
+     */
+    public function tenantArchiveRoot(string $tenantId,bool $backup=false,bool $create=false):string
+    {
+        if($tenantId===''||strlen($tenantId)>255||str_contains($tenantId,"\0"))
+            throw new RuntimeException('PI_ARCHIVE_TENANT_SCOPE_HOLD');
+        $diskName=$backup?config('pi.document_evidence.backup_disk','local'):'local';
+        if(!is_string($diskName)||!preg_match('/\A[A-Za-z][A-Za-z0-9_-]{0,63}\z/D',$diskName)
+            ||config('filesystems.disks.'.$diskName.'.driver')!=='local')throw new RuntimeException('PI_ARCHIVE_PRIVATE_LOCAL_DISK_HOLD');
+        // All paths use the same lazy adapter. Even explicit writes must
+        // validate the intended private location before creating any directory.
+        $disk=\Illuminate\Support\Facades\Storage::build(array_replace(config('filesystems.disks.'.$diskName),['lazy_root_creation'=>true]));
+        $base=rtrim($disk->path(''),'/\\');
+        $normalize=static function(string $p):string{
+            $p=rtrim(str_replace('\\','/',$p),'/');
+            return DIRECTORY_SEPARATOR==='\\'?strtolower($p):$p;
+        };
+        $inside=static fn(string $a,string $b):bool=>$normalize($a)===$normalize($b)||str_starts_with($normalize($a),$normalize($b).'/');
+        if($base===''||is_link($base)||(!is_dir($base)&&!$create))
+            throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+        // Refuse relative, traversal and aliased ancestors, including a
+        // missing root below a link. Resolve the nearest existing directory
+        // without walking through or creating an untrusted location.
+        $n=$normalize($base);
+        if(!(DIRECTORY_SEPARATOR==='\\'?preg_match('~\A[a-z]:/~D',$n):str_starts_with($n,'/'))
+            ||preg_match('~(?:\A|/)\.{1,2}(?:/|\z)~D',$n))
+            throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
+        $ancestor=$base;
+        while(!is_dir($ancestor)){
+            if(file_exists($ancestor)||is_link($ancestor)||dirname($ancestor)===$ancestor)
+                throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
+            $ancestor=dirname($ancestor);
+        }
+        $real=realpath($ancestor);
+        if($real===false||is_link($ancestor)||$normalize($real)!==$normalize($ancestor))
+            throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
+        // Compare planned and resolved public roots before any mkdir.
+        foreach([public_path(),config('filesystems.disks.public.root')] as $public){
+            if(!is_string($public)||$public==='')continue;
+            foreach(array_unique([$public,realpath($public)?:$public]) as $pub)
+                if($inside($base,$pub)||$inside($pub,$base))
+                    throw new RuntimeException('PI_ARCHIVE_PUBLIC_ROOT_HOLD');
+        }
+        if(!is_dir($base)&&(!$create||!mkdir($base,0700,true)))
+            throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+        $canonical=realpath($base);
+        if($canonical===false||$normalize($canonical)!==$normalize($base))
+            throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
+        $root=$canonical;
+        foreach([$backup?'document-evidence-backups':'document-evidence',hash('sha256',$tenantId)] as $part){
+            $next=$root.DIRECTORY_SEPARATOR.$part;
+            if(is_link($next)||(!is_dir($next)&&(!$create||!mkdir($next,0700))))
+                throw new RuntimeException('PI_ARCHIVE_ROOT_HOLD');
+            $actual=realpath($next);
+            if($actual===false||$normalize($actual)!==$normalize($next))
+                throw new RuntimeException('PI_ARCHIVE_PATH_HOLD');
+            // POSIX mode only; Windows ACL must be verified by operator preflight.
+            if(DIRECTORY_SEPARATOR!=='\\'&&((fileperms($actual)&0077)!==0))
+                throw new RuntimeException('PI_ARCHIVE_DIRECTORY_MODE_HOLD');
+            $root=$actual;
+        }
+        return $root;
+    }
+
     private function archiveUsage(string $root):array
     {
         if(is_link($root)||!is_dir($root)||($canonical=realpath($root))===false)
@@ -576,6 +641,44 @@ final class DocumentEvidenceReplay
                 'numeric_admission'=>0,'production_admission'=>'DENIED'];
             return $result;
         });
+    }
+
+    /** Explicit owner-configured single-document pilot. No discovery scan,
+     * arbitrary tenant selection, raw path input or operational activation.
+     * A tick can advance at most one bounded batch; immutable history is the cursor.
+     */
+    public function scheduledSparseTick():array
+    {
+        $base=['schema'=>'PI_SPARSE_SCHEDULE_TICK_V1','network_used'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if(config('pi.document_evidence.enabled',false)!==true||config('pi.document_evidence.sparse_scheduled',false)!==true)
+            return $base+['state'=>'DISABLED'];
+        $tenant=config('pi.document_evidence.sparse_tenant');
+        $anchor=config('pi.document_evidence.sparse_anchor');
+        $budget=filter_var(config('pi.document_evidence.sparse_budget'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>4]]);
+        $limit=filter_var(config('pi.document_evidence.archive_quota_bytes'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+        $warning=filter_var(config('pi.document_evidence.warning_percent'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>99]]);
+        if(!is_string($tenant)||$tenant===''||!is_string($anchor)||!preg_match('/\A[A-F0-9]{64}\z/D',$anchor)
+            ||$budget===false||$limit===false||$warning===false)
+            return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD'];
+        // Existing tenant namespace, explicit same-tenant anchor and owner pins.
+        $workers=[];
+        foreach(['pdftoppm','tesseract'] as $name){
+            $path=config('pi.document_evidence.sparse_workers.'.$name.'.path');
+            $pin=config('pi.document_evidence.sparse_workers.'.$name.'.sha256');
+            if(!is_string($path)||!is_string($pin)||!preg_match('/\A[A-F0-9]{64}\z/D',$pin))
+                return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD'];
+            $workers[$name]=['path'=>$path,'sha256'=>$pin];
+        }
+        try{
+            $root=$this->tenantArchiveRoot($tenant,false,false);
+            $head=$this->retainedSparseHead($root,$anchor);
+            $result=$this->advanceRetainedSparseRecovery($root,$head['bundle_id'],$budget,$workers,$limit,$warning);
+            return $base+['state'=>'TICK_OBSERVED','checkpoint'=>$result['recovery_checkpoint']];
+        }catch(RuntimeException $e){
+            // No exception detail or paths in scheduled output. Preserve exact known HOLD.
+            return $base+['state'=>'HOLD','reason'=>preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())
+                ?$e->getMessage():'PI_ARCHIVE_SPARSE_TICK_HOLD'];
+        }
     }
 
     private function publishDocument(string $root,string $original,string $sha,string $format,array $data,callable $reserve):array
