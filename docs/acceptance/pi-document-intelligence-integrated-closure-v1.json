@@ -251,7 +251,7 @@
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
   },
   "next_critical_path": [
-    "Apply previously qualified frozen 48-overlay/2-verification package only after exact owner parity and explicit protected cutover authorization; preserve existing data/accounts/APP_KEY/config/launcher. Enable ordinary local archive only with explicit existing local config reconciliation; no mandatory enterprise options. Verify actual reading, structure, semantics and archive/replay through owner runtime.",
+    "Use qualified scripts/pi-document-owner-cutover.py against a separate exact candidate checkout, read-only plan first. Explicit owner execution while PI and relevant Artisan workers stopped; source-only protected cutover, then existing local archive configuration reconciliation and actual functional acceptance. No enterprise prerequisites; no implicit env rewrite. No source rollback after protected sentinel drift without review.",
     "Fresh installation uses separate scripts/pi-local-install.ps1 and laravel/scripts/pi-prepare-local-env.php; preserve existing Composer pin; actual Windows GUI/full setup acceptance remains open, independent of current owner's upgrade.",
     "Continue M06–M08 source-only; qualify target-year object observation independently of reference-code continuity using existing real Renstra evidence, preserve cutoff and legal/numeric holds."
   ],
@@ -2695,6 +2695,14 @@
       "scope": "Target object observation exact code/year/as-of independent of continuity; ADD duplicate candidate only, evidence IDs, no adoption or numeric/legal promotion",
       "regression_run": 47672810640,
       "conclusion": "IN_PROGRESS_AT_OBSERVATION"
+    },
+    "annual_dependency_fingerprints": {
+      "state": "SOURCE_IMPLEMENTED_REGRESSION_IN_PROGRESS",
+      "source": "e5fba09f4d0bb721b0eb203aaea0c7bf392c8573",
+      "workflow": 47673966650,
+      "scope": "Existing annual guidance group evidence hashes exclude as-of snapshot date, independently identify RKPD/APBD and expose in draft preflight, no persistence or automatic revalidation scheduler",
+      "legal": "NOT_ASSESSED",
+      "numeric": "BLOCKED"
     }
   },
   "independent_annual_guidance_20261206": {
@@ -6555,5 +6563,20 @@
       "optional_workers": "DISABLED",
       "existing_installation": "NO_MUTATION"
     }
+  },
+  "owner_cutover_transaction_20261206": {
+    "source": "9d1e767da67506e1c1ee23716f6cabde00d3c835",
+    "workflow_source": "6daf2688294eb1bb305e9c44d60abe13799ff080",
+    "script": "scripts/pi-document-owner-cutover.py",
+    "hosted_workflow": 47673837687,
+    "windows_job": 146158927673,
+    "linux_job": 146158927924,
+    "conclusion": "SUCCESS_BOTH_OS",
+    "scope": "Existing canonical 50 entries, 48 overlay candidates and 2 verification-only; plan changes only non-target paths, exact backup, three injected failure boundaries, drift refusal and idempotent rollback",
+    "owner_runtime": "NOT_ACCESSED",
+    "owner_cutover": "NOT_EXECUTED",
+    "rollback_limit": "Protected sentinels must remain identical; close PI and relevant Artisan processes; do not use pre-restart source rollback after DB or configuration changes without review",
+    "archive_activation": "Existing local configuration requires explicit reconciliation; no implicit env rewrite",
+    "production_admission": "DENIED"
   }
 }
