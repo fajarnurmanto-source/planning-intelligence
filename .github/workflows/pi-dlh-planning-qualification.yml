@@ -62,7 +62,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends python3-opencv
           fi
-          export PI_VISUAL_PYTHON=/usr/bin/python3
+          export PI_VISUAL_PYTHON="$(realpath /usr/bin/python3)"
+          test -f "$PI_VISUAL_PYTHON" && test ! -L "$PI_VISUAL_PYTHON" && test -x "$PI_VISUAL_PYTHON"
           php -d memory_limit=768M qualification/dlh-planning-20261206/native-grid.php
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
