@@ -220,6 +220,16 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD')->assertExitCode(3);
     }
 
+    public function test_native_window_schedule_requires_explicit_config_and_worker_approval():void
+    {
+        config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.native_window_scheduled'=>false]);
+        $this->artisan('pi:document-evidence:native-window-tick')->expectsOutputToContain('"state":"DISABLED"')->assertExitCode(0);
+        config(['pi.document_evidence.native_window_scheduled'=>true,'pi.document_evidence.native_window_worker_approved'=>false]);
+        $this->artisan('pi:document-evidence:native-window-tick')->expectsOutputToContain('PI_ARCHIVE_NATIVE_WINDOW_WORKER_APPROVAL_HOLD')->assertExitCode(3);
+        config(['pi.document_evidence.native_window_worker_approved'=>true,'pi.document_evidence.native_window_tenant'=>null]);
+        $this->artisan('pi:document-evidence:native-window-tick')->expectsOutputToContain('PI_ARCHIVE_NATIVE_WINDOW_CONFIG_HOLD')->assertExitCode(3);
+    }
+
     public function test_sparse_queue_config_and_deterministic_selection():void
     {
         $a=str_repeat('A',64);$b=str_repeat('B',64);$c=str_repeat('C',64);

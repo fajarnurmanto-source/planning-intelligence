@@ -105,6 +105,19 @@ try{
             throw new RuntimeException('QA_NATIVE_WINDOW_RESTORED_SOURCE_HOLD');
         $out['native_window_backup_restore']='MATCH_ALL_RETAINED_WINDOWS_AND_ORIGINAL';
         $out['native_window_backup_idempotence']='PASS';
+        $tenant='QA-SPARSE-ISOLATED';$pilot=$service->tenantArchiveRoot($tenant,false,true);
+        $with($pilot,fn($reserve)=>$service->copyDocument($root.'/archive',$pilot,$prefix,$reserve));
+        config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.native_window_scheduled'=>true,
+            'pi.document_evidence.native_window_worker_approved'=>true,'pi.document_evidence.native_window_tenant'=>$tenant,
+            'pi.document_evidence.native_window_prefix'=>$prefix,'pi.document_evidence.archive_quota_bytes'=>134217728,
+            'pi.document_evidence.warning_percent'=>80,'pi.document_evidence.native_window_extractor'=>['path'=>$bindings[4],'sha256'=>$bindings[5]]]);
+        $tick=$service->scheduledNativeWindowTick();
+        if(($tick['state']??null)!=='TICK_OBSERVED'||($tick['checkpoint']['native_observed_pages']??null)!==80
+            ||($tick['checkpoint']['windows'][2]['sample_pages']??null)!==[61,80])
+            throw new RuntimeException('QA_NATIVE_WINDOW_SCHEDULE_TICK_HOLD');
+        $out['native_window_scheduled_tick']=$tick;
+        config(['pi.document_evidence.native_window_scheduled'=>false]);
+        if($service->scheduledNativeWindowTick()['state']!=='DISABLED')throw new RuntimeException('QA_NATIVE_WINDOW_SCHEDULE_DISABLE_HOLD');
         // Check gap and hash rejection without changing retained originals.
         try{$service->advanceNativeWindow($root.'/archive',$prefix,81,'never-executed',str_repeat('A',64),134217728,80);
             throw new RuntimeException('QA_NATIVE_WINDOW_GAP_NOT_HELD');}

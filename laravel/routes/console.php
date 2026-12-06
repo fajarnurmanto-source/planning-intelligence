@@ -329,3 +329,15 @@ Schedule::command('pi:document-evidence:sparse-tick')->everyFifteenMinutes()
     ->timezone('Asia/Jakarta')->withoutOverlapping(15)
     ->when(static fn()=>config('pi.document_evidence.enabled',false)===true
         &&config('pi.document_evidence.sparse_scheduled',false)===true);
+
+
+// Independently opt-in native-window pilot; same tenant capacity lock as OCR.
+Artisan::command('pi:document-evidence:native-window-tick',function():int{
+    $r=app(\App\Services\Pi\Development\DocumentEvidenceReplay::class)->scheduledNativeWindowTick();
+    $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
+    return $r['state']==='HOLD'?3:0;
+})->purpose('Advance one retained native PDF window');
+Schedule::command('pi:document-evidence:native-window-tick')->everyFifteenMinutes()
+    ->timezone('Asia/Jakarta')->withoutOverlapping(15)
+    ->when(static fn()=>config('pi.document_evidence.enabled',false)===true
+        &&config('pi.document_evidence.native_window_scheduled',false)===true);

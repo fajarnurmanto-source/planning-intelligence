@@ -17,6 +17,12 @@ return [
         'sparse_anchor'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHOR'),
         'sparse_anchors'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHORS'),
         'sparse_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_AUTO_ADMIT',false),
+        'native_window_scheduled'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_SCHEDULED',false),
+        'native_window_worker_approved'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_WORKER_APPROVED',false),
+        'native_window_tenant'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_TENANT'),
+        'native_window_prefix'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_PREFIX'),
+        'native_window_extractor'=>['path'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_EXTRACTOR'),
+            'sha256'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_EXTRACTOR_SHA256')],
         'sparse_budget'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_BUDGET',1),
         'sparse_workers'=>[
             'pdftoppm'=>['path'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_RENDERER'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_RENDERER_SHA256')],

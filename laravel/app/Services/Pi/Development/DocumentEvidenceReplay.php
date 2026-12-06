@@ -915,6 +915,36 @@ final class DocumentEvidenceReplay
         });
     }
 
+    /** Single existing prefix pilot, separately opt-in. No arbitrary paths,
+     * acquisition, scan bypass or repeated extraction of committed pages. */
+    public function scheduledNativeWindowTick():array
+    {
+        $base=['schema'=>'PI_NATIVE_WINDOW_TICK_V1','network_used'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if(config('pi.document_evidence.enabled',false)!==true||config('pi.document_evidence.native_window_scheduled',false)!==true)
+            return $base+['state'=>'DISABLED'];
+        if(config('pi.document_evidence.native_window_worker_approved',false)!==true)
+            return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_NATIVE_WINDOW_WORKER_APPROVAL_HOLD'];
+        $tenant=config('pi.document_evidence.native_window_tenant');
+        $prefix=config('pi.document_evidence.native_window_prefix');
+        $path=config('pi.document_evidence.native_window_extractor.path');
+        $pin=config('pi.document_evidence.native_window_extractor.sha256');
+        $limit=filter_var(config('pi.document_evidence.archive_quota_bytes'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+        $warning=filter_var(config('pi.document_evidence.warning_percent'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>99]]);
+        if(!is_string($tenant)||$tenant===''||!is_string($prefix)||!preg_match('/\A[A-F0-9]{64}\z/D',$prefix)
+            ||!is_string($path)||!is_string($pin)||!preg_match('/\A[A-F0-9]{64}\z/D',$pin)||$limit===false||$warning===false)
+            return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_NATIVE_WINDOW_CONFIG_HOLD'];
+        try{
+            $root=$this->tenantArchiveRoot($tenant,false,false);
+            $status=$this->nativeWindowStatus($root,$prefix);
+            if($status['next_page']===null)return $base+['state'=>'QUEUE_IDLE','checkpoint'=>$status];
+            $next=$this->advanceNativeWindow($root,$prefix,$status['next_page'],$path,$pin,$limit,$warning);
+            return $base+['state'=>'TICK_OBSERVED','checkpoint'=>$next];
+        }catch(RuntimeException $e){
+            return $base+['state'=>'HOLD','reason'=>preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())
+                ?$e->getMessage():'PI_ARCHIVE_NATIVE_WINDOW_TICK_HOLD'];
+        }
+    }
+
     private function publishDocument(string $root,string $original,string $sha,string $format,array $data,callable $reserve):array
     {
         $raw=$this->encode($data);$bundle=strtoupper(hash('sha256',$raw));
