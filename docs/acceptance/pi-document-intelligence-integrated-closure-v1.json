@@ -964,7 +964,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "11d70b10a1d85f8e6b2a18ffc3bfd36947ea31d4",
+    "source_candidate": "499c492eec408a49c3061f210dcbb022f60d8398",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1032,8 +1032,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "4bd72a8e2df4719abd15d15fb162b2637d293458",
-        "target_bytes": 25081,
+        "target_git_blob": "3bbca5c1dade1114152ce53da49594f2b0d52865",
+        "target_bytes": 25397,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1990,8 +1990,8 @@
       }
     },
     "current_candidate": {
-      "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "11d70b10a1d85f8e6b2a18ffc3bfd36947ea31d4",
+      "state": "SOURCE_INTEGRATED_LEGACY_COMPATIBILITY_CORRECTED_PENDING_CI",
+      "source": "499c492eec408a49c3061f210dcbb022f60d8398",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED"
     },
