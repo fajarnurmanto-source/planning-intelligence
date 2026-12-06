@@ -34,7 +34,22 @@ def compare_jateng(path):
     if len(raw)>2097152:raise ValueError('PI_JATENG_SOURCE_LIMIT_HOLD')
     p=Tables();p.feed(raw.decode('utf-8',errors='strict'));p.close()
     records=[];occupied={}
-    if not p.tables:raise ValueError('PI_JATENG_SOURCE_TABLE_HOLD')
+    if not p.tables:
+        # A successful HTTP response is not proof of the selected table's
+        # availability. Emit a scoped HOLD, not a PASS or a generic crash.
+        # The caller already handles exit 3 and can continue independent work.
+        sha=hashlib.sha256(raw).hexdigest().upper()
+        out={'schema':'PI_JATENG_INDEPENDENT_SELECTED_REPRESENTATION_V1',
+             'source_sha256':sha,'reference_source_sha256':ref['source_sha256'],
+             'reference_sha256':hashlib.sha256(frozen).hexdigest().upper(),
+             'byte_identity':'MATCH' if sha==ref['source_sha256'] else 'DISTINCT_BYTES',
+             'scope':'FIRST_TABLE_FIRST_NINE_PHYSICAL_ROWS',
+             'expected':173,'exact':0,'missing':173,'extra':0,'mismatch':0,
+             'state':'SELECTED_SCOPE_HOLD','reason':'PI_JATENG_SOURCE_TABLE_HOLD',
+             'source_tables_observed':0,'whole_document_equivalence':'NOT_ASSESSED',
+             'numeric_admission':0,'production_admission':'DENIED'}
+        print(json.dumps(out))
+        return 3
     for rn,row in enumerate(p.tables[0][:9],1):
         col=1
         for cell in row:
