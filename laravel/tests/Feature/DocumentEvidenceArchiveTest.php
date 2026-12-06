@@ -16,6 +16,44 @@ final class DocumentEvidenceArchiveTest extends TestCase
   if($path===false||file_put_contents($path,$bytes)!==strlen($bytes))throw new \RuntimeException('QA_UPLOAD_WRITE_HOLD');
   return new UploadedFile($path,$name,null,null,true);
  }
+ public function test_incremental_routing_index_bounded_rebuild_and_new_manifest_detection():void {
+  $this->setupArchive();
+  $service=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+  $root=$service->tenantArchiveRoot('QA-INDEX',false,true);
+  config(['pi.document_evidence.archive_index_enabled'=>true,'cache.stores.file.path'=>Storage::disk('local')->path('index-cache')]);
+  app('cache')->forgetDriver('file');
+  $put=static function(int $i)use($root):string{
+   $raw=json_encode(['schema'=>'PI_DOCUMENT_ARCHIVE_QUARANTINE_V1','source_sha256'=>strtoupper(hash('sha256',(string)$i))],JSON_THROW_ON_ERROR);
+   $id=strtoupper(hash('sha256',$raw));mkdir($root.DIRECTORY_SEPARATOR.$id,0700);
+   file_put_contents($root.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR.'bundle.json',$raw);return $id;
+  };
+  for($i=0;$i<513;$i++)$last=$put($i);
+  $read=static fn()=>iterator_to_array((new \ReflectionMethod($service,'quarantineManifests'))->invoke($service,$root));
+  try{$read();self::fail('cold incomplete inventory must not be used');}
+  catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_INDEX_BUILD_PENDING',$e->getMessage());}
+  self::assertCount(513,$read());
+  self::assertCount(513,$read());
+  $extra=$put(513);self::assertCount(514,$read());
+  file_put_contents($root.DIRECTORY_SEPARATOR.$extra.DIRECTORY_SEPARATOR.'bundle.json','corrupted');
+  try{$read();self::fail('changed manifest must be held');}
+  catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD',$e->getMessage());}
+  // Derived index may be rebuilt after cache eviction; no archive writes.
+  \Illuminate\Support\Facades\Cache::store('file')->forget('pi:archive-routing-v1:'.hash('sha256',$root));
+ }
+ public function test_history_link_rejects_wrong_predecessor_identity_without_network():void {
+  $this->setupArchive();$disk=Storage::disk('local');$catalogue=new \App\Services\Pi\Discovery\PublicationCandidateCatalogue;
+  $seed='test-seed';$url='https://example.go.id/a.pdf';$item=hash('sha256','DOCUMENT'."\0".$url);
+  $first=['sha256'=>str_repeat('a',64),'state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','public_source_policy'=>['classification'=>'PUBLIC_OFFICIAL_INTERNAL_USE']];
+  $row=['kind'=>'DOCUMENT','url'=>$url];$old=$catalogue->persistObservation($seed,$item,$row,$first,100,$disk);
+  $row['last_success']=$first+['observation_receipt_path'=>$old];
+  $second=['sha256'=>str_repeat('b',64),'state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','public_source_policy'=>['classification'=>'PUBLIC_OFFICIAL_INTERNAL_USE']];
+  $new=$catalogue->persistObservation($seed,$item,$row,$second,200,$disk);
+  $link=$catalogue->verifiedHistoryLink($new,$seed,$item,$second['sha256'],200,$disk);
+  self::assertSame($old,$link['previous']);self::assertSame($first['sha256'],$link['prior_sha256']);
+  self::assertSame(100,$catalogue->verifiedHistoryLink($old,$seed,$item,$link['prior_sha256'],$link['observed_at'],$disk)['observed_at']);
+  $this->expectExceptionMessage('PUBLIC_HISTORY_BINDING_HOLD');
+  $catalogue->verifiedHistoryLink($old,$seed,$item,$second['sha256'],200,$disk);
+ }
  private function upload(){return $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('planning.csv',"Indikator,Target 2026,Satuan\nLayanan,12,orang\n"),'document_id'=>'QA-CSV','local_processing_rights'=>true]);}
  public function test_original_catalogue_persist_replay_backup_restore_and_retention_without_admission():void {
   $this->setupArchive();$a=$this->upload()->assertCreated()->assertJsonPath('numeric_admission',0)->assertJsonPath('production_admission','DENIED')->assertJsonPath('minimum_retention_days',365)->json();$id=$a['bundle_id'];

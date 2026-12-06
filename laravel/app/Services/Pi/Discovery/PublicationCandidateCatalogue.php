@@ -241,6 +241,34 @@ final class PublicationCandidateCatalogue
         return count($matches)===1?reset($matches):null;
     }
 
+    /** Bounded single link of an immutable official observation chain. The
+     * routing receipt does not grant rights, download, or extraction admission.
+     */
+    public function verifiedHistoryLink(string $path,string $seed,string $item,string $expectedSha,int $notAfter,\Illuminate\Filesystem\FilesystemAdapter $disk):array
+    {
+        if(!preg_match('~\Api/discovery/observations/([a-f0-9]{64})\.json\z~D',$path,$m)
+            ||!preg_match('/\A[a-f0-9-]{1,80}\z/D',$seed)||!preg_match('/\A[a-f0-9]{64}\z/D',$item)
+            ||!preg_match('/\A[a-f0-9]{64}\z/D',$expectedSha)||!$disk->exists($path))
+            throw new \RuntimeException('PUBLIC_HISTORY_PATH_HOLD');
+        $raw=$disk->get($path);
+        if(!is_string($raw)||strlen($raw)>2000000||!hash_equals($m[1],hash('sha256',$raw)))
+            throw new \RuntimeException('PUBLIC_HISTORY_HASH_HOLD');
+        $r=json_decode($raw,true,64,JSON_THROW_ON_ERROR);$v=$r['result']??null;
+        $url=$r['url']??null;$at=$r['observed_at']??null;$previous=$r['previous_receipt_path']??null;$prior=$r['prior_sha256']??null;
+        if(($r['schema']??null)!=='PI_PUBLICATION_OBSERVATION_V1'||($r['production_admission']??null)!=='DENIED'
+            ||($r['seed_id']??null)!==$seed||($r['item_id']??null)!==$item||($r['kind']??null)!=='DOCUMENT'
+            ||!is_string($url)||hash('sha256','DOCUMENT'."\0".$url)!==$item||!is_int($at)||$at<0||$at>$notAfter
+            ||!is_array($v)||($v['sha256']??null)!==$expectedSha
+            ||($previous!==null&&(!is_string($previous)||$previous===$path||!preg_match('~\Api/discovery/observations/[a-f0-9]{64}\.json\z~D',$previous)
+                ||!is_string($prior)||!preg_match('/\A[a-f0-9]{64}\z/D',$prior)||($r['previous_history_scope']??null)!=='HASH_BOUND')))
+            throw new \RuntimeException('PUBLIC_HISTORY_BINDING_HOLD');
+        return ['receipt'=>$path,'seed_id'=>$seed,'item_id'=>$item,'sha256'=>$expectedSha,'observed_at'=>$at,
+            'previous'=>$previous,'prior_sha256'=>$prior,'history_scope'=>$r['previous_history_scope']??null,
+            'eligible'=>($v['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'
+                &&($v['public_source_policy']['classification']??null)==='PUBLIC_OFFICIAL_INTERNAL_USE',
+            'policy'=>$v['public_source_policy']??null];
+    }
+
     /** Server-only retained-original lookup. No HTTP, tenant exposure or extraction admission.
      * Old receipts lacking a policy remain on their historical quarantine path.
      */

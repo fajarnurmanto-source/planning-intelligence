@@ -705,6 +705,10 @@ final class DocumentEvidenceReplay
     private function quarantineManifests(string $root):\Generator
     {
         $dir=dirname($this->archivePath($root,str_repeat('A',64)));
+        if(config('pi.document_evidence.archive_index_enabled',false)===true){
+            foreach($this->archiveRoutingIndex($dir) as $id=>$header)if($header!==null)yield $id=>$header;
+            return;
+        }
         $count=0;$bytes=0;
         foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
             if($entry->isLink())throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_PATH_HOLD');
@@ -723,6 +727,87 @@ final class DocumentEvidenceReplay
             $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
             if(($b['schema']??null)==='PI_DOCUMENT_ARCHIVE_QUARANTINE_V1')yield $id=>$b;
         }
+    }
+
+    /** Derived routing metadata only. Immutable manifest IDs remain the authority.
+     * A cold/revalidation tick is bounded by the original 512/256MiB budget.
+     * Never yield partial inventory: a new/forked lineage must be discovered
+     * before any scheduler decision. Every selected bundle is still inspected.
+     */
+    private function archiveRoutingIndex(string $root):array
+    {
+        $secret=config('app.key');
+        if(!is_string($secret)||strlen($secret)<32||config('cache.stores.file.driver')!=='file')
+            throw new RuntimeException('PI_ARCHIVE_INDEX_CONFIGURATION_HOLD');
+        $key='pi:archive-routing-v1:'.hash('sha256',$root);
+        $cache=\Illuminate\Support\Facades\Cache::store('file');
+        $previous=[];$stored=$cache->get($key);
+        if(is_string($stored)&&strlen($stored)<=24000000){
+            try{
+                $envelope=json_decode($stored,true,96,JSON_THROW_ON_ERROR);
+                $payload=$envelope['payload']??null;$mac=$envelope['mac']??null;
+                if(is_string($payload)&&is_string($mac)&&hash_equals(hash_hmac('sha256',$key."\0".$payload,$secret),$mac)){
+                    $v=json_decode($payload,true,96,JSON_THROW_ON_ERROR);
+                    if(($v['schema']??null)==='PI_ARCHIVE_ROUTING_INDEX_V1'&&is_array($v['rows']??null)&&count($v['rows'])<=10000)
+                        $previous=$v['rows'];
+                }
+            }catch(\JsonException){$previous=[];}
+        }
+        $rows=[];$headers=[];$cold=0;$bytes=0;$pending=false;$now=time();
+        foreach(new \FilesystemIterator($root,\FilesystemIterator::SKIP_DOTS) as $entry){
+            if($entry->isLink())throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_PATH_HOLD');
+            $id=$entry->getFilename();
+            if(!preg_match('/\A[A-F0-9]{64}\z/D',$id)||!$entry->isDir())continue;
+            if(count($headers)>=10000)throw new RuntimeException('PI_ARCHIVE_INDEX_ENTRY_LIMIT_HOLD');
+            $manifest=$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'bundle.json';
+            clearstatcache(true,$manifest);
+            if(is_link($manifest)||!is_file($manifest))throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+            $stat=stat($manifest);
+            if($stat===false||$stat['size']<1||$stat['size']>self::MAX_BYTES)
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+            $fingerprint=[$stat['size'],$stat['mtime'],$stat['ctime'],$stat['ino'],$stat['dev']];
+            $old=$previous[$id]??null;
+            // Exact content address plus authenticated previously verified header.
+            // Stat checks detect ordinary drift; periodic rehash is bounded.
+            // Nonselected same-stat corruption is not a new accepted observation.
+            if(is_array($old)&&($old['stat']??null)===$fingerprint&&is_int($old['verified_at']??null)
+                &&$old['verified_at']<=$now&&$now-$old['verified_at']<86400&&array_key_exists('header',$old)
+                &&($old['header']===null||is_array($old['header']))){
+                $rows[$id]=$old;$headers[$id]=$old['header'];continue;
+            }
+            if($cold>=512||$bytes+$stat['size']>268435456){
+                $pending=true;$headers[$id]=null;continue;
+            }
+            $cold++;$bytes+=$stat['size'];
+            $raw=file_get_contents($manifest,false,null,0,self::MAX_BYTES+1);
+            if(!is_string($raw)||strlen($raw)!==$stat['size']||!hash_equals($id,strtoupper(hash('sha256',$raw))))
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+            $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+            $header=null;
+            if(($b['schema']??null)==='PI_DOCUMENT_ARCHIVE_QUARANTINE_V1'){
+                $header=['source_sha256'=>$b['source_sha256']??null,'observation_receipt_path'=>$b['observation_receipt_path']??null];
+                if(isset($b['qualification'])){
+                    if(!is_array($b['qualification']))throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_CONTRACT_HOLD');
+                    $q=$b['qualification'];$header['qualification']=['extractor_scope'=>$q['extractor_scope']??null,'parent_bundle_id'=>$q['parent_bundle_id']??null];
+                    if(isset($q['sparse_recovery'])){
+                        $chain=$q['sparse_continuations']??[];
+                        if(!is_array($chain)||!array_is_list($chain)||count($chain)>31)
+                            throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+                        $header['qualification']['sparse_recovery']=true;
+                        $header['qualification']['sparse_continuations']=array_map(static fn($v)=>['predecessor_bundle_id'=>is_array($v)?($v['predecessor_bundle_id']??null):null],$chain);
+                    }
+                }
+            }
+            $rows[$id]=['stat'=>$fingerprint,'verified_at'=>$now,'header'=>$header];$headers[$id]=$header;
+        }
+        ksort($rows,SORT_STRING);ksort($headers,SORT_STRING);
+        if($rows!==$previous){
+            $payload=$this->encode(['schema'=>'PI_ARCHIVE_ROUTING_INDEX_V1','rows'=>$rows]);
+            $raw=$this->encode(['payload'=>$payload,'mac'=>hash_hmac('sha256',$key."\0".$payload,$secret)]);
+            if(!$cache->forever($key,$raw))throw new RuntimeException('PI_ARCHIVE_INDEX_WRITE_HOLD');
+        }
+        if($pending)throw new RuntimeException('PI_ARCHIVE_INDEX_BUILD_PENDING');
+        return $headers;
     }
 
     private function sparseManifestIndex(string $root):array
@@ -1374,7 +1459,7 @@ final class DocumentEvidenceReplay
             return ['state'=>'HOLD','reason'=>'PI_ARCHIVE_RETENTION_CONFIG_HOLD'];
         $disk=\Illuminate\Support\Facades\Storage::disk('local');
         $frontier=new \App\Services\Pi\Discovery\PublicationFrontier;
-        $queue=[];
+        $queue=[];$historyHeads=[];
         foreach($seeds as $seed){
             try{$state=$frontier->load($disk,$seed);}
             catch(RuntimeException|\JsonException $e){
@@ -1391,6 +1476,8 @@ final class DocumentEvidenceReplay
                     ||!is_string($sha)||!preg_match('/\A[a-f0-9]{64}\z/D',$sha)){
                     $queue[]=['seed_id'=>$seed,'state'=>'HOLD','reason'=>'PI_ARCHIVE_RETENTION_RECEIPT_SCOPE_HOLD'];continue;
                 }
+                if(config('pi.document_evidence.retention_history_enabled',false)===true)
+                    $historyHeads[$seed.'|'.$itemId]=['seed'=>$seed,'item'=>$itemId,'head'=>$receipt,'sha'=>$sha];
                 if(isset($retained[$receipt])){
                     // Do not repeat retention based only on an unverified manifest.
                     try{$this->inspectDocument($root,$retained[$receipt]);}
@@ -1414,9 +1501,122 @@ final class DocumentEvidenceReplay
                 }
             }
         }
+        if($historyHeads){
+            $history=$this->retainHistoricalReceiptTick($root,$tenant,$historyHeads,$retained,$disk,$reserve);
+            if(isset($history['action']))return $history+['latest_queue'=>$queue];
+            $queue=array_merge($queue,$history['queue']);
+        }
         $holds=array_filter($queue,static fn($v)=>$v['state']==='HOLD');
         $waiting=array_filter($queue,static fn($v)=>$v['state']==='COOLDOWN');
         return ['state'=>$holds?'HOLD':($waiting?'QUEUE_WAITING':'QUEUE_IDLE'),'queue'=>$queue];
+    }
+
+    /** One bounded historical slice after current receipt work. Cursor is
+     * operational, not evidence; original links and selected policy/hash are
+     * independently verified. Lost/corrupt cursor fails closed, no admission.
+     */
+    private function retainHistoricalReceiptTick(string $root,string $tenant,array $heads,array $retained,
+        \Illuminate\Filesystem\FilesystemAdapter $disk,callable $reserve):array
+    {
+        $secret=config('app.key');$name='.retention-history.json';$path=$root.DIRECTORY_SEPARATOR.$name;
+        if(!is_string($secret)||strlen($secret)<32||is_link($path)||(file_exists($path)&&!is_file($path)))
+            throw new RuntimeException('PI_ARCHIVE_HISTORY_CURSOR_HOLD');
+        $rows=[];
+        if(is_file($path)){
+            $raw=file_get_contents($path,false,null,0,8000001);
+            if(!is_string($raw)||strlen($raw)>8000000)throw new RuntimeException('PI_ARCHIVE_HISTORY_CURSOR_HOLD');
+            $e=json_decode($raw,true,64,JSON_THROW_ON_ERROR);$payload=$e['payload']??null;$mac=$e['mac']??null;
+            if(!is_string($payload)||!is_string($mac)||!hash_equals(hash_hmac('sha256',$tenant."\0".$payload,$secret),$mac))
+                throw new RuntimeException('PI_ARCHIVE_HISTORY_CURSOR_HOLD');
+            $v=json_decode($payload,true,64,JSON_THROW_ON_ERROR);
+            if(($v['schema']??null)!=='PI_RETENTION_HISTORY_CURSOR_V1'||!is_array($v['rows']??null)||count($v['rows'])>10000)
+                throw new RuntimeException('PI_ARCHIVE_HISTORY_CURSOR_HOLD');
+            $rows=$v['rows'];
+        }
+        $old=$rows;$queue=[];$catalogue=new \App\Services\Pi\Discovery\PublicationCandidateCatalogue;
+        $save=function()use(&$rows,$old,$tenant,$secret,$root,$name,$reserve):void{
+            if($rows===$old)return;
+            ksort($rows,SORT_STRING);
+            $payload=$this->encode(['schema'=>'PI_RETENTION_HISTORY_CURSOR_V1','rows'=>$rows]);
+            $raw=$this->encode(['payload'=>$payload,'mac'=>hash_hmac('sha256',$tenant."\0".$payload,$secret)]);
+            if(strlen($raw)>8000000||count($rows)>10000)throw new RuntimeException('PI_ARCHIVE_HISTORY_CURSOR_LIMIT_HOLD');
+            $reserve(strlen($raw));$this->writePrivateRecord($root,$name,$raw,true);
+        };
+        // Retain prior cursors for temporarily unobserved seed items; order
+        // current chains by last service to avoid one long chain monopolizing.
+        uksort($heads,static fn($a,$b)=>[($rows[$a]['last_service']??0),$a]<=>[($rows[$b]['last_service']??0),$b]);
+        $visited=0;
+        foreach($heads as $key=>$h){
+            $state=$rows[$key]??null;
+            if(!is_array($state)||($state['head']??null)!==$h['head']){
+                $state=['head'=>$h['head'],'next'=>$h['head'],'sha'=>$h['sha'],'not_after'=>time(),
+                    'last_service'=>0,'observed_links'=>0,'holds'=>[],'versions'=>[]];
+            }
+            if($state['next']===null){
+                if($state['holds'])$queue[]=['seed_id'=>$h['seed'],'state'=>'HOLD','reason'=>'PI_ARCHIVE_HISTORY_CHAIN_HAS_HOLDS','held_receipts'=>count($state['holds'])];
+                continue;
+            }
+            if($visited>=16){$queue[]=['state'=>'COOLDOWN','reason'=>'PI_ARCHIVE_HISTORY_BOUNDED_SLICE_PENDING'];break;}
+            $visited++;
+            $state['last_service']=max(time(),1+max(array_column($rows,'last_service')?:[0]));
+            try{
+                $link=$catalogue->verifiedHistoryLink($state['next'],$h['seed'],$h['item'],$state['sha'],$state['not_after'],$disk);
+                $receipt=$link['receipt'];$sha=$link['sha256'];
+                // Exact archived receipt remains verified before skipping.
+                if(isset($retained[$receipt])){
+                    $this->inspectDocument($root,$retained[$receipt]);
+                    $state['versions'][$sha]=['receipt'=>$receipt,'bundle'=>$retained[$receipt]];
+                }elseif($link['eligible']){
+                    $version=$state['versions'][$sha]??null;
+                    $reused=false;
+                    if(is_array($version)&&isset($retained[$version['receipt']])&&$retained[$version['receipt']]===$version['bundle']){
+                        $existing=$this->inspectDocument($root,$version['bundle']);
+                        // Same occurrence, same bytes, exact policy only. Verify
+                        // the historical source policy through the existing gate.
+                        if(($existing['source_policy']??null)===$link['policy']){
+                            $verified=$catalogue->verifiedPublicOriginal($receipt,$disk);
+                            $reused=$verified['source_policy']===$existing['source_policy']&&strtoupper($sha)===$existing['source_sha256'];
+                        }
+                    }
+                    if(!$reused){
+                        $retryKey=$this->continuationKey('retention',$tenant,basename($receipt,'.json'));
+                        $retry=$this->continuationState($retryKey);
+                        if($retry['state']==='COOLDOWN'){
+                            $rows[$key]=$state;$queue[]=['seed_id'=>$h['seed'],'state'=>'COOLDOWN','reason'=>$retry['reason']];continue;
+                        }
+                        if($retry['state']==='READY'){
+                            $out=$this->runContinuation($retryKey,fn()=> $this->archiveRetainedPublicOriginal($root,$receipt,$disk,$reserve,
+                                ['seed_id'=>$h['seed'],'item_id'=>$h['item'],'sha256'=>$sha]));
+                            // No cursor advancement before actual immutable commit.
+                            if(($out['state']??null)==='TICK_OBSERVED'){
+                                $state['versions'][$sha]=['receipt'=>$receipt,'bundle'=>$out['checkpoint']['bundle_id']];
+                                $state['next']=$link['previous'];$state['sha']=$link['prior_sha256'];$state['not_after']=$link['observed_at'];
+                                $state['observed_links']++;$rows[$key]=$state;$save();
+                                return $out+['action'=>'RETAIN_DISCOVERED_ORIGINAL','history'=>true,'seed_id'=>$h['seed'],'observation_receipt_path'=>$receipt,'queue'=>$queue];
+                            }
+                            if(($out['state']??null)==='COOLDOWN'){$rows[$key]=$state;$queue[]=['seed_id'=>$h['seed'],'state'=>'COOLDOWN','reason'=>$out['reason']];continue;}
+                        }
+                        // Terminal/exhausted or missing completed result is an
+                        // explicit unresolved receipt, never silently completed.
+                        $state['holds'][$receipt]=$retry['reason']??'PI_ARCHIVE_HISTORY_RETENTION_HOLD';
+                        $queue[]=['seed_id'=>$h['seed'],'state'=>'HOLD','reason'=>'PI_ARCHIVE_HISTORY_RETENTION_HOLD'];
+                    }
+                }else{
+                    $state['holds'][$receipt]='PI_ARCHIVE_HISTORY_POLICY_HOLD';
+                    $queue[]=['seed_id'=>$h['seed'],'state'=>'HOLD','reason'=>'PI_ARCHIVE_HISTORY_POLICY_HOLD'];
+                }
+                if(count($state['holds'])>128||count($state['versions'])>256||$state['observed_links']>=10000)
+                    throw new RuntimeException('PI_ARCHIVE_HISTORY_CHAIN_LIMIT_HOLD');
+                $state['next']=$link['previous'];$state['sha']=$link['prior_sha256'];$state['not_after']=$link['observed_at'];
+                $state['observed_links']++;$rows[$key]=$state;
+                if($state['next']!==null)$queue[]=['seed_id'=>$h['seed'],'state'=>'COOLDOWN','reason'=>'PI_ARCHIVE_HISTORY_LINKS_REMAIN'];
+            }catch(RuntimeException|\JsonException $e){
+                $rows[$key]=$state;
+                $queue[]=['seed_id'=>$h['seed'],'state'=>'HOLD','reason'=>'PI_ARCHIVE_HISTORY_LINK_HOLD'];
+            }
+        }
+        $save();
+        return ['state'=>'HISTORY_SLICE_OBSERVED','queue'=>$queue];
     }
 
     public function scheduledQualificationTick():array

@@ -34,6 +34,10 @@ return [
         // Explicit approved seed scope, disabled by default. Latest verified receipt only.
         'retention_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_RETENTION_AUTO_ADMIT',false),
         'retention_seeds'=>env('PI_DOCUMENT_EVIDENCE_RETENTION_SEEDS'),
+        // Derived routing cache: no admission or authoritative evidence.
+        'archive_index_enabled'=>env('PI_DOCUMENT_EVIDENCE_ARCHIVE_INDEX_ENABLED',false),
+        // Bounded hash-linked historical catch-up using the same approved seeds.
+        'retention_history_enabled'=>env('PI_DOCUMENT_EVIDENCE_RETENTION_HISTORY_ENABLED',false),
         'qualification_workers'=>[
             'scanner'=>['path'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_SCANNER'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_SCANNER_SHA256')],
             'pdfinfo'=>['path'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_PDFINFO'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_PDFINFO_SHA256')],
