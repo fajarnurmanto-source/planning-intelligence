@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/pi-raster-table-qualification.yml'
       - 'scripts/pi-raster-grid.py'
+      - 'scripts/pi-raster-grid-controls.py'
       - 'scripts/pi-raster-cell-ocr.py'
       - 'scripts/pi-raster-table.php'
       - 'scripts/pi-raster-table-fixture.py'
@@ -27,6 +28,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends python3-opencv python3-pil fonts-dejavu-core tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng poppler-utils
           /usr/bin/python3 -c 'import cv2; print(cv2.__version__)'
+      - name: Closed frames, connected decoration, ambiguity and integrity controls
+        run: /usr/bin/python3 scripts/pi-raster-grid-controls.py
       - name: Locked dependencies
         working-directory: laravel
         run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress

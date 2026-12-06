@@ -92,6 +92,16 @@ final class PublicationDiscoveryService
                         $candidate['obligation_assessment']='UNASSESSED';
                     }
                     unset($candidate);
+                    $childIndexes=[];
+                    if($item['depth']<3)foreach((new LinkUrlParser)->extractUrls($r['body'],$r['final_url']) as $link){
+                        if(count($childIndexes)>=32)break;
+                        if($link->malformedReason!==null)continue;
+                        try{$this->http->host($link->url,$allowed);}catch(\RuntimeException){continue;}
+                        $linkPath=parse_url($link->url,PHP_URL_PATH)??'';
+                        if(preg_match('~/(?:ipkd|ppid|dip|transparansi)(?:[./_-]|$)~i',$linkPath)&&!preg_match('~\.(?:pdf|xlsx|docx)$~i',$linkPath))$childIndexes[$link->url]=true;
+                    }
+                    $receipt['index_links']=array_keys($childIndexes);
+                    $receipt['index_parent_provenance']=array_values($item['provenance']);
                     $path=$this->catalogue->persist($receipt,$disk);
                     $diagnostics=['index_sha256'=>$receipt['index_sha256'],'final_url'=>$r['final_url'],'receipt_path'=>$path]+($receipt['diagnostics']??[]);
                     foreach($receipt['candidates'] as $candidate){
@@ -99,14 +109,8 @@ final class PublicationDiscoveryService
                         $this->frontier->enqueue($next,'DOCUMENT',$candidate['url'],$candidate+['catalogue_receipt_path'=>$path]);
                     }
                     $found=0;
-                    if($item['depth']<3)foreach((new LinkUrlParser)->extractUrls($r['body'],$r['final_url']) as $link){
-                        if($found>=32)break;
-                        if($link->malformedReason!==null)continue;
-                        try{$this->http->host($link->url,$allowed);}catch(\RuntimeException){continue;}
-                        $linkPath=parse_url($link->url,PHP_URL_PATH)??'';
-                        if(preg_match('~/(?:ipkd|ppid|dip|transparansi)(?:[./_-]|$)~i',$linkPath)&&!preg_match('~\.(?:pdf|xlsx|docx)$~i',$linkPath)){
-                            $this->frontier->enqueue($next,'INDEX',$link->url,['found_on'=>$r['final_url'],'index_sha256'=>$r['sha256']],$item['depth']+1);$found++;
-                        }
+                    foreach($childIndexes as $childUrl=>$_){
+                        $this->frontier->enqueue($next,'INDEX',$childUrl,['found_on'=>$r['final_url'],'index_sha256'=>$r['sha256'],'parent_index_receipt_path'=>$path],$item['depth']+1);$found++;
                     }
                     if(!$receipt['candidates']&&$found===0)throw new \RuntimeException('INDEX_SCHEMA_OR_EMPTY_HOLD');
                     // Candidate fingerprint excludes layout, download counters and transient HTML bytes.

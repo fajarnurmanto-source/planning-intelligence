@@ -86,7 +86,8 @@ final class VisualDocumentEvidence
                 ||strtoupper(hash_file('sha256',$raster))!==$rasterSha)
                 throw new RuntimeException('PI_NATIVE_GRID_DERIVATIVE_PIN_HOLD');
             $frame=['source_sha256'=>$sha,'raster_sha256'=>$rasterSha,'page'=>$page,'rotation'=>0,'origin'=>[0,0],
-                'media_crop_equal'=>true,'size'=>[$width,$height],'native_size'=>[$p['width'],$p['height']]];
+                'media_crop_equal'=>true,'size'=>[$width,$height],'native_size'=>[$p['width'],$p['height']],
+                'target_unit_profile'=>'LITERAL_TARGET_UNITS_V2'];
             $result=(new NativeRasterPlanningEvidence)->reconstruct($native,$grid,$frame);
             return ['state'=>$result['state'],'reason'=>$result['semantic']['reason'],'source_sha256'=>$sha,'page'=>$page,
                 'grid'=>$grid,'frame'=>$frame,'result'=>$result,'native'=>$native,

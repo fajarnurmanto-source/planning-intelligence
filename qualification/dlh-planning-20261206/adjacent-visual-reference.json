@@ -1,0 +1,27 @@
+{
+  "schema": "PI_DLH_SELECTED_VISUAL_REFERENCE_V1",
+  "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+  "basis": "Direct visual inspection of retained raster artifacts from run47618351323; source-word IDs and engine relations are not used as the reference",
+  "reference_scope": "SELECTED_LITERAL_RELATIONS_AND_NEGATIVE_TABLE_BOUNDARY_ONLY",
+  "reviewer_decision": "NOT_RECORDED",
+  "page100": {
+    "raster_sha256": "2036F12A43B2F0218B85DB049E513AB830AF41A48FDD7D75C48168B1244E774C",
+    "years": [2026, 2027, 2028, 2029, 2030],
+    "targets": [
+      {"code": "2.11.11.2.01.0015", "unit_raw": "Unit", "raw": "86"},
+      {"code": "2.11.11.2.01.0017", "unit_raw": "Ton", "raw": "1"},
+      {"code": "2.11.11.2.01.0020", "unit_raw": "Ton", "raw": "1"}
+    ],
+    "outside_closed_subframe": "UNQUALIFIED"
+  },
+  "page102": {
+    "raster_sha256": "F00FABFA33FEFA9DFB00CECF14A76A1DD383CCE0AC6FA5D9DB61AC71239C22EF",
+    "observation": "Portrait page starts section4.4 and Tabel4.3 with six columns; page101 landscape target/pagu table must not propagate into it",
+    "expected_continuation_101_102": "HOLD",
+    "full_table_transcription": "NOT_QUALIFIED"
+  },
+  "positive_cross_page_semantic_reference": "NOT_ESTABLISHED",
+  "legal_harmonization": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

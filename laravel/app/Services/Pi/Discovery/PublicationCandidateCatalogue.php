@@ -92,8 +92,7 @@ final class PublicationCandidateCatalogue
                     $receipt=$this->verifiedRead($p['catalogue_receipt_path'],$disk);
                     if(($receipt['seed_id']??null)!==$seedId||($receipt['jurisdiction']??null)!==$seed['jurisdiction']
                         ||($receipt['state']??null)!=='DISCOVERY_CANDIDATES')continue;
-                    if($dynamic!==null&&(($receipt['requested_url']??null)!==$seed['url']
-                        ||($receipt['navigation_binding']??null)!==[
+                    if($dynamic!==null&&(($receipt['navigation_binding']??null)!==[
                             'directory_receipt_path'=>$seed['directory_receipt_path'],
                             'navigation_receipt_path'=>$seed['navigation_receipt_path'],
                             'jurisdiction_code'=>$seed['jurisdiction_code'],'portal_url'=>$seed['portal_url']]))continue;
@@ -172,7 +171,7 @@ final class PublicationCandidateCatalogue
 
     /** Revalidate immutable directory and portal receipts using the existing
      * national navigation validator. No dependency on the mutable frontier.
-     * Only the direct observed publication index qualifies in this scope.
+     * Child indexes require exact observed links in immutable parent receipts.
      */
     private function navigationPublicSeed(string $id,array $item,\Illuminate\Contracts\Filesystem\Filesystem $disk,
         OfficialSourceRegistry $registry):?array
@@ -194,20 +193,41 @@ final class PublicationCandidateCatalogue
                 'last_result'=>['qualification'=>'PORTAL_NAVIGATION_EVIDENCE','jurisdiction_code'=>$b['jurisdiction_code'],
                     'receipt_path'=>$b['navigation_receipt_path'],'sha256'=>$nav['index_sha256']??null]
             ]]],$this,$disk);
-            $seed=$validated['seeds'][$receipt['requested_url']??'']??null;
+            $lineage=[$receipt];$root=$receipt;$seen=[$p['catalogue_receipt_path']=>true];
+            while(!isset($validated['seeds'][$root['requested_url']??''])){
+                $parents=$root['index_parent_provenance']??[];
+                if(!is_array($parents))continue 2;
+                $parents=array_values(array_filter($parents,static fn($v)=>is_array($v)&&isset($v['parent_index_receipt_path'])));
+                if(count($parents)!==1||count($lineage)>3)continue 2;
+                $parent=array_values($parents)[0];$parentPath=$parent['parent_index_receipt_path']??null;
+                if(!is_string($parentPath)||isset($seen[$parentPath]))continue 2;
+                $seen[$parentPath]=true;$previous=$this->verifiedRead($parentPath,$disk);
+                if(($previous['seed_id']??null)!==$id||($previous['jurisdiction']??null)!==($receipt['jurisdiction']??null)
+                    ||($previous['navigation_binding']??null)!==$b
+                    ||($parent['index_sha256']??null)!==($previous['index_sha256']??null)
+                    ||!is_array($previous['index_links']??null)||count($previous['index_links'])>32
+                    ||!in_array($root['requested_url']??null,$previous['index_links'],true))continue 2;
+                $parentTrail=$previous['redirect_trail']??[];
+                if(!is_array($parentTrail)||!array_is_list($parentTrail)||!$parentTrail)continue 2;
+                if(($parent['found_on']??null)!==($parentTrail[count($parentTrail)-1]['url']??null))continue 2;
+                $lineage[]=$previous;$root=$previous;
+            }
+            $seed=$validated['seeds'][$root['requested_url']??'']??null;
             if(!is_array($seed)||$seed['id']!==$id||$seed['jurisdiction']!==($receipt['jurisdiction']??null)
                 ||$seed['directory_receipt_path']!==$b['directory_receipt_path']
                 ||$seed['navigation_receipt_path']!==$b['navigation_receipt_path'])continue;
-            $trail=$receipt['redirect_trail']??[];
-            if(!is_array($trail)||!array_is_list($trail)||count($trail)<1||count($trail)>4
-                ||($trail[0]['url']??null)!==$seed['url'])continue;
             $guard=new SecurePublicationHttp;
-            foreach($trail as $i=>$hop){
-                if(!is_array($hop)||!is_string($hop['url']??null))continue 2;
-                $guard->host($hop['url'],$seed['allowed_hosts']);
-                if($i===count($trail)-1?($hop['status']??null)!==200:!in_array($hop['status']??null,[301,302,303,307,308],true))continue 2;
+            foreach($lineage as $indexReceipt){
+                $trail=$indexReceipt['redirect_trail']??[];
+                if(!is_array($trail)||!array_is_list($trail)||count($trail)<1||count($trail)>4
+                    ||($trail[0]['url']??null)!==($indexReceipt['requested_url']??null))continue 2;
+                foreach($trail as $i=>$hop){
+                    if(!is_array($hop)||!is_string($hop['url']??null))continue 3;
+                    $guard->host($hop['url'],$seed['allowed_hosts']);
+                    if($i===count($trail)-1?($hop['status']??null)!==200:!in_array($hop['status']??null,[301,302,303,307,308],true))continue 3;
+                }
             }
-            $final=$trail[count($trail)-1]['url'];
+            $leafTrail=$receipt['redirect_trail'];$final=$leafTrail[count($leafTrail)-1]['url'];
             $occurrences=array_values(array_filter($receipt['candidates']??[],static fn($v)=>
                 ($v['url']??null)===($item['url']??null)&&($v['id']??null)===($p['id']??null)
                 &&($v['label']??null)===($p['label']??null)&&($v['index_url']??null)===$final));

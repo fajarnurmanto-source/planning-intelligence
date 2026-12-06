@@ -126,6 +126,28 @@ final class NativeRasterPlanningEvidenceTest extends TestCase
         $this->expectException(RuntimeException::class);$this->expectExceptionMessage('PI_NATIVE_RASTER_FRAME_HOLD');
         (new NativeRasterPlanningEvidence)->reconstruct($n,$g,$f);
     }
+    public function test_new_mass_unit_profile_preserves_historical_replay():void
+    {
+        [$n,$g,$f]=$this->fixture();
+        foreach($n['pages'][0]['words'] as &$w)if($w['text']==='Jumlah peserta (Kelompok)'){
+            $w['text']='Jumlah sampah (Ton)';$w['text_sha256']=strtoupper(hash('sha256',$w['text']));
+        }unset($w);
+        $engine=new NativeRasterPlanningEvidence;$old=$engine->reconstruct($n,$g,$f);
+        self::assertCount(0,$old['semantic']['relations']);
+        $f['target_unit_profile']='LITERAL_TARGET_UNITS_V2';$new=$engine->reconstruct($n,$g,$f);
+        self::assertSame('Ton',$new['semantic']['relations'][0]['unit_raw']);
+        unset($f['target_unit_profile']);self::assertSame($old,$engine->reconstruct($n,$g,$f));
+    }
+    public function test_subframe_is_explicit_and_never_joins_the_next_page():void
+    {
+        [$a,$b]=$this->splitFixture();$engine=new NativeRasterPlanningEvidence;
+        $before=$engine->reconstruct(...$a);
+        $a[1]['coverage']='FULL_CONNECTED_COMPONENT';
+        self::assertSame($before,$engine->reconstruct(...$a)); // Historical replay identity.
+        $a[1]['coverage']='OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD';
+        self::assertSame('UNQUALIFIED_REMAINDER',$engine->reconstruct(...$a)['outside_subframe']);
+        self::assertSame('PARTIAL_PAGE_GRID_COVERAGE',$engine->crossPageTargets(...[...$a,...$b])['reason']);
+    }
     public function test_duplicate_partition_is_rejected():void
     {
         [$n,$g,$f]=$this->fixture();$g['cell_rectangles'][]=$g['cell_rectangles'][0];

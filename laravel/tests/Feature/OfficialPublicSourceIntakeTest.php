@@ -163,6 +163,28 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         $raw=$disk->get($lp);$disk->put($lp,$raw.' ');
         self::assertNull($c->publicSourcePolicy($id,$child,$childResult,$disk));
         $disk->put($lp,$raw);
+        // A nested publication index must link back to the exact observed root,
+        // including an empty root catalogue that only exposes child indexes.
+        $childIndex='https://bantulkab.go.id/ipkd/2026/';
+        $root=$receipt;$root['state']='INDEX_SCHEMA_OR_EMPTY_HOLD';$root['candidates']=[];
+        $root['index_links']=[$childIndex];$root['index_parent_provenance']=[];
+        $rootPath=$c->persist($root,$disk);
+        $nested=$receipt;$nested['requested_url']=$childIndex;
+        $nested['redirect_trail']=[['url'=>$childIndex,'status'=>200]];
+        $nested['candidates'][0]['index_url']=$childIndex;
+        $nested['index_parent_provenance']=[['parent_index_receipt_path'=>$rootPath,'found_on'=>$index,'index_sha256'=>$indexSha]];
+        $nestedPath=$c->persist($nested,$disk);
+        $nestedItem=$item;$nestedItem['provenance']=[$nested['candidates'][0]+['catalogue_receipt_path'=>$nestedPath]];
+        self::assertSame('PUBLIC_OFFICIAL_INTERNAL_USE',$c->publicSourcePolicy($id,$nestedItem,$result,$disk)['classification']);
+        $bad=$nested;$bad['index_parent_provenance'][0]['index_sha256']='wrong';
+        $badItem=$nestedItem;$badItem['provenance'][0]['catalogue_receipt_path']=$c->persist($bad,$disk);
+        self::assertNull($c->publicSourcePolicy($id,$badItem,$result,$disk));
+        $unlinked=$root;$unlinked['index_links']=[];
+        $bad=$nested;$bad['index_parent_provenance'][0]['parent_index_receipt_path']=$c->persist($unlinked,$disk);
+        $badItem['provenance'][0]['catalogue_receipt_path']=$c->persist($bad,$disk);
+        self::assertNull($c->publicSourcePolicy($id,$badItem,$result,$disk));
+        $disk->put($rootPath,$disk->get($rootPath).' ');
+        self::assertNull($c->publicSourcePolicy($id,$nestedItem,$result,$disk));
         $disk->put($np,$disk->get($np).' ');
         self::assertNull($c->publicSourcePolicy($id,$item,$result,$disk));
         self::assertNull($c->publicSourcePolicy($id,$child,$childResult,$disk));

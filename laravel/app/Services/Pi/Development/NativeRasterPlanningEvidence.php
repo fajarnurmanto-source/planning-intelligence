@@ -21,6 +21,7 @@ final class NativeRasterPlanningEvidence
             ||($frame['source_sha256']??null)!==$sha||($frame['page']??null)!==$p['page']
             ||($frame['rotation']??null)!==0||($frame['origin']??null)!==[0,0]
             ||($grid['state']??null)!=='CLOSED_RECTANGULAR_GRID_CANDIDATE'
+            ||!in_array($grid['coverage']??'FULL_CONNECTED_COMPONENT',['FULL_CONNECTED_COMPONENT','OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD'],true)
             ||($grid['raster_sha256']??null)!==($frame['raster_sha256']??false)
             ||!preg_match('/\A[A-F0-9]{64}\z/D',(string)($frame['raster_sha256']??''))
             ||($frame['size']??null)!==[$grid['width']??null,$grid['height']??null])
@@ -115,11 +116,13 @@ final class NativeRasterPlanningEvidence
             $cell['state']=$cell['boundary_word_ids']?'BOUNDARY_REVIEW_REQUIRED':($cell['word_ids']?'NATIVE_CELL_CANDIDATE':'NO_NATIVE_WORDS_UNVERIFIED');
         }unset($cell);
         if($mapped+count($held)!==count($words))throw new RuntimeException('PI_NATIVE_RASTER_DENOMINATOR_HOLD');
-        $sem=$this->selectedPlanningTargets($cells,$nr,$nc,$words);
+        $sem=$this->selectedPlanningTargets($cells,$nr,$nc,$words,$this->targetUnits($frame));
         return ['schema'=>'PI_NATIVE_RASTER_PLANNING_V1','source_sha256'=>$sha,'raster_sha256'=>$frame['raster_sha256'],
             'page'=>$p['page'],'state'=>$mapped?'POSITION_CANDIDATE':'HOLD','rows'=>$nr,'columns'=>$nc,'physical_cells'=>count($cells),
             'word_count'=>count($words),'mapped_words'=>$mapped,'held_words'=>count($held),'held_word_ids'=>$held,
-            'cells'=>array_values($cells),'edge_recoveries'=>$edgeRecoveries,'semantic'=>$sem,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'cells'=>array_values($cells),'edge_recoveries'=>$edgeRecoveries,'semantic'=>$sem,'numeric_admission'=>0,'production_admission'=>'DENIED']
+            +(($grid['coverage']??'FULL_CONNECTED_COMPONENT')==='OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD'
+                ?['grid_coverage'=>'OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD','outside_subframe'=>'UNQUALIFIED_REMAINDER']:[]);
     }
 
     private function planningHeader(array $cells,int $nr,int $nc,array $words):array
@@ -174,7 +177,16 @@ final class NativeRasterPlanningEvidence
         return ['state'=>'HEADER_CANDIDATE','end'=>$end,'code_column'=>$codeCol,'indicator_column'=>$indicatorCol,'roles'=>$roles];
     }
 
-    private function selectedPlanningTargets(array $cells,int $nr,int $nc,array $words):array
+    /** New literal units are opt-in on newly derived, manifest-bound frames.
+     * Historical observation replay keeps its original interpretation. */
+    private function targetUnits(array $frame):string
+    {
+        $profile=$frame['target_unit_profile']??'LITERAL_TARGET_UNITS_V1';
+        if(!in_array($profile,['LITERAL_TARGET_UNITS_V1','LITERAL_TARGET_UNITS_V2'],true))throw new RuntimeException('PI_NATIVE_TARGET_PROFILE_HOLD');
+        return 'Kelompok|Dokumen|Laporan|Orang|Unit|Kegiatan|Paket'.($profile==='LITERAL_TARGET_UNITS_V2'?'|Ton':'');
+    }
+
+    private function selectedPlanningTargets(array $cells,int $nr,int $nc,array $words,string $units):array
     {
         $header=$this->planningHeader($cells,$nr,$nc,$words);
         if($header['state']!=='HEADER_CANDIDATE')return $header;
@@ -191,7 +203,7 @@ final class NativeRasterPlanningEvidence
             $row=$r+1;$desc=$cells[$row.':'.$codeCol]??null;$indicator=$cells[$row.':'.$indicatorCol]??null;
             if(!$safe($desc)||$desc['row_end']!==$row||preg_match('/\A\d\.\d{2}\./u',$desc['text'])
                 ||!$safe($indicator)||$indicator['row_end']!==$row||$indicator['column_end']!==$indicatorCol
-                ||!preg_match('/\((Kelompok|Dokumen|Laporan|Orang|Unit|Kegiatan|Paket)\)\s*\z/iuD',$indicator['text'],$unit))continue;
+                ||!preg_match('/\(('.$units.')\)\s*\z/iuD',$indicator['text'],$unit))continue;
             foreach($roles as $col=>$role){
                 $anchorValue=$cells[$r.':'.$col]??null;$value=$cells[$row.':'.$col]??null;
                 if(!is_array($anchorValue)||$anchorValue['row_end']!==$r||$anchorValue['word_ids']||$anchorValue['boundary_word_ids']
@@ -217,6 +229,10 @@ final class NativeRasterPlanningEvidence
     {
         $hold=static fn(string $reason):array=>['schema'=>'PI_NATIVE_RASTER_CROSS_PAGE_V1','state'=>'HOLD',
             'reason'=>$reason,'relations'=>[],'baseline_mutation'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if(($leftGrid['coverage']??'FULL_CONNECTED_COMPONENT')!=='FULL_CONNECTED_COMPONENT'
+            ||($rightGrid['coverage']??'FULL_CONNECTED_COMPONENT')!=='FULL_CONNECTED_COMPONENT')return $hold('PARTIAL_PAGE_GRID_COVERAGE');
+        if($this->targetUnits($leftFrame)!==$this->targetUnits($rightFrame))return $hold('UNIT_PROFILE_DRIFT');
+        $units=$this->targetUnits($rightFrame);
         $l=$this->reconstruct($leftNative,$leftGrid,$leftFrame);
         $r=$this->reconstruct($rightNative,$rightGrid,$rightFrame);
         if($l['source_sha256']!==$r['source_sha256']||$r['page']!==$l['page']+1
@@ -261,7 +277,7 @@ final class NativeRasterPlanningEvidence
         $desc=$at($rc,$rr,$cc);$indicator=$at($rc,$rr,$ic);
         if(!$single($desc,$rr,$cc)||!$desc['word_ids']||preg_match('/\A\d\.\d{2}\./u',$desc['text'])
             ||!$single($indicator,$rr,$ic)||!$indicator['word_ids']
-            ||!preg_match('/\((Kelompok|Dokumen|Laporan|Orang|Unit|Kegiatan|Paket)\)\s*\z/iuD',$indicator['text'],$unit))
+            ||!preg_match('/\(('.$units.')\)\s*\z/iuD',$indicator['text'],$unit))
             return $hold('FIRST_BODY_NOT_OUTPUT');
         // No left target may already be populated. No conflicting rowspans,
         // uncertain boundaries, or new code on the right first body row.

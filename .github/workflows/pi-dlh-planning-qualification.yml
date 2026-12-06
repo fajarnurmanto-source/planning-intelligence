@@ -10,6 +10,10 @@ on:
       - 'qualification/dlh-planning-20261206/native-frame.php'
       - 'qualification/dlh-planning-20261206/native-grid.php'
       - 'qualification/dlh-planning-20261206/archive-native.php'
+      - 'qualification/dlh-planning-20261206/adjacent-visual-reference.json'
+      - 'scripts/pi-raster-grid.py'
+      - 'laravel/app/Services/Pi/Development/NativeRasterPlanningEvidence.php'
+      - 'laravel/app/Services/Pi/Development/VisualDocumentEvidence.php'
 permissions:
   contents: read
 jobs:

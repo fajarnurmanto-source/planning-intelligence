@@ -43,6 +43,8 @@ final class PublicationFrontier
             if(isset($provenance['index_url'],$provenance['label'],$provenance['catalogue_receipt_path'])){
                 $id=hash('sha256',json_encode(['catalogue-occurrence-v1',$provenance['index_url'],$provenance['label'],$provenance['url']??$url,$provenance['index_year']??null,$provenance['catalogue_year']??null],JSON_THROW_ON_ERROR));
                 $provenance['first_catalogue_receipt_path']=$state['items'][$key]['provenance'][$id]['first_catalogue_receipt_path']??$provenance['catalogue_receipt_path'];
+            }elseif($kind==='INDEX'&&isset($provenance['found_on'],$provenance['parent_index_receipt_path'])){
+                $id=hash('sha256',json_encode(['index-occurrence-v1',$provenance['found_on'],$url],JSON_THROW_ON_ERROR));
             }elseif(isset($provenance['parent_url'],$provenance['landing_page_sha256'])){
                 $id=hash('sha256',json_encode(['landing-occurrence-v1',$provenance['parent_url'],$url],JSON_THROW_ON_ERROR));
             }else{

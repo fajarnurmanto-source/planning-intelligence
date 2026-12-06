@@ -53,4 +53,15 @@ final class PublicationFrontierRecoveryTest extends TestCase
         self::assertSame([], $frontier->due($state,'DOCUMENT',1,201));
         self::assertArrayHasKey($key,$frontier->due($state,'DOCUMENT',1,321));
     }
+
+    public function testChildIndexRefreshReplacesOccurrenceWithoutGrowingLineage():void
+    {
+        $f=new PublicationFrontier;$s=['items'=>[]];$url='https://example.org/ipkd/2026/';
+        $p=['found_on'=>'https://example.org/ipkd/','index_sha256'=>str_repeat('a',64),'parent_index_receipt_path'=>'first'];
+        $f->enqueue($s,'INDEX',$url,$p,1);
+        $p['index_sha256']=str_repeat('b',64);$p['parent_index_receipt_path']='second';
+        $f->enqueue($s,'INDEX',$url,$p,1);
+        $item=array_values($s['items'])[0];self::assertCount(1,$item['provenance']);
+        self::assertSame('second',array_values($item['provenance'])[0]['parent_index_receipt_path']);
+    }
 }
