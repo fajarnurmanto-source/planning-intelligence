@@ -36,6 +36,34 @@ $receipt=['schema'=>'PI_DLH_ARCHIVE_NATIVE_TABLE_QUALIFICATION_V1','source_sha25
  'source_policy'=>$a['source_policy'],'native_table_replay'=>'MATCH_ARCHIVE_BACKUP_RESTORE','original_bytes'=>'HASH_MATCH',
  'tamper'=>'HOLD','logical_bytes'=>$a['capacity']['logical_bytes'],'fresh_full_catalogue_replay'=>'NOT_RUN',
  'independent_physical_backup'=>'NOT_ASSESSED','owner_runtime'=>'NOT_RUN','numeric_admission'=>0,'production_admission'=>'DENIED'];
+// Independent adjacent-page diagnostic, not a ground-truth continuation claim.
+$adjacent=['state'=>'NOT_RUN','pages'=>[100,101,102],'attempts'=>[],'independent_reference'=>'NOT_ESTABLISHED'];
+try{
+    $views=iterator_to_array((new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition)
+        ->pdfPages('DLH-RENSTRA',$file,$sha,124,100,102,0,[],false,false,[100,101,102]),false);
+    $tables=[];foreach($views as $v){
+        $table=$v['native_table']??[];
+        $adjacent['attempts'][]=['page'=>$v['page'],'state'=>$table['state']??'HOLD','reason'=>$table['reason']??null,
+            'rows'=>$table['result']['rows']??null,'columns'=>$table['result']['columns']??null];
+        if(isset($table['native'],$table['grid'],$table['frame'],$table['result']))$tables[$v['page']]=$table;
+    }
+    $adjacent['pairs']=[];
+    foreach([100,101] as $p){
+        if(!isset($tables[$p],$tables[$p+1])){
+            $adjacent['pairs'][]=['pages'=>[$p,$p+1],'state'=>'HOLD','reason'=>'PAGE_GRID_NOT_QUALIFIED'];continue;
+        }
+        $l=$tables[$p];$r=$tables[$p+1];
+        $v=(new \App\Services\Pi\Development\NativeRasterPlanningEvidence)->crossPageTargets(
+            $l['native'],$l['grid'],$l['frame'],$r['native'],$r['grid'],$r['frame']);
+        $adjacent['pairs'][]=['pages'=>[$p,$p+1],'state'=>$v['state'],'reason'=>$v['reason']??null,
+            'relations'=>$v['relations'],'independent_reference'=>'NOT_ESTABLISHED'];
+    }
+    $adjacent['state']='ACTUAL_ADJACENT_PAGE_DIAGNOSTIC_NOT_SEMANTIC_ACCEPTANCE';
+}catch(Throwable $e){
+    $adjacent['state']='ACTUAL_ADJACENT_PAGE_HOLD';
+    $adjacent['reason']=preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'UNCLASSIFIED_HOLD';
+}
+$receipt['adjacent_page_diagnostic']=$adjacent;
 $out=__DIR__.'/archive-native-receipt.json';$bytes=json_encode($receipt,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n";
 if(file_exists($out)||is_link($out)||file_put_contents($out,$bytes,LOCK_EX)!==strlen($bytes))throw new RuntimeException('QA_RECEIPT_HOLD');
 echo json_encode($receipt,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES)."\n";
