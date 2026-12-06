@@ -9,7 +9,6 @@ on:
       - 'qualification/dlh-planning-20261206/regions.php'
       - 'qualification/dlh-planning-20261206/native-frame.php'
       - 'qualification/dlh-planning-20261206/native-grid.php'
-      - 'laravel/app/Services/Pi/Development/NativeRasterPlanningEvidence.php'
 permissions:
   contents: read
 jobs:

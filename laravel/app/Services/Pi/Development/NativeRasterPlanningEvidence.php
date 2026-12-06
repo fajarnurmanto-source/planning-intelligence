@@ -80,13 +80,32 @@ final class NativeRasterPlanningEvidence
             $ordered[$id]=true;
         }
         if(count($ordered)!==count($words))throw new RuntimeException('PI_NATIVE_RASTER_ORDER_HOLD');
-        $mapped=0;$held=[];
+        $mapped=0;$held=[];$edgeRecoveries=[];
         foreach($ordered as $id=>$_){
             $word=$index[$id];[$a,$b,$c,$d]=$word['box'];$box=[$a/$pw*$w,$b/$ph*$h,$c/$pw*$w,$d/$ph*$h];$hits=[];$overlap=[];
             foreach($cells as $key=>$cell){
                 $v=$cell['box'];
                 if($box[0]>$v[0]&&$box[1]>$v[1]&&$box[2]<$v[2]&&$box[3]<$v[3])$hits[]=$key;
                 if($box[0]<$v[2]&&$box[2]>$v[0]&&$box[1]<$v[3]&&$box[3]>$v[1])$overlap[]=$key;
+            }
+            // A raster rule is quantized to an integer pixel. Recover only
+            // one-edge overshoot <= one pixel, with >=90% word area contained
+            // and a unique interior owner. Never move or trim the source box.
+            if(!$hits){
+                $recovery=[];$area=($box[2]-$box[0])*($box[3]-$box[1]);
+                if($area>0)foreach($overlap as $k){
+                    $v=$cells[$k]['box'];
+                    $ex=[max(0,$v[0]-$box[0]),max(0,$v[1]-$box[1]),max(0,$box[2]-$v[2]),max(0,$box[3]-$v[3])];
+                    if(count(array_filter($ex,static fn($x)=>$x>0))!==1||max($ex)>1.0)continue;
+                    $cx=($box[0]+$box[2])/2;$cy=($box[1]+$box[3])/2;
+                    if($cx<=$v[0]||$cx>=$v[2]||$cy<=$v[1]||$cy>=$v[3])continue;
+                    $intersection=max(0,min($box[2],$v[2])-max($box[0],$v[0]))*max(0,min($box[3],$v[3])-max($box[1],$v[1]));
+                    if($intersection/$area<0.90)continue;
+                    $recovery[$k]=['word_id'=>$id,'native_box'=>$word['box'],'raster_box'=>$box,'cell_box'=>$v,
+                        'edge_overshoot_pixels'=>max($ex),'contained_fraction'=>$intersection/$area,
+                        'basis'=>'UNIQUE_ONE_PIXEL_RASTER_RULE_QUANTIZATION'];
+                }
+                if(count($recovery)===1){$hits=[array_key_first($recovery)];$edgeRecoveries[]=reset($recovery);}
             }
             if(count($hits)!==1){$held[]=$id;foreach($overlap as $k)$cells[$k]['boundary_word_ids'][]=$id;continue;}
             $cells[$hits[0]]['word_ids'][]=$id;$mapped++;
@@ -100,7 +119,7 @@ final class NativeRasterPlanningEvidence
         return ['schema'=>'PI_NATIVE_RASTER_PLANNING_V1','source_sha256'=>$sha,'raster_sha256'=>$frame['raster_sha256'],
             'page'=>$p['page'],'state'=>$mapped?'POSITION_CANDIDATE':'HOLD','rows'=>$nr,'columns'=>$nc,'physical_cells'=>count($cells),
             'word_count'=>count($words),'mapped_words'=>$mapped,'held_words'=>count($held),'held_word_ids'=>$held,
-            'cells'=>array_values($cells),'semantic'=>$sem,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'cells'=>array_values($cells),'edge_recoveries'=>$edgeRecoveries,'semantic'=>$sem,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
     private function selectedPlanningTargets(array $cells,int $nr,int $nc,array $words):array

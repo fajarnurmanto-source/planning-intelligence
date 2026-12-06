@@ -1,0 +1,41 @@
+name: PI native raster retained evidence replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-dlh-native-grid-replay.yml'
+      - 'qualification/dlh-planning-20261206/replay-grid.php'
+      - 'laravel/app/Services/Pi/Development/NativeRasterPlanningEvidence.php'
+      - 'laravel/tests/Unit/NativeRasterPlanningEvidenceTest.php'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies and focused controls
+        run: |
+          composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          (cd laravel && vendor/bin/phpunit tests/Unit/NativeRasterPlanningEvidenceTest.php)
+      - name: Exact retained evidence input, not fresh source acquisition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/pi-grid-replay-XXXXXXXX")"
+          gh run download 47607579435 --name pi-dlh-planning-receipts --dir "$work"
+          PI_GRID_REPLAY_INPUT="$work" php qualification/dlh-planning-20261206/replay-grid.php
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pi-native-raster-replay
+          path: qualification/dlh-planning-20261206/replay-receipt.json
+          retention-days: 7
+          if-no-files-found: warn

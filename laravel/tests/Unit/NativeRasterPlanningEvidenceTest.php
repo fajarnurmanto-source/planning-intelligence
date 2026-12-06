@@ -53,6 +53,26 @@ final class NativeRasterPlanningEvidenceTest extends TestCase
         self::assertCount(0,$r['semantic']['relations']);self::assertSame(1,$r['held_words']);
         self::assertSame($r['word_count'],$r['mapped_words']+$r['held_words']);
     }
+    public function test_unique_subpixel_edge_preserves_original_word_and_provenance():void
+    {
+        [$n,$g,$f]=$this->fixture();
+        foreach($n['pages'][0]['words'] as &$w)if($w['text']==='45')$w['box']=[210,260,290,300.5];unset($w);
+        $r=(new NativeRasterPlanningEvidence)->reconstruct($n,$g,$f);
+        self::assertCount(1,$r['semantic']['relations']);
+        self::assertCount(1,$r['edge_recoveries']);
+        self::assertSame([210,260,290,300.5],$r['edge_recoveries'][0]['native_box']);
+        self::assertSame(0.5,$r['edge_recoveries'][0]['edge_overshoot_pixels']);
+        self::assertSame($r['word_count'],$r['mapped_words']+$r['held_words']);
+    }
+    public function test_edge_exceeding_single_pixel_is_held():void
+    {
+        [$n,$g,$f]=$this->fixture();
+        foreach($n['pages'][0]['words'] as &$w)if($w['text']==='45')$w['box']=[210,260,290,301.01];unset($w);
+        $r=(new NativeRasterPlanningEvidence)->reconstruct($n,$g,$f);
+        self::assertCount(0,$r['semantic']['relations']);
+        self::assertSame(1,$r['held_words']);
+        self::assertCount(0,$r['edge_recoveries']);
+    }
     public function test_bad_frame_is_rejected():void
     {
         [$n,$g,$f]=$this->fixture();$f['rotation']=90;
