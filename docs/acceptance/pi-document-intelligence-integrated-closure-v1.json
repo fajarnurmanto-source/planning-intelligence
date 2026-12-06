@@ -966,7 +966,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "3ba8a8c4172f4888d30e82f3527b62b952c0faa1",
+    "source_candidate": "d6b7e0c28de2f731b6593cdba36d088ad7d3827e",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1457,8 +1457,8 @@
         "path": "scripts/pi-raster-grid.py",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "1e4ae2633e6d19e3592c46d46639a34e82ac6f4d",
-        "target_bytes": 10559,
+        "target_git_blob": "cbda096c547e23b765e1a205aba433bd643647a9",
+        "target_bytes": 10857,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1993,7 +1993,7 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "3ba8a8c4172f4888d30e82f3527b62b952c0faa1",
+      "source": "d6b7e0c28de2f731b6593cdba36d088ad7d3827e",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
       "prior_qualified_head": "ef2293f4ee68ce32abc44538ff8873935512ce30"
