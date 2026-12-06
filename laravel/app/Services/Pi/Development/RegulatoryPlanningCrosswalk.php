@@ -21,6 +21,10 @@ final class RegulatoryPlanningCrosswalk
         $code = $filters['code'] ?? '2.11.11.2.01.0004';
         $targetYear = $filters['target_year'] ?? min(2100, $year + 1);
         $targetCode = $filters['target_code'] ?? $code;
+        $action = $filters['draft_action'] ?? 'CONTINUE';
+        if (!in_array($action, ['CONTINUE','ADD','CHANGE','MERGE','REPLACE','STOP'], true)) {
+            throw new RuntimeException('INVALID_DRAFT_ACTION');
+        }
         $graph = $this->graph->read(['year' => $year]);
         $lifecycle = $this->backbone->read(['year' => $year, 'as_of' => $asOf, 'target_year' => $targetYear]);
         $classifier = new AffairFirstNomenclature(resource_path('pi/affairs-nomenclature-seed-r87.json'));
@@ -83,7 +87,7 @@ final class RegulatoryPlanningCrosswalk
         $model = [
             'schema' => 'PI_R88_REGULATORY_PLANNING_CROSSWALK_V1',
             'tenant_id' => 'ID-DIY-YOG',
-            'filters' => ['year' => $year, 'as_of' => $asOf, 'code' => $code, 'target_year' => $targetYear, 'target_code' => $targetCode],
+            'filters' => ['year' => $year, 'as_of' => $asOf, 'code' => $code, 'target_year' => $targetYear, 'target_code' => $targetCode, 'draft_action' => $action],
             'result_count' => $ready ? 1 : 0,
             'source_registry_sha256' => $graph['source_registry_sha256'],
             'backbone_registry_sha256' => $lifecycle['source_registry_sha256'],
@@ -112,8 +116,64 @@ final class RegulatoryPlanningCrosswalk
 
         // Embed semantic reasoning in the same canonical read model (and JSON export).
         // With no opted-in adapter, the answer is an explicit, zero-spend ABSTAIN.
+        $model['draft_review'] = $this->draftReview($model, $action);
         $model['semantic_reasoning'] = $this->semantic->read($model);
 
         return $model;
     }
+
+    /** Scoped deterministic preflight, not an official draft or legal verdict. */
+    private function draftReview(array $model, string $action): array
+    {
+        $f = $model['filters'];
+        $continuity = $model['continuity'];
+        $planning = $continuity['planning_document_evidence'];
+        $annual = $model['annual_guidance'];
+        $forward = $f['target_year'] > $f['year'];
+        $observed = $forward && $planning['status'] === 'PLANNED_CONTINUATION_OBSERVED_REVIEW_REQUIRED';
+        $checks = [
+            ['id'=>'PERIOD','status'=>$forward?'REVIEW_REQUIRED':'HOLD_INVALID_FORWARD_PERIOD',
+                'detail'=>$forward?'Periode tujuan mengikuti periode referensi.':'Periode tujuan harus setelah periode referensi.'],
+        ];
+        foreach ($annual['groups'] as $group) {
+            $available = $group['status'] === 'EVIDENCE_AVAILABLE_REVIEW_REQUIRED';
+            $checks[] = ['id'=>'GUIDANCE_'.$group['artifact'],
+                'status'=>$available?'REVIEW_REQUIRED':'HOLD_GUIDANCE_EVIDENCE',
+                'evidence_status'=>$group['status'],
+                'detail'=>'Pedoman '.$group['artifact'].' tahun tujuan: '.($available?'ketentuan terpilih tersedia untuk review; pemenuhan belum dinilai.':'bukti keberlakuan atau substansi belum mencukupi.'),
+                'requirement_count'=>count($group['requirements'])];
+        }
+        $checks[] = ['id'=>'MANDATORY','status'=>'HOLD_MANDATORY_ASSESSMENT',
+            'detail'=>'Kewenangan, kewajiban layanan dan seluruh ketentuan yang berlaku belum terverifikasi untuk usulan ini.'];
+        $checks[] = ['id'=>'CONTINUITY','status'=>$observed?'REVIEW_REQUIRED':'HOLD_CONTINUITY_EVIDENCE',
+            'evidence_status'=>$continuity['status'],
+            'detail'=>$observed?'Kelanjutan indikatif teramati pada dokumen Renstra; Renja/RKPD dan definisi operasional pembanding masih harus diperiksa.':'Belum ada bukti rencana lintas periode yang cukup untuk menetapkan kesinambungan.'];
+        $checks[] = ['id'=>'COHERENCE','status'=>'HOLD_COHERENCE_ASSESSMENT',
+            'detail'=>'Koherensi substantif, vertikal, horizontal, indikator dan kewenangan belum dapat diputuskan dari kode atau judul saja.'];
+        $warnings = [];
+        if ($observed) {
+            $warnings[] = ['id'=>'DOCUMENT_PERIOD_SCOPE_REVIEW','detail'=>'Periksa catatan cakupan periode dokumen Renstra; observasi hanya berlaku untuk kolom yang diperiksa.'];
+            if ($action === 'STOP') {
+                $warnings[] = ['id'=>'STOP_EXISTING_PLANNED_CONTINUATION','detail'=>'Penghentian berbeda dari arah kelanjutan indikatif yang teramati; diperlukan alasan, evaluasi, dan pemeriksaan kewajiban.'];
+            } elseif ($action === 'ADD') {
+                $warnings[] = ['id'=>'POTENTIAL_DUPLICATE_PLANNED_ENTRY','detail'=>'Kode yang diusulkan sudah teramati pada rencana indikatif periode tujuan. Periksa apakah usulan merupakan duplikasi atau perubahan yang sah.'];
+            }
+        }
+        if (in_array($action,['CHANGE','REPLACE','MERGE'],true)) {
+            $warnings[] = ['id'=>'CHANGE_SCOPE_AND_LINEAGE_REVIEW','detail'=>'Periksa perubahan substansi, relasi versi, kewenangan, serta alasan perubahan. Penggabungan memerlukan bukti setiap objek yang digabung.'];
+        }
+        $checks[] = ['id'=>'CONTRADICTION','status'=>$warnings?'REVIEW_REQUIRED':'HOLD_CONTRADICTION_ASSESSMENT',
+            'detail'=>$warnings?'Ada sinyal yang perlu diperiksa; bukan pelanggaran yang telah ditetapkan.':'Belum ada pembuktian menyeluruh; ketiadaan sinyal bukan bukti tidak ada kontradiksi.'];
+        $checks[] = ['id'=>'FISCAL','status'=>'HOLD_NUMERIC_FISCAL',
+            'detail'=>'Kelayakan biaya, pendanaan dan perbandingan angka masih tertahan.'];
+        return [
+            'schema'=>'PI_R88_DRAFT_CHANGE_PREFLIGHT_V1','action'=>$action,
+            'status'=>$forward?'PRELIMINARY_REVIEW_ONLY':'HOLD_INVALID_FORWARD_PERIOD',
+            'context'=>$f,'checks'=>$checks,'warnings'=>$warnings,
+            'guidance_revalidation_token'=>$annual['revalidation_token'],
+            'persisted'=>false,'official_adoption'=>false,'ready_for_adoption'=>false,
+            'legal_harmonization'=>'NOT_ASSESSED','numeric_comparison'=>'BLOCKED','production_admission'=>'DENIED',
+        ];
+    }
+
 }

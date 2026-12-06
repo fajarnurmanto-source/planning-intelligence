@@ -352,6 +352,12 @@ try{
   assert.ok(await evalPage("!document.querySelector('#r88-results').children.length && document.querySelector('#r88-export').disabled && document.querySelector('#r89-consent').disabled && document.querySelector('#r89-data').hidden && document.querySelector('#r89-run').disabled"))
   await evalPage("(()=>{const y=document.querySelector('#r88-controls select[name=year]');y.value='2026';y.dispatchEvent(new Event('change',{bubbles:true}))})()")
   console.log('PI_PXT_F3_CONTEXT_INVALIDATION_AND_CONSENT_OFF=PASS')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-12-06';f.elements.target_year.value='2027';f.elements.draft_action.value='STOP';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));f.requestSubmit()})()")
+  await until("!!document.querySelector('#r88-draft-preflight [data-warning=STOP_EXISTING_PLANNED_CONTINUATION]') && document.querySelector('#r88-results').getAttribute('aria-busy')==='false'",'R88_DRAFT_STOP_PREFLIGHT')
+  assert.ok(await evalPage("document.querySelector('#r88-planned-continuity').textContent.includes('2027: 45 Kelompok') && document.querySelector('#r88-target-guidance').textContent.includes('2027') && !document.querySelector('#r88-export').disabled && document.querySelector('#r89-preview').disabled"))
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.target_year.value='';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}))})()")
+  assert.ok(await evalPage("!document.querySelector('#r88-results').children.length && document.querySelector('#r88-export').disabled"))
+  console.log('PI_R88_DRAFT_CHANGE_PREFLIGHT_WITH_REAL_PLANNED_OBSERVATION=PASS')
 
   await until("document.querySelector('#r100-count-metadata')?.textContent === '18'",'R100_INDEX_READY')
   const sourceState=await evalPage("({"+

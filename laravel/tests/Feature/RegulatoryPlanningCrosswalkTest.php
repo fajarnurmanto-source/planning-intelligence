@@ -84,6 +84,30 @@ final class RegulatoryPlanningCrosswalkTest extends TestCase
         $this->getJson(self::URL.'?target_code=bad')->assertUnprocessable();
     }
 
+    public function test_draft_change_preflight_does_not_promote_observed_plans_or_guidance(): void
+    {
+        $this->actingAs(User::factory()->create(['tenant_id' => 'ID-DIY-YOG']));
+        $base=self::URL.'?year=2026&target_year=2027&as_of=2026-12-06';
+        $r=$this->getJson($base.'&draft_action=STOP')->assertOk()
+            ->assertJsonPath('draft_review.schema','PI_R88_DRAFT_CHANGE_PREFLIGHT_V1')
+            ->assertJsonPath('draft_review.action','STOP')
+            ->assertJsonPath('draft_review.ready_for_adoption',false)
+            ->assertJsonPath('draft_review.persisted',false)
+            ->assertJsonPath('draft_review.numeric_comparison','BLOCKED');
+        $this->assertContains('STOP_EXISTING_PLANNED_CONTINUATION',array_column($r->json('draft_review.warnings'),'id'));
+        $this->assertSame($r->json('annual_guidance.revalidation_token'),$r->json('draft_review.guidance_revalidation_token'));
+        $r=$this->getJson($base.'&draft_action=ADD')->assertOk();
+        $this->assertContains('POTENTIAL_DUPLICATE_PLANNED_ENTRY',array_column($r->json('draft_review.warnings'),'id'));
+        $r=$this->getJson($base.'&draft_action=CHANGE&target_code=2.11.11.2.01.0008')->assertOk();
+        $this->assertContains('CHANGE_SCOPE_AND_LINEAGE_REVIEW',array_column($r->json('draft_review.warnings'),'id'));
+        $this->assertNotContains('POTENTIAL_DUPLICATE_PLANNED_ENTRY',array_column($r->json('draft_review.warnings'),'id'));
+        $this->getJson(self::URL.'?year=2026&target_year=2026&draft_action=CONTINUE')->assertOk()
+            ->assertJsonPath('draft_review.status','HOLD_INVALID_FORWARD_PERIOD');
+        $r=$this->getJson(self::URL.'?year=2026&target_year=2027&as_of=2026-11-21&draft_action=STOP')->assertOk();
+        $this->assertNotContains('STOP_EXISTING_PLANNED_CONTINUATION',array_column($r->json('draft_review.warnings'),'id'));
+        $this->getJson($base.'&draft_action=APPROVE')->assertUnprocessable();
+    }
+
     public function test_missing_case_provenance_fails_closed_without_partial_output(): void
     {
         $this->actingAs(User::factory()->create(['tenant_id' => 'ID-DIY-YOG']));

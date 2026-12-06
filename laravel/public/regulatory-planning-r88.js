@@ -11,14 +11,20 @@
   let semanticPreview = null
   let generation=0, previewGeneration=0, crosswalkBusy=false, previewBusy=false, runBusy=false
   // Disabled controls are excluded from FormData; read named values even during a locked run.
-  const currentFilters=()=>new URLSearchParams(['code','year','as_of'].map(name=>[name,get('r88-controls').elements.namedItem(name).value]))
-  const filterMatches=(filters,query)=>String(filters?.year)===query.get('year')&&filters?.as_of===query.get('as_of')&&filters?.code===query.get('code')
+  const currentFilters=()=>{
+    const field=name=>get('r88-controls').elements.namedItem(name).value
+    const year=field('year'),code=field('code')
+    return new URLSearchParams({code,year,as_of:field('as_of'),target_year:field('target_year')||String(Math.min(2100,Number(year)+1)),target_code:field('target_code').trim()||code,draft_action:field('draft_action')})
+  }
+  const filterMatches=(filters,query)=>['year','as_of','code','target_year','target_code','draft_action'].every(k=>String(filters?.[k])===query.get(k))
+  // R89 analyses the reference case only; proposed changes never expand cloud scope.
+  const semanticScope=next=>next?.result_count===1&&next.filters.draft_action==='CONTINUE'&&next.filters.target_code===next.filters.code&&next.filters.target_year===Math.min(2100,next.filters.year+1)
   const labelStatus=code=>window.PIGlossary?.status(code)||'Perlu pemeriksaan lanjutan'
   const labelRelation=code=>window.PIGlossary?.relation(code)||'Hubungan perlu diperiksa'
   const detail=(parent,summary,content)=>{const el=add(parent,'details','');el.className='r85-technical';add(el,'summary',summary);add(el,'p',content);return el}
   const sourceLink=(parent,value)=>{
     if(value==='./overview-r69c.json')return // local projection is not a primary PDF
-    try{const url=new URL(value);if(url.protocol!=='https:'||!['peraturan.bpk.go.id','peraturan.go.id','www.peraturan.go.id','jdih.jogjakota.go.id'].includes(url.hostname)||url.username||url.password||url.port)return;const a=add(parent,'a','Buka sumber resmi');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer'}catch(_){}
+    try{const url=new URL(value);if(url.protocol!=='https:'||!['peraturan.bpk.go.id','peraturan.go.id','www.peraturan.go.id','jdih.jogjakota.go.id','lingkunganhidup.jogjakota.go.id'].includes(url.hostname)||url.username||url.password||url.port)return;const a=add(parent,'a','Buka sumber resmi');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer'}catch(_){}
   }
   const recoveryMessages = {
     PROVIDER_BALANCE:'Saldo layanan AI tidak mencukupi. Periksa saldo atau pilih layanan lain dengan persetujuan baru.',
@@ -63,12 +69,25 @@
       ||!filterMatches(next.filters,query)||![0,1].includes(next.result_count)
       ||gates?.legal_harmonization !== 'NOT_ASSESSED'||gates?.substantive_alignment !== 'NOT_ASSESSED'
       ||gates?.numeric_comparison !== 'BLOCKED'||gates?.review_decision !== 'NO_ACTIVE_DECISION'||gates?.production_admission !== 'DENIED'
-      ||next.continuity?.equivalence_asserted!==false||next.continuity?.status!=='ABSTAIN_MISSING_COMPARISON_VERSION'
+      ||next.continuity?.equivalence_asserted!==false||next.continuity?.continuity_asserted!==false
+      ||!['ABSTAIN_MISSING_COMPARISON_VERSION','ABSTAIN_INVALID_FORWARD_PERIOD','ABSTAIN_AMBIGUOUS_COMPARISON_VERSION','ABSTAIN_STRUCTURAL_SCOPE_DIFFERENCE','ABSTAIN_EVIDENCE_NOT_OBSERVED','CANDIDATE_REVIEW_REQUIRED'].includes(next.continuity?.status)
+      ||next.continuity?.comparison_year!==next.filters.target_year||next.continuity?.comparison_code!==next.filters.target_code
       ||!['OBSERVED_LOCAL_CODE_REVIEW_REQUIRED','ABSTAIN_UNBOUND_CODE'].includes(next.binding?.status)
       ||next.classification?.national_master_verified!==false||next.classification?.authority!=='NOT_ASSESSED'
       ||next.classification?.legal_applicability!=='NOT_ASSESSED'||next.classification?.production_admission!=='DENIED'
       ||!['source_registry_sha256','definitions_registry_sha256','backbone_registry_sha256'].every(k=>/^[A-F0-9]{64}$/.test(next[k]||''))
       ||!['hierarchy','operational_definitions','nodes','relations','gaps'].every(k=>Array.isArray(next[k])))throw Error('CROSSWALK_CONTRACT_HOLD')
+    const pre=next.draft_review, planning=next.continuity.planning_document_evidence, annual=next.annual_guidance
+    if(pre?.schema!=='PI_R88_DRAFT_CHANGE_PREFLIGHT_V1'||!filterMatches(pre.context,query)||pre.action!==query.get('draft_action')
+      ||pre.ready_for_adoption!==false||pre.persisted!==false||pre.official_adoption!==false||pre.numeric_comparison!=='BLOCKED'||pre.production_admission!=='DENIED'
+      ||pre.legal_harmonization!=='NOT_ASSESSED'||!Array.isArray(pre.checks)||!Array.isArray(pre.warnings)
+      ||!pre.checks.every(x=>typeof x.id==='string'&&typeof x.detail==='string'&&typeof x.status==='string')
+      ||!pre.warnings.every(x=>typeof x.id==='string'&&typeof x.detail==='string')
+      ||!planning||planning.numeric_comparison!=='BLOCKED'||planning.actual_results_asserted!==false||planning.annual_plan_adoption_asserted!==false||!Array.isArray(planning.observations)
+      ||!annual||annual.target_year!==next.filters.target_year||annual.as_of!==next.filters.as_of||annual.production_admission!=='DENIED'||annual.numeric_comparison!=='BLOCKED'||!Array.isArray(annual.groups)||pre.guidance_revalidation_token!==annual.revalidation_token)throw Error('DRAFT_PREFLIGHT_CONTRACT_HOLD')
+    for(const row of planning.observations){
+      if(row.jurisdiction_id!==next.tenant_id||row.code!==next.filters.code||row.code!==next.filters.target_code||row.observed_on>next.filters.as_of||row.artifact_stage!=='UNVERIFIED_PUBLIC_COPY'||row.indicator_role!=='PLANNED_OUTPUT'||row.source_sha256!==null||!Array.isArray(row.periods)||row.periods.length!==2||row.periods[0].year!==next.filters.year||row.periods[1].year!==next.filters.target_year)throw Error('PLANNING_EVIDENCE_SCOPE_HOLD')
+    }
     if(next.result_count===0&&[next.hierarchy,next.operational_definitions,next.nodes,next.relations].some(a=>a.length))throw Error('CROSSWALK_EMPTY_HOLD')
     if(next.result_count===1&&(!next.relations.length||next.binding.status!=='OBSERVED_LOCAL_CODE_REVIEW_REQUIRED'))throw Error('CROSSWALK_BINDING_HOLD')
     const nodes=new Map(),edges=new Set()
@@ -100,6 +119,28 @@
     add(summary,'p',next.result_count?'Jejak dokumen tersedia untuk telaah. Kode yang diamati secara lokal belum membuktikan nomenklatur nasional atau kewenangan OPD.':'Belum ada jejak kasus yang terikat pada pilihan ini.')
     add(summary,'p','Pembanding '+next.continuity.comparison_year+': versi kode, definisi indikator dan target belum terverifikasi. Tidak ada kesetaraan atau perbandingan angka yang disahkan.')
     detail(summary,'Status pengikatan dan versi',next.binding.status+' · '+next.continuity.status+' · '+next.classification.status)
+    const preflight=add(root,'article','');preflight.id='r88-draft-preflight'
+    add(preflight,'h3','Telaah awal usulan periode berikutnya')
+    const actions={CONTINUE:'Lanjutkan',ADD:'Tambahkan',CHANGE:'Ubah',MERGE:'Gabungkan',REPLACE:'Ganti',STOP:'Hentikan'}
+    add(preflight,'p','Usulan '+actions[next.draft_review.action]+' · '+next.filters.year+' → '+next.filters.target_year+' · '+next.filters.target_code)
+    add(preflight,'p','Belum siap ditetapkan. Ini telaah awal, bukan dokumen resmi atau persetujuan hukum/anggaran.')
+    for(const check of next.draft_review.checks){const row=add(preflight,'div','');row.className='pi-crosswalk-row';add(row,'strong',check.id+' · '+labelStatus(check.status));add(row,'p',check.detail)}
+    for(const warning of next.draft_review.warnings){const row=add(preflight,'div','');row.className='pi-crosswalk-row';row.dataset.warning=warning.id;add(row,'strong','Perlu perhatian');add(row,'p',warning.detail)}
+    const intent=add(root,'article','');intent.id='r88-planned-continuity'
+    add(intent,'h3','Bukti rencana lintas periode')
+    if(!next.continuity.planning_document_evidence.observations.length)add(intent,'p','Belum ada observasi rencana yang sesuai kode, periode dan tanggal bukti.')
+    for(const row of next.continuity.planning_document_evidence.observations){
+      add(intent,'p',row.document_label+' · '+row.organization_label)
+      add(intent,'p',row.indicator_label_summary+' · '+row.unit)
+      for(const p of row.periods)add(intent,'p',p.year+': '+p.target_literal+' '+row.unit+' (target indikatif, bukan realisasi)')
+      add(intent,'p',row.scope_note);const audit=detail(intent,'Lokasi dan status bukti',row.locator+' · '+row.evidence_state);sourceLink(audit,row.source_url)
+    }
+    const policy=add(root,'article','');policy.id='r88-target-guidance'
+    add(policy,'h3','Pedoman tahun tujuan '+next.annual_guidance.target_year)
+    for(const group of next.annual_guidance.groups){
+      add(policy,'strong',group.artifact+' · '+labelStatus(group.status))
+      for(const r of group.requirements||[]){add(policy,'p',r.locator+' · '+r.summary);sourceLink(policy,r.source_url)}
+    }
     const levels={BIDANG_URUSAN:'Bidang urusan',PROGRAM:'Program',KEGIATAN:'Kegiatan',SUB_KEGIATAN:'Subkegiatan'}
     if(next.hierarchy.length){
       const card=add(root,'article','');card.className='pi-crosswalk-hierarchy'
@@ -166,7 +207,7 @@
       render(next)
       data=next
       resetSemantic('Crosswalk dimuat. Periksa pratinjau sebelum menyetujui panggilan cloud.')
-      get('r89-preview').disabled=next.result_count!==1
+      get('r89-preview').disabled=!semanticScope(next)
       get('r88-export').disabled=false
       get('r88-status').textContent=next.result_count?'Jejak tersedia untuk review · pembanding belum terverifikasi':'ABSTAIN · Tidak ada jejak sesuai filter'
     }catch(error){if(own===generation)fail('Bukti belum dapat diperiksa. Periksa akses atau pilih Periksa kesesuaian kembali.')}
@@ -176,27 +217,25 @@
   const sameFilters = () => {
     if (!data) return false
     const current = currentFilters()
-    return current.get('year') === String(data.filters.year)
-      && current.get('as_of') === data.filters.as_of
-      && current.get('code') === data.filters.code
+    return filterMatches(data.filters,current)
   }
   const invalidate=()=>{generation++;fail('Pilihan berubah. Periksa kesesuaian untuk konteks baru.')}
   get('r88-controls').addEventListener('change',invalidate)
   get('r88-controls').addEventListener('input',invalidate)
   get('r89-provider').addEventListener('change', () => {
     resetSemantic('Provider berubah; periksa ulang data yang akan dikirim.')
-    get('r89-preview').disabled = !data || data.result_count !== 1 || !sameFilters()
+    get('r89-preview').disabled = !semanticScope(data) || !sameFilters()
   })
   approved.addEventListener('change', () => {
     get('r89-run').disabled = !approved.checked || !semanticPreview || !sameFilters()
     if (!approved.checked) get('r89-status').textContent = 'Persetujuan belum diberikan; tidak ada panggilan AI.'
   })
   get('r89-preview').addEventListener('click', async () => {
-    if (!data || data.result_count !== 1 || !sameFilters() || previewBusy || runBusy) return
+    if (!semanticScope(data) || !sameFilters() || previewBusy || runBusy) return
     resetSemantic('Memverifikasi bukti untuk pratinjau…')
     const own=previewGeneration, snapshot=data, provider=get('r89-provider').value
     previewBusy=true
-    const query = new URLSearchParams(data.filters)
+    const query = new URLSearchParams({year:data.filters.year,as_of:data.filters.as_of,code:data.filters.code})
     try {
       const response = await fetch('/api/qa-superior-r89/semantic-preview?' + query, {
         credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}
@@ -224,7 +263,7 @@
     finally{previewBusy=false}
   })
   get('r89-run').addEventListener('click', async () => {
-    if (!approved.checked || !semanticPreview || !data || !sameFilters()) return
+    if (!approved.checked || !semanticPreview || !semanticScope(data) || !sameFilters()) return
     if(runBusy||crosswalkBusy||previewBusy)return
     const snapshot=data,preview=semanticPreview,provider=get('r89-provider').value,own=generation
     const valid=()=>data===snapshot&&semanticPreview===preview&&generation===own&&get('r89-provider').value===provider&&sameFilters()
@@ -322,7 +361,7 @@
       runBusy=false
       locked.forEach(([el,was])=>el.disabled=was)
       get('r88-export').disabled=!data||!sameFilters()
-      get('r89-preview').disabled = !data || data.result_count !== 1 || !sameFilters()
+      get('r89-preview').disabled = !semanticScope(data) || !sameFilters()
     }
   })
   get('r88-export').addEventListener('click', () => {

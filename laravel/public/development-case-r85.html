@@ -61,6 +61,9 @@
             <label>Kode subkegiatan<input name="code" value="2.11.11.2.01.0004" required maxlength="40"></label>
             <label>Tahun<select name="year"><option>2026</option><option>2027</option></select></label>
             <label>Batas tanggal pengamatan bukti<input name="as_of" type="date" value="2026-11-21" required></label>
+            <label>Tahun tujuan<input name="target_year" type="number" min="2000" max="2100" step="1" placeholder="Tahun berikutnya"></label>
+            <label>Kode tujuan<input name="target_code" maxlength="40" placeholder="Sama dengan kode referensi"></label>
+            <label>Usulan perubahan<select name="draft_action"><option value="CONTINUE">Lanjutkan</option><option value="ADD">Tambahkan</option><option value="CHANGE">Ubah</option><option value="MERGE">Gabungkan (telaah awal)</option><option value="REPLACE">Ganti</option><option value="STOP">Hentikan</option></select></label>
             <button id="r88-run" type="submit" class="primary-btn">Periksa kesesuaian</button>
             <button id="r88-export" type="button" class="secondary-btn" disabled>Ekspor data bukti (lanjutan)</button>
           </form>
