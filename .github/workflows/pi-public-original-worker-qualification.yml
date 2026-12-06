@@ -73,12 +73,13 @@ jobs:
           [[ ( "$source" = "$PI_PUBLIC_QA_ROOT"/archive/*/source.pdf || "$source" = "$PI_PUBLIC_QA_ROOT"/discovery/document-evidence/"$tenant"/*/source.pdf ) && -f "$source" && ! -L "$source" ]]
           bundle="$(basename "$(dirname "$source")")"
           [[ "$bundle" =~ ^[A-F0-9]{64}$ && "$(realpath "$source")" = "$source" ]]
-          [[ "$(sha256sum "$source" | cut -d' ' -f1)" = 3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1 ]]
+          source_sha="$(sha256sum "$source" | cut -d' ' -f1)"
+          [[ "$source_sha" = 3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1 || "$source_sha" = 979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84 ]]
           temp="$(mktemp /tmp/pi-public-pdf-XXXXXXXX)"
           trap 'rm -f "$temp"' EXIT
           cp -- "$source" "$temp"
           chmod 0444 "$temp"
-          [[ "$(sha256sum "$temp" | cut -d' ' -f1)" = 3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1 ]]
+          [[ "$(sha256sum "$temp" | cut -d' ' -f1)" = "$source_sha" ]]
           args=(--rm --pull=never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 64 --memory 512m --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m --mount "type=bind,src=$temp,dst=/input.pdf,readonly" "$PI_PUBLIC_IMAGE")
           if [[ "$tool" = pdfinfo ]]; then
             docker run "${args[@]}" pdfinfo /input.pdf

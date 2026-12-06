@@ -14,44 +14,48 @@ if(!is_string($root)||!is_dir($root)||is_link($root)||realpath($root)!==$root
     ||!str_starts_with($root,sys_get_temp_dir().DIRECTORY_SEPARATOR))throw new RuntimeException('QA_ROOT_HOLD');
 $receiptFile=getenv('PI_PUBLIC_QA_RECEIPT');
 if(!is_string($receiptFile)||dirname($receiptFile)!==$root)throw new RuntimeException('QA_RECEIPT_PATH_HOLD');
-$sha='3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1';
-$url='https://tapteng.go.id/ipkd/v1/download/26';$seed='tapteng-apbd-pair';
-$out=['schema'=>'PI_REAL_OFFICIAL_RETAINED_WORKER_QA_V1','source_sha256'=>$sha,'source_url'=>$url,
-    'source_seed'=>$seed,'production_admission'=>'DENIED','numeric_admission'=>0,'owner_runtime'=>'NOT_RUN','state'=>'HOLD'];
+// Both exact originals were independently observed in prior real runs.
+$samples=[
+    ['seed'=>'tapteng-apbd-pair','url'=>'https://tapteng.go.id/ipkd/v1/download/26',
+        'sha'=>'3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1'],
+    ['seed'=>'yogyakarta-local-jdih-apbd','url'=>'https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf',
+        'sha'=>'979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84'],
+];
+$out=['schema'=>'PI_REAL_OFFICIAL_RETAINED_WORKER_QA_V1','production_admission'=>'DENIED',
+    'numeric_admission'=>0,'owner_runtime'=>'NOT_RUN','state'=>'HOLD','sample_attempts'=>[]];
 try{
     foreach(['discovery','archive','backup','restore'] as $name)
         if(!mkdir($root.'/'.$name,0700))throw new RuntimeException('QA_NAMESPACE_HOLD');
     config(['filesystems.disks.local.root'=>$root.'/discovery','cache.default'=>'array','queue.default'=>'sync']);
     Storage::forgetDisk('local');$disk=Storage::disk('local');
     $discovery=app(PublicationDiscoveryService::class);$frontier=app(PublicationFrontier::class);
-    $first=$discovery->run($seed,false,1);
-    $out['index_attempts']=$first['attempts'];$state=$frontier->load($disk,$seed);$found=false;
-    foreach($state['items'] as &$item){
-        if($item['kind']==='DOCUMENT'&&$item['url']===$url&&$item['status']==='PENDING'&&$item['next_at']<=time()){$found=true;continue;}
-        if($item['status']==='PENDING')$item['next_at']=time()+86400;
-    }unset($item);
-    if(!$found)throw new RuntimeException('QA_SELECTED_OFFICIAL_LINK_HOLD');
-    $frontier->save($disk,$state);
-    $run=$discovery->run($seed,true,1);$out['downloads']=$run['downloads'];
-    // One retry only after the persisted frontier timestamp and natural
-    // provider cooldown. Never clear HOLD or modify rate counters.
-    $checkpoint=$frontier->load($disk,$seed);
-    $key=hash('sha256','DOCUMENT'."\0".$url);$item=$checkpoint['items'][$key]??[];
-    if(($item['status']??null)==='RETRY'&&in_array($item['last_result']['reason']??null,
-        ['TRANSFER_TIMEOUT','PARTIAL_TRANSFER','CONNECTION_FAILED','DOMAIN_RATE_LIMIT'],true)){
-        $wait=max(0,$item['next_at']-time(),app(\App\Services\Pi\Discovery\SecurePublicationHttp::class)
-            ->cooldownSeconds($url,['tapteng.go.id']));
-        if($wait<=120){
-            if($wait>0)sleep($wait+1);
-            $retry=$discovery->run($seed,true,1);
-            $run['downloads']=array_merge($run['downloads'],$retry['downloads']);
-            $out['downloads']=$run['downloads'];$out['natural_retry_wait_seconds']=$wait;
+    $matches=[];
+    foreach($samples as $sample){
+        $seed=$sample['seed'];$url=$sample['url'];$sha=$sample['sha'];
+        $first=$discovery->run($seed,false,1);
+        $attempt=['source_seed'=>$seed,'source_url'=>$url,'expected_sha256'=>$sha,'index_attempts'=>$first['attempts']];
+        $state=$frontier->load($disk,$seed);$found=false;
+        foreach($state['items'] as &$item){
+            if($item['kind']==='DOCUMENT'&&$item['url']===$url&&$item['status']==='PENDING'&&$item['next_at']<=time()){$found=true;continue;}
+            if($item['status']==='PENDING')$item['next_at']=time()+86400;
+        }unset($item);
+        if(!$found){
+            $out['sample_attempts'][]=$attempt+['state'=>'QA_SELECTED_OFFICIAL_LINK_HOLD'];continue;
+        }
+        $frontier->save($disk,$state);
+        // One attempt per source, then use an independent previously observed
+        // official original. Never clear a provider's persisted cooldown.
+        $run=$discovery->run($seed,true,1);
+        $matches=array_values(array_filter($run['downloads'],static fn($d)=>($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'
+            &&($d['sha256']??null)===$sha&&($d['final_url']??null)===$url
+            &&($d['public_source_policy']['classification']??null)==='PUBLIC_OFFICIAL_INTERNAL_USE'));
+        $out['sample_attempts'][]=$attempt+['downloads'=>$run['downloads'],'state'=>count($matches)===1?'EXACT_RETAINED_SAMPLE':'QA_SELECTED_PUBLIC_SOURCE_POLICY_HOLD'];
+        if(count($matches)===1){
+            $out+=['source_sha256'=>$sha,'source_url'=>$url,'source_seed'=>$seed,'index_attempts'=>$first['attempts'],'downloads'=>$run['downloads']];
+            break;
         }
     }
-    $matches=array_values(array_filter($run['downloads'],static fn($d)=>($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'
-        &&($d['sha256']??null)===$sha&&($d['final_url']??null)===$url
-        &&($d['public_source_policy']['classification']??null)==='PUBLIC_OFFICIAL_INTERNAL_USE'));
-    if(count($matches)!==1)throw new RuntimeException('QA_SELECTED_PUBLIC_SOURCE_POLICY_HOLD');
+    if(count($matches)!==1)throw new RuntimeException('QA_ALL_SELECTED_OFFICIAL_SAMPLES_HOLD');
     $obs=$matches[0]['observation_receipt_path'];$service=new DocumentEvidenceReplay;
     $with=static fn(string $dir,callable $op)=>$service->withArchiveCapacity($dir,134217728,80,0,$op);
     $a=$with($root.'/archive',fn($reserve)=>$service->archiveRetainedPublicOriginal($root.'/archive',$obs,$disk,$reserve));
