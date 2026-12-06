@@ -220,7 +220,10 @@
     const current = currentFilters()
     return filterMatches(data.filters,current)
   }
-  const invalidate=()=>{generation++;fail('Pilihan berubah. Periksa kesesuaian untuk konteks baru.')}
+  const invalidate=()=>{
+    generation++;draftEdit++;fail('Pilihan berubah. Periksa kesesuaian untuk konteks baru.')
+    draftStatus('Konteks berubah. Periksa kembali bukti sebelum menyimpan snapshot telaah.')
+  }
   get('r88-controls').addEventListener('change',invalidate)
   get('r88-controls').addEventListener('input',invalidate)
   get('r89-provider').addEventListener('change', () => {
@@ -424,9 +427,6 @@
   }
   for(const k of Object.keys(draftFields))get('r88-draft-'+k).addEventListener('input',()=>{
     draftEdit++;draftStatus('Masukan berubah. Narasi usulan belum dinilai; simpan kembali bila diperlukan.')
-  })
-  for(const name of ['change','input'])get('r88-controls').addEventListener(name,()=>{
-    draftEdit++;draftStatus('Konteks berubah. Periksa kembali bukti sebelum menyimpan snapshot telaah.')
   })
   get('r88-draft-save').addEventListener('click',()=>{
     if(opening||runBusy||crosswalkBusy){draftStatus('Tunggu pemeriksaan aktif selesai.');return}
