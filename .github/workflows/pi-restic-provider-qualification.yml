@@ -71,8 +71,12 @@ jobs:
           $acl=Get-Acl $ops
           Set-Acl -LiteralPath $tenant -AclObject $acl
           'synthetic archive evidence'|Set-Content "$tenant\bundle.json"
-          $tick=(& powershell.exe -NoProfile -NonInteractive -File $script -CiFixtureRoot $root -Mode BackupTenant -TenantRoot $tenant|Out-String)
-          if($LASTEXITCODE -ne 0 -or ($tick|ConvertFrom-Json).state -ne 'TENANT_ARCHIVE_SNAPSHOT_OBSERVED'){throw 'PI_RESTIC_TICK_HOLD'}
+          'durable retry fixture'|Set-Content (Join-Path $tenant ('.continuation-'+('b'*64)+'.json'))
+          $mutex=[IO.File]::Open((Join-Path $tenant '.capacity.lock'),[IO.FileMode]::CreateNew,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+          try{
+            $tick=(& powershell.exe -NoProfile -NonInteractive -File $script -CiFixtureRoot $root -Mode BackupTenant -TenantRoot $tenant|Out-String)
+            if($LASTEXITCODE -ne 0 -or ($tick|ConvertFrom-Json).state -ne 'TENANT_ARCHIVE_SNAPSHOT_OBSERVED' -or ($tick|ConvertFrom-Json).files -ne 2){throw 'PI_RESTIC_TICK_HOLD'}
+          }finally{$mutex.Dispose()}
           Move-Item "$ops\restic-current-user.dpapi" "$ops\held-vault.dpapi"
           try{
             $ErrorActionPreference='Continue'
