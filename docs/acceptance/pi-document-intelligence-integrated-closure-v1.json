@@ -966,15 +966,15 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "499c492eec408a49c3061f210dcbb022f60d8398",
+    "source_candidate": "362a875b56c3397d05457bd22ad5d0b78a1af863",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
     "method": "EXACT_GIT_TREE_BLOB_DELTA_AGAINST_RECORDED_PRE_M01_SOURCE_AND_EXPLICIT_M01_OVERLAY",
     "counts": {
       "total": 50,
-      "known_m01_source_matches": 11,
-      "reconcile_replacement": 15,
+      "known_m01_source_matches": 9,
+      "reconcile_replacement": 17,
       "reconcile_addition": 22,
       "security_lock_verification": 2,
       "inherited_pre_m01_undeployed": 19
@@ -1257,21 +1257,21 @@
         "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
-        "target_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
-        "target_bytes": 4187,
-        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "target_git_blob": "5b24032ece47901c74b9b684fdd0cc5741123f41",
+        "target_bytes": 11973,
+        "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "RECHECK_REQUIRED"
       },
       {
         "path": "laravel/app/Services/Pi/Discovery/PublicationDiscoveryService.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "dded5c32f6e39d725849615a24d3ac47cf1a2ea9",
-        "target_git_blob": "dded5c32f6e39d725849615a24d3ac47cf1a2ea9",
-        "target_bytes": 17108,
-        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "target_git_blob": "bdb96e0aa04d8b20541d0147ffc7d684c3e45c14",
+        "target_bytes": 17606,
+        "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "RECHECK_REQUIRED"
       },
       {
         "path": "laravel/app/Services/Pi/Discovery/PublicationFrontier.php",
@@ -1529,7 +1529,7 @@
         "unknown_drift": 0,
         "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_APPROVED_WRITES"
       },
-      "current_candidate_pin_check": "PASS_CURRENT50_BOTH_OS_47609745707"
+      "current_candidate_pin_check": "PENDING_EXACT_CANDIDATE_CI"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
@@ -1628,7 +1628,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_NATIVE_TABLE_ARCHIVE_HOSTED_QUALIFIED_OWNER_RECHECK_REQUIRED",
+    "target_scope_revision": "50_FILE_PUBLIC_RECEIPT_INTAKE_SOURCE_CANDIDATE_UNQUALIFIED",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1992,12 +1992,11 @@
       }
     },
     "current_candidate": {
-      "state": "SOURCE_INTEGRATED_HOSTED_REGRESSION_PASS",
-      "source": "499c492eec408a49c3061f210dcbb022f60d8398",
-      "manifest": "6fb5d83515e6ccd2ec7ac059d4df7ffd4506be92",
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "362a875b56c3397d05457bd22ad5d0b78a1af863",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "receipt": "qualification/dlh-planning-20261206/native-table-archive-observation.json"
+      "prior_qualified_source": "499c492eec408a49c3061f210dcbb022f60d8398"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -4904,5 +4903,62 @@
     "logical_bytes": 11049779,
     "scope": "Real Renstra, retained-observation replay in disposable archive and logical backup/restore; not fresh full lexical re-extraction",
     "owner_runtime": "NOT_RUN"
+  },
+  "previous_50_scope_before_public_receipt_intake": {
+    "source_candidate": "499c492eec408a49c3061f210dcbb022f60d8398",
+    "counts": {
+      "total": 50,
+      "known_m01_source_matches": 11,
+      "reconcile_replacement": 15,
+      "reconcile_addition": 22,
+      "security_lock_verification": 2,
+      "inherited_pre_m01_undeployed": 19
+    },
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_HOSTED_REGRESSION_PASS",
+      "source": "499c492eec408a49c3061f210dcbb022f60d8398",
+      "manifest": "6fb5d83515e6ccd2ec7ac059d4df7ffd4506be92",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "receipt": "qualification/dlh-planning-20261206/native-table-archive-observation.json"
+    },
+    "target_scope_revision": "50_FILE_NATIVE_TABLE_ARCHIVE_HOSTED_QUALIFIED_OWNER_RECHECK_REQUIRED",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
+        "target_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
+        "target_bytes": 4187,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Discovery/PublicationDiscoveryService.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "dded5c32f6e39d725849615a24d3ac47cf1a2ea9",
+        "target_git_blob": "dded5c32f6e39d725849615a24d3ac47cf1a2ea9",
+        "target_bytes": 17108,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      }
+    ]
+  },
+  "public_source_receipt_intake_20261206": {
+    "source": "362a875b56c3397d05457bd22ad5d0b78a1af863",
+    "state": "SOURCE_IMPLEMENTED_NOT_QUALIFIED",
+    "scope": "Registered official seeds, direct verified catalogue occurrence or explicitly registered observed link; dynamically discovered and landing-only source classification not yet generalized.",
+    "original_reuse": "Server-only observation/hash/path verification of retained quarantine original, no network, no tenant write.",
+    "extraction_authorized": false,
+    "malware_privacy_restriction_review": "PENDING",
+    "tenant_archive_intake": "OPEN",
+    "real_source_qualification": "NOT_RUN",
+    "tests": "New synthetic positive and negative feature tests committed; results pending",
+    "production_admission": "DENIED",
+    "numeric_admission": 0,
+    "owner_runtime": "NOT_ACCESSED",
+    "prior_M01": "CLOSED_UNCHANGED"
   }
 }
