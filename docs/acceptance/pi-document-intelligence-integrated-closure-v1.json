@@ -970,7 +970,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "ab6cfe0fa8fa0932155b4cd747687db5fc0d5aca",
+    "source_candidate": "f466d53595b70c6d8287475fe520fe47de144222",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1038,8 +1038,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "57dc000aece72790999831eeceded341b2be4275",
-        "target_bytes": 65641,
+        "target_git_blob": "84d74cc3a0ab2ac589fd27d4d76ebd8188a1efbb",
+        "target_bytes": 71461,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1048,11 +1048,11 @@
         "path": "laravel/app/Services/Pi/Development/FullDocumentInventory.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "f54327d38c0d8408a3ae65daffcc1b4ad41714c3",
-        "target_git_blob": "c9b1887728adeebda8868aebd13127860c504edf",
-        "target_bytes": 8329,
+        "target_git_blob": "3b007b98df049a5e41c832573031753f6fedacc5",
+        "target_bytes": 9206,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "RECHECK_REQUIRED"
       },
       {
         "path": "laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php",
@@ -1331,8 +1331,8 @@
         "path": "laravel/config/pi.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
-        "target_git_blob": "ac064a4448f03ee2f741cb47465dfe5c5bdff3cf",
-        "target_bytes": 4375,
+        "target_git_blob": "50061827948fc889b8768c5cac771f024c2cf744",
+        "target_bytes": 4457,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1635,7 +1635,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_BOUNDED_MULTI_DOCUMENT_QUEUE_PENDING_CI",
+    "target_scope_revision": "50_FILE_QUALIFIED_ARCHIVE_AUTO_ADMISSION_AND_BOUNDED_NATIVE_PREFIX_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2000,10 +2000,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "ab6cfe0fa8fa0932155b4cd747687db5fc0d5aca",
+      "source": "f466d53595b70c6d8287475fe520fe47de144222",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_regression_head": "3a58771ad8ee0f0a4099d19903f6153f0856e2d8"
+      "prior_regression_head": "18a5ae96eaeb25fa5a5aa8ab4b6c5bdcce748c39"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -5613,6 +5613,81 @@
     "state": "SOURCE_IMPLEMENTED_PENDING_CI",
     "scope": "Owner-configured 1–4 already qualified anchors in one tenant; select least attempted ready document, stable tie break; skip exhausted, stale scan, changed worker and history-limit items; duplicate sources held, one bounded batch/tick, legacy single anchor retained; no global discovery queue or activation. Root search repeated per anchor, bounded but large archive optimization still required.",
     "tests": "Configuration and queue selection controls; existing real worker attempts one exact Tapteng source then independently observed Yogyakarta JDIH original if acquisition fails, both SHA-pinned; no repeated download of same provider in one run. Alternative OCR suitability not yet verified.",
+    "qualification": "PENDING",
+    "owner_runtime": "NOT_ACCESSED",
+    "scheduler_activation": "NOT_AUTHORIZED_NOT_PERFORMED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "previous_qualification": {
+      "head": "18a5ae96eaeb25fa5a5aa8ab4b6c5bdcce748c39",
+      "regression": "SUCCESS",
+      "regression_run": 47624569225,
+      "worker_run": 47624569145,
+      "job": 146003001919,
+      "worker": "FAILURE_NATIVE_FULL_READ_HOLD",
+      "observed": "Tapteng TRANSFER_TIMEOUT; Yogyakarta JDIH alternate exact retained sample SHA979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84 acquired; full extraction PI_RDI_EXTRACTOR_OR_PAGE_COUNT_HOLD, underlying reason not exposed. OCR/scheduler NOT_REACHED.",
+      "durable_run": 47624569136,
+      "durable_job": 146003001781,
+      "durable": "FAILURE_PI_JATENG_SOURCE_TABLE_HOLD",
+      "durable_observed": "Provincial HTTP response parsed without tables; not evidence of regression in semantic parser. Do not convert to acceptance PASS."
+    }
+  },
+  "previous_50_scope_before_sparse_auto_admission": {
+    "source_candidate": "ab6cfe0fa8fa0932155b4cd747687db5fc0d5aca",
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "ab6cfe0fa8fa0932155b4cd747687db5fc0d5aca",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_regression_head": "3a58771ad8ee0f0a4099d19903f6153f0856e2d8"
+    },
+    "target_scope_revision": "50_FILE_BOUNDED_MULTI_DOCUMENT_QUEUE_PENDING_CI",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "57dc000aece72790999831eeceded341b2be4275",
+        "target_bytes": 65641,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/FullDocumentInventory.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "f54327d38c0d8408a3ae65daffcc1b4ad41714c3",
+        "target_git_blob": "c9b1887728adeebda8868aebd13127860c504edf",
+        "target_bytes": 8329,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/config/pi.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
+        "target_git_blob": "ac064a4448f03ee2f741cb47465dfe5c5bdff3cf",
+        "target_bytes": 4375,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      }
+    ],
+    "regression_head": "18a5ae96eaeb25fa5a5aa8ab4b6c5bdcce748c39",
+    "regression_run": 47624569225,
+    "real_worker_run": 47624569145,
+    "real_worker": "NATIVE_FULL_READ_HOLD_AFTER_EXACT_YOGYAKARTA_FALLBACK",
+    "durable_run": 47624569136,
+    "durable": "JATENG_SOURCE_TABLE_HOLD",
+    "seven_workflows": "SUCCESS"
+  },
+  "retained_sparse_auto_admission_20261206": {
+    "source": "f466d53595b70c6d8287475fe520fe47de144222",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Optional automatic admission of already qualified sparse lineages in explicitly configured existing tenant only; disabled by default, incompatible with explicit anchors; compact bounded manifest index once per queue assessment; group exact source SHA, hold duplicate initial qualification or fork, resolve validated latest bundle, no raw original parsing or cross-tenant scan. Existing one bounded batch per tick, capacity lock, approval, pins, scan freshness. Search bound512 manifests/256MiB retained; no global scale claim.",
+    "native_prefix": "Bound explicit full extraction stdout/stderr and process lifetime, preserve typed hold reason; on specific extraction/line/page limit holds and >20 physical pages, retain first20 pages using same explicit extractor and exact source pin, with full denominator and sample scope, never admit partial catalogue into sparse full-document queue. No native continuation beyond prefix yet.",
+    "tests": "Auto vs explicit conflict, raw original excluded, partial prefix rejected by full sparse planner; hosted real qualification exercises automatic discovery rather than configured anchor, retains prefix metadata if sparse not qualified. Pending.",
     "qualification": "PENDING",
     "owner_runtime": "NOT_ACCESSED",
     "scheduler_activation": "NOT_AUTHORIZED_NOT_PERFORMED",
