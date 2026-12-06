@@ -212,11 +212,11 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "DISCOVERY_RETENTION_REAL_47645013469_AND_REGRESSION_47645054102_SUCCESS",
+    "source_qualification": "SCAN_RENEWAL_DURABLE_RETRY_PRIOR_PASS; NATIVE_VISUAL_BRIDGE_PENDING_CI",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
-    "owner_operational": "READ_ONLY_OBSERVED_WORKER_NOT_LISTENING_ACL_POLICY_SCAN_DR_OPEN",
+    "owner_operational": "OWNER_SHELL_BINDING_HOLD; LISTENER_8820_LAST_OBSERVED_PID14052; EFFECTIVE_ACL_POLICY_INDEPENDENT_DR_OPEN",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -249,11 +249,12 @@
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
-    "autonomous_recovery": "REAL_FRONTIER_RETENTION_AND_QUALIFICATION_PASS_SCOPED; OWNER_RECURRENCE_OPEN"
+    "autonomous_recovery": "DURABLE_RETRY_PRIOR_PASS; PAGE_SCOPED_VISUAL_CONTINUATION_PENDING_CI"
   },
   "next_critical_path": [
-    "Complete approved immutable scan renewal and native-to-visual continuation, focused recurring failure isolation and archive scale controls.",
-    "Owner preflight, approved worker/storage/independent recovery, explicitly authorized protected cutover and actual operational acceptance."
+    "Verify exact source candidate regression and real native-window OCR qualification; resolve defects without rerunning unaffected corpus.",
+    "Scale archive index and bounded historical discovery catch-up; verify multi-document recurrence/fairness, no reprocessing.",
+    "Owner effective worker binding/ACL/isolation, policy, independent encrypted recovery, authorized protected cutover and operational acceptance."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -983,7 +984,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "2def34666d19bb6af8b816d323adadd388ea41bc",
+    "source_candidate": "e9755353158a493271b3436978a9e583e00ac6ae",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1051,8 +1052,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "6c8b73110240c5744897ce03006b2108f3ea0175",
-        "target_bytes": 122347,
+        "target_git_blob": "f22270b4ef9a84118512fe2d61272bf9e62cbc0f",
+        "target_bytes": 138130,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1224,8 +1225,8 @@
         "path": "laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "c123944d39c2aef22894757ad912820e60dcd12a",
-        "target_bytes": 18414,
+        "target_git_blob": "9900b6afc62733ca0ac2ee384a358dd1ad15e30d",
+        "target_bytes": 19412,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": true,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1344,8 +1345,8 @@
         "path": "laravel/config/pi.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
-        "target_git_blob": "fc071ea2e002b034cfc76215100b27b271ae528c",
-        "target_bytes": 6317,
+        "target_git_blob": "15aad14503359d84812c180724248d7948d71c0d",
+        "target_bytes": 6508,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1648,7 +1649,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_DISCOVERY_RETENTION_BRIDGE_HOSTED_REGRESSION_PASS",
+    "target_scope_revision": "50_FILE_NATIVE_WINDOW_VISUAL_BRIDGE_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2012,14 +2013,13 @@
       }
     },
     "current_candidate": {
-      "state": "BOUNDED_SOURCE_QUALIFIED_OWNER_GATES_OPEN",
-      "source": "2def34666d19bb6af8b816d323adadd388ea41bc",
+      "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+      "source": "e9755353158a493271b3436978a9e583e00ac6ae",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "1b95bf6ac5f5576ac1a2bccf698cea4a1628849d",
-      "regression_run": 47647585607,
-      "qualified_head": "bcd0800827b7471ffccf60476aaed8b3723eaecc",
-      "real_worker_run": 47647438761
+      "prior_qualified_head": "bcd0800827b7471ffccf60476aaed8b3723eaecc",
+      "prior_regression_run": 47647585607,
+      "prior_real_worker_run": 47647438761
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -6155,5 +6155,15 @@
       "package_parity": "PASS",
       "owner_runtime": "NOT_RUN"
     }
+  },
+  "native_window_visual_bridge_20261206": {
+    "source": "e9755353158a493271b3436978a9e583e00ac6ae",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Existing sparse planner explicit bounded prefix/window route with absolute page identity and unchanged default full-document gate; existing auto-admit sparse scheduler opt-in integrates native prefix candidates with full-native sparse candidates. One page per tick from validated observed native pages, durable per-page retry key, skip cooldown/terminal page, scan renewal via existing approval, immutable page sidecar with source/native observation and exact historical scan receipt/time, worker pins, verified candidate metadata only, no original duplication. Backup/restore copies validated sidecars after native and scan evidence; exact duplicates reused and conflicts held. No new dependency or DB schema.",
+    "qa": "Targeted unit absolute page range/full-document denial; existing real worker prioritizes official Yogyakarta sample, tests scheduled OCR, later window where available, no repeat, unobserved page rejection, hash tamper and logical restore. Source CI not yet observed.",
+    "limits": "One page per tick; native/visual traversal and 256MiB bounds retained; no full document coverage, broad multi-document recurrence, owner binding, operational or numeric/production admission.",
+    "prior_qualified_receipt": "qualification/core-completion-20261205/operations/scan-renewal-durable-retry-final-20261206.json",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }

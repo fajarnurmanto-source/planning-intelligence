@@ -1,3 +1,9 @@
+# Active checkpoint — native-window to visual page bridge, 6 December 2026 WIB
+
+Starting ae7460eba6ebc3669b896eddc9bac55fbd7d503d verified PR81 draft; retained prior scan renewal47646665980, durable retry47647438761, regression47647585607 and owner shell HOLD. Source e9755353158a493271b3436978a9e583e00ac6ae: explicit bounded native prefix/window routing with absolute physical pages, unchanged full-document gate; existing sparse auto-admit opt-in accepts prefix lineages alongside full-native sparse lineages, one observed visual-review page per tick, durable per-page retry and existing scan renewal, no original duplication. Immutable per-page sidecar binds exact native observation, source, historical scan receipt/time and pinned visual workers. Replay metadata only, no semantic/numeric/production promotion. Backup/restore includes exact native/scan/visual receipts, conflict and tamper HOLD; QA prioritizes actual Yogyakarta and asserts scheduler, later window when available, no rerun, unobserved page and hash tamper controls. 50 product pins reconciled. Qualification pending; no claim new real OCR PASS. Owner service binding not accessible, no runtime mutation or merge. Remaining archive indexing/scale and historical discovery catch-up, broader multi-document recurrence, owner security/storage/independent recovery and authorized cutover. M01 CLOSED; M02–M05 PARTIAL; M09 BLOCKED; production DENIED.
+
+---
+
 # Active checkpoint — immutable scan renewal and durable retry, 6 December 2026 WIB
 
 Starting3d2a66d237b67f0bfacfe445be8d011743a3654d verified and fast-forwarded; prior M01 closure,364-test baseline and qualified Poppler26.12/Tesseract5.5.5 exact54-package327-file closure preserved. Current functional candidate bcd0800827b7471ffccf60476aaed8b3723eaecc on codex/pi-core-w1-document-intelligence; PR81 remains draft; no merge/cutover/owner activation.
