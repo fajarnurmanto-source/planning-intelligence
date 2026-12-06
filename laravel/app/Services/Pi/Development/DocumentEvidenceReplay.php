@@ -501,7 +501,9 @@ final class DocumentEvidenceReplay
         if(($base['state']??null)!=='QUARANTINED_ORIGINAL_VERIFIED'||!isset($q['sparse_recovery']))
             throw new RuntimeException('PI_ARCHIVE_SPARSE_RESUME_PARENT_HOLD');
         $dir=dirname($this->archivePath($root,$anchor));
-        $candidates=[$anchor=>['view'=>$base,'ancestors'=>array_column($q['sparse_continuations']??[],'predecessor_bundle_id')]];
+        $ancestors=array_column($q['sparse_continuations']??[],'predecessor_bundle_id');
+        $lineageRoot=$ancestors[0]??$anchor;
+        $candidates=[$anchor=>['view'=>$base,'ancestors'=>$ancestors]];
         $count=0;$bytes=0;
         foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
             if($entry->isLink())throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_PATH_HOLD');
@@ -524,7 +526,9 @@ final class DocumentEvidenceReplay
             $chain=$b['qualification']['sparse_continuations']??[];
             if(!is_array($chain)||!array_is_list($chain))throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
             $ancestors=array_column($chain,'predecessor_bundle_id');
-            if(!in_array($anchor,$ancestors,true))continue;
+            // Consider siblings from the same initial qualification as well.
+            // A caller holding one side of a fork must not extend it silently.
+            if(($ancestors[0]??$id)!==$lineageRoot)continue;
             $view=$this->inspectDocument($root,$id);
             $candidates[$id]=['view'=>$view,'ancestors'=>$ancestors];
         }
