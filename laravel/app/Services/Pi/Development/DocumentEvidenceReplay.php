@@ -178,11 +178,15 @@ final class DocumentEvidenceReplay
         return $root;
     }
 
-    private function archiveUsage(string $root):array
+    private function archiveUsage(string $root,?int $stopAbove=null):array
     {
         if(is_link($root)||!is_dir($root)||($canonical=realpath($root))===false)
             throw new RuntimeException('PI_ARCHIVE_CAPACITY_ROOT_HOLD');
         $normalize=static fn(string $p):string=>DIRECTORY_SEPARATOR==='\\'?strtolower(str_replace('\\','/',$p)):$p;
+        // Fresh filesystem observations on every admission; never use the
+        // routing cache for quota arithmetic. Stream directories and reject as
+        // soon as the exact observed lower bound proves a write impossible.
+        clearstatcache(true);
         $stack=[[$canonical,0]];$bytes=0;$entries=0;$files=0;
         while($stack){
             [$dir,$depth]=array_pop($stack);
@@ -200,6 +204,8 @@ final class DocumentEvidenceReplay
                 $size=filesize($path);
                 if(!is_int($size)||$size<0||$size>PHP_INT_MAX-$bytes)throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
                 $bytes+=$size;$files++;
+                if($stopAbove!==null&&$bytes>$stopAbove)
+                    throw new RuntimeException('PI_ARCHIVE_CAPACITY_LIMIT_HOLD');
             }
         }
         return ['logical_bytes'=>$bytes,'file_count'=>$files,'entry_count'=>$entries];
@@ -244,13 +250,14 @@ final class DocumentEvidenceReplay
             $this->privateFile($lock);
             if(!flock($fp,LOCK_EX|LOCK_NB))throw new RuntimeException('PI_ARCHIVE_CAPACITY_BUSY_HOLD');
             $reserve=function(int $additional)use($root,$limit):void{
-                $usage=$this->archiveUsage($root);
-                $used=$usage['logical_bytes'];
-                if($additional<0||$used>$limit||$additional>$limit-$used)
+                if($additional<0||$additional>$limit)
                     throw new RuntimeException('PI_ARCHIVE_CAPACITY_LIMIT_HOLD');
                 $free=disk_free_space($root);
                 if($free===false||$free<$additional)
                     throw new RuntimeException('PI_ARCHIVE_VOLUME_HEADROOM_HOLD');
+                // Only a refusal may short-circuit. Successful admission still
+                // enumerates every entry and validates path/type/size.
+                $this->archiveUsage($root,$limit-$additional);
             };
             $reserve($initialBytes);
             $result=$operation($reserve);
@@ -1692,18 +1699,16 @@ final class DocumentEvidenceReplay
                         if(is_string($b['observation_receipt_path']??null))$retained[$b['observation_receipt_path']]=$id;
                     }
                 }
-                ksort($raw,SORT_STRING);
+                ksort($raw,SORT_STRING);$completed=[];
                 foreach($raw as $sha=>$ids){
                     // Verify an existing qualified result before treating it as done.
                     // A corrupt or competing qualification must not be overwritten.
                     if(isset($qualified[$sha])){
-                        try{
-                            foreach($qualified[$sha] as $id)$this->inspectDocument($root,$id);
-                            $observed[]=['source_sha256'=>$sha,'state'=>'ALREADY_QUALIFIED'];
-                        }catch(RuntimeException|\JsonException $e){
-                            $observed[]=['source_sha256'=>$sha,'state'=>'HOLD','reason'=>'PI_ARCHIVE_QUALIFICATION_EXISTING_RESULT_HOLD'];
-                        }
-                        continue;
+                        // Do not claim verified completion here; defer the
+                        // independent completed-lineage scrub until no ready
+                        // qualification remains. A large completed archive
+                        // must not precede every new document with a full replay.
+                        $completed[$sha]=$qualified[$sha];continue;
                     }
                     sort($ids,SORT_STRING);$parent=$ids[0];
                     $key='pi:retained-qualification:'.hash('sha256',$tenant."\0".$sha);
@@ -1733,6 +1738,15 @@ final class DocumentEvidenceReplay
                     }
                     return $base+$out+['source_sha256'=>$sha,'queue'=>$observed];
                 }
+                foreach($completed as $sha=>$ids){
+                    try{
+                        foreach($ids as $id)$this->inspectDocument($root,$id);
+                        $observed[]=['source_sha256'=>$sha,'state'=>'ALREADY_QUALIFIED'];
+                    }catch(RuntimeException|\JsonException $e){
+                        $observed[]=['source_sha256'=>$sha,'state'=>'HOLD','reason'=>'PI_ARCHIVE_QUALIFICATION_EXISTING_RESULT_HOLD'];
+                    }
+                }
+                usort($observed,static fn($a,$b)=>strcmp($a['source_sha256'],$b['source_sha256']));
                 // Existing ready qualification has priority. When it is idle,
                 // resume retained intake from successful discovery checkpoints.
                 $intake=$this->retainDiscoveredOriginalTick($root,$tenant,$retained,$raw,$reserve);
@@ -2114,7 +2128,8 @@ final class DocumentEvidenceReplay
         $source=array_column($snapshot['records'],null,'page');$existing=array_column($target['records'],null,'page');
         foreach(array_intersect_key($source,$existing) as $page=>$record)if($existing[$page]!==$record)
             throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_BACKUP_CONFLICT_HOLD');
-        $pending=array_diff_key($source,$existing);$reserve(array_sum(array_column($pending,'bytes')));
+        $pending=array_diff_key($source,$existing);
+        if($pending)$reserve(array_sum(array_column($pending,'bytes')));
         $src=dirname($this->archivePath($sourceRoot,$id)).DIRECTORY_SEPARATOR.'.native-visual-'.$id;
         $dst=dirname($this->archivePath($destinationRoot,$id)).DIRECTORY_SEPARATOR.'.native-visual-'.$id;
         foreach($pending as $record){
@@ -2140,7 +2155,7 @@ final class DocumentEvidenceReplay
         if(array_slice($target,0,$common)!==array_slice($source,0,$common))
             throw new RuntimeException('PI_ARCHIVE_SCAN_BACKUP_CONFLICT_HOLD');
         $pending=array_slice($source,count($target));
-        $reserve(array_sum(array_column($pending,'bytes')));
+        if($pending)$reserve(array_sum(array_column($pending,'bytes')));
         $anchor=$snapshot['qualification_anchor'];
         $src=dirname($this->archivePath($sourceRoot,$id)).DIRECTORY_SEPARATOR.'.scan-renewals-'.$anchor;
         $dst=dirname($this->archivePath($destinationRoot,$id)).DIRECTORY_SEPARATOR.'.scan-renewals-'.$anchor;

@@ -45,6 +45,32 @@ final class DocumentEvidenceArchiveTest extends TestCase
   catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_INDEX_BUILD_PENDING',$e->getMessage());}
   self::assertCount(514,$read());
  }
+ public function test_capacity_streaming_refusal_and_live_recheck_never_use_routing_cache():void {
+  $this->setupArchive();$s=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+  $root=$s->tenantArchiveRoot('QA-CAPACITY-STREAM',false,true);
+  config(['pi.document_evidence.archive_index_enabled'=>true]);
+  mkdir($root.DIRECTORY_SEPARATOR.'.stage-forensic',0700);
+  $file=$root.DIRECTORY_SEPARATOR.'.stage-forensic'.DIRECTORY_SEPARATOR.'original.bin';
+  file_put_contents($file,str_repeat('x',1024));
+  $walk=new \ReflectionMethod($s,'archiveUsage');
+  try{$walk->invoke($s,$root,1023);self::fail('lower bound must reject');}
+  catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_CAPACITY_LIMIT_HOLD',$e->getMessage());}
+  self::assertSame(1024,$s->archiveCapacityStatus($root,1024,80)['logical_bytes']);
+  try{
+   $s->withArchiveCapacity($root,2048,80,0,static function($reserve)use($file):array{
+    $reserve(1024);
+    // Controlled out-of-band growth inside the same callback. A cached or
+    // cumulative estimate would miss this; the next positive reservation
+    // must see actual bytes, including forensic data.
+    file_put_contents($file,str_repeat('y',1500));
+    $reserve(1024);return ['unexpected'=>true];
+   });self::fail('live quota recheck must reject');
+  }catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_CAPACITY_LIMIT_HOLD',$e->getMessage());}
+  self::assertSame(1500,$s->archiveCapacityStatus($root,2048,80)['logical_bytes']);
+  self::assertSame(str_repeat('y',1500),file_get_contents($file));
+  $r=$s->withArchiveCapacity($root,2048,80,0,static fn($reserve)=>['state'=>'NO_WRITE']);
+  self::assertSame(1500,$r['capacity']['logical_bytes']);
+ }
  public function test_shared_capacity_wait_does_not_consume_durable_retry_and_missing_completion_is_not_ready():void {
   $this->setupArchive();$s=new \App\Services\Pi\Development\DocumentEvidenceReplay;
   $tenant='QA-RECOVERY';$s->tenantArchiveRoot($tenant,false,true);
