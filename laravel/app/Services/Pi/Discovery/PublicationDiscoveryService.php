@@ -137,14 +137,22 @@ final class PublicationDiscoveryService
                         if($r['size']>8000000)throw new \RuntimeException('LANDING_PAGE_SIZE_LIMIT');
                         $html=stream_get_contents($spool);
                         if(!is_string($html)||strlen($html)!==$r['size'])throw new \RuntimeException('SPOOL_READ_HOLD');
+                        $links=$this->parser->landingPdfLinks($html,$r['final_url'],$allowed);
+                        unset($links[$item['url']]);
+                        if(!$links)throw new \RuntimeException('LANDING_PAGE_NO_QUALIFIED_PDF');
+                        $result=['state'=>'LANDING_PAGE_RESOLVED_CANDIDATES','count'=>count($links),'sha256'=>$r['sha256'],
+                            'size'=>$r['size'],'final_url'=>$r['final_url'],'redirect_trail'=>$r['redirect_trail'],
+                            'links'=>$links,'landing_provenance'=>array_values($item['provenance'])];
+                        // Persist the exact observed links before publishing children. A later
+                        // intake can verify this chain without the frontier or another download.
+                        $landingReceipt=$this->catalogue->persistObservation($seed['id'],$key,$item,$result,$now,$disk);
                         $found=0;
-                        foreach($this->parser->landingPdfLinks($html,$r['final_url'],$allowed) as $pdfUrl=>$element){
+                        foreach($links as $pdfUrl=>$element){
                             try{$this->http->host($pdfUrl,$allowed);}catch(\RuntimeException){continue;}
                             if($pdfUrl===$item['url'])continue;
-                            $this->frontier->enqueue($next,'DOCUMENT',$pdfUrl,['parent_url'=>$item['url'],'landing_page_sha256'=>$r['sha256'],'link_element'=>$element,'parent_provenance'=>array_keys($item['provenance'])],$item['depth']+1);$found++;
+                            $this->frontier->enqueue($next,'DOCUMENT',$pdfUrl,['parent_url'=>$item['url'],'landing_page_sha256'=>$r['sha256'],'link_element'=>$element,'landing_receipt_path'=>$landingReceipt],$item['depth']+1);$found++;
                         }
                         if(!$found)throw new \RuntimeException('LANDING_PAGE_NO_QUALIFIED_PDF');
-                        $result=['state'=>'LANDING_PAGE_RESOLVED_CANDIDATES','count'=>$found,'sha256'=>$r['sha256'],'final_url'=>$r['final_url']];
                     }else{
                         $head=fread($spool,5);
                         if(fseek($spool,max(0,$r['size']-2048),SEEK_SET)!==0)throw new \RuntimeException('SPOOL_SEEK_HOLD');

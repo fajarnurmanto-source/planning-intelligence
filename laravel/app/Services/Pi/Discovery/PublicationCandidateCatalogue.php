@@ -47,15 +47,17 @@ final class PublicationCandidateCatalogue
 
     /** Scoped public-use classification, not permission to extract or publish quarantined bytes.
      * Registered publishers and receipt-bound national navigation sources qualify.
-     * Unknown or landing-only sources remain held.
+     * Landing links require a bounded immutable chain to the exact catalogue occurrence.
      */
     public function publicSourcePolicy(string $seedId,array $item,array $result,\Illuminate\Contracts\Filesystem\Filesystem $disk):?array
     {
         try{
+            $occurrence=$this->publicOccurrence($seedId,$item,$disk);
+            $sourceItem=$occurrence['item'];
             $registry=new OfficialSourceRegistry;
             $dynamic=null;
             if(preg_match('/\Anational-\d{2,4}-[a-f0-9]{24}\z/D',$seedId)){
-                $dynamic=$this->navigationPublicSeed($seedId,$item,$disk,$registry);
+                $dynamic=$this->navigationPublicSeed($seedId,$sourceItem,$disk,$registry);
                 if($dynamic===null)return null;
                 $seed=$dynamic;
             }else $seed=$registry->get($seedId);
@@ -77,9 +79,13 @@ final class PublicationCandidateCatalogue
                 $officialHost($hop['url']);
                 if($i===count($trail)-1?($hop['status']??null)!==200:!in_array($hop['status']??null,[301,302,303,307,308],true))return null;
             }
+            foreach($occurrence['landings'] as $landing){
+                foreach($landing['redirect_trail'] as $hop)$officialHost($hop['url']);
+                $officialHost($landing['child_url']);
+            }
             $basis=[];
             $restricted=static fn(string $label):bool=>(bool)preg_match('/\b(?:rahasia|confidential|restricted|dikecualikan|data pribadi|internal only|terbatas|not for distribution)\b/iu',$label);
-            foreach($item['provenance']??[] as $p){
+            foreach($sourceItem['provenance']??[] as $p){
                 if(!is_array($p))return null;
                 if($restricted((string)($p['label']??'')))return null;
                 if(isset($p['catalogue_receipt_path'])){
@@ -92,7 +98,7 @@ final class PublicationCandidateCatalogue
                             'navigation_receipt_path'=>$seed['navigation_receipt_path'],
                             'jurisdiction_code'=>$seed['jurisdiction_code'],'portal_url'=>$seed['portal_url']]))continue;
                     foreach($receipt['candidates']??[] as $candidate){
-                        if(($candidate['url']??null)!==$url||($candidate['id']??null)!==($p['id']??null)
+                        if(($candidate['url']??null)!==$sourceItem['url']||($candidate['id']??null)!==($p['id']??null)
                             ||($candidate['label']??null)!==($p['label']??null)
                             ||($candidate['state']??null)!=='PUBLIC_LINK_FOUND'
                             ||($candidate['index_sha256']??null)!==($receipt['index_sha256']??null))continue;
@@ -105,7 +111,7 @@ final class PublicationCandidateCatalogue
                     }
                 }elseif(($p['discovery_method']??null)==='EXPLICIT_OBSERVED_OFFICIAL_LINK'){
                     foreach($seed['observed_documents']??[] as $v){
-                        if($v['url']!==$url||($p['label']??null)!==$v['label']
+                        if($v['url']!==$sourceItem['url']||($p['label']??null)!==$v['label']
                             ||($p['publisher_reference']??null)!==$v['publisher_reference'])continue;
                         $officialHost($v['publisher_reference']);
                         $basis[]=['kind'=>'REGISTERED_OFFICIAL_LINK','label'=>$v['label'],'index_url'=>$v['publisher_reference']];
@@ -113,12 +119,55 @@ final class PublicationCandidateCatalogue
                 }
             }
             if(!$basis)return null;
+            if($occurrence['landings'])$basis[]=['kind'=>'OFFICIAL_LANDING_CHAIN','observations'=>$occurrence['landings']];
             return ['classification'=>'PUBLIC_OFFICIAL_INTERNAL_USE','seed_id'=>$seedId,'jurisdiction'=>$seed['jurisdiction'],
                 'url'=>$url,'final_url'=>$result['final_url'],'source_sha256'=>strtoupper($result['sha256']),
                 'basis'=>$basis,'manual_rights_review_required_for_internal_use'=>false,
                 'document_stage'=>'UNVERIFIED_PUBLIC_COPY','malware_privacy_restriction_review'=>'PENDING',
                 'extraction_authorized'=>false,'production_admission'=>'DENIED'];
         }catch(\RuntimeException|\InvalidArgumentException|\JsonException $e){return null;}
+    }
+
+    /** Resolve only hash-bound observed links, never caller claims or mutable parent IDs. */
+    private function publicOccurrence(string $seed,array $item,\Illuminate\Contracts\Filesystem\Filesystem $disk):array
+    {
+        $landings=[];$seen=[];
+        while(true){
+            $provenance=array_values($item['provenance']??[]);
+            $landing=array_values(array_filter($provenance,static fn($p)=>is_array($p)&&isset($p['parent_url'])));
+            if(!$landing)return ['item'=>$item,'landings'=>$landings];
+            // Ambiguous or mixed lineage is held instead of choosing a favourable parent.
+            if(count($provenance)!==1||count($landings)>=3)throw new \RuntimeException('PUBLIC_LANDING_LINEAGE_HOLD');
+            $p=$landing[0];$path=$p['landing_receipt_path']??'';
+            if(!is_string($path)||!preg_match('~\Api/discovery/observations/([a-f0-9]{64})\.json\z~D',$path,$m)
+                ||isset($seen[$path])||!$disk->exists($path))throw new \RuntimeException('PUBLIC_LANDING_RECEIPT_HOLD');
+            $seen[$path]=true;$raw=$disk->get($path);
+            if(!is_string($raw)||strlen($raw)>2000000||!hash_equals($m[1],hash('sha256',$raw)))throw new \RuntimeException('PUBLIC_LANDING_HASH_HOLD');
+            $receipt=json_decode($raw,true,64,JSON_THROW_ON_ERROR);$r=$receipt['result']??[];
+            $parent=$p['parent_url'];$child=$item['url']??null;
+            if(!is_string($parent)||($receipt['schema']??null)!=='PI_PUBLICATION_OBSERVATION_V1'
+                ||($receipt['seed_id']??null)!==$seed||($receipt['kind']??null)!=='DOCUMENT'
+                ||($receipt['url']??null)!==$parent||($receipt['item_id']??null)!==hash('sha256','DOCUMENT'."\0".$parent)
+                ||($receipt['production_admission']??null)!=='DENIED'||($r['state']??null)!=='LANDING_PAGE_RESOLVED_CANDIDATES'
+                ||!preg_match('/\A[a-f0-9]{64}\z/D',$r['sha256']??'')||($r['sha256']??null)!==($p['landing_page_sha256']??null)
+                ||!is_int($r['size']??null)||$r['size']<1||$r['size']>8000000
+                ||!is_array($r['links']??null)||count($r['links'])<1||count($r['links'])>16||($r['count']??null)!==count($r['links'])
+                ||!is_string($child)||($r['links'][$child]??null)!==($p['link_element']??null)
+                ||!in_array($p['link_element']??null,['a','iframe','embed','object'],true)
+                ||!is_array($r['landing_provenance']??null))throw new \RuntimeException('PUBLIC_LANDING_BINDING_HOLD');
+            $trail=$r['redirect_trail']??[];
+            if(!is_array($trail)||!array_is_list($trail)||count($trail)<1||count($trail)>4
+                ||($trail[0]['url']??null)!==$parent||($trail[count($trail)-1]['url']??null)!==($r['final_url']??null))
+                throw new \RuntimeException('PUBLIC_LANDING_REDIRECT_HOLD');
+            foreach($trail as $i=>$hop){
+                if(!is_array($hop)||!is_string($hop['url']??null)
+                    ||($i===count($trail)-1?($hop['status']??null)!==200:!in_array($hop['status']??null,[301,302,303,307,308],true)))
+                    throw new \RuntimeException('PUBLIC_LANDING_REDIRECT_HOLD');
+            }
+            $landings[]=['observation_receipt_path'=>$path,'parent_url'=>$parent,'child_url'=>$child,
+                'landing_page_sha256'=>$r['sha256'],'link_element'=>$p['link_element'],'redirect_trail'=>$trail];
+            $item=['kind'=>'DOCUMENT','url'=>$parent,'provenance'=>$r['landing_provenance']];
+        }
     }
 
     /** Revalidate immutable directory and portal receipts using the existing

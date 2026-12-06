@@ -73,5 +73,6 @@ jobs:
           path: |
             qualification/dlh-planning-20261206/acquisition-receipt.json
             qualification/dlh-planning-20261206/archive-native-receipt.json
+            qualification/dlh-planning-20261206/adjacent-review/
           retention-days: 7
           if-no-files-found: warn

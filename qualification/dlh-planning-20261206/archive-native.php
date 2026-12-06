@@ -39,6 +39,24 @@ $receipt=['schema'=>'PI_DLH_ARCHIVE_NATIVE_TABLE_QUALIFICATION_V1','source_sha25
 // Independent adjacent-page diagnostic, not a ground-truth continuation claim.
 $adjacent=['state'=>'NOT_RUN','pages'=>[100,101,102],'attempts'=>[],'independent_reference'=>'NOT_ESTABLISHED'];
 try{
+    // Retain bounded QA previews and native coordinates for independent inspection.
+    // Reuse this exact already-acquired original and the maintained isolated renderer.
+    $review=__DIR__.'/adjacent-review';
+    if(file_exists($review)||is_link($review)||!mkdir($review,0700))throw new RuntimeException('QA_REVIEW_PATH_HOLD');
+    $inventory=(new \App\Services\Pi\Development\PdfCoordinateEvidence)->read($file,$sha,124,100,102);
+    $preview=[];
+    foreach([100,101,102] as $page){
+        $p=new \Symfony\Component\Process\Process(['pdftoppm','-f',(string)$page,'-l',(string)$page,'-scale-to','1600','-singlefile','-png',$file]);
+        $p->setTimeout(45);$p->mustRun();$raw=$p->getOutput();
+        if(strlen($raw)>4000000||!str_starts_with($raw,"\x89PNG\r\n\x1a\n"))throw new RuntimeException('QA_REVIEW_RASTER_HOLD');
+        $name='page'.$page.'.png';
+        if(file_put_contents($review.'/'.$name,$raw,LOCK_EX)!==strlen($raw))throw new RuntimeException('QA_REVIEW_WRITE_HOLD');
+        $preview[]=['page'=>$page,'file'=>$name,'sha256'=>strtoupper(hash('sha256',$raw))];
+    }
+    if(strtoupper(hash_file('sha256',$file))!==$sha)throw new RuntimeException('QA_REVIEW_SOURCE_DRIFT_HOLD');
+    $reviewReceipt=['source_sha256'=>$sha,'physical_pages'=>124,'previews'=>$preview,'native'=>$inventory,
+        'scope'=>'ACTUAL_ADJACENT_PAGE_REVIEW_NOT_INDEPENDENT_REFERENCE','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    file_put_contents($review.'/inventory.json',json_encode($reviewReceipt,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE),LOCK_EX);
     $views=iterator_to_array((new \App\Services\Pi\Development\UniversalNativeDocumentAcquisition)
         ->pdfPages('DLH-RENSTRA',$file,$sha,124,100,102,0,[],false,false,[100,101,102]),false);
     $tables=[];foreach($views as $v){

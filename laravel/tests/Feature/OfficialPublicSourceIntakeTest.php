@@ -127,8 +127,45 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         $result['public_source_policy']=$policy;$result['public_source_provenance']=[$p];
         $observation=$c->persistObservation($id,hash('sha256','DOCUMENT'."\0".$url),$item,$result,1796500000,$disk);
         self::assertSame($sha,$c->verifiedPublicOriginal($observation,$disk)['sha256']);
+        // A dynamic publisher may serve an HTML viewer at the catalogue URL.
+        // Freeze observed passive links, then validate intake with no frontier/network.
+        $childUrl='https://bantulkab.go.id/resource/apbd.pdf';
+        $html='<iframe src="'.$childUrl.'"></iframe>';
+        $landing=['state'=>'LANDING_PAGE_RESOLVED_CANDIDATES','count'=>1,'sha256'=>hash('sha256',$html),
+            'size'=>strlen($html),'final_url'=>$url,'redirect_trail'=>[['url'=>$url,'status'=>200]],
+            'links'=>(new OfficialIndexParser)->landingPdfLinks($html,$url,['bantulkab.go.id']),
+            'landing_provenance'=>[$p]];
+        $lp=$c->persistObservation($id,hash('sha256','DOCUMENT'."\0".$url),$item,$landing,1796500001,$disk);
+        $child=['kind'=>'DOCUMENT','url'=>$childUrl,'provenance'=>[['parent_url'=>$url,
+            'landing_page_sha256'=>$landing['sha256'],'link_element'=>'iframe','landing_receipt_path'=>$lp]]];
+        $childResult=array_replace($result,['final_url'=>$childUrl,'redirect_trail'=>[['url'=>$childUrl,'status'=>200]]]);
+        unset($childResult['public_source_policy'],$childResult['public_source_provenance']);
+        $childPolicy=$c->publicSourcePolicy($id,$child,$childResult,$disk);
+        self::assertSame('PUBLIC_OFFICIAL_INTERNAL_USE',$childPolicy['classification']);
+        self::assertSame($receipt['navigation_binding'],$childPolicy['basis'][0]['navigation_binding']);
+        self::assertSame('OFFICIAL_LANDING_CHAIN',$childPolicy['basis'][1]['kind']);
+        self::assertFalse($childPolicy['extraction_authorized']);
+        $childResult['public_source_policy']=$childPolicy;$childResult['public_source_provenance']=$child['provenance'];
+        $cp=$c->persistObservation($id,hash('sha256','DOCUMENT'."\0".$childUrl),$child,$childResult,1796500002,$disk);
+        self::assertSame($sha,$c->verifiedPublicOriginal($cp,$disk)['sha256']);
+        foreach(['landing_page_sha256'=>'bad','link_element'=>'object','parent_url'=>'https://bantulkab.go.id/other','landing_receipt_path'=>'missing'] as $key=>$value){
+            $bad=$child;$bad['provenance'][0][$key]=$value;
+            self::assertNull($c->publicSourcePolicy($id,$bad,$childResult,$disk),$key);
+        }
+        $bad=$child;$bad['url']='https://bantulkab.go.id/unobserved.pdf';
+        self::assertNull($c->publicSourcePolicy($id,$bad,$childResult,$disk));
+        $bad=$child;$bad['provenance'][]=$p;
+        self::assertNull($c->publicSourcePolicy($id,$bad,$childResult,$disk));
+        $unsafe=$landing;$unsafe['redirect_trail']=[['url'=>$url,'status'=>302],['url'=>'https://evil.example/detail','status'=>200]];
+        $unsafe['final_url']='https://evil.example/detail';
+        $bad=$child;$bad['provenance'][0]['landing_receipt_path']=$c->persistObservation($id,hash('sha256','DOCUMENT'."\0".$url),$item,$unsafe,1796500003,$disk);
+        self::assertNull($c->publicSourcePolicy($id,$bad,$childResult,$disk));
+        $raw=$disk->get($lp);$disk->put($lp,$raw.' ');
+        self::assertNull($c->publicSourcePolicy($id,$child,$childResult,$disk));
+        $disk->put($lp,$raw);
         $disk->put($np,$disk->get($np).' ');
         self::assertNull($c->publicSourcePolicy($id,$item,$result,$disk));
+        self::assertNull($c->publicSourcePolicy($id,$child,$childResult,$disk));
     }
 
     public function test_observation_tampering_and_unknown_receipts_hold():void
