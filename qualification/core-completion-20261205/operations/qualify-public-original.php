@@ -92,6 +92,19 @@ try{
             ||$service->inspectDocument($root.'/archive',$prefix)['qualification']!==$q['qualification'])
             throw new RuntimeException('QA_NATIVE_WINDOW_CONTINUATION_HOLD');
         $out['native_windows']=$w2;$out['native_window_stale']=$stale['action'];
+        $b=$with($root.'/backup',fn($reserve)=>$service->copyDocument($root.'/archive',$root.'/backup',$prefix,$reserve));
+        $restored=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$prefix,$reserve));
+        $again=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$prefix,$reserve));
+        foreach([$b,$restored,$again] as $copy){
+            $v=$copy['native_window_status']??[];
+            if(($v['native_observed_pages']??null)!==60||($v['windows']??null)!==$w2['windows']
+                ||($v['predecessor_sha256']??null)!==$w2['predecessor_sha256'])
+                throw new RuntimeException('QA_NATIVE_WINDOW_BACKUP_RESTORE_HOLD');
+        }
+        if(hash_file('sha256',$root.'/restore/'.$prefix.'/source.pdf')!==$sha)
+            throw new RuntimeException('QA_NATIVE_WINDOW_RESTORED_SOURCE_HOLD');
+        $out['native_window_backup_restore']='MATCH_ALL_RETAINED_WINDOWS_AND_ORIGINAL';
+        $out['native_window_backup_idempotence']='PASS';
         // Check gap and hash rejection without changing retained originals.
         try{$service->advanceNativeWindow($root.'/archive',$prefix,81,'never-executed',str_repeat('A',64),134217728,80);
             throw new RuntimeException('QA_NATIVE_WINDOW_GAP_NOT_HELD');}

@@ -856,7 +856,8 @@ final class DocumentEvidenceReplay
                 throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_INTEGRITY_HOLD');
             $catalogue=$v['catalogue']??[];
             $reader->verifyNativeWindow($catalogue,$id,$sha,$pages,$first,$last);
-            $views[]=['sample_pages'=>[$first,$last],'sha256'=>$hash,'candidate_fragment_count'=>$catalogue['fragment_count']];
+            $views[]=['sample_pages'=>[$first,$last],'sha256'=>$hash,'file_sha256'=>strtoupper(hash('sha256',$raw)),
+                'bytes'=>$size,'candidate_fragment_count'=>$catalogue['fragment_count']];
             $fragments+=$catalogue['fragment_count'];$previous=$hash;$next=$last+1;
         }
         return ['schema'=>'PI_NATIVE_WINDOW_STATUS_V1','prefix_bundle_id'=>$prefix,'source_sha256'=>$sha,
@@ -1122,11 +1123,56 @@ final class DocumentEvidenceReplay
     }
 
     /** Verified logical backup/restore; never overwrite an existing archive or delete data. */
+    /** Copy validated window observations in order. Destination capacity lock
+     * is already held by the caller. Existing exact prefixes are reusable;
+     * never truncate a newer backup or replace a conflicting observation.
+     * A partial copy remains a valid contiguous prefix and can be resumed.
+     */
+    private function copyNativeWindows(string $sourceRoot,string $destinationRoot,string $id,array $snapshot,callable $reserve):array
+    {
+        $target=$this->nativeWindowStatus($destinationRoot,$id);
+        $common=min(count($snapshot['windows']),count($target['windows']));
+        if(array_slice($snapshot['windows'],0,$common)!==array_slice($target['windows'],0,$common))
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_BACKUP_CONFLICT_HOLD');
+        if(count($target['windows'])>=count($snapshot['windows']))return $target;
+        $src=dirname($this->archivePath($sourceRoot,$id)).DIRECTORY_SEPARATOR.'.native-windows-'.$id;
+        $dst=dirname($this->archivePath($destinationRoot,$id)).DIRECTORY_SEPARATOR.'.native-windows-'.$id;
+        $pending=array_slice($snapshot['windows'],$common);
+        $reserve(array_sum(array_column($pending,'bytes')));
+        if(!is_dir($dst)&&!mkdir($dst,0700))throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_PATH_HOLD');
+        if(is_link($dst)||realpath($dst)!==$dst||(DIRECTORY_SEPARATOR!=='\\'&&(fileperms($dst)&0077)!==0))
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_PATH_HOLD');
+        foreach($pending as $v){
+            [$first,$last]=$v['sample_pages'];$name=sprintf('%05d-%05d.json',$first,$last);
+            $from=$src.DIRECTORY_SEPARATOR.$name;$to=$dst.DIRECTORY_SEPARATOR.$name;
+            if(is_link($src)||realpath($src)!==$src||is_link($from)||!is_file($from)||is_link($to)||file_exists($to))
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_BACKUP_PATH_HOLD');
+            $raw=file_get_contents($from,false,null,0,self::MAX_BYTES+1);
+            if(!is_string($raw)||strlen($raw)!==$v['bytes']||strtoupper(hash('sha256',$raw))!==$v['file_sha256'])
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_BACKUP_HASH_HOLD');
+            $tmp=$dst.DIRECTORY_SEPARATOR.'.stage-'.bin2hex(random_bytes(16));$fp=fopen($tmp,'xb');
+            try{
+                if(!$fp)throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_WRITE_HOLD');
+                $this->privateFile($tmp);
+                if(fwrite($fp,$raw)!==strlen($raw)||!fflush($fp)||(function_exists('fsync')&&!fsync($fp)))
+                    throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_WRITE_HOLD');
+            }finally{if(is_resource($fp))fclose($fp);}
+            if(is_link($to)||file_exists($to)||!rename($tmp,$to))
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_COMMIT_HOLD');
+        }
+        $target=$this->nativeWindowStatus($destinationRoot,$id);
+        if($target['windows']!==$snapshot['windows']||$target['predecessor_sha256']!==$snapshot['predecessor_sha256'])
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_BACKUP_REPLAY_HOLD');
+        return $target;
+    }
+
     public function copyDocument(string $sourceRoot,string $destinationRoot,string $id,?callable $reserve=null):array
     {
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $r=$this->inspectDocument($sourceRoot,$id);$src=$this->archivePath($sourceRoot,$id);$dst=$this->archivePath($destinationRoot,$id);
-        if(is_dir($dst))return $this->inspectDocument($destinationRoot,$id);
+        $snapshot=($r['qualification']['extractor_scope']??null)==='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK'
+            ?$this->nativeWindowStatus($sourceRoot,$id):null;
+        if(!is_dir($dst)){
         $sourceBytes=filesize($src.DIRECTORY_SEPARATOR.'source.'.$r['format']);
         $bundleBytes=filesize($src.DIRECTORY_SEPARATOR.'bundle.json');
         if(!is_int($sourceBytes)||!is_int($bundleBytes)||$sourceBytes<0||$bundleBytes<0)
@@ -1140,6 +1186,12 @@ final class DocumentEvidenceReplay
         if(strtoupper(hash_file('sha256',$stage.DIRECTORY_SEPARATOR.'bundle.json'))!==$id)throw new RuntimeException('PI_ARCHIVE_BACKUP_HOLD');
         $this->source($stage.DIRECTORY_SEPARATOR.'source.'.$r['format'],$r['source_sha256']);
         if(!rename($stage,$dst))throw new RuntimeException('PI_ARCHIVE_BACKUP_HOLD');
-        return $this->inspectDocument($destinationRoot,$id);
+        }
+        $result=$this->inspectDocument($destinationRoot,$id);
+        if($snapshot!==null){
+            $result['native_window_status']=$this->copyNativeWindows($sourceRoot,$destinationRoot,$id,$snapshot,$reserve);
+            $result['native_window_backup_scope']='VERIFIED_CONTIGUOUS_SOURCE_SNAPSHOT_OR_NEWER_MATCHING_PREFIX';
+        }
+        return $result;
     }
 }
