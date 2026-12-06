@@ -11,7 +11,7 @@ permissions:
 jobs:
   real-retained-original:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       APP_ENV: testing
       APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng tesseract-ocr-osd
           sudo systemctl stop clamav-freshclam.service || true
           timeout 240 sudo freshclam --stdout
           docker pull --platform linux/amd64 openeuler/openeuler:24.03-lts-sp4
@@ -62,6 +62,10 @@ jobs:
             source="$1"
           elif [[ "$tool" = pdftotext && "$#" = 5 && "$1" = -layout && "$2" = -enc && "$3" = UTF-8 && "$5" = - ]]; then
             source="$4"
+          elif [[ "$tool" = pdftoppm && "$#" = 10 && "$1" = -f && "$3" = -l && "$2" = "$4" && "$2" =~ ^[1-9][0-9]*$ && "$5" = -scale-to && "$6" = 3200 && "$7" = -singlefile && "$8" = -png ]]; then
+            source="$9"
+            output="${10}"
+            [[ "$output" =~ ^/tmp/pi-visual-[a-f0-9]{32}/page$ && -d "$(dirname "$output")" && ! -L "$(dirname "$output")" && ! -e "$output.png" && ! -L "$output.png" ]]
           else
             exit 3
           fi
@@ -75,13 +79,18 @@ jobs:
           args=(--rm --pull=never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 64 --memory 512m --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m --mount "type=bind,src=$temp,dst=/input.pdf,readonly" "$PI_PUBLIC_IMAGE")
           if [[ "$tool" = pdfinfo ]]; then
             docker run "${args[@]}" pdfinfo /input.pdf
+          elif [[ "$tool" = pdftoppm ]]; then
+            (set -o noclobber; docker run "${args[@]}" pdftoppm -f "$2" -l "$4" -scale-to 3200 -singlefile -png /input.pdf > "$output.png")
           else
             docker run "${args[@]}" pdftotext -layout -enc UTF-8 /input.pdf -
           fi
           SH
           cp "$bin/worker" "$bin/pdfinfo"
           cp "$bin/worker" "$bin/pdftotext"
-          chmod 755 "$bin/pdfinfo" "$bin/pdftotext"
+          cp "$bin/worker" "$bin/pdftoppm"
+          chmod 755 "$bin/pdfinfo" "$bin/pdftotext" "$bin/pdftoppm"
+          export PI_QA_RENDERER="$bin/pdftoppm"
+          export PI_QA_TESSERACT="$(realpath "$(command -v tesseract)")"
           export PI_QA_PDFINFO="$bin/pdfinfo"
           export PI_QA_EXTRACTOR="$bin/pdftotext"
           php -d memory_limit=768M qualification/core-completion-20261205/operations/qualify-public-original.php

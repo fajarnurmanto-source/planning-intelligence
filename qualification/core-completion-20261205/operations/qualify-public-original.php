@@ -63,12 +63,31 @@ try{
         $p=getenv($key);if(!is_string($p)||!is_file($p)||realpath($p)!==$p)throw new RuntimeException('QA_WORKER_BINDING_HOLD');
         $bindings[]=$p;$bindings[]=strtoupper(hash_file('sha256',$p));
     }
-    $q=$with($root.'/archive',fn($reserve)=>$service->qualifyRetainedPublicOriginal($root.'/archive',$parent,...[...$bindings,$reserve]));
+    $visual=[];
+    foreach(['pdftoppm'=>'PI_QA_RENDERER','tesseract'=>'PI_QA_TESSERACT'] as $name=>$key){
+        $p=getenv($key);
+        if(!is_string($p)||!is_file($p)||realpath($p)!==$p)throw new RuntimeException('QA_VISUAL_BINDING_HOLD');
+        $visual[$name]=['path'=>$p,'sha256'=>strtoupper(hash_file('sha256',$p))];
+    }
+    $q=$with($root.'/archive',fn($reserve)=>$service->qualifyRetainedPublicOriginal($root.'/archive',$parent,...[...$bindings,$reserve,2,$visual]));
     $id=$q['bundle_id'];$out['qualified_bundle_id']=$id;$out['qualification']=$q['qualification'];
     if($q['qualification']['candidate_fragment_count']<1||$q['qualification']['physical_pages']<2
         ||$q['fragment_count']!==0||$q['download_authorized']!==false||$q['extraction_authorized']!==false
         ||$q['qualification']['parent_bundle_id']!==$parent||$id===$parent)
         throw new RuntimeException('QA_QUALIFICATION_SCOPE_HOLD');
+    $recovery=$q['qualification']['sparse_recovery']??[];
+    $plan=$recovery['plan']??[];
+    $observations=$recovery['attempts']??[];
+    $recovered=array_values(array_filter($observations,static fn($v)=>($v['state']??null)==='OCR_CANDIDATE_ONLY'
+        &&($v['candidate_fragment_count']??0)>0));
+    $out['sparse_recovery_scope']=['physical_pages'=>$plan['physical_pages']??null,
+        'native_only_pages'=>$plan['native_only_pages']??[],'selected_pages'=>$plan['selected_pages']??[],
+        'deferred_pages'=>$plan['deferred_pages']??[],'nonempty_candidate_pages'=>array_column($recovered,'page'),
+        'independent_semantic_reference'=>'NOT_ESTABLISHED','language_model_pin'=>'NOT_VERIFIED'];
+    if(($plan['physical_pages']??null)!==$q['qualification']['physical_pages']
+        ||count($plan['native_only_pages'])+count($plan['visual_review_queue'])!==$plan['physical_pages']
+        ||count($observations)!==count($plan['selected_pages'])||!$recovered)
+        throw new RuntimeException('QA_SPARSE_RECOVERY_CANDIDATE_HOLD');
     $b=$with($root.'/backup',fn($reserve)=>$service->copyDocument($root.'/archive',$root.'/backup',$id,$reserve));
     $c=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$id,$reserve));
     if($b['bundle_id']!==$id||$c['bundle_id']!==$id||$c['qualification']!==$q['qualification']
