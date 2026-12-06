@@ -966,7 +966,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "f7a9efc2891144e75759c4cc310cdc2cbe5445fb",
+    "source_candidate": "863ffaea9fe14684efc28a6495f1bf83c92e3510",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1257,8 +1257,8 @@
         "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
-        "target_git_blob": "bb9da95b3d9bbbd63dcd5369f5d481f658db9f40",
-        "target_bytes": 12014,
+        "target_git_blob": "eafa498cbdfd26b4d621884fb4ac1452c456e0b7",
+        "target_bytes": 16076,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1628,7 +1628,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_CROSS_PAGE_NATIVE_TARGET_CANDIDATE_PENDING_CI",
+    "target_scope_revision": "50_FILE_DYNAMIC_PUBLIC_SOURCE_CANDIDATE_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1993,10 +1993,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "f7a9efc2891144e75759c4cc310cdc2cbe5445fb",
+      "source": "863ffaea9fe14684efc28a6495f1bf83c92e3510",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_regression_head": "2436731f61094a926e4b733a87c6fe0b3b1e9f31"
+      "prior_qualified_head": "ef2293f4ee68ce32abc44538ff8873935512ce30"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -5129,6 +5129,21 @@
       "scanner_renderer_setup": "SUCCESS",
       "scan_native_extraction": "NOT_REACHED",
       "artifact": 15971519938
+    },
+    "real_success": {
+      "head": "ef2293f4ee68ce32abc44538ff8873935512ce30",
+      "run": 47614677002,
+      "job": 145971992705,
+      "state": "PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE",
+      "source_sha256": "3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1",
+      "bytes": 5564897,
+      "parent_bundle_id": "0EDF52FCFE24C0F9493F3A0DF31E28A462F51C3C8892C775AB630368A0B8A732",
+      "qualified_bundle_id": "C49F752B8C4A9EB12C7BF0CC4A8579AED7136F944BD00A099051D4B51FCA27CD",
+      "physical_pages": 12,
+      "native_fragments": 28,
+      "scope": "Native lexical candidate only, not full visual transcription",
+      "production_admission": "DENIED",
+      "owner_runtime": "NOT_RUN"
     }
   },
   "previous_50_scope_before_cross_page_native": {
@@ -5175,6 +5190,64 @@
     "scope": "Consecutive same-source pages, repeated numbered header and year roles, pending code and explicit output/unit. TARGET literal candidates only. Baseline reconstruction unchanged; supplemental archive view.",
     "actual_diagnostic": "DLH pages100–102; independent reference not established",
     "real_worker_retry": "One natural persisted retry, pending",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "owner_runtime": "NOT_ACCESSED",
+    "actual_observation": {
+      "head": "ef2293f4ee68ce32abc44538ff8873935512ce30",
+      "run": 47614677094,
+      "job": 145971993127,
+      "selected_exact": 15,
+      "selected_expected": 15,
+      "lexical_fragments": 8250,
+      "adjacent_pages": [
+        100,
+        101,
+        102
+      ],
+      "page100": "GRID_STRUCTURE_HOLD",
+      "page101": "POSITION_CANDIDATE",
+      "page102": "GRID_STRUCTURE_HOLD",
+      "pairs": "PAGE_GRID_NOT_QUALIFIED",
+      "independent_reference": "NOT_ESTABLISHED",
+      "cross_page_accuracy": "NOT_PROVEN"
+    }
+  },
+  "previous_50_scope_before_dynamic_public_source": {
+    "source_candidate": "f7a9efc2891144e75759c4cc310cdc2cbe5445fb",
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "f7a9efc2891144e75759c4cc310cdc2cbe5445fb",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_regression_head": "2436731f61094a926e4b733a87c6fe0b3b1e9f31"
+    },
+    "target_scope_revision": "50_FILE_CROSS_PAGE_NATIVE_TARGET_CANDIDATE_PENDING_CI",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
+        "target_git_blob": "bb9da95b3d9bbbd63dcd5369f5d481f658db9f40",
+        "target_bytes": 12014,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      }
+    ],
+    "qualified_head": "ef2293f4ee68ce32abc44538ff8873935512ce30",
+    "regression_run": 47614677055,
+    "real_worker_run": 47614677002,
+    "real_dlh_run": 47614677094,
+    "workflows": "ALL_11_SUCCESS",
+    "limit": "Main regression filter omitted OfficialPublicSourceIntakeTest and NativeRasterPlanningEvidenceTest; latter executed in focused DLH workflow."
+  },
+  "dynamic_public_source_20261206": {
+    "source": "863ffaea9fe14684efc28a6495f1bf83c92e3510",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Direct observed publication index derived from immutable national directory and portal navigation receipts; reuse existing validator, exact seed/jurisdiction/host/redirect/occurrence binding; no mutable frontier dependency. Child indexes and landing-only documents remain held. Multiple different seed bindings conservatively held.",
+    "regression_filter_correction": "Add OfficialPublicSourceIntakeTest and NativeRasterPlanningEvidenceTest explicitly to cross-platform suite",
+    "actual_diagnostic": "Existing M01 directory run reports verified retained originals, unsupported and hold cases without extra acquisition; results pending.",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "owner_runtime": "NOT_ACCESSED"
