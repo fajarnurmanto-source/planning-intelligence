@@ -73,7 +73,43 @@ try{
         if(!is_string($p)||!is_file($p)||realpath($p)!==$p)throw new RuntimeException('QA_VISUAL_BINDING_HOLD');
         $visual[$name]=['path'=>$p,'sha256'=>strtoupper(hash_file('sha256',$p))];
     }
-    $q=$with($root.'/archive',fn($reserve)=>$service->qualifyRetainedPublicOriginal($root.'/archive',$parent,...[...$bindings,$reserve,2,$visual]));
+    // Exercise ordinary scheduler entrypoint, not an ad hoc qualification call.
+    // Same already retained real official bytes; explicit disposable tenant.
+    $tenant='QA-SPARSE-ISOLATED';$pilot=$service->tenantArchiveRoot($tenant,false,true);
+    $with($pilot,fn($reserve)=>$service->copyDocument($root.'/archive',$pilot,$parent,$reserve));
+    config(['cache.stores.file.path'=>$root.'/qualification-cache',
+        'cache.stores.file.lock_path'=>$root.'/qualification-locks',
+        'pi.document_evidence.enabled'=>true,'pi.document_evidence.qualification_scheduled'=>true,
+        'pi.document_evidence.qualification_worker_approved'=>true,'pi.document_evidence.qualification_tenant'=>$tenant,
+        'pi.document_evidence.archive_quota_bytes'=>134217728,'pi.document_evidence.warning_percent'=>80,
+        'pi.document_evidence.sparse_budget'=>2,'pi.document_evidence.sparse_workers'=>$visual,
+        'pi.document_evidence.qualification_workers'=>[
+            'scanner'=>['path'=>$bindings[0],'sha256'=>$bindings[1]],
+            'pdfinfo'=>['path'=>$bindings[2],'sha256'=>$bindings[3]],
+            'extractor'=>['path'=>$bindings[4],'sha256'=>$bindings[5]],
+        ]]);
+    $key='pi:retained-qualification:'.hash('sha256',$tenant."\0".strtoupper($sha));
+    $cache=\Illuminate\Support\Facades\Cache::store('file');
+    // Simulated interrupted attempt: no worker may be re-run until due.
+    $cache->forever($key,['attempts'=>1,'next_at'=>time()+1800,'terminal'=>false,'reason'=>'INTERRUPTED_OR_IN_PROGRESS']);
+    $waiting=$service->scheduledQualificationTick();
+    if(($waiting['state']??null)!=='QUEUE_WAITING'||($waiting['queue'][0]['state']??null)!=='COOLDOWN')
+        throw new RuntimeException('QA_QUALIFICATION_INTERRUPTION_COOLDOWN_HOLD');
+    // Expire the isolated cooldown deliberately; real worker executes once.
+    $cache->forever($key,['attempts'=>1,'next_at'=>time()-1,'terminal'=>false,'reason'=>'INTERRUPTED_OR_IN_PROGRESS']);
+    $qualified=$service->scheduledQualificationTick();
+    $out['automatic_qualification_tick']=$qualified;
+    if(($qualified['state']??null)!=='TICK_OBSERVED'||($qualified['parent_bundle_id']??null)!==$parent
+        ||($qualified['attempts']??null)!==2||($qualified['network_used']??null)!==false)
+        throw new RuntimeException('QA_AUTOMATIC_QUALIFICATION_TICK_HOLD');
+    $qualifiedId=$qualified['qualified_bundle_id'];
+    $idle=$service->scheduledQualificationTick();
+    if(($idle['state']??null)!=='QUEUE_IDLE'||($idle['queue'][0]['state']??null)!=='ALREADY_QUALIFIED')
+        throw new RuntimeException('QA_AUTOMATIC_QUALIFICATION_IDEMPOTENCE_HOLD');
+    $out['automatic_qualification_cooldown']='CONTROLLED_INTERRUPTION_COOLDOWN_AND_RESUME_PASS';
+    $out['automatic_qualification_replay']='ALREADY_QUALIFIED_NO_REPARSE';
+    config(['pi.document_evidence.qualification_scheduled'=>false]);
+    $q=$with($root.'/archive',fn($reserve)=>$service->copyDocument($pilot,$root.'/archive',$qualifiedId,$reserve));
     $id=$q['bundle_id'];$out['qualified_bundle_id']=$id;$out['qualification']=$q['qualification'];
     if(($q['qualification']['extractor_scope']??null)==='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK'){
         $out['native_prefix_state']='RETAINED_BOUNDED_PREFIX_ONLY';
@@ -109,10 +145,12 @@ try{
         $with($pilot,fn($reserve)=>$service->copyDocument($root.'/archive',$pilot,$prefix,$reserve));
         config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.native_window_scheduled'=>true,
             'pi.document_evidence.native_window_worker_approved'=>true,'pi.document_evidence.native_window_tenant'=>$tenant,
-            'pi.document_evidence.native_window_prefix'=>$prefix,'pi.document_evidence.archive_quota_bytes'=>134217728,
+            'pi.document_evidence.native_window_prefix'=>null,'pi.document_evidence.native_window_auto_admit'=>true,
+            'pi.document_evidence.archive_quota_bytes'=>134217728,
             'pi.document_evidence.warning_percent'=>80,'pi.document_evidence.native_window_extractor'=>['path'=>$bindings[4],'sha256'=>$bindings[5]]]);
         $tick=$service->scheduledNativeWindowTick();
-        if(($tick['state']??null)!=='TICK_OBSERVED'||($tick['checkpoint']['native_observed_pages']??null)!==80
+        if(($tick['state']??null)!=='TICK_OBSERVED'||($tick['admission']??null)!=='EXISTING_QUALIFIED_TENANT_PREFIXES'
+            ||($tick['checkpoint']['native_observed_pages']??null)!==80
             ||($tick['checkpoint']['windows'][2]['sample_pages']??null)!==[61,80])
             throw new RuntimeException('QA_NATIVE_WINDOW_SCHEDULE_TICK_HOLD');
         $out['native_window_scheduled_tick']=$tick;

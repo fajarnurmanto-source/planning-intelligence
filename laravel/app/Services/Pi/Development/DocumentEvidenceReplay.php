@@ -413,6 +413,8 @@ final class DocumentEvidenceReplay
                 }
             });
             if(!$proc->isSuccessful())throw new RuntimeException('PI_ARCHIVE_WORKER_EXIT_HOLD');
+        }catch(\Symfony\Component\Process\Exception\ProcessTimedOutException $e){
+            throw new RuntimeException('PI_ARCHIVE_WORKER_TIMEOUT_HOLD',0,$e);
         }finally{if($proc->isRunning())$proc->stop(0.5);}
         return $out;
     }
@@ -420,7 +422,7 @@ final class DocumentEvidenceReplay
     /** Candidate-only offline qualification of a previously retained original.
      * Retain the source observation, scan and explicit native catalogue in the
      * same immutable archive format. No download, review or operational admission.
-     * No HTTP route or scheduler calls this method.
+     * No HTTP route; the approved retained-original scheduler may invoke it.
      */
     public function qualifyRetainedPublicOriginal(string $root,string $parent,string $scanner,string $scannerSha,
         string $pdfInfo,string $pdfInfoSha,string $extractor,string $extractorSha,?callable $reserve=null,
@@ -985,7 +987,8 @@ final class DocumentEvidenceReplay
                     $key='pi:retained-qualification:'.hash('sha256',$tenant."\0".$sha);
                     $prior=$cache->get($key,['attempts'=>0,'next_at'=>0,'terminal'=>false,'reason'=>null]);
                     if(!is_array($prior)||!is_int($prior['attempts']??null)||$prior['attempts']<0||$prior['attempts']>3
-                        ||!is_int($prior['next_at']??null)||!is_bool($prior['terminal']??null))
+                        ||!is_int($prior['next_at']??null)||$prior['next_at']<0||!is_bool($prior['terminal']??null)
+                        ||(($prior['reason']??null)!==null&&(!is_string($prior['reason'])||!preg_match('/\A[A-Z0-9_]{1,100}\z/D',$prior['reason']))))
                         throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_RETRY_STATE_HOLD');
                     if($prior['terminal']||$prior['attempts']>=3||$prior['next_at']>time()){
                         $observed[]=['source_sha256'=>$sha,'state'=>$prior['terminal']||$prior['attempts']>=3?'HOLD':'COOLDOWN',
@@ -1021,11 +1024,17 @@ final class DocumentEvidenceReplay
                     }
                 }
                 $holds=array_filter($observed,static fn($v)=>$v['state']==='HOLD');
-                return $base+['state'=>$holds?'HOLD':'QUEUE_IDLE','reason'=>$holds?'PI_ARCHIVE_QUALIFICATION_QUEUE_NO_READY_WITH_HOLDS':null,'queue'=>$observed];
+                $waiting=array_filter($observed,static fn($v)=>$v['state']==='COOLDOWN');
+                return $base+['state'=>$holds?'HOLD':($waiting?'QUEUE_WAITING':'QUEUE_IDLE'),
+                    'reason'=>$holds?'PI_ARCHIVE_QUALIFICATION_QUEUE_NO_READY_WITH_HOLDS':null,'queue'=>$observed];
             });
         }catch(RuntimeException|\JsonException $e){
             return $base+['state'=>'HOLD','reason'=>preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())
                 ?$e->getMessage():'PI_ARCHIVE_QUALIFICATION_TICK_HOLD'];
+        }catch(\Throwable $e){
+            // An unexpected storage/cache/runtime fault is not a successful
+            // recovery. Preserve the committed intent and surface a hold.
+            return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_QUALIFICATION_INTERNAL_FAILURE_HOLD'];
         }
     }
 
