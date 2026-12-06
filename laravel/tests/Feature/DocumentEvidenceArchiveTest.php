@@ -45,6 +45,20 @@ final class DocumentEvidenceArchiveTest extends TestCase
   catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_INDEX_BUILD_PENDING',$e->getMessage());}
   self::assertCount(514,$read());
  }
+ public function test_shared_capacity_wait_does_not_consume_durable_retry_and_missing_completion_is_not_ready():void {
+  $this->setupArchive();$s=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+  $tenant='QA-RECOVERY';$s->tenantArchiveRoot($tenant,false,true);
+  config(['cache.stores.file.path'=>Storage::disk('local')->path('recovery-cache')]);app('cache')->forgetDriver('file');
+  $key=(new \ReflectionMethod($s,'continuationKey'))->invoke($s,'qualification',$tenant,str_repeat('A',64));
+  $run=new \ReflectionMethod($s,'runContinuation');$state=new \ReflectionMethod($s,'continuationState');
+  $out=$run->invoke($s,$key,static function(){throw new \RuntimeException('PI_ARCHIVE_CAPACITY_LIMIT_HOLD');});
+  self::assertSame('COOLDOWN',$out['state']);self::assertSame(0,$out['attempts']);self::assertFalse($out['terminal']);
+  \Illuminate\Support\Facades\Cache::store('file')->forget($key);
+  self::assertSame(0,$state->invoke($s,$key)['attempts']);self::assertSame('COOLDOWN',$state->invoke($s,$key)['state']);
+  $other=(new \ReflectionMethod($s,'continuationKey'))->invoke($s,'qualification',$tenant,str_repeat('B',64));
+  self::assertSame('TICK_OBSERVED',$run->invoke($s,$other,static fn()=>['result'=>'CONTROLLED'])['state']);
+  self::assertSame('COMPLETE',$state->invoke($s,$other)['state']);
+ }
  public function test_history_link_rejects_wrong_predecessor_identity_without_network():void {
   $this->setupArchive();$disk=Storage::disk('local');$catalogue=new \App\Services\Pi\Discovery\PublicationCandidateCatalogue;
   $seed='test-seed';$url='https://example.go.id/a.pdf';$item=hash('sha256','DOCUMENT'."\0".$url);

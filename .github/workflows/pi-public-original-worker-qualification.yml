@@ -72,7 +72,8 @@ jobs:
             exit 3
           fi
           tenant="$(printf '%s' QA-SPARSE-ISOLATED | sha256sum | cut -d' ' -f1)"
-          [[ ( "$source" = "$PI_PUBLIC_QA_ROOT"/archive/*/source.pdf || "$source" = "$PI_PUBLIC_QA_ROOT"/discovery/document-evidence/"$tenant"/*/source.pdf ) && -f "$source" && ! -L "$source" ]]
+          multi="$(printf '%s' QA-MULTI-RECOVERY | sha256sum | cut -d' ' -f1)"
+          [[ ( "$source" = "$PI_PUBLIC_QA_ROOT"/archive/*/source.pdf || "$source" = "$PI_PUBLIC_QA_ROOT"/discovery/document-evidence/"$tenant"/*/source.pdf || "$source" = "$PI_PUBLIC_QA_ROOT"/discovery/document-evidence/"$multi"/*/source.pdf ) && -f "$source" && ! -L "$source" ]]
           bundle="$(basename "$(dirname "$source")")"
           [[ "$bundle" =~ ^[A-F0-9]{64}$ && "$(realpath "$source")" = "$source" ]]
           source_sha="$(sha256sum "$source" | cut -d' ' -f1)"

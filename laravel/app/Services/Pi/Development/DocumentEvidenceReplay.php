@@ -1520,7 +1520,8 @@ final class DocumentEvidenceReplay
                     $key=$this->continuationKey('retention',$tenant,$m[1]);
                     $retry=$this->continuationState($key);
                     if($retry['state']!=='READY'){
-                        $queue[]=['seed_id'=>$seed,'state'=>$retry['state'],'reason'=>$retry['reason']];continue;
+                        $queue[]=['seed_id'=>$seed,'state'=>$retry['state']==='COMPLETE'?'HOLD':$retry['state'],
+                            'reason'=>$retry['state']==='COMPLETE'?'PI_ARCHIVE_RETENTION_COMPLETED_RESULT_MISSING_HOLD':$retry['reason']];continue;
                     }
                     $out=$this->runContinuation($key,fn()=> $this->archiveRetainedPublicOriginal($root,$receipt,$disk,$reserve,
                         ['seed_id'=>$seed,'item_id'=>$itemId,'sha256'=>$sha]));
@@ -1709,37 +1710,28 @@ final class DocumentEvidenceReplay
                     $this->continuationRoots[$key]=$root;
                     try{$prior=$this->continuationState($key);}
                     catch(RuntimeException){$observed[]=['source_sha256'=>$sha,'state'=>'HOLD','reason'=>'PI_ARCHIVE_QUALIFICATION_RETRY_STATE_HOLD'];continue;}
-                    if(($prior['reason']??null)==='PI_ARCHIVE_CONTINUATION_BUSY_HOLD'){
-                        $observed[]=['source_sha256'=>$sha,'state'=>'COOLDOWN','reason'=>$prior['reason']];continue;
-                    }
-                    if($prior['terminal']||$prior['attempts']>=3||$prior['next_at']>time()){
-                        $observed[]=['source_sha256'=>$sha,'state'=>$prior['terminal']||$prior['attempts']>=3?'HOLD':'COOLDOWN',
-                            'attempts'=>$prior['attempts'],'next_at'=>$prior['next_at'],'reason'=>$prior['reason']??null];
+                    if($prior['state']!=='READY'){
+                        $observed[]=['source_sha256'=>$sha,'state'=>$prior['state']==='COOLDOWN'?'COOLDOWN':'HOLD',
+                            'attempts'=>$prior['attempts']??null,'next_at'=>$prior['next_at']??null,
+                            'reason'=>$prior['state']==='COMPLETE'?'PI_ARCHIVE_QUALIFICATION_COMPLETED_RESULT_MISSING_HOLD':($prior['reason']??null)];
                         continue;
                     }
-                    $attempt=$prior['attempts']+1;
-                    // Write intent before invoking any parser. A crashed tick
-                    // consumes an attempt and must wait before retrying.
-                    $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>time()+1800,'terminal'=>false,'reason'=>'INTERRUPTED_OR_IN_PROGRESS']);
-                    try{
+                    // Same durable process lock, intent and shared-capacity
+                    // cooldown as native/visual/retention. No duplicated retry
+                    // policy; a completed intent without evidence is HOLD.
+                    $out=$this->runContinuation($key,function()use($root,$parent,$sha,$bindings,$reserve,$budget,$visual,$threshold):array{
                         $q=$this->qualifyRetainedPublicOriginal($root,$parent,...[...$bindings,$reserve,$budget,$visual,$threshold]);
                         if($q['source_sha256']!==$sha||($q['qualification']['parent_bundle_id']??null)!==$parent)
                             throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_RESULT_HOLD');
-                        $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>0,'terminal'=>false,'reason'=>'COMPLETED']);
+                        return $q;
+                    });
+                    if($out['state']==='TICK_OBSERVED'){
+                        $q=$out['checkpoint'];
                         return $base+['state'=>'TICK_OBSERVED','action'=>'QUALIFIED_RETAINED_ORIGINAL',
                             'parent_bundle_id'=>$parent,'qualified_bundle_id'=>$q['bundle_id'],'source_sha256'=>$sha,
-                            'extractor_scope'=>$q['qualification']['extractor_scope'],'attempts'=>$attempt,'queue'=>$observed];
-                    }catch(RuntimeException|\JsonException $e){
-                        $reason=preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'PI_ARCHIVE_QUALIFICATION_ITEM_HOLD';
-                        // Only known transient worker timeout is retried.
-                        // Security, input integrity, scanner/worker/ACL and
-                        // unknown failures are terminal until operator review.
-                        $retry=in_array($reason,['PI_ARCHIVE_WORKER_TIMEOUT_HOLD','PI_RDI_EXPLICIT_EXTRACTOR_TIMEOUT_HOLD'],true)&&$attempt<3;
-                        $next=time()+1800*$attempt;
-                        $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>$next,'terminal'=>!$retry,'reason'=>$reason]);
-                        return $base+['state'=>'HOLD','reason'=>$reason,'source_sha256'=>$sha,'attempts'=>$attempt,
-                            'retry_at'=>$retry?$next:null,'terminal'=>!$retry,'queue'=>$observed];
+                            'extractor_scope'=>$q['qualification']['extractor_scope'],'attempts'=>$out['attempts'],'queue'=>$observed];
                     }
+                    return $base+$out+['source_sha256'=>$sha,'queue'=>$observed];
                 }
                 // Existing ready qualification has priority. When it is idle,
                 // resume retained intake from successful discovery checkpoints.

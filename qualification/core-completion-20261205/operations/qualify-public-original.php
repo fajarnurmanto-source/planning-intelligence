@@ -361,6 +361,60 @@ try{
         'network_after_acquisition'=>false,'independent_physical_dr'=>'NOT_ASSESSED'];
     $out['state']='PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE';
     }
+    // Independent second official document; actual acquisition can be held by
+    // the publisher. No alteration of the original qualification or owner.
+    $secondary=null;$attempts=[];
+    foreach(array_reverse($samples) as $sample){
+        if($sample['sha']===$sha)continue;
+        $s2=$sample['seed'];$u2=$sample['url'];$h2=$sample['sha'];
+        try{
+            $discovery->run($s2,false,1);$f2=$frontier->load($disk,$s2);$found=false;
+            foreach($f2['items'] as &$item){
+                if($item['kind']==='DOCUMENT'&&$item['url']===$u2&&$item['status']==='PENDING'&&$item['next_at']<=time()){$found=true;continue;}
+                if($item['status']==='PENDING')$item['next_at']=time()+86400;
+            }unset($item);
+            if(!$found){$attempts[]=['seed'=>$s2,'state'=>'SOURCE_NOT_READY_HOLD'];continue;}
+            $frontier->save($disk,$f2);$r2=$discovery->run($s2,true,1);
+            $m2=array_values(array_filter($r2['downloads'],static fn($d)=>($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'
+                &&($d['sha256']??null)===$h2&&($d['final_url']??null)===$u2
+                &&($d['public_source_policy']['classification']??null)==='PUBLIC_OFFICIAL_INTERNAL_USE'));
+            if(count($m2)===1){$secondary=['seed'=>$s2,'sha'=>$h2,'receipt'=>$m2[0]['observation_receipt_path']];break;}
+            $attempts[]=['seed'=>$s2,'state'=>'SECONDARY_SOURCE_HELD'];
+        }catch(RuntimeException|\JsonException $e){$attempts[]=['seed'=>$s2,'state'=>'SECONDARY_SOURCE_HELD'];}
+    }
+    if($secondary===null)$out['multi_document_recovery']=['state'=>'HOLD_SECONDARY_OFFICIAL_SOURCE_UNAVAILABLE','attempts'=>$attempts];
+    else{
+        $tenant2='QA-MULTI-RECOVERY';$pilot2=$service->tenantArchiveRoot($tenant2,false,true);
+        // Select the lexicographically earlier SHA as the exhausted one,
+        // ensuring the scheduler actually traverses the held item first.
+        $pairs=[['sha'=>$sha,'receipt'=>$obs],$secondary];
+        usort($pairs,static fn($a,$b)=>strcmp($a['sha'],$b['sha']));
+        $ids=[];
+        foreach($pairs as $pair){
+            $v=$with($pilot2,fn($reserve)=>$service->archiveRetainedPublicOriginal($pilot2,$pair['receipt'],$disk,$reserve));
+            $ids[$pair['sha']]=$v['bundle_id'];
+        }
+        config(['pi.document_evidence.qualification_scheduled'=>true,'pi.document_evidence.qualification_tenant'=>$tenant2,
+            'pi.document_evidence.retention_auto_admit'=>false,'pi.document_evidence.retention_history_enabled'=>false]);
+        $blocked=$pairs[0]['sha'];$ready=$pairs[1]['sha'];
+        $key2='pi:retained-qualification:'.hash('sha256',$tenant2."\0".strtoupper($blocked));
+        // Controlled prior exhaustion (not three actual crashes).
+        $cache->forever($key2,['attempts'=>3,'next_at'=>0,'terminal'=>true,'reason'=>'PI_ARCHIVE_WORKER_TIMEOUT_HOLD']);
+        $tick=$service->scheduledQualificationTick();
+        if(($tick['state']??null)!=='TICK_OBSERVED'||($tick['source_sha256']??null)!==strtoupper($ready)
+            ||($tick['parent_bundle_id']??null)!==$ids[$ready]||($tick['queue'][0]['state']??null)!=='HOLD'
+            ||($tick['queue'][0]['attempts']??null)!==3)
+            throw new RuntimeException('QA_MULTI_DOCUMENT_ISOLATION_HOLD');
+        $cache->forget($key2);$repeat=$service->scheduledQualificationTick();
+        if(($repeat['state']??null)!=='HOLD'||($repeat['queue'][0]['attempts']??null)!==3
+            ||($repeat['queue'][1]['state']??null)!=='ALREADY_QUALIFIED')
+            throw new RuntimeException('QA_MULTI_DOCUMENT_EXHAUSTION_REPLAY_HOLD');
+        $out['multi_document_recovery']=['state'=>'PASS_REAL_INDEPENDENT_DOCUMENT_WITH_CONTROLLED_EXHAUSTION',
+            'secondary_seed'=>$secondary['seed'],'blocked_sha256'=>$blocked,'qualified_sha256'=>$ready,
+            'actual_worker_qualified_bundle'=>$tick['qualified_bundle_id'],'blocked_attempts'=>3,
+            'cache_eviction'=>'PRESERVED_EXHAUSTION','repeat'=>'NO_REPARSE','actual_crashes'=>false,'attempts'=>$attempts];
+        config(['pi.document_evidence.qualification_scheduled'=>false]);
+    }
 }catch(Throwable $e){
     $out['state']='HOLD';$out['reason']=preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'UNCLASSIFIED_QUALIFICATION_HOLD';
     $out['exception_class']=get_class($e);
