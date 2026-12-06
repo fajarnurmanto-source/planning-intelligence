@@ -212,7 +212,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "MULTI_DOCUMENT_PRIOR_HOSTED_PASS; LIVE_CAPACITY_PRIORITY_PENDING_CI",
+    "source_qualification": "HOSTED_REPRESENTATIVE_READING_STRUCTURE_SEMANTICS_AND_RECOVERY_PLUS_CAPACITY_REGRESSION_PASS; OWNER_GATES_OPEN",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -249,12 +249,12 @@
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
-    "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_PASS; LIVE_CAPACITY_PRIORITY_PENDING_CI"
+    "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
   },
   "next_critical_path": [
-    "Verify exact candidate regression and real worker; do not rerun unaffected corpus solely for repetition.",
-    "Resolve remaining live capacity scale and completed-lineage scrub costs; changed-byte historical acceptance, recurring recovery and owner gates.",
-    "Owner effective worker binding, ACL, storage and scan policy, independent encrypted recovery and authorized cutover."
+    "Freeze qualified 50-file source package; complete one external Restic qualification and consolidated actual owner preflight/authorized cutover and operational acceptance.",
+    "Proceed independent M06–M08 source preparation under PI-DD-001; do not repeatedly expand M02–M05 representative corpus or create unrelated closure conditions.",
+    "Keep known unsupported changed-byte/scale/recurring recovery cases explicit; no unsupported evidence admission or claim of national capacity."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -1550,7 +1550,7 @@
         "mode": "READ_ONLY_INVOKING_SHELL_AND_SOURCE_DEFAULT_NAMESPACES",
         "owner_mutation": "NONE"
       },
-      "current_candidate_pin_check": "PRIOR_50_FILE_PASS_47662858318_NEW_PIN_PENDING"
+      "current_candidate_pin_check": "PASS_47663437995"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
@@ -2013,13 +2013,16 @@
       }
     },
     "current_candidate": {
-      "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+      "state": "HOSTED_REGRESSION_PASS",
       "source": "dbd05da874b1809b38e960c8f11f04cced1037b4",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
       "prior_qualified_head": "960cc6fa6077736b4733d242068048cefb69e305",
       "prior_regression_run": 47662858318,
-      "prior_real_worker_run": 47662858312
+      "prior_real_worker_run": 47662858312,
+      "qualified_head": "974db9b2db324b275f46a2a4356acad91226fa24",
+      "regression_run": 47663437995,
+      "package_artifact": 15993204375
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -2751,21 +2754,19 @@
   "closure_focus_20261206": {
     "target": "M02–M05",
     "method": "Freeze existing independent representative positive/negative evidence, do not demand universal accuracy, national census or exhaustive unsupported layout repairs. Consolidate exact candidate qualification and protected owner cutover prerequisites; no scope expansion merely to create new gates.",
-    "decision": "NO_MILESTONE_PROMOTION_WITHOUT_CANONICAL_GATES",
+    "decision": "FREEZE_REPRESENTATIVE_SOURCE_QUALIFICATION; OWNER_GATES_NOT_BYPASSED; INDEPENDENT_NEXT_PACKAGE_SOURCE_WORK_MAY_PROCEED",
     "remaining": {
       "M02": [
-        "Actual owner worker binding, effective ACL/isolation, security policy approval and operational acceptance. Durable exact restore PASS; no further renderer search or dependency solving needed.",
-        "Verify applicable product-native autonomous recovery classes in existing registry; distinguish isolated pilot and manual restore from ordinary operational recovery. Source-only gaps may be addressed without owner access.",
-        "New automatic retained qualification/native queue pending exact CI and actual owner. Acquisition-to-retention, stale scan refresh and sparse/full native visual integration remain open; no claim complete automation."
+        "Representative native, OCR, structured and retained recovery scopes qualified. Actual owner worker binding/isolation, effective ACL and security policy, protected runtime acceptance remain OPEN."
       ],
       "M03": [
-        "Supported actual SIPD cross-page positive and representative complex structures PASS; varying unsupported layouts held; owner product acceptance open."
+        "Representative actual structures and cross-page positive verified. Unsupported layouts retain HOLD; no exhaustive new layout requirement. Actual owner acceptance OPEN."
       ],
       "M04": [
-        "Independent selected real native, scanned, Office, HTML, cross-page and cross-document semantic references PASS; owner product acceptance open. No universal/numeric claim."
+        "Representative actual native/raster/Office/HTML/cross-page/cross-document reference verified; unsupported semantics HOLD. Actual owner acceptance OPEN."
       ],
       "M05": [
-        "Hosted real native window backup/restore and scheduled pilot PASS. Owner private archive, ACL/capacity/retention/scanning, protected integration and independent recovery remain open."
+        "Hosted integrity, tenant/ACL controls, logical restore, durable retry and capacity qualified. Adopt existing mature encrypted backup tool for independent recovery; actual owner private roots, effective ACL, quota/retention/scan policies, approved separate media, protected cutover and restore drill remain OPEN."
       ]
     },
     "owner_runtime_access": "NONE_FROM_CHAT",
@@ -6396,10 +6397,45 @@
   },
   "archive_capacity_streaming_20261206": {
     "source": "dbd05da874b1809b38e960c8f11f04cced1037b4",
-    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "state": "HOSTED_REGRESSION_PASS",
     "scope": "Live capacity admission rejects impossible reservation or low volume headroom before traversal; exact observed byte lower bound can terminate a refusal; successful admission still checks every entry, type, path and size; read-only/final observations still full. No quota cache or stale estimates. Skip empty pending scan/visual backup reservations only; initial/final checks remain. Completed unrelated qualification replay deferred until no ready raw qualification; no completion claim for deferred entries. Existing deterministic order restored for idle queue.",
     "qa": "Feature test forensic bytes and controlled out-of-band growth between positive reservations, early refusal, exact unchanged read-only/final usage; existing full regression and real multi-document qualification.",
     "limits": "Successful write remains O(N) live walk, existing 50000 entry/depth guard retained, no national-scale capacity benchmark. Full completed-lineage scrub remains on idle path; no operational quota/ACL assumption. True changed publisher bytes not yet observed.",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "receipt": {
+      "head": "974db9b2db324b275f46a2a4356acad91226fa24",
+      "regression_run": 47663437995,
+      "linux": {
+        "tests": 370,
+        "assertions": 2777,
+        "notices": 2
+      },
+      "windows": {
+        "tests": 370,
+        "assertions": 2737,
+        "notices": 2,
+        "skipped": 2
+      },
+      "frontend": 144,
+      "package_parity": "PASS",
+      "package_artifact": 15993204375,
+      "browser_run": 47663437958,
+      "semantic_run": 47663437970,
+      "all_triggered": "SUCCESS",
+      "owner_runtime": "NOT_RUN"
+    }
+  },
+  "external_method_adoption_20261206": {
+    "state": "RESTIC_HOSTED_QUALIFICATION_PENDING_OWNER_OPERATION_NOT_AUTHORIZED",
+    "decision": "Reuse Restic for encrypted deduplicated backup/check/restore, not a second PI archive engine. Signed distro package in isolated hosted workflow; actual version/hash captured. Exact restored bytes compared across real archive and disposable tenant operational state. No passwords/repository uploaded. Same-runner not independent-media DR. Owner uses separately approved media, access and encryption policy. NTFS quota per user per volume can complement PI logical tenant quota, not substitute where identity is shared. Adopt OS quota only with owner approval; avoid custom storage ledger. Docling and OCRmyPDF evaluated; no replacement of already-qualified native/raster engine solely to close owner gates; Docling optional unsupported layout fallback only after model/license/pinned offline acceptance.",
+    "sources": [
+      "https://restic.readthedocs.io/en/stable/manual_rest.html",
+      "https://restic.readthedocs.io/en/stable/050_restore.html",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-quota",
+      "https://github.com/docling-project/docling",
+      "https://ocrmypdf.readthedocs.io/en/latest/"
+    ],
     "numeric_admission": 0,
     "production_admission": "DENIED"
   }

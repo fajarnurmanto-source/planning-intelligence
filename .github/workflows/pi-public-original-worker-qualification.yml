@@ -103,10 +103,80 @@ jobs:
           export PI_QA_PDFINFO="$bin/pdfinfo"
           export PI_QA_EXTRACTOR="$bin/pdftotext"
           php -d memory_limit=768M qualification/core-completion-20261205/operations/qualify-public-original.php
+      - name: Adopt Restic for encrypted recovery of actual retained evidence
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          # Hosted disposable qualification only. No real owner repository,
+          # credentials, network backup provider, retention or prune changes.
+          sudo apt-get install -y --no-install-recommends restic
+          root="$(realpath "$PI_PUBLIC_QA_ROOT")"
+          [[ "$root" =~ ^/tmp/pi-public-[A-Za-z0-9]+$ ]]
+          test -d "$root/archive"
+          test -d "$root/discovery/document-evidence"
+          work="$(mktemp -d "$RUNNER_TEMP/pi-restic-XXXXXXXX")"
+          chmod 700 "$work"
+          export RESTIC_REPOSITORY="$work/repository"
+          export RESTIC_PASSWORD_FILE="$work/password"
+          export RESTIC_CACHE_DIR="$work/cache"
+          umask 077
+          openssl rand -hex 32 > "$RESTIC_PASSWORD_FILE"
+          # Use stock signed-distribution restic; record actual executable
+          # version/hash rather than asserting an unobserved pinned version.
+          restic version > "$work/version.txt"
+          sha256sum "$(command -v restic)" > "$work/binary.txt"
+          restic init
+          cd "$root"
+          restic backup --json archive discovery/document-evidence > "$work/backup.jsonl"
+          restic check --read-data
+          snapshot="$(python -c 'import json,sys; rows=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]; s=[r["snapshot_id"] for r in rows if r.get("message_type")=="summary"]; assert len(s)==1; print(s[0])' "$work/backup.jsonl")"
+          [[ "$snapshot" =~ ^[a-f0-9]{8,64}$ ]]
+          mkdir "$work/restored"
+          restic restore "$snapshot" --target "$work/restored"
+          # Compare actual original PDFs, manifests, scan/native/visual
+          # observations AND operational retry/cursor bytes, not just totals.
+          python - "$root" "$work" "$snapshot" <<'PY'
+          import hashlib,json,pathlib,sys
+          source,work=map(pathlib.Path,sys.argv[1:3])
+          roots=['archive','discovery/document-evidence']
+          def inventory(base):
+              rows={}
+              for rel in roots:
+                  p=base/rel
+                  if not p.is_dir() or p.is_symlink(): raise RuntimeError("ROOT_HOLD")
+                  for x in p.rglob('*'):
+                      if x.is_symlink(): raise RuntimeError("SYMLINK_HOLD")
+                      if x.is_file():
+                          with x.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
+                          rows[x.relative_to(base).as_posix()]=[x.stat().st_size,digest]
+                      elif not x.is_dir(): raise RuntimeError("ENTRY_HOLD")
+              return rows
+          restored=work/'restored'
+          # Restic may restore relative arguments under their absolute
+          # source path. Identify exactly one complete restored root.
+          candidates=[p.parent for p in restored.rglob('archive') if p.is_dir() and (p.parent/'discovery/document-evidence').is_dir()]
+          if len(candidates)!=1: raise RuntimeError("RESTORE_ROOT_HOLD")
+          a,b=inventory(source),inventory(candidates[0])
+          if not a or a!=b or not any(k.endswith('/source.pdf') for k in a): raise RuntimeError("RESTORE_HASH_HOLD")
+          receipt={'state':'HOSTED_ENCRYPTED_RESTIC_EXACT_RESTORE_PASS','snapshot':sys.argv[3],
+                   'restic_version':(work/'version.txt').read_text().strip(),
+                   'restic_binary_sha256':(work/'binary.txt').read_text().split()[0],
+                   'file_count':len(a),'logical_bytes':sum(v[0] for v in a.values()),
+                   'inventory_sha256':hashlib.sha256(json.dumps(a,sort_keys=True,separators=(',',':')).encode()).hexdigest(),
+                   'originals':sum(k.endswith('/source.pdf') for k in a),
+                   'repository_check_read_data':'PASS','exact_file_hash_restore':'PASS',
+                   'physical_independent_media':'NOT_ASSESSED_HOSTED_SAME_RUNNER','owner_runtime':'NOT_RUN',
+                   'numeric_admission':0,'production_admission':'DENIED'}
+          (source/'restic-qualification.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print(json.dumps(receipt))
+          PY
+          # No repository/password uploaded as artifacts.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: pi-public-original-worker-receipt
-          path: ${{ env.PI_PUBLIC_QA_ROOT }}/qualification.json
+          path: |
+            ${{ env.PI_PUBLIC_QA_ROOT }}/qualification.json
+            ${{ env.PI_PUBLIC_QA_ROOT }}/restic-qualification.json
           retention-days: 7
           if-no-files-found: warn
