@@ -134,12 +134,16 @@ if not candidates:
         # are not separate tables. Ambiguous disjoint frames remain HOLD.
         for x0,x1,y0,y1 in sorted(set(frames),key=lambda f:-(f[1]-f[0])*(f[3]-f[2])):
             if any(x0>=z[0][0]-3 and x1<=z[0][-1]+3 and y0>=z[1][0]-3 and y1<=z[1][-1]+3 for z in candidates):continue
-            hm=horizontal[y0:y1+1,x0:x1+1];vm=vertical[y0:y1+1,x0:x1+1]
-            xs=[x0+i for i in edges(np.count_nonzero(vm,axis=0)>=max(25,0.12*(y1-y0+1)))];ys=[y0+i for i in edges(np.count_nonzero(hm,axis=1)>=max(25,0.12*(x1-x0+1)))]
+            # Horizontal and vertical one-pixel strokes can differ by one
+            # pixel at a corner. Include the observed rule band before testing
+            # axes; do not lose the actual side rule to the crop boundary.
+            cx,cy=max(0,x0-4),max(0,y0-4)
+            hm=horizontal[cy:min(h,y1+5),cx:min(w,x1+5)];vm=vertical[cy:min(h,y1+5),cx:min(w,x1+5)]
+            xs=[cx+i for i in edges(np.count_nonzero(vm,axis=0)>=max(25,0.12*(y1-y0+1)))];ys=[cy+i for i in edges(np.count_nonzero(hm,axis=1)>=max(25,0.12*(x1-x0+1)))]
             if len(xs)<3 or len(ys)<3 or len(xs)>101 or len(ys)>101:continue
             if abs(xs[0]-x0)>4 or abs(xs[-1]-x1)>4 or abs(ys[0]-y0)>4 or abs(ys[-1]-y1)>4:continue
             if min(np.diff(xs))<12 or min(np.diff(ys))<12 or (len(xs)-1)*(len(ys)-1)>1000:continue
-            partitioned=partition(xs,ys,hm,vm,x0,y0)
+            partitioned=partition(xs,ys,hm,vm,cx,cy)
             if partitioned is None:continue
             cells,short_rules=partitioned
             # Mask clipping below is based on this observed rectangle rather

@@ -53,6 +53,16 @@ with tempfile.TemporaryDirectory(prefix="pi-grid-controls-") as name:
     table(two, [860, 1060, 1260, 1460], [60, 260, 460, 660])
     assert run(two, "ambiguous")["state"] == "GRID_UNIQUE_CLOSED_FRAME_HOLD"
     assert run(regular, "pin", True)["state"] == "GRID_RASTER_PIN_HOLD"
+    thin = np.full((900, 900), 255, dtype=np.uint8)
+    for x in [60, 260, 460, 660]:
+        cv2.line(thin, (x, 60), (x, 660), 0, 1)
+    for y in [60, 260, 460, 660]:
+        cv2.line(thin, (61, y), (661, y), 0, 1)
+    cv2.rectangle(thin, (660, 660), (899, 899), 0, -1)
+    r = run(thin, "one-pixel-corner")
+    assert r["state"] == "CLOSED_RECTANGULAR_GRID_CANDIDATE"
+    assert r["coverage"] == "OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD"
+    assert r["x_edges"][0] == 60 and len(r["cell_rectangles"]) == 6
 
-print(json.dumps({"state": "PASS", "controls": 4, "source_mutation": False,
+print(json.dumps({"state": "PASS", "controls": 5, "source_mutation": False,
                   "scope": "AUTHORED_GEOMETRY_ONLY_NOT_REAL_DOCUMENT_ACCEPTANCE"}))
