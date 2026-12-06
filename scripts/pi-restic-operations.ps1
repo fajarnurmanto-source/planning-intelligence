@@ -31,6 +31,7 @@ if($ci){
 $exe=Join-Path $ops 'tools\restic\restic_0.20.0_windows_amd64.exe'
 $repository=Join-Path $ops 'restic-repository'
 $vault=Join-Path $ops 'restic-current-user.dpapi'
+$binding=Join-Path $ops 'restic-repository-binding.json'
 $escrow=Join-Path $ops 'restic-recovery.cms'
 $lockPath=Join-Path $ops '.restic-operation.lock'
 $pin='2683EB2B061F11568B9132AC0242F183BA4B3A0ED7630F1186A57E889C82A0E2'
@@ -72,21 +73,21 @@ function Invoke-Restic([string[]]$Arguments){
 function Inventory([string]$root,[bool]$hashFiles){
  Safe-Path $root
  $queue=New-Object 'System.Collections.Generic.Queue[string]'
- $queue.Enqueue($root);$rows=@();$total=[long]0;$count=0
+ $queue.Enqueue($root);$rows=New-Object 'System.Collections.Generic.List[object]';$total=[long]0;$count=0
  while($queue.Count){
   foreach($f in Get-ChildItem -LiteralPath ($queue.Dequeue()) -Force){
    if(++$count -gt 50000 -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'PI_RESTIC_INVENTORY_HOLD'}
    if($f.PSIsContainer){$queue.Enqueue($f.FullName);continue}
    $total+=[long]$f.Length
    if($total -gt $limit){throw 'PI_RESTIC_CAPACITY_HOLD'}
-   if($hashFiles){$rows+= [pscustomobject]@{Path=$f.FullName.Substring($root.Length+1);Bytes=$f.Length;SHA256=(Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash}}
+   if($hashFiles){$rows.Add([pscustomobject]@{Path=$f.FullName.Substring($root.Length+1);Bytes=$f.Length;SHA256=(Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash})}
   }
  }
  [pscustomobject]@{bytes=$total;rows=@($rows|Sort-Object Path);entries=$count}
 }
 function Assert-Equal($before,$after){
  if($before.bytes -ne $after.bytes -or $before.rows.Count -ne $after.rows.Count -or
-    @(Compare-Object $before.rows $after.rows -Property Path,Bytes,SHA256).Count -ne 0){throw 'PI_RESTIC_RESTORE_HASH_HOLD'}
+    ($before.rows.Count -gt 0 -and @(Compare-Object $before.rows $after.rows -Property Path,Bytes,SHA256).Count -ne 0)){throw 'PI_RESTIC_RESTORE_HASH_HOLD'}
 }
 function Backup([string]$parent,[string]$leaf,[string]$tag){
  Push-Location -LiteralPath $parent
@@ -114,11 +115,17 @@ try{
  foreach($n in $names){$old[$n]=[Environment]::GetEnvironmentVariable($n,'Process');[Environment]::SetEnvironmentVariable($n,$null,'Process')}
  $hasRepo=Test-Path -LiteralPath (Join-Path $repository 'config')
  if($hasRepo){Safe-Path (Join-Path $repository 'config')}
+ if(Test-Path -LiteralPath $binding){
+  Assert-Private $binding $false
+  $b=Get-Content -LiteralPath $binding -Raw|ConvertFrom-Json
+  if(-not $hasRepo -or $b.config_sha256 -cne (Get-FileHash -LiteralPath (Join-Path $repository 'config') -Algorithm SHA256).Hash -or -not (Test-Path -LiteralPath $vault) -or $b.vault_sha256 -cne (Get-FileHash -LiteralPath $vault -Algorithm SHA256).Hash){throw 'PI_RESTIC_REPOSITORY_BINDING_HOLD'}
+ }
  if(Test-Path -LiteralPath $vault){
   Assert-Private $vault $false
   if((Get-Item -LiteralPath $vault).Length -gt 65536){throw 'PI_RESTIC_VAULT_SIZE_HOLD'}
   try{$secret=ConvertTo-SecureString (Get-Content -LiteralPath $vault -Raw).Trim()}catch{throw 'PI_RESTIC_DPAPI_IDENTITY_HOLD'}
  }else{
+  if($Mode -ne 'Drill'){throw 'PI_RESTIC_PROVIDER_NOT_PROVISIONED_HOLD'}
   if($hasRepo -or @(Get-ChildItem -LiteralPath $repository -Force).Count -ne 0){throw 'PI_RESTIC_EXISTING_REPOSITORY_CREDENTIAL_HOLD'}
   $random=New-Object byte[] 32;$rng=[Security.Cryptography.RandomNumberGenerator]::Create()
   try{$rng.GetBytes($random);$secret=ConvertTo-SecureString ([Convert]::ToBase64String($random)) -AsPlainText -Force}
@@ -144,6 +151,9 @@ try{
  }
  # Verify access with the same durable credential on every invocation.
  $null=Invoke-Restic @('snapshots','--json')
+ if(-not (Test-Path -LiteralPath $binding)){
+  Write-New $binding (([ordered]@{config_sha256=(Get-FileHash -LiteralPath (Join-Path $repository 'config') -Algorithm SHA256).Hash;vault_sha256=(Get-FileHash -LiteralPath $vault -Algorithm SHA256).Hash}|ConvertTo-Json -Compress))
+ }
  if($Mode -eq 'Drill'){
   $drill=Join-Path $ops ('AUTO_RECOVERY_DRILL_'+[guid]::NewGuid().ToString('N'))
   $source=Join-Path $drill 'evidence';$restore=Join-Path $drill 'restored'

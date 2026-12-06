@@ -216,7 +216,7 @@
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
-    "owner_operational": "OWNER_WORKER_BINDING_EFFECTIVE_ACL_POLICY_SEPARATE_MEDIA_CUTOVER_OPEN",
+    "owner_operational": "OWNER_LOCAL_ACL_AND_REAL_CLAMAV_SCAN_PASS; AUTOMATED_RESTIC_CANDIDATE; OFF_DEVICE_DR_AND_CUTOVER_OPEN",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -228,11 +228,11 @@
     "m02_nonidentical_overlap": "PASS_LOCALIZED_REVIEW_AND_RENJA_BASELINE",
     "m02_encoding_reading_order": "BOUNDED_CONTROLS_PASS_RENJA_RASTER_RETAINED",
     "m04_explicit_reference": "PASS_REAL_OFFICIAL_SELECTED_CROSS_DOCUMENT_1_OF_1_AUTHENTICATED_ARCHIVE_HTTP",
-    "owner_worker_binding": "OWNER_ISOLATED_CLI_BINDING_AND_RASTER_PASS_DURABLE_WORKER_SECURITY_HOLD",
+    "owner_worker_binding": "OWNER_ACTUAL_CLI_BINDING_PASS_ENGINE_HOLDS_EMPTY; LIVE_SCHEDULER_BINDING_OPEN",
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "PASS_ALL_ARCHIVE_READ_PATHS_NO_CREATION_HOSTED_OWNER_POLICY_OPEN",
-    "owner_package_scope": "CURRENT50_HOSTED_STAGING_PASS_PRIOR49_OWNER_RECEIPT_HISTORICAL",
+    "owner_package_scope": "ACTUAL_OWNER_50_FILE_PARITY_AND_EXPORT_PASS",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
     "owner_package_staging": "PASS_49_FILE_SOURCE_28265661_HOSTED_BOTH_OS",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
@@ -252,8 +252,9 @@
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
   },
   "next_critical_path": [
-    "Actual owner consolidated worker/security/storage/independent media policy and authorized cutover with frozen 50-file source package; no repetitive hosted corpus expansion.",
-    "Continue M06–M08 independent source integration and qualify selected proof bindings; preserve annual target-year/identity and relation HOLDs."
+    "Qualify noninteractive provider provisioning and restore, then execute same operation under actual owner identity without password prompt.",
+    "Consolidated explicit operating policy, protected frozen source cutover and opt-in provider scheduler; actual tenant processing and archive snapshot acceptance.",
+    "Independent media and provider recovery-key custody remain HOLD; do not waive or claim commercial deployment ready."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -6454,5 +6455,22 @@
       "physical_independent_media": "NOT_ASSESSED_HOSTED_SAME_RUNNER",
       "owner_runtime": "NOT_RUN"
     }
+  },
+  "provider_recovery_20261206": {
+    "state": "SOURCE_IMPLEMENTED_PENDING_WINDOWS_CI",
+    "policy": "Zero routine tenant intervention. Provider credential, no tenant prompt. DPAPI CurrentUser automatic 256-bit RNG; persisted before initialization, repository/config and vault binding, no silent replacement, process-only password, optional approved public CMS escrow, archive backup CLI bridge uses existing per-tenant capacity writer lock. Separate operations sidecar, frozen 50-file package unchanged. No scheduler activation without owner identity and policy approval.",
+    "owner_prior": {
+      "head": "4528dea01e0512036b6a8688d0812c5aaf492443",
+      "preflight_exit": 0,
+      "engine_holds": [],
+      "acl": "DIRECTORY_ACL_PASS",
+      "scanner": "REAL_PDF_PASS",
+      "source_zip_sha256": "2a85ffc030b72b40ac140cd44b9a18c6a005e028e09dfe36583bce00e057a36f",
+      "source_manifest_sha256": "eed5f8b95e11ed05b8e89df7b7de282fe582e5b8b6a32ffd5e3aa3205417c597",
+      "manual_drill": "PASSWORD_LENGTH_HOLD_NOT_BACKED_UP"
+    },
+    "limits": "Local D same-disk only. DPAPI binds user profile; provider public recovery certificate and off-device custody not configured. Actual provider identity, backup scheduler activation, tenant archive lock bridge and protected cutover remain unverified. No full DB/system backup.",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }

@@ -1,0 +1,86 @@
+name: PI provider noninteractive Restic qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths: ['scripts/pi-restic-operations.ps1','scripts/pi-restic-archive-tick.php','.github/workflows/pi-restic-provider-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify provider script syntax and pinned Restic release
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $script=Join-Path $env:GITHUB_WORKSPACE 'scripts/pi-restic-operations.ps1'
+          $tokens=$null;$errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($script,[ref]$tokens,[ref]$errors)
+          if($errors.Count){throw 'PI_PROVIDER_SCRIPT_PARSE_HOLD'}
+          & php -l (Join-Path $env:GITHUB_WORKSPACE 'scripts/pi-restic-archive-tick.php')
+          if($LASTEXITCODE -ne 0){throw 'PI_PROVIDER_BRIDGE_PARSE_HOLD'}
+          $root=Join-Path $env:RUNNER_TEMP ('PI_RESTIC_'+[guid]::NewGuid().ToString('N'))
+          $ops=Join-Path $root 'operations'
+          $repo=Join-Path $ops 'restic-repository'
+          $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          New-Item -ItemType Directory -Path $ops,$repo|Out-Null
+          foreach($dir in @($ops,$repo)){
+            $acl=Get-Acl -LiteralPath $dir
+            $acl.SetAccessRuleProtection($true,$false)
+            foreach($r in @($acl.Access)){$acl.RemoveAccessRuleAll($r)}
+            foreach($id in @($sid,'S-1-5-18','S-1-5-32-544')|Select-Object -Unique){
+              $rule=New-Object Security.AccessControl.FileSystemAccessRule((New-Object Security.Principal.SecurityIdentifier($id)),'FullControl','ContainerInherit,ObjectInherit','None','Allow')
+              $acl.AddAccessRule($rule)
+            }
+            Set-Acl -LiteralPath $dir -AclObject $acl
+          }
+          New-Item -ItemType Directory -Path "$ops\tools\restic","$ops\receipts","$root\package\package","$root\package\receipt"|Out-Null
+          $zip=Join-Path $root 'restic.zip'
+          & curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 180 --output $zip 'https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_windows_amd64.zip'
+          if($LASTEXITCODE -ne 0){throw 'PI_RESTIC_DOWNLOAD_HOLD'}
+          Expand-Archive -LiteralPath $zip -DestinationPath "$ops\tools\restic"
+          if((Get-FileHash "$ops\tools\restic\restic_0.20.0_windows_amd64.exe" -Algorithm SHA256).Hash -cne '2683EB2B061F11568B9132AC0242F183BA4B3A0ED7630F1186A57E889C82A0E2'){throw 'PI_RESTIC_BINARY_PIN_HOLD'}
+          'synthetic original'|Set-Content "$root\package\package\official.pdf"
+          '{}'|Set-Content "$root\package\receipt\receipt.json"
+          'synthetic scanner receipt'|Set-Content "$ops\receipts\clamav-scan.txt"
+          '{}'|Set-Content "$ops\receipts\operational-tools.json"
+          "PI_RESTIC_FIXTURE=$root"|Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Actual DPAPI provisioning, noninteractive restart, restore and negative gate
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=$env:PI_RESTIC_FIXTURE
+          $ops=Join-Path $root 'operations'
+          $script=Join-Path $env:GITHUB_WORKSPACE 'scripts/pi-restic-operations.ps1'
+          $first=(& powershell.exe -NoProfile -NonInteractive -File $script -CiFixtureRoot $root|Out-String)
+          if($LASTEXITCODE -ne 0){throw 'PI_RESTIC_FIRST_PROCESS_HOLD'}
+          $a=$first|ConvertFrom-Json
+          $before=(Get-FileHash "$ops\restic-current-user.dpapi" -Algorithm SHA256).Hash
+          $second=(& powershell.exe -NoProfile -NonInteractive -File $script -CiFixtureRoot $root|Out-String)
+          if($LASTEXITCODE -ne 0){throw 'PI_RESTIC_SECOND_PROCESS_HOLD'}
+          $b=$second|ConvertFrom-Json
+          if($a.state -ne 'PASS_LOCAL_ENCRYPTED_EXACT_RESTORE' -or $b.state -ne $a.state -or $a.manual_password_input -ne $false -or $b.manual_password_input -ne $false -or $before -cne (Get-FileHash "$ops\restic-current-user.dpapi" -Algorithm SHA256).Hash -or $a.files -ne 4 -or $b.files -ne 4){throw 'PI_RESTIC_REUSE_HOLD'}
+          $tenant=Join-Path "$root\private\document-evidence" ('a'*64)
+          New-Item -ItemType Directory -Path $tenant|Out-Null
+          # Match provider namespace ACL; no real owner access.
+          $acl=Get-Acl $ops
+          Set-Acl -LiteralPath $tenant -AclObject $acl
+          'synthetic archive evidence'|Set-Content "$tenant\bundle.json"
+          $tick=(& powershell.exe -NoProfile -NonInteractive -File $script -CiFixtureRoot $root -Mode BackupTenant -TenantRoot $tenant|Out-String)
+          if($LASTEXITCODE -ne 0 -or ($tick|ConvertFrom-Json).state -ne 'TENANT_ARCHIVE_SNAPSHOT_OBSERVED'){throw 'PI_RESTIC_TICK_HOLD'}
+          Move-Item "$ops\restic-current-user.dpapi" "$ops\held-vault.dpapi"
+          try{
+            & powershell.exe -NoProfile -NonInteractive -File $script -CiFixtureRoot $root 2>&1|Out-Null
+            if($LASTEXITCODE -eq 0 -or (Test-Path "$ops\restic-current-user.dpapi")){throw 'PI_RESTIC_MISSING_VAULT_NOT_HELD'}
+          }finally{Move-Item "$ops\held-vault.dpapi" "$ops\restic-current-user.dpapi"}
+          $receipt=[ordered]@{state='PASS_DPAPI_NONINTERACTIVE_RESTART_AND_LOCAL_RESTORE';first=$a;second=$b;tenant_backup=($tick|ConvertFrom-Json);missing_vault='HOLD';credential_reused=$true;actual_owner='NOT_RUN';scheduler_activation='NOT_RUN';off_device_recovery='NOT_RUN'}
+          $receipt|ConvertTo-Json -Depth 10|Tee-Object -FilePath "$env:RUNNER_TEMP\pi-restic-provider-receipt.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-restic-provider-receipt
+          path: ${{ runner.temp }}/pi-restic-provider-receipt.json

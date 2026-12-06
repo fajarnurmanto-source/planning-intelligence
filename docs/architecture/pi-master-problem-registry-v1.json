@@ -3050,5 +3050,13 @@
     "scope": "M06–M08: attach exact existing independent Renstra DLH .0004 2026/2027 literal evidence to existing local planning observation, scoped by year and observation date. Legacy unpinned identity and Renja, document stage, numeric/legal holds remain unchanged. No new engine or data acquisition.",
     "previous_document_scope": "FROZEN_50_PINS",
     "restic_run": 47663915235
+  },
+  "commercial_provider_operations_20261206": {
+    "state": "SOURCE_IMPLEMENTED_PENDING_WINDOWS_CI",
+    "mandate": "Zero routine tenant/operator intervention; provider-side infrastructure secret provisioning, maintenance, recovery, tenant boundary, explicit initial operator policy; never silently rotate lost credential or expose it to renters.",
+    "source": "scripts/pi-restic-operations.ps1",
+    "bridge": "scripts/pi-restic-archive-tick.php",
+    "owner": "NOT_ACTIVATED",
+    "independent_dr": "HOLD"
   }
 }
