@@ -369,10 +369,15 @@ final class DocumentEvidenceReplay
      * without parsing or granting download/extraction. Deterministic receipt identity.
      * Never accept a user-supplied source policy or filesystem path.
      */
-    public function archiveRetainedPublicOriginal(string $root,string $receipt,\Illuminate\Filesystem\FilesystemAdapter $disk,?callable $reserve=null):array
+    public function archiveRetainedPublicOriginal(string $root,string $receipt,\Illuminate\Filesystem\FilesystemAdapter $disk,?callable $reserve=null,?array $expected=null):array
     {
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $v=(new \App\Services\Pi\Discovery\PublicationCandidateCatalogue)->verifiedPublicOriginal($receipt,$disk);
+        if($expected!==null){
+            $obs=json_decode($v['observation_receipt'],true,64,JSON_THROW_ON_ERROR);
+            if($expected!==['seed_id'=>$obs['seed_id']??null,'item_id'=>$obs['item_id']??null,'sha256'=>$v['sha256']])
+                throw new RuntimeException('PI_ARCHIVE_RETENTION_FRONTIER_BINDING_HOLD');
+        }
         $sha=strtoupper($v['sha256']);$original=$disk->path($v['path']);
         $this->source($original,$sha);
         $data=['schema'=>'PI_DOCUMENT_ARCHIVE_QUARANTINE_V1','source_sha256'=>$sha,'format'=>'pdf',
@@ -994,6 +999,67 @@ final class DocumentEvidenceReplay
      * Laravel's existing local file cache for bounded retries. No network,
      * unapproved workers, raw-path input or automatic extraction admission.
      */
+    /** One latest successful receipt from explicitly approved existing frontiers.
+     * No network, raw path, new tenant, external worker or implied admission.
+     * Historical observations remain in discovery; this is not a full backfill.
+     */
+    private function retainDiscoveredOriginalTick(string $root,string $tenant,array $retained,callable $reserve):array
+    {
+        if(config('pi.document_evidence.retention_auto_admit',false)!==true)return ['state'=>'DISABLED'];
+        $configured=config('pi.document_evidence.retention_seeds');
+        $seeds=is_string($configured)?array_map('trim',explode(',',$configured)):[];
+        if(!$seeds||count($seeds)>4||count(array_unique($seeds))!==count($seeds)
+            ||config('filesystems.disks.local.driver')!=='local')
+            return ['state'=>'HOLD','reason'=>'PI_ARCHIVE_RETENTION_CONFIG_HOLD'];
+        foreach($seeds as $seed)if(!preg_match('/\A[a-z0-9-]{1,80}\z/D',$seed))
+            return ['state'=>'HOLD','reason'=>'PI_ARCHIVE_RETENTION_CONFIG_HOLD'];
+        $disk=\Illuminate\Support\Facades\Storage::disk('local');
+        $frontier=new \App\Services\Pi\Discovery\PublicationFrontier;
+        $queue=[];
+        foreach($seeds as $seed){
+            try{$state=$frontier->load($disk,$seed);}
+            catch(RuntimeException|\JsonException $e){
+                $queue[]=['seed_id'=>$seed,'state'=>'HOLD','reason'=>'PI_ARCHIVE_RETENTION_FRONTIER_HOLD'];continue;
+            }
+            foreach($state['items'] as $itemId=>$item){
+                if(($item['kind']??null)!=='DOCUMENT')continue;
+                $last=$item['last_success']??null;
+                if(!is_array($last)||($last['state']??null)!=='DOCUMENT_HASH_VERIFIED_QUARANTINE'
+                    ||($last['public_source_policy']['classification']??null)!=='PUBLIC_OFFICIAL_INTERNAL_USE')continue;
+                $receipt=$last['observation_receipt_path']??null;$sha=$last['sha256']??null;
+                if(!is_string($receipt)||!preg_match('~\Api/discovery/observations/([a-f0-9]{64})\.json\z~D',$receipt,$m)
+                    ||!is_string($itemId)||!preg_match('/\A[a-f0-9]{64}\z/D',$itemId)
+                    ||!is_string($sha)||!preg_match('/\A[a-f0-9]{64}\z/D',$sha)){
+                    $queue[]=['seed_id'=>$seed,'state'=>'HOLD','reason'=>'PI_ARCHIVE_RETENTION_RECEIPT_SCOPE_HOLD'];continue;
+                }
+                if(isset($retained[$receipt])){
+                    // Do not repeat retention based only on an unverified manifest.
+                    try{$this->inspectDocument($root,$retained[$receipt]);}
+                    catch(RuntimeException|\JsonException $e){
+                        $queue[]=['seed_id'=>$seed,'state'=>'HOLD','reason'=>'PI_ARCHIVE_RETENTION_EXISTING_RESULT_HOLD'];
+                    }
+                    continue;
+                }
+                try{
+                    $key=$this->continuationKey('retention',$tenant,$m[1]);
+                    $retry=$this->continuationState($key);
+                    if($retry['state']!=='READY'){
+                        $queue[]=['seed_id'=>$seed,'state'=>$retry['state'],'reason'=>$retry['reason']];continue;
+                    }
+                    $out=$this->runContinuation($key,fn()=> $this->archiveRetainedPublicOriginal($root,$receipt,$disk,$reserve,
+                        ['seed_id'=>$seed,'item_id'=>$itemId,'sha256'=>$sha]));
+                    return $out+['action'=>'RETAIN_DISCOVERED_ORIGINAL','seed_id'=>$seed,
+                        'observation_receipt_path'=>$receipt,'queue'=>$queue];
+                }catch(RuntimeException|\JsonException $e){
+                    $queue[]=['seed_id'=>$seed,'state'=>'HOLD','reason'=>'PI_ARCHIVE_RETENTION_ITEM_HOLD'];
+                }
+            }
+        }
+        $holds=array_filter($queue,static fn($v)=>$v['state']==='HOLD');
+        $waiting=array_filter($queue,static fn($v)=>$v['state']==='COOLDOWN');
+        return ['state'=>$holds?'HOLD':($waiting?'QUEUE_WAITING':'QUEUE_IDLE'),'queue'=>$queue];
+    }
+
     public function scheduledQualificationTick():array
     {
         $base=['schema'=>'PI_RETAINED_QUALIFICATION_TICK_V1','network_used'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -1023,13 +1089,16 @@ final class DocumentEvidenceReplay
             $cache=\Illuminate\Support\Facades\Cache::store('file');
             return $this->withArchiveCapacity($root,$limit,$warning,0,function(callable $reserve)
                 use($base,$root,$tenant,$cache,$bindings,$visual,$budget):array{
-                $raw=[];$qualified=[];$observed=[];
+                $raw=[];$qualified=[];$observed=[];$retained=[];
                 foreach($this->quarantineManifests($root) as $id=>$b){
                     $sha=$b['source_sha256']??null;
                     if(!is_string($sha)||!preg_match('/\A[A-F0-9]{64}\z/D',$sha))
                         throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_QUEUE_MANIFEST_HOLD');
                     if(isset($b['qualification']))$qualified[$sha][]=$id;
-                    else $raw[$sha][]=$id;
+                    else {
+                        $raw[$sha][]=$id;
+                        if(is_string($b['observation_receipt_path']??null))$retained[$b['observation_receipt_path']]=$id;
+                    }
                 }
                 ksort($raw,SORT_STRING);
                 foreach($raw as $sha=>$ids){
@@ -1086,10 +1155,15 @@ final class DocumentEvidenceReplay
                             'retry_at'=>$retry?$next:null,'terminal'=>!$retry,'queue'=>$observed];
                     }
                 }
+                // Existing ready qualification has priority. When it is idle,
+                // resume retained intake from successful discovery checkpoints.
+                $intake=$this->retainDiscoveredOriginalTick($root,$tenant,$retained,$reserve);
+                if(isset($intake['action']))return $base+$intake+['qualification_queue'=>$observed];
                 $holds=array_filter($observed,static fn($v)=>$v['state']==='HOLD');
                 $waiting=array_filter($observed,static fn($v)=>$v['state']==='COOLDOWN');
-                return $base+['state'=>$holds?'HOLD':($waiting?'QUEUE_WAITING':'QUEUE_IDLE'),
-                    'reason'=>$holds?'PI_ARCHIVE_QUALIFICATION_QUEUE_NO_READY_WITH_HOLDS':null,'queue'=>$observed];
+                $held=$holds||$intake['state']==='HOLD';$wait=$waiting||$intake['state']==='QUEUE_WAITING';
+                return $base+['state'=>$held?'HOLD':($wait?'QUEUE_WAITING':'QUEUE_IDLE'),
+                    'reason'=>$held?'PI_ARCHIVE_QUALIFICATION_QUEUE_NO_READY_WITH_HOLDS':null,'queue'=>$observed,'retention'=>$intake];
             });
         }catch(RuntimeException|\JsonException $e){
             return $base+['state'=>'HOLD','reason'=>preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())
