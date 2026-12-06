@@ -210,7 +210,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "CONTINUATION_REGRESSION_47642137093_SUCCESS; DISCOVERY_RETENTION_50_PINS_PENDING_CI",
+    "source_qualification": "DISCOVERY_RETENTION_REAL_47645013469_AND_REGRESSION_47645054102_SUCCESS",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -247,12 +247,11 @@
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
-    "autonomous_recovery": "DISCOVERY_FRONTIER_RETENTION_SOURCE_IMPLEMENTED_PENDING_CI; OWNER_RECURRENCE_OPEN"
+    "autonomous_recovery": "REAL_FRONTIER_RETENTION_AND_QUALIFICATION_PASS_SCOPED; OWNER_RECURRENCE_OPEN"
   },
   "next_critical_path": [
-    "Verify exact source package and actual frontier-to-retention-to-qualification workflow, retain previous independent evidence.",
-    "Complete approved scan renewal and native-to-visual continuation, focused recurring failure isolation and archive scale controls.",
-    "Owner preflight, approved worker/storage/independent recovery, protected cutover authorization and actual operational acceptance."
+    "Complete approved immutable scan renewal and native-to-visual continuation, focused recurring failure isolation and archive scale controls.",
+    "Owner preflight, approved worker/storage/independent recovery, explicitly authorized protected cutover and actual operational acceptance."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -1647,7 +1646,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_DISCOVERY_RETENTION_BRIDGE_PENDING_CI",
+    "target_scope_revision": "50_FILE_DISCOVERY_RETENTION_BRIDGE_HOSTED_REGRESSION_PASS",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2011,7 +2010,7 @@
       }
     },
     "current_candidate": {
-      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "state": "HOSTED_REGRESSION_AND_REAL_RETAINED_WORKER_PASS",
       "source": "435a358c40d712b4f54b5a9f6edc99947d00ecda",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
@@ -6120,11 +6119,36 @@
   },
   "discovery_retention_bridge_20261206": {
     "source": "435a358c40d712b4f54b5a9f6edc99947d00ecda",
-    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "state": "HOSTED_REAL_FRONTIER_RETENTION_AND_REGRESSION_PASS_SCOPED",
     "scope": "Existing qualification scheduler, opt-in approved seed list max4 and existing explicit tenant root, same archive capacity lock; one latest verified successful official document receipt per tick, bound to seed/item/hash and revalidated by existing catalogue; already retained exact receipt verified before skipping; no network, extraction authorization, owner activation or schema change. Prior observations remain in discovery; no full historical backfill. Existing retry cache and manifest bounds retained.",
     "qa": "Existing actual retained worker workflow replaces manual pilot copy with scheduled frontier-to-retention and exact parent identity check; subsequent cooldown, real worker and no-reparse controls retained.",
-    "remaining": "Exact CI, multiple real documents and repeat/exhaustion, scan renewal, native-to-visual bridge, large archive indexing, owner security/storage/independent recovery/acceptance.",
+    "remaining": "Historical receipt catch-up/scale, multi-document recurrence and exhaustion, approved immutable scan renewal, native-to-visual bridge, owner security/storage/independent recovery and acceptance.",
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "receipt": {
+      "real_run": 47645013469,
+      "real_job": 146067829148,
+      "source_seed": "tapteng-apbd-pair",
+      "automatic_retention": "ACTUAL_FRONTIER_RECEIPT_RETAINED_EXACT_PARENT",
+      "cooldown": "CONTROLLED_INTERRUPTION_COOLDOWN_AND_RESUME_PASS",
+      "replay": "ALREADY_QUALIFIED_NO_REPARSE",
+      "retention_idempotence": "PASS",
+      "logical_restore": "PASS",
+      "regression_run": 47645054102,
+      "linux": {
+        "tests": 364,
+        "assertions": 2701,
+        "notices": 2
+      },
+      "windows": {
+        "tests": 364,
+        "assertions": 2694,
+        "skipped": 1,
+        "notices": 2
+      },
+      "frontend_windows": 144,
+      "package_parity": "PASS",
+      "owner_runtime": "NOT_RUN"
+    }
   }
 }
