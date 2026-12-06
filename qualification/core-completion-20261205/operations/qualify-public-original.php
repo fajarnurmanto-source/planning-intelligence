@@ -33,6 +33,21 @@ try{
     if(!$found)throw new RuntimeException('QA_SELECTED_OFFICIAL_LINK_HOLD');
     $frontier->save($disk,$state);
     $run=$discovery->run($seed,true,1);$out['downloads']=$run['downloads'];
+    // One retry only after the persisted frontier timestamp and natural
+    // provider cooldown. Never clear HOLD or modify rate counters.
+    $checkpoint=$frontier->load($disk,$seed);
+    $key=hash('sha256','DOCUMENT'."\0".$url);$item=$checkpoint['items'][$key]??[];
+    if(($item['status']??null)==='RETRY'&&in_array($item['last_result']['reason']??null,
+        ['TRANSFER_TIMEOUT','PARTIAL_TRANSFER','CONNECTION_FAILED','DOMAIN_RATE_LIMIT'],true)){
+        $wait=max(0,$item['next_at']-time(),app(\App\Services\Pi\Discovery\SecurePublicationHttp::class)
+            ->cooldownSeconds($url,['tapteng.go.id']));
+        if($wait<=120){
+            if($wait>0)sleep($wait+1);
+            $retry=$discovery->run($seed,true,1);
+            $run['downloads']=array_merge($run['downloads'],$retry['downloads']);
+            $out['downloads']=$run['downloads'];$out['natural_retry_wait_seconds']=$wait;
+        }
+    }
     $matches=array_values(array_filter($run['downloads'],static fn($d)=>($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'
         &&($d['sha256']??null)===$sha&&($d['final_url']??null)===$url
         &&($d['public_source_policy']['classification']??null)==='PUBLIC_OFFICIAL_INTERNAL_USE'));

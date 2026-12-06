@@ -73,6 +73,53 @@ final class NativeRasterPlanningEvidenceTest extends TestCase
         self::assertSame(1,$r['held_words']);
         self::assertCount(0,$r['edge_recoveries']);
     }
+    private function splitFixture():array
+    {
+        [$n,$g,$f]=$this->fixture();
+        $page=static function(array $n,array $g,array $f,int $number,int $keep):array{
+            $p=$n['pages'][0];$words=[];$lines=[];
+            foreach($p['words'] as $w){
+                $row=(int)floor($w['box'][1]/50)+1;
+                if($row>4&&$row!==$keep)continue;
+                if($row===6){$w['box'][1]-=50;$w['box'][3]-=50;}
+                $loc='pdf#page='.$number.'/word='.(count($words)+1);
+                $w['locator']=$loc;$w['evidence_id']=strtoupper(hash('sha256',$n['source_sha256']."\0".$loc));
+                $words[]=$w;$lines[]=['line'=>count($lines)+1,'word_ids'=>[$w['evidence_id']]];
+            }
+            $rects=[];foreach($g['cell_rectangles'] as $z){
+                if($z['row']>4&&$z['row']!==$keep)continue;
+                if($z['row']===6){$z['row']=5;$z['row_end']=5;}
+                $rects[]=$z;
+            }
+            $g['cell_rectangles']=$rects;$g['y_edges']=array_slice($g['y_edges'],0,6);
+            $p['page']=$number;$p['words']=$words;$p['lines']=$lines;
+            $n['pages']=[$p];$n['word_count']=count($words);$n['document_physical_pages']=2;
+            $f['page']=$number;
+            return [$n,$g,$f];
+        };
+        return [$page($n,$g,$f,1,5),$page($n,$g,$f,2,6)];
+    }
+    public function test_variable_width_cross_page_supplement_preserves_both_baselines():void
+    {
+        [$a,$b]=$this->splitFixture();$engine=new NativeRasterPlanningEvidence;
+        $before=[$engine->reconstruct(...$a),$engine->reconstruct(...$b)];
+        $v=$engine->crossPageTargets(...[...$a,...$b]);
+        self::assertSame('SCOPED_CROSS_PAGE_TARGET_CANDIDATES_ONLY',$v['state']);
+        self::assertCount(1,$v['relations']);$x=$v['relations'][0];
+        self::assertSame(['2.11.11.2.01.0004',2027,'Kelompok','45',1,2],
+            [$x['code'],$x['year'],$x['unit_raw'],$x['raw'],$x['anchor_page'],$x['value_page']]);
+        self::assertFalse($v['baseline_mutation']);self::assertNull($x['numeric_value']);
+        self::assertSame($before,[$engine->reconstruct(...$a),$engine->reconstruct(...$b)]);
+    }
+    public function test_cross_page_header_drift_and_nonadjacent_pages_hold():void
+    {
+        [$a,$b]=$this->splitFixture();$engine=new NativeRasterPlanningEvidence;
+        foreach($b[0]['pages'][0]['words'] as &$w)if($w['text']==='2027'){
+            $w['text']='2028';$w['text_sha256']=strtoupper(hash('sha256',$w['text']));
+        }unset($w);
+        self::assertSame('REPEATED_HEADER_DRIFT',$engine->crossPageTargets(...[...$a,...$b])['reason']);
+        self::assertSame('SOURCE_OR_PAGE_SEQUENCE',$engine->crossPageTargets(...[...$a,...$a])['reason']);
+    }
     public function test_bad_frame_is_rejected():void
     {
         [$n,$g,$f]=$this->fixture();$f['rotation']=90;

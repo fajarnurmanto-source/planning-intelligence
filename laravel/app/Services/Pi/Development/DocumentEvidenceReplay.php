@@ -265,8 +265,15 @@ final class DocumentEvidenceReplay
                 throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_REPLAY_HOLD');
             $views[]=['page'=>$n,'state'=>'RETAINED_OBSERVATION_REPLAY_MATCH','derived_sha256'=>$entry['derived_sha256'],'result'=>$derived];
         }
+        $continuations=[];$entries=$tables['entries'];
+        for($i=1;$i<count($entries);$i++){
+            $a=$entries[$i-1];$z=$entries[$i];
+            if($z['page']!==$a['page']+1||$a['state']!=='REPLAYABLE_CANDIDATE'||$z['state']!=='REPLAYABLE_CANDIDATE')continue;
+            $continuations[]=['pages'=>[$a['page'],$z['page']],'result'=>(new NativeRasterPlanningEvidence)->crossPageTargets(
+                $a['native'],$a['grid'],$a['frame'],$z['native'],$z['grid'],$z['frame'])];
+        }
         return ['selected_pages'=>$tables['selected_pages'],'views'=>$views,'scope'=>'SELECTED_PAGE_OBSERVATION_REPLAY_NOT_FRESH_RENDER',
-            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'numeric_admission'=>0,'production_admission'=>'DENIED']+($continuations?['cross_page_continuations'=>$continuations]:[]);
     }
 
     /** Private application snapshots reuse the catalogue and its exact evidence IDs. */

@@ -122,7 +122,7 @@ final class NativeRasterPlanningEvidence
             'cells'=>array_values($cells),'edge_recoveries'=>$edgeRecoveries,'semantic'=>$sem,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
-    private function selectedPlanningTargets(array $cells,int $nr,int $nc,array $words):array
+    private function planningHeader(array $cells,int $nr,int $nc,array $words):array
     {
         $hold=static fn($why)=>['state'=>'HOLD','reason'=>$why,'relations'=>[]];
         $clean=static fn($s)=>mb_strtoupper(trim(preg_replace('/\s+/u',' ',$s)??''),'UTF-8');
@@ -171,6 +171,15 @@ final class NativeRasterPlanningEvidence
         }
         foreach($ambiguous as $col=>$_)unset($roles[$col]);
         if(!$roles)return $hold('TARGET_PERIOD_HEADER_HOLD');
+        return ['state'=>'HEADER_CANDIDATE','end'=>$end,'code_column'=>$codeCol,'indicator_column'=>$indicatorCol,'roles'=>$roles];
+    }
+
+    private function selectedPlanningTargets(array $cells,int $nr,int $nc,array $words):array
+    {
+        $header=$this->planningHeader($cells,$nr,$nc,$words);
+        if($header['state']!=='HEADER_CANDIDATE')return $header;
+        $end=$header['end'];$codeCol=$header['code_column'];$indicatorCol=$header['indicator_column'];$roles=$header['roles'];
+        $safe=static fn($c)=>is_array($c)&&$c['state']==='NATIVE_CELL_CANDIDATE';
         $relations=[];
         $pattern='/\A(\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4})(?:\s|-|\z)/uD';
         // Only immediate following unmerged output row with an explicit unit.
@@ -198,4 +207,86 @@ final class NativeRasterPlanningEvidence
         return ['state'=>$relations?'SCOPED_TARGET_CANDIDATES_ONLY':'HOLD','reason'=>$relations?'EXPLICIT_NUMBERED_HEADER_AND_ADJACENT_OUTPUT':'NO_UNAMBIGUOUS_OUTPUT_ROWS',
             'numbered_header_row'=>$end,'relations'=>$relations];
     }
+
+    /** Supplement only: reconstruct both source-bound observations, require
+     * consecutive pages and independently repeated identical header roles.
+     * Never mutate either page result or infer an unobserved period/column.
+     */
+    public function crossPageTargets(array $leftNative,array $leftGrid,array $leftFrame,
+        array $rightNative,array $rightGrid,array $rightFrame):array
+    {
+        $hold=static fn(string $reason):array=>['schema'=>'PI_NATIVE_RASTER_CROSS_PAGE_V1','state'=>'HOLD',
+            'reason'=>$reason,'relations'=>[],'baseline_mutation'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $l=$this->reconstruct($leftNative,$leftGrid,$leftFrame);
+        $r=$this->reconstruct($rightNative,$rightGrid,$rightFrame);
+        if($l['source_sha256']!==$r['source_sha256']||$r['page']!==$l['page']+1
+            ||!is_int($leftNative['document_physical_pages']??null)
+            ||$leftNative['document_physical_pages']!==($rightNative['document_physical_pages']??null)
+            ||$r['page']>$leftNative['document_physical_pages'])return $hold('SOURCE_OR_PAGE_SEQUENCE');
+        if($l['columns']!==$r['columns']||$leftFrame['native_size']!==$rightFrame['native_size']
+            ||$leftFrame['size']!==$rightFrame['size'])return $hold('FRAME_DRIFT');
+        foreach($leftGrid['x_edges'] as $i=>$x)
+            if(abs($x-$rightGrid['x_edges'][$i])>1)return $hold('COLUMN_DRIFT');
+        $map=static function(array $v):array{
+            $out=[];foreach($v['cells'] as $c)$out[$c['row'].':'.$c['column']]=$c;
+            return $out;
+        };
+        $lc=$map($l);$rc=$map($r);
+        $lh=$this->planningHeader($lc,$l['rows'],$l['columns'],$leftNative['pages'][0]['words']);
+        $rh=$this->planningHeader($rc,$r['rows'],$r['columns'],$rightNative['pages'][0]['words']);
+        if($lh['state']!=='HEADER_CANDIDATE'||$rh['state']!=='HEADER_CANDIDATE')return $hold('HEADER_NOT_QUALIFIED');
+        $headerShape=static function(array $cells,int $end):?array{
+            $out=[];
+            foreach($cells as $c)if($c['row']<=$end){
+                if($c['row_end']>$end||$c['boundary_word_ids'])return null;
+                $out[]=[$c['row'],$c['row_end'],$c['column'],$c['column_end'],
+                    mb_strtoupper(trim(preg_replace('/\s+/u',' ',$c['text'])??''),'UTF-8')];
+            }
+            sort($out);return $out;
+        };
+        $a=$headerShape($lc,$lh['end']);$b=$headerShape($rc,$rh['end']);
+        if($a===null||$a!==$b||$lh['code_column']!==$rh['code_column']
+            ||$lh['indicator_column']!==$rh['indicator_column']
+            ||array_map(static fn($x)=>$x['year'],$lh['roles'])!==array_map(static fn($x)=>$x['year'],$rh['roles']))
+            return $hold('REPEATED_HEADER_DRIFT');
+        $lr=$l['rows'];$rr=$rh['end']+1;$cc=$lh['code_column'];$ic=$lh['indicator_column'];
+        $at=static fn(array $m,int $row,int $col):?array=>$m[$row.':'.$col]??null;
+        $single=static fn($c,int $row,int $col):bool=>is_array($c)&&$c['row']===$row&&$c['row_end']===$row
+            &&$c['column']===$col&&$c['column_end']===$col&&!$c['boundary_word_ids'];
+        $empty=static fn($c)=>$c['text']===''&&!$c['word_ids'];
+        $anchor=$at($lc,$lr,$cc);$li=$at($lc,$lr,$ic);
+        if(!$single($anchor,$lr,$cc)||!$anchor['word_ids']
+            ||!preg_match('/\A(\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4})(?:\s|-|\z)/uD',$anchor['text'],$m)
+            ||!$single($li,$lr,$ic)||!$empty($li))return $hold('LAST_ROW_NOT_PENDING_ANCHOR');
+        $desc=$at($rc,$rr,$cc);$indicator=$at($rc,$rr,$ic);
+        if(!$single($desc,$rr,$cc)||!$desc['word_ids']||preg_match('/\A\d\.\d{2}\./u',$desc['text'])
+            ||!$single($indicator,$rr,$ic)||!$indicator['word_ids']
+            ||!preg_match('/\((Kelompok|Dokumen|Laporan|Orang|Unit|Kegiatan|Paket)\)\s*\z/iuD',$indicator['text'],$unit))
+            return $hold('FIRST_BODY_NOT_OUTPUT');
+        // No left target may already be populated. No conflicting rowspans,
+        // uncertain boundaries, or new code on the right first body row.
+        foreach([[$lc,$lr],[$rc,$rr]] as [$cells,$row])
+            foreach($cells as $cell)if($cell['row']<=$row&&$cell['row_end']>=$row
+                &&($cell['row']!==$row||$cell['row_end']!==$row||$cell['boundary_word_ids']))
+                return $hold('BODY_ROW_BOUNDARY_OR_SPAN');
+        $used=[];foreach($r['semantic']['relations'] as $existing)
+            foreach($existing['value_word_ids'] as $id)$used[$id]=true;
+        $relations=[];
+        foreach($rh['roles'] as $col=>$role){
+            $prior=$at($lc,$lr,$col);$value=$at($rc,$rr,$col);
+            if(!$single($prior,$lr,$col)||!$empty($prior))return $hold('ANCHOR_ALREADY_HAS_TARGET');
+            if(!$single($value,$rr,$col)||!$value['word_ids']||!preg_match('/\A\d+(?:,\d+)?\z/D',$value['text']))
+                return $hold('OUTPUT_TARGET_UNQUALIFIED');
+            foreach($value['word_ids'] as $id){if(isset($used[$id]))return $hold('VALUE_EVIDENCE_REUSE');$used[$id]=true;}
+            $relations[]=['code'=>$m[1],'year'=>$role['year'],'role'=>'TARGET','unit_raw'=>$unit[1],'raw'=>$value['text'],
+                'anchor_page'=>$l['page'],'value_page'=>$r['page'],'anchor_row'=>$lr,'value_row'=>$rr,'column'=>$col,
+                'indicator_raw'=>$indicator['text'],'code_word_ids'=>$anchor['word_ids'],'indicator_word_ids'=>$indicator['word_ids'],
+                'value_word_ids'=>$value['word_ids'],'left_header_word_ids'=>$lh['roles'][$col]['header_word_ids'],
+                'right_header_word_ids'=>$role['header_word_ids'],'state'=>'CROSS_PAGE_TARGET_LITERAL_CANDIDATE','numeric_value'=>null];
+        }
+        return ['schema'=>'PI_NATIVE_RASTER_CROSS_PAGE_V1','state'=>'SCOPED_CROSS_PAGE_TARGET_CANDIDATES_ONLY',
+            'source_sha256'=>$l['source_sha256'],'pages'=>[$l['page'],$r['page']],'relations'=>$relations,
+            'baseline_mutation'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
 }
