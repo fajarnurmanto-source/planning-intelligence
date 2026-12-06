@@ -970,15 +970,15 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "81ac9a43b5412aba6921e66ab0cf61f1d3128b47",
+    "source_candidate": "6c9440406343ac85d6c04933903f3f3e580349bc",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
     "method": "EXACT_GIT_TREE_BLOB_DELTA_AGAINST_RECORDED_PRE_M01_SOURCE_AND_EXPLICIT_M01_OVERLAY",
     "counts": {
       "total": 50,
-      "known_m01_source_matches": 9,
-      "reconcile_replacement": 17,
+      "known_m01_source_matches": 8,
+      "reconcile_replacement": 18,
       "reconcile_addition": 22,
       "security_lock_verification": 2,
       "inherited_pre_m01_undeployed": 19
@@ -988,8 +988,8 @@
         "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "98c54da3144c7c566565c980d0c8a274cafa6265",
-        "target_bytes": 17064,
+        "target_git_blob": "095f4fe325d7021cb9e76c28f3fbe586bcfc687d",
+        "target_bytes": 13586,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1038,8 +1038,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "13515aea10396814e3b07f19ee39aa4e6f37b51a",
-        "target_bytes": 54887,
+        "target_git_blob": "71dbcb08badaf020460fe97ba0b4e013f0efdae1",
+        "target_bytes": 61750,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1331,11 +1331,11 @@
         "path": "laravel/config/pi.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
-        "target_git_blob": "c1686d4a78fe11adca809efad7563b65a14a513e",
-        "target_bytes": 3527,
+        "target_git_blob": "d4d987996459fed2d5ad35cf52936bc3a80ba451",
+        "target_bytes": 4305,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "RECHECK_REQUIRED"
       },
       {
         "path": "laravel/config/pi_discovery.php",
@@ -1431,11 +1431,11 @@
         "path": "laravel/routes/console.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "abf1ab54de0341966c1d151a7a4c824957d7e015",
-        "target_git_blob": "abf1ab54de0341966c1d151a7a4c824957d7e015",
-        "target_bytes": 18161,
-        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "target_git_blob": "b98dca69a9db4b7069efb2b9c78432eda8fd1d5f",
+        "target_bytes": 18966,
+        "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "RECHECK_REQUIRED"
       },
       {
         "path": "laravel/routes/web.php",
@@ -1635,7 +1635,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_SPARSE_CHECKPOINT_RECONCILIATION_PENDING_CI",
+    "target_scope_revision": "50_FILE_OPT_IN_SPARSE_SCHEDULER_PILOT_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2000,10 +2000,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "81ac9a43b5412aba6921e66ab0cf61f1d3128b47",
+      "source": "6c9440406343ac85d6c04933903f3f3e580349bc",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "e00b6edfe09b66d18cf2e8fe2b619532744d9307"
+      "prior_regression_head": "5438d71468cd83359d3e0719170ee81587b7af89"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -5450,7 +5450,17 @@
     "qualification": "Existing real worker workflow tests stale replay with empty worker bindings and restored predecessor/descendant lookup; pending. No independent OCR accuracy claim.",
     "owner_runtime": "NOT_ACCESSED",
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "previous_qualification": {
+      "head": "5438d71468cd83359d3e0719170ee81587b7af89",
+      "regression": "SUCCESS",
+      "regression_run": 47623545121,
+      "worker_run": 47623545064,
+      "job": 145999785396,
+      "worker": "FAILURE_EXTERNAL_TRANSFER_TIMEOUT",
+      "stale_checkpoint_actual": "NOT_REACHED",
+      "observed": "Catalogue read; two transfer timeouts before retained qualification"
+    }
   },
   "managed_corpus_47619932606_final": {
     "head": "93ccb096b493d4dc1f014186b03ea531680b134c",
@@ -5472,5 +5482,82 @@
       "alternate identity different bytes"
     ],
     "do_not_substitute": "Separate Tapteng retained OCR worker PASS does not close full pair or managed corpus."
+  },
+  "previous_50_scope_before_sparse_scheduler": {
+    "source_candidate": "81ac9a43b5412aba6921e66ab0cf61f1d3128b47",
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "81ac9a43b5412aba6921e66ab0cf61f1d3128b47",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_qualified_head": "e00b6edfe09b66d18cf2e8fe2b619532744d9307"
+    },
+    "target_scope_revision": "50_FILE_SPARSE_CHECKPOINT_RECONCILIATION_PENDING_CI",
+    "counts": {
+      "total": 50,
+      "known_m01_source_matches": 9,
+      "reconcile_replacement": 17,
+      "reconcile_addition": 22,
+      "security_lock_verification": 2,
+      "inherited_pre_m01_undeployed": 19
+    },
+    "changed_entries": [
+      {
+        "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "98c54da3144c7c566565c980d0c8a274cafa6265",
+        "target_bytes": 17064,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "13515aea10396814e3b07f19ee39aa4e6f37b51a",
+        "target_bytes": 54887,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/config/pi.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
+        "target_git_blob": "c1686d4a78fe11adca809efad7563b65a14a513e",
+        "target_bytes": 3527,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/routes/console.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "abf1ab54de0341966c1d151a7a4c824957d7e015",
+        "target_git_blob": "abf1ab54de0341966c1d151a7a4c824957d7e015",
+        "target_bytes": 18161,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      }
+    ],
+    "regression_head": "5438d71468cd83359d3e0719170ee81587b7af89",
+    "regression_run": 47623545121,
+    "real_worker_run": 47623545064,
+    "real_worker": "TRANSFER_TIMEOUT_BEFORE_OCR",
+    "eight_workflows": "SUCCESS"
+  },
+  "retained_sparse_scheduler_20261206": {
+    "source": "6c9440406343ac85d6c04933903f3f3e580349bc",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Existing Laravel scheduler command pi:document-evidence:sparse-tick every 15 min with overlap prevention; disabled by default, explicit worker approval, configured tenant and initial immutable anchor, explicit pinned executables, quota and bounded page count. Shared existing private tenant path validation moved from controller to service without changing HTTP role gates. No raw input path, namespace creation or network in scheduled service. Single-document pilot only, not full discovery-to-processing queue. Held/expired scan and archive limits retained.",
+    "tests": "Disabled/unapproved/unconfigured command controls; existing real worker QA adds isolated tenant tick after two verified batches, restores prior lineage and checks disable; exact disposable tenant wrapper path only.",
+    "qualification": "PENDING",
+    "owner_runtime": "NOT_ACCESSED",
+    "scheduler_activation": "NOT_AUTHORIZED_NOT_PERFORMED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }
