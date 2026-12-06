@@ -342,8 +342,12 @@ final class DocumentEvidenceReplay
             $official=(new \App\Services\Pi\Discovery\OfficialSourceRegistry)->publicInternalUseDocument($b['source_sha256']);
             if($b['format']!=='pdf'||$official===null||($b['official_source']??null)!==$official||$official['physical_pages']!==$b['expected_pages'])
                 throw new RuntimeException('PI_ARCHIVE_OFFICIAL_SOURCE_HOLD');
-        }elseif(isset($b['official_source'])||($b['source_rights']??null)!=='USER_LOCAL_PROCESSING_ATTESTATION_NOT_LEGAL_ADMISSION')
-            throw new RuntimeException('PI_ARCHIVE_SOURCE_POLICY_HOLD');
+        }elseif(isset($b['official_source'])||(
+            ($b['source_rights']??null)!=='USER_LOCAL_PROCESSING_ATTESTATION_NOT_LEGAL_ADMISSION'
+            &&!( !array_key_exists('source_rights',$b)&&in_array($scope,['NATIVE_DEFAULT','HTML_TABLES'],true)&&!isset($b['native_tables']) )
+        ))throw new RuntimeException('PI_ARCHIVE_SOURCE_POLICY_HOLD');
+        // Historical V1 manifests can lack source_rights. Their existing private
+        // integrity/read scope is preserved; never infer public classification.
         $tables=null;
         if($scope==='PDF_NATIVE_TABLES')$tables=$this->verifyNativeTables($b);
         elseif(isset($b['native_tables']))throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SCOPE_HOLD');
