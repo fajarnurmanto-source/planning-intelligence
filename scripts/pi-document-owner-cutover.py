@@ -107,7 +107,9 @@ def record(path, value):
         os.fsync(stream.fileno())
 
 def rollback(root, recovery, head, entries, pins, stop_check):
-    manifest = json.loads((recovery/"transaction.json").read_bytes())
+    raw = parity.read_safe(recovery,"transaction.json")
+    require(raw is not None and parity.checked_path(recovery,"backup") is not None,"RECOVERY_MANIFEST_HOLD")
+    manifest = json.loads(raw)
     require(manifest["schema"] == "PI_DOCUMENT_CUTOVER_V1" and manifest["head"] == head
             and manifest["owner_root"] == str(root), "RECOVERY_BINDING_HOLD")
     changes = manifest["changes"]
@@ -184,10 +186,72 @@ def apply(scope, entries, pins, root, recovery, head, stop_check, fault=0):
             "recovery":str(recovery),"archive_activation":"SEPARATE_EXISTING_CONFIGURATION",
             "runtime_restart":"OWNER_REQUIRED","production_admission":"DENIED"}
 
+def self_test(repo, head):
+    require(os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("RUNNER_TEMP"),
+            "HOSTED_FIXTURE_ONLY")
+    scope, entries, pins = parity.inspect_candidate(repo, head)
+    baseline = {}
+    for e in entries:
+        name = e["path"]
+        if name in SECURITY:
+            baseline[name] = pins[name]
+        elif e["baseline_git_blob"] is not None:
+            baseline[name] = parity.git(repo,"cat-file","blob",e["baseline_git_blob"])
+            require(parity.blob_id(baseline[name]) == e["baseline_git_blob"],"FIXTURE_PIN_HOLD")
+    baseline.update({"laravel/.env":b"SYNTHETIC_ONLY\n", "laravel/database/database.sqlite":b"DB_FIXTURE",
+                     "laravel/vendor/composer/installed.php":b"VENDOR_FIXTURE","laravel/artisan":b"ARTISAN"})
+    tmp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    require(disjoint(tmp,repo),"FIXTURE_ROOT_HOLD")
+    with tempfile.TemporaryDirectory(prefix="pi-document-cutover-",dir=tmp) as d:
+        work=Path(d)
+        root=work/"owner"
+        root.mkdir()
+        for n,b in baseline.items():
+            put(root,n,b,None)
+        def snapshot():
+            return {p.relative_to(root).as_posix():sha(p.read_bytes()) for p in root.rglob("*") if p.is_file()}
+        original=snapshot()
+        stop=lambda:None
+        before,changes=plan(scope,entries,pins,root)
+        require(bool(changes),"FIXTURE_EMPTY_PLAN")
+        for fault in (1,max(1,len(changes)//2),len(changes)):
+            recovery=work/("fault-"+str(fault))
+            # The frozen scope has >2 writes, so each boundary is distinct.
+            try:
+                apply(scope,entries,pins,root,recovery,head,stop,fault)
+                raise AssertionError("FAULT_NOT_REACHED")
+            except InterruptedError:
+                require(snapshot()==original,"FIXTURE_ROLLBACK_DRIFT")
+        recovery=work/"success"
+        result=apply(scope,entries,pins,root,recovery,head,stop)
+        require(result["source_writes"]==len(changes),"FIXTURE_WRITE_COUNT")
+        require(all(parity.read_safe(root,n)==pins[n] for n in changes),"FIXTURE_TARGET_HOLD")
+        require(plan(scope,entries,pins,root)[1]==[],"FIXTURE_IDEMPOTENCE_HOLD")
+        # Refuse an unknown edit before performing any rollback writes.
+        name=changes[-1]
+        put(root,name,b"unrecognized edit",pins[name])
+        drift=snapshot()
+        try:
+            rollback(root,recovery,head,entries,pins,stop)
+            raise AssertionError("DRIFT_NOT_HELD")
+        except ValueError as exc:
+            require(str(exc)=="RECOVERY_TARGET_DRIFT_HOLD","WRONG_DRIFT_HOLD")
+        require(snapshot()==drift,"DRIFT_MUTATED")
+        put(root,name,pins[name],b"unrecognized edit")
+        rollback(root,recovery,head,entries,pins,stop)
+        require(snapshot()==original,"FIXTURE_EXACT_RESTORE_HOLD")
+        # Prepared transaction can also be rolled back idempotently.
+        rollback(root,recovery,head,entries,pins,stop)
+        require(snapshot()==original,"FIXTURE_REPEAT_RESTORE_HOLD")
+    print(json.dumps({"state":"HOSTED_CUTOVER_TRANSACTION_PASS","scope":len(entries),
+                      "writes":len(changes),"rollback_boundaries":[1,max(1,len(changes)//2),len(changes)],
+                      "unknown_drift_refused":True,"owner_runtime":"NOT_ACCESSED"}))
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expected-head",required=True)
-    parser.add_argument("--owner-root",type=Path,required=True)
+    parser.add_argument("--owner-root",type=Path)
+    parser.add_argument("--self-test",action="store_true")
     parser.add_argument("--recovery",type=Path)
     action=parser.add_mutually_exclusive_group()
     action.add_argument("--apply",action="store_true")
@@ -195,7 +259,12 @@ def main():
     parser.add_argument("--authorize",default="")
     args=parser.parse_args()
     repo=Path(__file__).resolve().parent.parent
+    if args.self_test:
+        require(args.owner_root is None and not args.apply and not args.rollback, "FIXTURE_OWNER_SCOPE_HOLD")
+        self_test(repo,args.expected_head)
+        return
     root=args.owner_root
+    require(root is not None,"OWNER_ROOT_REQUIRED")
     require(root.is_absolute() and parity.checked_path(root) is not None and root.is_dir()
             and disjoint(root,repo), "OWNER_ROOT_HOLD")
     require(parity.checked_path(root,"laravel/artisan") is not None,"OWNER_LARAVEL_ROOT_HOLD")
