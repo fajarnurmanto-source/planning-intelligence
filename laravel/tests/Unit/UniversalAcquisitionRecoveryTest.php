@@ -98,6 +98,19 @@ final class UniversalAcquisitionRecoveryTest extends TestCase
         }
     }
 
+    public function test_native_windows_use_absolute_page_identity_and_reject_missing_pages():void
+    {
+        $r=new \App\Services\Pi\Development\DocumentEvidenceCatalogue;
+        $c=$r->nativeWindow('QA-WINDOW',self::SHA,1586,21,22,"Pasal 1\f\f");
+        self::assertSame([21,22],$c['coverage']['sample_pages']);
+        self::assertSame('pdf#page=21/line=1',$c['records'][0]['locator']);
+        self::assertSame('pdf#page=22/line=1',$c['records'][1]['locator']);
+        self::assertSame(strtoupper(hash('sha256',self::SHA."\0pdf#page=21/line=1")),$c['records'][0]['evidence_id']);
+        $c['records']=array_slice($c['records'],0,1);$c['fragment_count']=1;$c['coverage']['native_line_count']=1;
+        $this->expectExceptionMessage('PI_DOC_NATIVE_WINDOW_DENOMINATOR_HOLD');
+        $r->verifyNativeWindow($c,'QA-WINDOW',self::SHA,1586,21,22);
+    }
+
     public function test_sparse_page_plan_rejects_partial_native_prefix_as_full_document():void
     {
         $i=(new \App\Services\Pi\Development\FullDocumentInventory)->inventory("satu\fdua\f",2,true)

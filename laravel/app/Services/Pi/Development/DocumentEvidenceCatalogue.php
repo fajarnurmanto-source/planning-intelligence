@@ -473,6 +473,55 @@ final class DocumentEvidenceCatalogue
     }
 
     /** Literal AND search, stable order; no semantic relevance or legal judgment. */
+    /** Native window uses the existing lexical inventory but binds its page
+     * locators to the original physical PDF, never a synthetic split PDF. */
+    public function nativeWindow(string $id,string $sha,int $physicalPages,int $first,int $last,string $text):array
+    {
+        if($physicalPages<1||$physicalPages>10000||$first<1||$last<$first||$last>$physicalPages||$last-$first+1>20)
+            throw new RuntimeException('PI_DOC_NATIVE_WINDOW_SCOPE_HOLD');
+        $i=(new FullDocumentInventory)->inventory($text,$last-$first+1,true)+['source_sha256'=>$sha];
+        $c=$this->fromInventory($id,$i);
+        foreach($c['records'] as &$r){
+            if(!preg_match('~\Apdf#page=([1-9]\d*)/line=([1-9]\d*)\z~D',$r['locator'],$m))
+                throw new RuntimeException('PI_DOC_NATIVE_WINDOW_LOCATOR_HOLD');
+            $r['locator']='pdf#page='.($first+(int)$m[1]-1).'/line='.$m[2];
+            $r['evidence_id']=strtoupper(hash('sha256',$sha."\0".$r['locator']));
+            // Zone/heading signals within a window are local observations only.
+            $r['metadata']['native_window_scope']='WINDOW_LOCAL_NO_CROSS_PAGE_INFERENCE';
+        }unset($r);
+        $c['coverage']['scope']='NATIVE_PHYSICAL_PAGE_WINDOW';
+        $c['coverage']['source_physical_pages']=$physicalPages;
+        $c['coverage']['sample_pages']=[$first,$last];
+        $c['coverage']['complete_document_scope']=false;
+        $this->verifyNativeWindow($c,$id,$sha,$physicalPages,$first,$last);
+        return $c;
+    }
+
+    public function verifyNativeWindow(array $c,string $id,string $sha,int $physicalPages,int $first,int $last):void
+    {
+        $this->search($c,'integrity-check',1);
+        $v=$c['coverage']??[];
+        if($first<1||$last<$first||$last>$physicalPages||$physicalPages>10000||$last-$first+1>20
+            ||($c['document_id']??null)!==$id||($c['source_sha256']??null)!==$sha||($c['format']??null)!=='pdf'
+            ||($v['scope']??null)!=='NATIVE_PHYSICAL_PAGE_WINDOW'||($v['physical_pages']??null)!==$last-$first+1
+            ||($v['source_physical_pages']??null)!==$physicalPages||($v['sample_pages']??null)!==[$first,$last]
+            ||($v['complete_document_scope']??null)!==false||($v['native_line_count']??null)!==$c['fragment_count']
+            ||($v['omitted_native_lines']??null)!==0)
+            throw new RuntimeException('PI_DOC_NATIVE_WINDOW_SCOPE_HOLD');
+        $counts=[];$previous=$first;
+        foreach($c['records'] as $r){
+            if(($r['kind']??null)!=='pdf_native_text_line'
+                ||!preg_match('~\Apdf#page=([1-9]\d*)/line=([1-9]\d*)\z~D',$r['locator'],$m))
+                throw new RuntimeException('PI_DOC_NATIVE_WINDOW_LOCATOR_HOLD');
+            $p=(int)$m[1];$line=(int)$m[2];
+            if($p<$first||$p>$last||$p<$previous||$line!==($counts[$p]??0)+1
+                ||($r['metadata']['native_window_scope']??null)!=='WINDOW_LOCAL_NO_CROSS_PAGE_INFERENCE')
+                throw new RuntimeException('PI_DOC_NATIVE_WINDOW_LOCATOR_HOLD');
+            $counts[$p]=$line;$previous=$p;
+        }
+        if(array_keys($counts)!==range($first,$last))throw new RuntimeException('PI_DOC_NATIVE_WINDOW_DENOMINATOR_HOLD');
+    }
+
     public function search(array $catalogue,string $query,int $limit=25):array
     {
         if(($catalogue['schema']??null)!=='PI_DOCUMENT_EVIDENCE_CATALOGUE_V1'

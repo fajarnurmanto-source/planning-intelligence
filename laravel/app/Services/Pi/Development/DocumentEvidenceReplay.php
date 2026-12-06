@@ -807,6 +807,113 @@ final class DocumentEvidenceReplay
         return $ready[0]['anchor']??null;
     }
 
+    /** Window sidecars are separate immutable observations tied to an existing
+     * verified prefix archive. The original PDF is not duplicated per window.
+     * Read-only status validates contiguous ranges and predecessor hashes.
+     */
+    public function nativeWindowStatus(string $root,string $prefix):array
+    {
+        $p=$this->inspectDocument($root,$prefix);$q=$p['qualification']??[];
+        if(($p['state']??null)!=='QUARANTINED_ORIGINAL_VERIFIED'
+            ||($q['extractor_scope']??null)!=='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK')
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_PARENT_HOLD');
+        $pages=$q['physical_pages'];$sha=$p['source_sha256'];$id=$p['document_id'];
+        $dir=dirname($this->archivePath($root,$prefix)).DIRECTORY_SEPARATOR.'.native-windows-'.$prefix;
+        $files=[];$bytes=0;
+        if(is_link($dir)||(file_exists($dir)&&!is_dir($dir)))throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_PATH_HOLD');
+        if(is_dir($dir)){
+            if(realpath($dir)!==$dir||(DIRECTORY_SEPARATOR!=='\\'&&(fileperms($dir)&0077)!==0))
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_PATH_HOLD');
+            foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
+                $name=$entry->getFilename();
+                if($entry->isLink()||!$entry->isFile())throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_PATH_HOLD');
+                // Crash staging files are retained and counted by archive quota.
+                if(preg_match('/\A\.stage-[a-f0-9]{32}\z/D',$name))continue;
+                if(!preg_match('/\A([0-9]{5})-([0-9]{5})\.json\z/D',$name,$m)||count($files)>=500)
+                    throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_FILE_HOLD');
+                $files[$name]=[(int)$m[1],(int)$m[2]];
+            }
+        }
+        ksort($files,SORT_STRING);$next=21;$previous=$prefix;$views=[];$fragments=$q['candidate_fragment_count'];
+        $reader=new DocumentEvidenceCatalogue;
+        foreach($files as $name=>[$first,$last]){
+            if($first!==$next||$last!==min($first+19,$pages)||$first>$pages)
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_GAP_HOLD');
+            $file=$dir.DIRECTORY_SEPARATOR.$name;$size=filesize($file);
+            if(!is_int($size)||$size<1||$size>self::MAX_BYTES||($bytes+=$size)>268435456)
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_SIZE_HOLD');
+            $raw=file_get_contents($file);
+            if(!is_string($raw)||strlen($raw)!==$size)throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_FILE_HOLD');
+            $envelope=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+            $v=$envelope['observation']??null;$hash=$envelope['sha256']??null;
+            if(!is_array($v)||!is_string($hash)||!hash_equals($hash,strtoupper(hash('sha256',$this->encode($v))))
+                ||($v['schema']??null)!=='PI_RETAINED_NATIVE_WINDOW_V1'||($v['prefix_bundle_id']??null)!==$prefix
+                ||($v['predecessor_sha256']??null)!==$previous||($v['source_sha256']??null)!==$sha
+                ||($v['physical_pages']??null)!==$pages||($v['sample_pages']??null)!==[$first,$last]
+                ||($v['extractor_sha256']??null)!==$q['extractor_sha256']
+                ||!preg_match('/\A[A-F0-9]{64}\z/D',$v['native_output_sha256']??'')
+                ||($v['numeric_admission']??null)!==0||($v['production_admission']??null)!=='DENIED')
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_INTEGRITY_HOLD');
+            $catalogue=$v['catalogue']??[];
+            $reader->verifyNativeWindow($catalogue,$id,$sha,$pages,$first,$last);
+            $views[]=['sample_pages'=>[$first,$last],'sha256'=>$hash,'candidate_fragment_count'=>$catalogue['fragment_count']];
+            $fragments+=$catalogue['fragment_count'];$previous=$hash;$next=$last+1;
+        }
+        return ['schema'=>'PI_NATIVE_WINDOW_STATUS_V1','prefix_bundle_id'=>$prefix,'source_sha256'=>$sha,
+            'physical_pages'=>$pages,'native_observed_pages'=>$next-1,'next_page'=>$next<=$pages?$next:null,
+            'remaining_pages'=>max(0,$pages-$next+1),'predecessor_sha256'=>$previous,
+            'candidate_fragment_count'=>$fragments,'windows'=>$views,
+            'state'=>$next>$pages?'ALL_PHYSICAL_PAGES_NATIVE_OBSERVED':'NATIVE_WINDOWS_REMAIN',
+            'visual_completeness'=>'NOT_ASSESSED','semantic_accuracy'=>'NOT_ASSESSED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    /** One exact next window, serialized with the existing tenant quota lock.
+     * Stale caller input reconciles without running the extractor again.
+     */
+    public function advanceNativeWindow(string $root,string $prefix,int $expectedNext,string $extractor,string $pin,
+        int $limit,int $warningPercent):array
+    {
+        if($expectedNext<21||$expectedNext>10001)throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_SCOPE_HOLD');
+        return $this->withArchiveCapacity($root,$limit,$warningPercent,0,function(callable $reserve)
+            use($root,$prefix,$expectedNext,$extractor,$pin):array{
+            $status=$this->nativeWindowStatus($root,$prefix);$first=$status['next_page'];
+            if($first===null||$expectedNext<$first)return $status+['action'=>'STALE_OR_COMPLETE_NO_EXTRACTION'];
+            if($expectedNext!==$first)throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_GAP_HOLD');
+            $p=$this->inspectDocument($root,$prefix);$q=$p['qualification'];$sha=$p['source_sha256'];$pages=$q['physical_pages'];
+            $observed=strtotime($q['observed_at']??'');
+            if($observed===false||$observed>time()||time()-$observed>86400)
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_SCAN_STALE_HOLD');
+            if($pin!==$q['extractor_sha256'])throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_WORKER_DRIFT_HOLD');
+            $this->pinnedWorker($extractor,$pin);
+            $original=$this->archivePath($root,$prefix).DIRECTORY_SEPARATOR.'source.pdf';$this->source($original,$sha);
+            $last=min($first+19,$pages);
+            $body=$this->boundedWorkerOutput([$extractor,'-f',(string)$first,'-l',(string)$last,'-layout','-enc','UTF-8',$original,'-'],75,2000000);
+            $c=(new DocumentEvidenceCatalogue)->nativeWindow($p['document_id'],$sha,$pages,$first,$last,$body);
+            $this->source($original,$sha);$this->pinnedWorker($extractor,$pin);
+            $v=['schema'=>'PI_RETAINED_NATIVE_WINDOW_V1','prefix_bundle_id'=>$prefix,'predecessor_sha256'=>$status['predecessor_sha256'],
+                'source_sha256'=>$sha,'physical_pages'=>$pages,'sample_pages'=>[$first,$last],'extractor_sha256'=>$pin,
+                'native_output_sha256'=>strtoupper(hash('sha256',$body)),'catalogue'=>$c,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            $hash=strtoupper(hash('sha256',$this->encode($v)));
+            $raw=$this->encode(['sha256'=>$hash,'observation'=>$v]);$reserve(strlen($raw));
+            $dir=dirname($this->archivePath($root,$prefix)).DIRECTORY_SEPARATOR.'.native-windows-'.$prefix;
+            if(!is_dir($dir)&&!mkdir($dir,0700))throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_PATH_HOLD');
+            if(is_link($dir)||realpath($dir)!==$dir||(DIRECTORY_SEPARATOR!=='\\'&&(fileperms($dir)&0077)!==0))
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_PATH_HOLD');
+            $target=$dir.DIRECTORY_SEPARATOR.sprintf('%05d-%05d.json',$first,$last);
+            if(file_exists($target)||is_link($target))throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_EXISTS_HOLD');
+            $tmp=$dir.DIRECTORY_SEPARATOR.'.stage-'.bin2hex(random_bytes(16));$fp=fopen($tmp,'xb');
+            try{
+                if(!$fp)throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_WRITE_HOLD');
+                $this->privateFile($tmp);
+                if(fwrite($fp,$raw)!==strlen($raw)||!fflush($fp)||(function_exists('fsync')&&!fsync($fp)))
+                    throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_WRITE_HOLD');
+            }finally{if(is_resource($fp))fclose($fp);}
+            if(!rename($tmp,$target))throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_COMMIT_HOLD');
+            return $this->nativeWindowStatus($root,$prefix)+['action'=>'BOUNDED_NATIVE_WINDOW_RETAINED'];
+        });
+    }
+
     private function publishDocument(string $root,string $original,string $sha,string $format,array $data,callable $reserve):array
     {
         $raw=$this->encode($data);$bundle=strtoupper(hash('sha256',$raw));
