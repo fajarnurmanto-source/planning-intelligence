@@ -198,14 +198,30 @@ try{
             $repeat=$service->advanceNativeVisual($pilot,$prefix,$page,[],134217728,80);
             if($repeat['action']!=='ALREADY_OBSERVED_NO_OCR'||$repeat['records']!==$after['records'])
                 throw new RuntimeException('QA_NATIVE_VISUAL_REPLAY_HOLD');
+            $later=array_values(array_filter($after['pending'],static fn($v)=>$v['page']>20));
+            if($page<=20&&$later){
+                $after=$service->advanceNativeVisual($pilot,$prefix,$later[0]['page'],$visual,134217728,80);
+                if(count($after['records'])!==2||$after['native_predecessor_sha256']!==$before['native_predecessor_sha256'])
+                    throw new RuntimeException('QA_NATIVE_VISUAL_LATER_WINDOW_HOLD');
+            }
+            try{$service->advanceNativeVisual($pilot,$prefix,81,[],134217728,80);throw new RuntimeException('QA_NATIVE_VISUAL_UNOBSERVED_NOT_HELD');}
+            catch(RuntimeException $e){if($e->getMessage()!=='PI_ARCHIVE_NATIVE_VISUAL_PAGE_HOLD')throw $e;}
             $copy=$with($root.'/backup',fn($reserve)=>$service->copyDocument($pilot,$root.'/backup',$prefix,$reserve));
             $restore=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$prefix,$reserve));
             if($copy['native_visual_status']['records']!==$after['records']||$restore['native_visual_status']['records']!==$after['records'])
                 throw new RuntimeException('QA_NATIVE_VISUAL_RESTORE_HOLD');
-            $out['native_window_visual_bridge']=['state'=>$after['records'][0]['state']==='OCR_CANDIDATE_ONLY'
-                ?'PASS_REAL_WINDOW_OCR_CANDIDATE':'ATTEMPT_RETAINED_HOLD_OR_NO_WORDS',
-                'page'=>$page,'record'=>$after['records'][0],'native_observed_pages'=>$after['native_observed_pages'],
-                'native_reparsed'=>false,'idempotence'=>'PASS','logical_restore'=>'PASS','full_visual_coverage'=>'NOT_ASSESSED'];
+            $tamper=$root.'/backup/.native-visual-'.$prefix.'/'.$after['records'][0]['file'];$saved=file_get_contents($tamper);
+            $bad=json_decode($saved,true,96,JSON_THROW_ON_ERROR);$bad['sha256']=str_repeat('A',64);
+            file_put_contents($tamper,json_encode($bad,JSON_THROW_ON_ERROR));
+            try{$service->nativeVisualStatus($root.'/backup',$prefix);throw new RuntimeException('QA_NATIVE_VISUAL_TAMPER_NOT_HELD');}
+            catch(RuntimeException $e){if($e->getMessage()!=='PI_ARCHIVE_NATIVE_VISUAL_INTEGRITY_HOLD')throw $e;}
+            finally{file_put_contents($tamper,$saved);}
+            $positive=array_values(array_filter($after['records'],static fn($v)=>$v['state']==='OCR_CANDIDATE_ONLY'));
+            $out['native_window_visual_bridge']=['state'=>$positive?'PASS_REAL_WINDOW_OCR_CANDIDATE':'ATTEMPT_RETAINED_HOLD_OR_NO_WORDS',
+                'scheduled_page'=>$page,'records'=>$after['records'],'native_observed_pages'=>$after['native_observed_pages'],
+                'positive_later_window_pages'=>array_values(array_column(array_filter($positive,static fn($v)=>$v['page']>20),'page')),
+                'native_reparsed'=>false,'idempotence'=>'PASS','logical_restore'=>'PASS','tamper'=>'HOLD','unobserved_page'=>'HOLD',
+                'full_visual_coverage'=>'NOT_ASSESSED'];
         }else $out['native_window_visual_bridge']=['state'=>'NO_VISUAL_CANDIDATES_IN_OBSERVED_WINDOWS'];
         config(['pi.document_evidence.sparse_scheduled'=>false,'pi.document_evidence.native_window_visual_enabled'=>false]);
         config(['pi.document_evidence.native_window_scheduled'=>false]);

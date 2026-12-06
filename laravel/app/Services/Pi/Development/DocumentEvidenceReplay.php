@@ -1163,6 +1163,8 @@ final class DocumentEvidenceReplay
         $native=$this->nativeWindowStatus($root,$prefix,true);
         $p=$this->inspectDocument($root,$prefix);
         $sha=$native['source_sha256'];$pages=$native['physical_pages'];
+        $scanTimes=[$prefix=>$p['qualification']['observed_at']];
+        foreach($p['security_scan_renewal']['records']??[] as $scan)$scanTimes[$scan['sha256']]=$scan['observed_at'];
         $routing=array_column($native['visual_routing'],null,'page');
         $dir=dirname($this->archivePath($root,$prefix)).DIRECTORY_SEPARATOR.'.native-visual-'.$prefix;
         $records=[];$pins=null;$bytes=0;
@@ -1183,6 +1185,11 @@ final class DocumentEvidenceReplay
                 if(!is_string($raw)||strlen($raw)!==$size)throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_SIZE_HOLD');
                 $e=json_decode($raw,true,96,JSON_THROW_ON_ERROR);$v=$e['observation']??null;$hash=$e['sha256']??null;
                 $workerPins=$v['worker_sha256']??null;$a=$v['attempt']??null;
+                $scanAnchor=$v['scan_anchor_sha256']??null;$scanAt=$v['scan_observed_at']??null;$started=$v['started_at']??null;
+                $scanTime=is_string($scanAt)?strtotime($scanAt):false;$startTime=is_string($started)?strtotime($started):false;
+                if(!is_string($scanAnchor)||!isset($scanTimes[$scanAnchor])||$scanAt!==$scanTimes[$scanAnchor]
+                    ||$scanTime===false||$startTime===false||$startTime<$scanTime||$startTime>time()||$startTime-$scanTime>86400)
+                    throw new RuntimeException('PI_ARCHIVE_NATIVE_VISUAL_SCAN_BINDING_HOLD');
                 if(!is_array($v)||!is_string($hash)||!hash_equals($hash,strtoupper(hash('sha256',$this->encode($v))))
                     ||($v['schema']??null)!=='PI_RETAINED_NATIVE_VISUAL_PAGE_V1'||($v['prefix_bundle_id']??null)!==$prefix
                     ||($v['source_sha256']??null)!==$sha||($v['physical_pages']??null)!==$pages
@@ -1195,7 +1202,9 @@ final class DocumentEvidenceReplay
                     throw new RuntimeException('PI_ARCHIVE_SPARSE_PIN_HOLD');
                 $pins=$workerPins;
                 $row=$this->inspectVisualAttempts([$a],$p['document_id'],$sha,$pages)[0];
-                $records[$page]=['file'=>$name,'sha256'=>$hash,'file_sha256'=>strtoupper(hash('sha256',$raw)),'bytes'=>$size]+$row;
+                $records[$page]=['file'=>$name,'sha256'=>$hash,'file_sha256'=>strtoupper(hash('sha256',$raw)),'bytes'=>$size,
+                    'native_observation_sha256'=>$routing[$page]['native_observation_sha256'],'scan_anchor_sha256'=>$scanAnchor,
+                    'scan_observed_at'=>$scanAt,'started_at'=>$started]+$row;
             }
         }
         ksort($records,SORT_NUMERIC);
@@ -1227,12 +1236,16 @@ final class DocumentEvidenceReplay
             }
             if($s['worker_sha256']!==null&&$s['worker_sha256']!==$pins)throw new RuntimeException('PI_ARCHIVE_SPARSE_WORKER_DRIFT_HOLD');
             $original=$this->archivePath($root,$prefix).DIRECTORY_SEPARATOR.'source.pdf';
+            $started=gmdate('c');
             $attempt=$this->runSparseBatch($original,$s['source_sha256'],$s['physical_pages'],$p['document_id'],
                 ['selected_pages'=>[$page]],$workers)[0];
             if(($attempt['reason']??null)==='PI_VISUAL_PROCESS_TIMEOUT_HOLD')throw new RuntimeException('PI_VISUAL_PROCESS_TIMEOUT_HOLD');
             $this->inspectVisualAttempts([$attempt],$p['document_id'],$s['source_sha256'],$s['physical_pages']);
             $v=['schema'=>'PI_RETAINED_NATIVE_VISUAL_PAGE_V1','prefix_bundle_id'=>$prefix,'source_sha256'=>$s['source_sha256'],
                 'physical_pages'=>$s['physical_pages'],'routing'=>$route,'worker_sha256'=>$pins,'attempt'=>$attempt,
+                'scan_anchor_sha256'=>$p['security_scan_renewal']['predecessor_sha256']??$prefix,
+                'scan_observed_at'=>$p['security_scan_renewal']['effective_observed_at']??$p['qualification']['observed_at'],
+                'started_at'=>$started,
                 'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
             $raw=$this->encode(['sha256'=>strtoupper(hash('sha256',$this->encode($v))),'observation'=>$v]);$reserve(strlen($raw));
             $this->writePrivateRecord(dirname($this->archivePath($root,$prefix)).DIRECTORY_SEPARATOR.'.native-visual-'.$prefix,
