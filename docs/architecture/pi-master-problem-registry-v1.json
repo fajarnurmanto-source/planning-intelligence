@@ -2632,25 +2632,25 @@
       }
     },
     "closed_subframe_and_public_lineage_20261206": {
-      "source": "39bfffdadbcc9a64f27559f094e651502966652f",
-      "qualified_table_head": "2351b55028430ab7ece3e137c19df2c233c88153",
-      "dlh_receipt": "qualification/dlh-planning-20261206/closed-subframe-hosted-observation.json",
+      "source": "1385c8136db072a7623a707ed03e5b241c6f842b",
+      "qualified_table_head": "0cfed5fc8f7415c4fa33133d44669a16e5ac3cef",
+      "dlh_receipt": "qualification/dlh-planning-20261206/closed-subframe-final-observation.json",
       "public_source_receipt": "qualification/public-source-lineage-20261206/retained-qualification-observation.json",
       "regression": {
-        "run": 47619427811,
+        "run": 47620245991,
         "state": "SUCCESS",
         "linux": {
           "tests": 355,
-          "assertions": 2642
+          "assertions": 2649
         },
         "windows": {
           "tests": 355,
-          "assertions": 2635,
+          "assertions": 2642,
           "skipped": 1
         },
         "frontend": 144
       },
-      "latest_classification_ci": "PENDING",
+      "latest_classification_ci": "PASS_47619932626",
       "source_scope": 50,
       "owner_runtime": {
         "port": 8820,
@@ -2662,6 +2662,15 @@
         "LEGAL_HARMONIZATION": "NOT_ASSESSED",
         "NUMERIC_COMPARISON": "BLOCKED",
         "PRODUCTION_ADMISSION": "DENIED"
+      },
+      "latest_scope_metadata": "PASS_RENJA_47620245913_RASTER_47620245958_DLH_47620245934",
+      "protected_owner_parity": {
+        "receipt": "qualification/public-source-lineage-20261206/owner-parity50.json",
+        "source": "0cfed5fc8f7415c4fa33133d44669a16e5ac3cef",
+        "state": "RECORDED_SCOPE_OBSERVED",
+        "unknown_drift": 0,
+        "planned_writes": 41,
+        "mutation": "NONE"
       }
     }
   },

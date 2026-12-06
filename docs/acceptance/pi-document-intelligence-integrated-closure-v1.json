@@ -1536,7 +1536,7 @@
         "mode": "READ_ONLY_NON_ATOMIC",
         "owner_mutation": "NONE"
       },
-      "current_candidate_pin_check": "PENDING_EXACT_CANDIDATE_CI"
+      "current_candidate_pin_check": "PASS_LINUX_WINDOWS_47620245991"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
@@ -1999,11 +1999,13 @@
       }
     },
     "current_candidate": {
-      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "state": "FUNCTIONAL_SOURCE_QUALIFIED_OWNER_GATES_OPEN",
       "source": "1385c8136db072a7623a707ed03e5b241c6f842b",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "de37ccc65ca4d6016cc07bcb5b22a4219750099f"
+      "prior_qualified_head": "de37ccc65ca4d6016cc07bcb5b22a4219750099f",
+      "qualified_head": "0cfed5fc8f7415c4fa33133d44669a16e5ac3cef",
+      "regression_run": 47620245991
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",

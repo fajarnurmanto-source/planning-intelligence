@@ -1,0 +1,99 @@
+{
+  "schema": "PI_DLH_CLOSED_SUBFRAME_HOSTED_OBSERVATION_V1",
+  "date": "2026-12-06",
+  "candidate": "0cfed5fc8f7415c4fa33133d44669a16e5ac3cef",
+  "run": 47620245934,
+  "state": "PASS_BOUNDED_ARCHIVE_AND_SELECTED_TARGETS",
+  "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+  "bundle_id": "9789CAC4D24A196B36847750E86110F44496898EAC20E1CB56605985AF5D17FE",
+  "lexical_fragments": 8250,
+  "page100": {
+    "selected_exact": 15,
+    "selected_expected": 15,
+    "duplicate": false,
+    "grid_coverage": "OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD",
+    "mapped_words": 307,
+    "held_words": 44,
+    "remainder": "UNQUALIFIED",
+    "numeric_admission": 0
+  },
+  "page101": {
+    "selected_exact": 15,
+    "selected_expected": 15,
+    "coverage": "FULL_CONNECTED_COMPONENT"
+  },
+  "page102": {
+    "state": "POSITION_CANDIDATE_DIFFERENT_TABLE_NOT_TARGET_CONTINUATION",
+    "columns": 6,
+    "rows": 11,
+    "grid_coverage": "OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD",
+    "mapped_words": 127,
+    "held_words": 111,
+    "semantic_admission": "NONE",
+    "remainder": "UNQUALIFIED"
+  },
+  "reference_raster_pins": "MATCH",
+  "archive_backup_restore": "MATCH_ARCHIVE_BACKUP_RESTORE",
+  "original": "HASH_MATCH",
+  "tamper": "HOLD",
+  "adjacent": {
+    "state": "ACTUAL_ADJACENT_PAGE_DIAGNOSTIC_NOT_SEMANTIC_ACCEPTANCE",
+    "pages": [
+      100,
+      101,
+      102
+    ],
+    "attempts": [
+      {
+        "page": 100,
+        "state": "POSITION_CANDIDATE",
+        "reason": "EXPLICIT_NUMBERED_HEADER_AND_ADJACENT_OUTPUT",
+        "rows": 12,
+        "columns": 13
+      },
+      {
+        "page": 101,
+        "state": "POSITION_CANDIDATE",
+        "reason": "EXPLICIT_NUMBERED_HEADER_AND_ADJACENT_OUTPUT",
+        "rows": 12,
+        "columns": 15
+      },
+      {
+        "page": 102,
+        "state": "POSITION_CANDIDATE",
+        "reason": "IDENTITY_HEADER_HOLD",
+        "rows": 11,
+        "columns": 6
+      }
+    ],
+    "independent_reference": "NOT_ESTABLISHED",
+    "pairs": [
+      {
+        "pages": [
+          100,
+          101
+        ],
+        "state": "HOLD",
+        "reason": "PARTIAL_PAGE_GRID_COVERAGE",
+        "relations": [],
+        "independent_reference": "NOT_ESTABLISHED"
+      },
+      {
+        "pages": [
+          101,
+          102
+        ],
+        "state": "HOLD",
+        "reason": "PARTIAL_PAGE_GRID_COVERAGE",
+        "relations": [],
+        "independent_reference": "NOT_ESTABLISHED"
+      }
+    ]
+  },
+  "malware_scan": "NOT_RUN_THIS_DLH_WORKFLOW",
+  "owner_runtime": "NOT_MUTATED",
+  "legal_harmonization": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "prior_observation": "closed-subframe-hosted-observation.json"
+}
