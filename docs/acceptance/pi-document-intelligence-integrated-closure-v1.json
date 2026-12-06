@@ -24,8 +24,8 @@
         "Exact real Tapteng sparse OCR and resumed pages3–6 in 12-page original; exact Yogyakarta JDIH 1586-page source, bounded native windows1–60 and4254 fragments, stale/gap/tamper controls PASS. Runs47622263433 and47629090397."
       ],
       "blockers": [
-        "Durable approved worker and exact dependency security OPEN: Poppler26.09 retained for pinned QA only; upstream26.12 changes available, current inspected Windows distributors do not supply verified required fixes. No production activation.",
-        "Generalized font-encoding/overlap/reading-order coverage not certified; existing real hybrid and controlled rotation scopes remain bounded. Canonical representative acceptance and package reconciliation not yet complete."
+        "Published Windows Poppler26.12.0 now available on conda-forge, outside two recorded affected CVE ranges; exact maintained binary/dependency closure and real selected OCR QA pending. Owner worker approval and operational acceptance remain open.",
+        "Unsupported encoding/reading-order scopes held; representative accepted native/hybrid/Office/structured scopes retained."
       ]
     },
     {
@@ -93,7 +93,8 @@
         "Reconciled 50-file candidate exact pins and 37-write hosted staging/rollback both OS PASS,312 tests,144 frontend; historic49 owner receipt preserved; no owner acceptance.",
         "Actual DLH archive 8,250 lexical fragments,15/15 table relations; original SHA, retained-observation replay, backup/restore, tamper HOLD; corrected legacy compatibility regression314 tests both OS,50 pins,38 hosted writes,144 frontend, browser existing archive PASS.",
         "Hosted actual three-page native observation archive, backup/restore and tamper HOLD PASS; unchanged source/raster hashes. Two real Kulon Progo public originals verified and newly classified through immutable landing receipts with no re-download; local malware/PDF parsing NOT_RUN.",
-        "Exact official dynamic/landing receipts and original retention, real scan/native/OCR resumed and logical restore; native window continuation1–60 with stale/gap/tamper controls PASS47629090397. New sidecar backup/restore pending."
+        "Exact official dynamic/landing receipts and original retention, real scan/native/OCR resumed and logical restore; native window continuation1–60 with stale/gap/tamper controls PASS47629090397. New sidecar backup/restore pending.",
+        "Real native window logical backup/restore and idempotence, isolated next native scheduled tick61–80 PASS47632214703; same original retained. Not independent physical DR."
       ],
       "blockers": [
         "Owner Windows ACL, rights/scanning, total capacity/retention policy and independent off-disk DR; protected integration/owner acceptance OPEN.",
@@ -207,7 +208,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "REPRESENTATIVE_REAL_FORMAT_STRUCTURE_SEMANTIC_AND_ARCHIVE_PASS_PRIOR_HEAD; NEW_NATIVE_WINDOW_BACKUP_SCHEDULER_PENDING_CI",
+    "source_qualification": "REPRESENTATIVE_HOSTED_DOCUMENT_PIPELINE_PASS_9B37A8D0; MAINTAINED_WINDOWS_RENDERER_QA_PENDING",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -234,7 +235,7 @@
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
-    "owner_visual_dependency_security": "HOSTED_LINUX_MAINTAINED_BACKPORT6_OF6_PASS_WINDOWS_WORKER_AND_FULL_SECURITY_HOLD",
+    "owner_visual_dependency_security": "WINDOWS_26_12_0_CONDA_FORGE_BUILD_NOW_AVAILABLE_QA_PENDING",
     "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR",
     "dlh_native_raster_selected_scope": "PASS_47607913379_AND47607913314",
     "public_official_internal_use": "EXACT_DLH_PIN_ARCHIVE_POLICY_PASS_GENERAL_DISCOVERY_INTEGRATION_OPEN",
@@ -242,12 +243,13 @@
     "native_table_archive": "ACTUAL_SELECTED_SCOPE_PASS_47609618335_CORRECTED_REGRESSION_PASS_47609745707",
     "m03_supported_cross_page": "PASS_47621657144_54_ANCHORS_108_SLOTS",
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
-    "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES"
+    "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
+    "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80"
   },
   "next_critical_path": [
-    "Reconcile exact latest candidate CI including real native window archive and scheduled pilot. Preserve prior independently frozen actual format/structure/semantic receipts; do not conflate supported SIPD continuation with variable layouts or rerun full national corpus.",
-    "Obtain approved maintained isolated worker on owner runtime; signed maintained Linux backport previously qualifies selected scope, Windows fixed dependency closure still unverified. Reuse existing protected parity/preflight and one consolidated cutover after explicit authorization.",
-    "Perform protected owner product acceptance, actual private archive policy/ACL/scan/quota/independent backup recovery, then close each M02–M05 against canonical criteria. No false production admission."
+    "Resolve maintained Windows Poppler26.12.0 exact dependency closure and focused existing independent real OCR qualification; do not repeat unaffected product work.",
+    "Reconcile current exact 50 source pins and protected owner read-only parity/operational preflight. Obtain explicit authorization for protected merge/cutover and approved worker/storage policy, preserve all protected state.",
+    "Actual owner product/worker/private archive and independent recovery acceptance, then close M02–M05 per canonical criteria. M06–M08 source-only preparation can be independent but does not constitute closure."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -2745,7 +2747,7 @@
     "decision": "NO_MILESTONE_PROMOTION_WITHOUT_CANONICAL_GATES",
     "remaining": {
       "M02": [
-        "Maintained approved worker and verified dependency security on owner runtime; current exact native and selected OCR qualification already valid in hosted scopes."
+        "New maintained Windows candidate exact closure and p83 targeted QA pending; verify approval and actual owner worker binding."
       ],
       "M03": [
         "Supported actual SIPD cross-page positive and representative complex structures PASS; varying unsupported layouts held; owner product acceptance open."
@@ -2754,7 +2756,7 @@
         "Independent selected real native, scanned, Office, HTML, cross-page and cross-document semantic references PASS; owner product acceptance open. No universal/numeric claim."
       ],
       "M05": [
-        "Latest window sidecar archive and scheduler QA pending; owner actual private archive/ACL/capacity/retention/scanning, protected package integration and independent recovery. Native/sparse continuation bounded; scan renewal and large-archive scaling remain limitations, not claimed closed."
+        "Hosted real native window backup/restore and scheduled pilot PASS. Owner private archive, ACL/capacity/retention/scanning, protected integration and independent recovery remain open."
       ]
     },
     "owner_runtime_access": "NONE_FROM_CHAT",
@@ -5859,7 +5861,24 @@
     "scope": "Existing copyDocument includes validated contiguous window sidecars, exact envelope byte hashes, destination quota reservation, append-only atomic commits, prefix idempotence, no truncation of newer matching backup. Separate native-window-tick Laravel scheduler opt-in, explicit private existing tenant/prefix and approved pinned worker, one window per tick, same capacity lock, no network. Existing stale scan, bounds, no full semantic claim. No owner activation or independent physical DR.",
     "qualification": "Hosted QA uses same official APBD original and prefix, verifies copy/restore/repeat of all observed windows and isolated scheduled next window61–80; exact result pending. Sparse actual scheduler remains separate track.",
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "real_qualification": {
+      "head": "9b37a8d03e56947c719a218ea07fab78c9bf7b60",
+      "run": 47632214703,
+      "job": 146027116998,
+      "state": "PASS_BOUNDED_REAL_NATIVE_WINDOWS",
+      "native_observed_pages": 60,
+      "logical_backup_restore": "MATCH_ALL_RETAINED_WINDOWS_AND_ORIGINAL",
+      "idempotence": "PASS",
+      "isolated_native_scheduled_tick": {
+        "native_observed_pages": 80,
+        "action": "BOUNDED_NATIVE_WINDOW_RETAINED"
+      },
+      "sparse_scheduler": "NOT_REACHED_NATIVE_PREFIX_ONLY",
+      "physical_dr": "NOT_ASSESSED",
+      "all_workflows": "ALL_10_SUCCESS",
+      "regression_run": 47632214760
+    }
   },
   "representative_cross_page_reconciliation_20261206": {
     "run": 47621657144,
@@ -5867,5 +5886,30 @@
     "source": "docs/acceptance/pi-renja-cross-page-visual-reference-v1.json",
     "scope": "Official Renja Yogyakarta physical pages54–56 independent selected visual reference. 173 anchors/346 slots,238 baseline+108 cross-page positions,54 cross-page anchors,0 remaining slots in pinned selected layout. Four pagu contexts and two target contexts independently matched. No broad semantic/numeric admission; variable-layout split positive not established.",
     "state": "PASS_SUPPORTED_LAYOUT"
+  },
+  "maintained_windows_renderer_20261206": {
+    "source": "6389477835d15c25b8a97e42ab1368a066fc4cb9",
+    "state": "PUBLISHED_WIN64_PACKAGE_FOUND_QA_PENDING",
+    "package": "poppler-26.12.0-hc5a853f_0.conda",
+    "provider": "conda-forge",
+    "listing": "https://anaconda.org/channels/conda-forge/packages/poppler/files",
+    "upstream": "https://poppler.freedesktop.org/releases/",
+    "advisories": [
+      {
+        "id": "CVE-2026-107705",
+        "affected_through": "26.10.0",
+        "reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-107705"
+      },
+      {
+        "id": "CVE-2026-131846",
+        "affected_through": "26.11.0",
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-131846"
+      }
+    ],
+    "assessment": "26.12.0 outside both documented affected version ranges, not complete binary or dependency security certification.",
+    "qualification": "Existing Windows package workflow extends maintained-renderer job; pinned micromamba, conda-forge exact Poppler build and Tesseract5.5.5, solver FETCH/LINK closure, channel SHA256 checked prior offline install, native DLL/exe inventory, exact locked wheels and model/config pins, existing independent Gunungkidul p83 6 selected tuples reference and unchanged engine. No product source changes; exact50 file scope preserved.",
+    "owner_runtime": "NOT_RUN",
+    "security_approval": "NOT_ASSESSED",
+    "production_admission": "DENIED"
   }
 }
