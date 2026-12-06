@@ -108,4 +108,51 @@ final class PiAffairsNomenclatureTest extends TestCase
         } finally {if(is_file($p))unlink($p);}
     }
 
+    public function test_continuity_never_promotes_missing_or_matching_code_to_equivalence(): void
+    {
+        $code='2.11.11.2.01.0004';
+        $real=$this->subject()->comparePeriods($code,2026,$code,2027);
+        self::assertSame('ABSTAIN_MISSING_COMPARISON_VERSION',$real['status']);
+        self::assertSame('EXACT_LOCAL_OBSERVATION',$real['source']['status']);
+        self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$real['target']['status']);
+        self::assertFalse($real['continuity_asserted']);
+        self::assertFalse($real['equivalence_asserted']);
+        self::assertSame('ABSTAIN_INVALID_FORWARD_PERIOD',$this->subject()->comparePeriods($code,2026,$code,2026)['status']);
+        $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
+        // Synthetic control only: never inject a fabricated 2027 observation
+        // into the product catalogue or claim real-source acceptance.
+        $base=$data['nomenclature'][3];
+        $future=array_replace($base,['year'=>2027,'version'=>'QA_SYNTHETIC_2027']);
+        $p=tempnam(sys_get_temp_dir(),'pi-affair-period-');
+        try {
+            $data['nomenclature'][]=$future;
+            file_put_contents($p,json_encode($data,JSON_THROW_ON_ERROR));
+            $subject=new AffairFirstNomenclature($p);
+            $candidate=$subject->comparePeriods($code,2026,$code,2027);
+            self::assertSame('CANDIDATE_REVIEW_REQUIRED',$candidate['status']);
+            self::assertTrue($candidate['signals']['same_code']);
+            self::assertTrue($candidate['signals']['same_normalized_label']);
+            self::assertFalse($candidate['signals']['target_bytes_pinned']);
+            self::assertFalse($candidate['continuity_asserted']);
+            self::assertFalse($candidate['equivalence_asserted']);
+            self::assertSame('DENIED',$candidate['production_admission']);
+            $changed=array_replace($future,['code'=>'2.11.11.2.01.0099','label'=>'QA revised label']);
+            $data['nomenclature'][]=$changed;
+            file_put_contents($p,json_encode($data,JSON_THROW_ON_ERROR));
+            $candidate=$subject->comparePeriods($code,2026,$changed['code'],2027);
+            self::assertSame('CANDIDATE_REVIEW_REQUIRED',$candidate['status']);
+            self::assertFalse($candidate['signals']['same_code']);
+            self::assertFalse($candidate['signals']['same_normalized_label']);
+            self::assertFalse($candidate['continuity_asserted']);
+            $other=array_replace($future,['version'=>'QA_COMPETING_2027']);
+            $data['nomenclature'][]=$other;
+            file_put_contents($p,json_encode($data,JSON_THROW_ON_ERROR));
+            self::assertSame('ABSTAIN_AMBIGUOUS_COMPARISON_VERSION',$subject->comparePeriods($code,2026,$code,2027)['status']);
+            $different=array_replace($changed,['code'=>'2.11.99','level'=>'PROGRAM','parent_code'=>'2.11']);
+            $data['nomenclature'][]=$different;
+            file_put_contents($p,json_encode($data,JSON_THROW_ON_ERROR));
+            self::assertSame('ABSTAIN_STRUCTURAL_SCOPE_DIFFERENCE',$subject->comparePeriods($code,2026,$different['code'],2027)['status']);
+        } finally {if(is_file($p))unlink($p);}
+    }
+
 }
