@@ -1,3 +1,28 @@
+# Active checkpoint — real closed subframes and public landing lineage, 6 December 2026 WIB
+
+Starting fc9e91a0b772955408d2cc1d64c6b8c9054b3c6b reconciled by fast-forward. Candidate branch codex/pi-core-w1-document-intelligence; draftPR81 retained. Functional table source d6b7e0c28de2f731b6593cdba36d088ad7d3827e qualified at2351b550 (full SHA in receipt); current public classification extension39bfffdadbcc9a64f27559f094e651502966652f pinned at93ccb096b493d4dc1f014186b03ea531680b134c, latest CI pending. No merge/deployment.
+
+Actual retained raster inspection from47618351323 proves footer artwork joins grid components. Existing OpenCV adapter now recovers only observed closed subframes, no inferred open borders, bounded search and explicit held remainder. One-pixel corner crop fixed. Versioned frame unit profileV2 adds literal Ton while historical missing-profileV1 replay stays unchanged. UI exposes partial-page warning. National navigation child indexes and HTML landing viewers require bounded immutable parent receipts, exact links/redirects and source hash; refresh replaces occurrence metadata without growth. Public-source provenance no longer depends on a known document type. No second engine.
+
+Hosted2351b550 run47619427822 PASS: original DLH SHA836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD, lexical8250. Page100 selected15/15, thirteen-column closed subframe307 mapped44held; page101 selected15/15 unchanged. Page102 starts a different portrait six-column table, closed subframe127 mapped111held, zero target relations. All outside scope unqualified. Archive/backup/restore/original hashes and manifest tamper HOLD pass. Both adjacent joins HOLD PARTIAL_PAGE_GRID_COVERAGE; positive cross-page independent reference still NOT_ESTABLISHED. No full visual reading, numeric or legal admission. Receipt: qualification/dlh-planning-20261206/closed-subframe-hosted-observation.json.
+
+Regressions47619427811 SUCCESS Linux355/2642; Windows355/2635 with one POSIX-only skip;144 frontend. Raster47619427838 and Windows visual-package47619427856 SUCCESS. Five local authored geometry controls PASS. Fifty exact protected source pins remain the only candidate scope; protected owner recheck/authorization still open. Latest source classification focused tests3/61 PASS, broader final-head CI pending.
+
+Real isolated Windows Kulon Progo intake retained two PDFs (14,704,665 and8,159,031 bytes); third held TRANSFER_FAILED_CURL_56. Two originals reclassified/verified from existing immutable catalogue and landing receipts without another request; prior receipts and source bytes preserved. Local malware scan and PDF parsing NOT_RUN. Raw QA preserved under qualification/public-source-lineage-20261206/local-kulonprogo; bounded receipt committed alongside verify-retained.php. Full prior corpus47617281977 FAILURE: Tapteng four TRANSFER_TIMEOUT attempts; scoped Yogyakarta malware/native identity passed but separate pair unavailable. Never substitute overall SUCCESS.
+
+Owner port8820 observed LISTENING PID14052 (php), read-only; no owner writes/restart, database/account/session/key/config/launcher/bridge changes. M01 historical CLOSED; M02–M08/M10–M15 PARTIAL, M09 BLOCKED. LEGAL_HARMONIZATION=NOT_ASSESSED; NUMERIC_COMPARISON=BLOCKED; PRODUCTION_ADMISSION=DENIED; no reviewer decision.
+
+Next: verify latest candidate CI and managed official-corpus run, preserve actual holds; qualify sparse scanned retained-original recovery with existing maintained worker/OCR; establish independent positive cross-page semantics on a genuine continuation case, not DLH101–102. Protected cutover remains separately gated.
+
+PI_HANDOFF_STATE=SAVED
+PI_NEXT_TASK=VERIFY_LATEST_CLASSIFICATION_CI_THEN_RETAINED_SPARSE_PAGE_RECOVERY
+PI_HARD_STOP_THRESHOLD_PERCENT=5
+PI_HARD_STOP_REASON=THRESHOLD_NOT_REACHED_AT_THIS_CHECKPOINT
+PI_REMAINING_QUOTA=27_PERCENT_FIVE_HOUR_AND_27_PERCENT_WEEKLY_LAST_OBSERVATION
+PI_OWNER_RUNTIME_STATE=LISTENING_8820_PID_14052_READ_ONLY_NO_MUTATION
+
+---
+
 # Active checkpoint — receipt-bound national dynamic public sources, 6 December 2026 WIB
 
 Starting ef2293f4ee68ce32abc44538ff8873935512ce30 verified all eleven workflows SUCCESS. Real worker run47614677002 job145971992705 PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE: Tapteng PDF 5,564,897 bytes exact SHA3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1, 12 physical pages, 28 native fragments, retained parent and candidate child, no full visual transcription or production admission. DLH actual run47614677094 job145971993127 preserved 15/15 selected target relations and 8250 lexical fragments, pages100/102 GRID_STRUCTURE_HOLD; both adjacent pairs PAGE_GRID_NOT_QUALIFIED, independent cross-page reference not established. Regression47614677055 Linux314/2391, frontend144, 50 exact package pins and40 staged writes. Main fixed filter omitted OfficialPublicSourceIntakeTest and NativeRasterPlanningEvidenceTest; latter ran in DLH focused qualification. Corrected both filter and triggers, no claim prior full coverage.

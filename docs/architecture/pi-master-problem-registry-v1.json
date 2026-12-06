@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Independent annual guidance source/UI implemented with real official PDF acquisition, effective-date correction and selected-summary shared search; actual native qualification and latest search browser proof pending. Hosted maintained renderer6/6 PASS onlyLinux, Windows worker/owner gates unchanged.",
+  "active_priority": "M02–M05: qualify latest receipt-bound public-source classification; preserve actual DLH p100/p101 selected15/15 each, p102 distinct six-column subframe and all unqualified remainders. Positive cross-page semantics, sparse scanned-page reading and protected owner acceptance remain open. Reuse retained originals; no duplicate engine.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2629,6 +2629,39 @@
           },
           "owner_mutation": "NONE"
         }
+      }
+    },
+    "closed_subframe_and_public_lineage_20261206": {
+      "source": "39bfffdadbcc9a64f27559f094e651502966652f",
+      "qualified_table_head": "2351b55028430ab7ece3e137c19df2c233c88153",
+      "dlh_receipt": "qualification/dlh-planning-20261206/closed-subframe-hosted-observation.json",
+      "public_source_receipt": "qualification/public-source-lineage-20261206/retained-qualification-observation.json",
+      "regression": {
+        "run": 47619427811,
+        "state": "SUCCESS",
+        "linux": {
+          "tests": 355,
+          "assertions": 2642
+        },
+        "windows": {
+          "tests": 355,
+          "assertions": 2635,
+          "skipped": 1
+        },
+        "frontend": 144
+      },
+      "latest_classification_ci": "PENDING",
+      "source_scope": 50,
+      "owner_runtime": {
+        "port": 8820,
+        "pid": 14052,
+        "mode": "READ_ONLY_OBSERVATION_NO_MUTATION"
+      },
+      "milestones_closed": [],
+      "gates": {
+        "LEGAL_HARMONIZATION": "NOT_ASSESSED",
+        "NUMERIC_COMPARISON": "BLOCKED",
+        "PRODUCTION_ADMISSION": "DENIED"
       }
     }
   },
