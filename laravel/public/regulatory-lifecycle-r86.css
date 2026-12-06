@@ -38,6 +38,7 @@
 .r86-source a { font-weight:800; text-decoration:none; }
 .r86-source p { margin:3px 0; color:#62736d; font-size:.7rem; }
 .r86-source code { overflow-wrap:anywhere; color:#6d7c77; font-size:.62rem; }
+#r86-annual code { display:block; overflow-wrap:anywhere; font-size:.65rem; }
 .r86-brief { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
 .r86-brief section { padding:14px; border:1px solid #dce6e2; border-radius:11px; background:#fbfdfc; }
 .r86-brief h4 { margin:0 0 8px; color:#254d41; font-size:.8rem; }

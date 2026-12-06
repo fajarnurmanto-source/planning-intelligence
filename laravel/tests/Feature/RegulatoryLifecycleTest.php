@@ -153,6 +153,46 @@ final class RegulatoryLifecycleTest extends TestCase
             ->assertJsonPath('status', 'ABSTAIN');
     }
 
+    public function test_annual_guidance_is_independent_of_case_and_distinguishes_issue_from_effective_date(): void
+    {
+        $this->actingAs(User::factory()->create(['tenant_id' => 'ID-DIY-YOG']));
+        $read = fn (string $query): array => $this->getJson(self::URL.$query)->assertOk()->json('annual_guidance');
+        $before = $read('?year=2027&as_of=2026-06-14');
+        $this->assertSame('NOT_YET_EFFECTIVE', $before['groups'][0]['status']);
+        $this->assertSame([], $before['groups'][0]['requirements']);
+        $current = $read('?year=2027&as_of=2026-06-17');
+        $this->assertSame('EVIDENCE_AVAILABLE_REVIEW_REQUIRED', $current['groups'][0]['status']);
+        $this->assertSame('2026-06-11', $current['groups'][0]['versions'][0]['issued_on']);
+        $this->assertSame('2026-06-17', $current['groups'][0]['versions'][0]['effective_from']);
+        $this->assertCount(4, $current['groups'][0]['requirements']);
+        $this->assertSame('REVIEW_REQUIRED', $current['groups'][1]['status']);
+        $this->assertFalse($current['groups'][1]['previous_year_substitution']);
+        $older = $read('?target_year=2026&as_of=2026-12-06');
+        $this->assertSame('REG-PMD10-2025', $older['groups'][0]['requirements'][0]['regulation_version_id']);
+        $unknown = $read('?target_year=2028');
+        $this->assertSame('PENDING_TARGET_YEAR_GUIDANCE', $unknown['groups'][0]['status']);
+        $this->assertSame([], $unknown['groups'][0]['requirements']);
+        $this->assertTrue($unknown['preliminary_draft_allowed']);
+        $this->assertSame('DENIED', $unknown['production_admission']);
+        $this->assertNotSame($older['revalidation_token'], $current['revalidation_token']);
+        $this->getJson(self::URL.'?target_year=999')->assertUnprocessable();
+    }
+
+    public function test_ambiguous_annual_versions_hold_only_the_affected_artifact(): void
+    {
+        $registry = $this->registry();
+        $copy = array_values(array_filter($registry['regulation_versions'], fn ($v) => $v['id'] === 'REG-PMD14-2026'))[0];
+        $copy['id'] = 'REG-PMD14-2026-ALTERNATIVE';
+        $registry['regulation_versions'][] = $copy;
+        $this->useRegistry($registry);
+        $this->actingAs(User::factory()->create(['tenant_id' => 'ID-DIY-YOG']));
+        $response = $this->getJson(self::URL.'?target_year=2027&as_of=2026-12-06')->assertOk();
+        $response->assertJsonPath('annual_guidance.groups.0.status', 'VERSION_SCOPE_REVIEW_REQUIRED')
+            ->assertJsonPath('annual_guidance.groups.0.requirements', [])
+            ->assertJsonPath('annual_guidance.groups.1.status', 'REVIEW_REQUIRED')
+            ->assertJsonPath('case.id', 'YOG-2026-PERSAMPAHAN');
+    }
+
     /** @return array<string, mixed> */
     private function registry(): array
     {

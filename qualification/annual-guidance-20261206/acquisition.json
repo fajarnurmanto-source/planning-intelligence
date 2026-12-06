@@ -1,0 +1,26 @@
+{
+    "sources": [
+        {
+            "target_year": 2026,
+            "state": "ACQUIRED_QUARANTINED",
+            "url": "https://peraturan.bpk.go.id/Download/383215/Permendagri%20Nomor%2010%20Tahun%202025.pdf",
+            "final_url": "https://peraturan.bpk.go.id/Download/383215/Permendagri%20Nomor%2010%20Tahun%202025.pdf",
+            "sha256": "31CA28DDFA4CA837E8209A6C72F82159FB88AE7F3E82A2A3C83FD23524660274",
+            "bytes": 2630845,
+            "rights": "NOT_ASSESSED",
+            "local_processing": "PUBLIC_OFFICIAL_LEGAL_TEXT_QUALIFICATION_ONLY"
+        },
+        {
+            "target_year": 2027,
+            "state": "ACQUIRED_QUARANTINED",
+            "url": "https://peraturan.bpk.go.id/Download/421769/permendagri_no_14_tahun_2026.pdf",
+            "final_url": "https://peraturan.bpk.go.id/Download/421769/permendagri_no_14_tahun_2026.pdf",
+            "sha256": "6175D5DFDEAFF3BEBBC16D32B1A8B3612624B733459C72647535BF08388778CB",
+            "bytes": 1439306,
+            "rights": "NOT_ASSESSED",
+            "local_processing": "PUBLIC_OFFICIAL_LEGAL_TEXT_QUALIFICATION_ONLY"
+        }
+    ],
+    "production_mutation": "NONE",
+    "production_admission": "DENIED"
+}

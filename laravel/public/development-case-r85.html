@@ -88,6 +88,7 @@
           <div class="panel-heading"><div><span class="section-number">DASAR KEWENANGAN</span><h2 id="r86-title">Dari kewenangan sampai perbaikan perencanaan</h2><p>Telusuri dasar kewenangan dan tahapan yang terkait. Jika dokumen belum tersedia, kekosongan bukti ditampilkan apa adanya.</p></div><span class="small-tag amber">REVIEW MANUSIA</span></div>
           <form id="r86-controls" class="r86-controls" aria-label="Filter siklus pemerintahan">
             <label>Tanggal acuan<input id="r86-as-of" name="as_of" type="date" value="2026-11-18" min="2000-01-01" max="2100-12-31"></label>
+            <label>Tahun tujuan pedoman<input id="r86-target-year" name="target_year" type="number" min="2000" max="2100" value="2027" required></label>
             <label>Tahap<select id="r86-stage" name="stage"><option value="">Semua tahap</option></select></label>
             <button class="primary-btn" type="submit">Periksa siklus</button>
             <button id="r86-export-json" class="secondary-btn" type="button" disabled>Ekspor data (lanjutan)</button>
@@ -97,6 +98,7 @@
           <div id="r86-status" class="r86-status" role="status" aria-live="polite">Memeriksa hubungan dasar kewenangan…</div>
           <div id="r86-metrics" class="r86-metrics"></div>
           <section class="r86-subsection" aria-labelledby="r86-temporal-title"><h3 id="r86-temporal-title">Aturan waktu dan transisi</h3><div id="r86-temporal" class="r86-temporal"></div></section>
+          <section class="r86-subsection" aria-labelledby="r86-annual-title"><h3 id="r86-annual-title">Pedoman tahunan untuk periode tujuan</h3><p>Rujukan periode tujuan dipisahkan dari kasus 2026. Pasal terpilih bukan pengesahan seluruh kewajiban; pedoman yang belum terverifikasi tidak diganti otomatis dengan aturan tahun lain.</p><div id="r86-annual" class="r86-temporal" aria-live="polite"></div></section>
           <section class="r86-subsection" aria-labelledby="r86-stages-title"><h3 id="r86-stages-title">Tahap, aktor, artefak dan gap</h3><div id="r86-stages" class="r86-stages"></div></section>
           <section class="r86-subsection" aria-labelledby="r86-apps-title"><h3 id="r86-apps-title">PI Superior dan lima aplikasi spesialis</h3><div id="r86-apps" class="r86-apps"></div></section>
           <section class="r86-subsection" aria-labelledby="r86-sources-title"><h3 id="r86-sources-title">Bukti primer dan lokator</h3><div id="r86-sources" class="r86-sources"></div></section>
