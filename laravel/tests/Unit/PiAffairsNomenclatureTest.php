@@ -194,6 +194,29 @@ final class PiAffairsNomenclatureTest extends TestCase
         }
     }
 
+    public function test_target_object_evidence_is_independent_of_reference_continuity(): void
+    {
+        $subject=$this->subject();
+        $r=$subject->comparePeriods('2.11.11.2.01.0008',2026,'2.11.11.2.01.0004',2027,'2026-12-06');
+        self::assertSame('ABSTAIN_NO_SCOPED_PLANNING_OBSERVATION',$r['planning_document_evidence']['status']);
+        $target=$r['target_plan_evidence'];
+        self::assertSame('TARGET_PLAN_OBSERVED_REVIEW_REQUIRED',$target['status']);
+        self::assertFalse($target['duplicate_asserted']);
+        self::assertSame('BLOCKED',$target['numeric_comparison']);
+        self::assertSame([2027],array_column($target['observations'][0]['periods'],'year'));
+        self::assertSame('YOG-DLH-RENSTRA-OBS-0004-20261206',$target['observations'][0]['id']);
+        foreach ([
+            ['2.11.11.2.01.0008',2026,'2.11.11.2.01.0004',2027,'2026-11-21'],
+            ['2.11.11.2.01.0008',2026,'2.11.11.2.01.9999',2027,'2026-12-06'],
+            ['2.11.11.2.01.0008',2026,'2.11.11.2.01.0004',2028,'2026-12-06'],
+            ['2.11.11.2.01.0008',2026,'2.11.11.2.01.0004',2026,'2026-12-06'],
+        ] as $args) {
+            $held=$subject->comparePeriods(...$args)['target_plan_evidence'];
+            self::assertSame('ABSTAIN_NO_SCOPED_TARGET_OBSERVATION',$held['status']);
+            self::assertSame([],$held['observations']);
+        }
+    }
+
     public function test_real_renstra_renja_same_year_literal_difference_preserves_stage_and_scope(): void
     {
         $code='2.11.11.2.01.0004';
