@@ -2857,10 +2857,10 @@
         "existing_mechanism": "FullDocumentInventory / DocumentEvidenceReplay::advanceNativeWindow / scheduledNativeWindowTick",
         "required_behavior": "Retain source, bounded prefix and exact contiguous physical windows, resume and hash verification.",
         "state": "HOSTED_REAL_SCOPED_PASS",
-        "evidence": "47629090397 native1–60; 47632214703 isolated scheduled61–80.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.; bridge regression47650503717 SUCCESS; real retained worker47650503704 SUCCESS but no visual candidates observed pages1–80, no new real OCR PASS.",
-        "remaining": "Positive mixed document window-to-visual candidate, scale, recurring multi-document recovery and owner operation.",
-        "current_source_change": "20cd646ba2bba0c7b9388378cb974da78d6b7cdd",
-        "current_source_state": "WINDOW_FIRST_STRATEGY_PENDING_CI"
+        "evidence": "47629090397 native1–60; 47632214703 isolated scheduled61–80.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.; bridge regression47650503717 SUCCESS; real retained worker47650503704 SUCCESS but no visual candidates observed pages1–80, no new real OCR PASS.; 47651615391 actual Gunungkidul native1–100/148, scheduled p78 OCR169 candidates, no native reparse, idempotence/logical restore PASS, tamper/unobserved page HOLD; exact regression47651615289 PASS.",
+        "remaining": "Broader recurring multi-document recovery, archive scale, historical backlog and owner operational acceptance remain OPEN; no universal OCR semantic accuracy or production admission.",
+        "current_source_change": "2be77d8abec5824e4f5aa8d8c98e173907164079",
+        "current_source_state": "HOSTED_REAL_WINDOW_VISUAL_SCOPED_PASS"
       },
       {
         "failure_class": "APR-SPARSE-VISUAL-RECOVERY",
@@ -2874,10 +2874,10 @@
         "existing_mechanism": "UniversalNativeDocumentAcquisition::sparsePagePlan / DocumentEvidenceReplay::resumeRetainedSparseRecovery / scheduledSparseTick",
         "required_behavior": "Bounded OCR candidates, separate native/visual evidence, quality holds, immutable checkpoints.",
         "state": "PARTIAL_REAL_SCOPED",
-        "evidence": "47622263433 actual Tapteng pages3–6; OCR candidates not universal transcription accuracy.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.; bridge regression47650503717 SUCCESS; real retained worker47650503704 SUCCESS but no visual candidates observed pages1–80, no new real OCR PASS.",
-        "remaining": "Positive mixed document window-to-visual candidate, scale, recurring multi-document recovery and owner operation.",
-        "current_source_change": "20cd646ba2bba0c7b9388378cb974da78d6b7cdd",
-        "current_source_state": "WINDOW_FIRST_STRATEGY_PENDING_CI"
+        "evidence": "47622263433 actual Tapteng pages3–6; OCR candidates not universal transcription accuracy.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.; bridge regression47650503717 SUCCESS; real retained worker47650503704 SUCCESS but no visual candidates observed pages1–80, no new real OCR PASS.; 47651615391 actual Gunungkidul native1–100/148, scheduled p78 OCR169 candidates, no native reparse, idempotence/logical restore PASS, tamper/unobserved page HOLD; exact regression47651615289 PASS.",
+        "remaining": "Broader recurring multi-document recovery, archive scale, historical backlog and owner operational acceptance remain OPEN; no universal OCR semantic accuracy or production admission.",
+        "current_source_change": "2be77d8abec5824e4f5aa8d8c98e173907164079",
+        "current_source_state": "HOSTED_REAL_WINDOW_VISUAL_SCOPED_PASS"
       },
       {
         "failure_class": "APR-STALE-INTERRUPTED-CHECKPOINT",
@@ -2890,10 +2890,10 @@
         "existing_mechanism": "DocumentEvidenceReplay::retainedSparseHead / advanceRetainedSparseRecovery / advanceNativeWindow",
         "required_behavior": "Resolve verified successor, no duplicate work, capacity lock, fail closed on fork/gap/tamper.",
         "state": "PARTIAL_REAL_SCOPED",
-        "evidence": "47629090397 native stale/gap/tamper PASS; sparse stale replay actual not reached in later external qualification.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.",
-        "remaining": "Exact native-window-to-visual real scope, broader multi-document recurrence, scale and owner operational acceptance remain OPEN; no production admission.",
-        "current_source_change": "e9755353158a493271b3436978a9e583e00ac6ae",
-        "current_source_state": "NATIVE_WINDOW_VISUAL_BRIDGE_SOURCE_IMPLEMENTED_PENDING_CI"
+        "evidence": "47629090397 native stale/gap/tamper PASS; sparse stale replay actual not reached in later external qualification.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.; 47651615391 actual Gunungkidul native1–100/148, scheduled p78 OCR169 candidates, no native reparse, idempotence/logical restore PASS, tamper/unobserved page HOLD; exact regression47651615289 PASS.",
+        "remaining": "Broader recurring multi-document recovery, archive scale, historical backlog and owner operational acceptance remain OPEN; no universal OCR semantic accuracy or production admission.",
+        "current_source_change": "2be77d8abec5824e4f5aa8d8c98e173907164079",
+        "current_source_state": "HOSTED_REAL_WINDOW_VISUAL_SCOPED_PASS"
       },
       {
         "failure_class": "APR-DEPENDENCY-DRIFT",
@@ -2950,10 +2950,10 @@
         "existing_mechanism": "DocumentEvidenceReplay / DocumentEvidenceCatalogue / PublicSourcePolicy / existing tenant authorization",
         "required_behavior": "Reject conflicting evidence, preserve canonical data, verified restore when authorized, report HOLD.",
         "state": "HOSTED_REAL_SCOPED_PASS",
-        "evidence": "47629090397 tamper; 47632214703 exact logical native backup restore; prior archive browser guards.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.",
-        "remaining": "Exact native-window-to-visual real scope, broader multi-document recurrence, scale and owner operational acceptance remain OPEN; no production admission.",
-        "current_source_change": "e9755353158a493271b3436978a9e583e00ac6ae",
-        "current_source_state": "NATIVE_WINDOW_VISUAL_BRIDGE_SOURCE_IMPLEMENTED_PENDING_CI"
+        "evidence": "47629090397 tamper; 47632214703 exact logical native backup restore; prior archive browser guards.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.; 47651615391 actual Gunungkidul native1–100/148, scheduled p78 OCR169 candidates, no native reparse, idempotence/logical restore PASS, tamper/unobserved page HOLD; exact regression47651615289 PASS.",
+        "remaining": "Broader recurring multi-document recovery, archive scale, historical backlog and owner operational acceptance remain OPEN; no universal OCR semantic accuracy or production admission.",
+        "current_source_change": "2be77d8abec5824e4f5aa8d8c98e173907164079",
+        "current_source_state": "HOSTED_REAL_WINDOW_VISUAL_SCOPED_PASS"
       },
       {
         "failure_class": "APR-STORAGE-CAPACITY-SECURITY",
@@ -3032,10 +3032,10 @@
       }
     ],
     "latest_source_checkpoint": {
-      "source": "472eabcc74a51b3c986f756cdd6e8686c33d6750",
-      "retention_qa_run": 47645013469,
-      "regression_run": 47645054102,
-      "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+      "source": "3ce2ea95c7807d9576c01ba5a5dd6129ff824465",
+      "retention_qa_run": 47651615391,
+      "regression_run": 47651615289,
+      "state": "HOSTED_REAL_WINDOW_VISUAL_SCOPED_PASS",
       "owner_runtime": "NOT_RUN"
     }
   }

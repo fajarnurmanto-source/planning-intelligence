@@ -212,7 +212,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "BRIDGE_PRIOR_REGRESSION_PASS; MIXED_SOURCE_CONTRACT_CORRECTED_PENDING_CI",
+    "source_qualification": "HOSTED_REAL_WINDOW_OCR_CANDIDATE_AND_REGRESSION_PASS; M01_CORPUS_PENDING",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -249,13 +249,9 @@
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
-    "autonomous_recovery": "DURABLE_RETRY_PRIOR_PASS; PAGE_SCOPED_VISUAL_CONTINUATION_PENDING_CI"
+    "autonomous_recovery": "DURABLE_RETRY_AND_REAL_PAGE_SCOPED_VISUAL_CONTINUATION_PASS; MULTI_DOCUMENT_SCALE_AND_OWNER_OPEN"
   },
-  "next_critical_path": [
-    "Verify window-first selected scanned source, actual OCR candidate, replay and backup; preserve truthful HOLD if unavailable.",
-    "Scale archive index and bounded historical discovery catch-up; multi-document recurrence/fairness.",
-    "Owner effective worker binding, ACL, policy, independent encrypted DR and authorized operational cutover."
-  ],
+  "next_critical_path": "Archive scale and bounded historical receipt backlog; recurring multi-document recovery; owner operational/security/storage/independent recovery and explicitly authorized cutover. Preserve real native-window OCR candidate receipt, no full-document or numeric admission.",
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
     "per_cell_source": "9883f633ed5859a18a8535dfe8369e1cda238631",
@@ -1550,7 +1546,7 @@
         "mode": "READ_ONLY_INVOKING_SHELL_AND_SOURCE_DEFAULT_NAMESPACES",
         "owner_mutation": "NONE"
       },
-      "current_candidate_pin_check": "PASS_LINUX_WINDOWS_47647585607"
+      "current_candidate_pin_check": "PASS_LINUX_WINDOWS_47651615289"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
@@ -1649,7 +1645,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_WINDOW_FIRST_PROVENANCE_CORRECTED_PENDING_CI",
+    "target_scope_revision": "50_FILE_WINDOW_FIRST_PROVENANCE_CORRECTED_HOSTED_PASS",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2013,12 +2009,15 @@
       }
     },
     "current_candidate": {
-      "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+      "state": "HOSTED_REAL_SCOPED_PASS",
       "source": "2be77d8abec5824e4f5aa8d8c98e173907164079",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
       "prior_qualified_head": "fcc185e076d311f8f0d181a6867bf85acb79d9ed",
-      "prior_regression_run": 47650503717
+      "prior_regression_run": 47650503717,
+      "qualified_head": "3ce2ea95c7807d9576c01ba5a5dd6129ff824465",
+      "regression_run": 47651615289,
+      "package_artifact": 15988821785
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -6157,7 +6156,7 @@
   },
   "native_window_visual_bridge_20261206": {
     "source": "e9755353158a493271b3436978a9e583e00ac6ae",
-    "state": "HOSTED_REGRESSION_PASS_REAL_NO_VISUAL_CANDIDATES_IN_OBSERVED_WINDOWS",
+    "state": "HOSTED_REAL_WINDOW_OCR_CANDIDATE_PASS",
     "scope": "Existing sparse planner explicit bounded prefix/window route with absolute page identity and unchanged default full-document gate; existing auto-admit sparse scheduler opt-in integrates native prefix candidates with full-native sparse candidates. One page per tick from validated observed native pages, durable per-page retry key, skip cooldown/terminal page, scan renewal via existing approval, immutable page sidecar with source/native observation and exact historical scan receipt/time, worker pins, verified candidate metadata only, no original duplication. Backup/restore copies validated sidecars after native and scan evidence; exact duplicates reused and conflicts held. No new dependency or DB schema.",
     "qa": "Targeted unit absolute page range/full-document denial; existing real worker prioritizes official Yogyakarta sample, tests scheduled OCR, later window where available, no repeat, unobserved page rejection, hash tamper and logical restore. Source CI not yet observed.",
     "limits": "One page per tick; native/visual traversal and 256MiB bounds retained; no full document coverage, broad multi-document recurrence, owner binding, operational or numeric/production admission.",
@@ -6193,11 +6192,54 @@
       ],
       "other_workflows_state": "SUCCESS",
       "owner_runtime": "NOT_RUN"
+    },
+    "positive_receipt": {
+      "head": "3ce2ea95c7807d9576c01ba5a5dd6129ff824465",
+      "real_run": 47651615391,
+      "real_job": 146088725311,
+      "artifact": 15989010604,
+      "artifact_zip_sha256": "3d5ffefbc2a3d89df632e401f0a4831940da68bb0aed67a6dc15945c6ad023ea",
+      "source_seed": "gunungkidul-esakip-reporting",
+      "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+      "physical_pages": 148,
+      "native_observed_pages": 100,
+      "selected_page": 78,
+      "candidate_fragments": 169,
+      "native_observation_sha256": "A76AE778C960622D6D0D76D605EB37642B514AFC941786DA2C14D62B8385BC95",
+      "visual_evidence_sha256": "A58AB365A9736B98A7E7E4E385930746DD834BBC845C2892616143A176C38FF4",
+      "scan_receipt_sha256": "CA1FC88C6572888765349CF4599B556A47B0F33FCB10EBD2475E7D7AD7BAF62C",
+      "native_reparsed": false,
+      "idempotence": "PASS",
+      "logical_restore": "PASS",
+      "tamper": "HOLD",
+      "unobserved_page": "HOLD",
+      "full_visual_coverage": "NOT_ASSESSED",
+      "regression_run": 47651615289,
+      "linux": {
+        "tests": 366,
+        "assertions": 2753,
+        "notices": 2
+      },
+      "windows": {
+        "tests": 366,
+        "assertions": 2713,
+        "notices": 2,
+        "skipped": 2
+      },
+      "frontend": 144,
+      "package_parity": "PASS",
+      "package_artifact": 15988821785,
+      "m01_oss_run": 47651615349,
+      "m01_corpus_run": 47651615295,
+      "m01_corpus_state": "PENDING_AT_OBSERVATION",
+      "owner_runtime": "NOT_RUN",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   },
   "window_first_strategy_20261206": {
     "source": "20cd646ba2bba0c7b9388378cb974da78d6b7cdd",
-    "state": "SOURCE_CONTRACT_CORRECTED_PENDING_CI",
+    "state": "HOSTED_REAL_MIXED_DOCUMENT_SCOPED_PASS",
     "scope": "Optional explicit configured threshold 21–10000 pages, default null full-read-first preserved. Above threshold, choose native prefix deliberately before full parser; explicit strategy metadata records full_read_attempted false, policy HOLD is not a failed parser claim. Existing sparse/native/scan gates unchanged. Registered official Gunungkidul eSakip report exact source URL and prior observed SHA; official reporting portal lists department, exact listing link was not independently reverified. Actual source acquisition must pass ordinary host/robots/TLS/hash/policy checks. QA prioritizes prior 148-page scanned report, threshold100, selected bounded native windows to100 including page83; Yogyakarta and Tapteng fallback remain. Positive window-to-OCR, replay, tamper and restore only if eligible pages and actual OCR evidence observed. No owner activation.",
     "numeric_admission": 0,
     "production_admission": "DENIED",
@@ -6207,6 +6249,49 @@
       "m01_oss": 47651260387,
       "reason": "Expected registered seed count 12 vs actual13 (same administrative jurisdictions); real worker47651260367 held OBSERVED_DOCUMENT_SCOPE_HOLD before acquisition; strict QA wrapper also lacked exact third hash.",
       "corrected_source": "2be77d8abec5824e4f5aa8d8c98e173907164079"
+    },
+    "receipt": {
+      "head": "3ce2ea95c7807d9576c01ba5a5dd6129ff824465",
+      "real_run": 47651615391,
+      "real_job": 146088725311,
+      "artifact": 15989010604,
+      "artifact_zip_sha256": "3d5ffefbc2a3d89df632e401f0a4831940da68bb0aed67a6dc15945c6ad023ea",
+      "source_seed": "gunungkidul-esakip-reporting",
+      "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+      "physical_pages": 148,
+      "native_observed_pages": 100,
+      "selected_page": 78,
+      "candidate_fragments": 169,
+      "native_observation_sha256": "A76AE778C960622D6D0D76D605EB37642B514AFC941786DA2C14D62B8385BC95",
+      "visual_evidence_sha256": "A58AB365A9736B98A7E7E4E385930746DD834BBC845C2892616143A176C38FF4",
+      "scan_receipt_sha256": "CA1FC88C6572888765349CF4599B556A47B0F33FCB10EBD2475E7D7AD7BAF62C",
+      "native_reparsed": false,
+      "idempotence": "PASS",
+      "logical_restore": "PASS",
+      "tamper": "HOLD",
+      "unobserved_page": "HOLD",
+      "full_visual_coverage": "NOT_ASSESSED",
+      "regression_run": 47651615289,
+      "linux": {
+        "tests": 366,
+        "assertions": 2753,
+        "notices": 2
+      },
+      "windows": {
+        "tests": 366,
+        "assertions": 2713,
+        "notices": 2,
+        "skipped": 2
+      },
+      "frontend": 144,
+      "package_parity": "PASS",
+      "package_artifact": 15988821785,
+      "m01_oss_run": 47651615349,
+      "m01_corpus_run": 47651615295,
+      "m01_corpus_state": "PENDING_AT_OBSERVATION",
+      "owner_runtime": "NOT_RUN",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   }
 }
