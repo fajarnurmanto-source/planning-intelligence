@@ -129,6 +129,27 @@ try{
     if($service->retainedSparseHead($root.'/restore',$firstId)['bundle_id']!==$id)
         throw new RuntimeException('QA_SPARSE_RESTORED_HEAD_HOLD');
     $out['restored_stale_checkpoint']='MATCH_WITHOUT_CURSOR';
+    // Exercise the actual scheduled service on an explicit disposable tenant.
+    // Existing private namespace guard is reused; no owner configuration.
+    $tenant='QA-SPARSE-ISOLATED';
+    config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.sparse_scheduled'=>true,
+        'pi.document_evidence.sparse_worker_approved'=>true,'pi.document_evidence.sparse_tenant'=>$tenant,
+        'pi.document_evidence.sparse_anchor'=>$firstId,'pi.document_evidence.sparse_budget'=>2,
+        'pi.document_evidence.archive_quota_bytes'=>134217728,'pi.document_evidence.warning_percent'=>80,
+        'pi.document_evidence.sparse_workers'=>$visual]);
+    $pilot=$service->tenantArchiveRoot($tenant,false,true);
+    $with($pilot,fn($reserve)=>$service->copyDocument($root.'/archive',$pilot,$firstId,$reserve));
+    $with($pilot,fn($reserve)=>$service->copyDocument($root.'/archive',$pilot,$id,$reserve));
+    $tick=$service->scheduledSparseTick();
+    $checkpoint=$tick['checkpoint']??[];
+    if($tick['state']!=='TICK_OBSERVED'||($checkpoint['requested_head']??null)!==$id
+        ||($checkpoint['action']??null)!=='BOUNDED_BATCH_ATTEMPTED'
+        ||($checkpoint['deferred_pages']??null)!==array_slice($last['plan']['deferred_pages'],2)
+        ||$checkpoint['network_used']!==false||$checkpoint['native_reparsed']!==false)
+        throw new RuntimeException('QA_SPARSE_SCHEDULER_TICK_HOLD');
+    $out['scheduled_tick']=$tick;
+    config(['pi.document_evidence.sparse_scheduled'=>false,'pi.document_evidence.sparse_worker_approved'=>false]);
+    if($service->scheduledSparseTick()['state']!=='DISABLED')throw new RuntimeException('QA_SPARSE_SCHEDULER_DISABLE_HOLD');
     $tamper=$root.'/restore/'.$id.'/bundle.json';
     file_put_contents($tamper,file_get_contents($tamper).' ');
     try{$service->inspectDocument($root.'/restore',$id);throw new RuntimeException('QA_TAMPER_NOT_HELD');}

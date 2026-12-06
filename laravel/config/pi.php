@@ -12,6 +12,7 @@ return [
         'warning_percent'=>env('PI_DOCUMENT_EVIDENCE_WARNING_PERCENT'),
         // Explicit owner pilot only. No implicit worker or tenant selection.
         'sparse_scheduled'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_SCHEDULED',false),
+        'sparse_worker_approved'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_WORKER_APPROVED',false),
         'sparse_tenant'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_TENANT'),
         'sparse_anchor'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHOR'),
         'sparse_budget'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_BUDGET',1),

@@ -652,6 +652,8 @@ final class DocumentEvidenceReplay
         $base=['schema'=>'PI_SPARSE_SCHEDULE_TICK_V1','network_used'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
         if(config('pi.document_evidence.enabled',false)!==true||config('pi.document_evidence.sparse_scheduled',false)!==true)
             return $base+['state'=>'DISABLED'];
+        if(config('pi.document_evidence.sparse_worker_approved',false)!==true)
+            return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_WORKER_APPROVAL_HOLD'];
         $tenant=config('pi.document_evidence.sparse_tenant');
         $anchor=config('pi.document_evidence.sparse_anchor');
         $budget=filter_var(config('pi.document_evidence.sparse_budget'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>4]]);

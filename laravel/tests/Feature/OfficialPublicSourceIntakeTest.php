@@ -200,7 +200,9 @@ final class OfficialPublicSourceIntakeTest extends TestCase
     {
         config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.sparse_scheduled'=>false]);
         $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('"state":"DISABLED"')->assertExitCode(0);
-        config(['pi.document_evidence.sparse_scheduled'=>true,'pi.document_evidence.sparse_tenant'=>null,
+        config(['pi.document_evidence.sparse_scheduled'=>true,'pi.document_evidence.sparse_worker_approved'=>false]);
+        $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_WORKER_APPROVAL_HOLD')->assertExitCode(3);
+        config(['pi.document_evidence.sparse_worker_approved'=>true,'pi.document_evidence.sparse_tenant'=>null,
             'pi.document_evidence.sparse_anchor'=>null]);
         $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD')->assertExitCode(3);
     }
