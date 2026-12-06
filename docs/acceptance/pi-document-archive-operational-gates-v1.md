@@ -156,3 +156,15 @@ Run47633524740 job146031274944 restored the exact 54 native packages and matched
 ```
 
 If no backup root selected, omit the last parameter. OwnerRoot contains laravel and scripts, not the laravel directory itself. Invoke in the intended worker environment; no forced PATH. Exit3 observation HOLD, exit0 observations collected only, not security clearance or authorization. The receipt includes local executable paths; review before sharing. Actual service identity, approved storage policy, effective ACL, physical independent encrypted restore and cutover authorization still necessary. No owner execution claimed. No milestone closed from hosted evidence alone.
+
+
+## Durable closure verified and source transport
+
+Hosted run47635482573 passed exact repository durable lock restore and real selected OCR, without original artifact or solver. Native inventory327/327 exact. Consolidated preflight parsed successfully; owner observation still required. New --export-package option in existing parity utility exports 48 exact source files and 2 Composer verify-only entries in manifest, no protected data. The Windows regression retains ZIP + receipt. This is a source transport, not an apply script or approval. Actual owner drift/backup/rollback, worker/ACL/isolation and storage policies must be established before cutover. No additional renderer search or dependency solving is needed.
+
+```powershell
+# Exact checked-out candidate; choose a new ZIP outside repo and active runtime.
+& $WorkerPython -B (Join-Path $CandidateRoot 'scripts/pi-document-package-parity-readonly.py') --expected-head $ExactCandidateHead --export-package $NewSourceZip
+```
+
+Use previously documented consolidated preflight against actual owner paths. Source staging, independent backup and real runtime acceptance are distinct from hosted qualification. No promotion from these receipts alone.

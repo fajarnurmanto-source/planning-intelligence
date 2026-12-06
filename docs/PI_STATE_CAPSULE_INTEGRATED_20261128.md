@@ -1,3 +1,11 @@
+# Active checkpoint — durable Windows closure PASS and protected source transport, 6 December 2026 WIB
+
+Starting ff6dcf063e670895b454b484a8169399b9c65186: all seven workflows SUCCESS. Durable repository exact restore47635482573 job146037522654 artifact15982280038 PASS,54 exact packages,327/327 installed file matches, native inventory SHA256 b9581408170b9a5e3150fc09a542e0d9cf80d1567e738f2fce48b9c442bbd7a3, no new solve or prior artifact needed, selected real Gunungkidul p83 6/6. Consolidated PowerShell preflight syntax PASS, actual owner NOT_RUN. Regression47635482574 SUCCESS. Maintained renderer availability/function/reproducibility blockers cleared in hosted scope. No change to product scope50 pins.
+
+Source 1265692477c398b41e9a59fc7e3f1620e24e9c88: exact source package export using existing canonical scope, 48 overlay payloads and two Composer verification-only entries; deterministic ZIP, per-file exact target SHA256/Git blob/size/baseline pin, re-open and verify members, no protected data included. Existing Windows regression produces ZIP and receipt; CI pending. Not an apply or deployment tool. Remaining path is real owner preflight, explicit approved worker/ACL/isolation and archive policy, separate encrypted backup recovery, authorized protected cutover and actual owner acceptance. Do not add peripheral functionality or repeat dependency research. No owner access, merge, deployment, scheduler activation or paid service. M01 CLOSED; M02–M08/M10–M15 PARTIAL; M09 BLOCKED. Production DENIED.
+
+---
+
 # Active checkpoint — exact Windows closure replay PASS and durable lock, 6 December 2026 WIB
 
 Starting d09c72a82074cf3a1cc953c20f39d92b66e27f19: all seven workflows SUCCESS. Windows exact restore47633524740 job146031274944 PASS_EXACT_NATIVE_CLOSURE_AND_SELECTED_OCR,54 locked archives,327/327 native path/hash/size tuples identical, NO_NEW_SOLVE, Poppler26.12/Tesseract5.5.5, actual Gunungkidul p83 selected6/6,216 words103 mapped113 held. Artifact15981335861. Regression47633524738 SUCCESS. Owner security and binding remain NOT_ASSESSED/NOT_RUN. Original ZIP provided by owner independently verified (102575 bytes SHA256 df4028a45f988cad3b7c349839817c73aedec653e428f34497956415ef7c2ddb, all six member pins MATCH).

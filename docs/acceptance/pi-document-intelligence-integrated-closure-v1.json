@@ -23,11 +23,11 @@
         "Hosted actual DLH retained native catalogue8250; page100 subframe307 mapped/44 held, page102 different six-column table127 mapped/111 held. Remainders remain unqualified; run47619427822.",
         "Exact real Tapteng sparse OCR and resumed pages3–6 in 12-page original; exact Yogyakarta JDIH 1586-page source, bounded native windows1–60 and4254 fragments, stale/gap/tamper controls PASS. Runs47622263433 and47629090397.",
         "Poppler26.12 Windows exact solver closure54 packages/327 native files, real independent selected OCR6/6 Gunungkidul p83, geometry19/19, all seven workflows PASS run47632848850/47632848852.",
-        "Exact renderer closure restoration run47633524740 job146031274944 PASS:54 locked packages,327/327 installed native path/hash/size tuples identical, no new solve, selected p83 6/6 matched again. Durable lock extracted from exact verified original artifact and committed."
+        "Exact renderer closure restoration run47633524740 job146031274944 PASS:54 locked packages,327/327 installed native path/hash/size tuples identical, no new solve, selected p83 6/6 matched again. Durable lock extracted from exact verified original artifact and committed.",
+        "Durable repository closure restore without prior artifact, 54 packages,327/327 native file matches, no solver rerun, selected real OCR6/6 PASS run47635482573 job146037522654."
       ],
       "blockers": [
-        "Maintained Windows renderer dependency availability, selected functional qualification and exact restore cleared. Owner actual worker binding, process isolation/effective ACL and security policy approval remain open.",
-        "Unsupported reading scopes retain HOLD."
+        "All hosted renderer availability, functional compatibility and exact/durable restore blockers cleared. Actual owner worker isolation/effective access, binding, and security policy/approval remain open; unsupported reading scopes HOLD."
       ]
     },
     {
@@ -210,7 +210,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "ALL_7_SUCCESS_D09C72A8; PRODUCT_SOURCE_50_PINS_UNCHANGED; DURABLE_LOCK_QA_PENDING",
+    "source_qualification": "ALL_7_SUCCESS_FF6DCF06; EXACT_50_PRODUCT_PINS_UNCHANGED; TRANSPORT_EXPORT_PENDING_CI",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -237,7 +237,7 @@
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
-    "owner_visual_dependency_security": "WINDOWS_26_12_FUNCTIONAL_AND_EXACT_RESTORE_PASS; OWNER_EFFECTIVE_BINDING_SECURITY_POLICY_OPEN",
+    "owner_visual_dependency_security": "WINDOWS_26_12_FUNCTIONAL_EXACT_AND_DURABLE_RESTORE_PASS; OWNER_SECURITY_AND_EFFECTIVE_BINDING_OPEN",
     "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR",
     "dlh_native_raster_selected_scope": "PASS_47607913379_AND47607913314",
     "public_official_internal_use": "EXACT_DLH_PIN_ARCHIVE_POLICY_PASS_GENERAL_DISCOVERY_INTEGRATION_OPEN",
@@ -249,9 +249,9 @@
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80"
   },
   "next_critical_path": [
-    "Verify targeted durable-lock replay and syntax, preserve prior exact restore and functional evidence. No more dependency solving or broad corpus reruns.",
-    "Use consolidated read-only owner preflight with actual owner root, actual intended worker Python/PHP and approved backup root; explicit operational policy and real worker/ACL/security evidence required.",
-    "Explicitly authorize protected integration with preserved DB/accounts/APP_KEY/env/config/launcher/archives/backup/rollback; conduct actual owner runtime/browser and independent backup restore acceptance. Close only satisfied M02–M05; no production admission inferred."
+    "Verify exact source transport artifact from current hosted regression; no runtime source change, no repeated renderer or corpus qualification required.",
+    "Run actual consolidated owner preflight (not a fixture); confirm intended worker binding, policy and effective ACL, actual independent encrypted backup/recovery. Resolve observed drift only; do not invent owner receipts.",
+    "Obtain explicit protected cutover authorization, stage verified scope against actual baseline with backup/rollback, preserve all protected state, and conduct actual owner M02–M05 acceptance before closure. Owner workstation is not reachable through repository connector."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -2749,7 +2749,7 @@
     "decision": "NO_MILESTONE_PROMOTION_WITHOUT_CANONICAL_GATES",
     "remaining": {
       "M02": [
-        "Owner actual worker binding, approved isolated processing/security policy and operational acceptance. Exact renderer restore PASS; durable artifact-independent replay pending."
+        "Actual owner worker binding, effective ACL/isolation, security policy approval and operational acceptance. Durable exact restore PASS; no further renderer search or dependency solving needed."
       ],
       "M03": [
         "Supported actual SIPD cross-page positive and representative complex structures PASS; varying unsupported layouts held; owner product acceptance open."
@@ -5991,8 +5991,26 @@
       "decompressed_sha256": "a1dd5101926c34955cf89976681a3700e7628a3b4d19897a29a91eb6fc2d226a",
       "qualified_inventory_sha256": "b9581408170b9a5e3150fc09a542e0d9cf80d1567e738f2fce48b9c442bbd7a3",
       "source_zip_sha256": "df4028a45f988cad3b7c349839817c73aedec653e428f34497956415ef7c2ddb",
-      "state": "BYTE_VERIFIED_PROJECTION_COMMITTED_REPLAY_PENDING",
-      "scope": "54 exact package archive pins plus exact explicit lock reconstruction and canonical 327-file inventory digest; no artifact expiration dependency or new solver. Original ZIP independently verified including six member hashes; full receipt retained by owner attachment, not copied to repository."
+      "state": "PASS_REPOSITORY_DURABLE_LOCK_AND_EXACT_RESTORE",
+      "scope": "54 exact package archive pins plus exact explicit lock reconstruction and canonical 327-file inventory digest; no artifact expiration dependency or new solver. Original ZIP independently verified including six member hashes; full receipt retained by owner attachment, not copied to repository.",
+      "real_qualification": {
+        "head": "ff6dcf063e670895b454b484a8169399b9c65186",
+        "run": 47635482573,
+        "job": 146037522654,
+        "artifact": 15982280038,
+        "state": "PASS_EXACT_NATIVE_CLOSURE_AND_SELECTED_OCR",
+        "lock_origin": "REPOSITORY_DURABLE_QUALIFIED_PROJECTION",
+        "committed_lock": "COMMITTED_EXACT_LOCK_MATCH",
+        "native_packages": 54,
+        "native_inventory": "327_OF_327_EXACT",
+        "native_inventory_sha256": "b9581408170b9a5e3150fc09a542e0d9cf80d1567e738f2fce48b9c442bbd7a3",
+        "exact_lock_restore": "NO_NEW_SOLVE",
+        "independent_selected_ocr": "6/6",
+        "regression_run": 47635482574,
+        "all_workflows": "ALL_7_SUCCESS",
+        "security_approval": "NOT_ASSESSED",
+        "owner_runtime": "NOT_RUN"
+      }
     }
   },
   "consolidated_owner_preflight_20261206": {
@@ -6000,6 +6018,15 @@
     "path": "scripts/pi-m02-m05-owner-preflight.ps1",
     "scope": "One invoking-shell read-only receipt; exact committed closure, exact candidate vs owner source parity, existing PHP/Python worker resolver and qualified executable/model pins, source-default archive/backup ACL and volume observation, scanner status. No app bootstrap, owner changes, installation or policy assumption. Does not establish actual listener binding/effective access, whole installed native inventory, independent encrypted restore or production approval.",
     "state": "SOURCE_IMPLEMENTED_OWNER_NOT_RUN",
-    "qualification": "Hosted PowerShell parser syntax check pending; no simulated owner acceptance."
+    "qualification": "Hosted PowerShell parse PASS, run47635482573 job146037522654. Actual owner execution NOT_RUN."
+  },
+  "protected_source_transport_20261206": {
+    "source": "1265692477c398b41e9a59fc7e3f1620e24e9c88",
+    "state": "IMPLEMENTED_PENDING_CI",
+    "scope": "Export deterministic ZIP using existing canonical 50-entry scope and exact Git bytes. 48 source overlay payloads, two Composer verification-only entries; no environment, database, vendor, accounts, launcher, storage or credentials. Exact baseline/target blob and target SHA256/size, manifest SHA256, ZIP SHA256; verify all members after writing. All payload paths still require owner parity before application; no live write, backup or cutover authorization. Exported in existing Windows regression workflow.",
+    "script": "scripts/pi-document-package-parity-readonly.py --export-package",
+    "owner_runtime": "NOT_ACCESSED",
+    "deployment": "NOT_AUTHORIZED",
+    "production_admission": "DENIED"
   }
 }
