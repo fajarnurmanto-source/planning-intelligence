@@ -19,12 +19,14 @@ final class RegulatoryPlanningCrosswalk
         $year = $filters['year'] ?? 2026;
         $asOf = $filters['as_of'] ?? '2026-11-21';
         $code = $filters['code'] ?? '2.11.11.2.01.0004';
+        $targetYear = $filters['target_year'] ?? min(2100, $year + 1);
+        $targetCode = $filters['target_code'] ?? $code;
         $graph = $this->graph->read(['year' => $year]);
-        $lifecycle = $this->backbone->read(['year' => $year, 'as_of' => $asOf]);
+        $lifecycle = $this->backbone->read(['year' => $year, 'as_of' => $asOf, 'target_year' => $targetYear]);
         $classifier = new AffairFirstNomenclature(resource_path('pi/affairs-nomenclature-seed-r87.json'));
         $classification = $classifier->classify($code, $year);
         // The source graph binds only this observed subactivity. A prefix is not an authority decision.
-        $bound = $code === '2.11.11.2.01.0004';
+        $bound = $code === '2.11.11.2.01.0004' && $year === 2026 && $asOf >= '2026-11-19';
         $case = $graph['case'];
         $edges = $case['edges'] ?? [];
         $visible = $bound ? array_values(array_filter($edges,
@@ -60,16 +62,28 @@ final class RegulatoryPlanningCrosswalk
             }
             $definitions[] = $definition + ['provenance' => array_column($proof, 'provenance')];
         }
+        $continuity = $classifier->comparePeriods($code, $year, $targetCode, $targetYear);
+        // The existing local seed has a single documented observation cutoff.
+        // Do not expose its candidates in a historical reconstruction earlier
+        // than that cutoff. This is not the legal effective date of any code.
         if ($asOf < '2026-11-19') {
             $classification['status'] = 'ABSTAIN_EVIDENCE_NOT_OBSERVED';
             $classification['match'] = null;
+            $classification['match_type'] = 'NONE';
+            $classification['same_year_candidates'] = [];
+            $classification['other_year_observations'] = [];
             $classification['sectoral_discovery_candidates'] = [];
+            $continuity['status'] = 'ABSTAIN_EVIDENCE_NOT_OBSERVED';
+            $continuity['reason'] = 'The local registry evidence was not yet observed at the requested cutoff.';
+            $continuity['source'] = null;
+            $continuity['target'] = null;
+            $continuity['signals'] = [];
         }
 
         $model = [
             'schema' => 'PI_R88_REGULATORY_PLANNING_CROSSWALK_V1',
             'tenant_id' => 'ID-DIY-YOG',
-            'filters' => ['year' => $year, 'as_of' => $asOf, 'code' => $code],
+            'filters' => ['year' => $year, 'as_of' => $asOf, 'code' => $code, 'target_year' => $targetYear, 'target_code' => $targetCode],
             'result_count' => $ready ? 1 : 0,
             'source_registry_sha256' => $graph['source_registry_sha256'],
             'backbone_registry_sha256' => $lifecycle['source_registry_sha256'],
@@ -79,9 +93,8 @@ final class RegulatoryPlanningCrosswalk
             'hierarchy' => $hierarchy,
             'definitions_registry_sha256' => strtoupper(hash('sha256', $definitionRaw)),
             'operational_definitions' => $definitions,
-            'continuity' => ['status' => 'ABSTAIN_MISSING_COMPARISON_VERSION',
-                'comparison_year' => 2027, 'equivalence_asserted' => false,
-                'reason' => 'No verified 2027 code/version and indicator definition available.'],
+            'continuity' => $continuity,
+            'annual_guidance' => $lifecycle['annual_guidance'],
             'nodes' => $ready ? array_values(array_filter($case['nodes'], static fn (array $node): bool => in_array($node['id'], array_column($visible, 'from'), true)
                 || in_array($node['id'], array_column($visible, 'to'), true))) : [],
             'relations' => $relations,
