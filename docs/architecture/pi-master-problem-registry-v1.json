@@ -27,7 +27,7 @@
     "M14",
     "M15"
   ],
-  "cross_cutting": "M05/M13/M14 controls apply from the first acquisition; ordering is not permission to defer safety",
+  "cross_cutting": "M05/M13/M14 controls apply from the first acquisition; ordering is not permission to defer safety; PI-DD-001 autonomous problem recovery applies from first affected capability, not deferred to M13.",
   "owner_product_mandate_20261206": {
     "date": "2026-12-06",
     "status": "ACTIVE_OWNER_APPROVED_PRODUCT_REQUIREMENT_IMPLEMENTATION_NOT_VERIFIED",
@@ -2773,5 +2773,219 @@
     "total": 15,
     "closed_group_ratio_percent": 6.67,
     "scope": "Unweighted M01–M15 closure count only, not product implementation progress or production readiness; no approved aggregate weights and no new aggregate score."
+  },
+  "autonomous_recovery_owner_reaffirmation_20261206": {
+    "status": "ACTIVE_MANDATORY_PRODUCT_WIDE_IMPLEMENTATION_NOT_FULLY_VERIFIED",
+    "reference": "PI-DD-001 §4.6 item 5 and historical PI-APR-001",
+    "audit_head": "6493fe73d744bb8ad3ed3d716e2ae158341cc9b3",
+    "rule": "Each applicable historical and newly observed class requires product-native detect/classify/recover/verify/resume without developer or routine owner intervention, or verified safe escalation for genuinely external prerequisite. Closure per milestone requires representative actual product path and repeat/exhaustion controls; no automatic code/deployment/paid action.",
+    "historical_reference": "docs/acceptance/pi-apr-failure-class-ledger-20261127.json (retain historical receipts; no new administrative ledger)",
+    "coverage": "Retrospective synthesis of documented problem classes through current candidate, not exhaustive proof of every past incident. Reconcile remaining historical and newly observed classes in this same registry before applicable milestone closure; no claim all classes resolved.",
+    "classes": [
+      {
+        "failure_class": "APR-ACQUISITION-EXTERNAL",
+        "milestones": [
+          "M01",
+          "M02",
+          "M13"
+        ],
+        "problem": "Timeout, 429/5xx, cooldown, robots, unavailable official source or changed response.",
+        "existing_mechanism": "SecurePublicationHttp / PublicationFrontier / OfficialSourceRegistry / PublicationDiscoveryService",
+        "required_behavior": "Bounded retry/cooldown, admissible alternate source, immutable receipt, resume from frontier; restricted source stays held.",
+        "state": "PARTIAL_REAL_SCOPED",
+        "evidence": "Real Tapteng transfer timeout and Yogyakarta alternate success in hosted QA; managed corpus47619932606 separate failure.",
+        "remaining": "Prove ordinary scheduler autonomously chooses alternatives/continues unaffected jobs and resumes after cooldown; QA sample fallback is not runtime proof."
+      },
+      {
+        "failure_class": "APR-PUBLICATION-DRIFT",
+        "milestones": [
+          "M01",
+          "M05",
+          "M13"
+        ],
+        "problem": "Changed official index, empty HTML table, wrong identity/version or hash drift.",
+        "existing_mechanism": "PublicationCandidateCatalogue / PublicSourcePolicy / PublicationFrontier",
+        "required_behavior": "Version and occurrence verification, retain prior evidence, refresh or alternate, no silent replacement.",
+        "state": "PARTIAL",
+        "evidence": "Jateng source HOLD47624569136 then durable replay47628399645 PASS; dynamic official lineage and immutable receipts qualified.",
+        "remaining": "Prove runtime change handling, truthful coverage and continued independent jobs without assistant."
+      },
+      {
+        "failure_class": "APR-NATIVE-EXTRACTOR-BOUNDS",
+        "milestones": [
+          "M02",
+          "M05",
+          "M13"
+        ],
+        "problem": "Oversized full extraction (1586-page APBD, >25000 lines), timeout, subprocess output bounds.",
+        "existing_mechanism": "FullDocumentInventory / DocumentEvidenceReplay::advanceNativeWindow / scheduledNativeWindowTick",
+        "required_behavior": "Retain source, bounded prefix and exact contiguous physical windows, resume and hash verification.",
+        "state": "HOSTED_REAL_SCOPED_PASS",
+        "evidence": "47629090397 native1–60; 47632214703 isolated scheduled61–80.",
+        "remaining": "Prove automatic acquisition-to-qualification and native job admission beyond explicitly configured pilot, scan renewal and owner runtime."
+      },
+      {
+        "failure_class": "APR-SPARSE-VISUAL-RECOVERY",
+        "milestones": [
+          "M02",
+          "M03",
+          "M05",
+          "M13"
+        ],
+        "problem": "Sparse, blank or fragmented native text, garbled encoding, image-only pages.",
+        "existing_mechanism": "UniversalNativeDocumentAcquisition::sparsePagePlan / DocumentEvidenceReplay::resumeRetainedSparseRecovery / scheduledSparseTick",
+        "required_behavior": "Bounded OCR candidates, separate native/visual evidence, quality holds, immutable checkpoints.",
+        "state": "PARTIAL_REAL_SCOPED",
+        "evidence": "47622263433 actual Tapteng pages3–6; OCR candidates not universal transcription accuracy.",
+        "remaining": "Actual scheduler/auto-admission and review of held OCR pages still required. Large native prefix track does not qualify sparse scheduler."
+      },
+      {
+        "failure_class": "APR-STALE-INTERRUPTED-CHECKPOINT",
+        "milestones": [
+          "M02",
+          "M05",
+          "M13"
+        ],
+        "problem": "Restart, stale job, duplicate work, checkpoint fork, skipped native range.",
+        "existing_mechanism": "DocumentEvidenceReplay::retainedSparseHead / advanceRetainedSparseRecovery / advanceNativeWindow",
+        "required_behavior": "Resolve verified successor, no duplicate work, capacity lock, fail closed on fork/gap/tamper.",
+        "state": "PARTIAL_REAL_SCOPED",
+        "evidence": "47629090397 native stale/gap/tamper PASS; sparse stale replay actual not reached in later external qualification.",
+        "remaining": "Prove sparse restart/replay and ordinary scheduled restart, safe recovery of interrupted publication and bounded stale scan renewal."
+      },
+      {
+        "failure_class": "APR-DEPENDENCY-DRIFT",
+        "milestones": [
+          "M02",
+          "M13",
+          "M14"
+        ],
+        "problem": "Unsafe renderer release, missing executable or dependency, changed model/lock, Windows incompatibility.",
+        "existing_mechanism": "Durable qualified lock; pi-windows-maintained-renderer-qualification.py; visual runtime probe; existing engine bindings",
+        "required_behavior": "Detect missing/drift before parsing, preserve qualified worker, use authorized fallback only; isolated exact restore with verified package inventory.",
+        "state": "HOSTED_RESTORE_PASS_NOT_AUTONOMOUS_RUNTIME",
+        "evidence": "47635482573 exact54 packages/327 files/6 selected OCR tuples PASS.",
+        "remaining": "Owner binding, dependency health detection and safe degradation in actual product; exact restore currently operator/QA invoked, not self-install. Never install or update globally without authorization."
+      },
+      {
+        "failure_class": "APR-STRUCTURAL-AMBIGUITY",
+        "milestones": [
+          "M03",
+          "M04",
+          "M05"
+        ],
+        "problem": "Merged/split cells, rotated pages, partial raster grid, unsupported cross-page joins.",
+        "existing_mechanism": "NativeRasterPlanningEvidence / PdfCrossPageContinuation / structural guard and OCR views",
+        "required_behavior": "Select supported extractor, preserve coordinates/denominator, hold ambiguous slots and avoid fabricated joins.",
+        "state": "PARTIAL_REAL_SCOPED",
+        "evidence": "47621657144 supported layout54 anchors/108 slots and selected reference6/6; other variable layouts held.",
+        "remaining": "Prove routing/fallback/hold through actual product workflow, unrelated supported records preserved."
+      },
+      {
+        "failure_class": "APR-SEMANTIC-INSUFFICIENCY",
+        "milestones": [
+          "M04",
+          "M07",
+          "M08",
+          "M09",
+          "M11"
+        ],
+        "problem": "Insufficient evidence, ambiguous unit/year/context, reference conflict, provider abstention or malformed response.",
+        "existing_mechanism": "SemanticProviderRecovery; existing semantic/authority gates; evidence-bound selectors",
+        "required_behavior": "Bounded permissible evidence expansion, abstain if still insufficient; preserve existing results; no legal/numeric promotion.",
+        "state": "PARTIAL",
+        "evidence": "Historical PI-APR ledger; selected actual semantic reference receipts; provider controls simulated.",
+        "remaining": "Prove evidence insufficiency and valid abstention in actual product; no forcing positive answers or paid retries."
+      },
+      {
+        "failure_class": "APR-EVIDENCE-INTEGRITY",
+        "milestones": [
+          "M05",
+          "M13",
+          "M14"
+        ],
+        "problem": "Corrupt hash, source tamper, duplicated evidence, incorrect tenant, incomplete restore.",
+        "existing_mechanism": "DocumentEvidenceReplay / DocumentEvidenceCatalogue / PublicSourcePolicy / existing tenant authorization",
+        "required_behavior": "Reject conflicting evidence, preserve canonical data, verified restore when authorized, report HOLD.",
+        "state": "HOSTED_REAL_SCOPED_PASS",
+        "evidence": "47629090397 tamper; 47632214703 exact logical native backup restore; prior archive browser guards.",
+        "remaining": "Actual tenant ACL, verified independent backup restore and security incident isolation. Never auto-replace canonical record on unverified recovery."
+      },
+      {
+        "failure_class": "APR-STORAGE-CAPACITY-SECURITY",
+        "milestones": [
+          "M05",
+          "M13",
+          "M14"
+        ],
+        "problem": "Capacity, missing/private path, reparse, stale malware scan, worker approval, ACL or disk outage.",
+        "existing_mechanism": "DocumentEvidenceReplay capacity lock, tenant root guard, scan freshness and existing preflight",
+        "required_behavior": "Bound/hold writes, no uncontrolled deletion, retain originals; approved independent recovery, resume after real prerequisites.",
+        "state": "PARTIAL",
+        "evidence": "Hosted archive capacity guards and logical restore; actual owner storage policy OPEN.",
+        "remaining": "Actual quota/ACL/scan policy; bounded safe scan refresh, operator notification and resumed queue; physical independent recovery."
+      },
+      {
+        "failure_class": "APR-RUNTIME-STARTUP-AUTH",
+        "milestones": [
+          "M12",
+          "M13",
+          "M14",
+          "M15"
+        ],
+        "problem": "Launcher/port, runtime mismatch, login database, default Laravel page, missing directories, stale assets/cache.",
+        "existing_mechanism": "Existing launcher, runtime health and auth guards, historical PI-APR controls",
+        "required_behavior": "Preserve runtime/account/APP_KEY/DB; detect incorrect process or binding, recover authorized transient state, actionable hold when unsafe.",
+        "state": "PARTIAL_HISTORICAL",
+        "evidence": "Historical PI-APR ledger and M01 owner acceptance; current candidate operational parity not verified.",
+        "remaining": "Prove actual restart/login/core journey and repeated failure class recovery without assistant, not just successful developer cutover."
+      },
+      {
+        "failure_class": "APR-PROVIDER-AUTH-COST",
+        "milestones": [
+          "M11",
+          "M13",
+          "M14"
+        ],
+        "problem": "401/402/403/429, timeouts, ambiguous response or unavailable quota.",
+        "existing_mechanism": "SemanticProviderRecovery and existing guarded adapters",
+        "required_behavior": "Stop unauthorized calls, cooldown and bounded retries only if allowed, local deterministic fallback or safe escalation.",
+        "state": "SIMULATED_SCOPED",
+        "evidence": "Historical PI-APR provider recovery tests; no new live paid requests.",
+        "remaining": "Actual product recovery/hold, no unauthorized egress, billing, top-up or alternative provider."
+      },
+      {
+        "failure_class": "APR-DEPLOYMENT-ROLLBACK",
+        "milestones": [
+          "M05",
+          "M13",
+          "M14",
+          "M15"
+        ],
+        "problem": "Source drift, mixed EOL, interrupted cutover, incompatible version, partial activation.",
+        "existing_mechanism": "Existing exact parity/export and protected cutover/rollback controls",
+        "required_behavior": "Verify baseline before writes, preserve protected objects, rollback or fail closed; no autonomous unreviewed deployment.",
+        "state": "HOSTED_REHEARSAL_PASS_OWNER_OPEN",
+        "evidence": "47639161897 regression SUCCESS; package artifact15983420960; previous fixture interruption tests.",
+        "remaining": "Actual authorized cutover and independent recovery; runtime health gates, no automatic unreviewed source deployment."
+      },
+      {
+        "failure_class": "APR-UI-AND-OBJECT-CONSISTENCY",
+        "milestones": [
+          "M06",
+          "M08",
+          "M12",
+          "M13",
+          "M14",
+          "M15"
+        ],
+        "problem": "Foreign/malformed catalogue, stale object links, incompatible response, UI pointer/asset issues.",
+        "existing_mechanism": "Existing session identity and frontend guards; shared object version and refresh contracts as developed",
+        "required_behavior": "Reject stale/foreign responses, clear affected state, bounded reload/reconcile; preserve authorized unrelated views.",
+        "state": "PARTIAL_HISTORICAL",
+        "evidence": "Historical PI-APR ledger, real and simulated frontend controls; future object integration not accepted.",
+        "remaining": "Prove same failure class through authorized user journey and object refresh; developer UI fix is not autonomous runtime proof."
+      }
+    ]
   }
 }

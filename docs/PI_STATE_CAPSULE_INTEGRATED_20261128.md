@@ -1,3 +1,9 @@
+# Active checkpoint — owner reaffirms mandatory autonomous problem recovery, 6 December 2026 WIB
+
+Baseline 6493fe73d744bb8ad3ed3d716e2ae158341cc9b3: regression47639161897 SUCCESS and protected source artifact15983420960 published (exact prior head), owner runtime not accessed. Existing PI-APR-001 already incorporated into mandatory PI-DD-001 §4.6; owner reaffirms product-wide no developer intervention for routine safe recoverable failure classes. Roadmap clarified; existing master problem registry now consolidates 14 retrospective classes with scoped evidence and remaining gaps, not a new ledger or exhaustive proof. Distinguish automatic recovery, safe escalation and manual/hosted qualification; no unrestricted source modification, self-deployment, costs or security bypass. Native windows real isolated scheduler/restore PASS, sparse scheduler/auto admission, automatic intake-to-qualification, scan renewal, owner dependency health/binding and runtime recovery not fully established. Verify recurring classes at applicable milestone boundary, not defer all to M13. Preserve prior actual qualification and 50 source pins. M02–M05 remain PARTIAL; no merge or owner mutation.
+
+---
+
 # Active checkpoint — durable Windows closure PASS and protected source transport, 6 December 2026 WIB
 
 Starting ff6dcf063e670895b454b484a8169399b9c65186: all seven workflows SUCCESS. Durable repository exact restore47635482573 job146037522654 artifact15982280038 PASS,54 exact packages,327/327 installed file matches, native inventory SHA256 b9581408170b9a5e3150fc09a542e0d9cf80d1567e738f2fce48b9c442bbd7a3, no new solve or prior artifact needed, selected real Gunungkidul p83 6/6. Consolidated PowerShell preflight syntax PASS, actual owner NOT_RUN. Regression47635482574 SUCCESS. Maintained renderer availability/function/reproducibility blockers cleared in hosted scope. No change to product scope50 pins.

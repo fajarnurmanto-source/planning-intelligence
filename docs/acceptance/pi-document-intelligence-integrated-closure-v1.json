@@ -246,7 +246,8 @@
     "m03_supported_cross_page": "PASS_47621657144_54_ANCHORS_108_SLOTS",
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
-    "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80"
+    "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
+    "autonomous_recovery": "PARTIAL_REAL_SCOPED; REQUIRED_PRODUCT_PATH_RECURRENCE_AND_SAFE_ESCALATION_NOT_FULLY_VERIFIED"
   },
   "next_critical_path": [
     "Verify exact source transport artifact from current hosted regression; no runtime source change, no repeated renderer or corpus qualification required.",
@@ -2749,7 +2750,8 @@
     "decision": "NO_MILESTONE_PROMOTION_WITHOUT_CANONICAL_GATES",
     "remaining": {
       "M02": [
-        "Actual owner worker binding, effective ACL/isolation, security policy approval and operational acceptance. Durable exact restore PASS; no further renderer search or dependency solving needed."
+        "Actual owner worker binding, effective ACL/isolation, security policy approval and operational acceptance. Durable exact restore PASS; no further renderer search or dependency solving needed.",
+        "Verify applicable product-native autonomous recovery classes in existing registry; distinguish isolated pilot and manual restore from ordinary operational recovery. Source-only gaps may be addressed without owner access."
       ],
       "M03": [
         "Supported actual SIPD cross-page positive and representative complex structures PASS; varying unsupported layouts held; owner product acceptance open."
@@ -6022,11 +6024,25 @@
   },
   "protected_source_transport_20261206": {
     "source": "1265692477c398b41e9a59fc7e3f1620e24e9c88",
-    "state": "IMPLEMENTED_PENDING_CI",
+    "state": "HOSTED_EXPORT_PASS",
     "scope": "Export deterministic ZIP using existing canonical 50-entry scope and exact Git bytes. 48 source overlay payloads, two Composer verification-only entries; no environment, database, vendor, accounts, launcher, storage or credentials. Exact baseline/target blob and target SHA256/size, manifest SHA256, ZIP SHA256; verify all members after writing. All payload paths still require owner parity before application; no live write, backup or cutover authorization. Exported in existing Windows regression workflow.",
     "script": "scripts/pi-document-package-parity-readonly.py --export-package",
     "owner_runtime": "NOT_ACCESSED",
     "deployment": "NOT_AUTHORIZED",
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "real_qualification": {
+      "head": "6493fe73d744bb8ad3ed3d716e2ae158341cc9b3",
+      "run": 47639161897,
+      "artifact": 15983420960,
+      "artifact_digest": "sha256:ea947e64cba797f6dc1c8a40f0c43e08304824f61dcfa34369f18875fb5106b1",
+      "regression": "SUCCESS",
+      "owner_runtime": "NOT_ACCESSED"
+    }
+  },
+  "autonomous_recovery_reconciliation_20261206": {
+    "state": "MANDATORY_NOT_FULLY_VERIFIED",
+    "registry": "docs/architecture/pi-master-problem-registry-v1.json#autonomous_recovery_owner_reaffirmation_20261206",
+    "scope": "M02–M05 relevant classes, hosted representative capability PASS distinct from autonomous product acceptance. Native windows isolated tick and logical restore real scoped PASS; sparse scheduler/admission, acquisition-to-qualification, scan renewal, owner dependency health/binding and safe degradation remain open. Do not impose exhaustive corpus or new engine.",
+    "owner_runtime": "NOT_ACCESSED"
   }
 }
