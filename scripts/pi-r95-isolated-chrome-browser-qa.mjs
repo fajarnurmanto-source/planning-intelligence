@@ -213,6 +213,12 @@ try{
   assert.match(await evalPage("document.querySelector('#per01-change-title').textContent"),/Perwal 12\/2026/)
   console.log('PI_PER01_CHROME_FISCAL_IDENTITIES=PASS')
 
+  // Annual search deliberately navigated into kewenangan. Verify that context,
+  // then explicitly start the independent R108 summary-navigation scenario.
+  assert.equal(await evalPage("document.querySelector('.pi-r108-tab[aria-current=page]')?.dataset.view"),'kewenangan')
+  await evalPage("location.hash='pi-view=ringkasan'")
+  await until("document.querySelector('.pi-r108-tab[aria-current=page]')?.dataset.view==='ringkasan' && document.querySelector('#r86-lifecycle')?.hidden===true",'R108_SUMMARY_AFTER_ANNUAL_DEEP_LINK')
+
   // R108: actual browser navigation confirms progressive disclosure and
   // task labels while all legacy evidence DOM remains mounted for audit.
   const ux=await evalPage("({"+
