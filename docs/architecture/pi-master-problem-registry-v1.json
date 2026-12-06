@@ -2829,8 +2829,10 @@
         "existing_mechanism": "SecurePublicationHttp / PublicationFrontier / OfficialSourceRegistry / PublicationDiscoveryService",
         "required_behavior": "Bounded retry/cooldown, admissible alternate source, immutable receipt, resume from frontier; restricted source stays held.",
         "state": "PARTIAL_REAL_SCOPED",
-        "evidence": "Real Tapteng transfer timeout and Yogyakarta alternate success in hosted QA; managed corpus47619932606 separate failure.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.",
-        "remaining": "Prove ordinary scheduler autonomously chooses alternatives/continues unaffected jobs and resumes after cooldown; QA sample fallback is not runtime proof."
+        "evidence": "Real Tapteng transfer timeout and Yogyakarta alternate success in hosted QA; managed corpus47619932606 separate failure.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior exact regression47652249704 SUCCESS; bounded archive routing index and historical receipt continuation source d45a6152396fa2737e89bf73d131756fc3e0ea77 pending qualification.",
+        "remaining": "Exact candidate qualification; capacity scale, real changed-byte/multi-document recovery, and applicable owner gates remain open.",
+        "current_source_change": "d45a6152396fa2737e89bf73d131756fc3e0ea77",
+        "current_source_state": "DERIVED_INDEX_HISTORY_SOURCE_PENDING_CI"
       },
       {
         "failure_class": "APR-PUBLICATION-DRIFT",
@@ -2843,8 +2845,10 @@
         "existing_mechanism": "PublicationCandidateCatalogue / PublicSourcePolicy / PublicationFrontier",
         "required_behavior": "Version and occurrence verification, retain prior evidence, refresh or alternate, no silent replacement.",
         "state": "PARTIAL",
-        "evidence": "Jateng source HOLD47624569136 then durable replay47628399645 PASS; dynamic official lineage and immutable receipts qualified.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.",
-        "remaining": "Prove runtime change handling, truthful coverage and continued independent jobs without assistant."
+        "evidence": "Jateng source HOLD47624569136 then durable replay47628399645 PASS; dynamic official lineage and immutable receipts qualified.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior exact regression47652249704 SUCCESS; bounded archive routing index and historical receipt continuation source d45a6152396fa2737e89bf73d131756fc3e0ea77 pending qualification.",
+        "remaining": "Exact candidate qualification; capacity scale, real changed-byte/multi-document recovery, and applicable owner gates remain open.",
+        "current_source_change": "d45a6152396fa2737e89bf73d131756fc3e0ea77",
+        "current_source_state": "DERIVED_INDEX_HISTORY_SOURCE_PENDING_CI"
       },
       {
         "failure_class": "APR-NATIVE-EXTRACTOR-BOUNDS",
@@ -2890,10 +2894,10 @@
         "existing_mechanism": "DocumentEvidenceReplay::retainedSparseHead / advanceRetainedSparseRecovery / advanceNativeWindow",
         "required_behavior": "Resolve verified successor, no duplicate work, capacity lock, fail closed on fork/gap/tamper.",
         "state": "PARTIAL_REAL_SCOPED",
-        "evidence": "47629090397 native stale/gap/tamper PASS; sparse stale replay actual not reached in later external qualification.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.; 47651615391 actual Gunungkidul native1–100/148, scheduled p78 OCR169 candidates, no native reparse, idempotence/logical restore PASS, tamper/unobserved page HOLD; exact regression47651615289 PASS.",
-        "remaining": "Broader recurring multi-document recovery, archive scale, historical backlog and owner operational acceptance remain OPEN; no universal OCR semantic accuracy or production admission.",
-        "current_source_change": "2be77d8abec5824e4f5aa8d8c98e173907164079",
-        "current_source_state": "HOSTED_REAL_WINDOW_VISUAL_SCOPED_PASS"
+        "evidence": "47629090397 native stale/gap/tamper PASS; sparse stale replay actual not reached in later external qualification.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.; prior real immutable scan renewal47646665980 and durable retry47647438761 SUCCESS, regression47647585607 SUCCESS; native window page bridge candidate e9755353158a493271b3436978a9e583e00ac6ae pending exact qualification.; 47651615391 actual Gunungkidul native1–100/148, scheduled p78 OCR169 candidates, no native reparse, idempotence/logical restore PASS, tamper/unobserved page HOLD; exact regression47651615289 PASS.; prior exact regression47652249704 SUCCESS; bounded archive routing index and historical receipt continuation source d45a6152396fa2737e89bf73d131756fc3e0ea77 pending qualification.",
+        "remaining": "Exact candidate qualification; capacity scale, real changed-byte/multi-document recovery, and applicable owner gates remain open.",
+        "current_source_change": "d45a6152396fa2737e89bf73d131756fc3e0ea77",
+        "current_source_state": "DERIVED_INDEX_HISTORY_SOURCE_PENDING_CI"
       },
       {
         "failure_class": "APR-DEPENDENCY-DRIFT",
@@ -2966,8 +2970,10 @@
         "existing_mechanism": "DocumentEvidenceReplay capacity lock, tenant root guard, scan freshness and existing preflight",
         "required_behavior": "Bound/hold writes, no uncontrolled deletion, retain originals; approved independent recovery, resume after real prerequisites.",
         "state": "PARTIAL",
-        "evidence": "Hosted archive capacity guards and logical restore; actual owner storage policy OPEN.",
-        "remaining": "Actual quota/ACL/scan policy; bounded safe scan refresh, operator notification and resumed queue; physical independent recovery."
+        "evidence": "Hosted archive capacity guards and logical restore; actual owner storage policy OPEN.; prior exact regression47652249704 SUCCESS; bounded archive routing index and historical receipt continuation source d45a6152396fa2737e89bf73d131756fc3e0ea77 pending qualification.",
+        "remaining": "Exact candidate qualification; capacity scale, real changed-byte/multi-document recovery, and applicable owner gates remain open.",
+        "current_source_change": "d45a6152396fa2737e89bf73d131756fc3e0ea77",
+        "current_source_state": "DERIVED_INDEX_HISTORY_SOURCE_PENDING_CI"
       },
       {
         "failure_class": "APR-RUNTIME-STARTUP-AUTH",

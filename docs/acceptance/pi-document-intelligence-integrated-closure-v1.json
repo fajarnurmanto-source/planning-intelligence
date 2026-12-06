@@ -212,7 +212,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "HOSTED_REAL_WINDOW_OCR_CANDIDATE_AND_REGRESSION_PASS; M01_CORPUS_PENDING",
+    "source_qualification": "PRIOR_REAL_WINDOW_OCR_PASS; INDEX_AND_HISTORICAL_RETENTION_PENDING_CI",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -249,12 +249,12 @@
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
-    "autonomous_recovery": "DURABLE_RETRY_AND_REAL_PAGE_SCOPED_VISUAL_CONTINUATION_PASS; MULTI_DOCUMENT_SCALE_AND_OWNER_OPEN"
+    "autonomous_recovery": "PRIOR_DURABLE_RETRY_PASS; HISTORY_CATCHUP_AND_INDEX_REBUILD_PENDING_CI"
   },
   "next_critical_path": [
-    "Scale archive index and bounded historical receipt discovery catch-up; verify recurring multi-document recovery and fairness.",
-    "Owner effective worker binding, ACL, storage/scan policy, independent encrypted DR and explicitly authorized operational cutover.",
-    "Preserve real native-window OCR candidate receipt; no full-document, semantic, numeric or production admission."
+    "Verify exact source pins, hosted regression and actual retained-original controlled history refresh; repair qualification failures.",
+    "Remaining archive capacity scalability, changed-byte/multi-document backlog and recurring recovery qualification.",
+    "Owner effective worker binding, ACL, policy, independent encrypted DR and authorized operational acceptance."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -984,7 +984,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "2be77d8abec5824e4f5aa8d8c98e173907164079",
+    "source_candidate": "d45a6152396fa2737e89bf73d131756fc3e0ea77",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1052,8 +1052,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "4f57f262f71c2d8cc89c93c4ce9eb3fe0a32e7d6",
-        "target_bytes": 139965,
+        "target_git_blob": "746ec78eb8d1b58d64477e397dd64892617ab5ee",
+        "target_bytes": 156428,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1275,8 +1275,8 @@
         "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
-        "target_git_blob": "c0a29db22da0e3d709fb420c81c7155648327159",
-        "target_bytes": 22008,
+        "target_git_blob": "a44c715ebe0a69bb4e5cf1785c483af2e2d05287",
+        "target_bytes": 24413,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1345,8 +1345,8 @@
         "path": "laravel/config/pi.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
-        "target_git_blob": "0cc05dc9c984140aaf724902db47b380b9f3d1e4",
-        "target_bytes": 6694,
+        "target_git_blob": "a7ff101175a1d9c36949f3a85e95a187aa77bd7e",
+        "target_bytes": 7038,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1649,7 +1649,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_WINDOW_FIRST_PROVENANCE_CORRECTED_HOSTED_PASS",
+    "target_scope_revision": "50_FILE_DERIVED_INDEX_HISTORICAL_RETENTION_CANDIDATE_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2013,15 +2013,12 @@
       }
     },
     "current_candidate": {
-      "state": "HOSTED_REAL_SCOPED_PASS",
-      "source": "2be77d8abec5824e4f5aa8d8c98e173907164079",
+      "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+      "source": "d45a6152396fa2737e89bf73d131756fc3e0ea77",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "fcc185e076d311f8f0d181a6867bf85acb79d9ed",
-      "prior_regression_run": 47650503717,
-      "qualified_head": "3ce2ea95c7807d9576c01ba5a5dd6129ff824465",
-      "regression_run": 47651615289,
-      "package_artifact": 15988821785
+      "prior_qualified_head": "c225378399ceeb74d5295e7f5c9b401ee30a8246",
+      "prior_regression_run": 47652249704
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -6235,7 +6232,7 @@
       "package_artifact": 15988821785,
       "m01_oss_run": 47651615349,
       "m01_corpus_run": 47651615295,
-      "m01_corpus_state": "PENDING_AT_OBSERVATION",
+      "m01_corpus_state": "FAILURE_EXTERNAL_ACCESS_AND_IDENTITY_HOLDS_RETAINED",
       "owner_runtime": "NOT_RUN",
       "numeric_admission": 0,
       "production_admission": "DENIED"
@@ -6297,5 +6294,14 @@
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
+  },
+  "archive_index_history_20261206": {
+    "source": "d45a6152396fa2737e89bf73d131756fc3e0ea77",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Optional derived authenticated file-cache routing index for existing tenant archive, 512 cold manifests/256MiB per invocation, complete inventory required before scheduler selection, 10000 entry limit, selected evidence verified against original, normal stat drift and daily rehash. Optional history catch-up from approved latest frontier chain, hash/seed/item/time binding, existing public policy/source check, private tenant cursor, max16 links per invocation, one new retention per tick, durable retry, equivalent same-byte and same-policy occurrence reused. Daily completed-chain revalidation. No new dependency or database migration. Default disabled.",
+    "qa": "Cross-platform 513/514 synthetic metadata index cold/warm/invalidation/eviction; controlled linked receipt identity; actual retained official bytes controlled same-version refresh through existing scheduler, no network refresh claim.",
+    "limits": "No full national-scale benchmark; repeated capacity/source verification remains; stat-based index is routing only; persistent history cursors have explicit limits; multi-document and changed-byte actual acceptance still open; owner activation not authorized.",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }
