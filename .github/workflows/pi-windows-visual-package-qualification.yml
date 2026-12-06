@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/pi-windows-visual-package-qualification.yml'
       - 'scripts/pi-windows-visual-package-qualification.py'
+      - 'scripts/pi-windows-maintained-renderer-qualification.py'
       - 'qualification/core-completion-20261205/windows/requirements-win-amd64-py314-candidate.lock'
       - 'scripts/pi-raster-grid.py'
   workflow_dispatch:
@@ -32,3 +33,31 @@ jobs:
           path: ${{ runner.temp }}/pi-visual-package-candidate.json
           if-no-files-found: error
           retention-days: 30
+
+  maintained-renderer:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.14.7'
+          architecture: x64
+      - name: Install locked PHP dependencies in disposable checkout
+        shell: pwsh
+        run: |
+          php -v
+          composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Resolve maintained Windows native closure and qualify existing selected real OCR
+        shell: pwsh
+        run: python -I -B scripts/pi-windows-maintained-renderer-qualification.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pi-maintained-windows-renderer-receipt
+          path: ${{ runner.temp }}/pi-maintained-renderer-receipt/
+          retention-days: 30
+          if-no-files-found: error
