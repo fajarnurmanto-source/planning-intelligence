@@ -59,7 +59,7 @@
     const status=document.createElement('p');status.setAttribute('role','status')
     const results=document.createElement('div')
     dialog.append(heading,input,close,retry,status,results);document.body.append(dialog)
-    let catalogue=[],loading=false,catalogueFailed=false
+    let catalogue=[],loading=false,catalogueFailed=false,guidance=[],guidanceState='pasal terpilih belum dimuat',guidanceRequest=0
     const normalize=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
     const render=()=>{
       results.replaceChildren()
@@ -78,8 +78,9 @@
           entries.push({label:window.PIRegulatoryIdentity.label(d),href:u.href,kind:'Metadata resmi · '+d.id,keywords:d.title+' '+d.kind+' '+d.period})
         }catch{}
       }
+      entries.push(...guidance)
       const matches=entries.filter(e=>terms.every(t=>normalize(e.label+' '+e.kind+' '+(e.keywords||'')).includes(t))).slice(0,30)
-      status.textContent=matches.length+' hasil ditampilkan'+(loading?' · memuat katalog…':catalogueFailed?' · katalog tidak tersedia':' · indeks awal, bukan seluruh isi PDF')
+      status.textContent=matches.length+' hasil ditampilkan'+(loading?' · memuat katalog…':catalogueFailed?' · katalog tidak tersedia':' · indeks awal, bukan seluruh isi PDF')+' · '+guidanceState
       for(const e of matches){
         const a=document.createElement('a');a.href=e.href;a.textContent=e.label+' · '+e.kind
         Object.assign(a.style,{display:'block',padding:'10px',color:'#baf1d5',borderBottom:'1px solid #31545b',overflowWrap:'anywhere'})
@@ -92,9 +93,40 @@
       try{catalogue=await window.PIRegulatoryIdentity.load();catalogueFailed=false}catch{catalogue=[];catalogueFailed=true}
       finally{loading=false;if(dialog.open)render()}
     }
+    const reloadGuidance=async()=>{
+      const request=++guidanceRequest
+      guidance=[];guidanceState='memuat pasal pedoman terpilih';render()
+      const selected=document.getElementById('r86-target-year')?.value||String(new Date().getFullYear()+1)
+      const asOf=document.getElementById('r86-as-of')?.value||new Date().toLocaleDateString('en-CA')
+      const read=async year=>{
+        const r=await fetch('/api/qa-superior-r86/regulatory-lifecycle?'+new URLSearchParams({target_year:year,as_of:asOf}),{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}})
+        if(!r.ok)throw Error('GUIDANCE_UNAVAILABLE')
+        const d=await r.json(),a=d.annual_guidance
+        if(d.schema!=='PI_R86_REGULATORY_DEVELOPMENT_LIFECYCLE_V1'||d.tenant_id!==user.tenant_id||a?.schema!=='PI_ANNUAL_GUIDANCE_CONTEXT_V1'
+          ||a.production_admission!=='DENIED'||a.legal_harmonization!=='NOT_ASSESSED'||a.numeric_comparison!=='BLOCKED'||!Array.isArray(a.groups))throw Error('GUIDANCE_CONTRACT')
+        return d
+      }
+      try{
+        const first=await read(selected),years=first.annual_guidance.available_target_years
+        if(!Array.isArray(years)||!years.every(y=>Number.isInteger(y)&&y>=2000&&y<=2100))throw Error('GUIDANCE_SCOPE')
+        const models=[first,...await Promise.all(years.filter(y=>String(y)!==selected).slice(0,3).map(read))]
+        const found=[]
+        for(const d of models){
+          if(d.source_registry_sha256!==first.source_registry_sha256)throw Error('GUIDANCE_VERSION_CHANGED')
+          for(const g of d.annual_guidance.groups)for(const item of g.requirements){
+            if(typeof item.summary!=='string'||typeof item.locator!=='string'||!Number.isInteger(item.physical_page))throw Error('GUIDANCE_RECORD')
+            found.push({label:item.locator+' · '+item.summary,kind:'Ringkasan pasal terpilih '+d.annual_guidance.target_year+' · halaman '+item.physical_page,
+              keywords:g.artifact+' '+item.regulation_version_id,href:'/development-case-r85.html?annual_target_year='+d.annual_guidance.target_year+'#r86-lifecycle'})
+          }
+        }
+        if(request!==guidanceRequest)return
+        guidance=found;guidanceState='ringkasan pasal pedoman terdaftar; bukan seluruh isi dokumen'
+      }catch{if(request!==guidanceRequest)return;guidance=[];guidanceState='pasal pedoman belum tersedia; pencarian fitur tetap dapat digunakan'}
+      if(dialog.open)render()
+    }
     const open=async()=>{
       if(dialog.open)return
-      dialog.showModal();input.focus();await reloadCatalogue()
+      dialog.showModal();input.focus();await Promise.all([reloadCatalogue(),reloadGuidance()])
     }
     retry.onclick=reloadCatalogue;
     search.onclick=open;input.addEventListener('input',render)

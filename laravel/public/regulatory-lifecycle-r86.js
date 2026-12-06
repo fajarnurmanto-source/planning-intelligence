@@ -269,6 +269,8 @@
     }
   }
   document.addEventListener('DOMContentLoaded', () => {
+    const target = new URLSearchParams(location.search).get('annual_target_year')
+    if (target && /^20\d\d$|^2100$/.test(target)) byId('r86-target-year').value = target
     byId('r86-controls').addEventListener('input', () => {state.request++;fail('Filter berubah. Periksa ulang siklus dan pedoman tahunan.')})
     byId('r86-controls').addEventListener('submit', event => { event.preventDefault(); load() })
     byId('r86-export-json').addEventListener('click', () => {

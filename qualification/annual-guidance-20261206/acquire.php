@@ -16,4 +16,5 @@ foreach($sources as $year=>$url){
  try{$r=$http->get($url,['peraturan.bpk.go.id']);if($r['status']!==200||!str_starts_with($r['body'],'%PDF-'))throw new RuntimeException('OFFICIAL_PDF_NOT_RETURNED');$file=$dir.'/'.$year.'.pdf';if(file_exists($file))throw new RuntimeException('EXISTING_SOURCE_NOT_OVERWRITTEN');file_put_contents($file,$r['body']);$receipts[]=['target_year'=>$year,'state'=>'ACQUIRED_QUARANTINED','url'=>$url,'final_url'=>$r['final_url'],'sha256'=>strtoupper(hash('sha256',$r['body'])),'bytes'=>strlen($r['body']),'rights'=>'NOT_ASSESSED','local_processing'=>'PUBLIC_OFFICIAL_LEGAL_TEXT_QUALIFICATION_ONLY'];}
  catch(Throwable $e){$receipts[]=['target_year'=>$year,'state'=>'EXTERNAL_SOURCE_HOLD','url'=>$url,'reason'=>$e->getMessage()];}
 }
-file_put_contents(__DIR__.'/acquisition.json',json_encode(['sources'=>$receipts,'production_mutation'=>'NONE','production_admission'=>'DENIED'],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");echo json_encode($receipts,JSON_UNESCAPED_SLASHES)."\n";
+$receipt=getenv('GITHUB_ACTIONS')==='true'?'hosted-acquisition.json':'acquisition.json';
+file_put_contents(__DIR__.'/'.$receipt,json_encode(['sources'=>$receipts,'production_mutation'=>'NONE','production_admission'=>'DENIED'],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");echo json_encode($receipts,JSON_UNESCAPED_SLASHES)."\n";

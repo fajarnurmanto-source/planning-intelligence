@@ -32,7 +32,9 @@ jobs:
           docker pull --platform linux/amd64 openeuler/openeuler:24.03-lts-sp4
           base=$(docker image inspect --format '{{index .RepoDigests 0}}' openeuler/openeuler:24.03-lts-sp4)
           [[ "$base" =~ ^openeuler/openeuler@sha256:[a-f0-9]{64}$ ]]
-          docker build --platform linux/amd64 --build-arg "BASE=$base" -f qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile -t pi-annual-guidance:qa qualification/core-completion-20261205/renderer-evaluation
+          # Publisher-listed mirror: same exact NEVRA and GPG checks, bounded build.
+          sed 's|https://repo.openeuler.org|https://repo.huaweicloud.com/openeuler|g' qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile > "$RUNNER_TEMP/pi-policy.Dockerfile"
+          timeout 420s docker build --platform linux/amd64 --build-arg "BASE=$base" -f "$RUNNER_TEMP/pi-policy.Dockerfile" -t pi-annual-guidance:qa qualification/core-completion-20261205/renderer-evaluation
           echo "PI_POLICY_IMAGE=$(docker image inspect --format '{{.Id}}' pi-annual-guidance:qa)" >> "$GITHUB_ENV"
           mkdir -p laravel/bootstrap/cache laravel/storage/framework/{cache,sessions,views} laravel/storage/logs
           composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
@@ -60,5 +62,5 @@ jobs:
         with:
           name: pi-annual-guidance-actual-evidence
           path: |
-            qualification/annual-guidance-20261206/acquisition.json
+            qualification/annual-guidance-20261206/hosted-acquisition.json
             qualification/annual-guidance-20261206/native-receipt.json

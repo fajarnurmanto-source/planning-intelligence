@@ -485,6 +485,8 @@ final class RegulatoryBackboneLifecycle
                 'requirements' => $requirements, 'previous_year_substitution' => false];
         }
         return ['schema' => 'PI_ANNUAL_GUIDANCE_CONTEXT_V1', 'target_year' => $targetYear,
+            'available_target_years' => array_values(array_unique(array_merge(...array_map(
+                static fn (array $v): array => $v['planning_years'] ?? $v['budget_years'] ?? [], $registry['regulation_versions'])))),
             'as_of' => $asOf->format('Y-m-d'), 'groups' => $groups, 'preliminary_draft_allowed' => true,
             'revalidation_token' => strtoupper(hash('sha256', json_encode([$targetYear, $asOf->format('Y-m-d'), $groups], JSON_THROW_ON_ERROR))),
             'coverage' => 'REGISTERED_SELECTED_GUIDANCE_ONLY_NOT_EXHAUSTIVE_DISCOVERY_OR_AMENDMENT_REVIEW',
