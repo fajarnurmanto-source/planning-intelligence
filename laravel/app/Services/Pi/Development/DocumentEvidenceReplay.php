@@ -205,19 +205,91 @@ final class DocumentEvidenceReplay
         };
     }
 
+    private function nativeTableSelection(?int $pages,array $selection):void
+    {
+        if($pages===null||$pages<1||$pages>10000||!array_is_list($selection)||!count($selection)||count($selection)>4
+            ||count(array_unique($selection,SORT_REGULAR))!==count($selection))
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SELECTION_HOLD');
+        foreach($selection as $n)if(!is_int($n)||$n<1||$n>$pages)throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SELECTION_HOLD');
+    }
+
+    /** Derive on server from verified original bytes; never accept uploaded result manifests. */
+    private function deriveNativeTables(string $id,string $original,string $sha,int $pages,array $selection):array
+    {
+        $this->nativeTableSelection($pages,$selection);$entries=[];
+        foreach($selection as $n){
+            $views=iterator_to_array((new UniversalNativeDocumentAcquisition)->pdfPages($id,$original,$sha,$pages,$n,$n,0,[],false,false,[$n]),false);
+            $table=$views[0]['native_table']??null;
+            if(count($views)!==1||!is_array($table)||($table['source_sha256']??null)!==$sha||($table['page']??null)!==$n
+                ||($table['numeric_admission']??null)!==0||($table['production_admission']??null)!=='DENIED')
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SCOPE_HOLD');
+            if(($table['state']??null)==='HOLD'&&!isset($table['result'])){
+                $entries[]=['page'=>$n,'state'=>'HOLD','reason'=>$table['reason']];continue;
+            }
+            if(($table['ocr_used']??null)!==false||!isset($table['native'],$table['grid'],$table['frame'],$table['result']))
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SCOPE_HOLD');
+            $entries[]=['page'=>$n,'state'=>'REPLAYABLE_CANDIDATE','native'=>$table['native'],'grid'=>$table['grid'],'frame'=>$table['frame'],
+                'box_info_sha256'=>$table['box_info_sha256'],'derived_sha256'=>strtoupper(hash('sha256',$this->encode($table['result'])))];
+        }
+        $this->source($original,$sha);
+        return ['schema'=>'PI_ARCHIVED_NATIVE_TABLES_V1','source_sha256'=>$sha,'selected_pages'=>$selection,'entries'=>$entries,
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    /** Deterministic retained-observation replay, not fresh PDF rendering. */
+    private function verifyNativeTables(array $b):array
+    {
+        $tables=$b['native_tables']??null;$sha=$b['source_sha256'];$pages=$b['expected_pages'];
+        if($b['format']!=='pdf'||!is_array($tables)||($tables['schema']??null)!=='PI_ARCHIVED_NATIVE_TABLES_V1'
+            ||($tables['source_sha256']??null)!==$sha||($tables['numeric_admission']??null)!==0||($tables['production_admission']??null)!=='DENIED'
+            ||!is_array($tables['selected_pages']??null)||!is_array($tables['entries']??null)||!array_is_list($tables['entries']))
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_CONTRACT_HOLD');
+        $this->nativeTableSelection($pages,$tables['selected_pages']);
+        if(count($tables['entries'])!==count($tables['selected_pages']))throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_DENOMINATOR_HOLD');
+        $views=[];
+        foreach($tables['entries'] as $i=>$entry){
+            $n=$tables['selected_pages'][$i];
+            if(($entry['page']??null)!==$n)throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_PAGE_HOLD');
+            if(($entry['state']??null)==='HOLD'){
+                if(array_diff(array_keys($entry),['page','state','reason'])||!is_string($entry['reason']??null)
+                    ||!preg_match('/\A[A-Z0-9_]+\z/D',$entry['reason']))throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_HOLD_CONTRACT');
+                $views[]=$entry;continue;
+            }
+            if(($entry['state']??null)!=='REPLAYABLE_CANDIDATE'||($entry['native']['source_sha256']??null)!==$sha
+                ||($entry['native']['document_physical_pages']??null)!==$pages||($entry['frame']['page']??null)!==$n
+                ||!preg_match('/\A[A-F0-9]{64}\z/D',$entry['box_info_sha256']??'')
+                ||!preg_match('/\A[A-F0-9]{64}\z/D',$entry['derived_sha256']??''))
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SOURCE_HOLD');
+            $derived=(new NativeRasterPlanningEvidence)->reconstruct($entry['native'],$entry['grid'],$entry['frame']);
+            if(!hash_equals($entry['derived_sha256'],strtoupper(hash('sha256',$this->encode($derived)))))
+                throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_REPLAY_HOLD');
+            $views[]=['page'=>$n,'state'=>'RETAINED_OBSERVATION_REPLAY_MATCH','derived_sha256'=>$entry['derived_sha256'],'result'=>$derived];
+        }
+        return ['selected_pages'=>$tables['selected_pages'],'views'=>$views,'scope'=>'SELECTED_PAGE_OBSERVATION_REPLAY_NOT_FRESH_RENDER',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     /** Private application snapshots reuse the catalogue and its exact evidence IDs. */
-    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null,?callable $reserve=null,string $scope='NATIVE_DEFAULT'):array
+    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null,?callable $reserve=null,string $scope='NATIVE_DEFAULT',array $nativeTablePages=[]):array
     {
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $this->source($original,$sha);
-        $catalogue=$this->documentCatalogue($id,$original,$sha,$pages,$scope);
         $format=strtolower(pathinfo($original,PATHINFO_EXTENSION));
+        if($scope==='PDF_NATIVE_TABLES'){
+            if($format!=='pdf')throw new RuntimeException('PI_ARCHIVE_EXTRACTION_SCOPE_HOLD');
+            $this->nativeTableSelection($pages,$nativeTablePages);
+        }elseif($nativeTablePages)throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SELECTION_HOLD');
+        $official=$format==='pdf'?(new \App\Services\Pi\Discovery\OfficialSourceRegistry)->publicInternalUseDocument($sha):null;
+        if($official!==null&&$official['physical_pages']!==$pages)throw new RuntimeException('PI_ARCHIVE_OFFICIAL_PAGE_COUNT_HOLD');
+        $catalogue=$this->documentCatalogue($id,$original,$sha,$pages,$scope==='PDF_NATIVE_TABLES'?'NATIVE_DEFAULT':$scope);
         $data=['schema'=>'PI_DOCUMENT_ARCHIVE_V1','source_sha256'=>$sha,'format'=>$format,'document_id'=>$id,
             'expected_pages'=>$pages,'created_at'=>gmdate('c'),'minimum_retention_days'=>365,
             'retention_policy'=>'NO_AUTOMATIC_DELETION; REVIEW_AFTER_MINIMUM; NOT_A_STATUTORY_POLICY',
             'catalogue'=>$catalogue,'source_rights'=>'USER_LOCAL_PROCESSING_ATTESTATION_NOT_LEGAL_ADMISSION',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
         if($scope!=='NATIVE_DEFAULT')$data['extraction_scope']=$scope;
+        if($official!==null){$data['source_rights']='PUBLIC_OFFICIAL_INTERNAL_USE';$data['official_source']=$official;}
+        if($scope==='PDF_NATIVE_TABLES')$data['native_tables']=$this->deriveNativeTables($id,$original,$sha,$pages,$nativeTablePages);
         $raw=$this->encode($data);$bundle=strtoupper(hash('sha256',$raw));
         $target=$this->archivePath($root,$bundle);
         if(!is_dir($target)){
@@ -258,22 +330,34 @@ final class DocumentEvidenceReplay
             ||!in_array($b['format']??null,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true)
             ||($b['catalogue']['source_sha256']??null)!==($b['source_sha256']??null))throw new RuntimeException('PI_ARCHIVE_CONTRACT_HOLD');
         $scope=$b['extraction_scope']??'NATIVE_DEFAULT';
-        if(!in_array($scope,['NATIVE_DEFAULT','HTML_TABLES'],true)
+        if(!in_array($scope,['NATIVE_DEFAULT','HTML_TABLES','PDF_NATIVE_TABLES'],true)
             ||($scope==='HTML_TABLES'&&(!in_array($b['format'],['html','htm'],true)
                 ||($b['catalogue']['coverage']['scope']??null)!=='SELECTED_SUPPORTED_DOM_TABLES_ONLY'))
             ||($scope==='NATIVE_DEFAULT'&&($b['catalogue']['coverage']['scope']??null)==='SELECTED_SUPPORTED_DOM_TABLES_ONLY'))
             throw new RuntimeException('PI_ARCHIVE_EXTRACTION_SCOPE_HOLD');
         $original=$dir.DIRECTORY_SEPARATOR.'source.'.$b['format'];$this->source($original,$b['source_sha256']);
         (new DocumentEvidenceCatalogue)->search($b['catalogue'],'integrity-check',1);
+        $official=null;
+        if(($b['source_rights']??null)==='PUBLIC_OFFICIAL_INTERNAL_USE'){
+            $official=(new \App\Services\Pi\Discovery\OfficialSourceRegistry)->publicInternalUseDocument($b['source_sha256']);
+            if($b['format']!=='pdf'||$official===null||($b['official_source']??null)!==$official||$official['physical_pages']!==$b['expected_pages'])
+                throw new RuntimeException('PI_ARCHIVE_OFFICIAL_SOURCE_HOLD');
+        }elseif(isset($b['official_source'])||($b['source_rights']??null)!=='USER_LOCAL_PROCESSING_ATTESTATION_NOT_LEGAL_ADMISSION')
+            throw new RuntimeException('PI_ARCHIVE_SOURCE_POLICY_HOLD');
+        $tables=null;
+        if($scope==='PDF_NATIVE_TABLES')$tables=$this->verifyNativeTables($b);
+        elseif(isset($b['native_tables']))throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SCOPE_HOLD');
         if($rederive){
-            $new=$this->documentCatalogue($b['document_id'],$original,$b['source_sha256'],$b['expected_pages'],$scope);
+            $new=$this->documentCatalogue($b['document_id'],$original,$b['source_sha256'],$b['expected_pages'],$scope==='PDF_NATIVE_TABLES'?'NATIVE_DEFAULT':$scope);
             if(!hash_equals(hash('sha256',$this->encode($b['catalogue'])),hash('sha256',$this->encode($new))))throw new RuntimeException('PI_ARCHIVE_DERIVATION_HOLD');
         }
         return ['schema'=>'PI_DOCUMENT_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,'state'=>$rederive?'REPLAY_MATCH':'INTEGRITY_VERIFIED',
             'source_sha256'=>$b['source_sha256'],'document_id'=>$b['document_id'],'format'=>$b['format'],
             'fragment_count'=>$b['catalogue']['fragment_count'],'catalogue'=>$b['catalogue'],'created_at'=>$b['created_at'],
             'minimum_retention_days'=>365,'deletion'=>'NOT_IMPLEMENTED_NO_AUTOMATIC_PURGE','numeric_admission'=>0,'production_admission'=>'DENIED']
-            +($scope==='HTML_TABLES'?['extraction_scope'=>$scope]:[]);
+            +($scope!=='NATIVE_DEFAULT'?['extraction_scope'=>$scope]:[])
+            +($official!==null?['source_policy'=>$official]:[])
+            +($tables!==null?['native_tables'=>$tables]:[]);
     }
 
     /** Verified logical backup/restore; never overwrite an existing archive or delete data. */

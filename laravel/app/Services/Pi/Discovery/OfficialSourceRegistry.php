@@ -5,6 +5,21 @@ namespace App\Services\Pi\Discovery;
 /** Explicit seeds only; no implicit permission to crawl arbitrary hosts. */
 final class OfficialSourceRegistry
 {
+    /** Server-owned exact public edition identity; no filename or user-asserted public flag. */
+    public function publicInternalUseDocument(string $sha):?array
+    {
+        $documents=[
+            '836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD'=>['source_id'=>'DLH-RENSTRA',
+                'url'=>'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf','physical_pages'=>124],
+            '4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901'=>['source_id'=>'DLH-RENJA',
+                'url'=>'https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf','physical_pages'=>82],
+        ];
+        return isset($documents[$sha])?$documents[$sha]+['source_sha256'=>$sha,
+            'publisher'=>'Dinas Lingkungan Hidup Kota Yogyakarta','publication_index'=>'https://lingkunganhidup.jogjakota.go.id/download/',
+            'observed_on'=>'2026-12-06','classification'=>'PUBLIC_OFFICIAL_INTERNAL_USE',
+            'manual_rights_review_required_for_internal_use'=>false,'document_stage'=>'UNVERIFIED_PUBLIC_COPY']:null;
+    }
+
     public function seeds():array
     {
         return [

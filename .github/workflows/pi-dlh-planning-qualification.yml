@@ -9,6 +9,7 @@ on:
       - 'qualification/dlh-planning-20261206/regions.php'
       - 'qualification/dlh-planning-20261206/native-frame.php'
       - 'qualification/dlh-planning-20261206/native-grid.php'
+      - 'qualification/dlh-planning-20261206/archive-native.php'
 permissions:
   contents: read
 jobs:
@@ -64,14 +65,13 @@ jobs:
           fi
           export PI_VISUAL_PYTHON="$(realpath /usr/bin/python3)"
           test -f "$PI_VISUAL_PYTHON" && test ! -L "$PI_VISUAL_PYTHON" && test -x "$PI_VISUAL_PYTHON"
-          php -d memory_limit=768M qualification/dlh-planning-20261206/native-grid.php
+          php -d memory_limit=768M qualification/dlh-planning-20261206/archive-native.php
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: pi-dlh-planning-receipts
           path: |
             qualification/dlh-planning-20261206/acquisition-receipt.json
-            qualification/dlh-planning-20261206/native-grid-receipt.json
-            qualification/dlh-planning-20261206/native-grid-inventory.json
+            qualification/dlh-planning-20261206/archive-native-receipt.json
           retention-days: 7
           if-no-files-found: warn

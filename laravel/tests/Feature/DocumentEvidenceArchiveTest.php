@@ -317,4 +317,22 @@ final class DocumentEvidenceArchiveTest extends TestCase
   self::assertFalse(file_exists($public));
  }
 
+ public function test_public_source_policy_is_exact_server_pin_not_filename_or_user_flag():void {
+  $this->setupArchive();
+  $registry=new \App\Services\Pi\Discovery\OfficialSourceRegistry;
+  $sha='836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD';
+  self::assertSame('PUBLIC_OFFICIAL_INTERNAL_USE',$registry->publicInternalUseDocument($sha)['classification']);
+  self::assertFalse($registry->publicInternalUseDocument($sha)['manual_rights_review_required_for_internal_use']);
+  self::assertNull($registry->publicInternalUseDocument(str_repeat('A',64)));
+  $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('Renstra.pdf','not the official document'),'document_id'=>'DLH-RENSTRA',
+   'pdf_pages'=>124,'source_policy'=>'PUBLIC_OFFICIAL_INTERNAL_USE'])->assertStatus(422);
+ }
+ public function test_native_table_selection_does_not_allow_wrong_format_or_out_of_scope_pages():void {
+  $this->setupArchive();
+  $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('test.csv','a,b'),'document_id'=>'QA',
+   'local_processing_rights'=>true,'extraction_scope'=>'PDF_NATIVE_TABLES','native_table_pages'=>[1]])->assertStatus(422);
+  $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('test.pdf','invalid'),'document_id'=>'QA',
+   'local_processing_rights'=>true,'pdf_pages'=>2,'extraction_scope'=>'PDF_NATIVE_TABLES','native_table_pages'=>[3]])->assertStatus(422);
+ }
+
 }

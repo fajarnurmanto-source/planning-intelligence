@@ -84,23 +84,33 @@ final class DocumentEvidenceArchiveController extends Controller
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
         $v=$r->validate(['file'=>['required','file','max:20480'],'document_id'=>['required','regex:/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/D'],
-            'local_processing_rights'=>['required','accepted'],'pdf_pages'=>['nullable','integer','min:1','max:10000'],
-            'extraction_scope'=>['nullable','in:NATIVE_DEFAULT,HTML_TABLES']]);
+            'local_processing_rights'=>['sometimes','accepted'],'pdf_pages'=>['nullable','integer','min:1','max:10000'],
+            'extraction_scope'=>['nullable','in:NATIVE_DEFAULT,HTML_TABLES,PDF_NATIVE_TABLES'],
+            'native_table_pages'=>['sometimes','array','min:1','max:4'],'native_table_pages.*'=>['required','integer','min:1','max:10000','distinct']]);
         $ext=strtolower($r->file('file')->getClientOriginalExtension());
         abort_unless(in_array($ext,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true),422);
         abort_if($ext==='pdf'&&!isset($v['pdf_pages']),422);
         $scope=$v['extraction_scope']??'NATIVE_DEFAULT';
         abort_if($scope==='HTML_TABLES'&&!in_array($ext,['html','htm'],true),422);
+        $selection=array_map('intval',$v['native_table_pages']??[]);
+        abort_unless(array_is_list($selection)&&($scope==='PDF_NATIVE_TABLES'
+            ?($ext==='pdf'&&count($selection)>0&&max($selection)<=(int)$v['pdf_pages'])
+            :!$selection),422);
+        $uploadSha=strtoupper((string)hash_file('sha256',$r->file('file')->getRealPath()));
+        $official=$ext==='pdf'?(new \App\Services\Pi\Discovery\OfficialSourceRegistry)->publicInternalUseDocument($uploadSha):null;
+        abort_unless($official!==null||$r->boolean('local_processing_rights'),422,'SOURCE_POLICY_HOLD');
+        abort_if($official!==null&&$official['physical_pages']!==(int)$v['pdf_pages'],422);
         try{
             [$limit,$warning]=$this->capacityPolicy();
             $root=$this->root($r,false,true);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
             $size=$r->file('file')->getSize();
             if(!is_int($size)||$size<0)throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
-            $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s,$scope):array{
+            $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s,$scope,$selection,$uploadSha):array{
                 try{
             $r->file('file')->move($root,basename($tmp));
             if(DIRECTORY_SEPARATOR!=='\\'&&!chmod($tmp,0600))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
-            return $s->archiveDocument($root,$tmp,$v['document_id'],strtoupper(hash_file('sha256',$tmp)),isset($v['pdf_pages'])?(int)$v['pdf_pages']:null,$reserve,$scope);
+            if(strtoupper(hash_file('sha256',$tmp))!==$uploadSha)throw new RuntimeException('PI_ARCHIVE_UPLOAD_DRIFT_HOLD');
+            return $s->archiveDocument($root,$tmp,$v['document_id'],$uploadSha,isset($v['pdf_pages'])?(int)$v['pdf_pages']:null,$reserve,$scope,$selection);
                 }finally{if(is_file($tmp)&&!is_link($tmp))unlink($tmp);}
             });
             return response()->json($result,201)->header('Cache-Control','private, no-store');
