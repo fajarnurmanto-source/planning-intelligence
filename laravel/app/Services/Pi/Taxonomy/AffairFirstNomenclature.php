@@ -173,7 +173,7 @@ final class AffairFirstNomenclature
                 continue;
             }
             $row['periods'] = [$periods[$sourceYear], $periods[$targetYear]];
-            $result['observations'][] = $row;
+            $result['observations'][] = $this->scopeSelectedLiteralEvidence($row, $asOf);
         }
         if (count($result['observations']) === 1) {
             $result['status'] = 'PLANNED_CONTINUATION_OBSERVED_REVIEW_REQUIRED';
@@ -227,13 +227,66 @@ final class AffairFirstNomenclature
                 }
                 // Return only the selected period for every document. Do not
                 // accidentally display another year's target as the comparator.
-                foreach($pair['observations'] as &$observation) $observation['periods']=[$observation['selected_period']];
+                foreach($pair['observations'] as &$observation) {
+                    $observation['periods']=[$observation['selected_period']];
+                    $observation=$this->scopeSelectedLiteralEvidence($observation,$asOf);
+                }
                 unset($observation);
                 $result['comparisons'][]=$pair;
             }
         }
         if($result['comparisons'])$result['status']='SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED';
         return $result;
+    }
+
+    /** Preserve the legacy visual observation; independently qualified literal
+     * evidence is scoped to the requested periods, not the whole document. */
+    private function scopeSelectedLiteralEvidence(array $row,string $asOf):array
+    {
+        $e=$row['selected_literal_evidence']??null;
+        unset($row['selected_literal_evidence']);
+        if($e===null||$e['observed_on']>$asOf)return $row;
+        $years=array_column($row['periods'],'year');
+        $e['periods']=array_values(array_filter($e['periods'],static fn($p)=>in_array($p['year'],$years,true)));
+        if($e['periods'])$row['selected_literal_evidence']=$e;
+        return $row;
+    }
+
+    private function assertSelectedLiteralEvidence(array $row):void
+    {
+        if(!array_key_exists('selected_literal_evidence',$row))return;
+        $e=$row['selected_literal_evidence'];
+        if(!is_array($e)||($e['schema']??null)!=='PI_SELECTED_LITERAL_EVIDENCE_V1'
+            ||($e['state']??null)!=='INDEPENDENT_SELECTED_SCOPE_MATCH'
+            ||!is_string($e['source_sha256']??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$e['source_sha256'])
+            ||($e['source_url']??null)!==$row['source_url']
+            ||($e['code']??null)!==$row['code']||($e['unit']??null)!==$row['unit']
+            ||($e['indicator_text']??null)!==$row['indicator_text']
+            ||($e['document_stage']??null)!==$row['artifact_stage']
+            ||($e['source_policy']??null)!=='PUBLIC_OFFICIAL_INTERNAL_USE'
+            ||!is_string($e['observed_on']??null)||!$this->validDate($e['observed_on'])||$e['observed_on']<$row['observed_on']
+            ||!is_int($e['page']??null)||$e['page']<1||$e['page']>10000
+            ||!is_string($e['archive_bundle_id']??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$e['archive_bundle_id'])
+            ||!is_string($e['qualification_receipt']??null)||!preg_match('~\Aqualification/[a-z0-9-]+/[a-z0-9-]+\.json\z~D',$e['qualification_receipt'])
+            ||($e['numeric_admission']??null)!==0||($e['production_admission']??null)!=='DENIED'
+            ||!is_array($e['periods']??null)||!array_is_list($e['periods'])||!$e['periods'])
+            throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_SCOPE_HOLD');
+        foreach(['fresh_run','replay_run','archive_run'] as $key)
+            if(!is_int($e[$key]??null)||$e[$key]<1)throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_SCOPE_HOLD');
+        $periods=array_column($row['periods'],null,'year');$seen=[];
+        foreach($e['periods'] as $p){
+            $y=$p['year']??null;
+            if(!is_int($y)||isset($seen[$y])||!isset($periods[$y])
+                ||($p['target_literal']??null)!==$periods[$y]['target_literal']
+                ||!is_array($p['value_word_ids']??null)||!array_is_list($p['value_word_ids'])||!$p['value_word_ids']
+                ||count($p['value_word_ids'])>128)
+                throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_PERIOD_HOLD');
+            foreach(['anchor_row','value_row','column'] as $key)
+                if(!is_int($p[$key]??null)||$p[$key]<0)throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_PERIOD_HOLD');
+            foreach($p['value_word_ids'] as $id)
+                if(!is_string($id)||!preg_match('/\A[A-F0-9]{64}\z/D',$id))throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_PERIOD_HOLD');
+            $seen[$y]=true;
+        }
     }
 
     private function validDate(string $value): bool
@@ -376,6 +429,7 @@ final class AffairFirstNomenclature
                 }
                 $years[$period['year']] = true;
             }
+            $this->assertSelectedLiteralEvidence($row);
         }
         foreach ($data['sectoral_triggers'] as $trigger) {
             if (! isset($ids[$trigger['affair_id'] ?? ''])) {

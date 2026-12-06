@@ -212,11 +212,11 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "HOSTED_REPRESENTATIVE_READING_STRUCTURE_SEMANTICS_AND_RECOVERY_PLUS_CAPACITY_REGRESSION_PASS; OWNER_GATES_OPEN",
+    "source_qualification": "REPRESENTATIVE_HOSTED_QUALIFIED_RESTIC_PASS_OWNER_OPERATION_OPEN",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
-    "owner_operational": "OWNER_SHELL_BINDING_HOLD; LISTENER_8820_LAST_OBSERVED_PID14052; EFFECTIVE_ACL_POLICY_INDEPENDENT_DR_OPEN",
+    "owner_operational": "OWNER_WORKER_BINDING_EFFECTIVE_ACL_POLICY_SEPARATE_MEDIA_CUTOVER_OPEN",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -252,9 +252,8 @@
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
   },
   "next_critical_path": [
-    "Freeze qualified 50-file source package; complete one external Restic qualification and consolidated actual owner preflight/authorized cutover and operational acceptance.",
-    "Proceed independent M06–M08 source preparation under PI-DD-001; do not repeatedly expand M02–M05 representative corpus or create unrelated closure conditions.",
-    "Keep known unsupported changed-byte/scale/recurring recovery cases explicit; no unsupported evidence admission or claim of national capacity."
+    "Actual owner consolidated worker/security/storage/independent media policy and authorized cutover with frozen 50-file source package; no repetitive hosted corpus expansion.",
+    "Continue M06–M08 independent source integration and qualify selected proof bindings; preserve annual target-year/identity and relation HOLDs."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -2682,13 +2681,14 @@
     }
   },
   "next_package_source_only": {
-    "state": "SOURCE_ONLY_DEPENDENCY_INDEPENDENT_PREPARATION_PENDING_CI",
-    "scope": "Existing AffairFirstNomenclature selects exact same-year record before version resolution; multiple same-year versions HOLD without first-row precedence; wrong-year exact/prefix no match or sectoral discovery; longest same-year prefix candidate only. No taxonomy source acquisition, legal or national-master admission.",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "M06–M08: attach exact existing independent Renstra DLH .0004 2026/2027 literal evidence to existing local planning observation, scoped by year and observation date. Legacy unpinned identity and Renja, document stage, numeric/legal holds remain unchanged. No new engine or data acquisition.",
     "files": [
       "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php",
+      "laravel/resources/pi/affairs-nomenclature-seed-r87.json",
       "laravel/tests/Unit/PiAffairsNomenclatureTest.php"
     ],
-    "document_package_scope": "EXCLUDED_FROM_CURRENT_49_FILE_PROTECTED_DOCUMENT_PACKAGE; NO DEPLOYMENT OR M06 CLOSURE"
+    "document_package_scope": "EXCLUDED_FROM_FROZEN_50_FILE_DOCUMENT_PACKAGE; NO_DEPLOYMENT_OR_M06_M08_CLOSURE"
   },
   "independent_annual_guidance_20261206": {
     "starting_head": "ff83c4c7dcf4820a52d1b282ae0ad981b95994f0",
@@ -6427,7 +6427,7 @@
     }
   },
   "external_method_adoption_20261206": {
-    "state": "RESTIC_HOSTED_QUALIFICATION_PENDING_OWNER_OPERATION_NOT_AUTHORIZED",
+    "state": "HOSTED_RESTIC_EXACT_ENCRYPTED_RESTORE_PASS_OWNER_MEDIA_OPEN",
     "decision": "Reuse Restic for encrypted deduplicated backup/check/restore, not a second PI archive engine. Signed distro package in isolated hosted workflow; actual version/hash captured. Exact restored bytes compared across real archive and disposable tenant operational state. No passwords/repository uploaded. Same-runner not independent-media DR. Owner uses separately approved media, access and encryption policy. NTFS quota per user per volume can complement PI logical tenant quota, not substitute where identity is shared. Adopt OS quota only with owner approval; avoid custom storage ledger. Docling and OCRmyPDF evaluated; no replacement of already-qualified native/raster engine solely to close owner gates; Docling optional unsupported layout fallback only after model/license/pinned offline acceptance.",
     "sources": [
       "https://restic.readthedocs.io/en/stable/manual_rest.html",
@@ -6437,6 +6437,22 @@
       "https://ocrmypdf.readthedocs.io/en/latest/"
     ],
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "receipt": {
+      "head": "526a51b09b4f4271c422c5423ab95aa09fb7ab4a",
+      "run": 47663915235,
+      "job": 146127470390,
+      "artifact": 15994086265,
+      "version": "0.18.1",
+      "snapshot": "a0da308e0fc2f4f1500f232bad5719120470b4b5cf6a7419c2e72f2c8b8cd63f",
+      "file_count": 41,
+      "logical_bytes": 38061762,
+      "originals": 7,
+      "inventory_sha256": "f6593103b4aa3808f698e152cd1ed2bbece14237efdb3bbf8b10db5ec94ca519",
+      "check": "PASS",
+      "restore": "PASS",
+      "physical_independent_media": "NOT_ASSESSED_HOSTED_SAME_RUNNER",
+      "owner_runtime": "NOT_RUN"
+    }
   }
 }

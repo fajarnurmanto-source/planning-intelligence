@@ -460,7 +460,49 @@
       ],
       "scope_note": "Cover 2025–2029, table columns 2026–2030. Only the two explicitly inspected 2026/2027 cells are recorded. No proof of final adoption, annual Renja, fiscal admission, operational definition, actual results, or independent native extraction.",
       "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
-      "table_stage": "INDICATIVE_TARGET_TABLE_OBSERVED"
+      "table_stage": "INDICATIVE_TARGET_TABLE_OBSERVED",
+      "selected_literal_evidence": {
+        "schema": "PI_SELECTED_LITERAL_EVIDENCE_V1",
+        "state": "INDEPENDENT_SELECTED_SCOPE_MATCH",
+        "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "page": 101,
+        "observed_on": "2026-12-06",
+        "code": "2.11.11.2.01.0004",
+        "unit": "Kelompok",
+        "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+        "document_stage": "UNVERIFIED_PUBLIC_COPY",
+        "source_policy": "PUBLIC_OFFICIAL_INTERNAL_USE",
+        "fresh_run": 47607913314,
+        "replay_run": 47607913379,
+        "archive_run": 47609618335,
+        "archive_bundle_id": "F582BE4EFDF0C9340BD2CD0C0E770A5AD55107C628E07F658507726DD43DBD26",
+        "qualification_receipt": "qualification/dlh-planning-20261206/native-raster-qualification-observation.json",
+        "periods": [
+          {
+            "year": 2026,
+            "target_literal": "45",
+            "anchor_row": 7,
+            "value_row": 8,
+            "column": 4,
+            "value_word_ids": [
+              "D871E41A132F370D3DB7CF2BDF355A7541A8A9DF8A2CBF09A6AAD64024B3940D"
+            ]
+          },
+          {
+            "year": 2027,
+            "target_literal": "45",
+            "anchor_row": 7,
+            "value_row": 8,
+            "column": 6,
+            "value_word_ids": [
+              "90B9F1BB595C5F0BA1610E81D4F26190C18B74C4C5FBA8B09096F750C11E6C4D"
+            ]
+          }
+        ],
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      }
     },
     {
       "id": "YOG-DLH-RENJA-OBS-0004-20261206",

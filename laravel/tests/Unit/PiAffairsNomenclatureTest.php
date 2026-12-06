@@ -172,6 +172,13 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame('Kelompok',$row['unit']);
         self::assertSame([['year'=>2026,'target_literal'=>'45'],['year'=>2027,'target_literal'=>'45']],$row['periods']);
         self::assertNull($row['source_sha256']);
+        $qualified=$row['selected_literal_evidence'];
+        self::assertSame('INDEPENDENT_SELECTED_SCOPE_MATCH',$qualified['state']);
+        self::assertSame('836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD',$qualified['source_sha256']);
+        self::assertSame([2026,2027],array_column($qualified['periods'],'year'));
+        self::assertSame(['45','45'],array_column($qualified['periods'],'target_literal'));
+        self::assertSame('UNVERIFIED_PUBLIC_COPY',$qualified['document_stage']);
+        self::assertSame(0,$qualified['numeric_admission']);
         self::assertSame('BLOCKED',$planning['numeric_comparison']);
         self::assertFalse($planning['actual_results_asserted']);
         self::assertFalse($planning['annual_plan_adoption_asserted']);
@@ -204,6 +211,8 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame(['45','27'],array_map(static fn($o)=>$o['selected_period']['target_literal'],$pair['observations']));
         self::assertSame(['INDICATIVE_TARGET_TABLE_OBSERVED','RANCANGAN_AWAL_LABEL_OBSERVED'],array_column($pair['observations'],'table_stage'));
         self::assertTrue($pair['stage_review_required']);
+        self::assertSame([2026],array_column($pair['observations'][0]['selected_literal_evidence']['periods'],'year'));
+        self::assertArrayNotHasKey('selected_literal_evidence',$pair['observations'][1]);
         self::assertSame('BLOCKED',$r['numeric_comparison']);
         self::assertFalse($r['contradiction_asserted']);
         self::assertFalse($r['operational_equivalence_asserted']);
