@@ -3,7 +3,7 @@
   "date": "2026-12-06",
   "source": "6f66b97928b3286813ddf4ddf5128066b8a6b1d7",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
-  "state": "NOT_READY_FOR_PROTECTED_OWNER_CUTOVER",
+  "state": "LOCAL_FUNCTIONAL_CUTOVER_PREPARATION; OPTIONAL_ENTERPRISE_GATES_NOT_REQUIRED",
   "groups": [
     {
       "id": "M02",
@@ -28,7 +28,7 @@
         "Real approved ClamAV scan renewal47646665980 on retained Yogyakarta original preserved qualification ID and original observed timestamp; recent scan reuse does not invoke native/OCR extraction. Scope actual native prefix/windows, not full PDF visual reading."
       ],
       "blockers": [
-        "All hosted renderer availability, functional compatibility and exact/durable restore blockers cleared. Actual owner worker isolation/effective access, binding, and security policy/approval remain open; unsupported reading scopes HOLD."
+        "Representative actual local dependency restore and CLI binding PASS; actual deployed reading workflow acceptance OPEN. Unsupported readings remain explicit HOLD. Optional external scanner and security-service administration are not ordinary local processing prerequisites."
       ]
     },
     {
@@ -101,8 +101,7 @@
         "Append-only hash-linked scan receipts replay/copy/restore with existing archive quota. Durable private retry intent and process flock survive Laravel cache eviction/service reconstruction; budget exhaustion and corrupted/injected status controls PASS both-OS regression47647585607,365 tests. Actual durable worker47647438761 pending; owner/independent DR and operational-state backup gates remain open."
       ],
       "blockers": [
-        "Owner Windows ACL, rights/scanning, total capacity/retention policy and independent off-disk DR; protected integration/owner acceptance OPEN.",
-        "Selected HTML archive roundtrip PASS hosted; independent scope and general accuracy bounded; owner operational acceptance OPEN."
+        "Actual local source cutover and owner functional acceptance of archive/replay/hash and preservation of existing data OPEN. Optional Restic/escrow/independent media/enterprise ACL and scanning policy are not local product gates. Existing selected HTML archive roundtrip remains hosted PASS."
       ]
     }
   ],
@@ -212,11 +211,11 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "REPRESENTATIVE_HOSTED_QUALIFIED_RESTIC_PASS_OWNER_OPERATION_OPEN",
+    "source_qualification": "REPRESENTATIVE_HOSTED_QUALIFIED; LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
-    "owner_operational": "OWNER_LOCAL_ACL_CLI_BINDING_SCAN_AND_NONINTERACTIVE_LOCAL_RESTORE_PASS; LIVE_SCHEDULER_EFFECTIVE_ACCESS_POLICY_INDEPENDENT_DR_CUTOVER_OPEN",
+    "owner_operational": "LOCAL_CLI_DEPENDENCIES_AND_STORAGE_OBSERVED; PROTECTED_LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN; ENTERPRISE_OPTIONS_NON_BLOCKING",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -252,9 +251,9 @@
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
   },
   "next_critical_path": [
-    "Prepare authorized protected local cutover of frozen 48 overlay files plus 2 verify-only Composer entries, preserving owner runtime state and rollback; no additional representative parser qualification.",
-    "Discover actual scheduler identity and existing launcher/service topology read-only, then bind approved provider policy and workers; actual tenant archive qualification and scheduled backup acceptance.",
-    "Separate approved independent media and off-device recovery-key custody remain mandatory for commercial production; local D does not close this gate. Continue independent M06–M08 source work."
+    "Prepare one protected local functional cutover for existing frozen 48-overlay/2-verification package, retaining existing data and launcher; owner local functional acceptance of reading, structure, semantics, archive/replay. No repeat corpus or optional enterprise gates.",
+    "Use existing Laravel local disk setting for installation folder selection; retain current default for existing installations. Installer UI remains follow-up, no silent data migration.",
+    "Continue M06–M08 independent source delivery. Optional recovery/scanner workflows retain their own prerequisites only when enabled."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -6515,5 +6514,21 @@
       "deployment": "NOT_EXECUTED",
       "production_admission": "DENIED"
     }
+  },
+  "local_installation_owner_mandate_20261206": {
+    "state": "ACTIVE_OWNER_POLICY_SOURCE_CONFIG_CANDIDATE",
+    "policy": "PI-LOCAL-001 — Owner correction 6 December 2026 WIB: PI is a locally installed/rented application, not a central SaaS document custodian. At installation the user chooses a normal writable local data folder; default preserves existing Laravel local storage. Explain that documents/data remain on the user's device, the user owns and is responsible for storage, authorized access, backup and caution with sensitive or untrusted files. No mandatory encrypted archive, Restic, DPAPI escrow, independent media, special ACL administration, ClamAV installation or enterprise DR qualification as a general condition for local installation, ordinary user-selected document processing, local acceptance or commercial local licensing. Backup and external scanner automation are optional; if enabled retain their existing verified prerequisites and truthful scope, never mark an unscanned automatic download as scanned. Preserve basic product controls: local-only by default, no automatic cloud transfer, existing authentication/tenant boundary, safe local path and file-type handling, provenance/hash, immutable original evidence and no unintended overwrite/deletion, disk-space handling, protection of actual credentials, protected deployment and real functional acceptance. Existing data, accounts, APP_KEY, DB, launcher and configuration must not be moved or overwritten by a new storage setting. Use existing Laravel local filesystem; installation UI selects root once, no manual module passwords, no new infrastructure engine or repeated representative qualification. This supersedes previous enterprise-specific gates for the local product only; preserve historical receipts, legal/numeric holds and safety of explicitly opted-in workflows. Separate local licensing readiness from optional managed/cloud deployments.",
+    "installation_notice": "**Pemberitahuan instalasi (Bahasa Indonesia):** Data dan dokumen PI disimpan pada folder lokal yang Anda pilih. PI mengolah data di perangkat Anda secara default. Anda tetap memiliki dan bertanggung jawab atas data tersebut, termasuk pemilihan lokasi, pembatasan akses, pencadangan, dan kewaspadaan saat menggunakan dokumen sensitif atau dari sumber tidak dikenal. Pencadangan tambahan bersifat opsional. Jangan memindahkan folder data instalasi yang sudah digunakan tanpa prosedur migrasi. Pemrosesan eksternal, bila tersedia, memerlukan persetujuan tersendiri.",
+    "config": "PI_LOCAL_STORAGE_ROOT (optional; existing default preserved)",
+    "existing_installation": "NO_RELOCATION_WITHOUT_MIGRATION",
+    "scope": "LOCAL_INSTALLATION_ONLY",
+    "optional_services": [
+      "Restic",
+      "DPAPI escrow",
+      "independent DR",
+      "ClamAV-assisted automatic intake"
+    ],
+    "ordinary_local_document_upload": "NO_EXTERNAL_SCANNER_PREREQUISITE_EXISTING_SOURCE_RIGHTS_AND_PARSER_GUARDS_PRESERVED",
+    "remaining": "Protected local source cutover and actual functional acceptance. Installer UI selection not implemented yet. No change to owner runtime."
   }
 }
