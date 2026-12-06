@@ -45,17 +45,14 @@ $expected=[ordered]@{
 }
 $holds=@()
 foreach($name in $expected.Keys){
-    # Existing probe does not resolve pdfinfo; inspect PATH choice without running it.
-    if($name -eq 'pdfinfo'){
-        $cmd=Get-Command pdfinfo.exe -CommandType Application -ErrorAction SilentlyContinue
-        if($null -eq $cmd){$holds+='PDFINFO_PATH_HOLD';continue}
-        $hash=(Get-FileHash -LiteralPath $cmd.Source -Algorithm SHA256).Hash
-    }else{
-        $entry=$worker.receipt.engines.PSObject.Properties[$name].Value
-        $property=$entry.PSObject.Properties['sha256']
-        if($null -eq $property){$holds+=($name+':PIN_UNAVAILABLE');continue}
-        $hash=$property.Value
-    }
+    # All five engines must use the same Python/Symfony resolution and
+    # actual executable pin. Do not mix in PowerShell command resolution.
+    $entryProperty=$worker.receipt.engines.PSObject.Properties[$name]
+    if($null -eq $entryProperty){$holds+=($name+':PIN_UNAVAILABLE');continue}
+    $entry=$entryProperty.Value
+    $property=$entry.PSObject.Properties['sha256']
+    if($null -eq $property){$holds+=($name+':PIN_UNAVAILABLE');continue}
+    $hash=$property.Value
     if($hash -ine $expected[$name]){$holds+=($name+':QUALIFIED_HASH_MISMATCH')}
 }
 $models=Get-Content -LiteralPath (Join-Path $repo 'qualification/core-completion-20261205/windows/qualification.json') -Raw|ConvertFrom-Json

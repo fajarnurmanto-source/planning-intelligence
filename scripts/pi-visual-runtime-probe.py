@@ -71,7 +71,7 @@ echo json_encode($out,JSON_THROW_ON_ERROR);
         return {"state": "PHP_BINDING_HOLD", "holds": ["php:RESOLVER_EXECUTION_HOLD"]}
     try:
         choices = json.loads(check["output"])
-        names = {"tesseract", "pdftoppm", "pdfimages", "pdftotext", "python"}
+        names = {"tesseract", "pdftoppm", "pdfimages", "pdftotext", "pdfinfo", "python"}
         if not isinstance(choices, dict) or set(choices) != names or any(
                 value is not None and not isinstance(value, str) for value in choices.values()):
             raise ValueError("unexpected resolver result")
@@ -154,7 +154,7 @@ def module(name, distribution):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("tesseract", "pdftoppm", "pdfimages", "pdftotext"):
+    for name in ("tesseract", "pdftoppm", "pdfimages", "pdftotext", "pdfinfo"):
         parser.add_argument("--" + name)
     parser.add_argument("--php", help="Actual intended PHP CLI executable")
     parser.add_argument("--autoload", help="Existing application vendor/autoload.php; never bootstrap Laravel")
@@ -164,7 +164,7 @@ def main():
     if bool(args.php) != bool(args.autoload):
         parser.error("--php and --autoload must be supplied together")
     engines = {n: engine(n, getattr(args, n), "--version" if n == "tesseract" else "-v")
-               for n in ("tesseract", "pdftoppm", "pdfimages", "pdftotext")}
+               for n in ("tesseract", "pdftoppm", "pdfimages", "pdftotext", "pdfinfo")}
     tess = engines["tesseract"]
     models = {}
     tsv_config = {"state": "FILE_UNAVAILABLE_HOLD"}

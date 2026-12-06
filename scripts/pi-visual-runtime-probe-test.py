@@ -28,7 +28,7 @@ class ProbeBindingTest(unittest.TestCase):
     def test_php_resolver_match_and_negative_controls(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            names = ["tesseract", "pdftoppm", "pdfimages", "pdftotext", "python"]
+            names = ["tesseract", "pdftoppm", "pdfimages", "pdftotext", "pdfinfo", "python"]
             paths = {n: str(root / n) for n in names}
             for name, path in paths.items():
                 Path(path).write_bytes(name.encode())
@@ -41,6 +41,10 @@ class ProbeBindingTest(unittest.TestCase):
             with patch.object(probe, "run", return_value={"state": "PASS", "output": json.dumps(paths)}):
                 result = probe.php_bindings(php, autoload, paths["python"], engines)
                 self.assertEqual("PHP_PATH_BINDING_MATCH", result["state"])
+                Path(paths["pdfinfo"]).write_bytes(b"wrong pdfinfo")
+                self.assertIn("pdfinfo:PHP_PYTHON_RESOLVER_MISMATCH",
+                              probe.php_bindings(php, autoload, paths["python"], engines)["holds"])
+                Path(paths["pdfinfo"]).write_bytes(b"pdfinfo")
                 engines["tesseract"]["binding"] = "EXPLICIT_AUDIT_ONLY"
                 self.assertIn("tesseract:EXPLICIT_OVERRIDE_NOT_WORKER_BINDING",
                               probe.php_bindings(php, autoload, paths["python"], engines)["holds"])
