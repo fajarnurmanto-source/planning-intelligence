@@ -1,2 +1,5 @@
 focused.json
 ci-*.txt
+
+/hosted-scan-renewal-*/
+/hosted-durable-retry-*/

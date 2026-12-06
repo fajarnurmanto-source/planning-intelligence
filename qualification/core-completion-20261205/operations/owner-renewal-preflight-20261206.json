@@ -1,0 +1,8 @@
+{
+  "schema": "PI_OWNER_PREFLIGHT_EXECUTION_HOLD",
+  "state": "INCOMPLETE_PREFLIGHT_HOLD",
+  "reason": "PI_CONSOLIDATED_CANDIDATE_PARITY_HOLD",
+  "protected_mutation": "NONE",
+  "actual_worker_identity": "NOT_ASSESSED",
+  "production_admission": "DENIED"
+}

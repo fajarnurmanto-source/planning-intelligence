@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05: qualify latest receipt-bound public-source classification; preserve actual DLH p100/p101 selected15/15 each, p102 distinct six-column subframe and all unqualified remainders. Positive cross-page semantics, sparse scanned-page reading and protected owner acceptance remain open. Reuse retained originals; no duplicate engine.",
+  "active_priority": "Verify current real durable-retry qualification47647438761; finish native-window-to-visual bridge and representative recovery. Immutable scan renewal and cache-eviction-safe retry source implemented with bounded qualification; archive indexing/scale, history catch-up, full operational-state backup and owner acceptance remain OPEN. Preserve M01 closure and existing maintained dependency evidence.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -1364,6 +1364,17 @@
       "protected49": "UNCHANGED_PATHS_AND_PINS",
       "owner_mutation": "NONE",
       "remaining_quota_at_checkpoint": 10
+    },
+    "retained_scan_renewal_durable_retry_20261206": {
+      "source": "bcd0800827b7471ffccf60476aaed8b3723eaecc",
+      "receipt": "qualification/core-completion-20261205/operations/scan-renewal-retry-observation-20261206.json",
+      "renewal_run": 47646665980,
+      "regression_run": 47647585607,
+      "real_durable_retry_run": 47647438761,
+      "real_durable_retry_state": "IN_PROGRESS_AT_CHECKPOINT",
+      "source_scope": 50,
+      "owner_mutation": "NONE",
+      "milestone_closure": "NONE"
     }
   },
   "delivery_optimization": {

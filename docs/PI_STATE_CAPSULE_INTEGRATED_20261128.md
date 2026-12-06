@@ -1,3 +1,24 @@
+# Active checkpoint — immutable scan renewal and durable retry, 6 December 2026 WIB
+
+Starting3d2a66d237b67f0bfacfe445be8d011743a3654d verified and fast-forwarded; prior M01 closure,364-test baseline and qualified Poppler26.12/Tesseract5.5.5 exact54-package327-file closure preserved. Current functional candidate bcd0800827b7471ffccf60476aaed8b3723eaecc on codex/pi-core-w1-document-intelligence; PR81 remains draft; no merge/cutover/owner activation.
+
+Sourcef2dbcd97: renewal uses the existing ClamAV execution bounds and exact approved scanner/source hashes. New hash-linked append-only scan sidecar leaves qualification, original timestamp, sparse predecessor hashes and native window IDs unchanged. Backup/restore includes scan receipts; stale scan queues can renew only with explicit opt-in, existing qualification scanner approval and same tenant, then resume next tick. No default activation or extraction authorization. FreshClam/signature installation/policy on owner not performed. Sourcebc78ff28 and strict guard2def3466: private mutable hash-enveloped retry checkpoint is outside Laravel cache; native OS flock replaces cache-dependent continuation locks. One-way import of old valid cache budgets, no dual writes, fsync/atomic replacement; corrupted legacy state is held durably, unknown/injected status keys rejected. Counters and completed intent are preserved. No source DB migration or new dependency.
+
+Actual renewal run47646665980 SUCCESS on source1b95bf6a: official Yogyakarta PDF SHA979E6721F21F1DBA7D393B2BA699A3ABC5FE8A434376168B405457C6B5570E84,1586 physical pages, bounded native prefix and windows only. Real ClamAV renewal preserved bundle D3D74F258AF2D5C6DA03535AFDD6370496D814D4655853BF5D17BAE1ACC3FDCF, ledger C0700D5058DF69F242A707AD2213D7D44E8F37067772B9C4C62625F4821E697C,918 bytes; recent scan no execution, native backup/restore and idempotence PASS. This run selected native-prefix branch, not new real sparse-OCR renewal acceptance. Prior real Tapteng sparse47645013469 remains valid.
+
+Regression47647585607 SUCCESS exact functional bcd08008: Linux365 tests2742 assertions2 notices; Windows365/2702/2 notices with2 skips (POSIX mode/symlink and synthetic scanner). Windows frontend144/144 and exact50-file candidate package parity PASS. Cross-platform controlled interrupted budget import, cache eviction, service restart, exhaustion, checksum mismatch and injected READY rejection passed. Native autorestart/real ClamAV controls run on Linux; no owner operational PASS. Actual durable-retry worker47647438761 still IN_PROGRESS at checkpoint; preserve its status, no invented PASS. Receipt qualification/core-completion-20261205/operations/scan-renewal-retry-observation-20261206.json.
+
+Remaining material gaps: native-window coverage to relevant sparse visual recovery; broader multi-document recurrence/fairness/health recovery; bounded historical discovery catch-up;512-manifest/256MiB traversal/indexing and repeated source verification; original-storage duplication. Per-document logical copy covers immutable evidence/native/scan sidecars, not every operational retry file: independent recovery must include the whole approved private namespace. Power-loss, effective worker identity/ACL/isolation, quota/retention policy, independent encrypted recovery and explicit protected cutover remain OPEN. M02–M05 remain PARTIAL; M01 CLOSED; M09 BLOCKED; no milestone promotion. Legal NOT_ASSESSED, numeric BLOCKED, production DENIED.
+
+PI_HANDOFF_STATE=SAVED
+PI_NEXT_TASK=VERIFY_REAL_DURABLE_RETRY_47647438761_THEN_NATIVE_WINDOW_TO_VISUAL_BRIDGE
+PI_HARD_STOP_THRESHOLD_PERCENT=5
+PI_HARD_STOP_REASON=NOT_REACHED_AT_THIS_CHECKPOINT
+PI_REMAINING_QUOTA=15_PERCENT_WEEKLY_LAST_OBSERVATION
+PI_OWNER_RUNTIME_STATE=NO_MUTATION_LAST_OBSERVED_8820_PID14052
+
+---
+
 # Active checkpoint — real discovery retention qualification and regression PASS, 6 December 2026 WIB
 
 Real retained worker47645013469 job146067829148 SUCCESS, exact Tapanuli Tengah official receipt, ACTUAL_FRONTIER_RECEIPT_RETAINED_EXACT_PARENT, controlled interruption cooldown/resume PASS, already qualified no reparse, retention idempotence/logical restore PASS. Exact pinned product regression47645054102 SUCCESS: Linux364 tests/2701 assertions/2 notices, Windows364/2694/2 notices/1 skipped, Windows frontend144/144, package parity PASS. Acceptance receipt0e50cc8dd415c7c0c623e85d82d92372f7f63dac. Source scope unchanged from435a358c (50 pins); no owner activation, no new Composer dependency. Remaining: approved immutable scan renewal preserving historical qualification/native/sparse checkpoints and backup integrity; native-to-visual bridge; multi-document recurrence/exhaustion and scale; actual owner security/storage/independent recovery preflight and authorized cutover. Latest receipt intake only, not historical backfill. M01 CLOSED; M02–M05 PARTIAL; production DENIED.

@@ -24,7 +24,8 @@
         "Exact real Tapteng sparse OCR and resumed pages3–6 in 12-page original; exact Yogyakarta JDIH 1586-page source, bounded native windows1–60 and4254 fragments, stale/gap/tamper controls PASS. Runs47622263433 and47629090397.",
         "Poppler26.12 Windows exact solver closure54 packages/327 native files, real independent selected OCR6/6 Gunungkidul p83, geometry19/19, all seven workflows PASS run47632848850/47632848852.",
         "Exact renderer closure restoration run47633524740 job146031274944 PASS:54 locked packages,327/327 installed native path/hash/size tuples identical, no new solve, selected p83 6/6 matched again. Durable lock extracted from exact verified original artifact and committed.",
-        "Durable repository closure restore without prior artifact, 54 packages,327/327 native file matches, no solver rerun, selected real OCR6/6 PASS run47635482573 job146037522654."
+        "Durable repository closure restore without prior artifact, 54 packages,327/327 native file matches, no solver rerun, selected real OCR6/6 PASS run47635482573 job146037522654.",
+        "Real approved ClamAV scan renewal47646665980 on retained Yogyakarta original preserved qualification ID and original observed timestamp; recent scan reuse does not invoke native/OCR extraction. Scope actual native prefix/windows, not full PDF visual reading."
       ],
       "blockers": [
         "All hosted renderer availability, functional compatibility and exact/durable restore blockers cleared. Actual owner worker isolation/effective access, binding, and security policy/approval remain open; unsupported reading scopes HOLD."
@@ -96,7 +97,8 @@
         "Actual DLH archive 8,250 lexical fragments,15/15 table relations; original SHA, retained-observation replay, backup/restore, tamper HOLD; corrected legacy compatibility regression314 tests both OS,50 pins,38 hosted writes,144 frontend, browser existing archive PASS.",
         "Hosted actual three-page native observation archive, backup/restore and tamper HOLD PASS; unchanged source/raster hashes. Two real Kulon Progo public originals verified and newly classified through immutable landing receipts with no re-download; local malware/PDF parsing NOT_RUN.",
         "Exact official dynamic/landing receipts and original retention, real scan/native/OCR resumed and logical restore; native window continuation1–60 with stale/gap/tamper controls PASS47629090397. New sidecar backup/restore pending.",
-        "Real native window logical backup/restore and idempotence, isolated next native scheduled tick61–80 PASS47632214703; same original retained. Not independent physical DR."
+        "Real native window logical backup/restore and idempotence, isolated next native scheduled tick61–80 PASS47632214703; same original retained. Not independent physical DR.",
+        "Append-only hash-linked scan receipts replay/copy/restore with existing archive quota. Durable private retry intent and process flock survive Laravel cache eviction/service reconstruction; budget exhaustion and corrupted/injected status controls PASS both-OS regression47647585607,365 tests. Actual durable worker47647438761 pending; owner/independent DR and operational-state backup gates remain open."
       ],
       "blockers": [
         "Owner Windows ACL, rights/scanning, total capacity/retention policy and independent off-disk DR; protected integration/owner acceptance OPEN.",
@@ -1547,7 +1549,7 @@
         "mode": "READ_ONLY_NON_ATOMIC",
         "owner_mutation": "NONE"
       },
-      "current_candidate_pin_check": "PENDING_EXACT_CANDIDATE_CI"
+      "current_candidate_pin_check": "PASS_LINUX_WINDOWS_47647585607"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
@@ -2010,11 +2012,13 @@
       }
     },
     "current_candidate": {
-      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "state": "REGRESSION_QUALIFIED_REAL_DURABLE_RETRY_PENDING",
       "source": "2def34666d19bb6af8b816d323adadd388ea41bc",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "1b95bf6ac5f5576ac1a2bccf698cea4a1628849d"
+      "prior_qualified_head": "1b95bf6ac5f5576ac1a2bccf698cea4a1628849d",
+      "regression_run": 47647585607,
+      "qualified_head": "bcd0800827b7471ffccf60476aaed8b3723eaecc"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
