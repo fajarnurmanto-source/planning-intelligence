@@ -882,7 +882,8 @@ final class DocumentEvidenceReplay
             $default=['attempts'=>0,'next_at'=>0,'terminal'=>false,'reason'=>null];
             $p=config('cache.stores.file.driver')==='file'?\Illuminate\Support\Facades\Cache::store('file')->get($key,$default):$default;
         }
-        if(!is_array($p)||!is_int($p['attempts']??null)||$p['attempts']<0||$p['attempts']>3
+        if(!is_array($p)||array_diff(array_keys($p),['attempts','next_at','terminal','reason'])
+            ||!is_int($p['attempts']??null)||$p['attempts']<0||$p['attempts']>3
             ||!is_int($p['next_at']??null)||$p['next_at']<0||!is_bool($p['terminal']??null)
             ||(($p['reason']??null)!==null&&(!is_string($p['reason'])||!preg_match('/\A[A-Z0-9_]{1,100}\z/D',$p['reason'])))){
             if(!$exists)$this->writeContinuationState($key,['attempts'=>3,'next_at'=>0,'terminal'=>true,'reason'=>'PI_ARCHIVE_CONTINUATION_RETRY_STATE_HOLD']);
@@ -1177,7 +1178,7 @@ final class DocumentEvidenceReplay
     /** Single existing prefix pilot, separately opt-in. No arbitrary paths,
      * acquisition, scan bypass or repeated extraction of committed pages. */
     /** One retained-original intake step. Reuse tenant/archive locks and
-     * Laravel's existing local file cache for bounded retries. No network,
+     * private durable retry checkpoints for bounded retries. No network,
      * unapproved workers, raw-path input or automatic extraction admission.
      */
     /** One latest successful receipt from explicitly approved existing frontiers.

@@ -211,6 +211,10 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         self::assertSame(3,$restarted->scheduledQualificationTick()['queue'][0]['attempts']);
         $retry['state']['attempts']=0;file_put_contents($retryPath,json_encode($retry,JSON_THROW_ON_ERROR),LOCK_EX);
         self::assertSame('PI_ARCHIVE_QUALIFICATION_RETRY_STATE_HOLD',$restarted->scheduledQualificationTick()['queue'][0]['reason']);
+        $retry['state']['attempts']=3;$retry['state']['state']='READY';
+        $retry['state_sha256']=strtoupper(hash('sha256',json_encode($retry['state'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION)));
+        file_put_contents($retryPath,json_encode($retry,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION),LOCK_EX);
+        self::assertSame('PI_ARCHIVE_QUALIFICATION_RETRY_STATE_HOLD',$restarted->scheduledQualificationTick()['queue'][0]['reason']);
         self::assertSame($bytes,file_get_contents($retryRoot.'/'.$id.'/source.pdf'));
         config(['pi.document_evidence.qualification_scheduled'=>false]);
         $this->getJson('/api/document-evidence/'.$id)->assertOk()->assertJsonPath('download_authorized',false);
