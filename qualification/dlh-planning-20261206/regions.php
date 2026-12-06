@@ -7,7 +7,7 @@ use App\Services\Pi\Development\PdfCoordinateEvidence;
 // before coordinate execution. Pixel rectangles use preview dimensions,
 // not native extractor results. NOT a production table reconstruction.
 $refs=[
- ['id'=>'DLH-RENSTRA','sha'=>'836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD','pages'=>124,'size'=>[1522,960],
+ ['id'=>'DLH-RENSTRA','sha'=>'836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD','pages'=>124,'size'=>[1522,1024],
   'checks'=>[
    ['id'=>'code','page'=>101,'box'=>[92,390,239,437],'expected'=>'2.11.11.2.01.0004','mode'=>'CODE_PREFIX'],
    ['id'=>'indicator','page'=>101,'box'=>[239,437,386,516],'expected'=>'Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat (Kelompok)','mode'=>'COMPACT'],
@@ -28,6 +28,11 @@ $refs=[
    ['id'=>'header_number','page'=>50,'box'=>[681,282,750,308],'expected'=>'8','mode'=>'COMPACT'],
   ]],
 ];
+$only=getenv('PI_DLH_ONLY');
+if($only!==false&&$only!==''){
+ if(!in_array($only,['DLH-RENSTRA','DLH-RENJA'],true))throw new RuntimeException('SOURCE_SCOPE_HOLD');
+ $refs=array_values(array_filter($refs,static fn($r)=>$r['id']===$only));
+}
 $dir=getenv('PI_DLH_INPUT');
 if(!is_string($dir)||!is_dir($dir)||is_link($dir)||realpath($dir)!==$dir)throw new RuntimeException('INPUT_DIRECTORY_HOLD');
 $acq=json_decode(file_get_contents(__DIR__.'/acquisition-receipt.json'),true,64,JSON_THROW_ON_ERROR);
@@ -47,6 +52,7 @@ foreach($refs as $ref){
    $p=$pages[$n];$row=['id'=>$c['id'],'page'=>$n,'preview_box'=>$c['box'],'expected'=>$c['expected']];
    if(!$p){$checks[]=$row+['match'=>false,'state'=>'GEOMETRY_HOLD'];continue;}
    [$w,$h]=$ref['size'];[$x1,$y1,$x2,$y2]=$c['box'];
+   $row+=['preview_size'=>[$w,$h],'native_size'=>[$p['width'],$p['height']]];
    if(abs($p['width']/$p['height']-$w/$h)>0.015){$checks[]=$row+['match'=>false,'state'=>'PREVIEW_ASPECT_HOLD'];continue;}
    $box=[$x1/$w*$p['width'],$y1/$h*$p['height'],$x2/$w*$p['width'],$y2/$h*$p['height']];
    $words=[];$boundary=[];

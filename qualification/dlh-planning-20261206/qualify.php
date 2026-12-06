@@ -16,6 +16,11 @@ $refs=[
     ['id'=>'DLH-RENSTRA','url'=>'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf','pages'=>124,'page'=>101,'expected_sha256'=>'836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD','target_literal'=>'45','unit'=>'Kelompok'],
     ['id'=>'DLH-RENJA','url'=>'https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf','pages'=>82,'page'=>58,'expected_sha256'=>'4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901','target_literal'=>'27','unit'=>'Kelompok'],
 ];
+$only=getenv('PI_DLH_ONLY');
+if($only!==false&&$only!==''){
+ if(!in_array($only,['DLH-RENSTRA','DLH-RENJA'],true))throw new RuntimeException('SOURCE_SCOPE_HOLD');
+ $refs=array_values(array_filter($refs,static fn($r)=>$r['id']===$only));
+}
 $dir=getenv('PI_DLH_INPUT');
 if(!is_string($dir)||$dir===''||!is_dir($dir)||is_link($dir)||realpath($dir)!==$dir)throw new RuntimeException('INPUT_DIRECTORY_HOLD');
 $mode=$argv[1]??'';
