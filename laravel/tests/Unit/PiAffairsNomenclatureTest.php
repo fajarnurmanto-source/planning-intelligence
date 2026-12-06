@@ -187,4 +187,41 @@ final class PiAffairsNomenclatureTest extends TestCase
         }
     }
 
+    public function test_real_renstra_renja_same_year_literal_difference_preserves_stage_and_scope(): void
+    {
+        $code='2.11.11.2.01.0004';
+        $r=$this->subject()->comparePeriods($code,2026,$code,2027,'2026-12-06')['cross_document_evidence'];
+        self::assertSame('SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED',$r['status']);
+        self::assertCount(1,$r['comparisons']);
+        $pair=$r['comparisons'][0];
+        self::assertSame('REFERENCE',$pair['side']);
+        self::assertSame(2026,$pair['year']);
+        self::assertSame('TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED',$pair['status']);
+        self::assertTrue($pair['same_indicator_text']);
+        self::assertTrue($pair['same_unit']);
+        self::assertFalse($pair['same_target_literal']);
+        self::assertSame(['RENSTRA','RENJA'],array_column($pair['observations'],'artifact_type'));
+        self::assertSame(['45','27'],array_map(static fn($o)=>$o['selected_period']['target_literal'],$pair['observations']));
+        self::assertSame(['INDICATIVE_TARGET_TABLE_OBSERVED','RANCANGAN_AWAL_LABEL_OBSERVED'],array_column($pair['observations'],'table_stage'));
+        self::assertTrue($pair['stage_review_required']);
+        self::assertSame('BLOCKED',$r['numeric_comparison']);
+        self::assertFalse($r['contradiction_asserted']);
+        self::assertFalse($r['operational_equivalence_asserted']);
+        self::assertFalse($r['final_version_asserted']);
+        foreach ([[$code,2026,$code,2027,'2026-12-05'],[$code,2027,$code,2028,'2026-12-06'],['2.11.11.2.01.0008',2026,'2.11.11.2.01.0008',2027,'2026-12-06']] as $args) {
+            self::assertSame([],$this->subject()->comparePeriods(...$args)['cross_document_evidence']['comparisons']);
+        }
+        // Synthetic competing annual artifact must never be chosen by order.
+        $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
+        $other=array_replace($data['planning_observations'][1],['id'=>'QA competing annual artifact','document_version'=>'QA']);
+        $data['planning_observations'][]=$other;
+        $p=tempnam(sys_get_temp_dir(),'pi-artifact-pair-');
+        try {
+            file_put_contents($p,json_encode($data,JSON_THROW_ON_ERROR));
+            $held=(new AffairFirstNomenclature($p))->comparePeriods($code,2026,$code,2027,'2026-12-06')['cross_document_evidence']['comparisons'][0];
+            self::assertSame('ARTIFACT_VERSION_REVIEW_REQUIRED',$held['status']);
+            self::assertNull($held['same_target_literal']);
+        } finally {if(is_file($p))unlink($p);}
+    }
+
 }

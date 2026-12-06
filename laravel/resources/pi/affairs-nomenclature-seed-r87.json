@@ -458,7 +458,41 @@
           "target_literal": "45"
         }
       ],
-      "scope_note": "Cover 2025–2029, table columns 2026–2030. Only the two explicitly inspected 2026/2027 cells are recorded. No proof of final adoption, annual Renja, fiscal admission, operational definition, actual results, or independent native extraction."
+      "scope_note": "Cover 2025–2029, table columns 2026–2030. Only the two explicitly inspected 2026/2027 cells are recorded. No proof of final adoption, annual Renja, fiscal admission, operational definition, actual results, or independent native extraction.",
+      "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+      "table_stage": "INDICATIVE_TARGET_TABLE_OBSERVED"
+    },
+    {
+      "id": "YOG-DLH-RENJA-OBS-0004-20261206",
+      "jurisdiction_id": "ID-DIY-YOG",
+      "organization_label": "Dinas Lingkungan Hidup Kota Yogyakarta",
+      "artifact_type": "RENJA",
+      "artifact_stage": "UNVERIFIED_PUBLIC_COPY",
+      "document_label": "Renja DLH Kota Yogyakarta 2026",
+      "document_version": "PUBLIC_COPY_OBSERVED_20261206_RENJA_2026",
+      "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+      "source_sha256": null,
+      "observed_on": "2026-12-06",
+      "evidence_state": "OFFICIAL_PUBLIC_PDF_VISUAL_OBSERVATION_UNPINNED",
+      "rights": "NOT_ASSESSED",
+      "locator": "pdf#page=58; printed page 59; Tabel 2.4 .0004 and following output row; target 2026 column 8",
+      "hierarchy_locator": "pdf#page=58; printed page 59; program 7 and activity 2.11.11.2.01; table header pdf#page=50 printed 51",
+      "code": "2.11.11.2.01.0004",
+      "parent_code": "2.11.11.2.01",
+      "level": "SUB_KEGIATAN",
+      "label": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+      "indicator_label_summary": "Kelompok masyarakat dan pihak lain yang aktif dalam pengelolaan sampah berbasis masyarakat",
+      "indicator_role": "PLANNED_OUTPUT",
+      "unit": "Kelompok",
+      "periods": [
+        {
+          "year": 2026,
+          "target_literal": "27"
+        }
+      ],
+      "scope_note": "Table 2.4 header combines Rancangan Awal and Final; section is review of initial RKPD. Physical page 8 (printed 7) contains unfilled Perwali numbers. Neither final adoption nor latest amendment verified. Selected planned output cell only; no fiscal or actual-result admission.",
+      "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+      "table_stage": "RANCANGAN_AWAL_LABEL_OBSERVED"
     }
   ]
 }

@@ -136,6 +136,7 @@ final class AffairFirstNomenclature
             'target' => $target,
             'signals' => $signals,
             'planning_document_evidence' => $this->planningEvidence($sourceCode, $sourceYear, $targetCode, $targetYear, $asOf),
+            'cross_document_evidence' => $this->crossDocumentEvidence($sourceCode, $sourceYear, $targetCode, $targetYear, $asOf),
             'reason' => $reason,
             'equivalence_asserted' => false,
             'continuity_asserted' => false,
@@ -164,7 +165,7 @@ final class AffairFirstNomenclature
             return $result;
         }
         foreach ($this->load()['planning_observations'] ?? [] as $row) {
-            if ($row['code'] !== $sourceCode || $row['observed_on'] > $asOf) {
+            if ($row['artifact_type'] !== 'RENSTRA' || $row['code'] !== $sourceCode || $row['observed_on'] > $asOf) {
                 continue;
             }
             $periods = array_column($row['periods'], null, 'year');
@@ -179,6 +180,59 @@ final class AffairFirstNomenclature
         } elseif (count($result['observations']) > 1) {
             $result['status'] = 'PLANNING_ARTIFACT_VERSION_REVIEW_REQUIRED';
         }
+        return $result;
+    }
+
+    /**
+     * Compare the literal targets of distinct planning artifacts in the SAME
+     * year and object scope. Stage/definition/adoption remain independent holds.
+     * Never subtract, divide, aggregate, rank or prefer one document's value.
+     */
+    private function crossDocumentEvidence(string $sourceCode, int $sourceYear, string $targetCode, int $targetYear, ?string $asOf): array
+    {
+        $result = ['status'=>'ABSTAIN_NO_SCOPED_ARTIFACT_PAIR','comparisons'=>[],
+            'as_of'=>$asOf,'numeric_comparison'=>'BLOCKED','legal_harmonization'=>'NOT_ASSESSED',
+            'contradiction_asserted'=>false,'operational_equivalence_asserted'=>false,
+            'final_version_asserted'=>false,'actual_results_asserted'=>false,'production_admission'=>'DENIED'];
+        if ($asOf === null || !$this->validDate($asOf) || $targetYear <= $sourceYear) return $result;
+        $rows = $this->load()['planning_observations'] ?? [];
+        $normalize = static fn(string $v): string => mb_strtolower(trim(preg_replace('/\s+/u',' ',$v) ?? ''));
+        foreach ([['REFERENCE',$sourceCode,$sourceYear],['TARGET',$targetCode,$targetYear]] as [$side,$code,$year]) {
+            $byScope=[];
+            foreach ($rows as $row) {
+                if ($row['code'] !== $code || $row['observed_on'] > $asOf) continue;
+                foreach ($row['periods'] as $period) {
+                    if ($period['year'] !== $year) continue;
+                    // Explicit local organization and jurisdiction, not label-only cross-region matching.
+                    $scope=$row['jurisdiction_id'].'|'.$row['organization_label'].'|'.$row['code'];
+                    $byScope[$scope][$row['artifact_type']][]=$row+['selected_period'=>$period];
+                }
+            }
+            foreach ($byScope as $artifacts) {
+                $a=$artifacts['RENSTRA']??[];$b=$artifacts['RENJA']??[];
+                if (!$a || !$b) continue;
+                $pair=['side'=>$side,'year'=>$year,'code'=>$code,'status'=>'ARTIFACT_VERSION_REVIEW_REQUIRED',
+                    'observations'=>array_merge($a,$b),'same_indicator_text'=>null,'same_unit'=>null,
+                    'same_target_literal'=>null,'numeric_comparison'=>'BLOCKED','stage_review_required'=>true];
+                if(count($a)===1&&count($b)===1){
+                    $x=$a[0];$y=$b[0];
+                    $pair['same_indicator_text']=isset($x['indicator_text'],$y['indicator_text']) && $normalize($x['indicator_text'])===$normalize($y['indicator_text']);
+                    $pair['same_unit']=$normalize($x['unit'])===$normalize($y['unit']);
+                    if($x['source_url']===$y['source_url']||!$pair['same_indicator_text']||!$pair['same_unit']||$x['parent_code']!==$y['parent_code']||$x['level']!==$y['level']){
+                        $pair['status']='ARTIFACT_SCOPE_REVIEW_REQUIRED';
+                    }else{
+                        $pair['same_target_literal']=$x['selected_period']['target_literal']===$y['selected_period']['target_literal'];
+                        $pair['status']=$pair['same_target_literal']?'SAME_TARGET_LITERAL_REVIEW_REQUIRED':'TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED';
+                    }
+                }
+                // Return only the selected period for every document. Do not
+                // accidentally display another year's target as the comparator.
+                foreach($pair['observations'] as &$observation) $observation['periods']=[$observation['selected_period']];
+                unset($observation);
+                $result['comparisons'][]=$pair;
+            }
+        }
+        if($result['comparisons'])$result['status']='SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED';
         return $result;
     }
 
@@ -294,7 +348,11 @@ final class AffairFirstNomenclature
             }
             if (isset($observationIds[$row['id']])
                 || ($row['jurisdiction_id'] ?? null) !== 'ID-DIY-YOG'
-                || ($row['artifact_type'] ?? null) !== 'RENSTRA'
+                || !in_array($row['artifact_type'] ?? null,['RENSTRA','RENJA'],true)
+                || !in_array($row['table_stage'] ?? null,['INDICATIVE_TARGET_TABLE_OBSERVED','RANCANGAN_AWAL_LABEL_OBSERVED'],true)
+                || !is_string($row['indicator_text'] ?? null) || trim($row['indicator_text']) === ''
+                || ($row['artifact_type'] === 'RENJA' && $row['table_stage'] !== 'RANCANGAN_AWAL_LABEL_OBSERVED')
+                || ($row['artifact_type'] === 'RENSTRA' && $row['table_stage'] !== 'INDICATIVE_TARGET_TABLE_OBSERVED')
                 || ($row['artifact_stage'] ?? null) !== 'UNVERIFIED_PUBLIC_COPY'
                 || ($row['indicator_role'] ?? null) !== 'PLANNED_OUTPUT'
                 || ($row['level'] ?? null) !== 'SUB_KEGIATAN'
@@ -305,7 +363,7 @@ final class AffairFirstNomenclature
                 || !str_starts_with($row['code'],$row['parent_code'].'.')
                 || !is_string($row['observed_on'] ?? null) || !$this->validDate($row['observed_on'])
                 || !$this->safeSource($row['source_url'] ?? null)
-                || !is_array($row['periods'] ?? null) || !array_is_list($row['periods']) || count($row['periods']) < 2) {
+                || !is_array($row['periods'] ?? null) || !array_is_list($row['periods']) || ($row['artifact_type'] === 'RENSTRA' ? count($row['periods']) < 2 : count($row['periods']) !== 1)) {
                 throw new RuntimeException('PLANNING_OBSERVATION_SCOPE_INVALID');
             }
             $observationIds[$row['id']] = true;

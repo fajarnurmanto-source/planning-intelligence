@@ -89,6 +89,16 @@
     for(const row of planning.observations){
       if(row.jurisdiction_id!==next.tenant_id||row.code!==next.filters.code||row.code!==next.filters.target_code||row.observed_on>next.filters.as_of||row.artifact_stage!=='UNVERIFIED_PUBLIC_COPY'||row.indicator_role!=='PLANNED_OUTPUT'||row.source_sha256!==null||!Array.isArray(row.periods)||row.periods.length!==2||row.periods[0].year!==next.filters.year||row.periods[1].year!==next.filters.target_year)throw Error('PLANNING_EVIDENCE_SCOPE_HOLD')
     }
+    const cross=next.continuity.cross_document_evidence
+    // Historical UI fixtures/receipts may omit this additive capability.
+    if(cross!==undefined){
+      if(!cross||cross.numeric_comparison!=='BLOCKED'||cross.legal_harmonization!=='NOT_ASSESSED'||cross.production_admission!=='DENIED'||cross.contradiction_asserted!==false||cross.operational_equivalence_asserted!==false||cross.final_version_asserted!==false||cross.actual_results_asserted!==false||!Array.isArray(cross.comparisons)||cross.as_of!==next.filters.as_of)throw Error('CROSS_DOCUMENT_SCOPE_HOLD')
+      for(const p of cross.comparisons){
+        const reference=p.side==='REFERENCE'
+        if(!['REFERENCE','TARGET'].includes(p.side)||p.year!==(reference?next.filters.year:next.filters.target_year)||p.code!==(reference?next.filters.code:next.filters.target_code)||p.numeric_comparison!=='BLOCKED'||p.stage_review_required!==true||!Array.isArray(p.observations)||p.observations.length<2)throw Error('CROSS_DOCUMENT_PAIR_HOLD')
+        for(const o of p.observations)if(o.jurisdiction_id!==next.tenant_id||o.code!==p.code||o.observed_on>next.filters.as_of||o.artifact_stage!=='UNVERIFIED_PUBLIC_COPY'||o.indicator_role!=='PLANNED_OUTPUT'||o.source_sha256!==null||!['RENSTRA','RENJA'].includes(o.artifact_type)||o.selected_period?.year!==p.year||typeof o.selected_period.target_literal!=='string')throw Error('CROSS_DOCUMENT_OBSERVATION_HOLD')
+      }
+    }
     if(next.result_count===0&&[next.hierarchy,next.operational_definitions,next.nodes,next.relations].some(a=>a.length))throw Error('CROSSWALK_EMPTY_HOLD')
     if(next.result_count===1&&(!next.relations.length||next.binding.status!=='OBSERVED_LOCAL_CODE_REVIEW_REQUIRED'))throw Error('CROSSWALK_BINDING_HOLD')
     const nodes=new Map(),edges=new Set()
@@ -135,6 +145,19 @@
       add(intent,'p',row.indicator_label_summary+' · '+row.unit)
       for(const p of row.periods)add(intent,'p',p.year+': '+p.target_literal+' '+row.unit+' (target indikatif, bukan realisasi)')
       add(intent,'p',row.scope_note);const audit=detail(intent,'Lokasi dan status bukti',row.locator+' · '+row.evidence_state);sourceLink(audit,row.source_url)
+    }
+    const compare=add(root,'article','');compare.id='r88-cross-document-evidence'
+    add(compare,'h3','Pemeriksaan target Renstra dan Renja pada tahun yang sama')
+    const pairs=next.continuity.cross_document_evidence?.comparisons||[]
+    if(!pairs.length)add(compare,'p','Belum ada pasangan bukti yang sesuai kode, tahun dan tanggal acuan.')
+    for(const p of pairs){
+      const row=add(compare,'article','');row.dataset.comparison=p.status
+      add(row,'strong',p.year+' · '+p.code+' · '+labelStatus(p.status))
+      for(const o of p.observations){
+        add(row,'p',o.document_label+' · '+o.selected_period.target_literal+' '+o.unit+' (target rencana)')
+        add(row,'p',o.scope_note);sourceLink(row,o.source_url)
+      }
+      add(row,'p','Periksa tahap, versi final, definisi operasional dan alasan perubahan. Perbedaan literal bukan penetapan kontradiksi hukum atau hasil perbandingan kuantitatif.')
     }
     const policy=add(root,'article','');policy.id='r88-target-guidance'
     add(policy,'h3','Pedoman tahun tujuan '+next.annual_guidance.target_year)
