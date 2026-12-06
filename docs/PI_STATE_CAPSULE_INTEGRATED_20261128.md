@@ -1,3 +1,11 @@
+# Active checkpoint — bounded multidocument recovery queue and official fallback, 6 December 2026 WIB
+
+Starting 3a58771ad8ee0f0a4099d19903f6153f0856e2d8: nine workflows SUCCESS including regression47624073063, integrated OSS47624073069, archive browser47624073081, durable replay47624073107 and five guards. Real worker47624073097 job146001444448 FAILURE_EXTERNAL_TRANSFER_TIMEOUT, two download attempts; checkpoint and scheduler actual NOT_REACHED. Prior actual four-page OCR/resume remains valid. Managed corpus separate failure preserved.
+
+Source ab6cfe0fa8fa0932155b4cd747687db5fc0d5aca: scheduler supports explicitly configured1–4 already qualified document anchors in one tenant, stable least-attempted ready selection, duplicate sources held, completed/stale scan/worker drift/history-limit excluded, existing bounded capacity lock and one batch/tick. Backward compatible single-anchor config. Tests for selection and malformed queue. Real QA changes from repeated Tapteng acquisition to one attempt per known exact source with alternative Yogyakarta JDIH SHA979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84 from managed corpus47619932606; preserve all attempt receipts; both exact SHA pins in restricted renderer. Alternative suitability for sparse/deferred sample still unverified. No new store or paid API. Exact50 pins reconciled. Next verify regression and actual QA; establish independent OCR/cross-page evidence, solve large archive indexing, scan renewal and automatic qualified-anchor admission. M01 CLOSED; M02–M08/M10–M15 PARTIAL; M09 BLOCKED. Codex hard stop maintained, no owner access/write, merge, deployment, scheduler activation or cost authorization. Production DENIED.
+
+---
+
 # Active checkpoint — opt-in retained sparse scheduler pilot, 6 December 2026 WIB
 
 Starting 5438d71468cd83359d3e0719170ee81587b7af89: eight workflows SUCCESS including regression47623545121, durable replay47623545123, archive browser47623545071 and five PR guards. Real stale checkpoint worker47623545064 job145999785396 FAILURE_EXTERNAL_TRANSFER_TIMEOUT after two download attempts; OCR/stale reconciliation not reached. Prior actual four-page OCR and resume PASS on e00b6edf remains valid, not proof of new stale logic. Managed corpus separate FAILURE retained.

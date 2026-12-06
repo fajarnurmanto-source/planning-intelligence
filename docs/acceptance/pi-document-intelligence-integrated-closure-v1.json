@@ -970,7 +970,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "6c9440406343ac85d6c04933903f3f3e580349bc",
+    "source_candidate": "ab6cfe0fa8fa0932155b4cd747687db5fc0d5aca",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1038,8 +1038,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "71dbcb08badaf020460fe97ba0b4e013f0efdae1",
-        "target_bytes": 61750,
+        "target_git_blob": "57dc000aece72790999831eeceded341b2be4275",
+        "target_bytes": 65641,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1331,8 +1331,8 @@
         "path": "laravel/config/pi.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
-        "target_git_blob": "d4d987996459fed2d5ad35cf52936bc3a80ba451",
-        "target_bytes": 4305,
+        "target_git_blob": "ac064a4448f03ee2f741cb47465dfe5c5bdff3cf",
+        "target_bytes": 4375,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1635,7 +1635,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_OPT_IN_SPARSE_SCHEDULER_PILOT_PENDING_CI",
+    "target_scope_revision": "50_FILE_BOUNDED_MULTI_DOCUMENT_QUEUE_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2000,10 +2000,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "6c9440406343ac85d6c04933903f3f3e580349bc",
+      "source": "ab6cfe0fa8fa0932155b4cd747687db5fc0d5aca",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_regression_head": "5438d71468cd83359d3e0719170ee81587b7af89"
+      "prior_regression_head": "3a58771ad8ee0f0a4099d19903f6153f0856e2d8"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -5554,6 +5554,65 @@
     "state": "SOURCE_IMPLEMENTED_PENDING_CI",
     "scope": "Existing Laravel scheduler command pi:document-evidence:sparse-tick every 15 min with overlap prevention; disabled by default, explicit worker approval, configured tenant and initial immutable anchor, explicit pinned executables, quota and bounded page count. Shared existing private tenant path validation moved from controller to service without changing HTTP role gates. No raw input path, namespace creation or network in scheduled service. Single-document pilot only, not full discovery-to-processing queue. Held/expired scan and archive limits retained.",
     "tests": "Disabled/unapproved/unconfigured command controls; existing real worker QA adds isolated tenant tick after two verified batches, restores prior lineage and checks disable; exact disposable tenant wrapper path only.",
+    "qualification": "PENDING",
+    "owner_runtime": "NOT_ACCESSED",
+    "scheduler_activation": "NOT_AUTHORIZED_NOT_PERFORMED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "previous_qualification": {
+      "head": "3a58771ad8ee0f0a4099d19903f6153f0856e2d8",
+      "regression": "SUCCESS",
+      "regression_run": 47624073063,
+      "worker_run": 47624073097,
+      "job": 146001444448,
+      "worker": "FAILURE_EXTERNAL_TRANSFER_TIMEOUT",
+      "scheduled_actual": "NOT_REACHED",
+      "observed": "Two transfer timeouts before retained qualification"
+    }
+  },
+  "previous_50_scope_before_sparse_queue": {
+    "source_candidate": "6c9440406343ac85d6c04933903f3f3e580349bc",
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "6c9440406343ac85d6c04933903f3f3e580349bc",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_regression_head": "5438d71468cd83359d3e0719170ee81587b7af89"
+    },
+    "target_scope_revision": "50_FILE_OPT_IN_SPARSE_SCHEDULER_PILOT_PENDING_CI",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "71dbcb08badaf020460fe97ba0b4e013f0efdae1",
+        "target_bytes": 61750,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/config/pi.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
+        "target_git_blob": "d4d987996459fed2d5ad35cf52936bc3a80ba451",
+        "target_bytes": 4305,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      }
+    ],
+    "regression_head": "3a58771ad8ee0f0a4099d19903f6153f0856e2d8",
+    "regression_run": 47624073063,
+    "real_worker_run": 47624073097,
+    "real_worker": "TRANSFER_TIMEOUT_BEFORE_OCR",
+    "nine_workflows": "SUCCESS"
+  },
+  "retained_sparse_queue_20261206": {
+    "source": "ab6cfe0fa8fa0932155b4cd747687db5fc0d5aca",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Owner-configured 1–4 already qualified anchors in one tenant; select least attempted ready document, stable tie break; skip exhausted, stale scan, changed worker and history-limit items; duplicate sources held, one bounded batch/tick, legacy single anchor retained; no global discovery queue or activation. Root search repeated per anchor, bounded but large archive optimization still required.",
+    "tests": "Configuration and queue selection controls; existing real worker attempts one exact Tapteng source then independently observed Yogyakarta JDIH original if acquisition fails, both SHA-pinned; no repeated download of same provider in one run. Alternative OCR suitability not yet verified.",
     "qualification": "PENDING",
     "owner_runtime": "NOT_ACCESSED",
     "scheduler_activation": "NOT_AUTHORIZED_NOT_PERFORMED",
