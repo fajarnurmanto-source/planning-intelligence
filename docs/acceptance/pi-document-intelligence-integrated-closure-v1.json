@@ -981,7 +981,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "435a358c40d712b4f54b5a9f6edc99947d00ecda",
+    "source_candidate": "f2dbcd97e4483463e50ecd23b1d87578c3478fac",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1049,8 +1049,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "89a5449ce54a18d7b1a03e4684bba82244ffeac0",
-        "target_bytes": 107609,
+        "target_git_blob": "4ad23ad94bf5bab86fa1500e3dd22911c9512591",
+        "target_bytes": 119868,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1342,8 +1342,8 @@
         "path": "laravel/config/pi.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
-        "target_git_blob": "7c8d31d2a1ab308933c10200339842f69b286916",
-        "target_bytes": 6136,
+        "target_git_blob": "fc071ea2e002b034cfc76215100b27b271ae528c",
+        "target_bytes": 6317,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -2010,11 +2010,11 @@
       }
     },
     "current_candidate": {
-      "state": "HOSTED_REGRESSION_AND_REAL_RETAINED_WORKER_PASS",
-      "source": "435a358c40d712b4f54b5a9f6edc99947d00ecda",
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "f2dbcd97e4483463e50ecd23b1d87578c3478fac",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "7302e573ca26e9ec4a0ef7c59249ae28fa265319"
+      "prior_qualified_head": "3d2a66d237b67f0bfacfe445be8d011743a3654d"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
