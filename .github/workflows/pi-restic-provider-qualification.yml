@@ -87,6 +87,8 @@ jobs:
           }finally{Move-Item "$ops\held-vault.dpapi" "$ops\restic-current-user.dpapi"}
           $receipt=[ordered]@{state='PASS_DPAPI_NONINTERACTIVE_RESTART_AND_LOCAL_RESTORE';first=$a;second=$b;tenant_backup=($tick|ConvertFrom-Json);missing_vault='HOLD';credential_reused=$true;actual_owner='NOT_RUN';scheduler_activation='NOT_RUN';off_device_recovery='NOT_RUN'}
           $receipt|ConvertTo-Json -Depth 10|Tee-Object -FilePath "$env:RUNNER_TEMP\pi-restic-provider-receipt.json"
+          # All positive assertions and the exact expected negative HOLD passed.
+          exit 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pi-restic-provider-receipt

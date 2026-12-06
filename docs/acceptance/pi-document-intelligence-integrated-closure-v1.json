@@ -6457,7 +6457,7 @@
     }
   },
   "provider_recovery_20261206": {
-    "state": "SOURCE_IMPLEMENTED_PENDING_WINDOWS_CI",
+    "state": "HOSTED_FUNCTIONAL_RECEIPT_PASS_WORKFLOW_EXIT_FIX_PENDING_OWNER_NOT_RUN",
     "policy": "Zero routine tenant intervention. Provider credential, no tenant prompt. DPAPI CurrentUser automatic 256-bit RNG; persisted before initialization, repository/config and vault binding, no silent replacement, process-only password, optional approved public CMS escrow, archive backup CLI bridge uses existing per-tenant capacity writer lock. Separate operations sidecar, frozen 50-file package unchanged. No scheduler activation without owner identity and policy approval.",
     "owner_prior": {
       "head": "4528dea01e0512036b6a8688d0812c5aaf492443",
@@ -6471,6 +6471,25 @@
     },
     "limits": "Local D same-disk only. DPAPI binds user profile; provider public recovery certificate and off-device custody not configured. Actual provider identity, backup scheduler activation, tenant archive lock bridge and protected cutover remain unverified. No full DB/system backup.",
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "hosted_observation": {
+      "head": "b9fe495f1fd3e243b7daa1583d7f6859f22ee444",
+      "workflow": 47669115335,
+      "job": 146143843156,
+      "workflow_conclusion": "FAILURE_AFTER_POSITIVE_RECEIPT_NEGATIVE_EXIT_PROPAGATION",
+      "receipt_state": "PASS_DPAPI_NONINTERACTIVE_RESTART_AND_LOCAL_RESTORE",
+      "two_processes_each_files": 4,
+      "hash_parity": "PASS",
+      "repository_check": "PASS",
+      "credential_reused": true,
+      "missing_vault": "HOLD",
+      "tenant_fixture_files": 2,
+      "locked_mutex_excluded": true,
+      "tenant_backup": "TENANT_ARCHIVE_SNAPSHOT_OBSERVED",
+      "exact_tenant_restore": "NOT_RUN",
+      "actual_owner": "NOT_RUN",
+      "scheduler": "NOT_ACTIVATED",
+      "independent_dr": "HOLD"
+    }
   }
 }
