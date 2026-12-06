@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/pi-dlh-planning-qualification.yml'
       - 'qualification/dlh-planning-20261206/qualify.php'
+      - 'qualification/dlh-planning-20261206/regions.php'
 permissions:
   contents: read
 jobs:
@@ -34,7 +35,7 @@ jobs:
           sed 's|https://repo.openeuler.org|https://repo.huaweicloud.com/openeuler|g' qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile > "$RUNNER_TEMP/pi-dlh.Dockerfile"
           timeout 420s docker build --platform linux/amd64 --build-arg "BASE=$base" -f "$RUNNER_TEMP/pi-dlh.Dockerfile" -t pi-dlh:qa qualification/core-completion-20261205/renderer-evaluation
           echo "PI_DLH_IMAGE=$(docker image inspect --format '{{.Id}}' pi-dlh:qa)" >> "$GITHUB_ENV"
-      - name: Selected native lexical qualification with no network
+      - name: Selected native coordinate qualification with no network
         run: |
           set -euo pipefail
           bin="$RUNNER_TEMP/pi-dlh-bin"
@@ -47,12 +48,12 @@ jobs:
           SH
           chmod 755 "$bin/pdftotext"
           export PATH="$bin:$PATH"
-          php -d memory_limit=768M qualification/dlh-planning-20261206/qualify.php native
+          php -d memory_limit=768M qualification/dlh-planning-20261206/regions.php
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: pi-dlh-planning-receipts
           path: |
             qualification/dlh-planning-20261206/acquisition-receipt.json
-            qualification/dlh-planning-20261206/native-receipt.json
+            qualification/dlh-planning-20261206/region-receipt.json
           if-no-files-found: warn

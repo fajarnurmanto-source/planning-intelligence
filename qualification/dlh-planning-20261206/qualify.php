@@ -13,8 +13,8 @@ use Illuminate\Cache\ArrayStore;
 // Frozen selected visual observations, established before first native attempt.
 // This is a selected lexical qualification, NOT a certified table transcription.
 $refs=[
-    ['id'=>'DLH-RENSTRA','url'=>'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf','pages'=>124,'page'=>101,'target_literal'=>'45','unit'=>'Kelompok'],
-    ['id'=>'DLH-RENJA','url'=>'https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf','pages'=>82,'page'=>58,'target_literal'=>'27','unit'=>'Kelompok'],
+    ['id'=>'DLH-RENSTRA','url'=>'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf','pages'=>124,'page'=>101,'expected_sha256'=>'836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD','target_literal'=>'45','unit'=>'Kelompok'],
+    ['id'=>'DLH-RENJA','url'=>'https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf','pages'=>82,'page'=>58,'expected_sha256'=>'4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901','target_literal'=>'27','unit'=>'Kelompok'],
 ];
 $dir=getenv('PI_DLH_INPUT');
 if(!is_string($dir)||$dir===''||!is_dir($dir)||is_link($dir)||realpath($dir)!==$dir)throw new RuntimeException('INPUT_DIRECTORY_HOLD');
@@ -45,6 +45,7 @@ if($mode==='acquire'){
             if(in_array($r['status'],[401,403,429,503],true))$hostHold='HTTP_'.$r['status'];
             if($r['status']!==200)throw new RuntimeException('HTTP_'.$r['status']);
             if(!str_starts_with(strtolower($row['content_type']),'application/pdf')||fread($spool,5)!=='%PDF-'||!rewind($spool))throw new RuntimeException('PDF_MEDIA_HOLD');
+            if(!hash_equals($ref['expected_sha256'],$row['response_sha256']))throw new RuntimeException('SOURCE_VERSION_CHANGED_REVIEW_REQUIRED');
             $out=fopen($path,'xb');if($out===false)throw new RuntimeException('INPUT_WRITE_HOLD');
             $created=true;
             if(stream_copy_to_stream($spool,$out)!==$r['size']||!fflush($out))throw new RuntimeException('INPUT_WRITE_HOLD');
