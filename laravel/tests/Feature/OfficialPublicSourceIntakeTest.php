@@ -10,6 +10,8 @@ use Tests\TestCase;
 
 final class OfficialPublicSourceIntakeTest extends TestCase
 {
+    use \Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+
     public function test_receipt_bound_public_source_reuses_original_without_network_and_holds_drift():void
     {
         Storage::fake('local');$disk=Storage::disk('local');
@@ -58,6 +60,22 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         self::assertSame($id,$archive->inspectDocument($backup,$id)['bundle_id']);
         try{$archive->inspectDocument($root,$id,true);self::fail('Quarantine replay must not parse');}
         catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_QUARANTINE_EXTRACTION_HOLD',$e->getMessage());}
+        // Exercise the authenticated product route with the same synthetic source.
+        config(['filesystems.disks.local.root'=>$disk->path(''),'pi.document_evidence.enabled'=>true,
+            'pi.document_evidence.archive_quota_bytes'=>1048576,'pi.document_evidence.warning_percent'=>80]);
+        $payload=['observation_id'=>basename($observation,'.json')];
+        $route='/api/document-evidence/retain-official';
+        $this->postJson($route,$payload)->assertUnauthorized();
+        $this->actingAs(\App\Models\User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
+        $this->postJson($route,$payload)->assertForbidden();
+        $this->actingAs(\App\Models\User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
+        $this->postJson($route,['observation_id'=>'../../secret'])->assertUnprocessable();
+        $httpId=$this->postJson($route,$payload)->assertCreated()
+            ->assertJsonPath('state','QUARANTINED_ORIGINAL_VERIFIED')->json('bundle_id');
+        self::assertSame($id,$httpId);
+        $this->getJson('/api/document-evidence/'.$id)->assertOk()->assertJsonPath('download_authorized',false);
+        $this->getJson('/api/document-evidence/'.$id.'/original')->assertStatus(409);
+        $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertStatus(409);
         // An independently retained bundle does not depend on the discovery copy.
         $disk->put($path,$bytes.'modified');
         self::assertSame($id,$archive->inspectDocument($backup,$id)['bundle_id']);

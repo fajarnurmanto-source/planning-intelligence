@@ -122,6 +122,7 @@ final class DocumentEvidenceArchiveController extends Controller
     public function retainOfficial(Request $r,DocumentEvidenceReplay $s)
     {
         abort_unless($r->user()->role==='institution_admin',403);
+        abort_unless(config('pi.document_evidence.enabled',false)===true,503,'DOCUMENT_STORAGE_NOT_ENABLED');
         $v=$r->validate(['observation_id'=>['required','string','regex:/\A[a-f0-9]{64}\z/D']]);
         try{
             [$limit,$warning]=$this->capacityPolicy();
