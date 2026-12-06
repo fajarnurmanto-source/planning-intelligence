@@ -65,6 +65,33 @@ final class UniversalAcquisitionRecoveryTest extends TestCase
         self::assertFalse($attempted);
     }
 
+    public function test_sparse_page_plan_retains_all_pages_and_defers_budget_excess():void
+    {
+        $text="Banyak kata pada halaman yang cukup lengkap.\f\fNomor 1\fTeks sangat singkat\f";
+        $i=(new \App\Services\Pi\Development\FullDocumentInventory)->inventory($text,4,true)
+            +['source_sha256'=>self::SHA];
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('QA-SPARSE',$i);
+        $n=new UniversalNativeDocumentAcquisition;
+        $p=$n->sparsePagePlan($c,2);
+        self::assertSame([1],$p['native_only_pages']);
+        self::assertSame([2,3],$p['selected_pages']);
+        self::assertSame([4],$p['deferred_pages']);
+        self::assertSame(['NO_NATIVE_TEXT','SPARSE_NATIVE_TEXT','SPARSE_NATIVE_TEXT'],array_column($p['visual_review_queue'],'reason'));
+        self::assertSame([2,3,4],$n->sparsePagePlan($c,0)['deferred_pages']);
+        self::assertSame('NOT_ASSESSED',$p['visual_completeness']);
+        self::assertSame('DENIED',$p['production_admission']);
+    }
+
+    public function test_sparse_page_plan_rejects_missing_physical_page():void
+    {
+        $i=(new \App\Services\Pi\Development\FullDocumentInventory)->inventory("satu\fdua\f",2,true)
+            +['source_sha256'=>self::SHA];
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('QA-SPARSE',$i);
+        $c['records']=array_slice($c['records'],0,1);$c['fragment_count']=1;$c['coverage']['native_line_count']=1;
+        $this->expectExceptionMessage('PI_SPARSE_PLAN_DENOMINATOR_HOLD');
+        (new UniversalNativeDocumentAcquisition)->sparsePagePlan($c,1);
+    }
+
     public function test_native_office_adapter_reads_pinned_docx_without_mutation():void
     {
         $tmp=tempnam(sys_get_temp_dir(),'pi-native-');

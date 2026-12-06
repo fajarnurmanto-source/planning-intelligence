@@ -358,13 +358,22 @@ final class DocumentEvidenceReplay
      * No HTTP route or scheduler calls this method.
      */
     public function qualifyRetainedPublicOriginal(string $root,string $parent,string $scanner,string $scannerSha,
-        string $pdfInfo,string $pdfInfoSha,string $extractor,string $extractorSha,?callable $reserve=null):array
+        string $pdfInfo,string $pdfInfoSha,string $extractor,string $extractorSha,?callable $reserve=null,
+        int $ocrBudget=0,array $visualWorkers=[]):array
     {
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $p=$this->inspectDocument($root,$parent);
         if($p['state']!=='QUARANTINED_ORIGINAL_VERIFIED'||isset($p['qualification']))
             throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_PARENT_HOLD');
         $dir=$this->archivePath($root,$parent);$original=$dir.DIRECTORY_SEPARATOR.'source.pdf';$sha=$p['source_sha256'];
+        if($ocrBudget<0||$ocrBudget>4||($ocrBudget===0&&$visualWorkers!==[])
+            ||($ocrBudget>0&&array_keys($visualWorkers)!==['pdftoppm','tesseract']))
+            throw new RuntimeException('PI_ARCHIVE_SPARSE_WORKER_SCOPE_HOLD');
+        foreach($visualWorkers as $binding){
+            if(!is_array($binding)||!is_string($binding['path']??null)||!is_string($binding['sha256']??null))
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_WORKER_SCOPE_HOLD');
+            $this->pinnedWorker($binding['path'],$binding['sha256']);
+        }
         // Verify all explicit bindings before executing even the scanner.
         foreach([[$scanner,$scannerSha],[$pdfInfo,$pdfInfoSha],[$extractor,$extractorSha]] as [$exe,$pin])$this->pinnedWorker($exe,$pin);
         $this->source($original,$sha);
@@ -402,6 +411,32 @@ final class DocumentEvidenceReplay
             'extractor_sha256'=>$extractorSha,'extractor_scope'=>'EXPLICIT_POPPLER_NO_FALLBACK',
             'candidate_catalogue'=>$catalogue,'privacy_review'=>'NOT_ASSESSED','worker_operational_approval'=>'NOT_ASSESSED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if($ocrBudget>0){
+            $plan=(new UniversalNativeDocumentAcquisition)->sparsePagePlan($catalogue,$ocrBudget);
+            $visual=new VisualDocumentEvidence(array_map(static fn($b)=>$b['path'],$visualWorkers));
+            $attempts=[];
+            foreach($plan['selected_pages'] as $page){
+                foreach($visualWorkers as $b)$this->pinnedWorker($b['path'],$b['sha256']);
+                $this->source($original,$sha);
+                try{
+                    $view=$visual->read($original,$sha,$page,$pages,true);
+                    $ocr=(new DocumentEvidenceCatalogue)->fromInventory($p['document_id'],$view);
+                    $attempts[]=['page'=>$page,'state'=>$ocr['fragment_count']?'OCR_CANDIDATE_ONLY':'OCR_NO_WORDS_REVIEW_REQUIRED',
+                        'inventory'=>$view];
+                }catch(RuntimeException $e){
+                    if(!in_array($e->getMessage(),['PI_VISUAL_TESSERACT_UNAVAILABLE_HOLD','PI_VISUAL_POPPLER_UNAVAILABLE_HOLD',
+                        'PI_VISUAL_PROCESS_EXIT_HOLD','PI_VISUAL_PROCESS_TIMEOUT_HOLD','PI_VISUAL_OUTPUT_LIMIT_HOLD',
+                        'PI_VISUAL_STDERR_LIMIT_HOLD','PI_VISUAL_LANGUAGE_UNAVAILABLE_HOLD'],true))throw $e;
+                    $attempts[]=['page'=>$page,'state'=>'OCR_EXECUTION_HOLD','reason'=>$e->getMessage()];
+                }
+                $this->source($original,$sha);
+                foreach($visualWorkers as $b)$this->pinnedWorker($b['path'],$b['sha256']);
+            }
+            $data['qualification']['sparse_recovery']=['schema'=>'PI_RETAINED_SPARSE_RECOVERY_V1','plan'=>$plan,
+                'worker_sha256'=>array_map(static fn($b)=>$b['sha256'],$visualWorkers),'attempts'=>$attempts,
+                'native_preserved'=>true,'semantic_accuracy'=>'NOT_ASSESSED','visual_completeness'=>'NOT_ASSESSED',
+                'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        }
         return $this->publishDocument($root,$original,$sha,'pdf',$data,$reserve);
     }
 
@@ -530,12 +565,52 @@ final class DocumentEvidenceReplay
             // Metadata only. Unreviewed text never crosses the quarantine boundary.
             $qualified=$q;unset($qualified['candidate_catalogue']);
             $qualified['candidate_fragment_count']=$catalogue['fragment_count'];
+            if(isset($q['sparse_recovery']))
+                $qualified['sparse_recovery']=$this->inspectSparseRecovery($q['sparse_recovery'],$catalogue,$sha,$q['physical_pages']);
         }
         return ['schema'=>'PI_DOCUMENT_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,'state'=>'QUARANTINED_ORIGINAL_VERIFIED',
             'source_sha256'=>$sha,'document_id'=>$b['document_id'],'format'=>'pdf','fragment_count'=>0,
             'source_policy'=>$policy,'observation_receipt_path'=>$path,'minimum_retention_days'=>365,
             'deletion'=>'NOT_IMPLEMENTED_NO_AUTOMATIC_PURGE','extraction_authorized'=>false,'download_authorized'=>false,
             'numeric_admission'=>0,'production_admission'=>'DENIED']+($qualified!==null?['qualification'=>$qualified]:[]);
+    }
+
+    /** Re-derive the routing plan and OCR catalogues from retained observations.
+     * Only metadata is returned; no unreviewed native/OCR text leaves quarantine.
+     */
+    private function inspectSparseRecovery(array $v,array $native,string $sha,int $pages):array
+    {
+        $plan=$v['plan']??null;$attempts=$v['attempts']??null;$pins=$v['worker_sha256']??null;
+        if(($v['schema']??null)!=='PI_RETAINED_SPARSE_RECOVERY_V1'||!is_array($plan)
+            ||!is_int($plan['budget']??null)||$plan['budget']<1
+            ||$plan!==(new UniversalNativeDocumentAcquisition)->sparsePagePlan($native,$plan['budget'])
+            ||$plan['physical_pages']!==$pages||!is_array($attempts)||!array_is_list($attempts)
+            ||array_column($attempts,'page')!==$plan['selected_pages']||!is_array($pins)
+            ||array_keys($pins)!==['pdftoppm','tesseract']||($v['native_preserved']??null)!==true
+            ||($v['semantic_accuracy']??null)!=='NOT_ASSESSED'||($v['visual_completeness']??null)!=='NOT_ASSESSED'
+            ||($v['numeric_admission']??null)!==0||($v['production_admission']??null)!=='DENIED')
+            throw new RuntimeException('PI_ARCHIVE_SPARSE_REPLAY_HOLD');
+        foreach($pins as $pin)if(!is_string($pin)||!preg_match('/\A[A-F0-9]{64}\z/D',$pin))
+            throw new RuntimeException('PI_ARCHIVE_SPARSE_PIN_HOLD');
+        $rows=[];$reader=new DocumentEvidenceCatalogue;
+        foreach($attempts as $a){
+            if(($a['state']??null)==='OCR_EXECUTION_HOLD'){
+                if(isset($a['inventory'])||!is_string($a['reason']??null))throw new RuntimeException('PI_ARCHIVE_SPARSE_ATTEMPT_HOLD');
+                $rows[]=$a;continue;
+            }
+            $i=$a['inventory']??null;
+            if(!is_array($i)||($i['schema']??null)!=='PI_VISUAL_EVIDENCE_INVENTORY_V1'
+                ||($i['source_sha256']??null)!==$sha||($i['format']??null)!=='pdf'
+                ||($i['page']??null)!==$a['page']||($i['document_physical_pages']??null)!==$pages)
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_PAGE_HOLD');
+            $c=$reader->fromInventory($native['document_id'],$i);
+            if(($a['state']??null)!==($c['fragment_count']?'OCR_CANDIDATE_ONLY':'OCR_NO_WORDS_REVIEW_REQUIRED'))
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_STATE_HOLD');
+            $rows[]=['page'=>$a['page'],'state'=>$a['state'],'candidate_fragment_count'=>$c['fragment_count'],
+                'raster_sha256'=>$i['raster_sha256'],'catalogue_sha256'=>strtoupper(hash('sha256',$this->encode($c)))];
+        }
+        $v['attempts']=$rows;$v['replay']='RETAINED_OBSERVATION_VALIDATED_NOT_FRESH_OCR';
+        return $v;
     }
 
     /** Verified logical backup/restore; never overwrite an existing archive or delete data. */
