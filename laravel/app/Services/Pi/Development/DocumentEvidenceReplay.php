@@ -290,6 +290,29 @@ final class DocumentEvidenceReplay
         if($scope!=='NATIVE_DEFAULT')$data['extraction_scope']=$scope;
         if($official!==null){$data['source_rights']='PUBLIC_OFFICIAL_INTERNAL_USE';$data['official_source']=$official;}
         if($scope==='PDF_NATIVE_TABLES')$data['native_tables']=$this->deriveNativeTables($id,$original,$sha,$pages,$nativeTablePages);
+        return $this->publishDocument($root,$original,$sha,$format,$data,$reserve);
+    }
+
+    /** Retain a verified public discovery original in the same private archive,
+     * without parsing or granting download/extraction. Deterministic receipt identity.
+     * Never accept a user-supplied source policy or filesystem path.
+     */
+    public function archiveRetainedPublicOriginal(string $root,string $receipt,\Illuminate\Filesystem\FilesystemAdapter $disk,?callable $reserve=null):array
+    {
+        if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
+        $v=(new \App\Services\Pi\Discovery\PublicationCandidateCatalogue)->verifiedPublicOriginal($receipt,$disk);
+        $sha=strtoupper($v['sha256']);$original=$disk->path($v['path']);
+        $this->source($original,$sha);
+        $data=['schema'=>'PI_DOCUMENT_ARCHIVE_QUARANTINE_V1','source_sha256'=>$sha,'format'=>'pdf',
+            'document_id'=>'PUBLIC-'.$sha,'observation_receipt_path'=>$receipt,'observation_receipt'=>$v['observation_receipt'],
+            'source_policy'=>$v['source_policy'],'minimum_retention_days'=>365,
+            'retention_policy'=>'NO_AUTOMATIC_DELETION; REVIEW_AFTER_MINIMUM; NOT_A_STATUTORY_POLICY',
+            'extraction_authorized'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        return $this->publishDocument($root,$original,$sha,'pdf',$data,$reserve);
+    }
+
+    private function publishDocument(string $root,string $original,string $sha,string $format,array $data,callable $reserve):array
+    {
         $raw=$this->encode($data);$bundle=strtoupper(hash('sha256',$raw));
         $target=$this->archivePath($root,$bundle);
         if(!is_dir($target)){
@@ -325,6 +348,8 @@ final class DocumentEvidenceReplay
         $raw=file_get_contents($file);
         if(!is_string($raw)||!hash_equals($id,strtoupper(hash('sha256',$raw))))throw new RuntimeException('PI_ARCHIVE_HASH_HOLD');
         $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+        if(($b['schema']??null)==='PI_DOCUMENT_ARCHIVE_QUARANTINE_V1')
+            return $this->inspectQuarantinedOriginal($dir,$id,$b,$rederive);
         if(($b['schema']??null)!=='PI_DOCUMENT_ARCHIVE_V1'||($b['numeric_admission']??null)!==0
             ||($b['production_admission']??null)!=='DENIED'||($b['minimum_retention_days']??null)!==365
             ||!in_array($b['format']??null,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true)
@@ -362,6 +387,39 @@ final class DocumentEvidenceReplay
             +($scope!=='NATIVE_DEFAULT'?['extraction_scope'=>$scope]:[])
             +($official!==null?['source_policy'=>$official]:[])
             +($tables!==null?['native_tables'=>$tables]:[]);
+    }
+
+    private function inspectQuarantinedOriginal(string $dir,string $id,array $b,bool $rederive):array
+    {
+        if($rederive)throw new RuntimeException('PI_ARCHIVE_QUARANTINE_EXTRACTION_HOLD');
+        $sha=$b['source_sha256']??null;$raw=$b['observation_receipt']??null;$path=$b['observation_receipt_path']??null;
+        $policy=$b['source_policy']??null;
+        if(!is_string($sha)||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||($b['format']??null)!=='pdf'
+            ||($b['document_id']??null)!=='PUBLIC-'.$sha||($b['minimum_retention_days']??null)!==365
+            ||($b['extraction_authorized']??null)!==false||($b['numeric_admission']??null)!==0
+            ||($b['production_admission']??null)!=='DENIED'||(isset($b['catalogue'])||isset($b['native_tables']))
+            ||!is_string($raw)||strlen($raw)>2000000||!is_string($path)
+            ||$path!=='pi/discovery/observations/'.hash('sha256',$raw).'.json'
+            ||!is_array($policy)||($policy['classification']??null)!=='PUBLIC_OFFICIAL_INTERNAL_USE'
+            ||($policy['source_sha256']??null)!==$sha||($policy['extraction_authorized']??null)!==false
+            ||($policy['production_admission']??null)!=='DENIED')
+            throw new RuntimeException('PI_ARCHIVE_QUARANTINE_CONTRACT_HOLD');
+        $receipt=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+        $result=$receipt['result']??[];$url=$receipt['url']??null;
+        if(($receipt['schema']??null)!=='PI_PUBLICATION_OBSERVATION_V1'||($receipt['kind']??null)!=='DOCUMENT'
+            ||($receipt['production_admission']??null)!=='DENIED'||!is_string($url)
+            ||($receipt['item_id']??null)!==hash('sha256','DOCUMENT'."\0".$url)
+            ||($receipt['seed_id']??null)!==($policy['seed_id']??null)||($policy['url']??null)!==$url
+            ||($result['public_source_policy']??null)!==$policy||($result['sha256']??null)!==strtolower($sha)
+            ||($result['state']??null)!=='DOCUMENT_HASH_VERIFIED_QUARANTINE'||($result['extraction_authorized']??null)!==false)
+            throw new RuntimeException('PI_ARCHIVE_QUARANTINE_RECEIPT_HOLD');
+        $original=$dir.DIRECTORY_SEPARATOR.'source.pdf';$this->source($original,$sha);
+        if(filesize($original)!==($result['size']??null))throw new RuntimeException('PI_ARCHIVE_QUARANTINE_SIZE_HOLD');
+        return ['schema'=>'PI_DOCUMENT_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,'state'=>'QUARANTINED_ORIGINAL_VERIFIED',
+            'source_sha256'=>$sha,'document_id'=>$b['document_id'],'format'=>'pdf','fragment_count'=>0,
+            'source_policy'=>$policy,'observation_receipt_path'=>$path,'minimum_retention_days'=>365,
+            'deletion'=>'NOT_IMPLEMENTED_NO_AUTOMATIC_PURGE','extraction_authorized'=>false,'download_authorized'=>false,
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
     /** Verified logical backup/restore; never overwrite an existing archive or delete data. */

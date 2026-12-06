@@ -116,6 +116,27 @@ final class DocumentEvidenceArchiveController extends Controller
             return response()->json($result,201)->header('Cache-Control','private, no-store');
         }catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_UNAVAILABLE','numeric_admission'=>0,'production_admission'=>'DENIED'],503);}
     }
+    /** The input is only an immutable discovery receipt identifier. No URL, upload,
+     * client source policy or raw path is accepted. Retention is not extraction.
+     */
+    public function retainOfficial(Request $r,DocumentEvidenceReplay $s)
+    {
+        abort_unless($r->user()->role==='institution_admin',403);
+        $v=$r->validate(['observation_id'=>['required','string','regex:/\A[a-f0-9]{64}\z/D']]);
+        try{
+            [$limit,$warning]=$this->capacityPolicy();
+            $disk=Storage::build(array_replace(config('filesystems.disks.local'),['lazy_root_creation'=>true]));
+            $receipt='pi/discovery/observations/'.$v['observation_id'].'.json';
+            // Verify before creating a tenant namespace; reverified inside capacity lock.
+            (new \App\Services\Pi\Discovery\PublicationCandidateCatalogue)->verifiedPublicOriginal($receipt,$disk);
+            $root=$this->root($r,false,true);
+            $result=$s->withArchiveCapacity($root,$limit,$warning,0,
+                fn(callable $reserve)=>$s->archiveRetainedPublicOriginal($root,$receipt,$disk,$reserve));
+            return response()->json($result,201)->header('Cache-Control','private, no-store');
+        }catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'OFFICIAL_ORIGINAL_RETENTION_HOLD',
+            'extraction_authorized'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'],409);}
+    }
+
     public function show(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         // Explicit selected same-tenant bundles only. No open-ended scan of
@@ -127,6 +148,10 @@ final class DocumentEvidenceArchiveController extends Controller
         try{
             $root=$this->root($r);
             $result=$s->inspectDocument($root,$id,$r->boolean('replay'));
+            if(($result['state']??null)==='QUARANTINED_ORIGINAL_VERIFIED'){
+                if($ids||$r->boolean('references'))return response()->json(['code'=>'DOCUMENT_QUARANTINE_ANALYSIS_HOLD'],409);
+                return response()->json($result)->header('Cache-Control','private, no-store');
+            }
             if($r->boolean('references')){
                 // Read-only analysis of the verified tenant archive. Never
                 // rewrite the immutable catalogue or request external data.
@@ -147,6 +172,7 @@ final class DocumentEvidenceArchiveController extends Controller
                         if($total>12000000)throw new RuntimeException('PI_ARCHIVE_REFERENCE_RESOURCE_HOLD');
                         foreach($ids as $target){
                             $b=$s->inspectDocument($root,$target);
+                            if(($b['extraction_authorized']??true)===false)throw new RuntimeException('PI_ARCHIVE_REFERENCE_TARGET_HOLD');
                             if($b['format']!=='pdf'||isset($seen[$b['source_sha256']]))
                                 throw new RuntimeException('PI_ARCHIVE_REFERENCE_TARGET_HOLD');
                             $records+=$b['fragment_count'];
@@ -197,6 +223,7 @@ final class DocumentEvidenceArchiveController extends Controller
     public function original(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         try{$root=$this->root($r);$b=$s->inspectDocument($root,$id);
+        if(($b['download_authorized']??true)===false)return response()->json(['code'=>'DOCUMENT_QUARANTINE_DOWNLOAD_HOLD'],409);
         return response()->download($root.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR.'source.'.$b['format'],'source.'.$b['format'],
             ['Content-Type'=>'application/octet-stream','X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);}
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_INTEGRITY_OR_ACCESS_HOLD'],409);}

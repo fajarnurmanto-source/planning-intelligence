@@ -146,6 +146,7 @@ final class PublicationCandidateCatalogue
             throw new \RuntimeException('PUBLIC_ORIGINAL_HASH_HOLD');
         return ['state'=>'RETAINED_PUBLIC_ORIGINAL_VERIFIED','path'=>$relative,'sha256'=>$result['sha256'],
             'size'=>$result['size'],'observation_receipt_path'=>$path,'source_policy'=>$policy,
+            'observation_receipt'=>$raw,
             'network_used'=>false,'extraction_authorized'=>false,'production_admission'=>'DENIED'];
     }
 }

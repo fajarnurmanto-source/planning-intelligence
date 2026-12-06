@@ -42,7 +42,25 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         $retained=$catalogue->verifiedPublicOriginal($observation,$disk);
         self::assertSame($sha,$retained['sha256']);self::assertSame($path,$retained['path']);
         self::assertFalse($retained['network_used']);self::assertFalse($retained['extraction_authorized']);
+        // Use the existing private archive and quota path, not a second store.
+        $root=$disk->path('qa-archive');mkdir($root,0700);
+        $backup=$disk->path('qa-backup');mkdir($backup,0700);
+        $archive=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+        $retain=fn()=>$archive->withArchiveCapacity($root,1048576,80,0,
+            fn(callable $reserve)=>$archive->archiveRetainedPublicOriginal($root,$observation,$disk,$reserve));
+        $bundle=$retain();$id=$bundle['bundle_id'];
+        self::assertSame('QUARANTINED_ORIGINAL_VERIFIED',$bundle['state']);
+        self::assertFalse($bundle['download_authorized']);self::assertFalse($bundle['extraction_authorized']);
+        self::assertSame(0,$bundle['fragment_count']);self::assertSame($id,$retain()['bundle_id']);
+        self::assertSame($bytes,file_get_contents($root.'/'.$id.'/source.pdf'));
+        $archive->withArchiveCapacity($backup,1048576,80,0,
+            fn(callable $reserve)=>$archive->copyDocument($root,$backup,$id,$reserve));
+        self::assertSame($id,$archive->inspectDocument($backup,$id)['bundle_id']);
+        try{$archive->inspectDocument($root,$id,true);self::fail('Quarantine replay must not parse');}
+        catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_QUARANTINE_EXTRACTION_HOLD',$e->getMessage());}
+        // An independently retained bundle does not depend on the discovery copy.
         $disk->put($path,$bytes.'modified');
+        self::assertSame($id,$archive->inspectDocument($backup,$id)['bundle_id']);
         $this->expectExceptionMessage('PUBLIC_ORIGINAL_HASH_HOLD');
         $catalogue->verifiedPublicOriginal($observation,$disk);
     }
