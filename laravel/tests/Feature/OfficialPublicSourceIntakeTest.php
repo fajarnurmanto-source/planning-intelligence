@@ -54,6 +54,12 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         self::assertSame('QUARANTINED_ORIGINAL_VERIFIED',$bundle['state']);
         self::assertFalse($bundle['download_authorized']);self::assertFalse($bundle['extraction_authorized']);
         self::assertSame(0,$bundle['fragment_count']);self::assertSame($id,$retain()['bundle_id']);
+        try{
+            $archive->withArchiveCapacity($root,1048576,80,0,
+                fn(callable $reserve)=>$archive->qualifyRetainedPublicOriginal($root,$id,'clamscan',str_repeat('A',64),
+                    'pdfinfo',str_repeat('B',64),'pdftotext',str_repeat('C',64),$reserve));
+            self::fail('Unpinned executable must not run');
+        }catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_WORKER_PIN_HOLD',$e->getMessage());}
         self::assertSame($bytes,file_get_contents($root.'/'.$id.'/source.pdf'));
         $archive->withArchiveCapacity($backup,1048576,80,0,
             fn(callable $reserve)=>$archive->copyDocument($root,$backup,$id,$reserve));

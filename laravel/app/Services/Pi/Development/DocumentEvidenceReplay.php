@@ -311,6 +311,93 @@ final class DocumentEvidenceReplay
         return $this->publishDocument($root,$original,$sha,'pdf',$data,$reserve);
     }
 
+    /** Explicit local worker binding. No PATH search, shell interpolation or
+     * fallback. Caller is a trusted server/operator, never HTTP input. Binary
+     * pins alone do not establish worker isolation or approval.
+     */
+    private function pinnedWorker(string $path,string $sha):void
+    {
+        $real=realpath($path);
+        $normalize=static fn(string $p):string=>DIRECTORY_SEPARATOR==='\\'?strtolower(str_replace('\\','/',$p)):$p;
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||$real===false||$normalize($real)!==$normalize($path)
+            ||is_link($path)||!is_file($path)||!is_readable($path)
+            ||(DIRECTORY_SEPARATOR!=='\\'&&!is_executable($path))
+            ||!hash_equals($sha,strtoupper((string)hash_file('sha256',$path))))
+            throw new RuntimeException('PI_ARCHIVE_WORKER_PIN_HOLD');
+    }
+
+    private function boundedWorkerOutput(array $argv,int $seconds,int $limit):string
+    {
+        $proc=new \Symfony\Component\Process\Process($argv);
+        $proc->setTimeout($seconds);$out='';$err=0;
+        try{
+            $proc->run(static function(string $type,string $chunk)use(&$out,&$err,$proc,$limit):void{
+                if($type===\Symfony\Component\Process\Process::OUT){
+                    if(strlen($out)+strlen($chunk)>$limit)throw new RuntimeException('PI_ARCHIVE_WORKER_OUTPUT_HOLD');
+                    $out.=$chunk;$proc->clearOutput();
+                }else{
+                    $err+=strlen($chunk);$proc->clearErrorOutput();
+                    if($err>65536)throw new RuntimeException('PI_ARCHIVE_WORKER_STDERR_HOLD');
+                }
+            });
+            if(!$proc->isSuccessful())throw new RuntimeException('PI_ARCHIVE_WORKER_EXIT_HOLD');
+        }finally{if($proc->isRunning())$proc->stop(0.5);}
+        return $out;
+    }
+
+    /** Candidate-only offline qualification of a previously retained original.
+     * Retain the source observation, scan and explicit native catalogue in the
+     * same immutable archive format. No download, review or operational admission.
+     * No HTTP route or scheduler calls this method.
+     */
+    public function qualifyRetainedPublicOriginal(string $root,string $parent,string $scanner,string $scannerSha,
+        string $pdfInfo,string $pdfInfoSha,string $extractor,string $extractorSha,?callable $reserve=null):array
+    {
+        if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
+        $p=$this->inspectDocument($root,$parent);
+        if($p['state']!=='QUARANTINED_ORIGINAL_VERIFIED'||isset($p['qualification']))
+            throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_PARENT_HOLD');
+        $dir=$this->archivePath($root,$parent);$original=$dir.DIRECTORY_SEPARATOR.'source.pdf';$sha=$p['source_sha256'];
+        // Verify all explicit bindings before executing even the scanner.
+        foreach([[$scanner,$scannerSha],[$pdfInfo,$pdfInfoSha],[$extractor,$extractorSha]] as [$exe,$pin])$this->pinnedWorker($exe,$pin);
+        $this->source($original,$sha);
+        $version=trim($this->boundedWorkerOutput([$scanner,'--version'],15,4096));
+        if(!preg_match('/\AClamAV\s+\d+\.\d+\.\d+\/\d+\/[^\r\n]{1,150}\z/D',$version))
+            throw new RuntimeException('PI_ARCHIVE_SCANNER_VERSION_HOLD');
+        // Existing M01 scan scope: current official signatures, encrypted and
+        // exceeded-limit alerts, no links, one file, finite resource limits.
+        $args=['--official-db-only=yes','--fail-if-cvd-older-than=7','--scan-pdf=yes','--alert-encrypted=yes',
+            '--alert-exceeds-max=yes','--max-filesize=128M','--max-scansize=512M','--follow-file-symlinks=0'];
+        $scan=$this->boundedWorkerOutput(array_merge([$scanner],$args,[$original]),180,131072);
+        if(!preg_match('/^Scanned files:\s+1\s*$/m',$scan)||!preg_match('/^Infected files:\s+0\s*$/m',$scan))
+            throw new RuntimeException('PI_ARCHIVE_SCANNER_SUMMARY_HOLD');
+        $this->source($original,$sha);$this->pinnedWorker($scanner,$scannerSha);
+        $info=$this->boundedWorkerOutput([$pdfInfo,$original],30,131072);
+        if(!preg_match('/^Pages:\s+([1-9]\d{0,4})\s*$/m',$info,$m)||(int)$m[1]>10000)
+            throw new RuntimeException('PI_ARCHIVE_SCANNED_PAGE_COUNT_HOLD');
+        $pages=(int)$m[1];$this->source($original,$sha);$this->pinnedWorker($pdfInfo,$pdfInfoSha);
+        // Explicit extractor binding uses the existing all-lines inventory;
+        // NativePdfAnnexIntelligence returns exactly one command in this mode.
+        $inventory=(new FullDocumentInventory)->read($original,$sha,$pages,$extractor,false,null,true);
+        $catalogue=(new DocumentEvidenceCatalogue)->fromInventory($p['document_id'],$inventory);
+        $this->source($original,$sha);$this->pinnedWorker($extractor,$extractorSha);
+        // Re-read the immutable parent manifest, verify exact bytes, never rewrite it.
+        $parentRaw=file_get_contents($dir.DIRECTORY_SEPARATOR.'bundle.json');
+        if(!is_string($parentRaw)||!hash_equals($parent,strtoupper(hash('sha256',$parentRaw))))
+            throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_PARENT_HOLD');
+        $data=json_decode($parentRaw,true,96,JSON_THROW_ON_ERROR);
+        $data['qualification']=['schema'=>'PI_PUBLIC_ORIGINAL_SCAN_NATIVE_CANDIDATE_V1','parent_bundle_id'=>$parent,
+            'source_sha256'=>$sha,'observed_at'=>gmdate('c'),'scanner'=>'ClamAV','scanner_version'=>$version,
+            'scanner_sha256'=>$scannerSha,'scan_options'=>$args,'scan_exit'=>0,
+            'scan_output_sha256'=>strtoupper(hash('sha256',$scan)),
+            'malware_scan'=>'NO_DETECTION_BOUNDED_OFFICIAL_SIGNATURE_SCAN','pdfinfo_sha256'=>$pdfInfoSha,
+            'pdfinfo_output_sha256'=>strtoupper(hash('sha256',$info)),'physical_pages'=>$pages,
+            'extractor_sha256'=>$extractorSha,'extractor_scope'=>'EXPLICIT_POPPLER_NO_FALLBACK',
+            'candidate_catalogue'=>$catalogue,'privacy_review'=>'NOT_ASSESSED','worker_operational_approval'=>'NOT_ASSESSED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        return $this->publishDocument($root,$original,$sha,'pdf',$data,$reserve);
+    }
+
     private function publishDocument(string $root,string $original,string $sha,string $format,array $data,callable $reserve):array
     {
         $raw=$this->encode($data);$bundle=strtoupper(hash('sha256',$raw));
@@ -415,11 +502,33 @@ final class DocumentEvidenceReplay
             throw new RuntimeException('PI_ARCHIVE_QUARANTINE_RECEIPT_HOLD');
         $original=$dir.DIRECTORY_SEPARATOR.'source.pdf';$this->source($original,$sha);
         if(filesize($original)!==($result['size']??null))throw new RuntimeException('PI_ARCHIVE_QUARANTINE_SIZE_HOLD');
+        $qualified=null;
+        if(array_key_exists('qualification',$b)){
+            $q=$b['qualification'];$catalogue=$q['candidate_catalogue']??null;
+            $parentData=$b;unset($parentData['qualification']);
+            if(!is_array($q)||($q['schema']??null)!=='PI_PUBLIC_ORIGINAL_SCAN_NATIVE_CANDIDATE_V1'
+                ||($q['source_sha256']??null)!==$sha||($q['parent_bundle_id']??null)!==strtoupper(hash('sha256',$this->encode($parentData)))
+                ||($q['scan_exit']??null)!==0||($q['malware_scan']??null)!=='NO_DETECTION_BOUNDED_OFFICIAL_SIGNATURE_SCAN'
+                ||($q['extractor_scope']??null)!=='EXPLICIT_POPPLER_NO_FALLBACK'
+                ||($q['privacy_review']??null)!=='NOT_ASSESSED'||($q['worker_operational_approval']??null)!=='NOT_ASSESSED'
+                ||($q['numeric_admission']??null)!==0||($q['production_admission']??null)!=='DENIED'
+                ||!is_int($q['physical_pages']??null)||$q['physical_pages']<1||$q['physical_pages']>10000
+                ||!is_array($catalogue)||($catalogue['source_sha256']??null)!==$sha
+                ||($catalogue['document_id']??null)!==$b['document_id']||($catalogue['format']??null)!=='pdf'
+                ||($catalogue['numeric_admission']??null)!==0||($catalogue['production_admission']??null)!=='DENIED')
+                throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_CONTRACT_HOLD');
+            foreach(['scanner_sha256','scan_output_sha256','pdfinfo_sha256','pdfinfo_output_sha256','extractor_sha256'] as $k)
+                if(!preg_match('/\A[A-F0-9]{64}\z/D',$q[$k]??''))throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_PIN_HOLD');
+            (new DocumentEvidenceCatalogue)->search($catalogue,'integrity-check',1);
+            // Metadata only. Unreviewed text never crosses the quarantine boundary.
+            $qualified=$q;unset($qualified['candidate_catalogue']);
+            $qualified['candidate_fragment_count']=$catalogue['fragment_count'];
+        }
         return ['schema'=>'PI_DOCUMENT_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,'state'=>'QUARANTINED_ORIGINAL_VERIFIED',
             'source_sha256'=>$sha,'document_id'=>$b['document_id'],'format'=>'pdf','fragment_count'=>0,
             'source_policy'=>$policy,'observation_receipt_path'=>$path,'minimum_retention_days'=>365,
             'deletion'=>'NOT_IMPLEMENTED_NO_AUTOMATIC_PURGE','extraction_authorized'=>false,'download_authorized'=>false,
-            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'numeric_admission'=>0,'production_admission'=>'DENIED']+($qualified!==null?['qualification'=>$qualified]:[]);
     }
 
     /** Verified logical backup/restore; never overwrite an existing archive or delete data. */
