@@ -1522,16 +1522,19 @@
         "owner_runtime": "NOT_ACCESSED"
       },
       "latest_owner_observation": {
-        "source": "5cbc646476de29e4d443d28e1437fac39393814f",
+        "source": "0cfed5fc8f7415c4fa33133d44669a16e5ac3cef",
         "state": "RECORDED_SCOPE_OBSERVED",
-        "receipt": "qualification/core-completion-20261205/operations/owner-parity49.json",
-        "scope": 49,
-        "additions": 21,
-        "replacements": 15,
-        "target_matches": 11,
-        "security_matches": 2,
+        "receipt": "qualification/public-source-lineage-20261206/owner-parity50.json",
+        "scope": 50,
+        "counts": {
+          "ADDITION_CANDIDATE": 22,
+          "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 19,
+          "TARGET_MATCH": 7,
+          "SECURITY_TARGET_AND_RECORDED_MATCH": 2
+        },
         "unknown_drift": 0,
-        "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_APPROVED_WRITES"
+        "mode": "READ_ONLY_NON_ATOMIC",
+        "owner_mutation": "NONE"
       },
       "current_candidate_pin_check": "PENDING_EXACT_CANDIDATE_CI"
     },

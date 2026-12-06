@@ -1,0 +1,221 @@
+{
+  "source_head": "0cfed5fc8f7415c4fa33133d44669a16e5ac3cef",
+  "source_candidate": "1385c8136db072a7623a707ed03e5b241c6f842b",
+  "scope_count": 50,
+  "candidate_pins": "MATCH",
+  "production_admission": "DENIED",
+  "numeric_admission": 0,
+  "deployment": "NOT_AUTHORIZED",
+  "mode": "READ_ONLY_NON_ATOMIC",
+  "state": "RECORDED_SCOPE_OBSERVED",
+  "counts": {
+    "ADDITION_CANDIDATE": 22,
+    "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 19,
+    "TARGET_MATCH": 7,
+    "SECURITY_TARGET_AND_RECORDED_MATCH": 2
+  },
+  "entries": [
+    {
+      "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Http/Controllers/Api/R106NativeAnnexController.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Jobs/Pi/DiscoverOfficialPublications.php",
+      "state": "TARGET_MATCH"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/DocumentEvidenceBenchmark.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/FullDocumentInventory.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/OfficeDocumentEvidence.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PdfCoordinateEvidence.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PdfCrossPageContinuation.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PdfNumberedTableGeometry.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PdfVectorGridEvidence.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PdfVectorTableGeometry.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PlanningColumnRecovery.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PlanningEvidenceSelfReview.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PlanningIntegratedEvidence.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/PlanningNumberedColumnRecovery.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/StructuredDocumentEvidence.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/UniversalAcquisitionRecovery.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/UniversalStructuredAcquisition.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Discovery/OfficialIndexParser.php",
+      "state": "TARGET_MATCH"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Discovery/OfficialSourceRegistry.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Discovery/PublicationDiscoveryService.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Discovery/PublicationFrontier.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Discovery/PublicationIdentityHints.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Discovery/SecurePublicationHttp.php",
+      "state": "TARGET_MATCH"
+    },
+    {
+      "path": "laravel/composer.json",
+      "state": "SECURITY_TARGET_AND_RECORDED_MATCH"
+    },
+    {
+      "path": "laravel/composer.lock",
+      "state": "SECURITY_TARGET_AND_RECORDED_MATCH"
+    },
+    {
+      "path": "laravel/config/pi.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/config/pi_discovery.php",
+      "state": "TARGET_MATCH"
+    },
+    {
+      "path": "laravel/public/development-case-r85.css",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/public/development-case-r85.js",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/public/document-evidence-archive.js",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/public/native-annex-r106.js",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/public/regulatory-sources-r70b.html",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/resources/pi/core-w1-public-corpus.json",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/resources/pi/publication-obligation-registry.json",
+      "state": "TARGET_MATCH"
+    },
+    {
+      "path": "laravel/resources/pi/publication-source-candidates.json",
+      "state": "TARGET_MATCH"
+    },
+    {
+      "path": "laravel/routes/console.php",
+      "state": "TARGET_MATCH"
+    },
+    {
+      "path": "laravel/routes/web.php",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "scripts/pi-raster-cell-ocr.py",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "scripts/pi-raster-grid.py",
+      "state": "ADDITION_CANDIDATE"
+    },
+    {
+      "path": "laravel/public/regulatory-sources-r70b.css",
+      "state": "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/NativeRasterPlanningEvidence.php",
+      "state": "ADDITION_CANDIDATE"
+    }
+  ],
+  "owner_runtime": "OBSERVED_SOURCE_SCOPE_ONLY",
+  "worker_binding_acl_rights_dr": "NOT_ASSESSED"
+}
