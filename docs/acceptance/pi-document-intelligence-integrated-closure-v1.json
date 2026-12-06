@@ -212,7 +212,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "INDEX_HISTORY_PRIOR_HOSTED_PASS; UNIFIED_RECOVERY_PENDING_CI",
+    "source_qualification": "MULTI_DOCUMENT_PRIOR_HOSTED_PASS; LIVE_CAPACITY_PRIORITY_PENDING_CI",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -249,12 +249,12 @@
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
-    "autonomous_recovery": "PRIOR_DURABLE_RETRY_HISTORY_PASS; MULTI_DOCUMENT_QUALIFICATION_PENDING_CI"
+    "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_PASS; LIVE_CAPACITY_PRIORITY_PENDING_CI"
   },
   "next_critical_path": [
-    "Verify exact new package pins, regression and second real document recovery; address actual failures.",
-    "Remaining capacity scalability, true changed-byte historical acceptance and recurring recovery; preserve security and evidence bounds.",
-    "Owner effective worker binding, ACL, storage and scan policy, independent encrypted recovery and explicitly authorized operational cutover."
+    "Verify exact candidate regression and real worker; do not rerun unaffected corpus solely for repetition.",
+    "Resolve remaining live capacity scale and completed-lineage scrub costs; changed-byte historical acceptance, recurring recovery and owner gates.",
+    "Owner effective worker binding, ACL, storage and scan policy, independent encrypted recovery and authorized cutover."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -984,7 +984,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "acd712679a5c912354b38a491ac1b9a2669c2e19",
+    "source_candidate": "dbd05da874b1809b38e960c8f11f04cced1037b4",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1052,8 +1052,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "6791ec0a328ff74c4532f279002720a2cda3be51",
-        "target_bytes": 155538,
+        "target_git_blob": "f4856b87c93a3bcfed9053699c05b320f477e874",
+        "target_bytes": 156584,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1550,7 +1550,7 @@
         "mode": "READ_ONLY_INVOKING_SHELL_AND_SOURCE_DEFAULT_NAMESPACES",
         "owner_mutation": "NONE"
       },
-      "current_candidate_pin_check": "PRIOR_50_FILE_PASS_47662265002_NEW_PIN_PENDING"
+      "current_candidate_pin_check": "PRIOR_50_FILE_PASS_47662858318_NEW_PIN_PENDING"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
@@ -1649,7 +1649,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_UNIFIED_QUALIFICATION_RECOVERY_PENDING_CI",
+    "target_scope_revision": "50_FILE_LIVE_CAPACITY_AND_QUALIFICATION_PRIORITY_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2014,12 +2014,12 @@
     },
     "current_candidate": {
       "state": "SOURCE_IMPLEMENTED_PENDING_CI",
-      "source": "acd712679a5c912354b38a491ac1b9a2669c2e19",
+      "source": "dbd05da874b1809b38e960c8f11f04cced1037b4",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "23fefd93c67c26fd3c591525b23fedf4bfd93c7d",
-      "prior_regression_run": 47662265002,
-      "prior_real_worker_run": 47662265004
+      "prior_qualified_head": "960cc6fa6077736b4733d242068048cefb69e305",
+      "prior_regression_run": 47662858318,
+      "prior_real_worker_run": 47662858312
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -6348,9 +6348,58 @@
   },
   "multi_document_recovery_20261206": {
     "source": "acd712679a5c912354b38a491ac1b9a2669c2e19",
-    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "state": "HOSTED_REAL_INDEPENDENT_DOCUMENT_CONTROLLED_EXHAUSTION_PASS",
     "scope": "Qualification reuses durable runContinuation, existing capacity lock plus process-key lock, bounded attempt intent, shared capacity/index prerequisite cooldown without consuming attempt budget, missing completed qualification or latest receipt explicitly HOLD; independent items retain existing selection/skip semantics. No dependency, migration or owner activation.",
     "qa": "Feature controlled shared capacity wait, cache eviction, independent key completion. Hosted actual independent second official PDF in explicit second disposable tenant using existing exact three-source worker hash allowlist and isolation; lexically first real original controlled prior exhaustion, second actual worker qualification, cache eviction preserves exhaustion and repeat no reparse. No claim of three real crashes; external secondary source unavailable remains scoped HOLD.",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "receipt": {
+      "head": "960cc6fa6077736b4733d242068048cefb69e305",
+      "regression_run": 47662858318,
+      "linux": {
+        "tests": 369,
+        "assertions": 2771,
+        "notices": 2
+      },
+      "windows": {
+        "tests": 369,
+        "assertions": 2731,
+        "notices": 2,
+        "skipped": 2
+      },
+      "frontend": 144,
+      "package_parity": "PASS",
+      "package_artifact": 15993243213,
+      "real_run": 47662858312,
+      "real_job": 146124109389,
+      "real_artifact_log": [
+        "2026-12-06T14:48:40.0501193Z Artifact pi-public-original-worker-receipt.zip successfully finalized. Artifact ID 15993770335",
+        "2026-12-06T14:48:40.0503299Z Artifact pi-public-original-worker-receipt has been successfully uploaded! Final size is 5232 bytes. Artifact ID is 15993770335"
+      ],
+      "secondary_seed": "tapteng-apbd-pair",
+      "blocked_sha256": "3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1",
+      "qualified_sha256": "ba65a1f5700187720a7f0712c1ad072168ed61dd81fa42b091410416c124c3cf",
+      "actual_worker_qualified_bundle": "D176930AE526E2F70B73D9F80B8A876D84AC7A968DDB060F4A837C37F755BD31",
+      "blocked_attempts": 3,
+      "cache_eviction": "PRESERVED_EXHAUSTION",
+      "repeat": "NO_REPARSE",
+      "actual_crashes": false,
+      "other_runs": [
+        47662858307,
+        47662858388
+      ],
+      "other_state": "SUCCESS",
+      "owner_runtime": "NOT_RUN",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  },
+  "archive_capacity_streaming_20261206": {
+    "source": "dbd05da874b1809b38e960c8f11f04cced1037b4",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Live capacity admission rejects impossible reservation or low volume headroom before traversal; exact observed byte lower bound can terminate a refusal; successful admission still checks every entry, type, path and size; read-only/final observations still full. No quota cache or stale estimates. Skip empty pending scan/visual backup reservations only; initial/final checks remain. Completed unrelated qualification replay deferred until no ready raw qualification; no completion claim for deferred entries. Existing deterministic order restored for idle queue.",
+    "qa": "Feature test forensic bytes and controlled out-of-band growth between positive reservations, early refusal, exact unchanged read-only/final usage; existing full regression and real multi-document qualification.",
+    "limits": "Successful write remains O(N) live walk, existing 50000 entry/depth guard retained, no national-scale capacity benchmark. Full completed-lineage scrub remains on idle path; no operational quota/ACL assumption. True changed publisher bytes not yet observed.",
     "numeric_admission": 0,
     "production_admission": "DENIED"
   }
