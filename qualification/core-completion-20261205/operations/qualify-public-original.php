@@ -92,7 +92,16 @@ try{
     // scanned original and retained native catalogue. Preserve the first bundle.
     if(!$plan['deferred_pages'])throw new RuntimeException('QA_SPARSE_RESUME_NO_DEFERRED_SAMPLE_HOLD');
     $firstId=$id;$firstQualification=$q['qualification'];
-    $next=$with($root.'/archive',fn($reserve)=>$service->resumeRetainedSparseRecovery($root.'/archive',$firstId,2,$visual,$reserve));
+    $next=$service->advanceRetainedSparseRecovery($root.'/archive',$firstId,2,$visual,134217728,80);
+    if(($next['recovery_checkpoint']['action']??null)!=='BOUNDED_BATCH_ATTEMPTED')
+        throw new RuntimeException('QA_SPARSE_STEP_HOLD');
+    // A repeated stale request with no usable workers must not run OCR.
+    $stale=$service->advanceRetainedSparseRecovery($root.'/archive',$firstId,2,[],134217728,80);
+    if($stale['bundle_id']!==$next['bundle_id']
+        ||($stale['recovery_checkpoint']['action']??null)!=='STALE_CHECKPOINT_RECONCILED_NO_OCR'
+        ||$stale['qualification']!==$next['qualification'])
+        throw new RuntimeException('QA_SPARSE_STALE_CHECKPOINT_HOLD');
+    $out['stale_checkpoint']=$stale['recovery_checkpoint'];
     $chain=$next['qualification']['sparse_continuations']??[];
     $last=$chain[0]??[];
     if(count($chain)!==1||($last['predecessor_bundle_id']??null)!==$firstId
@@ -116,6 +125,10 @@ try{
     if($b['bundle_id']!==$id||$c['bundle_id']!==$id||$c['qualification']!==$q['qualification']
         ||hash_file('sha256',$root.'/restore/'.$id.'/source.pdf')!==$sha)
         throw new RuntimeException('QA_QUALIFICATION_RESTORE_HOLD');
+    $with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/archive',$root.'/restore',$firstId,$reserve));
+    if($service->retainedSparseHead($root.'/restore',$firstId)['bundle_id']!==$id)
+        throw new RuntimeException('QA_SPARSE_RESTORED_HEAD_HOLD');
+    $out['restored_stale_checkpoint']='MATCH_WITHOUT_CURSOR';
     $tamper=$root.'/restore/'.$id.'/bundle.json';
     file_put_contents($tamper,file_get_contents($tamper).' ');
     try{$service->inspectDocument($root.'/restore',$id);throw new RuntimeException('QA_TAMPER_NOT_HELD');}

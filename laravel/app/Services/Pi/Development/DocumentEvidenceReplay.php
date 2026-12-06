@@ -491,6 +491,89 @@ final class DocumentEvidenceReplay
         return $this->publishDocument($root,$original,$sha,'pdf',$data,$reserve);
     }
 
+    /**
+     * Resolve a stale checkpoint using existing immutable archive manifests.
+     * No mutable cursor or network. A fork or exceeded search bound is a HOLD.
+     */
+    public function retainedSparseHead(string $root,string $anchor):array
+    {
+        $base=$this->inspectDocument($root,$anchor);$q=$base['qualification']??null;
+        if(($base['state']??null)!=='QUARANTINED_ORIGINAL_VERIFIED'||!isset($q['sparse_recovery']))
+            throw new RuntimeException('PI_ARCHIVE_SPARSE_RESUME_PARENT_HOLD');
+        $dir=dirname($this->archivePath($root,$anchor));
+        $candidates=[$anchor=>['view'=>$base,'ancestors'=>array_column($q['sparse_continuations']??[],'predecessor_bundle_id')]];
+        $count=0;$bytes=0;
+        foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
+            if($entry->isLink())throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_PATH_HOLD');
+            $id=$entry->getFilename();
+            if(!preg_match('/\A[A-F0-9]{64}\z/D',$id)||$id===$anchor||!$entry->isDir())continue;
+            if(++$count>512)throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_SEARCH_LIMIT_HOLD');
+            $manifest=$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'bundle.json';
+            if(is_link($manifest)||!is_file($manifest))throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+            $size=filesize($manifest);
+            if(!is_int($size)||$size<1||$size>self::MAX_BYTES||$bytes+$size>268435456)
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_SEARCH_LIMIT_HOLD');
+            $bytes+=$size;
+            $raw=file_get_contents($manifest);
+            if(!is_string($raw)||strlen($raw)!==$size||!hash_equals($id,strtoupper(hash('sha256',$raw))))
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+            $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+            if(($b['schema']??null)!=='PI_DOCUMENT_ARCHIVE_QUARANTINE_V1'
+                ||($b['source_sha256']??null)!==$base['source_sha256']
+                ||($b['qualification']['parent_bundle_id']??null)!==$q['parent_bundle_id'])continue;
+            $chain=$b['qualification']['sparse_continuations']??[];
+            if(!is_array($chain)||!array_is_list($chain))throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+            $ancestors=array_column($chain,'predecessor_bundle_id');
+            if(!in_array($anchor,$ancestors,true))continue;
+            $view=$this->inspectDocument($root,$id);
+            $candidates[$id]=['view'=>$view,'ancestors'=>$ancestors];
+        }
+        // The longer validated chain embeds and authenticates earlier manifests.
+        uasort($candidates,static fn($a,$b)=>count($b['ancestors'])<=>count($a['ancestors']));
+        $id=array_key_first($candidates);$best=$candidates[$id];
+        foreach(array_keys($candidates) as $candidate)
+            if($candidate!==$id&&!in_array($candidate,$best['ancestors'],true))
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_FORK_HOLD');
+        return $best['view'];
+    }
+
+    /** One scheduler-ready step under the existing capacity lock. A repeated
+     * request returns the recovered head without advancing twice. No activation.
+     */
+    public function advanceRetainedSparseRecovery(string $root,string $expectedHead,int $budget,array $visualWorkers,
+        int $limit,int $warningPercent):array
+    {
+        if($budget<1||$budget>4)throw new RuntimeException('PI_ARCHIVE_SPARSE_WORKER_SCOPE_HOLD');
+        return $this->withArchiveCapacity($root,$limit,$warningPercent,0,function(callable $reserve)use($root,$expectedHead,$budget,$visualWorkers):array{
+            $current=$this->retainedSparseHead($root,$expectedHead);
+            if($current['bundle_id']!==$expectedHead){
+                $result=$current;$action='STALE_CHECKPOINT_RECONCILED_NO_OCR';
+            }else{
+                $q=$current['qualification'];$history=$q['sparse_continuations']??[];
+                $last=$history?end($history):$q['sparse_recovery'];
+                if(!$last['plan']['deferred_pages']){
+                    $result=$current;$action='NO_UNATTEMPTED_PAGES';
+                }else{
+                    $result=$this->resumeRetainedSparseRecovery($root,$expectedHead,$budget,$visualWorkers,$reserve);
+                    $action='BOUNDED_BATCH_ATTEMPTED';
+                }
+            }
+            $q=$result['qualification'];$batches=array_merge([$q['sparse_recovery']],$q['sparse_continuations']??[]);
+            $last=end($batches);$holds=[];$candidatePages=[];
+            foreach($batches as $batch)foreach($batch['attempts'] as $a){
+                if($a['state']==='OCR_CANDIDATE_ONLY')$candidatePages[]=$a['page'];
+                else $holds[]=['page'=>$a['page'],'state'=>$a['state'],'reason'=>$a['reason']??null];
+            }
+            $result['recovery_checkpoint']=['schema'=>'PI_RETAINED_SPARSE_STEP_V1','requested_head'=>$expectedHead,
+                'current_head'=>$result['bundle_id'],'action'=>$action,'candidate_pages'=>$candidatePages,
+                'held_pages'=>$holds,'deferred_pages'=>$last['plan']['deferred_pages'],
+                'state'=>$last['plan']['deferred_pages']?'DEFERRED_WORK_REMAINS':($holds?'ATTEMPTS_COMPLETE_WITH_HOLDS':'ATTEMPTS_COMPLETE_CANDIDATES_ONLY'),
+                'network_used'=>false,'native_reparsed'=>false,'semantic_accuracy'=>'NOT_ASSESSED',
+                'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            return $result;
+        });
+    }
+
     private function publishDocument(string $root,string $original,string $sha,string $format,array $data,callable $reserve):array
     {
         $raw=$this->encode($data);$bundle=strtoupper(hash('sha256',$raw));
