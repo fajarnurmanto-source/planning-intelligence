@@ -12,6 +12,73 @@ final class OfficialPublicSourceIntakeTest extends TestCase
 {
     use \Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
+    public function test_immutable_scan_renewal_resumes_native_work_and_survives_restore():void
+    {
+        if(DIRECTORY_SEPARATOR==='\\')$this->markTestSkipped('Synthetic POSIX scanner workers; real ClamAV is qualified on the hosted Linux worker');
+        Storage::fake('local');$disk=Storage::disk('local');$c=new PublicationCandidateCatalogue;
+        config(['cache.stores.file.path'=>$disk->path('renewal-retry-cache'),'cache.stores.file.lock_path'=>$disk->path('renewal-retry-locks')]);
+        $seed=(new OfficialSourceRegistry)->get('yogyakarta-ppid');$url='https://ppid-files.jogjakota.go.id/apbd.pdf';
+        $index=(new OfficialIndexParser)->parse('<a href="'.$url.'">APBD 2026</a>',$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        $index['seed_id']=$seed['id'];$index['jurisdiction']=$seed['jurisdiction'];$ip=$c->persist($index,$disk);
+        $item=['kind'=>'DOCUMENT','url'=>$url,'provenance'=>[$index['candidates'][0]+['catalogue_receipt_path'=>$ip]]];
+        $bytes="%PDF-1.4\nsynthetic renewal fixture\n%%EOF\n";$sha=hash('sha256',$bytes);$path='pi/discovery/quarantine/'.$sha.'.pdf.bin';$disk->put($path,$bytes);
+        $result=['state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','path'=>$path,'sha256'=>$sha,'size'=>strlen($bytes),
+            'final_url'=>$url,'redirect_trail'=>[['url'=>$url,'status'=>200]],'extraction_authorized'=>false];
+        $result['public_source_policy']=$c->publicSourcePolicy($seed['id'],$item,$result,$disk);$result['public_source_provenance']=$item['provenance'];
+        $observation=$c->persistObservation($seed['id'],hash('sha256','DOCUMENT'."\0".$url),$item,$result,time(),$disk);
+        $s=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+        $root=$s->tenantArchiveRoot('ID-DIY-YOG',false,true);$backup=$disk->path('renewal-backup');mkdir($backup,0700);
+        $with=fn($r,$f)=>$s->withArchiveCapacity($r,10485760,80,0,$f);
+        $parent=$with($root,fn($reserve)=>$s->archiveRetainedPublicOriginal($root,$observation,$disk,$reserve));
+        $scanner=$disk->path('scanner');$extractor=$disk->path('extractor');$scanCount=$disk->path('scans');$extractCount=$disk->path('extracts');$infection=$disk->path('infected');
+        file_put_contents($scanner,"#!/bin/sh\nif [ \"\$1\" = '--version' ]; then printf 'ClamAV 1.5.4/99/fixture\\n'; exit 0; fi\nprintf x >> ".escapeshellarg($scanCount)."\nif [ -f ".escapeshellarg($infection)." ]; then printf 'Scanned files: 1\\nInfected files: 1\\n'; exit 1; fi\nprintf 'Scanned files: 1\\nInfected files: 0\\n'\n");
+        file_put_contents($extractor,"#!/bin/sh\nprintf x >> ".escapeshellarg($extractCount)."\ni=\$2; last=\$4\nwhile [ \"\$i\" -le \"\$last\" ]; do printf 'Native fixture window words at page %s\\n\\f' \"\$i\"; i=\$((i+1)); done\n");
+        chmod($scanner,0700);chmod($extractor,0700);$scannerPin=strtoupper(hash_file('sha256',$scanner));$extractorPin=strtoupper(hash_file('sha256',$extractor));
+        $b=json_decode(file_get_contents($root.'/'.$parent['bundle_id'].'/bundle.json'),true,96,JSON_THROW_ON_ERROR);
+        $inventory=(new \App\Services\Pi\Development\FullDocumentInventory)->inventory(str_repeat("Native initial fixture words are preserved\n\f",20),20,true)+['source_sha256'=>strtoupper($sha)];
+        $catalogue=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory($parent['document_id'],$inventory);
+        $catalogue['coverage']=array_replace($catalogue['coverage'],['scope'=>'NATIVE_PREFIX_PAGE_SAMPLE','source_physical_pages'=>41,'sample_pages'=>[1,20],'complete_document_scope'=>false]);
+        $b['qualification']=['schema'=>'PI_PUBLIC_ORIGINAL_SCAN_NATIVE_CANDIDATE_V1','parent_bundle_id'=>$parent['bundle_id'],
+            'source_sha256'=>strtoupper($sha),'observed_at'=>gmdate('c',time()-90000),'scanner'=>'ClamAV','scanner_version'=>'ClamAV 1.5.4/99/fixture',
+            'scanner_sha256'=>$scannerPin,'scan_options'=>[],'scan_exit'=>0,'scan_output_sha256'=>str_repeat('B',64),
+            'malware_scan'=>'NO_DETECTION_BOUNDED_OFFICIAL_SIGNATURE_SCAN','pdfinfo_sha256'=>str_repeat('C',64),'pdfinfo_output_sha256'=>str_repeat('D',64),
+            'physical_pages'=>41,'extractor_sha256'=>$extractorPin,'extractor_scope'=>'EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK',
+            'candidate_catalogue'=>$catalogue,'native_full_read_hold'=>'PI_RDI_FULL_LINE_LIMIT_HOLD','privacy_review'=>'NOT_ASSESSED',
+            'worker_operational_approval'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $raw=json_encode($b,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION);
+        $id=strtoupper(hash('sha256',$raw));mkdir($root.'/'.$id,0700);file_put_contents($root.'/'.$id.'/bundle.json',$raw);copy($root.'/'.$parent['bundle_id'].'/source.pdf',$root.'/'.$id.'/source.pdf');
+        chmod($root.'/'.$id.'/bundle.json',0600);chmod($root.'/'.$id.'/source.pdf',0600);
+        $before=$s->inspectDocument($root,$id);$status=$s->nativeWindowStatus($root,$id);
+        config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.native_window_scheduled'=>true,
+            'pi.document_evidence.native_window_worker_approved'=>true,'pi.document_evidence.native_window_tenant'=>'ID-DIY-YOG',
+            'pi.document_evidence.native_window_prefix'=>$id,'pi.document_evidence.native_window_auto_admit'=>false,
+            'pi.document_evidence.native_window_extractor'=>['path'=>$extractor,'sha256'=>$extractorPin],
+            'pi.document_evidence.archive_quota_bytes'=>10485760,'pi.document_evidence.warning_percent'=>80]);
+        self::assertSame('PI_ARCHIVE_SPARSE_SCAN_STALE_HOLD',$s->scheduledNativeWindowTick()['reason']);self::assertFileDoesNotExist($extractCount);
+        config(['pi.document_evidence.scan_renewal_enabled'=>true,'pi.document_evidence.qualification_worker_approved'=>true,
+            'pi.document_evidence.qualification_tenant'=>'OTHER','pi.document_evidence.qualification_workers.scanner'=>['path'=>$scanner,'sha256'=>$scannerPin]]);
+        self::assertSame('PI_ARCHIVE_SCAN_RENEWAL_APPROVAL_HOLD',$s->scheduledNativeWindowTick()['reason']);self::assertFileDoesNotExist($scanCount);
+        config(['pi.document_evidence.qualification_tenant'=>'ID-DIY-YOG']);
+        $tick=$s->scheduledNativeWindowTick();self::assertSame('TICK_OBSERVED',$tick['state']);self::assertSame('SECURITY_RENEWAL_ONLY',$tick['action']);
+        self::assertSame('x',file_get_contents($scanCount));self::assertFileDoesNotExist($extractCount);
+        self::assertSame($raw,file_get_contents($root.'/'.$id.'/bundle.json'));self::assertSame($status,$s->nativeWindowStatus($root,$id));
+        self::assertSame($before['qualification'],$s->inspectDocument($root,$id)['qualification']);
+        $scan=$s->inspectDocument($root,$id)['security_scan_renewal'];self::assertCount(1,$scan['records']);
+        $tick=$s->scheduledNativeWindowTick();self::assertSame('TICK_OBSERVED',$tick['state']);self::assertSame(41,$tick['checkpoint']['next_page']);
+        self::assertSame('x',file_get_contents($extractCount));self::assertSame('x',file_get_contents($scanCount));
+        $copy=$with($backup,fn($reserve)=>$s->copyDocument($root,$backup,$id,$reserve));self::assertSame($scan,$copy['security_scan_renewal']);
+        self::assertSame($s->nativeWindowStatus($root,$id)['windows'],$s->nativeWindowStatus($backup,$id)['windows']);
+        self::assertSame('RECENT_SCAN_REUSED_NO_EXECUTION',$with($root,fn($reserve)=>$s->renewRetainedScan($root,$id,$scanner,$scannerPin,$reserve))['action']);
+        self::assertSame('x',file_get_contents($scanCount));
+        file_put_contents($infection,'fault injection');
+        try{$with($root,fn($reserve)=>$s->renewRetainedScan($root,$id,$scanner,$scannerPin,$reserve,true));self::fail('Malware must hold');}
+        catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_WORKER_EXIT_HOLD',$e->getMessage());}
+        self::assertSame($scan,$s->inspectDocument($root,$id)['security_scan_renewal']);
+        $sidecar=$root.'/.scan-renewals-'.$scan['qualification_anchor'].'/'.$scan['records'][0]['file'];file_put_contents($sidecar,' ',FILE_APPEND);
+        try{$s->inspectDocument($root,$id);self::fail('Tampered renewal must hold');}catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_SCAN_HASH_HOLD',$e->getMessage());}
+        self::assertSame($scan,$s->inspectDocument($backup,$id)['security_scan_renewal']);
+    }
+
     public function test_receipt_bound_public_source_reuses_original_without_network_and_holds_drift():void
     {
         Storage::fake('local');$disk=Storage::disk('local');

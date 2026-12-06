@@ -10,6 +10,8 @@ use RuntimeException;
 final class DocumentEvidenceReplay
 {
     private const MAX_BYTES=24*1024*1024;
+    private const SCAN_OPTIONS=['--official-db-only=yes','--fail-if-cvd-older-than=7','--scan-pdf=yes',
+        '--alert-encrypted=yes','--alert-exceeds-max=yes','--max-filesize=128M','--max-scansize=512M','--follow-file-symlinks=0'];
 
     public function derive(array $inventory):array
     {
@@ -429,6 +431,115 @@ final class DocumentEvidenceReplay
      * same immutable archive format. No download, review or operational admission.
      * No HTTP route; the approved retained-original scheduler may invoke it.
      */
+    private function scanOriginal(string $original,string $sha,string $scanner,string $pin):array
+    {
+        $this->pinnedWorker($scanner,$pin);$this->source($original,$sha);
+        $version=trim($this->boundedWorkerOutput([$scanner,'--version'],15,4096));
+        if(!preg_match('/\AClamAV\s+\d+\.\d+\.\d+\/\d+\/[^\r\n]{1,150}\z/D',$version))
+            throw new RuntimeException('PI_ARCHIVE_SCANNER_VERSION_HOLD');
+        $output=$this->boundedWorkerOutput(array_merge([$scanner],self::SCAN_OPTIONS,[$original]),180,131072);
+        if(!preg_match('/^Scanned files:\s+1\s*$/m',$output)||!preg_match('/^Infected files:\s+0\s*$/m',$output))
+            throw new RuntimeException('PI_ARCHIVE_SCANNER_SUMMARY_HOLD');
+        $this->source($original,$sha);$this->pinnedWorker($scanner,$pin);
+        return [$version,self::SCAN_OPTIONS,$output];
+    }
+
+    /** Append-only scan sidecars, like existing native windows. Qualification,
+     * sparse predecessor hashes and original bundle IDs are never rewritten. */
+    private function scanRenewals(string $root,array $b):array
+    {
+        $base=$b;unset($base['qualification']['sparse_continuations']);
+        $anchor=strtoupper(hash('sha256',$this->encode($base)));$q=$b['qualification'];
+        $dir=dirname($this->archivePath($root,$anchor)).DIRECTORY_SEPARATOR.'.scan-renewals-'.$anchor;
+        $previous=$anchor;$when=$q['observed_at']??null;$records=[];$files=[];
+        if(!is_string($when)||strtotime($when)===false||strtotime($when)>time())throw new RuntimeException('PI_ARCHIVE_SCAN_TIME_HOLD');
+        if(is_link($dir)||(file_exists($dir)&&!is_dir($dir)))throw new RuntimeException('PI_ARCHIVE_SCAN_PATH_HOLD');
+        if(is_dir($dir)){
+            if(realpath($dir)!==$dir||(DIRECTORY_SEPARATOR!=='\\'&&(fileperms($dir)&0077)!==0))
+                throw new RuntimeException('PI_ARCHIVE_SCAN_PATH_HOLD');
+            foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
+                if($entry->isLink()||!$entry->isFile())throw new RuntimeException('PI_ARCHIVE_SCAN_PATH_HOLD');
+                $name=$entry->getFilename();
+                if(preg_match('/\A\.stage-[a-f0-9]{32}\z/D',$name))continue;
+                if(!preg_match('/\A\d{5}-[A-F0-9]{64}\.json\z/D',$name)||count($files)>=512)
+                    throw new RuntimeException('PI_ARCHIVE_SCAN_HISTORY_HOLD');
+                $files[$name]=$entry->getPathname();
+            }
+            ksort($files,SORT_STRING);
+            foreach($files as $name=>$path){
+                $size=filesize($path);
+                if(!is_int($size)||$size<1||$size>65536)throw new RuntimeException('PI_ARCHIVE_SCAN_SIZE_HOLD');
+                $raw=file_get_contents($path,false,null,0,65537);$hash=is_string($raw)?strtoupper(hash('sha256',$raw)):'';
+                if(!is_string($raw)||strlen($raw)!==$size||$name!==sprintf('%05d-%s.json',count($records)+1,$hash))
+                    throw new RuntimeException('PI_ARCHIVE_SCAN_HASH_HOLD');
+                $v=json_decode($raw,true,32,JSON_THROW_ON_ERROR);$at=strtotime($v['observed_at']??'');
+                if(($v['schema']??null)!=='PI_RETAINED_SCAN_RENEWAL_V1'||($v['qualification_anchor']??null)!==$anchor
+                    ||($v['source_sha256']??null)!==$b['source_sha256']||($v['predecessor_sha256']??null)!==$previous
+                    ||($v['scanner_sha256']??null)!==$q['scanner_sha256']||($v['scan_options']??null)!==self::SCAN_OPTIONS
+                    ||!preg_match('/\AClamAV\s+\d+\.\d+\.\d+\/\d+\/[^\r\n]{1,150}\z/D',$v['scanner_version']??'')
+                    ||!preg_match('/\A[A-F0-9]{64}\z/D',$v['scan_output_sha256']??'')
+                    ||($v['scan_exit']??null)!==0||($v['malware_scan']??null)!=='NO_DETECTION_BOUNDED_OFFICIAL_SIGNATURE_SCAN'
+                    ||$at===false||$at>time()||$at<strtotime($when)||($v['numeric_admission']??null)!==0
+                    ||($v['production_admission']??null)!=='DENIED')throw new RuntimeException('PI_ARCHIVE_SCAN_INTEGRITY_HOLD');
+                $records[]=['file'=>$name,'sha256'=>$hash,'bytes'=>$size,'observed_at'=>$v['observed_at']];
+                $when=$v['observed_at'];$previous=$hash;
+            }
+        }
+        return ['schema'=>'PI_RETAINED_SCAN_STATUS_V1','qualification_anchor'=>$anchor,'source_sha256'=>$b['source_sha256'],
+            'predecessor_sha256'=>$previous,'effective_observed_at'=>$when,'records'=>$records,
+            'original_qualification_preserved'=>true,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    private function scanFresh(array $receipt):bool
+    {
+        $when=strtotime($receipt['security_scan_renewal']['effective_observed_at']??$receipt['qualification']['observed_at']??'');
+        return $when!==false&&$when<=time()&&time()-$when<=86400;
+    }
+
+    private function writeScanRecord(string $dir,string $name,string $raw):void
+    {
+        if(!is_dir($dir)&&!mkdir($dir,0700))throw new RuntimeException('PI_ARCHIVE_SCAN_PATH_HOLD');
+        if(is_link($dir)||realpath($dir)!==$dir||(DIRECTORY_SEPARATOR!=='\\'&&(fileperms($dir)&0077)!==0))
+            throw new RuntimeException('PI_ARCHIVE_SCAN_PATH_HOLD');
+        $target=$dir.DIRECTORY_SEPARATOR.$name;
+        if(is_link($target)||file_exists($target))throw new RuntimeException('PI_ARCHIVE_SCAN_EXISTS_HOLD');
+        $tmp=$dir.DIRECTORY_SEPARATOR.'.stage-'.bin2hex(random_bytes(16));$fp=fopen($tmp,'xb');
+        try{
+            if(!$fp)throw new RuntimeException('PI_ARCHIVE_SCAN_WRITE_HOLD');$this->privateFile($tmp);
+            if(fwrite($fp,$raw)!==strlen($raw)||!fflush($fp)||(function_exists('fsync')&&!fsync($fp)))
+                throw new RuntimeException('PI_ARCHIVE_SCAN_WRITE_HOLD');
+        }finally{if(is_resource($fp))fclose($fp);}
+        if(is_link($target)||file_exists($target)||!rename($tmp,$target))throw new RuntimeException('PI_ARCHIVE_SCAN_COMMIT_HOLD');
+    }
+
+    /** Server-only; caller holds the existing tenant capacity lock. Force only
+     * requests another bounded scan; it cannot override any failed scan gate. */
+    public function renewRetainedScan(string $root,string $id,string $scanner,string $pin,?callable $reserve=null,bool $force=false):array
+    {
+        if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
+        $p=$this->inspectDocument($root,$id);
+        if(($p['state']??null)!=='QUARANTINED_ORIGINAL_VERIFIED'||!isset($p['qualification']))
+            throw new RuntimeException('PI_ARCHIVE_SCAN_QUALIFICATION_HOLD');
+        if($pin!==$p['qualification']['scanner_sha256'])throw new RuntimeException('PI_ARCHIVE_SCAN_WORKER_DRIFT_HOLD');
+        $this->pinnedWorker($scanner,$pin);
+        $manifest=$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'bundle.json';$raw=file_get_contents($manifest);
+        if(!is_string($raw)||strtoupper(hash('sha256',$raw))!==$id)throw new RuntimeException('PI_ARCHIVE_HASH_HOLD');
+        $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);$status=$this->scanRenewals($root,$b);
+        if(!$force&&$this->scanFresh($p))return $status+['action'=>'RECENT_SCAN_REUSED_NO_EXECUTION'];
+        if(count($status['records'])>=512)throw new RuntimeException('PI_ARCHIVE_SCAN_HISTORY_HOLD');
+        [$version,$options,$scan]=$this->scanOriginal($this->archivePath($root,$id).DIRECTORY_SEPARATOR.'source.pdf',$p['source_sha256'],$scanner,$pin);
+        $v=['schema'=>'PI_RETAINED_SCAN_RENEWAL_V1','qualification_anchor'=>$status['qualification_anchor'],
+            'source_sha256'=>$p['source_sha256'],'predecessor_sha256'=>$status['predecessor_sha256'],
+            'observed_at'=>gmdate('c'),'scanner_version'=>$version,'scanner_sha256'=>$pin,'scan_options'=>$options,
+            'scan_exit'=>0,'scan_output_sha256'=>strtoupper(hash('sha256',$scan)),
+            'malware_scan'=>'NO_DETECTION_BOUNDED_OFFICIAL_SIGNATURE_SCAN','numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $bytes=$this->encode($v);$hash=strtoupper(hash('sha256',$bytes));$reserve(strlen($bytes));
+        $dir=dirname($manifest,2).DIRECTORY_SEPARATOR.'.scan-renewals-'.$status['qualification_anchor'];
+        $this->writeScanRecord($dir,sprintf('%05d-%s.json',count($status['records'])+1,$hash),$bytes);
+        if(file_get_contents($manifest)!==$raw)throw new RuntimeException('PI_ARCHIVE_HASH_HOLD');
+        return $this->scanRenewals($root,$b)+['action'=>'IMMUTABLE_SCAN_RENEWED_NO_EXTRACTION'];
+    }
+
     public function qualifyRetainedPublicOriginal(string $root,string $parent,string $scanner,string $scannerSha,
         string $pdfInfo,string $pdfInfoSha,string $extractor,string $extractorSha,?callable $reserve=null,
         int $ocrBudget=0,array $visualWorkers=[]):array
@@ -448,18 +559,7 @@ final class DocumentEvidenceReplay
         }
         // Verify all explicit bindings before executing even the scanner.
         foreach([[$scanner,$scannerSha],[$pdfInfo,$pdfInfoSha],[$extractor,$extractorSha]] as [$exe,$pin])$this->pinnedWorker($exe,$pin);
-        $this->source($original,$sha);
-        $version=trim($this->boundedWorkerOutput([$scanner,'--version'],15,4096));
-        if(!preg_match('/\AClamAV\s+\d+\.\d+\.\d+\/\d+\/[^\r\n]{1,150}\z/D',$version))
-            throw new RuntimeException('PI_ARCHIVE_SCANNER_VERSION_HOLD');
-        // Existing M01 scan scope: current official signatures, encrypted and
-        // exceeded-limit alerts, no links, one file, finite resource limits.
-        $args=['--official-db-only=yes','--fail-if-cvd-older-than=7','--scan-pdf=yes','--alert-encrypted=yes',
-            '--alert-exceeds-max=yes','--max-filesize=128M','--max-scansize=512M','--follow-file-symlinks=0'];
-        $scan=$this->boundedWorkerOutput(array_merge([$scanner],$args,[$original]),180,131072);
-        if(!preg_match('/^Scanned files:\s+1\s*$/m',$scan)||!preg_match('/^Infected files:\s+0\s*$/m',$scan))
-            throw new RuntimeException('PI_ARCHIVE_SCANNER_SUMMARY_HOLD');
-        $this->source($original,$sha);$this->pinnedWorker($scanner,$scannerSha);
+        [$version,$args,$scan]=$this->scanOriginal($original,$sha,$scanner,$scannerSha);
         $info=$this->boundedWorkerOutput([$pdfInfo,$original],30,131072);
         if(!preg_match('/^Pages:\s+([1-9]\d{0,4})\s*$/m',$info,$m)||(int)$m[1]>10000)
             throw new RuntimeException('PI_ARCHIVE_SCANNED_PAGE_COUNT_HOLD');
@@ -556,8 +656,7 @@ final class DocumentEvidenceReplay
         $last=$history?end($history):$first;
         if(!$last['plan']['deferred_pages'])return $p;
         // Do not permit an old scan or a changed worker to authorize new parsing.
-        $observed=strtotime($q['observed_at']??'');
-        if($observed===false||$observed>time()||time()-$observed>86400)
+        if(!$this->scanFresh($p))
             throw new RuntimeException('PI_ARCHIVE_SPARSE_SCAN_STALE_HOLD');
         $pins=[];
         foreach($visualWorkers as $name=>$b){
@@ -776,6 +875,33 @@ final class DocumentEvidenceReplay
         }finally{$lock->release();}
     }
 
+    private function scanRenewalOpportunity(string $tenant,array $receipt):array
+    {
+        if(config('pi.document_evidence.scan_renewal_enabled',false)!==true)
+            return ['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_SCAN_STALE_HOLD'];
+        if(config('pi.document_evidence.qualification_worker_approved',false)!==true
+            ||config('pi.document_evidence.qualification_tenant')!==$tenant)
+            return ['state'=>'HOLD','reason'=>'PI_ARCHIVE_SCAN_RENEWAL_APPROVAL_HOLD'];
+        $path=config('pi.document_evidence.qualification_workers.scanner.path');
+        $pin=config('pi.document_evidence.qualification_workers.scanner.sha256');
+        if(!is_string($path)||!is_string($pin)||$pin!==($receipt['qualification']['scanner_sha256']??null))
+            return ['state'=>'HOLD','reason'=>'PI_ARCHIVE_SCAN_WORKER_DRIFT_HOLD'];
+        $this->pinnedWorker($path,$pin);
+        $checkpoint=$receipt['source_sha256'].'|'.($receipt['security_scan_renewal']['predecessor_sha256']??$receipt['qualification']['observed_at']);
+        return $this->continuationState($this->continuationKey('scan',$tenant,$checkpoint))
+            +['scanner_path'=>$path,'scanner_sha256'=>$pin,'checkpoint'=>$checkpoint];
+    }
+
+    private function scheduledScanRenewal(string $root,string $tenant,array $receipt,int $limit,int $warning):array
+    {
+        $ready=$this->scanRenewalOpportunity($tenant,$receipt);
+        if($ready['state']!=='READY')return ['state'=>$ready['state'],'reason'=>$ready['reason']];
+        return $this->runContinuation($this->continuationKey('scan',$tenant,$ready['checkpoint']),
+            fn()=> $this->withArchiveCapacity($root,$limit,$warning,0,
+                fn($reserve)=>$this->renewRetainedScan($root,$receipt['bundle_id'],$ready['scanner_path'],$ready['scanner_sha256'],$reserve)))
+            +['action'=>'SECURITY_RENEWAL_ONLY','resume'=>'NEXT_SCHEDULED_TICK_NO_REPARSE'];
+    }
+
     public function scheduledSparseTick():array
     {
         $base=['schema'=>'PI_SPARSE_SCHEDULE_TICK_V1','network_used'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -833,9 +959,10 @@ final class DocumentEvidenceReplay
                     $attempted=count($last['plan']['previously_attempted_pages']??[])+count($last['plan']['selected_pages']);
                     $deferred=count($last['plan']['deferred_pages']);
                     $status=$deferred?'READY':'NO_UNATTEMPTED_PAGES';$reason=null;
-                    $when=strtotime($q['observed_at']??'');
-                    if($deferred&&($when===false||$when>time()||time()-$when>86400)){
-                        $status='HOLD';$reason='PI_ARCHIVE_SPARSE_SCAN_STALE_HOLD';
+                    $renew=$deferred&&!$this->scanFresh($head);
+                    if($renew){
+                        $scan=$this->scanRenewalOpportunity($tenant,$head);
+                        $status=$scan['state'];$reason=$scan['reason']??'PI_ARCHIVE_SCAN_RENEWAL_DUE';
                     }
                     $pins=array_map(static fn($b)=>$b['sha256'],$workers);
                     if($deferred&&$status==='READY'&&$pins!==$q['sparse_recovery']['worker_sha256']){
@@ -844,7 +971,7 @@ final class DocumentEvidenceReplay
                     if($deferred&&$status==='READY'&&count($history)>=31){
                         $status='HOLD';$reason='PI_ARCHIVE_SPARSE_HISTORY_LIMIT_HOLD';
                     }
-                    if($status==='READY'){
+                    if($status==='READY'&&!$renew){
                         $retry=$this->continuationState($this->continuationKey('sparse',$tenant,$head['bundle_id']));
                         if($retry['state']!=='READY'){$status=$retry['state'];$reason=$retry['reason'];}
                     }
@@ -864,6 +991,8 @@ final class DocumentEvidenceReplay
                     'queue'=>$observed,'admission'=>$automatic?'EXISTING_QUALIFIED_TENANT_ARCHIVES':'EXPLICIT_ANCHORS'];
             }
             $headId=$heads[$ready]['bundle_id'];
+            if(!$this->scanFresh($heads[$ready]))return $base+$this->scheduledScanRenewal($root,$tenant,$heads[$ready],$limit,$warning)
+                +['selected_anchor'=>$ready,'queue'=>$observed];
             $out=$this->runContinuation($this->continuationKey('sparse',$tenant,$headId),
                 fn()=> $this->advanceRetainedSparseRecovery($root,$headId,$budget,$workers,$limit,$warning)['recovery_checkpoint']);
             return $base+$out+['selected_anchor'=>$ready,'queue'=>$observed,
@@ -960,8 +1089,7 @@ final class DocumentEvidenceReplay
             if($first===null||$expectedNext<$first)return $status+['action'=>'STALE_OR_COMPLETE_NO_EXTRACTION'];
             if($expectedNext!==$first)throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_GAP_HOLD');
             $p=$this->inspectDocument($root,$prefix);$q=$p['qualification'];$sha=$p['source_sha256'];$pages=$q['physical_pages'];
-            $observed=strtotime($q['observed_at']??'');
-            if($observed===false||$observed>time()||time()-$observed>86400)
+            if(!$this->scanFresh($p))
                 throw new RuntimeException('PI_ARCHIVE_SPARSE_SCAN_STALE_HOLD');
             if($pin!==$q['extractor_sha256'])throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_WORKER_DRIFT_HOLD');
             $this->pinnedWorker($extractor,$pin);
@@ -1198,6 +1326,8 @@ final class DocumentEvidenceReplay
             if(!$auto){
                 $status=$this->nativeWindowStatus($root,$prefix);
                 if($status['next_page']===null)return $base+['state'=>'QUEUE_IDLE','checkpoint'=>$status];
+                $p=$this->inspectDocument($root,$prefix);
+                if(!$this->scanFresh($p))return $base+$this->scheduledScanRenewal($root,$tenant,$p,$limit,$warning);
                 $key=$this->continuationKey('native',$tenant,$status['predecessor_sha256']);
                 return $base+$this->runContinuation($key,
                     fn()=> $this->advanceNativeWindow($root,$prefix,$status['next_page'],$path,$pin,$limit,$warning));
@@ -1218,15 +1348,17 @@ final class DocumentEvidenceReplay
                 $id=$ids[0];
                 try{
                     $status=$this->nativeWindowStatus($root,$id);
-                    $q=$this->inspectDocument($root,$id)['qualification'];
+                    $p=$this->inspectDocument($root,$id);$q=$p['qualification'];
                     $reason=null;$state=$status['next_page']===null?'COMPLETE':'READY';
-                    $when=strtotime($q['observed_at']??'');
-                    if($state==='READY'&&($when===false||$when>time()||time()-$when>86400)){
-                        $state='HOLD';$reason='PI_ARCHIVE_SPARSE_SCAN_STALE_HOLD';
-                    }elseif($state==='READY'&&$pin!==$q['extractor_sha256']){
+                    $renew=$state==='READY'&&!$this->scanFresh($p);
+                    if($renew){
+                        $scan=$this->scanRenewalOpportunity($tenant,$p);
+                        $state=$scan['state'];$reason=$scan['reason']??'PI_ARCHIVE_SCAN_RENEWAL_DUE';
+                    }
+                    if($state==='READY'&&$pin!==$q['extractor_sha256']){
                         $state='HOLD';$reason='PI_ARCHIVE_NATIVE_WINDOW_WORKER_DRIFT_HOLD';
                     }
-                    if($state==='READY'){
+                    if($state==='READY'&&!$renew){
                         $retry=$this->continuationState($this->continuationKey('native',$tenant,$status['predecessor_sha256']));
                         if($retry['state']!=='READY'){$state=$retry['state'];$reason=$retry['reason'];}
                     }
@@ -1246,6 +1378,9 @@ final class DocumentEvidenceReplay
                     'admission'=>'EXISTING_QUALIFIED_TENANT_PREFIXES','queue'=>$observed];
             }
             $selected=$ready[0];
+            $p=$this->inspectDocument($root,$selected['prefix_bundle_id']);
+            if(!$this->scanFresh($p))return $base+$this->scheduledScanRenewal($root,$tenant,$p,$limit,$warning)
+                +['selected_prefix'=>$selected['prefix_bundle_id'],'queue'=>$observed];
             $out=$this->runContinuation($this->continuationKey('native',$tenant,$selected['predecessor_sha256']),
                 fn()=> $this->advanceNativeWindow($root,$selected['prefix_bundle_id'],$selected['next_page'],$path,$pin,$limit,$warning));
             return $base+$out+['admission'=>'EXISTING_QUALIFIED_TENANT_PREFIXES','queue'=>$observed];
@@ -1417,11 +1552,13 @@ final class DocumentEvidenceReplay
                 }
             }elseif(array_key_exists('sparse_continuations',$q))throw new RuntimeException('PI_ARCHIVE_SPARSE_HISTORY_HOLD');
         }
+        $renewal=$qualified!==null?$this->scanRenewals(dirname($dir),$b):null;
         return ['schema'=>'PI_DOCUMENT_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,'state'=>'QUARANTINED_ORIGINAL_VERIFIED',
             'source_sha256'=>$sha,'document_id'=>$b['document_id'],'format'=>'pdf','fragment_count'=>0,
             'source_policy'=>$policy,'observation_receipt_path'=>$path,'minimum_retention_days'=>365,
             'deletion'=>'NOT_IMPLEMENTED_NO_AUTOMATIC_PURGE','extraction_authorized'=>false,'download_authorized'=>false,
-            'numeric_admission'=>0,'production_admission'=>'DENIED']+($qualified!==null?['qualification'=>$qualified]:[]);
+            'numeric_admission'=>0,'production_admission'=>'DENIED']+($qualified!==null?['qualification'=>$qualified]:[])
+            +($renewal!==null&&$renewal['records']?['security_scan_renewal'=>$renewal]:[]);
     }
 
     /** Re-derive the routing plan and OCR catalogues from retained observations.
@@ -1506,6 +1643,30 @@ final class DocumentEvidenceReplay
         return $target;
     }
 
+    private function copyScanRenewals(string $sourceRoot,string $destinationRoot,string $id,array $snapshot,callable $reserve):void
+    {
+        $target=$this->inspectDocument($destinationRoot,$id)['security_scan_renewal']['records']??[];
+        $source=$snapshot['records'];$common=min(count($target),count($source));
+        if(array_slice($target,0,$common)!==array_slice($source,0,$common))
+            throw new RuntimeException('PI_ARCHIVE_SCAN_BACKUP_CONFLICT_HOLD');
+        $pending=array_slice($source,count($target));
+        $reserve(array_sum(array_column($pending,'bytes')));
+        $anchor=$snapshot['qualification_anchor'];
+        $src=dirname($this->archivePath($sourceRoot,$id)).DIRECTORY_SEPARATOR.'.scan-renewals-'.$anchor;
+        $dst=dirname($this->archivePath($destinationRoot,$id)).DIRECTORY_SEPARATOR.'.scan-renewals-'.$anchor;
+        foreach($pending as $record){
+            $path=$src.DIRECTORY_SEPARATOR.$record['file'];
+            if(is_link($src)||realpath($src)!==$src||is_link($path)||!is_file($path))
+                throw new RuntimeException('PI_ARCHIVE_SCAN_BACKUP_PATH_HOLD');
+            $raw=file_get_contents($path,false,null,0,65537);
+            if(!is_string($raw)||strlen($raw)!==$record['bytes']||strtoupper(hash('sha256',$raw))!==$record['sha256'])
+                throw new RuntimeException('PI_ARCHIVE_SCAN_BACKUP_HASH_HOLD');
+            $this->writeScanRecord($dst,$record['file'],$raw);
+        }
+        $actual=$this->inspectDocument($destinationRoot,$id)['security_scan_renewal']['records']??[];
+        if(array_slice($actual,0,count($source))!==$source)throw new RuntimeException('PI_ARCHIVE_SCAN_BACKUP_REPLAY_HOLD');
+    }
+
     public function copyDocument(string $sourceRoot,string $destinationRoot,string $id,?callable $reserve=null):array
     {
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
@@ -1527,6 +1688,7 @@ final class DocumentEvidenceReplay
         $this->source($stage.DIRECTORY_SEPARATOR.'source.'.$r['format'],$r['source_sha256']);
         if(!rename($stage,$dst))throw new RuntimeException('PI_ARCHIVE_BACKUP_HOLD');
         }
+        if(isset($r['security_scan_renewal']))$this->copyScanRenewals($sourceRoot,$destinationRoot,$id,$r['security_scan_renewal'],$reserve);
         $result=$this->inspectDocument($destinationRoot,$id);
         if($snapshot!==null){
             $result['native_window_status']=$this->copyNativeWindows($sourceRoot,$destinationRoot,$id,$snapshot,$reserve);

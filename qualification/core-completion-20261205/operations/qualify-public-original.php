@@ -117,6 +117,19 @@ try{
     config(['pi.document_evidence.qualification_scheduled'=>false]);
     $q=$with($root.'/archive',fn($reserve)=>$service->copyDocument($pilot,$root.'/archive',$qualifiedId,$reserve));
     $id=$q['bundle_id'];$out['qualified_bundle_id']=$id;$out['qualification']=$q['qualification'];
+    // A real additional bounded ClamAV scan on these same retained bytes.
+    // It does not manufacture an expired original timestamp or reparse native/OCR.
+    $beforeManifest=file_get_contents($root.'/archive/'.$id.'/bundle.json');
+    $renewed=$with($root.'/archive',fn($reserve)=>$service->renewRetainedScan($root.'/archive',$id,$bindings[0],$bindings[1],$reserve,true));
+    $recent=$with($root.'/archive',fn($reserve)=>$service->renewRetainedScan($root.'/archive',$id,$bindings[0],$bindings[1],$reserve));
+    $renewal=$service->inspectDocument($root.'/archive',$id)['security_scan_renewal']??[];
+    if($renewed['action']!=='IMMUTABLE_SCAN_RENEWED_NO_EXTRACTION'||$recent['action']!=='RECENT_SCAN_REUSED_NO_EXECUTION'
+        ||count($renewal['records']??[])!==1||file_get_contents($root.'/archive/'.$id.'/bundle.json')!==$beforeManifest
+        ||$service->inspectDocument($root.'/archive',$id)['qualification']!==$q['qualification'])
+        throw new RuntimeException('QA_IMMUTABLE_SCAN_RENEWAL_HOLD');
+    $out['immutable_scan_renewal']=['state'=>'REAL_CLAMAV_RENEWAL_PRESERVED_QUALIFICATION',
+        'receipt'=>$renewal,'recent_scan_action'=>$recent['action'],'native_reparsed'=>false,
+        'original_timestamp_mutated'=>false,'stale_schedule_simulation'=>'SEPARATE_POSIX_FEATURE_CONTROL'];
     if(($q['qualification']['extractor_scope']??null)==='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK'){
         $out['native_prefix_state']='RETAINED_BOUNDED_PREFIX_ONLY';
         $prefix=$id;$native=$service->nativeWindowStatus($root.'/archive',$prefix);
@@ -138,6 +151,7 @@ try{
         $restored=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$prefix,$reserve));
         $again=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$prefix,$reserve));
         foreach([$b,$restored,$again] as $copy){
+            if(($copy['security_scan_renewal']??null)!==$renewal)throw new RuntimeException('QA_SCAN_RENEWAL_RESTORE_HOLD');
             $v=$copy['native_window_status']??[];
             if(($v['native_observed_pages']??null)!==60||($v['windows']??null)!==$w2['windows']
                 ||($v['predecessor_sha256']??null)!==$w2['predecessor_sha256'])
@@ -229,6 +243,7 @@ try{
     $b=$with($root.'/backup',fn($reserve)=>$service->copyDocument($root.'/archive',$root.'/backup',$id,$reserve));
     $c=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$id,$reserve));
     if($b['bundle_id']!==$id||$c['bundle_id']!==$id||$c['qualification']!==$q['qualification']
+        ||($b['security_scan_renewal']??null)!==$renewal||($c['security_scan_renewal']??null)!==$renewal
         ||hash_file('sha256',$root.'/restore/'.$id.'/source.pdf')!==$sha)
         throw new RuntimeException('QA_QUALIFICATION_RESTORE_HOLD');
     $with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/archive',$root.'/restore',$firstId,$reserve));

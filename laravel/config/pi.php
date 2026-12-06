@@ -24,6 +24,8 @@ return [
         'native_window_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_AUTO_ADMIT',false),
         'qualification_scheduled'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_SCHEDULED',false),
         'qualification_worker_approved'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_WORKER_APPROVED',false),
+        // Reuse the approved qualification scanner and exact tenant; no default activation.
+        'scan_renewal_enabled'=>env('PI_DOCUMENT_EVIDENCE_SCAN_RENEWAL_ENABLED',false),
         'qualification_tenant'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_TENANT'),
         // Explicit approved seed scope, disabled by default. Latest verified receipt only.
         'retention_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_RETENTION_AUTO_ADMIT',false),
