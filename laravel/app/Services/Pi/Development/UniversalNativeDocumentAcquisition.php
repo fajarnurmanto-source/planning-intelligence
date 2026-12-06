@@ -49,10 +49,12 @@ final class UniversalNativeDocumentAcquisition
      * within an explicitly supplied budget. Nonblank hybrid pages require explicit selection.
      */
     public function pdfPages(string $id,string $path,string $sha,int $pages,int $first,int $last,
-        int $ocrBudget=0,array $additionalVisualPages=[],bool $probeImages=false,bool $autoOrientation=false):\Generator
+        int $ocrBudget=0,array $additionalVisualPages=[],bool $probeImages=false,bool $autoOrientation=false,array $nativeTablePages=[]):\Generator
     {
         $sha=strtoupper($sha);
         $this->pdfWindowContract($pages,$first,$last,$ocrBudget,$additionalVisualPages);
+        $this->pdfWindowContract($pages,$first,$last,0,$nativeTablePages);
+        if(count($nativeTablePages)>4)throw new RuntimeException('PI_NATIVE_GRID_BUDGET_HOLD');
         if(!is_file($path)||is_link($path)||strtolower(pathinfo($path,PATHINFO_EXTENSION))!=='pdf'
             ||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||strtoupper((string)hash_file('sha256',$path))!==$sha)
             throw new RuntimeException('PI_NATIVE_WINDOW_SOURCE_HOLD');
@@ -70,6 +72,15 @@ final class UniversalNativeDocumentAcquisition
             $receipt['image_probe_page']=array_values(array_filter($probe['pages'],static fn($p)=>$p['page']===$receipt['page']))[0]??null;
             $receipt['visual_selection_basis']=in_array($receipt['page'],$additionalVisualPages,true)?'EXPLICIT':
                 (in_array($receipt['page'],$auto,true)?'SUBSTANTIAL_IMAGE_OBJECT_SIGNAL':'NATIVE_ROUTE');
+            if(in_array($receipt['page'],$nativeTablePages,true)){
+                $p=$inventory['pages'][$receipt['page']-$first]??null;
+                if(($inventory['state']??null)==='CANDIDATE_ONLY'&&($p['state']??null)==='GEOMETRY_CANDIDATE'){
+                    $one=array_replace($inventory,['pages'=>[$p],'physical_pages'=>1,'word_count'=>count($p['words']),
+                        'first_page'=>$p['page'],'last_page'=>$p['page']]);
+                    $receipt['native_table']=$visual->readNativeGrid($path,$sha,$pages,$one);
+                }else $receipt['native_table']=['state'=>'HOLD','reason'=>'NATIVE_GEOMETRY_NOT_QUALIFIED',
+                    'page'=>$receipt['page'],'source_sha256'=>$sha,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            }
             yield $receipt;
         }
     }

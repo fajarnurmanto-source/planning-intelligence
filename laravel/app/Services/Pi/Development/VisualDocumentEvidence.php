@@ -40,6 +40,83 @@ final class VisualDocumentEvidence
         return null;
     }
 
+    /**
+     * Native-text table route. Call only from an explicitly selected page in
+     * an approved isolated worker. Uses the existing renderer and grid adapter;
+     * no Tesseract dependency or OCR substitution for native text.
+     */
+    public function readNativeGrid(string $path,string $sha,int $pages,array $native):array
+    {
+        $p=$native['pages'][0]??null;$page=$p['page']??null;
+        if(!is_int($page)||$page<1||$page>$pages||$pages>10000
+            ||($native['schema']??null)!=='PI_PDF_COORDINATE_V1'||($native['source_sha256']??null)!==$sha
+            ||($native['document_physical_pages']??null)!==$pages||count($native['pages']??[])!==1
+            ||($native['state']??null)!=='CANDIDATE_ONLY'||($p['state']??null)!=='GEOMETRY_CANDIDATE'
+            ||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||!is_file($path)||is_link($path)
+            ||strtolower(pathinfo($path,PATHINFO_EXTENSION))!=='pdf'||filesize($path)>80*1024*1024
+            ||strtoupper(hash_file('sha256',$path))!==$sha)
+            throw new RuntimeException('PI_NATIVE_GRID_SOURCE_HOLD');
+        $hold=static fn($reason)=>['state'=>'HOLD','reason'=>$reason,'source_sha256'=>$sha,'page'=>$page,
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $source=realpath($path);
+        $renderer=$this->executable('pdftoppm');$info=$this->executable('pdfinfo');$python=$this->executable('python');
+        $adapter=dirname(__DIR__,5).DIRECTORY_SEPARATOR.'scripts'.DIRECTORY_SEPARATOR.'pi-raster-grid.py';
+        if(!$source||!$renderer||!$info||!$python||!is_file($adapter)||is_link($adapter))
+            return $hold('GRID_ENGINE_UNAVAILABLE');
+        $work=rtrim(sys_get_temp_dir(),DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'pi-native-grid-'.bin2hex(random_bytes(16));
+        if(!mkdir($work,0700))throw new RuntimeException('PI_NATIVE_GRID_TEMP_HOLD');
+        $raster=$work.DIRECTORY_SEPARATOR.'page.png';$cleaned=$work.DIRECTORY_SEPARATOR.'grid-cleaned.png';
+        try{
+            $boxInfo=$this->run([$info,'-f',(string)$page,'-l',(string)$page,'-box',$source],20,65536);
+            if(!self::nativeFrameMatches($boxInfo,$page,$pages,(float)$p['width'],(float)$p['height']))
+                return $hold('NATIVE_MEDIA_CROP_ROTATION_HOLD');
+            // No output path inside the restricted PDF worker; binary stdout only.
+            $raw=$this->run([$renderer,'-f',(string)$page,'-l',(string)$page,'-scale-to','1600','-singlefile','-png',$source],45,self::MAX_IMAGE_BYTES);
+            if(file_put_contents($raster,$raw,LOCK_EX)!==strlen($raw))throw new RuntimeException('PI_NATIVE_GRID_WRITE_HOLD');
+            unset($raw);
+            [$width,$height]=$this->imageDimensions($raster,'png');
+            $rasterSha=strtoupper(hash_file('sha256',$raster));
+            if(abs($width/$height-$p['width']/$p['height'])>0.015)return $hold('NATIVE_RENDER_FRAME_HOLD');
+            try{$grid=json_decode($this->run([$python,$adapter,$raster,$rasterSha,$cleaned],30,262144),true,32,JSON_THROW_ON_ERROR);}
+            catch(\JsonException){return $hold('GRID_ENGINE_FORMAT_HOLD');}
+            if(!is_array($grid)||($grid['state']??null)!=='CLOSED_RECTANGULAR_GRID_CANDIDATE')return $hold('GRID_STRUCTURE_HOLD');
+            if(($grid['raster_sha256']??null)!==$rasterSha||($grid['width']??null)!==$width||($grid['height']??null)!==$height
+                ||$this->imageDimensions($cleaned,'png')!==[$width,$height]
+                ||($grid['ocr_input_raster_sha256']??null)!==strtoupper(hash_file('sha256',$cleaned))
+                ||strtoupper(hash_file('sha256',$raster))!==$rasterSha)
+                throw new RuntimeException('PI_NATIVE_GRID_DERIVATIVE_PIN_HOLD');
+            $frame=['source_sha256'=>$sha,'raster_sha256'=>$rasterSha,'page'=>$page,'rotation'=>0,'origin'=>[0,0],
+                'media_crop_equal'=>true,'size'=>[$width,$height],'native_size'=>[$p['width'],$p['height']]];
+            $result=(new NativeRasterPlanningEvidence)->reconstruct($native,$grid,$frame);
+            return ['state'=>$result['state'],'reason'=>$result['semantic']['reason'],'source_sha256'=>$sha,'page'=>$page,
+                'grid'=>$grid,'frame'=>$frame,'result'=>$result,'native'=>$native,
+                'box_info_sha256'=>strtoupper(hash('sha256',$boxInfo)),
+                'ocr_used'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        }catch(RuntimeException $e){
+            if(in_array($e->getMessage(),['PI_VISUAL_PROCESS_EXIT_HOLD','PI_VISUAL_PROCESS_TIMEOUT_HOLD','PI_VISUAL_OUTPUT_LIMIT_HOLD','PI_VISUAL_STDERR_LIMIT_HOLD'],true))
+                return $hold('GRID_ENGINE_EXECUTION_HOLD');
+            throw $e;
+        }finally{
+            foreach([$raster,$cleaned] as $f)if(is_file($f)&&!is_link($f))unlink($f);
+            rmdir($work);
+            if(!is_file($source)||strtoupper(hash_file('sha256',$source))!==$sha)
+                throw new RuntimeException('PI_NATIVE_GRID_SOURCE_DRIFT_HOLD');
+        }
+    }
+
+    /** Only unrotated, origin-zero, equal media/crop boxes; no guessed transform. */
+    public static function nativeFrameMatches(string $raw,int $page,int $pages,float $width,float $height):bool
+    {
+        if(strlen($raw)>65536||$page<1||$page>$pages||!is_finite($width)||!is_finite($height)||$width<=0||$height<=0
+            ||preg_match_all('/^Pages:\h+(\d+)\h*$/m',$raw,$a)!==1||(int)$a[1][0]!==$pages
+            ||preg_match_all('/^Page\h+'.preg_quote((string)$page,'/').'\h+rot:\h+(-?\d+)\h*$/m',$raw,$a)!==1||(int)$a[1][0]!==0)return false;
+        foreach(['MediaBox','CropBox'] as $box){
+            if(preg_match_all('/^Page\h+'.preg_quote((string)$page,'/').'\h+'. $box.':\h+(-?\d+(?:\.\d+)?)\h+(-?\d+(?:\.\d+)?)\h+(-?\d+(?:\.\d+)?)\h+(-?\d+(?:\.\d+)?)\h*$/m',$raw,$a)!==1)return false;
+            if((float)$a[1][0]!==0.0||(float)$a[2][0]!==0.0||abs((float)$a[3][0]-$width)>0.011||abs((float)$a[4][0]-$height)>0.011)return false;
+        }
+        return true;
+    }
+
     public function read(string $path,string $sha,?int $page=null,?int $documentPages=null,bool $autoOrientation=false,bool $detectGrid=false,bool $cellView=false,string $cellProfile='GRID_CLEANED_DEFAULT'):array
     {
         if(!in_array($cellProfile,['GRID_CLEANED_DEFAULT','ORIGINAL_GRAYSCALE'],true)||($cellProfile!=='GRID_CLEANED_DEFAULT'&&!$cellView)||($cellView&&!$detectGrid))

@@ -35,6 +35,16 @@ final class VisualEngineBindingTest extends TestCase
         $this->resolve(new VisualDocumentEvidence(['tesseract'=>__DIR__.'/missing-tesseract.exe']),'tesseract');
     }
 
+    public function test_native_frame_requires_exact_page_count_rotation_and_media_crop_origin():void
+    {
+        $raw="Pages: 124\nPage 101 rot: 0\nPage 101 MediaBox: 0.00 0.00 935.52 609.60\nPage 101 CropBox: 0.00 0.00 935.52 609.60\n";
+        self::assertTrue(VisualDocumentEvidence::nativeFrameMatches($raw,101,124,935.52,609.6));
+        foreach([str_replace('rot: 0','rot: 90',$raw),str_replace('Pages: 124','Pages: 123',$raw),
+            str_replace('CropBox: 0.00','CropBox: 1.00',$raw),str_replace('609.60','609.70',$raw),
+            $raw."Page 101 rot: 0\n"] as $bad)
+            self::assertFalse(VisualDocumentEvidence::nativeFrameMatches($bad,101,124,935.52,609.6));
+    }
+
     public function test_environment_absolute_binding_is_supported_without_constructor_change():void
     {
         $old=getenv('PI_VISUAL_PDFTOPPM');

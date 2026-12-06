@@ -58,14 +58,11 @@ jobs:
             sed "s/ pdftotext \"\$@\"$/ $tool \"\$@\"/" "$bin/pdftotext" > "$bin/$tool"
             chmod 755 "$bin/$tool"
           done
-          pdf="$PI_DLH_INPUT/DLH-RENSTRA.pdf"
-          pdfinfo -f 101 -l 101 -box "$pdf" > qualification/dlh-planning-20261206/renstra-page101-boxes.txt
-          pdftoppm -f 101 -l 101 -scale-to 1600 -singlefile -png "$pdf" > qualification/dlh-planning-20261206/renstra-page101.png
           if ! /usr/bin/python3 -c 'import cv2,numpy'; then
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends python3-opencv
           fi
-          /usr/bin/python3 scripts/pi-raster-grid.py qualification/dlh-planning-20261206/renstra-page101.png 77FB834241951D9DF4750380C750F72D2CF0EEA9AD5EB561197017391C757929 "$RUNNER_TEMP/pi-grid-clean.png" > qualification/dlh-planning-20261206/grid-receipt.json
+          export PI_VISUAL_PYTHON=/usr/bin/python3
           php -d memory_limit=768M qualification/dlh-planning-20261206/native-grid.php
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -73,10 +70,7 @@ jobs:
           name: pi-dlh-planning-receipts
           path: |
             qualification/dlh-planning-20261206/acquisition-receipt.json
-            qualification/dlh-planning-20261206/grid-receipt.json
             qualification/dlh-planning-20261206/native-grid-receipt.json
             qualification/dlh-planning-20261206/native-grid-inventory.json
-            qualification/dlh-planning-20261206/renstra-page101.png
-            qualification/dlh-planning-20261206/renstra-page101-boxes.txt
           retention-days: 7
           if-no-files-found: warn
