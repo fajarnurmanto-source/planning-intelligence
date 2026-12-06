@@ -213,7 +213,7 @@
     "archive_capacity": "HOSTED_CAPACITY_CONTROLS_PASS_OWNER_POLICY_OPEN",
     "archive_real_html": "PASS_HOSTED_SUMEDANG_AND_METRO_RECONFIRMED",
     "archive_capacity_observation": "PASS_ALL_ARCHIVE_READ_PATHS_NO_CREATION_HOSTED_OWNER_POLICY_OPEN",
-    "owner_package_scope": "ACTUAL_READ_ONLY_OWNER49_OF49_RECONCILED_PREVIOUS48_RECEIPT_RETAINED",
+    "owner_package_scope": "CURRENT50_SOURCE_PINS_PREPARED_PRIOR49_OWNER_RECEIPT_HISTORICAL",
     "m04_provincial_period_semantics": "PASS_SELECTED_REAL_JATENG_44_OF_44_ORIGINAL_HASH_MATCH",
     "owner_package_staging": "PASS_49_FILE_SOURCE_28265661_HOSTED_BOTH_OS",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
@@ -223,7 +223,8 @@
     "owner_visual_dependency_security": "HOSTED_LINUX_MAINTAINED_BACKPORT6_OF6_PASS_WINDOWS_WORKER_AND_FULL_SECURITY_HOLD",
     "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR",
     "dlh_native_raster_selected_scope": "PASS_47607913379_AND47607913314",
-    "public_official_internal_use": "ACTIVE_OWNER_MANDATE_QUALIFICATION_ONLY_PROTECTED_INTEGRATION_OPEN"
+    "public_official_internal_use": "ACTIVE_OWNER_MANDATE_QUALIFICATION_ONLY_PROTECTED_INTEGRATION_OPEN",
+    "native_raster_route": "SOURCE_INTEGRATED_PENDING_ACTUAL_QUALIFICATION"
   },
   "next_critical_path": [
     "Integrate the qualified native-raster composition and public official internal-use policy into a single reconciled document package and verify the changed protected scope; no new standalone engine.",
@@ -958,6 +959,1790 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
+    "source_candidate": "27e4a79ef80acc2206156fd42decf2127f30bb09",
+    "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+    "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+    "m01_overlay_files": 18,
+    "method": "EXACT_GIT_TREE_BLOB_DELTA_AGAINST_RECORDED_PRE_M01_SOURCE_AND_EXPLICIT_M01_OVERLAY",
+    "counts": {
+      "total": 50,
+      "known_m01_source_matches": 11,
+      "reconcile_replacement": 15,
+      "reconcile_addition": 22,
+      "security_lock_verification": 2,
+      "inherited_pre_m01_undeployed": 19
+    },
+    "entries": [
+      {
+        "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "e22cd83b770ab722dbe3cb846f463001a6d77a2a",
+        "target_bytes": 13944,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Http/Controllers/Api/R106NativeAnnexController.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "03194d51456e1798931184c43a3578563cf4dc90",
+        "target_git_blob": "11c2067cadf9e6116f130d8919b31f19a73e80f3",
+        "target_bytes": 4574,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Jobs/Pi/DiscoverOfficialPublications.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "3f6da438a560a525a4c70eb09e5ac8fd8c3725ea",
+        "target_git_blob": "3f6da438a560a525a4c70eb09e5ac8fd8c3725ea",
+        "target_bytes": 1012,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceBenchmark.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "73c2d2daffd1eacff0531e5fc7e4e72ca4f277be",
+        "target_git_blob": "a02d4fff248b995f60185e7a0b56cc949bb5a986",
+        "target_bytes": 8285,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "0b0ab265c97a68b8c6f425e42bc55601ed99519e",
+        "target_git_blob": "4aaf6ae837beafe17c0ebc59c18c3ef68e235831",
+        "target_bytes": 34690,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "3008a146f6472b91a1b3318028748f54a8091ddf",
+        "target_bytes": 18188,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/FullDocumentInventory.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "f54327d38c0d8408a3ae65daffcc1b4ad41714c3",
+        "target_git_blob": "c9b1887728adeebda8868aebd13127860c504edf",
+        "target_bytes": 8329,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php",
+        "baseline_reference": "1f0620fbf0c2571a6b8aa13fe5a719c0ca8da24b",
+        "baseline_git_blob": "3208874fc086596802fdc8421080f29e43e20e52",
+        "target_git_blob": "94c7cb9a8b9c59157785e36346a6c3b57e260bc2",
+        "target_bytes": 16736,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "R107_CRLF_SHA256_MATCH_OWNER_REPORTED",
+        "prior_assumed_baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "prior_assumed_baseline_git_blob": "3652edf8b72ed90b45e5f15f9810c3691b5e326e",
+        "owner_observed_sha256": "4721CEA65C4F66097B5991D289C92D5F28542AF3BAB89A8D1841C0CA8BB0B043"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/OfficeDocumentEvidence.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "bed4c171f92e9ac52a47d4344d2f88600d40536c",
+        "target_git_blob": "5080eefa85a765aedc1498ae4973e254ddfc39eb",
+        "target_bytes": 19085,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PdfCoordinateEvidence.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "46b0da3ab1cf4928cae9cfa7a1d6744ed74438bd",
+        "target_bytes": 13778,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PdfCrossPageContinuation.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "3f1fb88c5934f54f9dc64c98bb88bb4a476ee2c7",
+        "target_bytes": 16015,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PdfNumberedTableGeometry.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "6e3469d7821970f5fedfc71b7342dbd5c624cc54",
+        "target_bytes": 6840,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PdfVectorGridEvidence.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "15838b25542cfcd93f3306a00dfd39e43289b33b",
+        "target_bytes": 6036,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PdfVectorTableGeometry.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "0abefef4a909c8691b8d0f5c2d50150a3554e140",
+        "target_bytes": 18404,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PlanningColumnRecovery.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "1b6d1c2d49d04b84c6e3cd9308a30df1f2048b02",
+        "target_bytes": 5619,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PlanningEvidenceSelfReview.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "6cbc6dea44c80bcdf92163dcac9158f26c26cec0",
+        "target_bytes": 2676,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "a47457404f7808c27d795027a9640a9cc191a468",
+        "target_git_blob": "752e56eb2fe6116d1b469074b7ce27f151358f01",
+        "target_bytes": 48284,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PlanningIntegratedEvidence.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "6512e974beca7910e93213410196bf8fc6fe378a",
+        "target_bytes": 7613,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "ca8ea868c93c97239392b2ad17172d38707c2703",
+        "target_bytes": 14189,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/PlanningNumberedColumnRecovery.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "d8647d337fb3a6d995fe4f8d0046a3400cff3ad1",
+        "target_bytes": 6148,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/StructuredDocumentEvidence.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "3970646e00aca8fb5fe2463b6858862d5bf36332",
+        "target_bytes": 7256,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/UniversalAcquisitionRecovery.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "294ed8872e150080d622f0847f8a82f3b77eaf48",
+        "target_bytes": 3091,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "38c08ca28b70fc2c7768f250d27add06ee36010c",
+        "target_bytes": 14887,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/UniversalStructuredAcquisition.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "2ed6580bdf232bada0a714f199b8c4dd41cda36b",
+        "target_bytes": 17262,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "138abbdaf778df53565d00e6300ed472f8d83451",
+        "target_bytes": 33675,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Discovery/OfficialIndexParser.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "4661c9a083dca71d48d9b2facddc5f0061ed46cd",
+        "target_git_blob": "4661c9a083dca71d48d9b2facddc5f0061ed46cd",
+        "target_bytes": 18510,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Discovery/OfficialSourceRegistry.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "86d89607c35a38562e3a78e733daee45c1fad8a0",
+        "target_git_blob": "86d89607c35a38562e3a78e733daee45c1fad8a0",
+        "target_bytes": 38583,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
+        "target_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
+        "target_bytes": 4187,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Discovery/PublicationDiscoveryService.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "dded5c32f6e39d725849615a24d3ac47cf1a2ea9",
+        "target_git_blob": "dded5c32f6e39d725849615a24d3ac47cf1a2ea9",
+        "target_bytes": 17108,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Discovery/PublicationFrontier.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "49e94a36eae73cc1c30a65aa77ff74fa98906d43",
+        "target_git_blob": "49e94a36eae73cc1c30a65aa77ff74fa98906d43",
+        "target_bytes": 6212,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Discovery/PublicationIdentityHints.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "16f88d342d41d66b15ecab1bed436923d9803750",
+        "target_git_blob": "9cb1593e02674d8ec17f66ba8ac0b9d5904ad6c0",
+        "target_bytes": 17917,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Discovery/SecurePublicationHttp.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "17196cb032aa794c6b456f291c035ce3cade87e5",
+        "target_git_blob": "17196cb032aa794c6b456f291c035ce3cade87e5",
+        "target_bytes": 7649,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/composer.json",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+        "target_git_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+        "target_bytes": 2941,
+        "source_change": "VERIFY_EXACT_SECURITY_LOCK_NO_AUTOMATIC_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/composer.lock",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "640cd09c4d3594083fc4319f6e12c29260b340ba",
+        "target_git_blob": "6a63e13021a0ae46aa70c8356e268cc819618a8f",
+        "target_bytes": 349682,
+        "source_change": "VERIFY_EXACT_SECURITY_LOCK_NO_AUTOMATIC_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/config/pi.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
+        "target_git_blob": "c1686d4a78fe11adca809efad7563b65a14a513e",
+        "target_bytes": 3527,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/config/pi_discovery.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "87f7b0aec89e258afbbe6d0c8e70f1806dd7340a",
+        "target_git_blob": "87f7b0aec89e258afbbe6d0c8e70f1806dd7340a",
+        "target_bytes": 355,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/public/development-case-r85.css",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "0020028cf7e5f898f3e3049dd5dbe305c2b0a3fd",
+        "target_git_blob": "942f6555cb3b4d0794d50615d61b4d997c7f6f8b",
+        "target_bytes": 8058,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/public/development-case-r85.js",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "2aa4cd7ca93d95897bc20464ea5fcad097494490",
+        "target_git_blob": "952f61b61bf1ccf246f0fc4121b63f678131bbaf",
+        "target_bytes": 20254,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/public/document-evidence-archive.js",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "a93be9a2e17dfa11489a4e82f6ec609ab94a5be0",
+        "target_bytes": 2620,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/public/native-annex-r106.js",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "bb33154992ff5a917f19f612b3817fd0adff3f00",
+        "target_git_blob": "a5c40904111777b4c742ebc28e4e27cd35947034",
+        "target_bytes": 11143,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/public/regulatory-sources-r70b.html",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "94e4cad40635b6512a90c0766b721b67f156ebd9",
+        "target_git_blob": "52beaab276063859bff983250c576eb8e2fc08a8",
+        "target_bytes": 8295,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/resources/pi/core-w1-public-corpus.json",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "8a1dd036c6b60bdb7327e8b02abb55b7a7cfee8d",
+        "target_bytes": 3070,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/resources/pi/publication-obligation-registry.json",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "049ab8fbca5f982662b0f91196f4789093240bb2",
+        "target_git_blob": "049ab8fbca5f982662b0f91196f4789093240bb2",
+        "target_bytes": 9044,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/resources/pi/publication-source-candidates.json",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "0c987dd0f830c47f3953666027d987644084d6f1",
+        "target_git_blob": "0c987dd0f830c47f3953666027d987644084d6f1",
+        "target_bytes": 69783,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/routes/console.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "abf1ab54de0341966c1d151a7a4c824957d7e015",
+        "target_git_blob": "abf1ab54de0341966c1d151a7a4c824957d7e015",
+        "target_bytes": 18161,
+        "source_change": "M01_APPLIED_SOURCE_MATCH_EXPECTED",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/routes/web.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "e9ad856242df20f2e7021748d67eb34f0cec5ba6",
+        "target_git_blob": "e15d7d2c74ad483455eda8df37e464d8768f1e66",
+        "target_bytes": 11275,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "scripts/pi-raster-cell-ocr.py",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "5f3148dd47aefcbb032ad2b7e47741d6835283f0",
+        "target_bytes": 3719,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "scripts/pi-raster-grid.py",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "05bc65fcfcbd8c789f9575f5192c73dab518b05d",
+        "target_bytes": 7409,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      },
+      {
+        "path": "laravel/public/regulatory-sources-r70b.css",
+        "baseline_reference": "8777657683adb5651af0f989add240270dd3ae93",
+        "baseline_git_blob": "b44a798f0a55fac5f49baecf6006729374bc6556",
+        "target_git_blob": "7bdb1b307674ee848268abfab0257334c18a0571",
+        "target_bytes": 4328,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "PENDING_READ_ONLY_49TH_FILE_CHECK"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/NativeRasterPlanningEvidence.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "72e1b86d4e22f8ccf5dd6e8a8fdd8c51b491fb41",
+        "target_bytes": 14310,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      }
+    ],
+    "security_owner_expected": {
+      "composer_json_sha256": "9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98",
+      "composer_lock_sha256": "0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4",
+      "framework": "13.44.1",
+      "state": "OWNER_REPORTED_PREVIOUS_ACCEPTANCE_RECHECK_REQUIRED"
+    },
+    "scope_limit": "Source census only; Git blob identity is not owner SHA256 or complete owner runtime parity. Includes inherited source differences outside 18 applied M01 files, not deployment allowlist. Excludes data, env, DB, credentials, launcher, vendor, logs, tests and QA-only scripts. Actual observed owner baseline, source path dependency review, rights/security, protected staging, rollback and explicit approval required.",
+    "owner_runtime": "HISTORICAL49_OBSERVATION_RETAINED_CURRENT50_NOT_OBSERVED",
+    "deployment": "NOT_AUTHORIZED",
+    "preflight": {
+      "script": "scripts/pi-document-package-parity-readonly.py",
+      "mode": "READ_ONLY_NON_ATOMIC",
+      "candidate_pin_check": "PASS_LINUX_WINDOWS_47484772008",
+      "owner_parity": "NOT_EXECUTED",
+      "security_boundary": "Exact owner SHA256 and target bytes independently compared; current target Laravel13.44.1, Symfony http-foundation/http-kernel/mailer/routing8.1.12; prior security reference fetch unavailable; no lock replacement or assumed owner equality.",
+      "receipt": {
+        "source": "fb980bb1c561d0e46214a8369e988781dec937a0",
+        "run": 47484772008,
+        "state": "SUCCESS",
+        "linux": {
+          "tests": 288,
+          "assertions": 2116
+        },
+        "windows": {
+          "tests": 288,
+          "assertions": 2109,
+          "skipped": 1
+        },
+        "candidate_scope": 48,
+        "pin_check": "MATCH_BOTH_OS",
+        "self_test": "PASS_BOTH_OS",
+        "owner_runtime": "NOT_ACCESSED"
+      },
+      "latest_owner_observation": {
+        "source": "5cbc646476de29e4d443d28e1437fac39393814f",
+        "state": "RECORDED_SCOPE_OBSERVED",
+        "receipt": "qualification/core-completion-20261205/operations/owner-parity49.json",
+        "scope": 49,
+        "additions": 21,
+        "replacements": 15,
+        "target_matches": 11,
+        "security_matches": 2,
+        "unknown_drift": 0,
+        "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_APPROVED_WRITES"
+      },
+      "current_candidate_pin_check": "PENDING_CURRENT50"
+    },
+    "rehearsal": {
+      "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
+      "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover.",
+      "receipt": {
+        "source": "c06b02c9372b45fa63538945e92de9a5ff33274f",
+        "run": 47485235093,
+        "state": "PASS_LINUX_WINDOWS",
+        "scope_files": 48,
+        "staged_files": 35,
+        "staged_bytes": 419635,
+        "rollback_after_writes": [
+          1,
+          17,
+          35
+        ],
+        "protected_sentinels": 7,
+        "composer_json_recorded_match": true,
+        "composer_lock_recorded_match": true,
+        "owner_current": "NOT_OBSERVED",
+        "owner_staging": "NOT_PERFORMED",
+        "deployment": "NOT_AUTHORIZED"
+      },
+      "interruption_candidate": "ACTUAL_CHILD_EXIT_BEFORE_REPLACE_AFTER_REPLACE_AFTER_APPLIED_PENDING_CI",
+      "interruption_receipt": {
+        "source": "06c7808783df8af1031d2f3b266122005a1db13f",
+        "run": 47485860434,
+        "state": "PASS_LINUX_WINDOWS",
+        "scope_files": 48,
+        "staged_files": 35,
+        "child_exit": 73,
+        "cases": [
+          {
+            "after_intent": 1,
+            "phase": "BEFORE_REPLACE"
+          },
+          {
+            "after_intent": 17,
+            "phase": "AFTER_REPLACE"
+          },
+          {
+            "after_intent": 35,
+            "phase": "AFTER_APPLIED"
+          }
+        ],
+        "restoration": "EXACT_INITIAL_INVENTORY",
+        "power_loss_owner": "NOT_ASSESSED"
+      },
+      "latest_receipt": {
+        "source": "ee1234c6c7c325551ed25707ddf10c301794b049",
+        "run": 47490033012,
+        "state": "PASS",
+        "linux": {
+          "tests": 292,
+          "assertions": 2151
+        },
+        "windows": {
+          "tests": 292,
+          "assertions": 2144,
+          "skipped": 1
+        },
+        "staging": "PASS_BOTH_OS",
+        "browser": {
+          "run": 47490032993,
+          "state": "WORKFLOW_SUCCESS_DETAILS_NOT_RETRIEVED"
+        },
+        "positive_cross_document_api": "NOT_YET_QUALIFIED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "corrected_predecessor_receipt": {
+        "source": "5e7ca6011f65e5826a04b18bbd03942919be9f1f",
+        "run": 47491388725,
+        "state": "PASS",
+        "linux": {
+          "tests": 293,
+          "assertions": 2170
+        },
+        "windows": {
+          "tests": 293,
+          "assertions": 2163,
+          "skipped": 1
+        },
+        "staging": "PASS_CORRECTED_R107_PREDECESSOR_BOTH_OS",
+        "synthetic_archive_positive": "PASS",
+        "real_cross_document_positive": "OPEN"
+      },
+      "current_document_package": {
+        "run": 47532495773,
+        "state": "PASS_BOTH_OS",
+        "source": "4570ee405cdbd4361025169dc68516812c6fdcdf",
+        "scope_files": 49,
+        "staged_files": 36,
+        "rollback": "PASS_FIRST_MID_FINAL",
+        "interrupted_child_recovery": "PASS_DISPOSABLE_CHILD_EXIT_ONLY",
+        "owner_writes": "NONE"
+      }
+    },
+    "target_scope_revision": "50_FILE_NATIVE_RASTER_ROUTE_CANDIDATE_PENDING_QUALIFICATION",
+    "owner_preflight_receipt": {
+      "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
+      "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
+      "scope": 48,
+      "counts": {
+        "ADDITION_CANDIDATE": 21,
+        "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 13,
+        "TARGET_MATCH": 11,
+        "LOCAL_DRIFT_HOLD": 1,
+        "SECURITY_TARGET_AND_RECORDED_MATCH": 2
+      },
+      "drift": {
+        "path": "laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php",
+        "observed_hash": "NOT_REPORTED",
+        "recorded_baseline_blob": "3652edf8b72ed90b45e5f15f9810c3691b5e326e",
+        "target_blob": "94c7cb9a8b9c59157785e36346a6c3b57e260bc2",
+        "prior_accepted_r107_source": "1f0620fbf0c2571a6b8aa13fe5a719c0ca8da24b",
+        "prior_r107_blob": "3208874fc086596802fdc8421080f29e43e20e52",
+        "root_cause": "UNCONFIRMED_PENDING_EXACT_OWNER_FINGERPRINT"
+      },
+      "parity_exit": 3,
+      "listener_8820": "NOT_FOUND_AT_OBSERVATION",
+      "visual_probe_exit": 2,
+      "visual_probe": "NOT_EXECUTED_MISSING_PHP_ARGUMENT",
+      "owner_runtime_mutation": "NONE_REPORTED",
+      "owner_operational": "OPEN",
+      "drift_reconciliation": {
+        "state": "OWNER_REPORTED_SHA256_MATCH_PRIOR_DEPLOYED_R107_CRLF",
+        "path": "laravel/app/Services/Pi/Development/NativePdfAnnexIntelligence.php",
+        "observed_sha256": "4721CEA65C4F66097B5991D289C92D5F28542AF3BAB89A8D1841C0CA8BB0B043",
+        "reference_commit": "1f0620fbf0c2571a6b8aa13fe5a719c0ca8da24b",
+        "reference_git_blob": "3208874fc086596802fdc8421080f29e43e20e52",
+        "reference_lf_sha256": "E8BA433ADB6D2164C41902C4E06C13789609A6B2504F9D648710E7A439DD64AA",
+        "reference_crlf_sha256": "4721CEA65C4F66097B5991D289C92D5F28542AF3BAB89A8D1841C0CA8BB0B043",
+        "previous_assumed_baseline_blob": "3652edf8b72ed90b45e5f15f9810c3691b5e326e",
+        "root_cause": "MANIFEST_PREDECESSOR_MISIDENTIFIED_HISTORICAL_R107_OWNER_DEPLOYMENT",
+        "fingerprint_command": "SHA256_OBTAINED_BEFORE_POWERSHELL_PYTHON_MULTILINE_SYNTAX_ERROR",
+        "owner_direct_access": "NOT_AVAILABLE",
+        "reconciled_counts": {
+          "ADDITION_CANDIDATE": 21,
+          "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 14,
+          "TARGET_MATCH": 11,
+          "SECURITY_TARGET_AND_RECORDED_MATCH": 2,
+          "LOCAL_DRIFT_HOLD": 0
+        },
+        "scope": "Reconciliation of owner receipts, not simultaneous rescan or deployment. Revalidate before protected writes.",
+        "runtime_mutation": "NONE"
+      },
+      "visual_cli_receipt": {
+        "origin": "OWNER_CLI_RECEIPT_20261205",
+        "context": "CLI_ONLY_NOT_PROTECTED_WORKER",
+        "state": "DEPENDENCY_HOLD",
+        "exit": 3,
+        "python": {
+          "version": "3.14.7",
+          "sha256": "4942B86A6597E5AEE0128DAA00050ED79BC21F6E709A78EB19CBFEB0C2F39AC9",
+          "php_resolver": "UNAVAILABLE",
+          "path_alias": "WINDOWSAPPS_PYTHON3"
+        },
+        "php": {
+          "sha256": "AF0B3747753D2C1DB2C9709B10BF714F49820366810772BC417AEBD30CCAE8D9",
+          "autoload_sha256": "DE5508135F6ED4C1C9DE7B0AACBA909D65C50037E31ED5AAFD0C62DE4CA915D5"
+        },
+        "poppler": {
+          "version": "26.09.0",
+          "pdftoppm_sha256": "0C7853D56BC7A0679417B2F84D58608C1C381C4EC712B07C8E4E29D36582F67E",
+          "pdfimages_sha256": "BE80837821A99CBFCBB2F3FCF4F81D575993BFD09EA96DB4837067A204A23088",
+          "pdftotext_sha256": "EEDB0417A5A70EAE7901151CB1A8902D7890187C4BD0535CA54E2C3924584DB5",
+          "php_resolver": "MATCH_OBSERVED_CLI_ONLY"
+        },
+        "holds": [
+          "TESSERACT_NOT_ON_PATH",
+          "CV2_IMPORT_UNAVAILABLE",
+          "NUMPY_IMPORT_UNAVAILABLE",
+          "MODEL_INDS_ENG_OSD_NOT_OBSERVED",
+          "TSV_CONFIG_NOT_OBSERVED",
+          "PHP_PYTHON_RESOLVER_MISMATCH"
+        ],
+        "pillow": "12.3.0_IMPORTED_UNQUALIFIED",
+        "prior_isolated_qa": "qualification/core-completion-20261205/windows/probe-isolated-qa.json",
+        "reuse_plan": "Observe existing temporary QA Python3 alias, installed Tesseract and pinned tessdata, scoped PATH/TESSDATA_PREFIX restored after CLI probe; no global writes or installs. Prefer consistent observed WinGet Poppler 26.09; prior QA renderer differs, requalify affected raster scope before approval. Temporary QA not durable worker. Full binary/package security and durable protected binding still open.",
+        "owner_mutation": "NONE_REPORTED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "visual_qa_reuse_receipt": {
+        "origin": "OWNER_ISOLATED_CLI_RECEIPT_20261205",
+        "context": "ISOLATED_CLI_ONLY",
+        "state": "AVAILABLE_UNQUALIFIED",
+        "exit": 0,
+        "holds": [],
+        "binding": "PHP_PATH_BINDING_MATCH",
+        "qa_file_pins": "MATCH_OWNER_SCRIPT",
+        "python": "3.14.7",
+        "tesseract": "5.5.3.20260724",
+        "poppler": "26.09.0",
+        "packages": {
+          "opencv": "4.10.0.84",
+          "numpy": "2.3.5",
+          "pillow": "12.3.0"
+        },
+        "model_config_pins": "MATCH_OWNER_SCRIPT",
+        "worker": "NOT_ASSESSED",
+        "package_security": "NOT_ASSESSED",
+        "environment_restored": true,
+        "owner_mutation": "NONE_REPORTED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "visual_raster_receipt": {
+        "source": "e92c55c351fc9c164e1dd063ffcf35b22283f0cf",
+        "origin": "OWNER_ISOLATED_CLI_RECEIPT_20261205",
+        "scope": "ISOLATED_CLI_SELECTED_P83_ONLY",
+        "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+        "physical_page": 83,
+        "expected": 6,
+        "actual_count": 6,
+        "exact": 6,
+        "words": 207,
+        "mapped_words": 99,
+        "held_words": 108,
+        "raw_raster_sha256": "7B8017D585A796377E1FA3863BC40AF253C441A8C72C711DF2BB65E76390D4A6",
+        "renderer": "pdftoppm 26.09.0",
+        "state": "EXACT_SELECTED_SCOPE_PASS",
+        "environment_restored": true,
+        "owner_runtime_mutation": "NONE_REPORTED",
+        "worker": "NOT_ASSESSED",
+        "package_security": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "visual_security_review": {
+        "date": "2026-12-05",
+        "state": "SECURITY_HOLD_BEFORE_UNTRUSTED_PROTECTED_WORKER",
+        "method": "Bounded public upstream advisory review; not complete binary SBOM or patch-level assessment; no exploit testing.",
+        "findings": [
+          {
+            "component": "OpenCV 4.10.0 (headless wheel 4.10.0.84)",
+            "reference": "https://osv.dev/vulnerability/CVE-2025-53644",
+            "advisory": "CVE-2025-53644",
+            "upstream": "Affected 4.10.0/4.11.0, fixed 4.12.0 for this issue",
+            "app_scope": "Existing adapters call cv2.imdecode; PHP validates PNG/JPEG type/dimensions; upstream issue references bundled OpenJPEG. Exact wheel patch composition and decoder reachability not established. Do not certify existing wheel for untrusted inputs.",
+            "action": "Resolve maintained patched binary-only compatible candidate, check current advisories and bundled codecs, requalify changed raster scope. Later OpenCV advisories also require assessment."
+          },
+          {
+            "component": "OpenCV newer releases",
+            "reference": "https://osv.dev/vulnerability/CVE-2026-135290",
+            "advisory": "CVE-2026-135290",
+            "app_scope": "YAML parser not invoked by current raster adapters; affected upstream through 4.14.0. A version bump alone is not security acceptance."
+          },
+          {
+            "component": "Tesseract 5.5.3",
+            "reference": "https://github.com/tesseract-ocr/tesseract/security/advisories/GHSA-96jm-jc65-f968",
+            "advisory": "GHSA-96jm-jc65-f968",
+            "app_scope": "Crafted legacy traineddata; exact trusted ind/eng/osd models pinned in isolated QA; user model intake not supported. Installed binary patch provenance not verified.",
+            "action": "Approved immutable models/config, restricted model path and write ACL; verify patched distribution and dependencies; no arbitrary model uploads."
+          },
+          {
+            "component": "Pillow 12.3.0",
+            "reference": "https://osv.dev/vulnerability/DHI-dfrz-3ysd-cuer-ynrl",
+            "advisory": "DHI-dfrz-3ysd-cuer-ynrl",
+            "app_scope": "Reported bundled OpenJPEG issue affecting wheel version; OSV describes Linux installed wheel, exact Windows binary not verified. Current production raster adapters import cv2 and numpy, Pillow used by fixture generator only.",
+            "action": "Do not include Pillow as a required production raster dependency unless another verified runtime path needs it; retain QA lock as evidence; assess QA separately."
+          },
+          {
+            "component": "Poppler 26.09.0",
+            "reference": "https://poppler.freedesktop.org/releases/",
+            "app_scope": "Exact three executables available, p83 selected scope PASS; distribution DLL/codec security, supported patch level still open.",
+            "action": "Verify maintained package release and full dependencies before worker approval."
+          }
+        ],
+        "release_conditions": "Keep exact qualified QA receipt and requirements lock immutable. Resolve supported secure package candidate via public official release metadata, hash-pinned binary wheels with provenance, no global install or paid service. Check advisory applicability and bundled dependencies, worker identity and restricted read-only model/binary paths, no untrusted code or model loading, bounded parser execution and quarantine. No protected activation on function-only PASS. No claim that one CVE fix certifies whole release.",
+        "package_changes": "NONE",
+        "owner_mutation": "NONE",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "hosted_raster_receipt": {
+        "source": "e92c55c351fc9c164e1dd063ffcf35b22283f0cf",
+        "run": 47492134584,
+        "job": 145587043014,
+        "state": "SUCCESS",
+        "regular": "9/9 + 4 relations",
+        "merged": "10/10 + 4 relations",
+        "p83": "6/6 selected",
+        "p81": "2/8 cleaned; alternate numbering band HOLD"
+      },
+      "visual_security_candidate": {
+        "state": "HOSTED_WINDOWS_PINNED_WHEELS_AND_GRID_COMPATIBILITY_PASS",
+        "selection": "Maintain OpenCV 4.x interface; 4.14.0 incorporates 4.12 fix for CVE-2025-53644. CVE-2026-135290 YAML remains upstream affected; adapter does not parse YAML, no blanket security approval. NumPy 2.5.5 candidate current public cp314 wheel. Pillow omitted from this two-wheel runtime candidate; old QA lock unchanged.",
+        "platform": "CPython 3.14 Windows AMD64",
+        "packages": [
+          {
+            "name": "opencv-python-headless",
+            "version": "4.14.0.94",
+            "wheel": "opencv_python_headless-4.14.0.94-cp37-abi3-win_amd64.whl",
+            "sha256": "cbed65415b8f6a9541c705afe3e64795840524d0ff3bc58f507826284a1dc64b",
+            "source": "https://pypi.org/project/opencv-python-headless/4.14.0.94/#files",
+            "upload": "2026-07-28",
+            "trusted_publishing": "NOT_REPORTED_AS_TRUSTED"
+          },
+          {
+            "name": "numpy",
+            "version": "2.5.5",
+            "wheel": "numpy-2.5.5-cp314-cp314-win_amd64.whl",
+            "sha256": "20145b11776d2f7570cd61351b156a51d3a341822282095baa819d87272bc710",
+            "source": "https://pypi.org/project/numpy/2.5.5/#files",
+            "upload": "2026-11-15",
+            "provenance": "PYPI_REPORTS_ATTESTATION_NOT_INDEPENDENTLY_VERIFIED"
+          }
+        ],
+        "native_engine_candidates": {
+          "tesseract": {
+            "version": "5.5.4",
+            "upstream_release": "https://github.com/tesseract-ocr/tesseract/releases/tag/5.5.4",
+            "advisory": "https://github.com/tesseract-ocr/tesseract/security/advisories/GHSA-96jm-jc65-f968",
+            "alternative": "https://anaconda.org/conda-forge/tesseract/files?channel=main&page=1&version=",
+            "win64_build": "tesseract-5.5.4-h8c7c6a5_0.conda",
+            "state": "DISTRIBUTION_AND_TRANSITIVE_DLL_LOCK_NOT_RESOLVED_NO_ACQUISITION"
+          },
+          "poppler": {
+            "version": "26.09.0",
+            "state": "OWNER_FUNCTIONAL_PASS_PATCH_DLL_REVIEW_OPEN"
+          }
+        },
+        "qualification": "Hosted Windows fresh venv download exact two binary wheels, hash verify, offline locked install, pip check, record native hashes/license/build metadata, existing grid adapter on authored regular/merged PNG fixtures with tamper hold. No actual Tesseract/OCR, owner worker or native vulnerability certification.",
+        "owner_mutation": "NONE",
+        "production_admission": "DENIED",
+        "receipt": {
+          "source": "46b0c1d765bb06cce0146eeace28295e9d0f2dcd",
+          "run": 47498891508,
+          "job": 145608184867,
+          "state": "PINNED_WHEELS_AND_GRID_COMPATIBILITY_PASS",
+          "python": "3.14.7",
+          "wheels": 2,
+          "exact_regular": 9,
+          "exact_merged": 10,
+          "coordinate_tolerance_pixels": 3,
+          "source_preserved": true,
+          "tampered_pin": "HOLD",
+          "native_inventory": {
+            "opencv": 2,
+            "numpy": 23,
+            "license_files": 24
+          },
+          "artifact": "pi-windows-visual-package-candidate",
+          "actual_ocr_and_semantics": "NOT_ASSESSED",
+          "native_security": "NOT_ASSESSED",
+          "tesseract_poppler": "NOT_QUALIFIED_BY_THIS_JOB",
+          "owner_worker": "NOT_ASSESSED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED"
+        }
+      },
+      "archive_operational_preflight": {
+        "state": "READ_ONLY_SOURCE_CANDIDATE_NOT_EXECUTED",
+        "script": "scripts/pi-archive-owner-operational-preflight.ps1",
+        "observations": [
+          "source-default private archive and logical backup namespaces; existing ancestor or exact root",
+          "ancestor reparse/non-directory HOLD",
+          "Windows ACL rule classification without raw SIDs or account names, no effective-access approval",
+          "actual listener identity only when observed; no start",
+          "NTFS and volume free space/physical disk numbers",
+          "optional independent backup path overlap and same-disk HOLD; not DR proof",
+          "Defender status and signature age; no file scan"
+        ],
+        "not_assessed": [
+          "live config",
+          "approved quota and retention",
+          "authorized backup principals",
+          "effective ACL",
+          "malware policy",
+          "off-disk encryption and restore drill"
+        ],
+        "writes": "NONE",
+        "owner_mutation": "NONE",
+        "production_admission": "DENIED"
+      },
+      "latest_handoff_ci": {
+        "source": "b4c6e7eb560e1bb643fba325eecf8e65e58655da",
+        "regression": {
+          "run": 47533518977,
+          "linux": {
+            "tests": 301,
+            "assertions": 2197
+          },
+          "windows": {
+            "tests": 301,
+            "assertions": 2190,
+            "skipped": 1
+          },
+          "state": "PASS",
+          "staging": "PASS_BOTH_OS"
+        },
+        "pr_checks": [
+          47533522217,
+          47533522352,
+          47533522367,
+          47533522288,
+          47533522282
+        ],
+        "pr_checks_state": "ALL_FIVE_SUCCESS_AT_OBSERVATION",
+        "draft_pr": 81,
+        "merge": false
+      },
+      "renderer_recheck": {
+        "date": "2026-12-05",
+        "state": "EXTERNAL_PACKAGE_SECURITY_HOLD_RETAINED",
+        "sources": [
+          {
+            "url": "https://poppler.pages.freedesktop.org/poppler-web-page/",
+            "observation": "26.12 upstream signed source, released Dec3; not a supported Windows binary receipt"
+          },
+          {
+            "url": "https://packages.debian.org/en/poppler-utils",
+            "observation": "sid26.11.0-3, no fixed evidence for CVE-2026-131846 from tracker"
+          },
+          {
+            "url": "https://security-tracker.debian.org/tracker/CVE-2026-131846",
+            "observation": "No fixed version listed at observation"
+          },
+          {
+            "url": "https://ubuntu.com/security/CVE-2026-131846",
+            "observation": "Needs evaluation or fix deferred in listed supported releases"
+          },
+          {
+            "url": "https://packages.msys2.org/base/mingw-w64-poppler",
+            "observation": "No verified 26.12 fixed Windows distribution located"
+          },
+          {
+            "url": "https://anaconda.org/channels/conda-forge/packages/poppler/files",
+            "observation": "No verified fixed Win64 package located"
+          }
+        ],
+        "decision": "No unsafe substitution, no WSL/VM installation, no ad hoc build, no promotion of old renderer. Continue independent archive hardening; no universal assertion of package unavailability."
+      },
+      "renderer_backport_candidate": {
+        "state": "MAINTAINED_LINUX_BACKPORT_CANDIDATE_NOT_ACQUIRED_OR_QUALIFIED",
+        "distribution": "openEuler 24.03 LTS SP4 x86_64",
+        "candidate": "poppler and poppler-utils 23.12.0-17.oe2403sp4",
+        "evidence": [
+          {
+            "advisory": "OESA-2026-4917",
+            "url": "https://osv.dev/vulnerability/OESA-2026-4917",
+            "cve": "CVE-2026-107705",
+            "fixed": "23.12.0-16.oe2403sp4"
+          },
+          {
+            "advisory": "OESA-2026-5109",
+            "url": "https://osv.dev/vulnerability/OESA-2026-5109",
+            "cve": "CVE-2026-131846",
+            "fixed": "23.12.0-17.oe2403sp4"
+          },
+          {
+            "url": "https://repo.openeuler.org/openEuler-24.03-LTS-SP4/update/x86_64/Packages/",
+            "observation": "Both 17-series packages listed Nov26"
+          }
+        ],
+        "limits": "Distribution advisories specific to Linux RPM; not transferable to Windows. No package signature, binary acquisition, current full dependency audit, OCR benchmark or protected Windows execution proven. Hosted isolated qualification is next; no second permanent Laravel runtime, no owner WSL/container install, no production security promotion.",
+        "qualification": "HOSTED_DISPOSABLE_LINUX_CANDIDATE_JOB_PENDING: official image observed digest, exact signed distro RPMs, restricted no-network renderer on pinned p83, existing host grid/OCR derivative comparison; full security and protected owner binding not assessed"
+      }
+    },
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "27e4a79ef80acc2206156fd42decf2127f30bb09",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED"
+    },
+    "prior_48_file_candidate": {
+      "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
+      "delta_from_prior_target": [
+        {
+          "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+          "previous_target": "f3f1132cf6a2b3e3c31425b55d580e44799c61d3",
+          "target": "3d6e30b4807c3c6abe266b46f6eb29494154003b"
+        },
+        {
+          "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
+          "previous_target": "7ed081bf384439d7e995d3cefd9267b40b95e5ca",
+          "target": "90a627a47e5efc1947619a3438d4fc215b8976fb"
+        },
+        {
+          "path": "laravel/config/pi.php",
+          "previous_target": "54ca309435c0b1a4c8f69cd203c3a02a85f59e85",
+          "target": "c1686d4a78fe11adca809efad7563b65a14a513e"
+        },
+        {
+          "path": "laravel/routes/web.php",
+          "previous_target": "89e9ff0705bdf2c5617fc6bbf2fae240093e42aa",
+          "target": "e15d7d2c74ad483455eda8df37e464d8768f1e66"
+        }
+      ],
+      "scope_files": 48,
+      "owner_runtime": "NO_WRITES",
+      "qualification": "WINDOWS300_2188_ONE_SKIP_PASS_HOSTED_NEW_HEAD_PENDING"
+    }
+  },
+  "m04_provincial_period_receipt": {
+    "source": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
+    "regression": {
+      "run": 47484405584,
+      "linux": {
+        "tests": 288,
+        "assertions": 2116,
+        "state": "PASS"
+      },
+      "windows": {
+        "tests": 288,
+        "assertions": 2109,
+        "skipped": 1,
+        "state": "PASS"
+      }
+    },
+    "durable": {
+      "run": 47484405498,
+      "state": "SUCCESS",
+      "jateng": "SOURCE_VERSION_HOLD",
+      "jember": "HTTP403_HOLD",
+      "raster_replay": "PASS_TAMPER_CONTROL"
+    },
+    "raster": {
+      "run": 47484405328,
+      "state": "SUCCESS"
+    },
+    "office_recheck": {
+      "run": 47484405606,
+      "state": "FAIL_EXTERNAL_AND_COMPLEX_SCOPE_HOLDS",
+      "metro": "TIMEOUT",
+      "klaten": "8/8 raw cells; no merges, not complex qualification",
+      "semantic": "HTTP403"
+    },
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "version_aware_candidate": {
+      "reference": "Existing 173 frozen selected raw-cell hashes and explicit spans, never regenerated; distinct observed representation SHA required, all 173 exact with zero extras/missing/mismatch before selected 44-relation comparison.",
+      "state": "PENDING_CI",
+      "whole_document_equivalence": "NOT_ASSESSED"
+    },
+    "real_selected_receipt": {
+      "source": "e3bc2005e7356c8cc7991eb35e9c5b17be75fdbf",
+      "run": 47485396709,
+      "state": "PASS_SELECTED_REAL_SCOPE",
+      "source_sha256": "9DE2E83EBFD8DAB9D13E26C19CC6ABCD6CB20BF6ECBC735ECFE10C6DCB8DC31C",
+      "reference_sha256": "DE6B37F757E4CF772F6F6389A189A4C818B97B811832EF79AA1C9A5626BBEC44",
+      "byte_identity": "MATCH",
+      "structural": {
+        "expected": 173,
+        "exact": 173,
+        "missing": 0,
+        "extra": 0,
+        "mismatch": 0
+      },
+      "semantic": {
+        "expected": 44,
+        "exact": 44,
+        "expected_holds_verified": 16,
+        "candidates_verified": 28,
+        "full_relations": 4609
+      },
+      "distinct_representation_positive": "NOT_OBSERVED_ORIGINAL_MATCH",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "distinct_representation_receipt": {
+      "run": 47486380805,
+      "state": "SUCCESS",
+      "jateng_distinct_representation": {
+        "source_sha256": "FE3EE0C1AD895DAA6CF048713E3A3A8364FC3A83B2EDF2F909B59E82C8309F8F",
+        "selected_semantic_exact": 44,
+        "expected_holds": 16,
+        "whole_document_equivalence": "NOT_ASSESSED"
+      },
+      "jember": "HTTP403_HOLD"
+    }
+  },
+  "m03_original_raster_view": {
+    "prior_run": 47484405328,
+    "p81": "2/8 exact, six unresolved (decimal/glyph conflict, unit OCR)",
+    "p83": "6/6 exact",
+    "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD",
+    "new_scope": "Original grayscale cell input, smaller margin, antialias preservation and bounded scale, same fixed grid; separate view and evidence IDs; no automatic winner or numeric admission",
+    "state": "PENDING_CI",
+    "receipt": {
+      "source": "b29bdca04719379a619f0200c32b437a097bbc9a",
+      "regression": {
+        "run": 47486380842,
+        "linux": {
+          "tests": 288,
+          "assertions": 2116
+        },
+        "windows": {
+          "tests": 288,
+          "assertions": 2109,
+          "skipped": 1
+        },
+        "state": "PASS"
+      },
+      "renja": {
+        "run": 47486380909,
+        "state": "PASS",
+        "positions": 346,
+        "anchors": 173
+      },
+      "durable": {
+        "run": 47486380805,
+        "state": "SUCCESS",
+        "jateng_distinct_representation": {
+          "source_sha256": "FE3EE0C1AD895DAA6CF048713E3A3A8364FC3A83B2EDF2F909B59E82C8309F8F",
+          "selected_semantic_exact": 44,
+          "expected_holds": 16,
+          "whole_document_equivalence": "NOT_ASSESSED"
+        },
+        "jember": "HTTP403_HOLD"
+      },
+      "office": {
+        "run": 47486380776,
+        "metro": "8954/8954 raw cells, 13 merges PASS",
+        "real_semantic": "HTTP403_HOLD"
+      },
+      "raster": {
+        "run": 47486380816,
+        "p81_default": "2/8",
+        "p81_original": "0/8 ordinal due numbering band shift; physical observations retained, no improved qualification",
+        "p83": "6/6 PASS",
+        "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "latest_receipt": {
+      "run": 47486706993,
+      "p81_cleaned": "2/8",
+      "p81_original": "NUMBERING_BAND_REVIEW_HOLD_NO_SHIFT",
+      "p83": "6/6",
+      "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
+    }
+  },
+  "m04_internal_table_references": {
+    "scope": "Complete validated native PDF catalogue, explicit cue, exact numbered table caption, unique context; duplicate/unresolved holds; no table content or legal inference",
+    "state": "PENDING_CI",
+    "receipt": {
+      "source": "84a63b62001a24676cf25c7424984d2edd7e08cf",
+      "regression": {
+        "run": 47486706991,
+        "linux": {
+          "tests": 289,
+          "assertions": 2125
+        },
+        "windows": {
+          "tests": 289,
+          "assertions": 2118,
+          "skipped": 1
+        },
+        "state": "PASS"
+      },
+      "raster": {
+        "run": 47486706993,
+        "p81_cleaned": "2/8",
+        "p81_original": "NUMBERING_BAND_REVIEW_HOLD_NO_SHIFT",
+        "p83": "6/6",
+        "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
+      },
+      "durable": {
+        "run": 47486706967,
+        "jateng": "44/44 ORIGINAL_MATCH",
+        "jember": "HTTP403_HOLD"
+      },
+      "office": {
+        "run": 47486707015,
+        "metro": "8954/8954,13 merges PASS",
+        "real_semantic": "HTTP403_HOLD"
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "real_reference": {
+      "source": "https://dinsosnakertrans.jogjakota.go.id/assets/instansi/dinsosnakertrans/files/renja-2026-22259.pdf",
+      "sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+      "physical_pages": 141,
+      "selected": [
+        {
+          "label": "TABEL 2.3",
+          "page": 50
+        },
+        {
+          "label": "TABEL 3.1",
+          "page": 72
+        }
+      ],
+      "negative_contents_page": 5,
+      "reference_kind": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE_BEFORE_NEW_CANDIDATE",
+      "preview_bytes": "NOT_INDEPENDENTLY_PINNED",
+      "state": "PENDING_CI"
+    },
+    "real_receipt": {
+      "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
+      "regression": {
+        "run": 47489498785,
+        "linux": {
+          "tests": 291,
+          "assertions": 2139
+        },
+        "windows": {
+          "tests": 291,
+          "assertions": 2132,
+          "skipped": 1
+        },
+        "state": "PASS"
+      },
+      "renja": {
+        "run": 47489498778,
+        "expected": 2,
+        "exact": 2,
+        "contents_false_candidates": 0,
+        "relations": 6,
+        "captions": 9,
+        "selected": [
+          {
+            "label": "TABEL 2.3",
+            "source_locator": "pdf#page=50/line=29",
+            "target_locator": "pdf#page=50/line=32"
+          },
+          {
+            "label": "TABEL 3.1",
+            "source_locator": "pdf#page=72/line=2",
+            "target_locator": "pdf#page=72/line=4"
+          }
+        ]
+      },
+      "browser": {
+        "run": 47489498858,
+        "state": "PASS",
+        "metro": 8954,
+        "sumedang": 14534
+      },
+      "staging": "HOSTED_PASS_BOTH_OS",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  },
+  "m04_cross_document_archive": {
+    "state": "PASS_REAL_OFFICIAL_SELECTED_SCOPE_1_OF_1",
+    "scope": "Explicit same-tenant selected archive bundle IDs; actual official Renja Yogyakarta2026 p7 line33 item14 to Perda KotaYogyakarta4/2024 RPJPD2025–2045 p1. Frozen independent visual reference before relation prediction. 17448 real native fragments, 9 relations, only1 selected independently scored; no legal applicability or whole-document accuracy claim.",
+    "receipt": {
+      "source": "ee1234c6c7c325551ed25707ddf10c301794b049",
+      "run": 47490033012,
+      "state": "PASS",
+      "linux": {
+        "tests": 292,
+        "assertions": 2151
+      },
+      "windows": {
+        "tests": 292,
+        "assertions": 2144,
+        "skipped": 1
+      },
+      "staging": "PASS_BOTH_OS",
+      "browser": {
+        "run": 47490032993,
+        "state": "WORKFLOW_SUCCESS_DETAILS_NOT_RETRIEVED"
+      },
+      "positive_cross_document_api": "NOT_YET_QUALIFIED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "positive_fixture": {
+      "state": "PASS_BOTH_OS_47491388725",
+      "scope": "Synthetic valid PDF bytes with independently supplied deterministic native text catalogue, same-tenant unique and ambiguous relation, foreign/missing/tampered target HOLD, source preserved; not PDF extraction or actual official cross-document qualification.",
+      "receipt": {
+        "source": "5e7ca6011f65e5826a04b18bbd03942919be9f1f",
+        "run": 47491388725,
+        "state": "PASS",
+        "linux": {
+          "tests": 293,
+          "assertions": 2170
+        },
+        "windows": {
+          "tests": 293,
+          "assertions": 2163,
+          "skipped": 1
+        },
+        "staging": "PASS_CORRECTED_R107_PREDECESSOR_BOTH_OS",
+        "synthetic_archive_positive": "PASS",
+        "real_cross_document_positive": "OPEN"
+      }
+    },
+    "real_positive": {
+      "reference": "qualification/core-completion-20261205/official-crossdoc/frozen-reference.json",
+      "receipt": "qualification/core-completion-20261205/official-crossdoc/http-receipt.json",
+      "tests": 1,
+      "assertions": 25,
+      "negative_controls": {
+        "missing_target": "HOLD",
+        "foreign_tenant": "403",
+        "tampered_target": "HOLD",
+        "source_preserved": true
+      },
+      "process_memory_mib": 768,
+      "production_configuration_changed": false
+    }
+  },
+  "latest_integrated_completion": {
+    "date": "2026-12-05",
+    "starting_head": "8ae65ec8c1846dc0f86e3863ed31c810efad6eca",
+    "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
+    "qualification": "PASS_HOSTED_WINDOWS_LINUX_AND_REPRESENTATIVE_REAL_SCOPE_SECURITY_OWNER_HOLDS_REMAIN",
+    "windows": {
+      "tests": 300,
+      "passed": 299,
+      "assertions": 2188,
+      "skipped": 1,
+      "result": "PASS",
+      "receipt": "qualification/core-completion-20261205/operations/consolidated-regression.json"
+    },
+    "frontend": {
+      "passed": 138,
+      "total": 138,
+      "result": "PASS_RETAINED_NO_FRONTEND_SOURCE_CHANGE",
+      "receipt": "qualification/core-completion-20261205/operations/frontend.txt"
+    },
+    "real_cross_document": {
+      "selected_exact": 1,
+      "selected_expected": 1,
+      "source_fragments": 9479,
+      "target_fragments": 7969,
+      "total_relations": 9,
+      "other_relations_accuracy": "NOT_ASSESSED",
+      "http_tests": 1,
+      "http_assertions": 25,
+      "receipt": "qualification/core-completion-20261205/official-crossdoc/http-receipt.json"
+    },
+    "visual_package": {
+      "schema": "PI_SECURE_VISUAL_CANDIDATE_RECEIPT_V1",
+      "state": "FUNCTIONAL_SELECTED_SCOPE_PASS_SECURITY_HOLD",
+      "tesseract": "5.5.5",
+      "opencv": "4.14.0.94",
+      "numpy": "2.5.5",
+      "pillow_runtime": false,
+      "renderer": "26.09.0",
+      "selected_exact": 6,
+      "selected_expected": 6,
+      "word_count": 216,
+      "mapped_words": 103,
+      "held_words": 113,
+      "binding_tests": 4,
+      "binding_assertions": 5,
+      "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+      "page": 83,
+      "renderer_security": "EXTERNAL_PACKAGE_SECURITY_HOLD",
+      "production_mutation": "NONE",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "receipt": "qualification/core-completion-20261205/visual-secure-package/receipt.json",
+      "inventory": "qualification/core-completion-20261205/visual-secure-package/inventory.json",
+      "restore": "PASS_NEW_ISOLATED_RESTORE_31_ARCHIVES_261_NATIVE_AND4_MODEL_HASHES_MATCH",
+      "restore_receipt": "qualification/core-completion-20261205/visual-secure-package/restore-validation.json"
+    },
+    "operational": {
+      "receipt": "qualification/core-completion-20261205/operations/owner-preflight.json",
+      "worker": "LISTENER_NOT_OBSERVED_8820",
+      "archive_roots": "MISSING_ANCESTOR_ONLY",
+      "acl": "ANCESTOR_BROAD_ALLOW_EFFECTIVE_ACCESS_NOT_ASSESSED",
+      "defender": "ENABLED_SIGNATURE_AGE_0_NOT_FILE_SCAN",
+      "D_free_bytes": 222887104512,
+      "independent_backup": "NOT_SELECTED_ENCRYPTION_AND_RESTORE_NOT_ASSESSED",
+      "source": "OPTIONAL_APPROVED_LOCAL_BACKUP_DISK_AND_ADMIN_CAPACITY_REUSE_EXISTING_STORAGE_AND_QUOTA",
+      "owner_mutation": "NONE"
+    },
+    "package_readiness": "SECURITY_AND_OWNER_OPERATIONAL_HOLD",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "ci": {
+      "schema": "PI_INTEGRATED_DOCUMENT_CI_RECEIPT_V1",
+      "source_head": "4570ee405cdbd4361025169dc68516812c6fdcdf",
+      "regression": {
+        "run": 47532495773,
+        "state": "SUCCESS",
+        "linux": {
+          "tests": 300,
+          "assertions": 2195
+        },
+        "windows": {
+          "tests": 300,
+          "assertions": 2188,
+          "skipped": 1
+        },
+        "frontend": {
+          "passed": 138,
+          "total": 138
+        },
+        "asset_bundle": "CHECK_PASS_21_TO6",
+        "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
+        "staging": "EXACT49_SCOPE_36_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
+        "owner_access": "NONE_FROM_CI"
+      },
+      "renja": {
+        "run": 47530905004,
+        "state": "SUCCESS",
+        "scope": "346_POSITIONS173_ANCHORS_EXACT_SCOPE_RETAINED_AND_BOUNDED_HYBRID_ROTATION"
+      },
+      "raster": {
+        "run": 47530905094,
+        "state": "SUCCESS",
+        "scope": "EXISTING_REPRESENTATIVE_SCOPE_AND_UNSUPPORTED_HOLDS_RETAINED_NOT_CHANGED_WINDOWS_PACKAGE_SECURITY_CERTIFICATION"
+      },
+      "browser": {
+        "run": 47531806741,
+        "source_head": "8f13d617daba061ae17f68ef8a090e5402adbdf0",
+        "state": "SUCCESS",
+        "sandbox": "ACTUAL_CHROME_STATUS_SECCOMP_BPF_AND_PROCESS_ISOLATION_PASS",
+        "metro_fragments": 8954,
+        "sumedang_fragments": 14534,
+        "checks": [
+          "actual original upload",
+          "source download SHA",
+          "replay",
+          "logical backup and restore",
+          "CSRF",
+          "public-path denial",
+          "viewer access control",
+          "mobile"
+        ]
+      },
+      "owner_parity": {
+        "scope": 49,
+        "read_only": true,
+        "additions": 21,
+        "replacements": 15,
+        "target_matches": 11,
+        "security_matches": 2,
+        "drift": 0,
+        "receipt": "owner-parity49.json",
+        "runtime_writes": "NONE",
+        "previous_48_receipt": "owner-parity.json"
+      },
+      "pr": {
+        "number": 81,
+        "draft": true,
+        "base": "codex/pi-integrated-candidate-20261128",
+        "head": "codex/pi-core-w1-document-intelligence",
+        "auto_merge": false
+      },
+      "additional_pr_checks": {
+        "initial_failures": {
+          "initial_r88_failure": "GLOBAL_R70B_CARD_SELECTOR_COUNTED_NEW_ARCHIVE_SECTION;FIX_SCOPE_TO_SOURCE_LIST_NO_APP_OR_SCHEMA_CHANGE",
+          "initial_historical_fixture_failure": "FIXTURE_USED_LATER_LARAVEL_TREE_AGAINST_IMMUTABLE_NOVEMBER_MANIFEST;REHEARSE70449645_AND_ASSERT_LATER_TREE_REJECTED_NO_PRODUCTION_GUARD_CHANGE",
+          "correction_commit": "e605091b",
+          "state": "AWAITING_CI"
+        },
+        "corrected_r88": {
+          "run": 47532499504,
+          "state": "SUCCESS",
+          "desktop_mobile": "PASS_SCOPED_SOURCE_CARDS_AND390PX_VIEWPORT",
+          "browser": "SANDBOX_DISABLE_FLAG_REMOVED"
+        },
+        "corrected_historical_fixture": {
+          "run": 47532117806,
+          "source": "e605091b73a2734b0d21c06adcc81275e67acb91",
+          "state": "SUCCESS",
+          "later_product_tree_rejected": true,
+          "immutable_release": "70449645eaf18ed27d2e14f0fd41c280c28be981",
+          "production_contract_changed": false
+        },
+        "current_head_launcher_check": {
+          "run": 47532499496,
+          "state": "SUCCESS",
+          "same_fixture_source_qualified": true
+        }
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "previous_48_file_regression": {
+        "source": "8777657683adb5651af0f989add240270dd3ae93",
+        "run": 47530905125,
+        "state": "SUCCESS",
+        "linux": {
+          "tests": 300,
+          "assertions": 2195
+        },
+        "windows": {
+          "tests": 300,
+          "assertions": 2188,
+          "skipped": 1
+        },
+        "frontend": {
+          "passed": 138,
+          "total": 138
+        },
+        "asset_bundle": "CHECK_PASS_21_TO6",
+        "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
+        "staging": "EXACT48_SCOPE_35_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
+        "owner_access": "NONE_FROM_CI"
+      },
+      "mobile_fix": {
+        "source": "463fb69c98081141858235931cef78048abd6e81",
+        "file": "laravel/public/regulatory-sources-r70b.css",
+        "scope_delta": "48_TO49_ADD_EXISTING_CSS_REPLACEMENT",
+        "qualification": "R88_DESKTOP_AND390_MOBILE_PASS"
+      }
+    },
+    "renderer_alternative": {
+      "candidate": "pypdfium2 5.15.2 / PDFium159.0.8149.0",
+      "state": "NOT_ADOPTED_SELECTED_SCOPE_REGRESSION_HOLD",
+      "expected": 6,
+      "actual": 7,
+      "exact": 1,
+      "receipt": "qualification/core-completion-20261205/renderer-evaluation/ocr-receipt.json",
+      "source_unchanged": true,
+      "security": "NOT_ASSESSED",
+      "runtime_integration": "NONE_QA_ONLY"
+    },
+    "owner_parity": {
+      "scope": 49,
+      "read_only": true,
+      "additions": 21,
+      "replacements": 15,
+      "target_matches": 11,
+      "security_matches": 2,
+      "drift": 0,
+      "receipt": "owner-parity49.json",
+      "runtime_writes": "NONE",
+      "previous_48_receipt": "owner-parity.json"
+    },
+    "pull_request": {
+      "number": 81,
+      "url": "https://github.com/fajarnurmanto-source/planning-intelligence/pull/81",
+      "draft": true,
+      "merge": "NOT_AUTHORIZED_NOT_EXECUTED"
+    },
+    "mobile_archive_fix": {
+      "source": "463fb69c98081141858235931cef78048abd6e81",
+      "cause": "Long native file/select controls expanded mobile viewport390to455; actual R95 browser assertion retained",
+      "expected": "No horizontal expansion; no hidden overflow or weakened viewport assertion",
+      "scope_delta": "One existing CSS file added to canonical source census; prior48-file receipts retained historically",
+      "qualification": "PASS_R88_47532499504_AND_READ_ONLY_OWNER49_OF49",
+      "source_manifest_run": 47532495773
+    },
+    "handoff": "qualification/core-completion-20261205/operations/HANDOFF.md",
+    "final_capacity_fix": {
+      "source": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
+      "root_cause": "Laravel local adapter constructor eagerly creates filesystem root before namespace guards",
+      "resolution": "Existing Laravel lazy_root_creation on on-demand read-only adapter; registered disks and production configuration unchanged",
+      "reproducer": "qualification/core-completion-20261205/operations/adapter-root-before.json",
+      "windows": {
+        "tests": 301,
+        "passed": 300,
+        "assertions": 2190,
+        "skipped": 1,
+        "state": "PASS",
+        "receipt": "qualification/core-completion-20261205/operations/consolidated-regression301.json"
+      },
+      "hosted": {
+        "source": "24e5ad9af53f509a46cf92399796c13bb5fc9ac7",
+        "regression_run": 47533264386,
+        "state": "PASS",
+        "linux": {
+          "tests": 301,
+          "assertions": 2197
+        },
+        "windows": {
+          "tests": 301,
+          "assertions": 2190,
+          "skipped": 1
+        },
+        "staging": "49_FILES36_WRITES_ROLLBACK_INTERRUPTED_CHILD_PASS_BOTH_OS",
+        "browser_run": 47533264395,
+        "browser": "PASS_ACTUAL_SECCOMP_AND_PROCESS_ISOLATION_METRO_SUMEDANG",
+        "other_pr_checks": "SOURCE_CHECKS_PASS_HISTORICAL_LAUNCHER47533268287_STILL_RUNNING_AT_CHECKPOINT"
+      },
+      "owner_mutation": "NONE"
+    }
+  },
+  "archive_readonly_path_hardening": {
+    "state": "PASS_HOSTED_BOTH_OS_AND_BROWSER",
+    "scope": "All reads, original download, copy source and capacity use lazy adapter and no creation. Explicit writes only create after policy, private-root validation; backup/restore preverify source before destination, copy rechecks. Missing/public root controls. No runtime changes.",
+    "prior_receipt": {
+      "source": "b4c6e7eb560e1bb643fba325eecf8e65e58655da",
+      "regression": {
+        "run": 47533518977,
+        "linux": {
+          "tests": 301,
+          "assertions": 2197
+        },
+        "windows": {
+          "tests": 301,
+          "assertions": 2190,
+          "skipped": 1
+        },
+        "state": "PASS",
+        "staging": "PASS_BOTH_OS"
+      },
+      "pr_checks": [
+        47533522217,
+        47533522352,
+        47533522367,
+        47533522288,
+        47533522282
+      ],
+      "pr_checks_state": "ALL_FIVE_SUCCESS_AT_OBSERVATION",
+      "draft_pr": 81,
+      "merge": false
+    },
+    "receipt": {
+      "source": "28265661f01388340eb9a1f4756b4a7fc74cfe97",
+      "regression": {
+        "run": 47534177149,
+        "linux": {
+          "tests": 303,
+          "assertions": 2214
+        },
+        "windows": {
+          "tests": 303,
+          "assertions": 2207,
+          "skipped": 1
+        },
+        "state": "PASS",
+        "staging": "PASS_BOTH_OS"
+      },
+      "browser": {
+        "run": 47534177104,
+        "state": "SUCCESS"
+      },
+      "scope": 49
+    }
+  },
+  "next_package_source_only": {
+    "state": "SOURCE_ONLY_DEPENDENCY_INDEPENDENT_PREPARATION_PENDING_CI",
+    "scope": "Existing AffairFirstNomenclature selects exact same-year record before version resolution; multiple same-year versions HOLD without first-row precedence; wrong-year exact/prefix no match or sectoral discovery; longest same-year prefix candidate only. No taxonomy source acquisition, legal or national-master admission.",
+    "files": [
+      "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php",
+      "laravel/tests/Unit/PiAffairsNomenclatureTest.php"
+    ],
+    "document_package_scope": "EXCLUDED_FROM_CURRENT_49_FILE_PROTECTED_DOCUMENT_PACKAGE; NO DEPLOYMENT OR M06 CLOSURE"
+  },
+  "independent_annual_guidance_20261206": {
+    "starting_head": "ff83c4c7dcf4820a52d1b282ae0ad981b95994f0",
+    "source_commits": [
+      "45ad611d68ae399d5cfca3ab198c6ed774394d47",
+      "39d90d13827ab50f6813c1fb03df7d9d80fe063d"
+    ],
+    "state": "SOURCE_IMPLEMENTED_PARTIAL_ACCEPTANCE",
+    "scope": "Existing R86 composition, exact target-year guidance, selected official provisions and shared search summaries; no second engine/runtime/database",
+    "local": {
+      "regression_tests": 306,
+      "assertions": 2250,
+      "skipped": 1,
+      "frontend_passed": 138
+    },
+    "official_acquisition": "qualification/annual-guidance-20261206/acquisition.json",
+    "reference": "qualification/annual-guidance-20261206/frozen-reference.json",
+    "renderer": "qualification/annual-guidance-20261206/renderer-observation.json",
+    "native": {
+      "initial_run": 47587851708,
+      "state": "CANCELLED_SLOW_REPOSITORY_METADATA_BEFORE_EXTRACTION",
+      "cause": "DNF reached package download only after567.6s",
+      "retry": 47588882397,
+      "status": "FAILED_ACQUISITION_NO_PDF_NATIVE_NOT_RUN",
+      "mitigation": "Publisher-listed Huawei mirror; identical exact package versions and GPG key/checks;420s build cap; fresh hosted receipt namespace"
+    },
+    "browser": {
+      "annual_slice_run": 47587856693,
+      "state": "PASS",
+      "shared_search": "39D90D13_FAILED_LATEST130AC1D2_FIX_AWAITS_REVIEW"
+    },
+    "limits": [
+      "Only registered RKPD2026/2027 selected provisions; no automatic annual discovery completion",
+      "APBD2027 date/provisions remain REVIEW_REQUIRED;2028 pending, no prior-year substitution",
+      "Shared search only navigation/metadata and selected guidance summaries; private archive full-content incremental index remains OPEN",
+      "No Windows worker, local runtime, owner ACL/DR or production admission"
+    ],
+    "protected49": "UNCHANGED_PATHS_AND_PINS",
+    "owner_mutation": "NONE",
+    "remaining_quota_at_checkpoint": 10
+  },
+  "dlh_native_raster_20261206": {
+    "state": "SELECTED_ACTUAL_NATIVE_RASTER_TARGET_AND_REPLAY_PASS",
+    "source_commit": "636abd95121c4c352170baf5eaa1c795f2907413",
+    "receipt": "qualification/dlh-planning-20261206/native-raster-qualification-observation.json",
+    "original_run": 47607579435,
+    "replay_run": 47607913379,
+    "fresh_run": 47607913314,
+    "rows": 12,
+    "columns": 15,
+    "physical_cells": 143,
+    "words": 283,
+    "mapped": 277,
+    "held": 6,
+    "selected_expected": 15,
+    "selected_exact": 15,
+    "duplicate": false,
+    "scope": "Three explicit subactivities, five printed target years 2026–2030; actual frozen visual reference; document stage unverified; not all cells/amounts verified",
+    "owner_runtime": "NOT_RUN",
+    "protected49": "UNCHANGED",
+    "production_admission": "DENIED"
+  },
+  "closure_focus_20261206": {
+    "target": "M02–M05",
+    "method": "reuse representative accepted evidence and resolve material closure blockers only; no national census, no repeated per-document rights approval",
+    "decision": "NO_MILESTONE_PROMOTION_WITHOUT_CANONICAL_GATES",
+    "remaining": {
+      "M02": [
+        "supported isolated worker on owner runtime; verified maintained renderer dependency security",
+        "bounded unsupported encoding/reading-order cases; no universal claim"
+      ],
+      "M03": [
+        "integrate qualified native-raster bridge into existing document route and reconcile protected package",
+        "representative cross-page/header continuation for other layouts; hold unsupported"
+      ],
+      "M04": [
+        "integrated document path and owner acceptance; preserve exact stage/year and unadmitted quantitative claims",
+        "semantic scope beyond selected tuples and annex/continuation gaps"
+      ],
+      "M05": [
+        "actual owner private archive and approved operational worker/capacity/scanning/retention/recovery",
+        "durable original-file and derived-evidence replay in integrated archive; current hosted artifacts temporary"
+      ]
+    },
+    "owner_runtime_access": "NONE_FROM_CHAT",
+    "milestone_status": "M02–M05 PARTIAL; M01 CLOSED; M09 BLOCKED"
+  },
+  "previous_49_scope_before_native_grid_integration": {
     "source_candidate": "b4c6e7eb560e1bb643fba325eecf8e65e58655da",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
@@ -2027,728 +3812,5 @@
       "owner_runtime": "NO_WRITES",
       "qualification": "WINDOWS300_2188_ONE_SKIP_PASS_HOSTED_NEW_HEAD_PENDING"
     }
-  },
-  "m04_provincial_period_receipt": {
-    "source": "7a44d89bc24a58cac4a2a354bf26400e0d7d389c",
-    "regression": {
-      "run": 47484405584,
-      "linux": {
-        "tests": 288,
-        "assertions": 2116,
-        "state": "PASS"
-      },
-      "windows": {
-        "tests": 288,
-        "assertions": 2109,
-        "skipped": 1,
-        "state": "PASS"
-      }
-    },
-    "durable": {
-      "run": 47484405498,
-      "state": "SUCCESS",
-      "jateng": "SOURCE_VERSION_HOLD",
-      "jember": "HTTP403_HOLD",
-      "raster_replay": "PASS_TAMPER_CONTROL"
-    },
-    "raster": {
-      "run": 47484405328,
-      "state": "SUCCESS"
-    },
-    "office_recheck": {
-      "run": 47484405606,
-      "state": "FAIL_EXTERNAL_AND_COMPLEX_SCOPE_HOLDS",
-      "metro": "TIMEOUT",
-      "klaten": "8/8 raw cells; no merges, not complex qualification",
-      "semantic": "HTTP403"
-    },
-    "numeric_admission": 0,
-    "production_admission": "DENIED",
-    "version_aware_candidate": {
-      "reference": "Existing 173 frozen selected raw-cell hashes and explicit spans, never regenerated; distinct observed representation SHA required, all 173 exact with zero extras/missing/mismatch before selected 44-relation comparison.",
-      "state": "PENDING_CI",
-      "whole_document_equivalence": "NOT_ASSESSED"
-    },
-    "real_selected_receipt": {
-      "source": "e3bc2005e7356c8cc7991eb35e9c5b17be75fdbf",
-      "run": 47485396709,
-      "state": "PASS_SELECTED_REAL_SCOPE",
-      "source_sha256": "9DE2E83EBFD8DAB9D13E26C19CC6ABCD6CB20BF6ECBC735ECFE10C6DCB8DC31C",
-      "reference_sha256": "DE6B37F757E4CF772F6F6389A189A4C818B97B811832EF79AA1C9A5626BBEC44",
-      "byte_identity": "MATCH",
-      "structural": {
-        "expected": 173,
-        "exact": 173,
-        "missing": 0,
-        "extra": 0,
-        "mismatch": 0
-      },
-      "semantic": {
-        "expected": 44,
-        "exact": 44,
-        "expected_holds_verified": 16,
-        "candidates_verified": 28,
-        "full_relations": 4609
-      },
-      "distinct_representation_positive": "NOT_OBSERVED_ORIGINAL_MATCH",
-      "numeric_admission": 0,
-      "production_admission": "DENIED"
-    },
-    "distinct_representation_receipt": {
-      "run": 47486380805,
-      "state": "SUCCESS",
-      "jateng_distinct_representation": {
-        "source_sha256": "FE3EE0C1AD895DAA6CF048713E3A3A8364FC3A83B2EDF2F909B59E82C8309F8F",
-        "selected_semantic_exact": 44,
-        "expected_holds": 16,
-        "whole_document_equivalence": "NOT_ASSESSED"
-      },
-      "jember": "HTTP403_HOLD"
-    }
-  },
-  "m03_original_raster_view": {
-    "prior_run": 47484405328,
-    "p81": "2/8 exact, six unresolved (decimal/glyph conflict, unit OCR)",
-    "p83": "6/6 exact",
-    "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD",
-    "new_scope": "Original grayscale cell input, smaller margin, antialias preservation and bounded scale, same fixed grid; separate view and evidence IDs; no automatic winner or numeric admission",
-    "state": "PENDING_CI",
-    "receipt": {
-      "source": "b29bdca04719379a619f0200c32b437a097bbc9a",
-      "regression": {
-        "run": 47486380842,
-        "linux": {
-          "tests": 288,
-          "assertions": 2116
-        },
-        "windows": {
-          "tests": 288,
-          "assertions": 2109,
-          "skipped": 1
-        },
-        "state": "PASS"
-      },
-      "renja": {
-        "run": 47486380909,
-        "state": "PASS",
-        "positions": 346,
-        "anchors": 173
-      },
-      "durable": {
-        "run": 47486380805,
-        "state": "SUCCESS",
-        "jateng_distinct_representation": {
-          "source_sha256": "FE3EE0C1AD895DAA6CF048713E3A3A8364FC3A83B2EDF2F909B59E82C8309F8F",
-          "selected_semantic_exact": 44,
-          "expected_holds": 16,
-          "whole_document_equivalence": "NOT_ASSESSED"
-        },
-        "jember": "HTTP403_HOLD"
-      },
-      "office": {
-        "run": 47486380776,
-        "metro": "8954/8954 raw cells, 13 merges PASS",
-        "real_semantic": "HTTP403_HOLD"
-      },
-      "raster": {
-        "run": 47486380816,
-        "p81_default": "2/8",
-        "p81_original": "0/8 ordinal due numbering band shift; physical observations retained, no improved qualification",
-        "p83": "6/6 PASS",
-        "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
-      },
-      "numeric_admission": 0,
-      "production_admission": "DENIED"
-    },
-    "latest_receipt": {
-      "run": 47486706993,
-      "p81_cleaned": "2/8",
-      "p81_original": "NUMBERING_BAND_REVIEW_HOLD_NO_SHIFT",
-      "p83": "6/6",
-      "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
-    }
-  },
-  "m04_internal_table_references": {
-    "scope": "Complete validated native PDF catalogue, explicit cue, exact numbered table caption, unique context; duplicate/unresolved holds; no table content or legal inference",
-    "state": "PENDING_CI",
-    "receipt": {
-      "source": "84a63b62001a24676cf25c7424984d2edd7e08cf",
-      "regression": {
-        "run": 47486706991,
-        "linux": {
-          "tests": 289,
-          "assertions": 2125
-        },
-        "windows": {
-          "tests": 289,
-          "assertions": 2118,
-          "skipped": 1
-        },
-        "state": "PASS"
-      },
-      "raster": {
-        "run": 47486706993,
-        "p81_cleaned": "2/8",
-        "p81_original": "NUMBERING_BAND_REVIEW_HOLD_NO_SHIFT",
-        "p83": "6/6",
-        "kukar": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
-      },
-      "durable": {
-        "run": 47486706967,
-        "jateng": "44/44 ORIGINAL_MATCH",
-        "jember": "HTTP403_HOLD"
-      },
-      "office": {
-        "run": 47486707015,
-        "metro": "8954/8954,13 merges PASS",
-        "real_semantic": "HTTP403_HOLD"
-      },
-      "numeric_admission": 0,
-      "production_admission": "DENIED"
-    },
-    "real_reference": {
-      "source": "https://dinsosnakertrans.jogjakota.go.id/assets/instansi/dinsosnakertrans/files/renja-2026-22259.pdf",
-      "sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
-      "physical_pages": 141,
-      "selected": [
-        {
-          "label": "TABEL 2.3",
-          "page": 50
-        },
-        {
-          "label": "TABEL 3.1",
-          "page": 72
-        }
-      ],
-      "negative_contents_page": 5,
-      "reference_kind": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE_BEFORE_NEW_CANDIDATE",
-      "preview_bytes": "NOT_INDEPENDENTLY_PINNED",
-      "state": "PENDING_CI"
-    },
-    "real_receipt": {
-      "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
-      "regression": {
-        "run": 47489498785,
-        "linux": {
-          "tests": 291,
-          "assertions": 2139
-        },
-        "windows": {
-          "tests": 291,
-          "assertions": 2132,
-          "skipped": 1
-        },
-        "state": "PASS"
-      },
-      "renja": {
-        "run": 47489498778,
-        "expected": 2,
-        "exact": 2,
-        "contents_false_candidates": 0,
-        "relations": 6,
-        "captions": 9,
-        "selected": [
-          {
-            "label": "TABEL 2.3",
-            "source_locator": "pdf#page=50/line=29",
-            "target_locator": "pdf#page=50/line=32"
-          },
-          {
-            "label": "TABEL 3.1",
-            "source_locator": "pdf#page=72/line=2",
-            "target_locator": "pdf#page=72/line=4"
-          }
-        ]
-      },
-      "browser": {
-        "run": 47489498858,
-        "state": "PASS",
-        "metro": 8954,
-        "sumedang": 14534
-      },
-      "staging": "HOSTED_PASS_BOTH_OS",
-      "numeric_admission": 0,
-      "production_admission": "DENIED"
-    }
-  },
-  "m04_cross_document_archive": {
-    "state": "PASS_REAL_OFFICIAL_SELECTED_SCOPE_1_OF_1",
-    "scope": "Explicit same-tenant selected archive bundle IDs; actual official Renja Yogyakarta2026 p7 line33 item14 to Perda KotaYogyakarta4/2024 RPJPD2025–2045 p1. Frozen independent visual reference before relation prediction. 17448 real native fragments, 9 relations, only1 selected independently scored; no legal applicability or whole-document accuracy claim.",
-    "receipt": {
-      "source": "ee1234c6c7c325551ed25707ddf10c301794b049",
-      "run": 47490033012,
-      "state": "PASS",
-      "linux": {
-        "tests": 292,
-        "assertions": 2151
-      },
-      "windows": {
-        "tests": 292,
-        "assertions": 2144,
-        "skipped": 1
-      },
-      "staging": "PASS_BOTH_OS",
-      "browser": {
-        "run": 47490032993,
-        "state": "WORKFLOW_SUCCESS_DETAILS_NOT_RETRIEVED"
-      },
-      "positive_cross_document_api": "NOT_YET_QUALIFIED",
-      "numeric_admission": 0,
-      "production_admission": "DENIED"
-    },
-    "positive_fixture": {
-      "state": "PASS_BOTH_OS_47491388725",
-      "scope": "Synthetic valid PDF bytes with independently supplied deterministic native text catalogue, same-tenant unique and ambiguous relation, foreign/missing/tampered target HOLD, source preserved; not PDF extraction or actual official cross-document qualification.",
-      "receipt": {
-        "source": "5e7ca6011f65e5826a04b18bbd03942919be9f1f",
-        "run": 47491388725,
-        "state": "PASS",
-        "linux": {
-          "tests": 293,
-          "assertions": 2170
-        },
-        "windows": {
-          "tests": 293,
-          "assertions": 2163,
-          "skipped": 1
-        },
-        "staging": "PASS_CORRECTED_R107_PREDECESSOR_BOTH_OS",
-        "synthetic_archive_positive": "PASS",
-        "real_cross_document_positive": "OPEN"
-      }
-    },
-    "real_positive": {
-      "reference": "qualification/core-completion-20261205/official-crossdoc/frozen-reference.json",
-      "receipt": "qualification/core-completion-20261205/official-crossdoc/http-receipt.json",
-      "tests": 1,
-      "assertions": 25,
-      "negative_controls": {
-        "missing_target": "HOLD",
-        "foreign_tenant": "403",
-        "tampered_target": "HOLD",
-        "source_preserved": true
-      },
-      "process_memory_mib": 768,
-      "production_configuration_changed": false
-    }
-  },
-  "latest_integrated_completion": {
-    "date": "2026-12-05",
-    "starting_head": "8ae65ec8c1846dc0f86e3863ed31c810efad6eca",
-    "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
-    "qualification": "PASS_HOSTED_WINDOWS_LINUX_AND_REPRESENTATIVE_REAL_SCOPE_SECURITY_OWNER_HOLDS_REMAIN",
-    "windows": {
-      "tests": 300,
-      "passed": 299,
-      "assertions": 2188,
-      "skipped": 1,
-      "result": "PASS",
-      "receipt": "qualification/core-completion-20261205/operations/consolidated-regression.json"
-    },
-    "frontend": {
-      "passed": 138,
-      "total": 138,
-      "result": "PASS_RETAINED_NO_FRONTEND_SOURCE_CHANGE",
-      "receipt": "qualification/core-completion-20261205/operations/frontend.txt"
-    },
-    "real_cross_document": {
-      "selected_exact": 1,
-      "selected_expected": 1,
-      "source_fragments": 9479,
-      "target_fragments": 7969,
-      "total_relations": 9,
-      "other_relations_accuracy": "NOT_ASSESSED",
-      "http_tests": 1,
-      "http_assertions": 25,
-      "receipt": "qualification/core-completion-20261205/official-crossdoc/http-receipt.json"
-    },
-    "visual_package": {
-      "schema": "PI_SECURE_VISUAL_CANDIDATE_RECEIPT_V1",
-      "state": "FUNCTIONAL_SELECTED_SCOPE_PASS_SECURITY_HOLD",
-      "tesseract": "5.5.5",
-      "opencv": "4.14.0.94",
-      "numpy": "2.5.5",
-      "pillow_runtime": false,
-      "renderer": "26.09.0",
-      "selected_exact": 6,
-      "selected_expected": 6,
-      "word_count": 216,
-      "mapped_words": 103,
-      "held_words": 113,
-      "binding_tests": 4,
-      "binding_assertions": 5,
-      "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
-      "page": 83,
-      "renderer_security": "EXTERNAL_PACKAGE_SECURITY_HOLD",
-      "production_mutation": "NONE",
-      "numeric_admission": 0,
-      "production_admission": "DENIED",
-      "receipt": "qualification/core-completion-20261205/visual-secure-package/receipt.json",
-      "inventory": "qualification/core-completion-20261205/visual-secure-package/inventory.json",
-      "restore": "PASS_NEW_ISOLATED_RESTORE_31_ARCHIVES_261_NATIVE_AND4_MODEL_HASHES_MATCH",
-      "restore_receipt": "qualification/core-completion-20261205/visual-secure-package/restore-validation.json"
-    },
-    "operational": {
-      "receipt": "qualification/core-completion-20261205/operations/owner-preflight.json",
-      "worker": "LISTENER_NOT_OBSERVED_8820",
-      "archive_roots": "MISSING_ANCESTOR_ONLY",
-      "acl": "ANCESTOR_BROAD_ALLOW_EFFECTIVE_ACCESS_NOT_ASSESSED",
-      "defender": "ENABLED_SIGNATURE_AGE_0_NOT_FILE_SCAN",
-      "D_free_bytes": 222887104512,
-      "independent_backup": "NOT_SELECTED_ENCRYPTION_AND_RESTORE_NOT_ASSESSED",
-      "source": "OPTIONAL_APPROVED_LOCAL_BACKUP_DISK_AND_ADMIN_CAPACITY_REUSE_EXISTING_STORAGE_AND_QUOTA",
-      "owner_mutation": "NONE"
-    },
-    "package_readiness": "SECURITY_AND_OWNER_OPERATIONAL_HOLD",
-    "numeric_admission": 0,
-    "production_admission": "DENIED",
-    "ci": {
-      "schema": "PI_INTEGRATED_DOCUMENT_CI_RECEIPT_V1",
-      "source_head": "4570ee405cdbd4361025169dc68516812c6fdcdf",
-      "regression": {
-        "run": 47532495773,
-        "state": "SUCCESS",
-        "linux": {
-          "tests": 300,
-          "assertions": 2195
-        },
-        "windows": {
-          "tests": 300,
-          "assertions": 2188,
-          "skipped": 1
-        },
-        "frontend": {
-          "passed": 138,
-          "total": 138
-        },
-        "asset_bundle": "CHECK_PASS_21_TO6",
-        "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
-        "staging": "EXACT49_SCOPE_36_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
-        "owner_access": "NONE_FROM_CI"
-      },
-      "renja": {
-        "run": 47530905004,
-        "state": "SUCCESS",
-        "scope": "346_POSITIONS173_ANCHORS_EXACT_SCOPE_RETAINED_AND_BOUNDED_HYBRID_ROTATION"
-      },
-      "raster": {
-        "run": 47530905094,
-        "state": "SUCCESS",
-        "scope": "EXISTING_REPRESENTATIVE_SCOPE_AND_UNSUPPORTED_HOLDS_RETAINED_NOT_CHANGED_WINDOWS_PACKAGE_SECURITY_CERTIFICATION"
-      },
-      "browser": {
-        "run": 47531806741,
-        "source_head": "8f13d617daba061ae17f68ef8a090e5402adbdf0",
-        "state": "SUCCESS",
-        "sandbox": "ACTUAL_CHROME_STATUS_SECCOMP_BPF_AND_PROCESS_ISOLATION_PASS",
-        "metro_fragments": 8954,
-        "sumedang_fragments": 14534,
-        "checks": [
-          "actual original upload",
-          "source download SHA",
-          "replay",
-          "logical backup and restore",
-          "CSRF",
-          "public-path denial",
-          "viewer access control",
-          "mobile"
-        ]
-      },
-      "owner_parity": {
-        "scope": 49,
-        "read_only": true,
-        "additions": 21,
-        "replacements": 15,
-        "target_matches": 11,
-        "security_matches": 2,
-        "drift": 0,
-        "receipt": "owner-parity49.json",
-        "runtime_writes": "NONE",
-        "previous_48_receipt": "owner-parity.json"
-      },
-      "pr": {
-        "number": 81,
-        "draft": true,
-        "base": "codex/pi-integrated-candidate-20261128",
-        "head": "codex/pi-core-w1-document-intelligence",
-        "auto_merge": false
-      },
-      "additional_pr_checks": {
-        "initial_failures": {
-          "initial_r88_failure": "GLOBAL_R70B_CARD_SELECTOR_COUNTED_NEW_ARCHIVE_SECTION;FIX_SCOPE_TO_SOURCE_LIST_NO_APP_OR_SCHEMA_CHANGE",
-          "initial_historical_fixture_failure": "FIXTURE_USED_LATER_LARAVEL_TREE_AGAINST_IMMUTABLE_NOVEMBER_MANIFEST;REHEARSE70449645_AND_ASSERT_LATER_TREE_REJECTED_NO_PRODUCTION_GUARD_CHANGE",
-          "correction_commit": "e605091b",
-          "state": "AWAITING_CI"
-        },
-        "corrected_r88": {
-          "run": 47532499504,
-          "state": "SUCCESS",
-          "desktop_mobile": "PASS_SCOPED_SOURCE_CARDS_AND390PX_VIEWPORT",
-          "browser": "SANDBOX_DISABLE_FLAG_REMOVED"
-        },
-        "corrected_historical_fixture": {
-          "run": 47532117806,
-          "source": "e605091b73a2734b0d21c06adcc81275e67acb91",
-          "state": "SUCCESS",
-          "later_product_tree_rejected": true,
-          "immutable_release": "70449645eaf18ed27d2e14f0fd41c280c28be981",
-          "production_contract_changed": false
-        },
-        "current_head_launcher_check": {
-          "run": 47532499496,
-          "state": "SUCCESS",
-          "same_fixture_source_qualified": true
-        }
-      },
-      "numeric_admission": 0,
-      "production_admission": "DENIED",
-      "previous_48_file_regression": {
-        "source": "8777657683adb5651af0f989add240270dd3ae93",
-        "run": 47530905125,
-        "state": "SUCCESS",
-        "linux": {
-          "tests": 300,
-          "assertions": 2195
-        },
-        "windows": {
-          "tests": 300,
-          "assertions": 2188,
-          "skipped": 1
-        },
-        "frontend": {
-          "passed": 138,
-          "total": 138
-        },
-        "asset_bundle": "CHECK_PASS_21_TO6",
-        "composer": "LOCK_AUDIT_AND_INSTALLED_VERSION_CHECK_PASS",
-        "staging": "EXACT48_SCOPE_35_WRITES_ROLLBACK_AND_DISPOSABLE_CHILD_INTERRUPTION_PASS_BOTH_OS",
-        "owner_access": "NONE_FROM_CI"
-      },
-      "mobile_fix": {
-        "source": "463fb69c98081141858235931cef78048abd6e81",
-        "file": "laravel/public/regulatory-sources-r70b.css",
-        "scope_delta": "48_TO49_ADD_EXISTING_CSS_REPLACEMENT",
-        "qualification": "R88_DESKTOP_AND390_MOBILE_PASS"
-      }
-    },
-    "renderer_alternative": {
-      "candidate": "pypdfium2 5.15.2 / PDFium159.0.8149.0",
-      "state": "NOT_ADOPTED_SELECTED_SCOPE_REGRESSION_HOLD",
-      "expected": 6,
-      "actual": 7,
-      "exact": 1,
-      "receipt": "qualification/core-completion-20261205/renderer-evaluation/ocr-receipt.json",
-      "source_unchanged": true,
-      "security": "NOT_ASSESSED",
-      "runtime_integration": "NONE_QA_ONLY"
-    },
-    "owner_parity": {
-      "scope": 49,
-      "read_only": true,
-      "additions": 21,
-      "replacements": 15,
-      "target_matches": 11,
-      "security_matches": 2,
-      "drift": 0,
-      "receipt": "owner-parity49.json",
-      "runtime_writes": "NONE",
-      "previous_48_receipt": "owner-parity.json"
-    },
-    "pull_request": {
-      "number": 81,
-      "url": "https://github.com/fajarnurmanto-source/planning-intelligence/pull/81",
-      "draft": true,
-      "merge": "NOT_AUTHORIZED_NOT_EXECUTED"
-    },
-    "mobile_archive_fix": {
-      "source": "463fb69c98081141858235931cef78048abd6e81",
-      "cause": "Long native file/select controls expanded mobile viewport390to455; actual R95 browser assertion retained",
-      "expected": "No horizontal expansion; no hidden overflow or weakened viewport assertion",
-      "scope_delta": "One existing CSS file added to canonical source census; prior48-file receipts retained historically",
-      "qualification": "PASS_R88_47532499504_AND_READ_ONLY_OWNER49_OF49",
-      "source_manifest_run": 47532495773
-    },
-    "handoff": "qualification/core-completion-20261205/operations/HANDOFF.md",
-    "final_capacity_fix": {
-      "source": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
-      "root_cause": "Laravel local adapter constructor eagerly creates filesystem root before namespace guards",
-      "resolution": "Existing Laravel lazy_root_creation on on-demand read-only adapter; registered disks and production configuration unchanged",
-      "reproducer": "qualification/core-completion-20261205/operations/adapter-root-before.json",
-      "windows": {
-        "tests": 301,
-        "passed": 300,
-        "assertions": 2190,
-        "skipped": 1,
-        "state": "PASS",
-        "receipt": "qualification/core-completion-20261205/operations/consolidated-regression301.json"
-      },
-      "hosted": {
-        "source": "24e5ad9af53f509a46cf92399796c13bb5fc9ac7",
-        "regression_run": 47533264386,
-        "state": "PASS",
-        "linux": {
-          "tests": 301,
-          "assertions": 2197
-        },
-        "windows": {
-          "tests": 301,
-          "assertions": 2190,
-          "skipped": 1
-        },
-        "staging": "49_FILES36_WRITES_ROLLBACK_INTERRUPTED_CHILD_PASS_BOTH_OS",
-        "browser_run": 47533264395,
-        "browser": "PASS_ACTUAL_SECCOMP_AND_PROCESS_ISOLATION_METRO_SUMEDANG",
-        "other_pr_checks": "SOURCE_CHECKS_PASS_HISTORICAL_LAUNCHER47533268287_STILL_RUNNING_AT_CHECKPOINT"
-      },
-      "owner_mutation": "NONE"
-    }
-  },
-  "archive_readonly_path_hardening": {
-    "state": "PASS_HOSTED_BOTH_OS_AND_BROWSER",
-    "scope": "All reads, original download, copy source and capacity use lazy adapter and no creation. Explicit writes only create after policy, private-root validation; backup/restore preverify source before destination, copy rechecks. Missing/public root controls. No runtime changes.",
-    "prior_receipt": {
-      "source": "b4c6e7eb560e1bb643fba325eecf8e65e58655da",
-      "regression": {
-        "run": 47533518977,
-        "linux": {
-          "tests": 301,
-          "assertions": 2197
-        },
-        "windows": {
-          "tests": 301,
-          "assertions": 2190,
-          "skipped": 1
-        },
-        "state": "PASS",
-        "staging": "PASS_BOTH_OS"
-      },
-      "pr_checks": [
-        47533522217,
-        47533522352,
-        47533522367,
-        47533522288,
-        47533522282
-      ],
-      "pr_checks_state": "ALL_FIVE_SUCCESS_AT_OBSERVATION",
-      "draft_pr": 81,
-      "merge": false
-    },
-    "receipt": {
-      "source": "28265661f01388340eb9a1f4756b4a7fc74cfe97",
-      "regression": {
-        "run": 47534177149,
-        "linux": {
-          "tests": 303,
-          "assertions": 2214
-        },
-        "windows": {
-          "tests": 303,
-          "assertions": 2207,
-          "skipped": 1
-        },
-        "state": "PASS",
-        "staging": "PASS_BOTH_OS"
-      },
-      "browser": {
-        "run": 47534177104,
-        "state": "SUCCESS"
-      },
-      "scope": 49
-    }
-  },
-  "next_package_source_only": {
-    "state": "SOURCE_ONLY_DEPENDENCY_INDEPENDENT_PREPARATION_PENDING_CI",
-    "scope": "Existing AffairFirstNomenclature selects exact same-year record before version resolution; multiple same-year versions HOLD without first-row precedence; wrong-year exact/prefix no match or sectoral discovery; longest same-year prefix candidate only. No taxonomy source acquisition, legal or national-master admission.",
-    "files": [
-      "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php",
-      "laravel/tests/Unit/PiAffairsNomenclatureTest.php"
-    ],
-    "document_package_scope": "EXCLUDED_FROM_CURRENT_49_FILE_PROTECTED_DOCUMENT_PACKAGE; NO DEPLOYMENT OR M06 CLOSURE"
-  },
-  "independent_annual_guidance_20261206": {
-    "starting_head": "ff83c4c7dcf4820a52d1b282ae0ad981b95994f0",
-    "source_commits": [
-      "45ad611d68ae399d5cfca3ab198c6ed774394d47",
-      "39d90d13827ab50f6813c1fb03df7d9d80fe063d"
-    ],
-    "state": "SOURCE_IMPLEMENTED_PARTIAL_ACCEPTANCE",
-    "scope": "Existing R86 composition, exact target-year guidance, selected official provisions and shared search summaries; no second engine/runtime/database",
-    "local": {
-      "regression_tests": 306,
-      "assertions": 2250,
-      "skipped": 1,
-      "frontend_passed": 138
-    },
-    "official_acquisition": "qualification/annual-guidance-20261206/acquisition.json",
-    "reference": "qualification/annual-guidance-20261206/frozen-reference.json",
-    "renderer": "qualification/annual-guidance-20261206/renderer-observation.json",
-    "native": {
-      "initial_run": 47587851708,
-      "state": "CANCELLED_SLOW_REPOSITORY_METADATA_BEFORE_EXTRACTION",
-      "cause": "DNF reached package download only after567.6s",
-      "retry": 47588882397,
-      "status": "FAILED_ACQUISITION_NO_PDF_NATIVE_NOT_RUN",
-      "mitigation": "Publisher-listed Huawei mirror; identical exact package versions and GPG key/checks;420s build cap; fresh hosted receipt namespace"
-    },
-    "browser": {
-      "annual_slice_run": 47587856693,
-      "state": "PASS",
-      "shared_search": "39D90D13_FAILED_LATEST130AC1D2_FIX_AWAITS_REVIEW"
-    },
-    "limits": [
-      "Only registered RKPD2026/2027 selected provisions; no automatic annual discovery completion",
-      "APBD2027 date/provisions remain REVIEW_REQUIRED;2028 pending, no prior-year substitution",
-      "Shared search only navigation/metadata and selected guidance summaries; private archive full-content incremental index remains OPEN",
-      "No Windows worker, local runtime, owner ACL/DR or production admission"
-    ],
-    "protected49": "UNCHANGED_PATHS_AND_PINS",
-    "owner_mutation": "NONE",
-    "remaining_quota_at_checkpoint": 10
-  },
-  "dlh_native_raster_20261206": {
-    "state": "SELECTED_ACTUAL_NATIVE_RASTER_TARGET_AND_REPLAY_PASS",
-    "source_commit": "636abd95121c4c352170baf5eaa1c795f2907413",
-    "receipt": "qualification/dlh-planning-20261206/native-raster-qualification-observation.json",
-    "original_run": 47607579435,
-    "replay_run": 47607913379,
-    "fresh_run": 47607913314,
-    "rows": 12,
-    "columns": 15,
-    "physical_cells": 143,
-    "words": 283,
-    "mapped": 277,
-    "held": 6,
-    "selected_expected": 15,
-    "selected_exact": 15,
-    "duplicate": false,
-    "scope": "Three explicit subactivities, five printed target years 2026–2030; actual frozen visual reference; document stage unverified; not all cells/amounts verified",
-    "owner_runtime": "NOT_RUN",
-    "protected49": "UNCHANGED",
-    "production_admission": "DENIED"
-  },
-  "closure_focus_20261206": {
-    "target": "M02–M05",
-    "method": "reuse representative accepted evidence and resolve material closure blockers only; no national census, no repeated per-document rights approval",
-    "decision": "NO_MILESTONE_PROMOTION_WITHOUT_CANONICAL_GATES",
-    "remaining": {
-      "M02": [
-        "supported isolated worker on owner runtime; verified maintained renderer dependency security",
-        "bounded unsupported encoding/reading-order cases; no universal claim"
-      ],
-      "M03": [
-        "integrate qualified native-raster bridge into existing document route and reconcile protected package",
-        "representative cross-page/header continuation for other layouts; hold unsupported"
-      ],
-      "M04": [
-        "integrated document path and owner acceptance; preserve exact stage/year and unadmitted quantitative claims",
-        "semantic scope beyond selected tuples and annex/continuation gaps"
-      ],
-      "M05": [
-        "actual owner private archive and approved operational worker/capacity/scanning/retention/recovery",
-        "durable original-file and derived-evidence replay in integrated archive; current hosted artifacts temporary"
-      ]
-    },
-    "owner_runtime_access": "NONE_FROM_CHAT",
-    "milestone_status": "M02–M05 PARTIAL; M01 CLOSED; M09 BLOCKED"
   }
 }
