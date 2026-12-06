@@ -24,6 +24,8 @@ return [
         'native_window_tenant'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_TENANT'),
         'native_window_prefix'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_PREFIX'),
         'native_window_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_AUTO_ADMIT',false),
+        // Optional explicit large-document strategy. Null preserves full-read-first.
+        'native_window_first_threshold'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_FIRST_THRESHOLD'),
         'qualification_scheduled'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_SCHEDULED',false),
         'qualification_worker_approved'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_WORKER_APPROVED',false),
         // Reuse the approved qualification scanner and exact tenant; no default activation.

@@ -543,13 +543,15 @@ final class DocumentEvidenceReplay
 
     public function qualifyRetainedPublicOriginal(string $root,string $parent,string $scanner,string $scannerSha,
         string $pdfInfo,string $pdfInfoSha,string $extractor,string $extractorSha,?callable $reserve=null,
-        int $ocrBudget=0,array $visualWorkers=[]):array
+        int $ocrBudget=0,array $visualWorkers=[],?int $windowFirstThreshold=null):array
     {
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $p=$this->inspectDocument($root,$parent);
         if($p['state']!=='QUARANTINED_ORIGINAL_VERIFIED'||isset($p['qualification']))
             throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_PARENT_HOLD');
         $dir=$this->archivePath($root,$parent);$original=$dir.DIRECTORY_SEPARATOR.'source.pdf';$sha=$p['source_sha256'];
+        if($windowFirstThreshold!==null&&($windowFirstThreshold<21||$windowFirstThreshold>10000))
+            throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_POLICY_HOLD');
         if($ocrBudget<0||$ocrBudget>4||($ocrBudget===0&&$visualWorkers!==[])
             ||($ocrBudget>0&&array_keys($visualWorkers)!==['pdftoppm','tesseract']))
             throw new RuntimeException('PI_ARCHIVE_SPARSE_WORKER_SCOPE_HOLD');
@@ -568,7 +570,11 @@ final class DocumentEvidenceReplay
         // Explicit extractor binding uses the existing all-lines inventory;
         // NativePdfAnnexIntelligence returns exactly one command in this mode.
         $extractorScope='EXPLICIT_POPPLER_NO_FALLBACK';$nativeHold=null;
+        $windowFirst=$windowFirstThreshold!==null&&$pages>=$windowFirstThreshold;
         try{
+            // An explicit bounded strategy avoids an expensive known-large full read.
+            // This is a scope decision, not an observed parser failure.
+            if($windowFirst)throw new RuntimeException('PI_RDI_NATIVE_WINDOW_POLICY_HOLD');
             $inventory=(new FullDocumentInventory)->read($original,$sha,$pages,$extractor,false,null,true);
             $catalogue=(new DocumentEvidenceCatalogue)->fromInventory($p['document_id'],$inventory);
         }catch(RuntimeException $e){
@@ -577,7 +583,7 @@ final class DocumentEvidenceReplay
             $nativeHold=$e->getMessage();
             if($pages<=20||!in_array($nativeHold,['PI_RDI_FULL_LINE_LIMIT_HOLD','PI_RDI_TEXT_SIZE_HOLD',
                 'PI_RDI_STDERR_SIZE_HOLD','PI_RDI_EXPLICIT_EXTRACTOR_TIMEOUT_HOLD','PI_RDI_EXPLICIT_EXTRACTOR_EXIT_HOLD',
-                'PI_RDI_PAGE_COUNT_HOLD','PI_RDI_TEXT_BOUNDARY_HOLD','PI_RDI_EXTRACTOR_OR_PAGE_COUNT_HOLD'],true))throw $e;
+                'PI_RDI_PAGE_COUNT_HOLD','PI_RDI_TEXT_BOUNDARY_HOLD','PI_RDI_EXTRACTOR_OR_PAGE_COUNT_HOLD','PI_RDI_NATIVE_WINDOW_POLICY_HOLD'],true))throw $e;
             $this->source($original,$sha);$this->pinnedWorker($extractor,$extractorSha);
             $prefix=$this->boundedWorkerOutput([$extractor,'-f','1','-l','20','-layout','-enc','UTF-8',$original,'-'],75,2000000);
             $inventory=(new FullDocumentInventory)->inventory($prefix,20,true)+['source_sha256'=>$sha,'engine'=>'EXPLICIT_POPPLER_PREFIX'];
@@ -604,6 +610,7 @@ final class DocumentEvidenceReplay
             'candidate_catalogue'=>$catalogue,'privacy_review'=>'NOT_ASSESSED','worker_operational_approval'=>'NOT_ASSESSED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
         if($nativeHold!==null)$data['qualification']['native_full_read_hold']=$nativeHold;
+        if($windowFirst)$data['qualification']['native_read_strategy']=['mode'=>'CONFIGURED_WINDOW_FIRST','threshold_pages'=>$windowFirstThreshold,'full_read_attempted'=>false];
         if($ocrBudget>0&&$nativeHold===null){
             $plan=(new UniversalNativeDocumentAcquisition)->sparsePagePlan($catalogue,$ocrBudget);
             $attempts=$this->runSparseBatch($original,$sha,$pages,$p['document_id'],$plan,$visualWorkers);
@@ -1425,6 +1432,9 @@ final class DocumentEvidenceReplay
         $budget=filter_var(config('pi.document_evidence.sparse_budget'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>4]]);
         if(!is_string($tenant)||$tenant===''||$limit===false||$warning===false||$budget===false)
             return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_QUALIFICATION_CONFIG_HOLD'];
+        $threshold=config('pi.document_evidence.native_window_first_threshold');
+        $threshold=$threshold===null||$threshold===''?null:filter_var($threshold,FILTER_VALIDATE_INT,['options'=>['min_range'=>21,'max_range'=>10000]]);
+        if($threshold===false)return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_NATIVE_WINDOW_POLICY_HOLD'];
         $bindings=[];$visual=[];
         try{
             foreach(['scanner','pdfinfo','extractor','pdftoppm','tesseract'] as $name){
@@ -1438,7 +1448,7 @@ final class DocumentEvidenceReplay
             }
             $root=$this->tenantArchiveRoot($tenant,false,false);
             return $this->withArchiveCapacity($root,$limit,$warning,0,function(callable $reserve)
-                use($base,$root,$tenant,$bindings,$visual,$budget):array{
+                use($base,$root,$tenant,$bindings,$visual,$budget,$threshold):array{
                 $raw=[];$qualified=[];$observed=[];$retained=[];
                 foreach($this->quarantineManifests($root) as $id=>$b){
                     $sha=$b['source_sha256']??null;
@@ -1481,7 +1491,7 @@ final class DocumentEvidenceReplay
                     // consumes an attempt and must wait before retrying.
                     $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>time()+1800,'terminal'=>false,'reason'=>'INTERRUPTED_OR_IN_PROGRESS']);
                     try{
-                        $q=$this->qualifyRetainedPublicOriginal($root,$parent,...[...$bindings,$reserve,$budget,$visual]);
+                        $q=$this->qualifyRetainedPublicOriginal($root,$parent,...[...$bindings,$reserve,$budget,$visual,$threshold]);
                         if($q['source_sha256']!==$sha||($q['qualification']['parent_bundle_id']??null)!==$parent)
                             throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_RESULT_HOLD');
                         $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>0,'terminal'=>false,'reason'=>'COMPLETED']);
@@ -1737,13 +1747,20 @@ final class DocumentEvidenceReplay
                     ||!is_string($q['native_full_read_hold']??null)||!preg_match('/\API_RDI_[A-Z0-9_]+\z/D',$q['native_full_read_hold'])
                     ||isset($q['sparse_recovery'])||isset($q['sparse_continuations']))
                     throw new RuntimeException('PI_ARCHIVE_NATIVE_PREFIX_SCOPE_HOLD');
+                $strategy=$q['native_read_strategy']??null;
+                if($q['native_full_read_hold']==='PI_RDI_NATIVE_WINDOW_POLICY_HOLD'){
+                    if(!is_array($strategy)||($strategy['mode']??null)!=='CONFIGURED_WINDOW_FIRST'
+                        ||($strategy['full_read_attempted']??null)!==false||!is_int($strategy['threshold_pages']??null)
+                        ||$strategy['threshold_pages']<21||$strategy['threshold_pages']>$q['physical_pages'])
+                        throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_POLICY_HOLD');
+                }elseif($strategy!==null)throw new RuntimeException('PI_ARCHIVE_NATIVE_WINDOW_POLICY_HOLD');
                 foreach($catalogue['records'] as $record){
                     if(($record['kind']??null)!=='pdf_native_text_line'
                         ||!preg_match('~\Apdf#page=([1-9]\d*)/line=[1-9]\d*\z~D',$record['locator'],$m)||(int)$m[1]>20)
                         throw new RuntimeException('PI_ARCHIVE_NATIVE_PREFIX_SCOPE_HOLD');
                 }
             }elseif(($coverage['scope']??null)!=='ALL_NATIVE_TEXT_LINES'||($coverage['physical_pages']??null)!==$q['physical_pages']
-                ||isset($q['native_full_read_hold']))throw new RuntimeException('PI_ARCHIVE_NATIVE_FULL_SCOPE_HOLD');
+                ||isset($q['native_full_read_hold'])||isset($q['native_read_strategy']))throw new RuntimeException('PI_ARCHIVE_NATIVE_FULL_SCOPE_HOLD');
             // Metadata only. Unreviewed text never crosses the quarantine boundary.
             $qualified=$q;unset($qualified['candidate_catalogue']);
             $qualified['candidate_fragment_count']=$catalogue['fragment_count'];

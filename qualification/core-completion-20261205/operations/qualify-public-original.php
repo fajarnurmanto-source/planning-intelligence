@@ -16,6 +16,8 @@ $receiptFile=getenv('PI_PUBLIC_QA_RECEIPT');
 if(!is_string($receiptFile)||dirname($receiptFile)!==$root)throw new RuntimeException('QA_RECEIPT_PATH_HOLD');
 // Both exact originals were independently observed in prior real runs.
 $samples=[
+    ['seed'=>'gunungkidul-esakip-reporting','url'=>'https://e-gov.gunungkidulkab.go.id/uploads/2026/58_DINAS%20PERDAGANGAN%20DAN%20TENAGA%20KERJA/69b7aad14a8f2Laporan_Kinerja.pdf',
+        'sha'=>'ba65a1f5700187720a7f0712c1ad072168ed61dd81fa42b091410416c124c3cf'],
     ['seed'=>'yogyakarta-local-jdih-apbd','url'=>'https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf',
         'sha'=>'979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84'],
     ['seed'=>'tapteng-apbd-pair','url'=>'https://tapteng.go.id/ipkd/v1/download/26',
@@ -82,6 +84,7 @@ try{
         'pi.document_evidence.qualification_worker_approved'=>true,'pi.document_evidence.qualification_tenant'=>$tenant,
         'pi.document_evidence.archive_quota_bytes'=>134217728,'pi.document_evidence.warning_percent'=>80,
         'pi.document_evidence.sparse_budget'=>2,'pi.document_evidence.sparse_workers'=>$visual,
+        'pi.document_evidence.native_window_first_threshold'=>100,
         'pi.document_evidence.qualification_workers'=>[
             'scanner'=>['path'=>$bindings[0],'sha256'=>$bindings[1]],
             'pdfinfo'=>['path'=>$bindings[2],'sha256'=>$bindings[3]],
@@ -184,6 +187,12 @@ try{
             ||($tick['checkpoint']['windows'][2]['sample_pages']??null)!==[61,80])
             throw new RuntimeException('QA_NATIVE_WINDOW_SCHEDULE_TICK_HOLD');
         $out['native_window_scheduled_tick']=$tick;
+        if($seed==='gunungkidul-esakip-reporting'){
+            $window=$service->scheduledNativeWindowTick();
+            if(($window['checkpoint']['native_observed_pages']??null)!==100)
+                throw new RuntimeException('QA_NATIVE_VISUAL_SELECTED_WINDOW_HOLD');
+            $out['native_window_selected_scan_pages']=$window['checkpoint']['windows'][3]['sample_pages'];
+        }
         $before=$service->nativeVisualStatus($pilot,$prefix);
         config(['pi.document_evidence.sparse_scheduled'=>true,'pi.document_evidence.sparse_worker_approved'=>true,
             'pi.document_evidence.sparse_tenant'=>$tenant,'pi.document_evidence.sparse_auto_admit'=>true,
@@ -204,7 +213,7 @@ try{
                 if(count($after['records'])!==2||$after['native_predecessor_sha256']!==$before['native_predecessor_sha256'])
                     throw new RuntimeException('QA_NATIVE_VISUAL_LATER_WINDOW_HOLD');
             }
-            try{$service->advanceNativeVisual($pilot,$prefix,81,[],134217728,80);throw new RuntimeException('QA_NATIVE_VISUAL_UNOBSERVED_NOT_HELD');}
+            try{$service->advanceNativeVisual($pilot,$prefix,$after['native_observed_pages']+1,[],134217728,80);throw new RuntimeException('QA_NATIVE_VISUAL_UNOBSERVED_NOT_HELD');}
             catch(RuntimeException $e){if($e->getMessage()!=='PI_ARCHIVE_NATIVE_VISUAL_PAGE_HOLD')throw $e;}
             $copy=$with($root.'/backup',fn($reserve)=>$service->copyDocument($pilot,$root.'/backup',$prefix,$reserve));
             $restore=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$prefix,$reserve));
