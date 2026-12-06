@@ -656,11 +656,19 @@ final class DocumentEvidenceReplay
             return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_WORKER_APPROVAL_HOLD'];
         $tenant=config('pi.document_evidence.sparse_tenant');
         $anchor=config('pi.document_evidence.sparse_anchor');
+        $configured=config('pi.document_evidence.sparse_anchors');
+        $anchors=$configured===null||$configured===''?[$anchor]:
+            (is_string($configured)?array_map('trim',explode(',',$configured)):[]);
+        if(count($anchors)<1||count($anchors)>4||count(array_unique($anchors,SORT_REGULAR))!==count($anchors))
+            return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_QUEUE_CONFIG_HOLD'];
+        foreach($anchors as $id)if(!is_string($id)||!preg_match('/\A[A-F0-9]{64}\z/D',$id))
+            return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD'];
+        if($anchor!==null&&$anchor!==''&&$configured!==null&&$configured!==''&&!in_array($anchor,$anchors,true))
+            return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_QUEUE_CONFIG_HOLD'];
         $budget=filter_var(config('pi.document_evidence.sparse_budget'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>4]]);
         $limit=filter_var(config('pi.document_evidence.archive_quota_bytes'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
         $warning=filter_var(config('pi.document_evidence.warning_percent'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>99]]);
-        if(!is_string($tenant)||$tenant===''||!is_string($anchor)||!preg_match('/\A[A-F0-9]{64}\z/D',$anchor)
-            ||$budget===false||$limit===false||$warning===false)
+        if(!is_string($tenant)||$tenant===''||$budget===false||$limit===false||$warning===false)
             return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD'];
         // Existing tenant namespace, explicit same-tenant anchor and owner pins.
         $workers=[];
@@ -673,14 +681,63 @@ final class DocumentEvidenceReplay
         }
         try{
             $root=$this->tenantArchiveRoot($tenant,false,false);
-            $head=$this->retainedSparseHead($root,$anchor);
-            $result=$this->advanceRetainedSparseRecovery($root,$head['bundle_id'],$budget,$workers,$limit,$warning);
-            return $base+['state'=>'TICK_OBSERVED','checkpoint'=>$result['recovery_checkpoint']];
+            $observed=[];$heads=[];$sourceIds=[];
+            foreach($anchors as $id){
+                try{
+                    $head=$this->retainedSparseHead($root,$id);$q=$head['qualification'];
+                    // Two configured anchors for the same source are not two jobs.
+                    // Explicitly hold duplicates rather than running competing lineages.
+                    $sha=$head['source_sha256'];
+                    if(isset($sourceIds[$sha]))return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_QUEUE_DUPLICATE_SOURCE_HOLD'];
+                    $sourceIds[$sha]=true;
+                    $history=$q['sparse_continuations']??[];
+                    $last=$history?end($history):$q['sparse_recovery'];
+                    $attempted=count($last['plan']['previously_attempted_pages']??[])+count($last['plan']['selected_pages']);
+                    $deferred=count($last['plan']['deferred_pages']);
+                    $status=$deferred?'READY':'NO_UNATTEMPTED_PAGES';$reason=null;
+                    $when=strtotime($q['observed_at']??'');
+                    if($deferred&&($when===false||$when>time()||time()-$when>86400)){
+                        $status='HOLD';$reason='PI_ARCHIVE_SPARSE_SCAN_STALE_HOLD';
+                    }
+                    $pins=array_map(static fn($b)=>$b['sha256'],$workers);
+                    if($deferred&&$status==='READY'&&$pins!==$q['sparse_recovery']['worker_sha256']){
+                        $status='HOLD';$reason='PI_ARCHIVE_SPARSE_WORKER_DRIFT_HOLD';
+                    }
+                    if($deferred&&$status==='READY'&&count($history)>=31){
+                        $status='HOLD';$reason='PI_ARCHIVE_SPARSE_HISTORY_LIMIT_HOLD';
+                    }
+                    $observed[]=['anchor'=>$id,'head'=>$head['bundle_id'],'source_sha256'=>$sha,
+                        'attempted_pages'=>$attempted,'deferred_pages'=>$deferred,'state'=>$status,'reason'=>$reason];
+                    $heads[$id]=$head;
+                }catch(RuntimeException $e){
+                    $observed[]=['anchor'=>$id,'state'=>'HOLD','reason'=>preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())
+                        ?$e->getMessage():'PI_ARCHIVE_SPARSE_QUEUE_ITEM_HOLD'];
+                }
+            }
+            $ready=self::selectSparseQueueItem($observed);
+            if($ready===null){
+                $holds=array_filter($observed,static fn($v)=>$v['state']==='HOLD');
+                return $base+['state'=>$holds?'HOLD':'QUEUE_IDLE','reason'=>$holds?'PI_ARCHIVE_SPARSE_QUEUE_NO_READY_WITH_HOLDS':null,
+                    'queue'=>$observed];
+            }
+            $result=$this->advanceRetainedSparseRecovery($root,$heads[$ready]['bundle_id'],$budget,$workers,$limit,$warning);
+            return $base+['state'=>'TICK_OBSERVED','selected_anchor'=>$ready,'queue'=>$observed,
+                'checkpoint'=>$result['recovery_checkpoint']];
         }catch(RuntimeException $e){
             // No exception detail or paths in scheduled output. Preserve exact known HOLD.
             return $base+['state'=>'HOLD','reason'=>preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())
                 ?$e->getMessage():'PI_ARCHIVE_SPARSE_TICK_HOLD'];
         }
+    }
+
+    /** Deterministic fairness from retained attempt counts; no reset-prone cursor.
+     * HOLD and exhausted documents never consume a processing slot.
+     */
+    public static function selectSparseQueueItem(array $observations):?string
+    {
+        $ready=array_values(array_filter($observations,static fn($v)=>($v['state']??null)==='READY'));
+        usort($ready,static fn($a,$b)=>[$a['attempted_pages'],$a['anchor']]<=>[$b['attempted_pages'],$b['anchor']]);
+        return $ready[0]['anchor']??null;
     }
 
     private function publishDocument(string $root,string $original,string $sha,string $format,array $data,callable $reserve):array

@@ -207,6 +207,31 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD')->assertExitCode(3);
     }
 
+    public function test_sparse_queue_config_and_deterministic_selection():void
+    {
+        $a=str_repeat('A',64);$b=str_repeat('B',64);$c=str_repeat('C',64);
+        $service=\App\Services\Pi\Development\DocumentEvidenceReplay::class;
+        self::assertSame($b,$service::selectSparseQueueItem([
+            ['anchor'=>$a,'state'=>'READY','attempted_pages'=>4],
+            ['anchor'=>$b,'state'=>'READY','attempted_pages'=>2],
+            ['anchor'=>$c,'state'=>'HOLD','attempted_pages'=>0],
+        ]));
+        self::assertSame($a,$service::selectSparseQueueItem([
+            ['anchor'=>$b,'state'=>'READY','attempted_pages'=>2],
+            ['anchor'=>$a,'state'=>'READY','attempted_pages'=>2],
+        ]));
+        self::assertNull($service::selectSparseQueueItem([
+            ['anchor'=>$a,'state'=>'NO_UNATTEMPTED_PAGES'],
+            ['anchor'=>$b,'state'=>'HOLD'],
+        ]));
+        config(['pi.document_evidence.enabled'=>true,'pi.document_evidence.sparse_scheduled'=>true,
+            'pi.document_evidence.sparse_worker_approved'=>true,'pi.document_evidence.sparse_anchor'=>null,
+            'pi.document_evidence.sparse_anchors'=>$a.','.$a]);
+        $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_QUEUE_CONFIG_HOLD')->assertExitCode(3);
+        config(['pi.document_evidence.sparse_anchors'=>implode(',',array_fill(0,5,$a))]);
+        $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_QUEUE_CONFIG_HOLD')->assertExitCode(3);
+    }
+
     public function test_observation_tampering_and_unknown_receipts_hold():void
     {
         Storage::fake('local');$disk=Storage::disk('local');$catalogue=new PublicationCandidateCatalogue;
