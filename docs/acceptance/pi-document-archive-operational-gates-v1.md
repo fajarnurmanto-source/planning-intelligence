@@ -168,3 +168,13 @@ Hosted run47635482573 passed exact repository durable lock restore and real sele
 ```
 
 Use previously documented consolidated preflight against actual owner paths. Source staging, independent backup and real runtime acceptance are distinct from hosted qualification. No promotion from these receipts alone.
+
+## Immutable scan renewal and durable retry — 6 December 2026
+
+Functionalbcd08008 regression47647585607 PASS (Linux365/2742, Windows365/2702 with2 explicit skips;144frontend). Real ClamAV renewal47646665980 and durable retry migration/cache eviction/resume47647438761 PASS for the official Yogyakarta bounded native-prefix/windows branch. Original qualification ID/timestamp and native/sparse predecessor hashes remain unchanged; hash-linked scan sidecars participate in logical copy/restore and quota. Reusing a recent scan invokes no native/OCR extraction. Sparse-specific real renewal and full-document visual acceptance are not newly qualified.
+
+Existing scanner options retain official signatures, age limit7days, encrypted/limit alerts and bounded single-file execution; continuation scan lifetime is24hours. [ClamAV documents FreshClam as the official signature updater](https://docs.clamav.net/manual/Usage/SignatureManagement.html); no owner updater, global installation or security-policy change was performed. Renewal stays opt-in and uses the existing approved same-tenant scanner binding.
+
+Retry intent is private archive operational data, protected by atomic/fsynced writes and process locks outside Laravel cache, with one-way legacy import. Controls prove cache eviction, service-object reconstruction, cooldown, exhaustion and malformed/status-injection HOLD; a newly killed/restarted independent PHP process or power-loss test is not claimed. Per-document logical copy includes document/native/scan evidence, not every operational retry file: independent recovery must preserve and qualify the whole approved private namespace.
+
+Readonly committed861863cd owner preflight OBSERVATION_HOLD:50 source entries,22 additions20 replacements6 target2 security matches,0 unknown drift. Invoking-shell engine/model hashes do not establish the intended worker environment. Scanner tools were not found on invoking-shell PATH; global absence is not inferred. Actual service identity/isolation/effective ACL, approved quota/retention/privacy/scanner policy and independent encrypted recovery/cutover remain open. Source runtime8820 PID14052 was not changed. No milestone or production admission is closed by these bounded results.

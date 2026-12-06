@@ -70,13 +70,15 @@
   "durable_retry": {
     "store": "PRIVATE_ARCHIVE_JSON_HASH_ENVELOPE_AND_PROCESS_FLOCK",
     "legacy_migration": "ONE_WAY_IMPORT_NO_DUAL_WRITE",
-    "controls": "CACHE_EVICTION_RESTART_COOLDOWN_EXHAUSTION_CHECKSUM_AND_STATUS_INJECTION_PASS",
+    "controls": "CACHE_EVICTION_SERVICE_OBJECT_RECONSTRUCTION_COOLDOWN_EXHAUSTION_CHECKSUM_AND_STATUS_INJECTION_PASS",
     "real_worker_run": 47647438761,
     "limitations": [
       "Per-document logical copy includes immutable document/native/scan evidence, not all operational retry files; whole-private-namespace independent recovery remains an owner acceptance gate.",
       "Power-loss recovery, broad multi-document recurrence/fairness and archive scale are not newly qualified."
     ],
-    "real_worker_state": "SUCCESS_BOUNDED_NATIVE_PREFIX_SCOPE"
+    "real_worker_state": "SUCCESS_BOUNDED_NATIVE_PREFIX_SCOPE",
+    "independent_process_kill_restart": "NOT_RUN_THIS_SLICE",
+    "power_loss_recovery": "NOT_ASSESSED"
   },
   "source_scope": 50,
   "owner_runtime": "NOT_MUTATED_8820_LAST_OBSERVED_PID14052",
@@ -121,5 +123,10 @@
     "scope": "NOT_REACHED_NATIVE_PREFIX_ONLY"
   },
   "owner_preflight_summary": "owner-renewal-preflight-summary-20261206.json",
-  "prior_observation": "scan-renewal-retry-observation-20261206.json"
+  "prior_observation": "scan-renewal-retry-observation-20261206.json",
+  "documentation_checkpoint": {
+    "head": "950281180ef39b3281597819ca012a3140f552b1",
+    "regression": 47648442860,
+    "state": "SUCCESS"
+  }
 }
