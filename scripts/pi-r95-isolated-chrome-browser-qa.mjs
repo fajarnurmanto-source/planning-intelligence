@@ -372,6 +372,12 @@ try{
   assert.ok(await evalPage("(()=>{const x=document.querySelector('#r88-draft-screen-results');return x.querySelector('[data-check=RPJMD_REFERENCE]')?.dataset.status==='LITERAL_MATCH_REVIEW_REQUIRED'&&x.querySelector('[data-check=EVALUATION_REFERENCE_YEAR]')?.dataset.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED'&&x.querySelector('[data-check=UNIT_TEXT]')?.dataset.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED'&&x.querySelector('[data-check=TARGET_LITERAL]')?.dataset.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED'})()"))
   await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.target_year.value='';f.elements.target_code.value='';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
   console.log('PI_R88_DECLARED_CONTENT_SCREEN_REAL_REFERENCE=PASS')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-12-06';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#r88-draft-artifact').value='RKPD';document.querySelector('#r88-draft-title').value='QA kelanjutan';document.querySelector('#r88-draft-reason').value='QA multiobjek';document.querySelector('#r88-collection-add').click();f.elements.draft_action.value='STOP';document.querySelector('#r88-collection-add').click();return true})()")
+  assert.ok(await evalPage("document.querySelectorAll('#r88-collection-results [data-collection-index]').length===2 && !!document.querySelector('#r88-collection-results [data-collection-finding=STOP_AND_ACTIVE_OBJECT]')"))
+  await evalPage("document.querySelector('#r88-collection-check').click()")
+  await until("document.querySelector('#r88-collection-status').textContent.includes('2 dari 2 usulan memperoleh telaah awal')",'R88_COLLECTION_REVALIDATION')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
+  console.log('PI_R88_MULTI_PROPOSAL_COLLECTION_REVALIDATION=PASS')
 
   await until("document.querySelector('#r100-count-metadata')?.textContent === '18'",'R100_INDEX_READY')
   const sourceState=await evalPage("({"+

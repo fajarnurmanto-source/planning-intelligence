@@ -548,6 +548,136 @@
     }catch(_){draftStatus('Berkas rancangan tidak valid atau tidak didukung. Tidak ada bukti impor yang diterima.')}
     finally{opening=false}
   })
+  // Portable collection: independent scoped checks, no persistence or approval.
+  let collection=[],collectionBusy=false
+  const collectionStatus=message=>{get('r88-collection-status').textContent=message}
+  const scopeOf=x=>[x.proposal.artifact,x.context.target_year,x.context.as_of].join('|')
+  const validateItem=x=>{
+    const context=validateContext(x?.context),proposal=validateProposal(x?.proposal)
+    if(!proposal.artifact||context.target_year<=context.year)throw Error('COLLECTION_SCOPE')
+    const field=get('r88-controls').elements.namedItem('year')
+    if(field.options&&![...field.options].some(o=>o.value===String(context.year)))throw Error('COLLECTION_YEAR')
+    return {context,proposal,review:null}
+  }
+  const validateScope=items=>{
+    if(items.length>12||items.some(x=>scopeOf(x)!==scopeOf(items[0])))throw Error('COLLECTION_SCOPE')
+  }
+  const findings=items=>{
+    const result=[]
+    for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+      const a=items[i],b=items[j],pair=[i+1,j+1],sa=a.context.draft_action==='STOP',sb=b.context.draft_action==='STOP'
+      if(!sa&&!sb&&a.context.target_code===b.context.target_code){
+        result.push({id:'REPEATED_TARGET_CODE',pair,detail:'Kode tujuan sama. Periksa potensi duplikasi atau perbedaan ruang lingkup yang sah.'})
+        if(normalize(a.proposal.unit)&&normalize(b.proposal.unit)&&normalize(a.proposal.unit)!==normalize(b.proposal.unit))
+          result.push({id:'DIFFERENT_UNIT_SAME_TARGET',pair,detail:'Satuan berbeda untuk kode tujuan sama. Jangan jumlahkan target.'})
+      }
+      if(sa!==sb){
+        const stop=sa?a:b,other=sa?b:a
+        if([other.context.code,other.context.target_code].includes(stop.context.code))
+          result.push({id:'STOP_AND_ACTIVE_OBJECT',pair,detail:'Usulan penghentian beririsan dengan usulan aktif. Periksa identitas dan alasan kebijakan.'})
+      }
+      if(!sa&&!sb&&a.context.code===b.context.code&&a.context.draft_action!==b.context.draft_action)
+        result.push({id:'MULTIPLE_ACTIONS_REFERENCE',pair,detail:'Objek referensi sama memiliki tindakan berbeda; periksa hubungan perubahan.'})
+    }
+    return result
+  }
+  const locked=()=>collectionBusy||opening||runBusy||crosswalkBusy
+  const renderCollection=()=>{
+    const root=get('r88-collection-results');root.replaceChildren()
+    if(!collection.length){add(root,'p','Belum ada usulan.');return}
+    add(root,'p',collection.length+' usulan · '+collection[0].proposal.artifact+' '+collection[0].context.target_year+' · acuan '+collection[0].context.as_of)
+    for(const [i,item] of collection.entries()){
+      const row=add(root,'article','');row.dataset.collectionIndex=String(i)
+      add(row,'strong',(i+1)+'. '+item.proposal.title)
+      add(row,'p',item.context.code+' → '+item.context.target_code+' · '+item.context.draft_action)
+      add(row,'p',item.proposal.indicator+' · '+item.proposal.target+' '+item.proposal.unit)
+      add(row,'p',item.review?.status==='REVIEWED_PRELIMINARY'?'Telaah awal tersedia (bukan persetujuan)':item.review?.status==='HOLD_SOURCE'?'Bukti tertahan; masukan dipertahankan':'Belum diperiksa')
+      if(item.review?.status==='REVIEWED_PRELIMINARY'){
+        for(const check of item.review.screen.rows.filter(x=>x.status.startsWith('HOLD_')||x.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED')){
+          add(row,'p',check.detail);if(check.evidence)sourceLink(row,check.evidence.source_url)
+        }
+        for(const warning of item.review.warnings)add(row,'p',warning.detail)
+      }
+      const edit=add(row,'button','Muat untuk diedit');edit.type='button';edit.disabled=collectionBusy
+      edit.addEventListener('click',()=>{
+        if(locked())return
+        invalidate()
+        for(const k of draftKeys)get('r88-controls').elements.namedItem(k).value=String(item.context[k])
+        for(const k of Object.keys(draftFields))get('r88-draft-'+k).value=item.proposal[k]
+        draftEdit++;collectionStatus('Usulan dimuat. Tambahkan hasil perubahan sebagai usulan baru dan keluarkan versi lama bila diperlukan.')
+      })
+      const remove=add(row,'button','Keluarkan');remove.type='button';remove.disabled=collectionBusy
+      remove.addEventListener('click',()=>{
+        if(locked())return
+        collection=collection.filter((_,j)=>i!==j);renderCollection()
+        collectionStatus('Usulan dikeluarkan dari kumpulan aktif; berkas terdahulu tidak diubah.')
+      })
+    }
+    for(const f of findings(collection)){
+      const row=add(root,'article','');row.dataset.collectionFinding=f.id
+      add(row,'strong','Usulan '+f.pair.join(' dan ')+' · Perlu pemeriksaan');add(row,'p',f.detail)
+    }
+    add(root,'p','Sinyal hubungan terbatas pada kode dan tindakan yang dinyatakan. Bukan penetapan duplikasi, kontradiksi hukum, atau kelayakan fiskal.')
+  }
+  get('r88-collection-add').addEventListener('click',()=>{
+    if(locked())return
+    try{
+      const next=[...collection,validateItem({context:readContext(),proposal:readProposal()})]
+      validateScope(next);collection=next;renderCollection()
+      collectionStatus('Usulan ditambahkan; belum diperiksa ulang.')
+    }catch(_){collectionStatus('Lengkapi usulan dan samakan jenis dokumen, tahun tujuan dan tanggal acuan; batas 12 usulan.')}
+  })
+  get('r88-collection-check').addEventListener('click',async()=>{
+    if(locked()||!collection.length)return
+    collectionBusy=true;collection=collection.map(x=>({...x,review:null}));renderCollection()
+    let stopped=false
+    try{
+      for(const [i,item] of collection.entries()){
+        collectionStatus('Memeriksa usulan '+(i+1)+' dari '+collection.length+'…')
+        try{
+          const query=new URLSearchParams(item.context)
+          const response=await fetch('/api/qa-superior-r88/planning-crosswalk?'+query,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(12000)})
+          if(!response.ok){
+            item.review={status:'HOLD_SOURCE',reason:'HTTP_'+response.status}
+            if([401,403,419,429].includes(response.status))stopped=true
+          }else{
+            const model=checked(await response.json(),query)
+            item.review={status:'REVIEWED_PRELIMINARY',screen:screenProposal(item.context,item.proposal,model),warnings:model.draft_review.warnings,checks:model.draft_review.checks,evidence:evidenceSnapshot(model)}
+          }
+        }catch(_){item.review={status:'HOLD_SOURCE',reason:'SOURCE_OR_CONTRACT_UNAVAILABLE'}}
+        renderCollection()
+        if(stopped)break
+      }
+    }finally{
+      collectionBusy=false;renderCollection()
+      collectionStatus(collection.filter(x=>x.review?.status==='REVIEWED_PRELIMINARY').length+' dari '+collection.length+' usulan memperoleh telaah awal. '+(stopped?'Dihentikan karena akses/sesi/batas permintaan. ':'')+'Usulan lain tetap tersimpan, bukan dianggap lulus.')
+    }
+  })
+  get('r88-collection-save').addEventListener('click',()=>{
+    if(locked()||!collection.length)return
+    try{
+      const v={schema:'PI_PORTABLE_PLANNING_COLLECTION_V1',jurisdiction_id:'ID-DIY-YOG',saved_at:new Date().toISOString(),items:collection,findings:findings(collection),proposal_substance_assessed:false,official_adoption:false,ready_for_adoption:false,legal_harmonization:'NOT_ASSESSED',numeric_comparison:'BLOCKED',production_admission:'DENIED'}
+      const blob=new Blob([JSON.stringify(v,null,2)],{type:'application/json;charset=utf-8'})
+      if(blob.size>2*1024*1024)throw Error('COLLECTION_SIZE')
+      const url=URL.createObjectURL(blob),link=document.createElement('a')
+      link.href=url;link.download='PI-kumpulan-rancangan-'+collection[0].context.target_year+'.json';link.click()
+      setTimeout(()=>URL.revokeObjectURL(url),1000);collectionStatus('Berkas kumpulan disiapkan untuk unduhan; bukan dokumen resmi.')
+    }catch(_){collectionStatus('Berkas belum dapat disimpan. Periksa ukuran dan fasilitas unduhan.')}
+  })
+  get('r88-collection-open').addEventListener('change',async()=>{
+    const input=get('r88-collection-open'),file=input.files?.[0];input.value=''
+    if(!file||locked())return
+    if(collection.length){collectionStatus('Simpan dan kosongkan kumpulan aktif sebelum membuka berkas lain.');return}
+    collectionBusy=true
+    try{
+      if(!Number.isInteger(file.size)||file.size<1||file.size>2*1024*1024)throw Error('COLLECTION_SIZE')
+      const v=JSON.parse(await file.text())
+      if(!v||v.schema!=='PI_PORTABLE_PLANNING_COLLECTION_V1'||v.jurisdiction_id!=='ID-DIY-YOG'||v.proposal_substance_assessed!==false||v.official_adoption!==false||v.ready_for_adoption!==false||v.legal_harmonization!=='NOT_ASSESSED'||v.numeric_comparison!=='BLOCKED'||v.production_admission!=='DENIED'||!Array.isArray(v.items)||v.items.length<1||v.items.length>12)throw Error('COLLECTION_FILE')
+      const next=v.items.map(validateItem);validateScope(next);collection=next
+      collectionStatus('Kumpulan dibuka; snapshot impor diabaikan. Pilih Periksa seluruh usulan.')
+    }catch(_){collectionStatus('Berkas tidak valid atau lingkup berbeda; tidak ada bukti impor diterima.')}
+    finally{collectionBusy=false;renderCollection()}
+  })
   get('r88-export').addEventListener('click', () => {
     if (!data || !sameFilters() || runBusy || crosswalkBusy) return
     const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}))

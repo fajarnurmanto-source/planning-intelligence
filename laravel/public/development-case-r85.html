@@ -90,6 +90,18 @@
             <p id="r88-draft-status" role="status" aria-live="polite">Rancangan belum disimpan.</p>
             <button id="r88-draft-screen" type="button" class="secondary-btn">Telaah isi dan acuan rancangan</button>
             <div id="r88-draft-screen-results" aria-live="polite"></div>
+            <section aria-labelledby="r88-collection-title">
+              <h4 id="r88-collection-title">Kumpulan usulan satu dokumen</h4>
+              <p>Maksimal 12 usulan dengan jenis dokumen, tahun tujuan dan tanggal acuan yang sama. Simpan berkas sebelum meninggalkan halaman. Pemeriksaan tidak menjumlahkan target atau biaya.</p>
+              <div class="r85-filters">
+                <button id="r88-collection-add" type="button" class="secondary-btn">Tambahkan usulan aktif</button>
+                <button id="r88-collection-check" type="button" class="secondary-btn">Periksa seluruh usulan</button>
+                <button id="r88-collection-save" type="button" class="secondary-btn">Simpan kumpulan rancangan</button>
+                <label>Buka kumpulan rancangan<input id="r88-collection-open" type="file" accept=".json,application/json"></label>
+              </div>
+              <p id="r88-collection-status" role="status" aria-live="polite">Belum ada usulan dalam kumpulan.</p>
+              <div id="r88-collection-results" aria-live="polite"></div>
+            </section>
           </section>
           <p id="r88-status" role="status" aria-live="polite">Pilih Periksa kesesuaian untuk memuat bukti.</p>
           <p id="r88-context" class="pi-crosswalk-context">Belum ada konteks crosswalk yang diterima. Filter ini terpisah dari kasus contoh di atas.</p>

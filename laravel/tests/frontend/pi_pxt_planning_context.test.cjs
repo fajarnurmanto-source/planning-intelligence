@@ -15,14 +15,14 @@ function setup(fetch){
  const ids={},exports=[]
  const TestURL=class extends URL{static createObjectURL(blob){exports.push(blob);return 'blob:fixture'}static revokeObjectURL(){}}
  function el(tag){return {tag,textContent:'',children:[],disabled:false,hidden:false,checked:false,value:'',events:{},dataset:{},appendChild(n){this.children.push(n)},replaceChildren(){this.children=[]},setAttribute(k,v){this[k]=v},addEventListener(k,fn){this.events[k]=fn},click(){}}}
- for(const id of ['r88-controls','r88-run','r88-results','r88-context','r88-status','r88-export','r89-preview','r89-run','r89-consent','r89-data','r89-results','r89-status','r89-provider','r88-draft-title','r88-draft-indicator','r88-draft-target','r88-draft-unit','r88-draft-location','r88-draft-reason','r88-draft-save','r88-draft-open','r88-draft-status','r88-draft-artifact','r88-draft-rpjmd_period','r88-draft-evaluation_year','r88-draft-rkpd_year','r88-draft-screen','r88-draft-screen-results'])ids[id]=el(id)
+ for(const id of ['r88-controls','r88-run','r88-results','r88-context','r88-status','r88-export','r89-preview','r89-run','r89-consent','r89-data','r89-results','r89-status','r89-provider','r88-draft-title','r88-draft-indicator','r88-draft-target','r88-draft-unit','r88-draft-location','r88-draft-reason','r88-draft-save','r88-draft-open','r88-draft-status','r88-draft-artifact','r88-draft-rpjmd_period','r88-draft-evaluation_year','r88-draft-rkpd_year','r88-draft-screen','r88-draft-screen-results','r88-collection-add','r88-collection-check','r88-collection-save','r88-collection-open','r88-collection-status','r88-collection-results'])ids[id]=el(id)
  const filters={year:'2026',as_of:'2026-11-21',code:'2.11.11.2.01.0004',target_year:'',target_code:'',draft_action:'CONTINUE'}
  ids['r89-provider'].value='gemini'
  const fields=Object.fromEntries(Object.keys(filters).map(name=>[name,{get value(){return filters[name]},set value(v){filters[name]=v},disabled:false}]))
  ids['r88-controls'].elements=[...Object.values(fields),ids['r88-run'],ids['r88-export']]
  ids['r88-controls'].elements.namedItem=name=>fields[name]
- vm.runInNewContext(read('regulatory-planning-r88.js'),{window:{},document:{getElementById:id=>ids[id],createElement:el},URL:TestURL,Blob,setTimeout:()=>0,URLSearchParams,FormData:class{constructor(){return Object.entries(filters)}},fetch,location:{href:'http://127.0.0.1:8820/'}})
- return {ids,filters,fields,saveDraft:async()=>{ids['r88-draft-save'].events.click();return JSON.parse(await exports.at(-1).text())},openDraft:async raw=>{ids['r88-draft-open'].files=[new Blob([raw])];await ids['r88-draft-open'].events.change()},exportData:async()=>{ids['r88-export'].events.click();return JSON.parse(await exports.at(-1).text())},run:()=>ids['r89-run'].events.click(),submit:()=>ids['r88-controls'].events.submit({preventDefault(){},currentTarget:ids['r88-controls']}),change:()=>ids['r88-controls'].events.change(),preview:()=>ids['r89-preview'].events.click(),providerChange:()=>ids['r89-provider'].events.change()}
+ vm.runInNewContext(read('regulatory-planning-r88.js'),{window:{},document:{getElementById:id=>ids[id],createElement:el},URL:TestURL,Blob,AbortSignal,setTimeout:()=>0,URLSearchParams,FormData:class{constructor(){return Object.entries(filters)}},fetch,location:{href:'http://127.0.0.1:8820/'}})
+ return {ids,filters,fields,saveCollection:async()=>{ids['r88-collection-save'].events.click();return JSON.parse(await exports.at(-1).text())},openCollection:async raw=>{ids['r88-collection-open'].files=[new Blob([raw])];await ids['r88-collection-open'].events.change()},saveDraft:async()=>{ids['r88-draft-save'].events.click();return JSON.parse(await exports.at(-1).text())},openDraft:async raw=>{ids['r88-draft-open'].files=[new Blob([raw])];await ids['r88-draft-open'].events.change()},exportData:async()=>{ids['r88-export'].events.click();return JSON.parse(await exports.at(-1).text())},run:()=>ids['r89-run'].events.click(),submit:()=>ids['r88-controls'].events.submit({preventDefault(){},currentTarget:ids['r88-controls']}),change:()=>ids['r88-controls'].events.change(),preview:()=>ids['r89-preview'].events.click(),providerChange:()=>ids['r89-provider'].events.change()}
 }
 const response=data=>({ok:true,json:async()=>data})
 test('F3 historical receipt with current synthetic contract renders context and gaps; input invalidates all results',async()=>{
@@ -261,4 +261,31 @@ test('declared content screen binds selected guidance to exact year/version and 
  delete saved.proposal.artifact;delete saved.proposal.rpjmd_period;delete saved.proposal.evaluation_year;delete saved.proposal.rkpd_year
  await u.openDraft(JSON.stringify(saved))
  assert.equal(u.ids['r88-draft-artifact'].value,'')
+})
+
+test('collection isolates held source and discards imported reviews',async()=>{
+ let requests=0
+ const u=setup(async url=>{requests++;return new URL(url,'https://example.invalid').searchParams.get('draft_action')==='STOP'?{ok:false,status:503}:response(fixture())})
+ for(const [k,v] of Object.entries({title:'QA A',reason:'QA reason',artifact:'RKPD'}))u.ids['r88-draft-'+k].value=v
+ u.ids['r88-collection-add'].events.click()
+ u.filters.draft_action='STOP';u.ids['r88-collection-add'].events.click()
+ await u.ids['r88-collection-check'].events.click()
+ const saved=await u.saveCollection()
+ assert.equal(requests,2);assert.equal(saved.items.length,2)
+ assert.equal(saved.items[0].review.status,'REVIEWED_PRELIMINARY');assert.equal(saved.items[1].review.status,'HOLD_SOURCE')
+ assert.equal(saved.findings[0].id,'STOP_AND_ACTIVE_OBJECT');assert.equal(saved.ready_for_adoption,false)
+ u.filters.target_year='2028';u.ids['r88-collection-add'].events.click();assert.equal((await u.saveCollection()).items.length,2)
+ const v=setup(async()=>{throw Error('No fetch on import')})
+ saved.items[0].review.evidence.review.ready_for_adoption=true
+ await v.openCollection(JSON.stringify(saved))
+ const reopened=await v.saveCollection();assert.equal(reopened.items.length,2);assert.ok(reopened.items.every(x=>x.review===null))
+})
+test('collection stops on rate limit without losing proposals',async()=>{
+ let requests=0;const u=setup(async()=>{requests++;return {ok:false,status:429}})
+ for(const [k,v] of Object.entries({title:'QA',reason:'QA reason',artifact:'RENJA'}))u.ids['r88-draft-'+k].value=v
+ u.ids['r88-collection-add'].events.click();u.ids['r88-collection-add'].events.click()
+ await u.ids['r88-collection-check'].events.click()
+ const saved=await u.saveCollection()
+ assert.equal(requests,1);assert.equal(saved.items.length,2);assert.equal(saved.items[1].review,null)
+ assert.equal(saved.findings[0].id,'REPEATED_TARGET_CODE')
 })
