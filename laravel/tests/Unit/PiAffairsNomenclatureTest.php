@@ -155,4 +155,36 @@ final class PiAffairsNomenclatureTest extends TestCase
         } finally {if(is_file($p))unlink($p);}
     }
 
+    public function test_real_published_renstra_observation_is_planned_intent_not_annual_identity(): void
+    {
+        $code='2.11.11.2.01.0004';
+        $result=$this->subject()->comparePeriods($code,2026,$code,2027,'2026-12-06');
+        self::assertSame('ABSTAIN_MISSING_COMPARISON_VERSION',$result['status']);
+        self::assertFalse($result['continuity_asserted']);
+        $planning=$result['planning_document_evidence'];
+        self::assertSame('PLANNED_CONTINUATION_OBSERVED_REVIEW_REQUIRED',$planning['status']);
+        self::assertCount(1,$planning['observations']);
+        $row=$planning['observations'][0];
+        self::assertSame('ID-DIY-YOG',$row['jurisdiction_id']);
+        self::assertSame('RENSTRA',$row['artifact_type']);
+        self::assertSame('UNVERIFIED_PUBLIC_COPY',$row['artifact_stage']);
+        self::assertSame('PLANNED_OUTPUT',$row['indicator_role']);
+        self::assertSame('Kelompok',$row['unit']);
+        self::assertSame([['year'=>2026,'target_literal'=>'45'],['year'=>2027,'target_literal'=>'45']],$row['periods']);
+        self::assertNull($row['source_sha256']);
+        self::assertSame('BLOCKED',$planning['numeric_comparison']);
+        self::assertFalse($planning['actual_results_asserted']);
+        self::assertFalse($planning['annual_plan_adoption_asserted']);
+        foreach ([
+            [$code,2026,$code,2027,'2026-12-05'],
+            [$code,2026,$code,2028,'2026-12-06'],
+            [$code,2026,'2.11.11.2.01.0008',2027,'2026-12-06'],
+            [$code,2027,$code,2026,'2026-12-06'],
+        ] as $args) {
+            $held=$this->subject()->comparePeriods(...$args)['planning_document_evidence'];
+            self::assertSame('ABSTAIN_NO_SCOPED_PLANNING_OBSERVATION',$held['status']);
+            self::assertSame([],$held['observations']);
+        }
+    }
+
 }
