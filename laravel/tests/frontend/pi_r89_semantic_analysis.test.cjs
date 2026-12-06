@@ -28,7 +28,7 @@ test('GET preview is read-only and visible before any consented cloud request', 
   assert.match(app,/get\('r89-data'\)\.hidden = false/)
   assert.match(app,/approved\.disabled = false/)
   assert.match(app,/get\('r89-run'\)\.addEventListener\('click'/)
-  assert.match(app,/if \(!approved\.checked \|\| !semanticPreview \|\| !data \|\| !sameFilters\(\)\) return/)
+  assert.match(app,/if \(!approved\.checked \|\| !semanticPreview \|\| !semanticScope\(data\) \|\| !sameFilters\(\)\) return/)
 })
 
 test('cloud inference requires selected provider, exact context hash, consent and authenticated CSRF', () => {
