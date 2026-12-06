@@ -168,9 +168,19 @@ final class RegulatoryPlanningCrosswalk
             $warnings[] = ['id'=>'DOCUMENT_PERIOD_SCOPE_REVIEW','detail'=>'Periksa catatan cakupan periode dokumen Renstra; observasi hanya berlaku untuk kolom yang diperiksa.'];
             if ($action === 'STOP') {
                 $warnings[] = ['id'=>'STOP_EXISTING_PLANNED_CONTINUATION','detail'=>'Penghentian berbeda dari arah kelanjutan indikatif yang teramati; diperlukan alasan, evaluasi, dan pemeriksaan kewajiban.'];
-            } elseif ($action === 'ADD') {
-                $warnings[] = ['id'=>'POTENTIAL_DUPLICATE_PLANNED_ENTRY','detail'=>'Kode yang diusulkan sudah teramati pada rencana indikatif periode tujuan. Periksa apakah usulan merupakan duplikasi atau perubahan yang sah.'];
             }
+        }
+        $targetEvidence = $continuity['target_plan_evidence'];
+        if ($action === 'ADD' && $targetEvidence['status'] === 'TARGET_PLAN_OBSERVED_REVIEW_REQUIRED') {
+            $warnings[] = [
+                'id'=>'POTENTIAL_DUPLICATE_PLANNED_ENTRY',
+                'detail'=>'Kode tujuan sudah teramati pada dokumen rencana periode tujuan. Periksa OPD, lingkup substansi, versi dan tahap dokumen; bukan putusan duplikasi.',
+                'evidence_scope'=>[
+                    'code'=>$targetEvidence['target_code'],
+                    'year'=>$targetEvidence['target_year'],
+                    'observation_ids'=>array_column($targetEvidence['observations'],'id'),
+                ],
+            ];
         }
         if (in_array($action,['CHANGE','REPLACE','MERGE'],true)) {
             $warnings[] = ['id'=>'CHANGE_SCOPE_AND_LINEAGE_REVIEW','detail'=>'Periksa perubahan substansi, relasi versi, kewenangan, serta alasan perubahan. Penggabungan memerlukan bukti setiap objek yang digabung.'];
