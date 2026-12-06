@@ -118,6 +118,33 @@ final class RegulatoryPlanningCrosswalkTest extends TestCase
         $this->getJson($base.'&draft_action=APPROVE')->assertUnprocessable();
     }
 
+    public function test_addition_checks_target_object_even_without_same_reference_code(): void
+    {
+        $this->actingAs(User::factory()->create(['tenant_id' => 'ID-DIY-YOG']));
+        $base=self::URL.'?year=2026&target_year=2027&draft_action=ADD&code=2.11.11.2.01.0008';
+        $r=$this->getJson($base.'&target_code=2.11.11.2.01.0004&as_of=2026-12-06')->assertOk()
+            ->assertJsonPath('continuity.planning_document_evidence.status','ABSTAIN_NO_SCOPED_PLANNING_OBSERVATION')
+            ->assertJsonPath('continuity.target_plan_evidence.status','TARGET_PLAN_OBSERVED_REVIEW_REQUIRED')
+            ->assertJsonPath('continuity.target_plan_evidence.duplicate_asserted',false)
+            ->assertJsonPath('continuity.target_plan_evidence.observations.0.periods.0.year',2027)
+            ->assertJsonCount(1,'continuity.target_plan_evidence.observations.0.periods')
+            ->assertJsonPath('draft_review.ready_for_adoption',false);
+        $warning=collect($r->json('draft_review.warnings'))->firstWhere('id','POTENTIAL_DUPLICATE_PLANNED_ENTRY');
+        $this->assertNotNull($warning);
+        $this->assertSame('2.11.11.2.01.0004',$warning['evidence_scope']['code']);
+        $this->assertSame(2027,$warning['evidence_scope']['year']);
+        $this->assertSame(['YOG-DLH-RENSTRA-OBS-0004-20261206'],$warning['evidence_scope']['observation_ids']);
+        foreach ([
+            $base.'&target_code=2.11.11.2.01.0004&as_of=2026-11-21',
+            $base.'&target_code=2.11.11.2.01.9999&as_of=2026-12-06',
+        ] as $url) {
+            $r=$this->getJson($url)->assertOk()
+                ->assertJsonPath('continuity.target_plan_evidence.status','ABSTAIN_NO_SCOPED_TARGET_OBSERVATION')
+                ->assertJsonCount(0,'continuity.target_plan_evidence.observations');
+            $this->assertNotContains('POTENTIAL_DUPLICATE_PLANNED_ENTRY',array_column($r->json('draft_review.warnings'),'id'));
+        }
+    }
+
     public function test_missing_case_provenance_fails_closed_without_partial_output(): void
     {
         $this->actingAs(User::factory()->create(['tenant_id' => 'ID-DIY-YOG']));
