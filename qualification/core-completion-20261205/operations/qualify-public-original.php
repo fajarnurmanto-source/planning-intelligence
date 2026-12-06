@@ -101,8 +101,18 @@ try{
     $waiting=$service->scheduledQualificationTick();
     if(($waiting['state']??null)!=='QUEUE_WAITING'||($waiting['queue'][0]['state']??null)!=='COOLDOWN')
         throw new RuntimeException('QA_QUALIFICATION_INTERRUPTION_COOLDOWN_HOLD');
-    // Expire the isolated cooldown deliberately; real worker executes once.
-    $cache->forever($key,['attempts'=>1,'next_at'=>time()-1,'terminal'=>false,'reason'=>'INTERRUPTED_OR_IN_PROGRESS']);
+    // Cache eviction must not discard the imported budget. Then expire only
+    // this isolated operational fixture, without changing immutable evidence.
+    $cache->forget($key);
+    $durableWaiting=$service->scheduledQualificationTick();
+    if(($durableWaiting['state']??null)!=='QUEUE_WAITING'||($durableWaiting['queue'][0]['attempts']??null)!==1)
+        throw new RuntimeException('QA_CACHE_CLEAR_RETRY_BUDGET_HOLD');
+    $retryPath=$pilot.'/.continuation-'.hash('sha256',$key).'.json';
+    $retry=json_decode(file_get_contents($retryPath),true,16,JSON_THROW_ON_ERROR);
+    $retry['state']['next_at']=time()-1;
+    $retry['state_sha256']=strtoupper(hash('sha256',json_encode($retry['state'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION)));
+    file_put_contents($retryPath,json_encode($retry,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION),LOCK_EX);
+    $out['durable_retry']='LEGACY_IMPORT_CACHE_EVICTION_PRESERVED_ATTEMPT_BUDGET';
     $qualified=$service->scheduledQualificationTick();
     $out['automatic_qualification_tick']=$qualified;
     if(($qualified['state']??null)!=='TICK_OBSERVED'||($qualified['parent_bundle_id']??null)!==$parent

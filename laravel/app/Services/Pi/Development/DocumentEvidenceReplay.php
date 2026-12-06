@@ -12,6 +12,7 @@ final class DocumentEvidenceReplay
     private const MAX_BYTES=24*1024*1024;
     private const SCAN_OPTIONS=['--official-db-only=yes','--fail-if-cvd-older-than=7','--scan-pdf=yes',
         '--alert-encrypted=yes','--alert-exceeds-max=yes','--max-filesize=128M','--max-scansize=512M','--follow-file-symlinks=0'];
+    private array $continuationRoots=[];
 
     public function derive(array $inventory):array
     {
@@ -496,20 +497,20 @@ final class DocumentEvidenceReplay
         return $when!==false&&$when<=time()&&time()-$when<=86400;
     }
 
-    private function writeScanRecord(string $dir,string $name,string $raw):void
+    private function writePrivateRecord(string $dir,string $name,string $raw,bool $replace=false):void
     {
         if(!is_dir($dir)&&!mkdir($dir,0700))throw new RuntimeException('PI_ARCHIVE_SCAN_PATH_HOLD');
         if(is_link($dir)||realpath($dir)!==$dir||(DIRECTORY_SEPARATOR!=='\\'&&(fileperms($dir)&0077)!==0))
             throw new RuntimeException('PI_ARCHIVE_SCAN_PATH_HOLD');
         $target=$dir.DIRECTORY_SEPARATOR.$name;
-        if(is_link($target)||file_exists($target))throw new RuntimeException('PI_ARCHIVE_SCAN_EXISTS_HOLD');
+        if(is_link($target)||(!$replace&&file_exists($target)))throw new RuntimeException('PI_ARCHIVE_SCAN_EXISTS_HOLD');
         $tmp=$dir.DIRECTORY_SEPARATOR.'.stage-'.bin2hex(random_bytes(16));$fp=fopen($tmp,'xb');
         try{
             if(!$fp)throw new RuntimeException('PI_ARCHIVE_SCAN_WRITE_HOLD');$this->privateFile($tmp);
             if(fwrite($fp,$raw)!==strlen($raw)||!fflush($fp)||(function_exists('fsync')&&!fsync($fp)))
                 throw new RuntimeException('PI_ARCHIVE_SCAN_WRITE_HOLD');
         }finally{if(is_resource($fp))fclose($fp);}
-        if(is_link($target)||file_exists($target)||!rename($tmp,$target))throw new RuntimeException('PI_ARCHIVE_SCAN_COMMIT_HOLD');
+        if(is_link($target)||(!$replace&&file_exists($target))||!rename($tmp,$target))throw new RuntimeException('PI_ARCHIVE_SCAN_COMMIT_HOLD');
     }
 
     /** Server-only; caller holds the existing tenant capacity lock. Force only
@@ -535,7 +536,7 @@ final class DocumentEvidenceReplay
             'malware_scan'=>'NO_DETECTION_BOUNDED_OFFICIAL_SIGNATURE_SCAN','numeric_admission'=>0,'production_admission'=>'DENIED'];
         $bytes=$this->encode($v);$hash=strtoupper(hash('sha256',$bytes));$reserve(strlen($bytes));
         $dir=dirname($manifest,2).DIRECTORY_SEPARATOR.'.scan-renewals-'.$status['qualification_anchor'];
-        $this->writeScanRecord($dir,sprintf('%05d-%s.json',count($status['records'])+1,$hash),$bytes);
+        $this->writePrivateRecord($dir,sprintf('%05d-%s.json',count($status['records'])+1,$hash),$bytes);
         if(file_get_contents($manifest)!==$raw)throw new RuntimeException('PI_ARCHIVE_HASH_HOLD');
         return $this->scanRenewals($root,$b)+['action'=>'IMMUTABLE_SCAN_RENEWED_NO_EXTRACTION'];
     }
@@ -824,38 +825,91 @@ final class DocumentEvidenceReplay
      */
     private function continuationKey(string $kind,string $tenant,string $checkpoint):string
     {
-        if(config('cache.stores.file.driver')!=='file')throw new RuntimeException('PI_ARCHIVE_CONTINUATION_CACHE_HOLD');
-        return 'pi:retained-continuation:'.hash('sha256',$kind."\0".$tenant."\0".$checkpoint);
+        $key='pi:retained-continuation:'.hash('sha256',$kind."\0".$tenant."\0".$checkpoint);
+        $this->continuationRoots[$key]=$this->tenantArchiveRoot($tenant,false,false);
+        return $key;
     }
 
-    private function continuationState(string $key):array
+    private function continuationPath(string $key):string
     {
-        $cache=\Illuminate\Support\Facades\Cache::store('file');
-        $p=$cache->get($key,['attempts'=>0,'next_at'=>0,'terminal'=>false,'reason'=>null]);
+        $root=$this->continuationRoots[$key]??null;
+        if(!is_string($root))throw new RuntimeException('PI_ARCHIVE_CONTINUATION_SCOPE_HOLD');
+        $this->archivePath($root,str_repeat('A',64));
+        return $root.DIRECTORY_SEPARATOR.'.continuation-'.hash('sha256',$key).'.json';
+    }
+
+    private function continuationLock(string $key)
+    {
+        $lock=$this->continuationPath($key).'.lock';
+        if(is_link($lock)||(file_exists($lock)&&!is_file($lock)))throw new RuntimeException('PI_ARCHIVE_CONTINUATION_LOCK_HOLD');
+        $fp=fopen($lock,'c+b');
+        if(!$fp)throw new RuntimeException('PI_ARCHIVE_CONTINUATION_LOCK_HOLD');
+        $this->privateFile($lock);
+        if(!flock($fp,LOCK_EX|LOCK_NB)){fclose($fp);return false;}
+        return $fp;
+    }
+
+    private function writeContinuationState(string $key,array $state):void
+    {
+        $path=$this->continuationPath($key);
+        $raw=$this->encode(['schema'=>'PI_RETAINED_RETRY_STATE_V1','key_sha256'=>strtoupper(hash('sha256',$key)),
+            'state_sha256'=>strtoupper(hash('sha256',$this->encode($state))),'state'=>$state]);
+        $this->writePrivateRecord(dirname($path),basename($path),$raw,true);
+    }
+
+    /** Operational state is private archive data, not Laravel cache. Import
+     * an existing legacy budget once under a process lock; never dual-write. */
+    private function continuationState(string $key,bool $locked=false):array
+    {
+        $fp=null;
+        if(!$locked){
+            $fp=$this->continuationLock($key);
+            if($fp===false)return ['state'=>'COOLDOWN','reason'=>'PI_ARCHIVE_CONTINUATION_BUSY_HOLD'];
+        }
+        try{
+        $path=$this->continuationPath($key);$exists=file_exists($path);
+        if(is_link($path)||($exists&&!is_file($path)))throw new RuntimeException('PI_ARCHIVE_CONTINUATION_RETRY_STATE_HOLD');
+        if($exists){
+            $raw=file_get_contents($path,false,null,0,8193);
+            try{$envelope=is_string($raw)&&strlen($raw)<=8192?json_decode($raw,true,16,JSON_THROW_ON_ERROR):null;}
+            catch(\JsonException){throw new RuntimeException('PI_ARCHIVE_CONTINUATION_RETRY_STATE_HOLD');}
+            $p=$envelope['state']??null;
+            if(!is_array($p)||($envelope['schema']??null)!=='PI_RETAINED_RETRY_STATE_V1'
+                ||($envelope['key_sha256']??null)!==strtoupper(hash('sha256',$key))
+                ||($envelope['state_sha256']??null)!==strtoupper(hash('sha256',$this->encode($p))))
+                throw new RuntimeException('PI_ARCHIVE_CONTINUATION_RETRY_STATE_HOLD');
+        }else{
+            $default=['attempts'=>0,'next_at'=>0,'terminal'=>false,'reason'=>null];
+            $p=config('cache.stores.file.driver')==='file'?\Illuminate\Support\Facades\Cache::store('file')->get($key,$default):$default;
+        }
         if(!is_array($p)||!is_int($p['attempts']??null)||$p['attempts']<0||$p['attempts']>3
             ||!is_int($p['next_at']??null)||$p['next_at']<0||!is_bool($p['terminal']??null)
-            ||(($p['reason']??null)!==null&&(!is_string($p['reason'])||!preg_match('/\A[A-Z0-9_]{1,100}\z/D',$p['reason']))))
+            ||(($p['reason']??null)!==null&&(!is_string($p['reason'])||!preg_match('/\A[A-Z0-9_]{1,100}\z/D',$p['reason'])))){
+            if(!$exists)$this->writeContinuationState($key,['attempts'=>3,'next_at'=>0,'terminal'=>true,'reason'=>'PI_ARCHIVE_CONTINUATION_RETRY_STATE_HOLD']);
             throw new RuntimeException('PI_ARCHIVE_CONTINUATION_RETRY_STATE_HOLD');
-        return $p+['state'=>$p['terminal']||$p['attempts']>=3?'HOLD':($p['next_at']>time()?'COOLDOWN':'READY')];
+        }
+        $p+=['reason'=>null];
+        if(!$exists)$this->writeContinuationState($key,$p);
+        return $p+['state'=>$p['reason']==='COMPLETED'?'COMPLETE':($p['terminal']||$p['attempts']>=3?'HOLD':($p['next_at']>time()?'COOLDOWN':'READY'))];
+        }finally{if(is_resource($fp)){flock($fp,LOCK_UN);fclose($fp);}}
     }
 
     private function runContinuation(string $key,callable $operation):array
     {
-        $cache=\Illuminate\Support\Facades\Cache::store('file');
         // Separate from the existing tenant capacity lock: protects intent
-        // across concurrent direct CLI invocations of the same checkpoint.
-        $lock=$cache->lock($key.':lock',1800);
-        if(!$lock->get())return ['state'=>'COOLDOWN','reason'=>'PI_ARCHIVE_CONTINUATION_BUSY_HOLD'];
+        // across concurrent invocations, even during cache clearing. OS releases
+        // flock after a crash; persisted intent still enforces cooldown/budget.
+        $lock=$this->continuationLock($key);
+        if($lock===false)return ['state'=>'COOLDOWN','reason'=>'PI_ARCHIVE_CONTINUATION_BUSY_HOLD'];
         try{
-            $prior=$this->continuationState($key);
+            $prior=$this->continuationState($key,true);
             if($prior['state']!=='READY')return $prior;
             $attempt=$prior['attempts']+1;
-            if(!$cache->forever($key,['attempts'=>$attempt,'next_at'=>time()+1800,'terminal'=>false,
-                'reason'=>'INTERRUPTED_OR_IN_PROGRESS']))
-                throw new RuntimeException('PI_ARCHIVE_CONTINUATION_RETRY_WRITE_HOLD');
+            $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>time()+1800,'terminal'=>false,
+                'reason'=>'INTERRUPTED_OR_IN_PROGRESS']);
             try{
                 $result=$operation();
-                $cache->forget($key);
+                $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>0,'terminal'=>false,'reason'=>'COMPLETED']);
                 return ['state'=>'TICK_OBSERVED','checkpoint'=>$result,'attempts'=>$attempt];
             }catch(RuntimeException|\JsonException $e){
                 $reason=preg_match('/\API_[A-Z0-9_]{1,97}\z/D',$e->getMessage())
@@ -868,11 +922,10 @@ final class DocumentEvidenceReplay
                     'PI_RDI_EXPLICIT_EXTRACTOR_TIMEOUT_HOLD','PI_VISUAL_PROCESS_TIMEOUT_HOLD'],true)&&$attempt<3);
                 $saved=['attempts'=>$shared?$prior['attempts']:$attempt,
                     'next_at'=>time()+($shared?900:1800*$attempt),'terminal'=>!$retry,'reason'=>$reason];
-                if(!$cache->forever($key,$saved))
-                    throw new RuntimeException('PI_ARCHIVE_CONTINUATION_RETRY_WRITE_HOLD');
+                $this->writeContinuationState($key,$saved);
                 return $saved+['state'=>$retry?'COOLDOWN':'HOLD'];
             }
-        }finally{$lock->release();}
+        }finally{flock($lock,LOCK_UN);fclose($lock);}
     }
 
     private function scanRenewalOpportunity(string $tenant,array $receipt):array
@@ -1199,8 +1252,7 @@ final class DocumentEvidenceReplay
         $limit=filter_var(config('pi.document_evidence.archive_quota_bytes'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
         $warning=filter_var(config('pi.document_evidence.warning_percent'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>99]]);
         $budget=filter_var(config('pi.document_evidence.sparse_budget'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>4]]);
-        if(!is_string($tenant)||$tenant===''||$limit===false||$warning===false||$budget===false
-            ||config('cache.stores.file.driver')!=='file')
+        if(!is_string($tenant)||$tenant===''||$limit===false||$warning===false||$budget===false)
             return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_QUALIFICATION_CONFIG_HOLD'];
         $bindings=[];$visual=[];
         try{
@@ -1214,9 +1266,8 @@ final class DocumentEvidenceReplay
                 else{$bindings[]=$path;$bindings[]=$pin;}
             }
             $root=$this->tenantArchiveRoot($tenant,false,false);
-            $cache=\Illuminate\Support\Facades\Cache::store('file');
             return $this->withArchiveCapacity($root,$limit,$warning,0,function(callable $reserve)
-                use($base,$root,$tenant,$cache,$bindings,$visual,$budget):array{
+                use($base,$root,$tenant,$bindings,$visual,$budget):array{
                 $raw=[];$qualified=[];$observed=[];$retained=[];
                 foreach($this->quarantineManifests($root) as $id=>$b){
                     $sha=$b['source_sha256']??null;
@@ -1242,14 +1293,13 @@ final class DocumentEvidenceReplay
                         continue;
                     }
                     sort($ids,SORT_STRING);$parent=$ids[0];
-                    // Existing cache is operational retry state, not evidence.
-                    // Preserve it in backup/rollback; clearing it may restart attempts.
                     $key='pi:retained-qualification:'.hash('sha256',$tenant."\0".$sha);
-                    $prior=$cache->get($key,['attempts'=>0,'next_at'=>0,'terminal'=>false,'reason'=>null]);
-                    if(!is_array($prior)||!is_int($prior['attempts']??null)||$prior['attempts']<0||$prior['attempts']>3
-                        ||!is_int($prior['next_at']??null)||$prior['next_at']<0||!is_bool($prior['terminal']??null)
-                        ||(($prior['reason']??null)!==null&&(!is_string($prior['reason'])||!preg_match('/\A[A-Z0-9_]{1,100}\z/D',$prior['reason']))))
-                        {$observed[]=['source_sha256'=>$sha,'state'=>'HOLD','reason'=>'PI_ARCHIVE_QUALIFICATION_RETRY_STATE_HOLD'];continue;}
+                    $this->continuationRoots[$key]=$root;
+                    try{$prior=$this->continuationState($key);}
+                    catch(RuntimeException){$observed[]=['source_sha256'=>$sha,'state'=>'HOLD','reason'=>'PI_ARCHIVE_QUALIFICATION_RETRY_STATE_HOLD'];continue;}
+                    if(($prior['reason']??null)==='PI_ARCHIVE_CONTINUATION_BUSY_HOLD'){
+                        $observed[]=['source_sha256'=>$sha,'state'=>'COOLDOWN','reason'=>$prior['reason']];continue;
+                    }
                     if($prior['terminal']||$prior['attempts']>=3||$prior['next_at']>time()){
                         $observed[]=['source_sha256'=>$sha,'state'=>$prior['terminal']||$prior['attempts']>=3?'HOLD':'COOLDOWN',
                             'attempts'=>$prior['attempts'],'next_at'=>$prior['next_at'],'reason'=>$prior['reason']??null];
@@ -1258,15 +1308,12 @@ final class DocumentEvidenceReplay
                     $attempt=$prior['attempts']+1;
                     // Write intent before invoking any parser. A crashed tick
                     // consumes an attempt and must wait before retrying.
-                    if(!$cache->forever($key,['attempts'=>$attempt,'next_at'=>time()+1800,'terminal'=>false,'reason'=>'INTERRUPTED_OR_IN_PROGRESS']))
-                        throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_RETRY_WRITE_HOLD');
+                    $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>time()+1800,'terminal'=>false,'reason'=>'INTERRUPTED_OR_IN_PROGRESS']);
                     try{
                         $q=$this->qualifyRetainedPublicOriginal($root,$parent,...[...$bindings,$reserve,$budget,$visual]);
                         if($q['source_sha256']!==$sha||($q['qualification']['parent_bundle_id']??null)!==$parent)
                             throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_RESULT_HOLD');
-                        // Retain attempt state if cache clear fails; the next
-                        // tick independently finds the immutable child anyway.
-                        $cache->forget($key);
+                        $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>0,'terminal'=>false,'reason'=>'COMPLETED']);
                         return $base+['state'=>'TICK_OBSERVED','action'=>'QUALIFIED_RETAINED_ORIGINAL',
                             'parent_bundle_id'=>$parent,'qualified_bundle_id'=>$q['bundle_id'],'source_sha256'=>$sha,
                             'extractor_scope'=>$q['qualification']['extractor_scope'],'attempts'=>$attempt,'queue'=>$observed];
@@ -1277,8 +1324,7 @@ final class DocumentEvidenceReplay
                         // unknown failures are terminal until operator review.
                         $retry=in_array($reason,['PI_ARCHIVE_WORKER_TIMEOUT_HOLD','PI_RDI_EXPLICIT_EXTRACTOR_TIMEOUT_HOLD'],true)&&$attempt<3;
                         $next=time()+1800*$attempt;
-                        if(!$cache->forever($key,['attempts'=>$attempt,'next_at'=>$next,'terminal'=>!$retry,'reason'=>$reason]))
-                            throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_RETRY_WRITE_HOLD');
+                        $this->writeContinuationState($key,['attempts'=>$attempt,'next_at'=>$next,'terminal'=>!$retry,'reason'=>$reason]);
                         return $base+['state'=>'HOLD','reason'=>$reason,'source_sha256'=>$sha,'attempts'=>$attempt,
                             'retry_at'=>$retry?$next:null,'terminal'=>!$retry,'queue'=>$observed];
                     }
@@ -1661,7 +1707,7 @@ final class DocumentEvidenceReplay
             $raw=file_get_contents($path,false,null,0,65537);
             if(!is_string($raw)||strlen($raw)!==$record['bytes']||strtoupper(hash('sha256',$raw))!==$record['sha256'])
                 throw new RuntimeException('PI_ARCHIVE_SCAN_BACKUP_HASH_HOLD');
-            $this->writeScanRecord($dst,$record['file'],$raw);
+            $this->writePrivateRecord($dst,$record['file'],$raw);
         }
         $actual=$this->inspectDocument($destinationRoot,$id)['security_scan_renewal']['records']??[];
         if(array_slice($actual,0,count($source))!==$source)throw new RuntimeException('PI_ARCHIVE_SCAN_BACKUP_REPLAY_HOLD');

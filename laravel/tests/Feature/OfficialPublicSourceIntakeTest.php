@@ -64,12 +64,31 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         self::assertSame($raw,file_get_contents($root.'/'.$id.'/bundle.json'));self::assertSame($status,$s->nativeWindowStatus($root,$id));
         self::assertSame($before['qualification'],$s->inspectDocument($root,$id)['qualification']);
         $scan=$s->inspectDocument($root,$id)['security_scan_renewal'];self::assertCount(1,$scan['records']);
+        $cache=\Illuminate\Support\Facades\Cache::store('file');
+        $key='pi:retained-continuation:'.hash('sha256','native'."\0".'ID-DIY-YOG'."\0".$id);
+        $cache->forever($key,['attempts'=>2,'next_at'=>time()+300,'terminal'=>false,'reason'=>'INTERRUPTED_OR_IN_PROGRESS']);
+        self::assertSame('COOLDOWN',$s->scheduledNativeWindowTick()['state']);$cache->forget($key);
+        $wait=$s->scheduledNativeWindowTick();self::assertSame('COOLDOWN',$wait['state']);self::assertSame(2,$wait['attempts']);
+        self::assertFileDoesNotExist($extractCount);
+        $retryPath=$root.'/.continuation-'.hash('sha256',$key).'.json';$retry=json_decode(file_get_contents($retryPath),true,16,JSON_THROW_ON_ERROR);
+        $retry['state']['next_at']=time()-1;
+        $retry['state_sha256']=strtoupper(hash('sha256',json_encode($retry['state'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION)));
+        file_put_contents($retryPath,json_encode($retry,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION),LOCK_EX);
         $tick=$s->scheduledNativeWindowTick();self::assertSame('TICK_OBSERVED',$tick['state']);self::assertSame(41,$tick['checkpoint']['next_page']);
+        self::assertSame(3,$tick['attempts']);
         self::assertSame('x',file_get_contents($extractCount));self::assertSame('x',file_get_contents($scanCount));
         $copy=$with($backup,fn($reserve)=>$s->copyDocument($root,$backup,$id,$reserve));self::assertSame($scan,$copy['security_scan_renewal']);
         self::assertSame($s->nativeWindowStatus($root,$id)['windows'],$s->nativeWindowStatus($backup,$id)['windows']);
         self::assertSame('RECENT_SCAN_REUSED_NO_EXECUTION',$with($root,fn($reserve)=>$s->renewRetainedScan($root,$id,$scanner,$scannerPin,$reserve))['action']);
         self::assertSame('x',file_get_contents($scanCount));
+        $next=$s->nativeWindowStatus($root,$id);
+        $nextKey='pi:retained-continuation:'.hash('sha256','native'."\0".'ID-DIY-YOG'."\0".$next['predecessor_sha256']);
+        $cache->forever($nextKey,['attempts'=>3,'next_at'=>0,'terminal'=>true,'reason'=>'PI_ARCHIVE_WORKER_TIMEOUT_HOLD']);
+        self::assertSame('HOLD',$s->scheduledNativeWindowTick()['state']);$cache->forget($nextKey);
+        self::assertSame('HOLD',$s->scheduledNativeWindowTick()['state']);self::assertSame('x',file_get_contents($extractCount));
+        $retryPath=$root.'/.continuation-'.hash('sha256',$nextKey).'.json';$corrupt=json_decode(file_get_contents($retryPath),true);
+        $corrupt['state']['attempts']=0;file_put_contents($retryPath,json_encode($corrupt,JSON_THROW_ON_ERROR));
+        self::assertSame('PI_ARCHIVE_CONTINUATION_RETRY_STATE_HOLD',$s->scheduledNativeWindowTick()['reason']);
         file_put_contents($infection,'fault injection');
         try{$with($root,fn($reserve)=>$s->renewRetainedScan($root,$id,$scanner,$scannerPin,$reserve,true));self::fail('Malware must hold');}
         catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_WORKER_EXIT_HOLD',$e->getMessage());}
@@ -165,6 +184,35 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         self::assertSame([],$idle['queue']);
         self::assertSame('EXISTING_QUALIFIED_TENANT_ARCHIVES',$idle['admission']);
         config(['pi.document_evidence.sparse_scheduled'=>false,'pi.document_evidence.sparse_auto_admit'=>false]);
+        // Cross-platform control: import an interrupted qualification budget,
+        // clear its legacy cache entry and restart the service. No worker runs.
+        $binary=realpath(PHP_BINARY);$pin=strtoupper(hash_file('sha256',$binary));
+        $fixtureBinding=['path'=>$binary,'sha256'=>$pin];
+        config(['cache.stores.file.path'=>$disk->path('qualification-retry-cache'),
+            'cache.stores.file.lock_path'=>$disk->path('qualification-retry-locks'),
+            'pi.document_evidence.qualification_scheduled'=>true,'pi.document_evidence.qualification_worker_approved'=>true,
+            'pi.document_evidence.qualification_tenant'=>'ID-DIY-YOG','pi.document_evidence.sparse_budget'=>1,
+            'pi.document_evidence.qualification_workers'=>['scanner'=>$fixtureBinding,'pdfinfo'=>$fixtureBinding,'extractor'=>$fixtureBinding],
+            'pi.document_evidence.sparse_workers'=>['pdftoppm'=>$fixtureBinding,'tesseract'=>$fixtureBinding]]);
+        $key='pi:retained-qualification:'.hash('sha256','ID-DIY-YOG'."\0".strtoupper($sha));
+        $cache=\Illuminate\Support\Facades\Cache::store('file');
+        $cache->forever($key,['attempts'=>2,'next_at'=>time()+900,'terminal'=>false,'reason'=>'INTERRUPTED_OR_IN_PROGRESS']);
+        self::assertSame('QUEUE_WAITING',$archive->scheduledQualificationTick()['state']);$cache->forget($key);
+        $restarted=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+        $waiting=$restarted->scheduledQualificationTick();self::assertSame('QUEUE_WAITING',$waiting['state']);
+        self::assertSame(2,$waiting['queue'][0]['attempts']);
+        $retryRoot=$archive->tenantArchiveRoot('ID-DIY-YOG',false,false);
+        $retryPath=$retryRoot.'/.continuation-'.hash('sha256',$key).'.json';
+        $retry=json_decode(file_get_contents($retryPath),true,16,JSON_THROW_ON_ERROR);
+        $retry['state']=['attempts'=>3,'next_at'=>0,'terminal'=>true,'reason'=>'PI_ARCHIVE_WORKER_TIMEOUT_HOLD'];
+        $retry['state_sha256']=strtoupper(hash('sha256',json_encode($retry['state'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION)));
+        file_put_contents($retryPath,json_encode($retry,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION),LOCK_EX);
+        self::assertSame('HOLD',$restarted->scheduledQualificationTick()['state']);$cache->forget($key);
+        self::assertSame(3,$restarted->scheduledQualificationTick()['queue'][0]['attempts']);
+        $retry['state']['attempts']=0;file_put_contents($retryPath,json_encode($retry,JSON_THROW_ON_ERROR),LOCK_EX);
+        self::assertSame('PI_ARCHIVE_QUALIFICATION_RETRY_STATE_HOLD',$restarted->scheduledQualificationTick()['queue'][0]['reason']);
+        self::assertSame($bytes,file_get_contents($retryRoot.'/'.$id.'/source.pdf'));
+        config(['pi.document_evidence.qualification_scheduled'=>false]);
         $this->getJson('/api/document-evidence/'.$id)->assertOk()->assertJsonPath('download_authorized',false);
         $this->getJson('/api/document-evidence/'.$id.'/original')->assertStatus(409);
         $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertStatus(409);
