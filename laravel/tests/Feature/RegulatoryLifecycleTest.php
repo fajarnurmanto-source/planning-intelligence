@@ -178,6 +178,28 @@ final class RegulatoryLifecycleTest extends TestCase
         $this->getJson(self::URL.'?target_year=999')->assertUnprocessable();
     }
 
+    public function test_annual_dependency_fingerprint_changes_only_when_scoped_evidence_changes(): void
+    {
+        $this->actingAs(User::factory()->create(['tenant_id' => 'ID-DIY-YOG']));
+        $read = fn (string $date): array => $this->getJson(self::URL.'?target_year=2027&as_of='.$date)->assertOk()->json('annual_guidance');
+        $before = $read('2026-06-14');
+        $first = $read('2026-06-17');
+        $later = $read('2026-06-18');
+        $this->assertNotSame($before['groups'][0]['dependency_fingerprint'], $first['groups'][0]['dependency_fingerprint']);
+        $this->assertSame($first['dependency_fingerprint'], $later['dependency_fingerprint']);
+        $this->assertNotSame($first['revalidation_token'], $later['revalidation_token']);
+        $registry = $this->registry();
+        $copy = array_values(array_filter($registry['regulation_versions'], fn ($v) => $v['id'] === 'REG-PMD14-2026'))[0];
+        $copy['id'] = 'REG-PMD14-2026-ALTERNATIVE';
+        $registry['regulation_versions'][] = $copy;
+        $this->useRegistry($registry);
+        $changed = $read('2026-06-18');
+        $this->assertNotSame($later['groups'][0]['dependency_fingerprint'], $changed['groups'][0]['dependency_fingerprint']);
+        $this->assertSame($later['groups'][1]['dependency_fingerprint'], $changed['groups'][1]['dependency_fingerprint']);
+        $this->assertNotSame($later['dependency_fingerprint'], $changed['dependency_fingerprint']);
+        $this->assertSame('NOT_ASSESSED', $changed['legal_harmonization']);
+    }
+
     public function test_ambiguous_annual_versions_hold_only_the_affected_artifact(): void
     {
         $registry = $this->registry();
