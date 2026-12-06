@@ -2822,7 +2822,9 @@
         "required_behavior": "Retain source, bounded prefix and exact contiguous physical windows, resume and hash verification.",
         "state": "HOSTED_REAL_SCOPED_PASS",
         "evidence": "47629090397 native1–60; 47632214703 isolated scheduled61–80.",
-        "remaining": "Prove automatic acquisition-to-qualification and native job admission beyond explicitly configured pilot, scan renewal and owner runtime."
+        "remaining": "Prove automatic acquisition-to-qualification and native job admission beyond explicitly configured pilot, scan renewal and owner runtime. New scheduler qualifies retained originals and auto-admits native prefixes; controlled interruption/real replay QA pending. Discovery-to-retention, fresh scan renewal and actual owner recurrence not established.",
+        "current_source_change": "dce1a985bd85355f8ec42a2e58e61c14d356cc52",
+        "current_source_state": "AUTOMATIC_RETAINED_QUALIFICATION_AND_NATIVE_AUTO_ADMISSION_IMPLEMENTED_PENDING_CI"
       },
       {
         "failure_class": "APR-SPARSE-VISUAL-RECOVERY",
@@ -2837,7 +2839,9 @@
         "required_behavior": "Bounded OCR candidates, separate native/visual evidence, quality holds, immutable checkpoints.",
         "state": "PARTIAL_REAL_SCOPED",
         "evidence": "47622263433 actual Tapteng pages3–6; OCR candidates not universal transcription accuracy.",
-        "remaining": "Actual scheduler/auto-admission and review of held OCR pages still required. Large native prefix track does not qualify sparse scheduler."
+        "remaining": "Actual scheduler/auto-admission and review of held OCR pages still required. Large native prefix track does not qualify sparse scheduler. New scheduler qualifies retained originals and auto-admits native prefixes; controlled interruption/real replay QA pending. Discovery-to-retention, fresh scan renewal and actual owner recurrence not established.",
+        "current_source_change": "dce1a985bd85355f8ec42a2e58e61c14d356cc52",
+        "current_source_state": "AUTOMATIC_RETAINED_QUALIFICATION_AND_NATIVE_AUTO_ADMISSION_IMPLEMENTED_PENDING_CI"
       },
       {
         "failure_class": "APR-STALE-INTERRUPTED-CHECKPOINT",
@@ -2851,7 +2855,9 @@
         "required_behavior": "Resolve verified successor, no duplicate work, capacity lock, fail closed on fork/gap/tamper.",
         "state": "PARTIAL_REAL_SCOPED",
         "evidence": "47629090397 native stale/gap/tamper PASS; sparse stale replay actual not reached in later external qualification.",
-        "remaining": "Prove sparse restart/replay and ordinary scheduled restart, safe recovery of interrupted publication and bounded stale scan renewal."
+        "remaining": "Prove sparse restart/replay and ordinary scheduled restart, safe recovery of interrupted publication and bounded stale scan renewal. New scheduler qualifies retained originals and auto-admits native prefixes; controlled interruption/real replay QA pending. Discovery-to-retention, fresh scan renewal and actual owner recurrence not established.",
+        "current_source_change": "dce1a985bd85355f8ec42a2e58e61c14d356cc52",
+        "current_source_state": "AUTOMATIC_RETAINED_QUALIFICATION_AND_NATIVE_AUTO_ADMISSION_IMPLEMENTED_PENDING_CI"
       },
       {
         "failure_class": "APR-DEPENDENCY-DRIFT",
