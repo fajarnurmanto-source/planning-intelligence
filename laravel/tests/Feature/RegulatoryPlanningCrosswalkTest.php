@@ -46,6 +46,40 @@ final class RegulatoryPlanningCrosswalkTest extends TestCase
         $this->getJson(self::URL.'?as_of=invalid')->assertUnprocessable();
     }
 
+    public function test_target_period_and_historical_cutoff_keep_independent_guidance_and_continuity_safe(): void
+    {
+        $this->actingAs(User::factory()->create(['tenant_id' => 'ID-DIY-YOG']));
+        $response = $this->getJson(self::URL.'?year=2026&target_year=2027&as_of=2026-12-06')->assertOk()
+            ->assertJsonPath('filters.target_year', 2027)
+            ->assertJsonPath('continuity.comparison_year', 2027)
+            ->assertJsonPath('continuity.status', 'ABSTAIN_MISSING_COMPARISON_VERSION')
+            ->assertJsonPath('continuity.continuity_asserted', false)
+            ->assertJsonPath('annual_guidance.target_year', 2027)
+            ->assertJsonPath('annual_guidance.groups.0.status', 'EVIDENCE_AVAILABLE_REVIEW_REQUIRED')
+            ->assertJsonPath('interpretation.numeric_comparison', 'BLOCKED');
+        $this->assertNotEmpty($response->json('relations'));
+        $this->getJson(self::URL.'?target_year=2028&target_code=2.11.11.2.01.0008')->assertOk()
+            ->assertJsonPath('continuity.comparison_year', 2028)
+            ->assertJsonPath('continuity.comparison_code', '2.11.11.2.01.0008')
+            ->assertJsonPath('annual_guidance.target_year', 2028)
+            ->assertJsonPath('annual_guidance.groups.0.status', 'PENDING_TARGET_YEAR_GUIDANCE')
+            ->assertJsonPath('result_count', 1);
+        $this->getJson(self::URL.'?as_of=2020-01-01&target_year=2027')->assertOk()
+            ->assertJsonPath('classification.status', 'ABSTAIN_EVIDENCE_NOT_OBSERVED')
+            ->assertJsonCount(0, 'classification.same_year_candidates')
+            ->assertJsonCount(0, 'classification.other_year_observations')
+            ->assertJsonPath('continuity.status', 'ABSTAIN_EVIDENCE_NOT_OBSERVED')
+            ->assertJsonPath('continuity.source', null)
+            ->assertJsonPath('continuity.target', null)
+            ->assertJsonPath('binding.status', 'ABSTAIN_UNBOUND_CODE')
+            ->assertJsonCount(0, 'relations');
+        $this->getJson(self::URL.'?year=2027&target_year=2028')->assertOk()
+            ->assertJsonPath('binding.status', 'ABSTAIN_UNBOUND_CODE')
+            ->assertJsonPath('result_count', 0);
+        $this->getJson(self::URL.'?target_year=2200')->assertUnprocessable();
+        $this->getJson(self::URL.'?target_code=bad')->assertUnprocessable();
+    }
+
     public function test_missing_case_provenance_fails_closed_without_partial_output(): void
     {
         $this->actingAs(User::factory()->create(['tenant_id' => 'ID-DIY-YOG']));
