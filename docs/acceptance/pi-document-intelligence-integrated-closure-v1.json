@@ -966,7 +966,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "362a875b56c3397d05457bd22ad5d0b78a1af863",
+    "source_candidate": "1df5578634acadd69fe7a1af0c8c5b27c88a48a5",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -984,8 +984,8 @@
         "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "a38f4a8f2fe8e27afaf7a151cc799b4859acb08d",
-        "target_bytes": 14934,
+        "target_git_blob": "98c54da3144c7c566565c980d0c8a274cafa6265",
+        "target_bytes": 17064,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1034,8 +1034,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "3bbca5c1dade1114152ce53da49594f2b0d52865",
-        "target_bytes": 25397,
+        "target_git_blob": "cf1d681accf06246d7a2e0407dfb912a56923802",
+        "target_bytes": 29927,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1257,8 +1257,8 @@
         "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
-        "target_git_blob": "5b24032ece47901c74b9b684fdd0cc5741123f41",
-        "target_bytes": 11973,
+        "target_git_blob": "bb9da95b3d9bbbd63dcd5369f5d481f658db9f40",
+        "target_bytes": 12014,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1437,11 +1437,11 @@
         "path": "laravel/routes/web.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "e9ad856242df20f2e7021748d67eb34f0cec5ba6",
-        "target_git_blob": "e15d7d2c74ad483455eda8df37e464d8768f1e66",
-        "target_bytes": 11275,
+        "target_git_blob": "d3288d5ab79401516f4939120aaa1abf1ea61a46",
+        "target_bytes": 11513,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "NOT_MEASURED"
+        "owner_observed": "RECHECK_REQUIRED"
       },
       {
         "path": "scripts/pi-raster-cell-ocr.py",
@@ -1628,7 +1628,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_PUBLIC_RECEIPT_INTAKE_SOURCE_CANDIDATE_UNQUALIFIED",
+    "target_scope_revision": "50_FILE_QUARANTINED_OFFICIAL_ARCHIVE_SOURCE_CANDIDATE",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1993,10 +1993,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "362a875b56c3397d05457bd22ad5d0b78a1af863",
+      "source": "1df5578634acadd69fe7a1af0c8c5b27c88a48a5",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_source": "499c492eec408a49c3061f210dcbb022f60d8398"
+      "prior_qualified_head": "ed0f8fa0e0cd4173367c8e3f2704b70c9d18a533"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -4959,6 +4959,93 @@
     "production_admission": "DENIED",
     "numeric_admission": 0,
     "owner_runtime": "NOT_ACCESSED",
-    "prior_M01": "CLOSED_UNCHANGED"
+    "prior_M01": "CLOSED_UNCHANGED",
+    "previous_qualification": {
+      "head": "ed0f8fa0e0cd4173367c8e3f2704b70c9d18a533",
+      "linux_windows_regression": "SUCCESS",
+      "run": 47610827617,
+      "oss_integration": "SUCCESS",
+      "oss_run": 47610827615,
+      "pr_checks": "ALL_FIVE_SUCCESS",
+      "real_corpus": "PENDING"
+    }
+  },
+  "previous_50_scope_before_retained_original_archive": {
+    "source_candidate": "362a875b56c3397d05457bd22ad5d0b78a1af863",
+    "counts": {
+      "total": 50,
+      "known_m01_source_matches": 9,
+      "reconcile_replacement": 17,
+      "reconcile_addition": 22,
+      "security_lock_verification": 2,
+      "inherited_pre_m01_undeployed": 19
+    },
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "362a875b56c3397d05457bd22ad5d0b78a1af863",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_qualified_source": "499c492eec408a49c3061f210dcbb022f60d8398"
+    },
+    "target_scope_revision": "50_FILE_PUBLIC_RECEIPT_INTAKE_SOURCE_CANDIDATE_UNQUALIFIED",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "a38f4a8f2fe8e27afaf7a151cc799b4859acb08d",
+        "target_bytes": 14934,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "3bbca5c1dade1114152ce53da49594f2b0d52865",
+        "target_bytes": 25397,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Discovery/PublicationCandidateCatalogue.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "22b3c85b27e905bec9f76c9cb753c9ada3136b59",
+        "target_git_blob": "5b24032ece47901c74b9b684fdd0cc5741123f41",
+        "target_bytes": 11973,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/routes/web.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "e9ad856242df20f2e7021748d67eb34f0cec5ba6",
+        "target_git_blob": "e15d7d2c74ad483455eda8df37e464d8768f1e66",
+        "target_bytes": 11275,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "NOT_MEASURED"
+      }
+    ],
+    "qualified_head": "ed0f8fa0e0cd4173367c8e3f2704b70c9d18a533",
+    "regression_run": 47610827617,
+    "integrated_oss_run": 47610827615,
+    "pr_checks": "ALL_FIVE_SUCCESS",
+    "real_corpus": "PENDING_AT_OBSERVATION"
+  },
+  "public_original_tenant_retention_20261206": {
+    "source": "1df5578634acadd69fe7a1af0c8c5b27c88a48a5",
+    "state": "SOURCE_IMPLEMENTED_NOT_QUALIFIED",
+    "scope": "Authenticated institution-admin selects immutable server discovery observation. Existing tenant archive, capacity, backup/restore, no re-download, deterministic receipt-based idempotence. Separate quarantined original manifest, no extraction, no download or reference analysis. No user rights attestation. Original and observation snapshot retained independently; catalogue receipts verified at intake, not copied in full.",
+    "automatic_extraction": "DENIED_PENDING_OPERATIONAL_SECURITY",
+    "automatic_discovery_to_tenant_job": "OPEN",
+    "real_source_qualification": "NOT_RUN",
+    "tests": "Synthetic service, HTTP role, download/replay hold, backup and retained-source drift controls added; CI pending",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "owner_runtime": "NOT_ACCESSED"
   }
 }
