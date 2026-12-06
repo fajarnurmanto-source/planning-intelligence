@@ -45,6 +45,26 @@ jobs:
         with:
           python-version: '3.14.7'
           architecture: x64
+      - name: Qualify bundled Windows PHP extensions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $php = (Get-Command php.exe -ErrorAction Stop).Source
+          $ini = & $php -r 'echo php_ini_loaded_file();'
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $ini -PathType Leaf)) { throw 'PI_SEC_PHP_INI_HOLD' }
+          $extDir = Join-Path (Split-Path $php) 'ext'
+          foreach ($ext in @('fileinfo','pdo_sqlite','sqlite3','mbstring','curl','openssl','zip','intl','bcmath')) {
+            & $php -r "exit(extension_loaded('$ext')?0:1);"
+            if ($LASTEXITCODE -ne 0) {
+              if (-not (Test-Path -LiteralPath (Join-Path $extDir "php_$ext.dll") -PathType Leaf)) { throw "PI_SEC_BUNDLED_EXTENSION_HOLD:$ext" }
+              Add-Content -LiteralPath $ini -Value "`nextension=$ext" -Encoding ascii
+              & $php -r "exit(extension_loaded('$ext')?0:2);"
+              if ($LASTEXITCODE -ne 0) { throw "PI_SEC_EXTENSION_ENABLE_HOLD:$ext" }
+            }
+          }
+          & $php -r 'exit(in_array("sqlite",PDO::getAvailableDrivers(),true)?0:3);'
+          if ($LASTEXITCODE -ne 0) { throw 'PI_SEC_SQLITE_DRIVER_HOLD' }
+          Write-Host 'PI_SEC_HOSTED_WINDOWS_PHP_PREFLIGHT=PASS'
       - name: Install locked PHP dependencies in disposable checkout
         shell: pwsh
         run: |
