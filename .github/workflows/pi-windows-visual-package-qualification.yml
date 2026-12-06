@@ -66,6 +66,13 @@ jobs:
           & $php -r 'exit(in_array("sqlite",PDO::getAvailableDrivers(),true)?0:3);'
           if ($LASTEXITCODE -ne 0) { throw 'PI_SEC_SQLITE_DRIVER_HOLD' }
           Write-Host 'PI_SEC_HOSTED_WINDOWS_PHP_PREFLIGHT=PASS'
+      - name: Parse consolidated owner preflight without executing against owner
+        shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $pwd 'scripts/pi-m02-m05-owner-preflight.ps1'),[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw ($errors | Out-String) }
       - name: Install locked PHP dependencies in disposable checkout
         shell: pwsh
         run: |
