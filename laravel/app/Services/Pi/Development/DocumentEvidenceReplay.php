@@ -714,6 +714,63 @@ final class DocumentEvidenceReplay
      * arbitrary tenant selection, raw path input or operational activation.
      * A tick can advance at most one bounded batch; immutable history is the cursor.
      */
+    /** Existing Laravel file-cache atomic lock and bounded checkpoint retry.
+     * Operational intent only; verified archive history is still authoritative.
+     * Cache eviction can reset the retry budget; preserve the operational cache.
+     */
+    private function continuationKey(string $kind,string $tenant,string $checkpoint):string
+    {
+        if(config('cache.stores.file.driver')!=='file')throw new RuntimeException('PI_ARCHIVE_CONTINUATION_CACHE_HOLD');
+        return 'pi:retained-continuation:'.hash('sha256',$kind."\0".$tenant."\0".$checkpoint);
+    }
+
+    private function continuationState(string $key):array
+    {
+        $cache=\Illuminate\Support\Facades\Cache::store('file');
+        $p=$cache->get($key,['attempts'=>0,'next_at'=>0,'terminal'=>false,'reason'=>null]);
+        if(!is_array($p)||!is_int($p['attempts']??null)||$p['attempts']<0||$p['attempts']>3
+            ||!is_int($p['next_at']??null)||$p['next_at']<0||!is_bool($p['terminal']??null)
+            ||(($p['reason']??null)!==null&&(!is_string($p['reason'])||!preg_match('/\A[A-Z0-9_]{1,100}\z/D',$p['reason']))))
+            throw new RuntimeException('PI_ARCHIVE_CONTINUATION_RETRY_STATE_HOLD');
+        return $p+['state'=>$p['terminal']||$p['attempts']>=3?'HOLD':($p['next_at']>time()?'COOLDOWN':'READY')];
+    }
+
+    private function runContinuation(string $key,callable $operation):array
+    {
+        $cache=\Illuminate\Support\Facades\Cache::store('file');
+        // Separate from the existing tenant capacity lock: protects intent
+        // across concurrent direct CLI invocations of the same checkpoint.
+        $lock=$cache->lock($key.':lock',1800);
+        if(!$lock->get())return ['state'=>'COOLDOWN','reason'=>'PI_ARCHIVE_CONTINUATION_BUSY_HOLD'];
+        try{
+            $prior=$this->continuationState($key);
+            if($prior['state']!=='READY')return $prior;
+            $attempt=$prior['attempts']+1;
+            if(!$cache->forever($key,['attempts'=>$attempt,'next_at'=>time()+1800,'terminal'=>false,
+                'reason'=>'INTERRUPTED_OR_IN_PROGRESS']))
+                throw new RuntimeException('PI_ARCHIVE_CONTINUATION_RETRY_WRITE_HOLD');
+            try{
+                $result=$operation();
+                $cache->forget($key);
+                return ['state'=>'TICK_OBSERVED','checkpoint'=>$result,'attempts'=>$attempt];
+            }catch(RuntimeException|\JsonException $e){
+                $reason=preg_match('/\API_[A-Z0-9_]{1,97}\z/D',$e->getMessage())
+                    ?$e->getMessage():'PI_ARCHIVE_CONTINUATION_ITEM_HOLD';
+                // Shared capacity/busy prerequisites are not document defects.
+                // Wait without consuming its extraction attempt budget.
+                $shared=in_array($reason,['PI_ARCHIVE_CAPACITY_BUSY_HOLD','PI_ARCHIVE_CAPACITY_LIMIT_HOLD',
+                    'PI_ARCHIVE_VOLUME_HEADROOM_HOLD'],true);
+                $retry=$shared||(in_array($reason,['PI_ARCHIVE_WORKER_TIMEOUT_HOLD',
+                    'PI_RDI_EXPLICIT_EXTRACTOR_TIMEOUT_HOLD','PI_VISUAL_PROCESS_TIMEOUT_HOLD'],true)&&$attempt<3);
+                $saved=['attempts'=>$shared?$prior['attempts']:$attempt,
+                    'next_at'=>time()+($shared?900:1800*$attempt),'terminal'=>!$retry,'reason'=>$reason];
+                if(!$cache->forever($key,$saved))
+                    throw new RuntimeException('PI_ARCHIVE_CONTINUATION_RETRY_WRITE_HOLD');
+                return $saved+['state'=>$retry?'COOLDOWN':'HOLD'];
+            }
+        }finally{$lock->release();}
+    }
+
     public function scheduledSparseTick():array
     {
         $base=['schema'=>'PI_SPARSE_SCHEDULE_TICK_V1','network_used'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -782,6 +839,10 @@ final class DocumentEvidenceReplay
                     if($deferred&&$status==='READY'&&count($history)>=31){
                         $status='HOLD';$reason='PI_ARCHIVE_SPARSE_HISTORY_LIMIT_HOLD';
                     }
+                    if($status==='READY'){
+                        $retry=$this->continuationState($this->continuationKey('sparse',$tenant,$head['bundle_id']));
+                        if($retry['state']!=='READY'){$status=$retry['state'];$reason=$retry['reason'];}
+                    }
                     $observed[]=['anchor'=>$id,'head'=>$head['bundle_id'],'source_sha256'=>$sha,
                         'attempted_pages'=>$attempted,'deferred_pages'=>$deferred,'state'=>$status,'reason'=>$reason];
                     $heads[$id]=$head;
@@ -793,13 +854,15 @@ final class DocumentEvidenceReplay
             $ready=self::selectSparseQueueItem($observed);
             if($ready===null){
                 $holds=array_filter($observed,static fn($v)=>$v['state']==='HOLD');
-                return $base+['state'=>$holds?'HOLD':'QUEUE_IDLE','reason'=>$holds?'PI_ARCHIVE_SPARSE_QUEUE_NO_READY_WITH_HOLDS':null,
+                $waiting=array_filter($observed,static fn($v)=>$v['state']==='COOLDOWN');
+                return $base+['state'=>$holds?'HOLD':($waiting?'QUEUE_WAITING':'QUEUE_IDLE'),'reason'=>$holds?'PI_ARCHIVE_SPARSE_QUEUE_NO_READY_WITH_HOLDS':null,
                     'queue'=>$observed,'admission'=>$automatic?'EXISTING_QUALIFIED_TENANT_ARCHIVES':'EXPLICIT_ANCHORS'];
             }
-            $result=$this->advanceRetainedSparseRecovery($root,$heads[$ready]['bundle_id'],$budget,$workers,$limit,$warning);
-            return $base+['state'=>'TICK_OBSERVED','selected_anchor'=>$ready,'queue'=>$observed,
-                'admission'=>$automatic?'EXISTING_QUALIFIED_TENANT_ARCHIVES':'EXPLICIT_ANCHORS',
-                'checkpoint'=>$result['recovery_checkpoint']];
+            $headId=$heads[$ready]['bundle_id'];
+            $out=$this->runContinuation($this->continuationKey('sparse',$tenant,$headId),
+                fn()=> $this->advanceRetainedSparseRecovery($root,$headId,$budget,$workers,$limit,$warning)['recovery_checkpoint']);
+            return $base+$out+['selected_anchor'=>$ready,'queue'=>$observed,
+                'admission'=>$automatic?'EXISTING_QUALIFIED_TENANT_ARCHIVES':'EXPLICIT_ANCHORS'];
         }catch(RuntimeException $e){
             // No exception detail or paths in scheduled output. Preserve exact known HOLD.
             return $base+['state'=>'HOLD','reason'=>preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())
@@ -989,7 +1052,7 @@ final class DocumentEvidenceReplay
                     if(!is_array($prior)||!is_int($prior['attempts']??null)||$prior['attempts']<0||$prior['attempts']>3
                         ||!is_int($prior['next_at']??null)||$prior['next_at']<0||!is_bool($prior['terminal']??null)
                         ||(($prior['reason']??null)!==null&&(!is_string($prior['reason'])||!preg_match('/\A[A-Z0-9_]{1,100}\z/D',$prior['reason']))))
-                        throw new RuntimeException('PI_ARCHIVE_QUALIFICATION_RETRY_STATE_HOLD');
+                        {$observed[]=['source_sha256'=>$sha,'state'=>'HOLD','reason'=>'PI_ARCHIVE_QUALIFICATION_RETRY_STATE_HOLD'];continue;}
                     if($prior['terminal']||$prior['attempts']>=3||$prior['next_at']>time()){
                         $observed[]=['source_sha256'=>$sha,'state'=>$prior['terminal']||$prior['attempts']>=3?'HOLD':'COOLDOWN',
                             'attempts'=>$prior['attempts'],'next_at'=>$prior['next_at'],'reason'=>$prior['reason']??null];
@@ -1061,8 +1124,9 @@ final class DocumentEvidenceReplay
             if(!$auto){
                 $status=$this->nativeWindowStatus($root,$prefix);
                 if($status['next_page']===null)return $base+['state'=>'QUEUE_IDLE','checkpoint'=>$status];
-                $next=$this->advanceNativeWindow($root,$prefix,$status['next_page'],$path,$pin,$limit,$warning);
-                return $base+['state'=>'TICK_OBSERVED','checkpoint'=>$next];
+                $key=$this->continuationKey('native',$tenant,$status['predecessor_sha256']);
+                return $base+$this->runContinuation($key,
+                    fn()=> $this->advanceNativeWindow($root,$prefix,$status['next_page'],$path,$pin,$limit,$warning));
             }
             $groups=[];$observed=[];$ready=[];
             foreach($this->quarantineManifests($root) as $id=>$b){
@@ -1088,6 +1152,10 @@ final class DocumentEvidenceReplay
                     }elseif($state==='READY'&&$pin!==$q['extractor_sha256']){
                         $state='HOLD';$reason='PI_ARCHIVE_NATIVE_WINDOW_WORKER_DRIFT_HOLD';
                     }
+                    if($state==='READY'){
+                        $retry=$this->continuationState($this->continuationKey('native',$tenant,$status['predecessor_sha256']));
+                        if($retry['state']!=='READY'){$state=$retry['state'];$reason=$retry['reason'];}
+                    }
                     $observed[]=['prefix_bundle_id'=>$id,'source_sha256'=>$sha,'state'=>$state,'reason'=>$reason,
                         'native_observed_pages'=>$status['native_observed_pages'],'remaining_pages'=>$status['remaining_pages']];
                     if($state==='READY')$ready[]=$status;
@@ -1099,12 +1167,14 @@ final class DocumentEvidenceReplay
             usort($ready,static fn($a,$b)=>[$a['native_observed_pages'],$a['prefix_bundle_id']]<=>[$b['native_observed_pages'],$b['prefix_bundle_id']]);
             if(!$ready){
                 $holds=array_filter($observed,static fn($v)=>$v['state']==='HOLD');
-                return $base+['state'=>$holds?'HOLD':'QUEUE_IDLE','reason'=>$holds?'PI_ARCHIVE_NATIVE_WINDOW_QUEUE_NO_READY_WITH_HOLDS':null,
+                $waiting=array_filter($observed,static fn($v)=>$v['state']==='COOLDOWN');
+                return $base+['state'=>$holds?'HOLD':($waiting?'QUEUE_WAITING':'QUEUE_IDLE'),'reason'=>$holds?'PI_ARCHIVE_NATIVE_WINDOW_QUEUE_NO_READY_WITH_HOLDS':null,
                     'admission'=>'EXISTING_QUALIFIED_TENANT_PREFIXES','queue'=>$observed];
             }
             $selected=$ready[0];
-            $next=$this->advanceNativeWindow($root,$selected['prefix_bundle_id'],$selected['next_page'],$path,$pin,$limit,$warning);
-            return $base+['state'=>'TICK_OBSERVED','admission'=>'EXISTING_QUALIFIED_TENANT_PREFIXES','queue'=>$observed,'checkpoint'=>$next];
+            $out=$this->runContinuation($this->continuationKey('native',$tenant,$selected['predecessor_sha256']),
+                fn()=> $this->advanceNativeWindow($root,$selected['prefix_bundle_id'],$selected['next_page'],$path,$pin,$limit,$warning));
+            return $base+$out+['admission'=>'EXISTING_QUALIFIED_TENANT_PREFIXES','queue'=>$observed];
         }catch(RuntimeException $e){
             return $base+['state'=>'HOLD','reason'=>preg_match('/\API_[A-Z0-9_]+\z/D',$e->getMessage())
                 ?$e->getMessage():'PI_ARCHIVE_NATIVE_WINDOW_TICK_HOLD'];
