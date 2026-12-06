@@ -75,8 +75,11 @@ jobs:
           if($LASTEXITCODE -ne 0 -or ($tick|ConvertFrom-Json).state -ne 'TENANT_ARCHIVE_SNAPSHOT_OBSERVED'){throw 'PI_RESTIC_TICK_HOLD'}
           Move-Item "$ops\restic-current-user.dpapi" "$ops\held-vault.dpapi"
           try{
-            & powershell.exe -NoProfile -NonInteractive -File $script -CiFixtureRoot $root 2>&1|Out-Null
-            if($LASTEXITCODE -eq 0 -or (Test-Path "$ops\restic-current-user.dpapi")){throw 'PI_RESTIC_MISSING_VAULT_NOT_HELD'}
+            $ErrorActionPreference='Continue'
+            $negative=(& powershell.exe -NoProfile -NonInteractive -File $script -CiFixtureRoot $root 2>&1|Out-String)
+            $exit=$LASTEXITCODE
+            $ErrorActionPreference='Stop'
+            if($exit -eq 0 -or $negative -notmatch 'PI_RESTIC_REPOSITORY_BINDING_HOLD' -or (Test-Path "$ops\restic-current-user.dpapi")){throw 'PI_RESTIC_MISSING_VAULT_NOT_HELD'}
           }finally{Move-Item "$ops\held-vault.dpapi" "$ops\restic-current-user.dpapi"}
           $receipt=[ordered]@{state='PASS_DPAPI_NONINTERACTIVE_RESTART_AND_LOCAL_RESTORE';first=$a;second=$b;tenant_backup=($tick|ConvertFrom-Json);missing_vault='HOLD';credential_reused=$true;actual_owner='NOT_RUN';scheduler_activation='NOT_RUN';off_device_recovery='NOT_RUN'}
           $receipt|ConvertTo-Json -Depth 10|Tee-Object -FilePath "$env:RUNNER_TEMP\pi-restic-provider-receipt.json"
