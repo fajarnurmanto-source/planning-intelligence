@@ -77,7 +77,36 @@ try{
     $id=$q['bundle_id'];$out['qualified_bundle_id']=$id;$out['qualification']=$q['qualification'];
     if(($q['qualification']['extractor_scope']??null)==='EXPLICIT_POPPLER_PREFIX_WINDOW_NO_FALLBACK'){
         $out['native_prefix_state']='RETAINED_BOUNDED_PREFIX_ONLY';
-        throw new RuntimeException('QA_NATIVE_PREFIX_RETAINED_SPARSE_NOT_QUALIFIED');
+        $prefix=$id;$native=$service->nativeWindowStatus($root.'/archive',$prefix);
+        if($native['native_observed_pages']!==20||$native['next_page']!==21
+            ||$native['physical_pages']!==$q['qualification']['physical_pages'])
+            throw new RuntimeException('QA_NATIVE_WINDOW_PREFIX_HOLD');
+        $w1=$service->advanceNativeWindow($root.'/archive',$prefix,21,$bindings[4],$bindings[5],134217728,80);
+        $w2=$service->advanceNativeWindow($root.'/archive',$prefix,41,$bindings[4],$bindings[5],134217728,80);
+        $stale=$service->advanceNativeWindow($root.'/archive',$prefix,21,'never-executed',str_repeat('A',64),134217728,80);
+        if($w1['native_observed_pages']!==40||$w2['native_observed_pages']!==60
+            ||array_column($w2['windows'],'sample_pages')!==[[21,40],[41,60]]
+            ||$w2['candidate_fragment_count']<=$native['candidate_fragment_count']
+            ||$stale['action']!=='STALE_OR_COMPLETE_NO_EXTRACTION'
+            ||$stale['predecessor_sha256']!==$w2['predecessor_sha256']
+            ||$service->inspectDocument($root.'/archive',$prefix)['qualification']!==$q['qualification'])
+            throw new RuntimeException('QA_NATIVE_WINDOW_CONTINUATION_HOLD');
+        $out['native_windows']=$w2;$out['native_window_stale']=$stale['action'];
+        // Check gap and hash rejection without changing retained originals.
+        try{$service->advanceNativeWindow($root.'/archive',$prefix,81,'never-executed',str_repeat('A',64),134217728,80);
+            throw new RuntimeException('QA_NATIVE_WINDOW_GAP_NOT_HELD');}
+        catch(RuntimeException $e){if($e->getMessage()!=='PI_ARCHIVE_NATIVE_WINDOW_GAP_HOLD')throw $e;}
+        $side=$root.'/archive/.native-windows-'.$prefix.'/00041-00060.json';
+        $originalSide=file_get_contents($side);$bad=json_decode($originalSide,true,96,JSON_THROW_ON_ERROR);
+        $bad['sha256']=str_repeat('A',64);file_put_contents($side,json_encode($bad,JSON_THROW_ON_ERROR));
+        try{$service->nativeWindowStatus($root.'/archive',$prefix);throw new RuntimeException('QA_NATIVE_WINDOW_TAMPER_NOT_HELD');}
+        catch(RuntimeException $e){if($e->getMessage()!=='PI_ARCHIVE_NATIVE_WINDOW_INTEGRITY_HOLD')throw $e;}
+        finally{file_put_contents($side,$originalSide);}
+        $out['native_window_gap']='HOLD';$out['native_window_tamper']='HOLD';
+        $out['state']='PASS_BOUNDED_REAL_NATIVE_WINDOWS';
+        $out['sparse_scheduler_state']='NOT_REACHED_NATIVE_PREFIX_ONLY';
+        // Distinct acceptance track: not a PASS for sparse OCR or full PDF.
+        throw new RuntimeException('QA_NATIVE_WINDOWS_SCOPE_COMPLETE');
     }
     if($q['qualification']['candidate_fragment_count']<1||$q['qualification']['physical_pages']<2
         ||$q['fragment_count']!==0||$q['download_authorized']!==false||$q['extraction_authorized']!==false
@@ -168,11 +197,11 @@ try{
         'network_after_acquisition'=>false,'independent_physical_dr'=>'NOT_ASSESSED'];
     $out['state']='PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE';
 }catch(Throwable $e){
-    $out['reason']=preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'UNCLASSIFIED_QUALIFICATION_HOLD';
+    if($e->getMessage()!=='QA_NATIVE_WINDOWS_SCOPE_COMPLETE')$out['reason']=preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'UNCLASSIFIED_QUALIFICATION_HOLD';
     $out['exception_class']=get_class($e);
 }finally{
     $bytes=json_encode($out,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n";
     if(file_put_contents($receiptFile,$bytes,LOCK_EX)!==strlen($bytes))throw new RuntimeException('QA_RECEIPT_WRITE_HOLD');
     echo $bytes;
 }
-exit($out['state']==='PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE'?0:3);
+exit(in_array($out['state'],['PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE','PASS_BOUNDED_REAL_NATIVE_WINDOWS'],true)?0:3);
