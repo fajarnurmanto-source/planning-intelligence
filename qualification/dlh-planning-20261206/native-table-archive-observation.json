@@ -1,0 +1,127 @@
+{
+  "schema": "PI_NATIVE_TABLE_ARCHIVE_INTEGRATION_RECEIPT_V1",
+  "source": "11d70b10a1d85f8e6b2a18ffc3bfd36947ea31d4",
+  "initial_candidate": "c627bcf9c66613e007de749eb76dc35045235706",
+  "actual": {
+    "run": 47609618335,
+    "job": 145956057114,
+    "state": "SUCCESS",
+    "receipt": {
+      "schema": "PI_DLH_ARCHIVE_NATIVE_TABLE_QUALIFICATION_V1",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "bundle_id": "F582BE4EFDF0C9340BD2CD0C0E770A5AD55107C628E07F658507726DD43DBD26",
+      "lexical_fragments": 8250,
+      "selected_exact": 15,
+      "selected_expected": 15,
+      "duplicate": false,
+      "source_policy": {
+        "source_id": "DLH-RENSTRA",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "physical_pages": 124,
+        "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "publisher": "Dinas Lingkungan Hidup Kota Yogyakarta",
+        "publication_index": "https://lingkunganhidup.jogjakota.go.id/download/",
+        "observed_on": "2026-12-06",
+        "classification": "PUBLIC_OFFICIAL_INTERNAL_USE",
+        "manual_rights_review_required_for_internal_use": false,
+        "document_stage": "UNVERIFIED_PUBLIC_COPY"
+      },
+      "native_table_replay": "MATCH_ARCHIVE_BACKUP_RESTORE",
+      "original_bytes": "HASH_MATCH",
+      "tamper": "HOLD",
+      "logical_bytes": 11049779,
+      "fresh_full_catalogue_replay": "NOT_RUN",
+      "independent_physical_backup": "NOT_ASSESSED",
+      "owner_runtime": "NOT_RUN",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  },
+  "initial_regression": {
+    "run": 47609618281,
+    "state": "FAILURE",
+    "reason": "Historical V1 fixture without source_rights field rejected; both OS"
+  },
+  "corrected_source": "499c492eec408a49c3061f210dcbb022f60d8398",
+  "corrected_candidate": "6fb5d83515e6ccd2ec7ac059d4df7ffd4506be92",
+  "regression": {
+    "run": 47609745707,
+    "state": "SUCCESS_BOTH_OS",
+    "linux": {
+      "job": 145956454922,
+      "tests": 314,
+      "assertions": 2391
+    },
+    "windows": {
+      "job": 145956454709,
+      "tests": 314,
+      "assertions": 2384,
+      "skipped": 1
+    },
+    "frontend": 144,
+    "scope": 50,
+    "staged_files": 38,
+    "rollback": "PASS_HOSTED"
+  },
+  "browser": {
+    "run": 47609745813,
+    "state": "SUCCESS",
+    "scope": "existing real archive browser, not native-table-specific browser acceptance"
+  },
+  "other": [
+    {
+      "id": 47609745711,
+      "jobs": [
+        {
+          "id": 145956454817,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 47609618462,
+      "jobs": [
+        {
+          "id": 145956057463,
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "pr_checks": [
+    {
+      "name": "PI Laravel regulatory excerpt R73",
+      "id": 47609750744,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "PI SEC-001 locked dependency audit",
+      "id": 47609750649,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "PI existing unified launcher audit safety",
+      "id": 47609750697,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "PI Regulatory R74 taxonomy and genealogy",
+      "id": 47609750648,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "PI R88 crosswalk guards",
+      "id": 47609750673,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "owner_runtime": "NOT_ACCESSED",
+  "production_admission": "DENIED"
+}

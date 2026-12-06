@@ -60,7 +60,8 @@
         "Real selected Renja internal table references 2/2, contents false candidates 0, 6 total relations not fully independently assessed; run47489498778.",
         "Official real cross-document authenticated archive API: RenjaYogyakarta2026 to Perda4/2024, independent selected1/1,1test25assertions; missing/foreign/tampered/source-preservation controls PASS. Other8 relations not independently scored.",
         "Actual DLH p101 selected 15/15 explicit code/year/role/unit/raw target relations for 3 subactivities and 5 printed years; no extra/duplicate; fresh and replay both PASS. Table2026–2030 vs cover2025–2029 retained; no numerical or final adoption claim.",
-        "Actual integrated native-grid route produces15/15 selected target context relations; source stage and table-versus-cover period mismatch retained."
+        "Actual integrated native-grid route produces15/15 selected target context relations; source stage and table-versus-cover period mismatch retained.",
+        "Actual native-table evidence retained with original and complete lexical catalogue; selected 15/15 semantic relations restored from immutable manifest,47609618335."
       ],
       "blockers": [
         "Representative actual cross-document positive endpoint proof PASS. Protected owner runtime integration/acceptance remains OPEN; broader semantic accuracy not certified.",
@@ -83,7 +84,8 @@
         "Hosted Linux/Windows exact 35-file source overlay and rollback after writes1/17/35, seven protected sentinels, Composer hashes match recorded owner receipts. Run47485235093; actual owner not observed.",
         "Optional explicit local backup filesystem and exact source/catalogue restore qualified in feature tests; admin-only capacity endpoint reuses existing quota, cannot initialize missing storage, no automatic deletion. Read-only Windows operational preflight completed; worker/ACL/security/scan/DR policy gates remain open.",
         "Actual initial failure retained; six exact prior artifact SHA pins and deterministic source evidence replay, 15/15 selected tuples; independent fresh acquisition/composition agrees; raw word boxes and unique edge recovery preserved, explicit complete denominator.",
-        "Reconciled 50-file candidate exact pins and 37-write hosted staging/rollback both OS PASS,312 tests,144 frontend; historic49 owner receipt preserved; no owner acceptance."
+        "Reconciled 50-file candidate exact pins and 37-write hosted staging/rollback both OS PASS,312 tests,144 frontend; historic49 owner receipt preserved; no owner acceptance.",
+        "Actual DLH archive 8,250 lexical fragments,15/15 table relations; original SHA, retained-observation replay, backup/restore, tamper HOLD; corrected legacy compatibility regression314 tests both OS,50 pins,38 hosted writes,144 frontend, browser existing archive PASS."
       ],
       "blockers": [
         "Owner Windows ACL, rights/scanning, total capacity/retention policy and independent off-disk DR; protected integration/owner acceptance OPEN.",
@@ -227,14 +229,14 @@
     "owner_visual_dependency_security": "HOSTED_LINUX_MAINTAINED_BACKPORT6_OF6_PASS_WINDOWS_WORKER_AND_FULL_SECURITY_HOLD",
     "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR",
     "dlh_native_raster_selected_scope": "PASS_47607913379_AND47607913314",
-    "public_official_internal_use": "EXACT_DLH_PIN_ARCHIVE_POLICY_IMPLEMENTED_GENERAL_DISCOVERY_INTEGRATION_OPEN",
+    "public_official_internal_use": "EXACT_DLH_PIN_ARCHIVE_POLICY_PASS_GENERAL_DISCOVERY_INTEGRATION_OPEN",
     "native_raster_route": "PASS_ACTUAL_SELECTED_SCOPE_47608848340",
-    "native_table_archive": "SOURCE_IMPLEMENTED_PENDING_ACTUAL_QUALIFICATION"
+    "native_table_archive": "ACTUAL_SELECTED_SCOPE_PASS_47609618335_CORRECTED_REGRESSION_PASS_47609745707"
   },
   "next_critical_path": [
-    "Persist native table inputs and derived evidence with the original document in the existing private archive; prove replay and logical backup/restore; integrate official open-source internal-use classification without repeated manual review.",
-    "Resolve representative variable-layout cross-page header continuation only where material; retain independent supported and held scopes.",
-    "Qualify maintained isolated worker and current50+ source/runtime parity, actual archive/ACL/capacity/retention/scanning/recovery and owner browser; explicit protected acceptance authorization required."
+    "Extend PUBLIC_OFFICIAL_INTERNAL_USE through existing persistent discovery receipt and archive intake, with durable retained originals and explicit material exception gates; exact two-edition classification already works, no routine manual rights approval.",
+    "Qualify representative cross-page continuation for variable layouts and maintained isolated worker; independent supported outputs remain usable.",
+    "Current50 owner parity and protected runtime acceptance, approved private storage/ACL/capacity/retention/scanning and independent recovery; no owner access from Chat."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -1527,7 +1529,7 @@
         "unknown_drift": 0,
         "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_APPROVED_WRITES"
       },
-      "current_candidate_pin_check": "PENDING_CURRENT50_ARCHIVE"
+      "current_candidate_pin_check": "PASS_CURRENT50_BOTH_OS_47609745707"
     },
     "rehearsal": {
       "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
@@ -1626,7 +1628,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_NATIVE_TABLE_ARCHIVE_CANDIDATE_PENDING_CI",
+    "target_scope_revision": "50_FILE_NATIVE_TABLE_ARCHIVE_HOSTED_QUALIFIED_OWNER_RECHECK_REQUIRED",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1990,10 +1992,12 @@
       }
     },
     "current_candidate": {
-      "state": "SOURCE_INTEGRATED_LEGACY_COMPATIBILITY_CORRECTED_PENDING_CI",
+      "state": "SOURCE_INTEGRATED_HOSTED_REGRESSION_PASS",
       "source": "499c492eec408a49c3061f210dcbb022f60d8398",
+      "manifest": "6fb5d83515e6ccd2ec7ac059d4df7ffd4506be92",
       "scope": 50,
-      "owner_runtime": "NOT_ACCESSED"
+      "owner_runtime": "NOT_ACCESSED",
+      "receipt": "qualification/dlh-planning-20261206/native-table-archive-observation.json"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -2736,12 +2740,12 @@
         "Current integrated native-raster source path PASS in hosted selected scope; owner runtime acceptance OPEN"
       ],
       "M04": [
-        "Integrated selected native table path PASS; archive persistence and owner acceptance OPEN",
-        "Broader semantic and annex/continuation scope remains bounded"
+        "Selected native table archive replay PASS; broaden representative header continuation and semantic contexts",
+        "Owner runtime acceptance OPEN"
       ],
       "M05": [
-        "Integrate native table source-pinned evidence into existing durable original archive; actual replay and backup/restore",
-        "Owner private archive, worker/ACL/capacity/retention/scanning and independent recovery"
+        "Actual hosted original+native table archive and logical backup/restore PASS; retained observation replay distinct from fresh full extraction",
+        "Owner private archive, worker/ACL/capacity/retention/scanning and independent recovery; persistent official discovery intake generalization"
       ]
     },
     "owner_runtime_access": "NONE_FROM_CHAT",
@@ -4891,5 +4895,14 @@
       "owner_runtime": "NO_WRITES",
       "qualification": "WINDOWS300_2188_ONE_SKIP_PASS_HOSTED_NEW_HEAD_PENDING"
     }
+  },
+  "native_table_archive_20261206": {
+    "state": "ACTUAL_SELECTED_ARCHIVE_REPLAY_PASS",
+    "receipt": "qualification/dlh-planning-20261206/native-table-archive-observation.json",
+    "selected_exact": 15,
+    "lexical_fragments": 8250,
+    "logical_bytes": 11049779,
+    "scope": "Real Renstra, retained-observation replay in disposable archive and logical backup/restore; not fresh full lexical re-extraction",
+    "owner_runtime": "NOT_RUN"
   }
 }
