@@ -970,7 +970,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "462045b7babe17cd45adb1dbfaf7613646cf56a9",
+    "source_candidate": "c1fc7816fd0009edabd85ed3a4b9298f71c62cc6",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1038,8 +1038,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "73cf31d8146f9a289aec4fcc15fc24870e92a0ea",
-        "target_bytes": 44071,
+        "target_git_blob": "68bcc87f3994c33024d363676a02f4464f580e56",
+        "target_bytes": 49090,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1211,8 +1211,8 @@
         "path": "laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "0d9096905495b1d83afdb6be7c65470e1e039ae9",
-        "target_bytes": 18014,
+        "target_git_blob": "c123944d39c2aef22894757ad912820e60dcd12a",
+        "target_bytes": 18414,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": true,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1635,7 +1635,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_RETAINED_SPARSE_OCR_CANDIDATE_PENDING_CI",
+    "target_scope_revision": "50_FILE_RESUMABLE_SPARSE_OCR_CANDIDATE_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2000,10 +2000,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "462045b7babe17cd45adb1dbfaf7613646cf56a9",
+      "source": "c1fc7816fd0009edabd85ed3a4b9298f71c62cc6",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "61a65c13742dd09b0567bc0fa87f9ce4c9cb7aea"
+      "prior_regression_head": "394a818388be2b1043dddabe8057510fddee77d8"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -5305,6 +5305,65 @@
     "scope": "Reuse native lexical inventory and existing VisualDocumentEvidence; bounded plan prioritizes empty, sparse, encoding-review pages. Full physical-page denominator, selected/deferred lists; server-only explicit pinned renderer and Tesseract, max 4 pages; native catalogue preserved; retained OCR inventories and raster hashes replay-validated; metadata-only quarantine inspection. No HTTP/scheduler activation, no semantic admission, no actual visual completeness or model pin claim.",
     "tests": "Sparse selection and missing page controls in UniversalAcquisitionRecoveryTest; existing real worker workflow extends previous Tapteng sample with two selected page OCR, actual nonempty candidate required, backup/restore and tamper. Prior hosted original unavailable; within this run reuse same acquired original for native and OCR.",
     "real_qualification": "PENDING",
+    "owner_runtime": "NOT_ACCESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "previous_qualification": {
+      "head": "394a818388be2b1043dddabe8057510fddee77d8",
+      "regression": "SUCCESS",
+      "regression_run": 47621657136,
+      "worker": "FAILURE_EXTERNAL_TRANSFER_TIMEOUT",
+      "worker_run": 47621657138,
+      "job": 145993874535,
+      "observed": "Catalogue read; two download attempts TRANSFER_TIMEOUT; OCR NOT_REACHED",
+      "real_ocr": "NOT_PROVEN"
+    }
+  },
+  "previous_50_scope_before_sparse_resume": {
+    "source_candidate": "462045b7babe17cd45adb1dbfaf7613646cf56a9",
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "462045b7babe17cd45adb1dbfaf7613646cf56a9",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_qualified_head": "61a65c13742dd09b0567bc0fa87f9ce4c9cb7aea"
+    },
+    "target_scope_revision": "50_FILE_RETAINED_SPARSE_OCR_CANDIDATE_PENDING_CI",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "73cf31d8146f9a289aec4fcc15fc24870e92a0ea",
+        "target_bytes": 44071,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "0d9096905495b1d83afdb6be7c65470e1e039ae9",
+        "target_bytes": 18014,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": true,
+        "owner_observed": "RECHECK_REQUIRED"
+      }
+    ],
+    "qualified_regression_head": "394a818388be2b1043dddabe8057510fddee77d8",
+    "regression_run": 47621657136,
+    "real_worker_run": 47621657138,
+    "real_worker": "TRANSFER_TIMEOUT_BEFORE_OCR",
+    "nine_workflows": "SUCCESS",
+    "managed_corpus": "IN_PROGRESS_AT_OBSERVATION"
+  },
+  "retained_sparse_resume_20261206": {
+    "source": "c1fc7816fd0009edabd85ed3a4b9298f71c62cc6",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Immutable predecessor bundle chain; deterministic unattempted queue prefix; same pinned visual workers and exact retained original; scan age <=24h; max4 pages/batch and31 continuation batches; quota/24MiB manifest cap retained. Prior OCR observations and native catalogue not replaced; no reacquisition or native reparse. Failed OCR attempts remain HOLD, not silently retried. No scheduler or HTTP admission.",
+    "tests": "Deterministic deferred selection and bad history controls; real worker extends first batch with next two deferred pages, same native catalogue and unchanged parent, backup/restore latest chain.",
+    "qualification": "PENDING_EXTERNAL_SOURCE_AVAILABILITY",
     "owner_runtime": "NOT_ACCESSED",
     "numeric_admission": 0,
     "production_admission": "DENIED"
