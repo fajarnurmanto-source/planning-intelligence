@@ -85,6 +85,19 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         $httpId=$this->postJson($route,$payload)->assertCreated()
             ->assertJsonPath('state','QUARANTINED_ORIGINAL_VERIFIED')->json('bundle_id');
         self::assertSame($id,$httpId);
+        // Automatic admission must not parse a merely retained raw original.
+        config(['pi.document_evidence.sparse_scheduled'=>true,'pi.document_evidence.sparse_worker_approved'=>true,
+            'pi.document_evidence.sparse_tenant'=>'ID-DIY-YOG','pi.document_evidence.sparse_anchor'=>null,
+            'pi.document_evidence.sparse_anchors'=>null,'pi.document_evidence.sparse_auto_admit'=>true,
+            'pi.document_evidence.sparse_workers'=>[
+                'pdftoppm'=>['path'=>'never-executed','sha256'=>str_repeat('A',64)],
+                'tesseract'=>['path'=>'never-executed','sha256'=>str_repeat('B',64)],
+            ]]);
+        $idle=$archive->scheduledSparseTick();
+        self::assertSame('QUEUE_IDLE',$idle['state']);
+        self::assertSame([],$idle['queue']);
+        self::assertSame('EXISTING_QUALIFIED_TENANT_ARCHIVES',$idle['admission']);
+        config(['pi.document_evidence.sparse_scheduled'=>false,'pi.document_evidence.sparse_auto_admit'=>false]);
         $this->getJson('/api/document-evidence/'.$id)->assertOk()->assertJsonPath('download_authorized',false);
         $this->getJson('/api/document-evidence/'.$id.'/original')->assertStatus(409);
         $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertStatus(409);

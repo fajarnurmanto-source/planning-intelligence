@@ -98,6 +98,19 @@ final class UniversalAcquisitionRecoveryTest extends TestCase
         }
     }
 
+    public function test_sparse_page_plan_rejects_partial_native_prefix_as_full_document():void
+    {
+        $i=(new \App\Services\Pi\Development\FullDocumentInventory)->inventory("satu\fdua\f",2,true)
+            +['source_sha256'=>self::SHA];
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('QA-PREFIX',$i);
+        $c['coverage']['scope']='NATIVE_PREFIX_PAGE_SAMPLE';
+        $c['coverage']['source_physical_pages']=100;
+        $c['coverage']['sample_pages']=[1,2];
+        $c['coverage']['complete_document_scope']=false;
+        $this->expectExceptionMessage('PI_SPARSE_PLAN_SCOPE_HOLD');
+        (new UniversalNativeDocumentAcquisition)->sparsePagePlan($c,1);
+    }
+
     public function test_sparse_page_plan_rejects_missing_physical_page():void
     {
         $i=(new \App\Services\Pi\Development\FullDocumentInventory)->inventory("satu\fdua\f",2,true)
