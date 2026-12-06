@@ -26,7 +26,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Reuse maintained renderer distribution and locked Laravel dependencies
+      - name: Prepare locked Laravel dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p laravel/bootstrap/cache laravel/storage/framework/{cache,sessions,views} laravel/storage/logs
+          composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Existing secure transport verifies exact pinned official inputs
+        run: php qualification/annual-guidance-20261206/acquire.php
+      - name: Reuse maintained renderer only after acquisition admission
         run: |
           set -euo pipefail
           docker pull --platform linux/amd64 openeuler/openeuler:24.03-lts-sp4
@@ -36,16 +43,12 @@ jobs:
           sed 's|https://repo.openeuler.org|https://repo.huaweicloud.com/openeuler|g' qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile > "$RUNNER_TEMP/pi-policy.Dockerfile"
           timeout 420s docker build --platform linux/amd64 --build-arg "BASE=$base" -f "$RUNNER_TEMP/pi-policy.Dockerfile" -t pi-annual-guidance:qa qualification/core-completion-20261205/renderer-evaluation
           echo "PI_POLICY_IMAGE=$(docker image inspect --format '{{.Id}}' pi-annual-guidance:qa)" >> "$GITHUB_ENV"
-          mkdir -p laravel/bootstrap/cache laravel/storage/framework/{cache,sessions,views} laravel/storage/logs
-          composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
-      - name: Existing secure transport acquires hash-pinned official originals
-        run: php qualification/annual-guidance-20261206/acquire.php
       - name: Existing native catalogue uses restricted maintained extractor
         run: |
           set -euo pipefail
           export PI_POLICY_INPUT="$GITHUB_WORKSPACE/qualification/annual-guidance-20261206/input"
           chmod 755 "$PI_POLICY_INPUT"
-          chmod 444 "$PI_POLICY_INPUT"/*.pdf
+          chmod 444 "$PI_POLICY_INPUT/2026.pdf" "$PI_POLICY_INPUT/2027.pdf"
           bin="$RUNNER_TEMP/pi-policy-bin"
           mkdir -p "$bin"
           cat > "$bin/pdftotext" <<'SH'
