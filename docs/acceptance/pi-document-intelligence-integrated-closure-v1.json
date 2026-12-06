@@ -210,7 +210,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "ALL_6_SUCCESS_7911EDA8; UPDATED_50_SOURCE_PINS_PENDING_CI",
+    "source_qualification": "PRIOR_REGRESSION_AND_REAL_RETAINED_WORKER_SUCCESS; SEMANTIC_FIX_SUCCESS; CONTINUATION_50_PINS_PENDING_CI",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -247,12 +247,12 @@
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
-    "autonomous_recovery": "AUTOMATIC_RETAINED_QUALIFICATION_NATIVE_AUTO_ADMISSION_SOURCE_PENDING_CI; ACTUAL_OWNER_RECURRENCE_OPEN"
+    "autonomous_recovery": "CONTINUATION_CHECKPOINT_RETRY_SOURCE_IMPLEMENTED_PENDING_CI; OWNER_RECURRENCE_OPEN"
   },
   "next_critical_path": [
-    "Verify exact new regression and real worker intake/admission path. Reuse prior independent real format/structure/semantic and dependency PASS receipts; avoid repeating unrelated corpus.",
-    "Close remaining material autonomy gaps: receipt-bound retention, approved bounded scan refresh, persistent per-item continuation failure isolation and actual product recurrence evidence. No new engine or unnecessary national census.",
-    "Consolidated actual owner preflight and approved worker/storage/independent restore, explicit protected cutover and actual owner runtime acceptance; only then close M02–M05."
+    "Verify exact pinned continuation source and focused recurrence/exhaustion, preserving existing real source receipts.",
+    "Close discovery-to-retention, approved scan renewal and native-to-visual gaps using existing components.",
+    "Actual owner preflight, approved worker/storage/independent restore, explicitly authorized protected cutover and operational acceptance before M02–M05 closure."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -982,7 +982,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "dce1a985bd85355f8ec42a2e58e61c14d356cc52",
+    "source_candidate": "dccc26b45b94a6487622dcd385ca4bd9b37510f0",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1050,8 +1050,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "bb3862a72d9f25dd108fc720cb37a085be7288bc",
-        "target_bytes": 97948,
+        "target_git_blob": "34fdfd6aa056a40f2c8edceb55e3ca38c2b888bb",
+        "target_bytes": 102565,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1647,7 +1647,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_AUTOMATIC_RETAINED_QUALIFICATION_AND_NATIVE_QUEUE_PENDING_CI",
+    "target_scope_revision": "50_FILE_CONTINUATION_RETRY_ISOLATION_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2012,10 +2012,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "dce1a985bd85355f8ec42a2e58e61c14d356cc52",
+      "source": "dccc26b45b94a6487622dcd385ca4bd9b37510f0",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "7911eda81687eb961c145d67564fa8eb132c6991"
+      "prior_qualified_head": "29fbcd9b992868c41b3d27e29d345bfd33cb74fd"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -6094,10 +6094,23 @@
   },
   "autonomous_retained_qualification_20261206": {
     "source": "dce1a985bd85355f8ec42a2e58e61c14d356cc52",
-    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "state": "HOSTED_REAL_RETAINED_WORKER_PASS_SCOPED",
     "scope": "New opt-in command using existing Laravel scheduler/tenant archive capacity lock, shared bounded hash-verified quarantine manifest traversal, exact approved scanner/pdfinfo/extractor/visual pins, one retained official source per tick, no network or raw path. Verified existing child skips reparse, duplicate bytes grouped, cache-persisted intent before processing and bounded max3 timeout/interrupted attempts with cooldown; terminal holds for nontransient failures. Cache store existing local Laravel file store, not immutable evidence; clearing cache may restart attempt counts, preserve cache. Native window auto-admission of existing qualified prefixes, least observed pages, stale scan/pin mismatch and duplicates held. Explicit single prefix remains compatible.",
     "qualification": "Focused hosted real official sample exercises automatic scheduler qualification with controlled preexisting interruption cooldown, expires controlled cooldown, verifies real qualification and already-qualified replay no reparse; native auto admission tests selected next window. Guard unit controls. No claim actual owner or cross-source multi-document fault test.",
     "remaining": "Acquisition-to-retention automation from discovery receipts not yet wired; scan refresh, prefix-to-OCR beyond native windows, per-job persistent recovery for failed native/sparse selected step and large archive index still open. Existing manifest bounds 512/256MiB and native series500/256MiB retained. Owner worker/security/storage/DR acceptance and protected cutover open.",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "continuation_recovery_20261206": {
+    "source": "dccc26b45b94a6487622dcd385ca4bd9b37510f0",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Existing Laravel file cache atomic locks, checkpoint-scoped intent/max3/backoff for native and sparse continuation, shared capacity waits without consuming attempts, terminal holds and fair queue selection. Malformed qualification retry state isolated per source. Cache clearing may reset retry budget. Existing archive/source/worker gates unchanged. No new dependency, DB migration or runtime activation.",
+    "previous_receipts": {
+      "qualification_run": 47640927188,
+      "regression_run": 47640927139,
+      "semantic_fix_run": 47641597403
+    },
+    "remaining": "Exact source CI, focused recurrence/exhaustion tests including multiple real documents, automatic receipt retention, scan renewal and full native-to-visual recovery, owner preflight and acceptance.",
     "numeric_admission": 0,
     "production_admission": "DENIED"
   }
