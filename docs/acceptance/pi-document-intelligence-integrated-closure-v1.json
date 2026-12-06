@@ -20,7 +20,8 @@
         "New isolated Tesseract5.5.5 complete31-package conda-forge closure with SHA256 archives, OpenCV4.14.0.94/NumPy2.5.5 locked wheels, pinned models, explicit absolute engine bindings; real p83 selected6/6,216words103mapped113held. Known renderer security HOLD retained.",
         "Actual DLH Renstra and Renja source SHA and native catalogue 8250+3125 fragments; maintained isolated Linux renderer, same-source raster/native frame matched, actual fresh grid+native read and independent replay PASS; no OCR needed for this native scope.",
         "Existing bounded PDF page acquisition now supports explicitly selected native-grid pages using the maintained renderer and existing raster adapter without OCR; actual DLH route15/15 PASS, 47608848340.",
-        "Hosted actual DLH retained native catalogue8250; page100 subframe307 mapped/44 held, page102 different six-column table127 mapped/111 held. Remainders remain unqualified; run47619427822."
+        "Hosted actual DLH retained native catalogue8250; page100 subframe307 mapped/44 held, page102 different six-column table127 mapped/111 held. Remainders remain unqualified; run47619427822.",
+        "Exact real Tapteng sparse OCR and resumed pages3–6 in 12-page original; exact Yogyakarta JDIH 1586-page source, bounded native windows1–60 and4254 fragments, stale/gap/tamper controls PASS. Runs47622263433 and47629090397."
       ],
       "blockers": [
         "Durable approved worker and exact dependency security OPEN: Poppler26.09 retained for pinned QA only; upstream26.12 changes available, current inspected Windows distributors do not supply verified required fixes. No production activation.",
@@ -40,7 +41,8 @@
         "Real Jateng multi-level years/merged spans173/173, Sumedang99/99; Windows regular9/merged10 selected scope PASS.",
         "Actual Renstra p101 15-column/12-row/143 physical-cell merged partition; native mapping277/283, six outside-table words held, two uniquely owned subpixel rule-boundary recoveries recorded; real 15-column scope PASS without fixed17-column assumption.",
         "Actual integrated source page101 reconstructs 12 rows/15 columns/143 physical cells, 277 mapped+6 held=283; same existing grid engine, no hardcoded gold boxes.",
-        "Existing OpenCV partition recovers observed closed subframes connected to footer decoration, retains outside pixels/evidence and blocks cross-page propagation of partial frames. Five authored geometry controls PASS; actual page100 thirteen columns/page102 six columns."
+        "Existing OpenCV partition recovers observed closed subframes connected to footer decoration, retains outside pixels/evidence and blocks cross-page propagation of partial frames. Five authored geometry controls PASS; actual page100 thirteen columns/page102 six columns.",
+        "Supported actual SIPD cross-page layout: 54 cross-page anchors and108 positional slots, full selected denominator346 across173 anchors, run47621657144. Variable-layout generalization remains held."
       ],
       "blockers": [
         "Gunungkidul p81 6/8 unresolved and Kukar pp12–14 grid HOLD remain unsupported scopes, not accepted data. Representative p83 6/6 and other complex table positives retained; determine material capability gap under PI-DD-001 §4.6.9, not exhaustive per-page repair.",
@@ -64,7 +66,8 @@
         "Actual DLH p101 selected 15/15 explicit code/year/role/unit/raw target relations for 3 subactivities and 5 printed years; no extra/duplicate; fresh and replay both PASS. Table2026–2030 vs cover2025–2029 retained; no numerical or final adoption claim.",
         "Actual integrated native-grid route produces15/15 selected target context relations; source stage and table-versus-cover period mismatch retained.",
         "Actual native-table evidence retained with original and complete lexical catalogue; selected 15/15 semantic relations restored from immutable manifest,47609618335.",
-        "Actual DLH selected literal targets15/15 on p100 and15/15 on p101; V2 explicitly bound Ton unit profile preserves historical V1 replay; p102 semantic relations empty. Positive cross-page reference remains NOT_ESTABLISHED."
+        "Actual DLH selected literal targets15/15 on p100 and15/15 on p101; V2 explicitly bound Ton unit profile preserves historical V1 replay; p102 semantic relations empty. Positive cross-page reference remains NOT_ESTABLISHED.",
+        "Independent actual cross-page selected visual reference: four pagu contexts and two target contexts PASS, run47621657144. Scope limited; other relations not certified."
       ],
       "blockers": [
         "Representative actual cross-document positive endpoint proof PASS. Protected owner runtime integration/acceptance remains OPEN; broader semantic accuracy not certified.",
@@ -89,7 +92,8 @@
         "Actual initial failure retained; six exact prior artifact SHA pins and deterministic source evidence replay, 15/15 selected tuples; independent fresh acquisition/composition agrees; raw word boxes and unique edge recovery preserved, explicit complete denominator.",
         "Reconciled 50-file candidate exact pins and 37-write hosted staging/rollback both OS PASS,312 tests,144 frontend; historic49 owner receipt preserved; no owner acceptance.",
         "Actual DLH archive 8,250 lexical fragments,15/15 table relations; original SHA, retained-observation replay, backup/restore, tamper HOLD; corrected legacy compatibility regression314 tests both OS,50 pins,38 hosted writes,144 frontend, browser existing archive PASS.",
-        "Hosted actual three-page native observation archive, backup/restore and tamper HOLD PASS; unchanged source/raster hashes. Two real Kulon Progo public originals verified and newly classified through immutable landing receipts with no re-download; local malware/PDF parsing NOT_RUN."
+        "Hosted actual three-page native observation archive, backup/restore and tamper HOLD PASS; unchanged source/raster hashes. Two real Kulon Progo public originals verified and newly classified through immutable landing receipts with no re-download; local malware/PDF parsing NOT_RUN.",
+        "Exact official dynamic/landing receipts and original retention, real scan/native/OCR resumed and logical restore; native window continuation1–60 with stale/gap/tamper controls PASS47629090397. New sidecar backup/restore pending."
       ],
       "blockers": [
         "Owner Windows ACL, rights/scanning, total capacity/retention policy and independent off-disk DR; protected integration/owner acceptance OPEN.",
@@ -203,7 +207,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "PARTIAL_REPRESENTATIVE_FORMAT_STRUCTURE_AND_BROWSER_GATES_PASS",
+    "source_qualification": "REPRESENTATIVE_REAL_FORMAT_STRUCTURE_SEMANTIC_AND_ARCHIVE_PASS_PRIOR_HEAD; NEW_NATIVE_WINDOW_BACKUP_SCHEDULER_PENDING_CI",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -235,12 +239,15 @@
     "dlh_native_raster_selected_scope": "PASS_47607913379_AND47607913314",
     "public_official_internal_use": "EXACT_DLH_PIN_ARCHIVE_POLICY_PASS_GENERAL_DISCOVERY_INTEGRATION_OPEN",
     "native_raster_route": "PASS_ACTUAL_SELECTED_SCOPE_47608848340",
-    "native_table_archive": "ACTUAL_SELECTED_SCOPE_PASS_47609618335_CORRECTED_REGRESSION_PASS_47609745707"
+    "native_table_archive": "ACTUAL_SELECTED_SCOPE_PASS_47609618335_CORRECTED_REGRESSION_PASS_47609745707",
+    "m03_supported_cross_page": "PASS_47621657144_54_ANCHORS_108_SLOTS",
+    "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
+    "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES"
   },
   "next_critical_path": [
-    "Extend PUBLIC_OFFICIAL_INTERNAL_USE through existing persistent discovery receipt and archive intake, with durable retained originals and explicit material exception gates; exact two-edition classification already works, no routine manual rights approval.",
-    "Qualify representative cross-page continuation for variable layouts and maintained isolated worker; independent supported outputs remain usable.",
-    "Current50 owner parity and protected runtime acceptance, approved private storage/ACL/capacity/retention/scanning and independent recovery; no owner access from Chat."
+    "Reconcile exact latest candidate CI including real native window archive and scheduled pilot. Preserve prior independently frozen actual format/structure/semantic receipts; do not conflate supported SIPD continuation with variable layouts or rerun full national corpus.",
+    "Obtain approved maintained isolated worker on owner runtime; signed maintained Linux backport previously qualifies selected scope, Windows fixed dependency closure still unverified. Reuse existing protected parity/preflight and one consolidated cutover after explicit authorization.",
+    "Perform protected owner product acceptance, actual private archive policy/ACL/scan/quota/independent backup recovery, then close each M02–M05 against canonical criteria. No false production admission."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -970,7 +977,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "ac3119e357e4a9f23bd2bb4c01f481275dc2a488",
+    "source_candidate": "bec58af31f5a58a0a051f9e7e48395d8e3192f6a",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -1038,8 +1045,8 @@
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": null,
-        "target_git_blob": "9301fd43bd38fde5d5a97e45603bb5df6b0c585f",
-        "target_bytes": 79852,
+        "target_git_blob": "e4d1cf88a8f7e743542c74a641e87d521b00b5aa",
+        "target_bytes": 85775,
         "source_change": "RECONCILE_ADDITION",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1331,8 +1338,8 @@
         "path": "laravel/config/pi.php",
         "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
         "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
-        "target_git_blob": "50061827948fc889b8768c5cac771f024c2cf744",
-        "target_bytes": 4457,
+        "target_git_blob": "c1b0fb280e0f789d32c6ab69ab46c22ed427798a",
+        "target_bytes": 5001,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1431,8 +1438,8 @@
         "path": "laravel/routes/console.php",
         "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
         "baseline_git_blob": "abf1ab54de0341966c1d151a7a4c824957d7e015",
-        "target_git_blob": "b98dca69a9db4b7069efb2b9c78432eda8fd1d5f",
-        "target_bytes": 18966,
+        "target_git_blob": "53fc486da5997517c0c281a923e0f5ba1aefb1b2",
+        "target_bytes": 19687,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
         "owner_observed": "RECHECK_REQUIRED"
@@ -1635,7 +1642,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_RESUMABLE_NATIVE_PAGE_WINDOWS_PENDING_CI",
+    "target_scope_revision": "50_FILE_NATIVE_WINDOWS_ARCHIVE_AND_SCHEDULER_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2000,10 +2007,10 @@
     },
     "current_candidate": {
       "state": "SOURCE_INTEGRATED_PENDING_CI",
-      "source": "ac3119e357e4a9f23bd2bb4c01f481275dc2a488",
+      "source": "bec58af31f5a58a0a051f9e7e48395d8e3192f6a",
       "scope": 50,
       "owner_runtime": "NOT_ACCESSED",
-      "prior_regression_head": "01a8430391b9d558b036a83aaefd9c3e1552ff29"
+      "prior_qualified_head": "e1f9633e63fca80104fa8a80ff9ebf4e1f4f9b41"
     },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
@@ -2734,24 +2741,20 @@
   },
   "closure_focus_20261206": {
     "target": "M02–M05",
-    "method": "reuse representative accepted evidence and resolve material closure blockers only; no national census, no repeated per-document rights approval",
+    "method": "Freeze existing independent representative positive/negative evidence, do not demand universal accuracy, national census or exhaustive unsupported layout repairs. Consolidate exact candidate qualification and protected owner cutover prerequisites; no scope expansion merely to create new gates.",
     "decision": "NO_MILESTONE_PROMOTION_WITHOUT_CANONICAL_GATES",
     "remaining": {
       "M02": [
-        "supported isolated worker on owner runtime; verified maintained renderer dependency security",
-        "bounded unsupported encoding/reading-order cases; no universal claim"
+        "Maintained approved worker and verified dependency security on owner runtime; current exact native and selected OCR qualification already valid in hosted scopes."
       ],
       "M03": [
-        "Representative cross-page/header continuation for differing layouts; preserve holds",
-        "Current integrated native-raster source path PASS in hosted selected scope; owner runtime acceptance OPEN"
+        "Supported actual SIPD cross-page positive and representative complex structures PASS; varying unsupported layouts held; owner product acceptance open."
       ],
       "M04": [
-        "Selected native table archive replay PASS; broaden representative header continuation and semantic contexts",
-        "Owner runtime acceptance OPEN"
+        "Independent selected real native, scanned, Office, HTML, cross-page and cross-document semantic references PASS; owner product acceptance open. No universal/numeric claim."
       ],
       "M05": [
-        "Actual hosted original+native table archive and logical backup/restore PASS; retained observation replay distinct from fresh full extraction",
-        "Owner private archive, worker/ACL/capacity/retention/scanning and independent recovery; persistent official discovery intake generalization"
+        "Latest window sidecar archive and scheduler QA pending; owner actual private archive/ACL/capacity/retention/scanning, protected package integration and independent recovery. Native/sparse continuation bounded; scan renewal and large-archive scaling remain limitations, not claimed closed."
       ]
     },
     "owner_runtime_access": "NONE_FROM_CHAT",
@@ -5751,6 +5754,118 @@
     "qualification": "PENDING",
     "owner_runtime": "NOT_ACCESSED",
     "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "real_qualification": {
+      "head": "e1f9633e63fca80104fa8a80ff9ebf4e1f4f9b41",
+      "run": 47629090397,
+      "job": 146017222141,
+      "state": "PASS_BOUNDED_REAL_NATIVE_WINDOWS",
+      "source_sha256": "979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84",
+      "physical_pages": 1586,
+      "observed_pages": 60,
+      "remaining_pages": 1526,
+      "fragments": 4254,
+      "selected_windows": [
+        {
+          "pages": [
+            1,
+            20
+          ],
+          "fragments": 1103
+        },
+        {
+          "pages": [
+            21,
+            40
+          ],
+          "fragments": 1456
+        },
+        {
+          "pages": [
+            41,
+            60
+          ],
+          "fragments": 1695
+        }
+      ],
+      "stale": "STALE_OR_COMPLETE_NO_EXTRACTION",
+      "gap": "HOLD",
+      "tamper": "HOLD",
+      "sparse_scheduler": "NOT_REACHED_NATIVE_PREFIX_ONLY",
+      "regression": {
+        "run": 47629090333,
+        "linux_tests": 362,
+        "linux_assertions": 2689,
+        "windows_tests": 362,
+        "windows_assertions": 2682,
+        "windows_skips": 1,
+        "frontend": 144,
+        "all_workflows": "SUCCESS"
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  },
+  "previous_50_scope_before_native_window_archive_scheduler": {
+    "source_candidate": "ac3119e357e4a9f23bd2bb4c01f481275dc2a488",
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "ac3119e357e4a9f23bd2bb4c01f481275dc2a488",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_regression_head": "01a8430391b9d558b036a83aaefd9c3e1552ff29"
+    },
+    "target_scope_revision": "50_FILE_RESUMABLE_NATIVE_PAGE_WINDOWS_PENDING_CI",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "9301fd43bd38fde5d5a97e45603bb5df6b0c585f",
+        "target_bytes": 79852,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/config/pi.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "89412163af7ada5f35883d090969b926150a0fe1",
+        "target_git_blob": "50061827948fc889b8768c5cac771f024c2cf744",
+        "target_bytes": 4457,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/routes/console.php",
+        "baseline_reference": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
+        "baseline_git_blob": "abf1ab54de0341966c1d151a7a4c824957d7e015",
+        "target_git_blob": "b98dca69a9db4b7069efb2b9c78432eda8fd1d5f",
+        "target_bytes": 18966,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      }
+    ],
+    "qualified_head": "e1f9633e63fca80104fa8a80ff9ebf4e1f4f9b41",
+    "regression_run": 47629090333,
+    "real_worker_run": 47629090397,
+    "workflows": "ALL_10_SUCCESS"
+  },
+  "retained_native_window_archive_scheduler_20261206": {
+    "source": "bec58af31f5a58a0a051f9e7e48395d8e3192f6a",
+    "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+    "scope": "Existing copyDocument includes validated contiguous window sidecars, exact envelope byte hashes, destination quota reservation, append-only atomic commits, prefix idempotence, no truncation of newer matching backup. Separate native-window-tick Laravel scheduler opt-in, explicit private existing tenant/prefix and approved pinned worker, one window per tick, same capacity lock, no network. Existing stale scan, bounds, no full semantic claim. No owner activation or independent physical DR.",
+    "qualification": "Hosted QA uses same official APBD original and prefix, verifies copy/restore/repeat of all observed windows and isolated scheduled next window61–80; exact result pending. Sparse actual scheduler remains separate track.",
+    "numeric_admission": 0,
     "production_admission": "DENIED"
+  },
+  "representative_cross_page_reconciliation_20261206": {
+    "run": 47621657144,
+    "job": 145993874737,
+    "source": "docs/acceptance/pi-renja-cross-page-visual-reference-v1.json",
+    "scope": "Official Renja Yogyakarta physical pages54–56 independent selected visual reference. 173 anchors/346 slots,238 baseline+108 cross-page positions,54 cross-page anchors,0 remaining slots in pinned selected layout. Four pagu contexts and two target contexts independently matched. No broad semantic/numeric admission; variable-layout split positive not established.",
+    "state": "PASS_SUPPORTED_LAYOUT"
   }
 }
