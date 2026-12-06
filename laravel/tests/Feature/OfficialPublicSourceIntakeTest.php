@@ -32,6 +32,12 @@ final class OfficialPublicSourceIntakeTest extends TestCase
             'malware_scan'=>'NOT_PERFORMED','content_identity'=>'UNASSESSED','extraction_authorized'=>false];
         $policy=$catalogue->publicSourcePolicy($seed['id'],$item,$result,$disk);
         self::assertSame('PUBLIC_OFFICIAL_INTERNAL_USE',$policy['classification']);
+        $unknown=$receipt;$unknown['candidates'][0]['identity_hints']['type_candidates']=[];
+        $unknownItem=$item;$unknownItem['provenance'][0]['catalogue_receipt_path']=$catalogue->persist($unknown,$disk);
+        $unknownPolicy=$catalogue->publicSourcePolicy($seed['id'],$unknownItem,$result,$disk);
+        self::assertSame('PUBLIC_OFFICIAL_INTERNAL_USE',$unknownPolicy['classification']);
+        self::assertSame('UNVERIFIED_PUBLIC_COPY',$unknownPolicy['document_stage']);
+        self::assertFalse($unknownPolicy['extraction_authorized']);
         self::assertFalse($policy['manual_rights_review_required_for_internal_use']);
         self::assertFalse($policy['extraction_authorized']);
         self::assertNull($catalogue->publicSourcePolicy('unknown',$item,$result,$disk));

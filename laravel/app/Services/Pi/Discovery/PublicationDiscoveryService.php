@@ -174,10 +174,8 @@ final class PublicationDiscoveryService
                     // Classification is separate from extraction authorization; retain the
                     // exact occurrence evidence for a subsequent no-network intake.
                     $policy=$this->catalogue->publicSourcePolicy($seed['id'],$item,$result,$disk);
-                    if($policy!==null){
-                        $result['public_source_policy']=$policy;
-                        $result['public_source_provenance']=array_values($item['provenance']);
-                    }
+                    if($result['state']==='DOCUMENT_HASH_VERIFIED_QUARANTINE')$result['public_source_provenance']=array_values($item['provenance']);
+                    if($policy!==null)$result['public_source_policy']=$policy;
                     $prior=$item['last_success']['sha256']??$item['last_result']['sha256']??null;
                     $result['prior_sha256']=$prior;$result['changed']=$prior!==null&&$prior!==$result['sha256'];
                     $result['observation_receipt_path']=$this->catalogue->persistObservation($seed['id'],$key,$item,$result,$now,$disk);

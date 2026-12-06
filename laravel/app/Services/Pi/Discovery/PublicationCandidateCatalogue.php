@@ -102,7 +102,10 @@ final class PublicationCandidateCatalogue
                             ||($candidate['state']??null)!=='PUBLIC_LINK_FOUND'
                             ||($candidate['index_sha256']??null)!==($receipt['index_sha256']??null))continue;
                         if($restricted($candidate['label']))return null;
-                        if(empty($candidate['identity_hints']['type_candidates']))continue;
+                        // Public-source provenance does not depend on the document
+                        // type recognizer. Unknown types retain UNVERIFIED_PUBLIC_COPY;
+                        // they never acquire legal identity or extraction admission here.
+                        if(trim($candidate['label'])==='')continue;
                         $officialHost($candidate['index_url']);
                         $basis[]=['kind'=>'OFFICIAL_CATALOGUE_OCCURRENCE','catalogue_receipt_path'=>$p['catalogue_receipt_path'],
                             'id'=>$candidate['id'],'label'=>$candidate['label'],'index_url'=>$candidate['index_url']]
