@@ -37,8 +37,13 @@ final class DocumentEvidenceArchiveTest extends TestCase
   file_put_contents($root.DIRECTORY_SEPARATOR.$extra.DIRECTORY_SEPARATOR.'bundle.json','corrupted');
   try{$read();self::fail('changed manifest must be held');}
   catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD',$e->getMessage());}
-  // Derived index may be rebuilt after cache eviction; no archive writes.
+  // Restore exact fixture bytes, then actually exercise a cold rebuild.
+  $raw=json_encode(['schema'=>'PI_DOCUMENT_ARCHIVE_QUARANTINE_V1','source_sha256'=>strtoupper(hash('sha256','513'))],JSON_THROW_ON_ERROR);
+  file_put_contents($root.DIRECTORY_SEPARATOR.$extra.DIRECTORY_SEPARATOR.'bundle.json',$raw);
   \Illuminate\Support\Facades\Cache::store('file')->forget('pi:archive-routing-v1:'.hash('sha256',$root));
+  try{$read();self::fail('evicted index must rebuild without admitting a partial inventory');}
+  catch(\RuntimeException $e){self::assertSame('PI_ARCHIVE_INDEX_BUILD_PENDING',$e->getMessage());}
+  self::assertCount(514,$read());
  }
  public function test_history_link_rejects_wrong_predecessor_identity_without_network():void {
   $this->setupArchive();$disk=Storage::disk('local');$catalogue=new \App\Services\Pi\Discovery\PublicationCandidateCatalogue;

@@ -1574,11 +1574,13 @@ final class DocumentEvidenceReplay
         };
         // Retain prior cursors for temporarily unobserved seed items; order
         // current chains by last service to avoid one long chain monopolizing.
+        // Revisit completed chains periodically; the cursor is not evidence.
         uksort($heads,static fn($a,$b)=>[($rows[$a]['last_service']??0),$a]<=>[($rows[$b]['last_service']??0),$b]);
         $visited=0;$sequence=max(array_column($rows,'last_service')?:[0]);
         foreach($heads as $key=>$h){
             $state=$rows[$key]??null;
-            if(!is_array($state)||($state['head']??null)!==$h['head']){
+            if(!is_array($state)||($state['head']??null)!==$h['head']
+                ||(($state['next']??null)===null&&($state['completed_at']??0)<time()-86400)){
                 $state=['head'=>$h['head'],'next'=>$h['head'],'sha'=>$h['sha'],'not_after'=>time(),
                     'last_service'=>0,'observed_links'=>0,'holds'=>$state['holds']??[]];
             }
@@ -1590,6 +1592,8 @@ final class DocumentEvidenceReplay
             $visited++;
             $state['last_service']=++$sequence;
             try{
+                if(count($state['holds'])>128||$state['observed_links']>=10000)
+                    throw new RuntimeException('PI_ARCHIVE_HISTORY_CHAIN_LIMIT_HOLD');
                 $link=$catalogue->verifiedHistoryLink($state['next'],$h['seed'],$h['item'],$state['sha'],$state['not_after'],$disk);
                 $receipt=$link['receipt'];$sha=$link['sha256'];
                 // Exact archived receipt remains verified before skipping.
@@ -1614,6 +1618,7 @@ final class DocumentEvidenceReplay
                                 unset($state['holds'][$receipt]);
                                 if($link['history_scope']==='LEGACY_CHECKPOINT_ONLY')$state['holds'][$receipt]='PI_ARCHIVE_HISTORY_LEGACY_GAP_HOLD';
                                 $state['next']=$link['previous'];$state['sha']=$link['prior_sha256'];$state['not_after']=$link['observed_at'];
+                                if($state['next']===null)$state['completed_at']=time();
                                 $state['observed_links']++;$rows[$key]=$state;$save();
                                 return $out+['action'=>'RETAIN_DISCOVERED_ORIGINAL','history'=>true,'seed_id'=>$h['seed'],'observation_receipt_path'=>$receipt,'queue'=>$queue];
                             }
@@ -1632,6 +1637,7 @@ final class DocumentEvidenceReplay
                 if(count($state['holds'])>128||$state['observed_links']>=10000)
                     throw new RuntimeException('PI_ARCHIVE_HISTORY_CHAIN_LIMIT_HOLD');
                 $state['next']=$link['previous'];$state['sha']=$link['prior_sha256'];$state['not_after']=$link['observed_at'];
+                if($state['next']===null)$state['completed_at']=time();
                 $state['observed_links']++;$rows[$key]=$state;
                 if($state['holds'])$queue[]=['seed_id'=>$h['seed'],'state'=>'HOLD','reason'=>'PI_ARCHIVE_HISTORY_CHAIN_HAS_HOLDS','held_receipts'=>count($state['holds'])];
                 if($state['next']!==null)$queue[]=['seed_id'=>$h['seed'],'state'=>'COOLDOWN','reason'=>'PI_ARCHIVE_HISTORY_LINKS_REMAIN'];
