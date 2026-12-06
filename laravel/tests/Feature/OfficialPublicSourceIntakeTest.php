@@ -230,6 +230,8 @@ final class OfficialPublicSourceIntakeTest extends TestCase
         $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_QUEUE_CONFIG_HOLD')->assertExitCode(3);
         config(['pi.document_evidence.sparse_anchors'=>implode(',',array_fill(0,5,$a))]);
         $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_QUEUE_CONFIG_HOLD')->assertExitCode(3);
+        config(['pi.document_evidence.sparse_auto_admit'=>true,'pi.document_evidence.sparse_anchors'=>$a]);
+        $this->artisan('pi:document-evidence:sparse-tick')->expectsOutputToContain('PI_ARCHIVE_SPARSE_QUEUE_CONFIG_HOLD')->assertExitCode(3);
     }
 
     public function test_observation_tampering_and_unknown_receipts_hold():void

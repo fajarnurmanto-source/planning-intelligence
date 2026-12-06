@@ -16,6 +16,7 @@ return [
         'sparse_tenant'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_TENANT'),
         'sparse_anchor'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHOR'),
         'sparse_anchors'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHORS'),
+        'sparse_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_AUTO_ADMIT',false),
         'sparse_budget'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_BUDGET',1),
         'sparse_workers'=>[
             'pdftoppm'=>['path'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_RENDERER'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_RENDERER_SHA256')],

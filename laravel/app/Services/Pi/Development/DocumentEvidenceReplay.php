@@ -562,18 +562,20 @@ final class DocumentEvidenceReplay
      */
     public function retainedSparseHead(string $root,string $anchor):array
     {
-        $base=$this->inspectDocument($root,$anchor);$q=$base['qualification']??null;
-        if(($base['state']??null)!=='QUARANTINED_ORIGINAL_VERIFIED'||!isset($q['sparse_recovery']))
-            throw new RuntimeException('PI_ARCHIVE_SPARSE_RESUME_PARENT_HOLD');
-        $dir=dirname($this->archivePath($root,$anchor));
-        $ancestors=array_column($q['sparse_continuations']??[],'predecessor_bundle_id');
-        $lineageRoot=$ancestors[0]??$anchor;
-        $candidates=[$anchor=>['view'=>$base,'ancestors'=>$ancestors]];
-        $count=0;$bytes=0;
+        return $this->resolveSparseHead($root,$anchor,$this->sparseManifestIndex($root));
+    }
+
+    /** Read the bounded archive namespace once. Store only lineage metadata,
+     * not raw text or manifests. Every selected head is independently inspected.
+     */
+    private function sparseManifestIndex(string $root):array
+    {
+        $dir=dirname($this->archivePath($root,str_repeat('A',64)));
+        $index=[];$count=0;$bytes=0;
         foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
             if($entry->isLink())throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_PATH_HOLD');
             $id=$entry->getFilename();
-            if(!preg_match('/\A[A-F0-9]{64}\z/D',$id)||$id===$anchor||!$entry->isDir())continue;
+            if(!preg_match('/\A[A-F0-9]{64}\z/D',$id)||!$entry->isDir())continue;
             if(++$count>512)throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_SEARCH_LIMIT_HOLD');
             $manifest=$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'bundle.json';
             if(is_link($manifest)||!is_file($manifest))throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
@@ -585,25 +587,60 @@ final class DocumentEvidenceReplay
             if(!is_string($raw)||strlen($raw)!==$size||!hash_equals($id,strtoupper(hash('sha256',$raw))))
                 throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
             $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
-            if(($b['schema']??null)!=='PI_DOCUMENT_ARCHIVE_QUARANTINE_V1'
-                ||($b['source_sha256']??null)!==$base['source_sha256']
-                ||($b['qualification']['parent_bundle_id']??null)!==$q['parent_bundle_id'])continue;
-            $chain=$b['qualification']['sparse_continuations']??[];
-            if(!is_array($chain)||!array_is_list($chain))throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+            if(($b['schema']??null)!=='PI_DOCUMENT_ARCHIVE_QUARANTINE_V1'||!isset($b['qualification']['sparse_recovery']))continue;
+            $q=$b['qualification'];$chain=$q['sparse_continuations']??[];
+            $sha=$b['source_sha256']??null;$parent=$q['parent_bundle_id']??null;
+            if(!is_string($sha)||!preg_match('/\A[A-F0-9]{64}\z/D',$sha)
+                ||!is_string($parent)||!preg_match('/\A[A-F0-9]{64}\z/D',$parent)
+                ||!is_array($chain)||!array_is_list($chain)||count($chain)>31)
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
             $ancestors=array_column($chain,'predecessor_bundle_id');
-            // Consider siblings from the same initial qualification as well.
-            // A caller holding one side of a fork must not extend it silently.
-            if(($ancestors[0]??$id)!==$lineageRoot)continue;
-            $view=$this->inspectDocument($root,$id);
-            $candidates[$id]=['view'=>$view,'ancestors'=>$ancestors];
+            if(count($ancestors)!==count($chain)||count(array_unique($ancestors,SORT_REGULAR))!==count($ancestors))
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+            foreach($ancestors as $ancestor)if(!is_string($ancestor)||!preg_match('/\A[A-F0-9]{64}\z/D',$ancestor)||$ancestor===$id)
+                throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_MANIFEST_HOLD');
+            $index[$id]=['source_sha256'=>$sha,'parent'=>$parent,'lineage_root'=>$ancestors[0]??$id,'ancestors'=>$ancestors];
         }
-        // The longer validated chain embeds and authenticates earlier manifests.
+        ksort($index,SORT_STRING);return $index;
+    }
+
+    private function resolveSparseHead(string $root,string $anchor,array $index):array
+    {
+        $base=$this->inspectDocument($root,$anchor);$q=$base['qualification']??null;
+        if(($base['state']??null)!=='QUARANTINED_ORIGINAL_VERIFIED'||!isset($q['sparse_recovery'])||!isset($index[$anchor]))
+            throw new RuntimeException('PI_ARCHIVE_SPARSE_RESUME_PARENT_HOLD');
+        $entry=$index[$anchor];$candidates=[];
+        foreach($index as $id=>$v){
+            if($v['source_sha256']!==$entry['source_sha256']||$v['parent']!==$entry['parent']
+                ||$v['lineage_root']!==$entry['lineage_root'])continue;
+            $candidates[$id]=$v;
+        }
         uasort($candidates,static fn($a,$b)=>count($b['ancestors'])<=>count($a['ancestors']));
         $id=array_key_first($candidates);$best=$candidates[$id];
         foreach(array_keys($candidates) as $candidate)
             if($candidate!==$id&&!in_array($candidate,$best['ancestors'],true))
                 throw new RuntimeException('PI_ARCHIVE_SPARSE_HEAD_FORK_HOLD');
-        return $best['view'];
+        return $id===$anchor?$base:$this->inspectDocument($root,$id);
+    }
+
+    /** Automatically discover existing qualified lineages in this tenant only.
+     * Distinct initial qualifications for one source remain an explicit HOLD.
+     * The returned anchor is an existing bundle even after a partial restore.
+     */
+    private function admittedSparseAnchors(array $index):array
+    {
+        $groups=[];
+        foreach($index as $id=>$v)$groups[$v['source_sha256']][$v['lineage_root']][]=$id;
+        $anchors=[];$holds=[];
+        foreach($groups as $sha=>$lineages){
+            if(count($lineages)!==1){
+                $holds[]=['source_sha256'=>$sha,'state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_QUEUE_DUPLICATE_SOURCE_HOLD'];continue;
+            }
+            $ids=reset($lineages);
+            usort($ids,static fn($a,$b)=>[count($index[$b]['ancestors']),$b]<=>[count($index[$a]['ancestors']),$a]);
+            $anchors[]=$ids[0];
+        }
+        sort($anchors,SORT_STRING);return ['anchors'=>$anchors,'holds'=>$holds];
     }
 
     /** One scheduler-ready step under the existing capacity lock. A repeated
@@ -659,7 +696,11 @@ final class DocumentEvidenceReplay
         $configured=config('pi.document_evidence.sparse_anchors');
         $anchors=$configured===null||$configured===''?[$anchor]:
             (is_string($configured)?array_map('trim',explode(',',$configured)):[]);
-        if(count($anchors)<1||count($anchors)>4||count(array_unique($anchors,SORT_REGULAR))!==count($anchors))
+        $automatic=config('pi.document_evidence.sparse_auto_admit',false)===true;
+        if($automatic&&($anchor!==null&&$anchor!==''||$configured!==null&&$configured!==''))
+            return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_QUEUE_CONFIG_HOLD'];
+        if($automatic)$anchors=[];
+        if((!$automatic&&count($anchors)<1)||count($anchors)>4||count(array_unique($anchors,SORT_REGULAR))!==count($anchors))
             return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_QUEUE_CONFIG_HOLD'];
         foreach($anchors as $id)if(!is_string($id)||!preg_match('/\A[A-F0-9]{64}\z/D',$id))
             return $base+['state'=>'HOLD','reason'=>'PI_ARCHIVE_SPARSE_PILOT_CONFIG_HOLD'];
@@ -681,10 +722,15 @@ final class DocumentEvidenceReplay
         }
         try{
             $root=$this->tenantArchiveRoot($tenant,false,false);
+            $index=$this->sparseManifestIndex($root);
             $observed=[];$heads=[];$sourceIds=[];
+            if($automatic){
+                $admission=$this->admittedSparseAnchors($index);
+                $anchors=$admission['anchors'];$observed=$admission['holds'];
+            }
             foreach($anchors as $id){
                 try{
-                    $head=$this->retainedSparseHead($root,$id);$q=$head['qualification'];
+                    $head=$this->resolveSparseHead($root,$id,$index);$q=$head['qualification'];
                     // Two configured anchors for the same source are not two jobs.
                     // Explicitly hold duplicates rather than running competing lineages.
                     $sha=$head['source_sha256'];
@@ -718,10 +764,11 @@ final class DocumentEvidenceReplay
             if($ready===null){
                 $holds=array_filter($observed,static fn($v)=>$v['state']==='HOLD');
                 return $base+['state'=>$holds?'HOLD':'QUEUE_IDLE','reason'=>$holds?'PI_ARCHIVE_SPARSE_QUEUE_NO_READY_WITH_HOLDS':null,
-                    'queue'=>$observed];
+                    'queue'=>$observed,'admission'=>$automatic?'EXISTING_QUALIFIED_TENANT_ARCHIVES':'EXPLICIT_ANCHORS'];
             }
             $result=$this->advanceRetainedSparseRecovery($root,$heads[$ready]['bundle_id'],$budget,$workers,$limit,$warning);
             return $base+['state'=>'TICK_OBSERVED','selected_anchor'=>$ready,'queue'=>$observed,
+                'admission'=>$automatic?'EXISTING_QUALIFIED_TENANT_ARCHIVES':'EXPLICIT_ANCHORS',
                 'checkpoint'=>$result['recovery_checkpoint']];
         }catch(RuntimeException $e){
             // No exception detail or paths in scheduled output. Preserve exact known HOLD.
