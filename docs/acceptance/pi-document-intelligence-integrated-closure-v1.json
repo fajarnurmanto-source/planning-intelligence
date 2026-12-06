@@ -2681,13 +2681,13 @@
       "state": "CANCELLED_SLOW_REPOSITORY_METADATA_BEFORE_EXTRACTION",
       "cause": "DNF reached package download only after567.6s",
       "retry": 47588882397,
-      "status": "IN_PROGRESS_AT_CHECKPOINT",
+      "status": "FAILED_ACQUISITION_NO_PDF_NATIVE_NOT_RUN",
       "mitigation": "Publisher-listed Huawei mirror; identical exact package versions and GPG key/checks;420s build cap; fresh hosted receipt namespace"
     },
     "browser": {
       "annual_slice_run": 47587856693,
       "state": "PASS",
-      "shared_search": "LATEST_SOURCE_DEEP_LINK_CHECK_PENDING"
+      "shared_search": "39D90D13_FAILED_LATEST130AC1D2_FIX_AWAITS_REVIEW"
     },
     "limits": [
       "Only registered RKPD2026/2027 selected provisions; no automatic annual discovery completion",

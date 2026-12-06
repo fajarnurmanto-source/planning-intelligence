@@ -13,3 +13,5 @@ Protected49 paths/pins retained; no source owner deployment, database/account/ke
 Next: inspect native retry and latest PR81 checks; download fresh receipts without overwriting originals; compare exact independently selected contexts. Preserve10% checkpoint mode, hardstop<=5%, and do not auto-resume after reset. Continue independent feasible slices only in a later authorized window; owner worker/ACL/malware/quota/retention/independent encrypted recovery still need policy/authorization.
 
 Last quota observation10% of300minute window. No detached local work was launched; remote CI is bounded with explicit run IDs.
+
+Final observation before quota stop: native retry47588882397 FAILED before extraction because acquisition produced no input PDF files (chmod input/*.pdf missing). Maintained image build completed; this is not a native selected-context PASS. Source39 shared-search R8847588885102 FAILED, cause not yet reviewed; latest130ac1d2 includes the empty-query/deep-link fixes and needs its own CI review. SEC47588882449 PASS. No further test, dependency or feature starts.
