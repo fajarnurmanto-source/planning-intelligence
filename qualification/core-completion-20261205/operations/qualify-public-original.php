@@ -106,8 +106,7 @@ try{
         $out['state']='PASS_BOUNDED_REAL_NATIVE_WINDOWS';
         $out['sparse_scheduler_state']='NOT_REACHED_NATIVE_PREFIX_ONLY';
         // Distinct acceptance track: not a PASS for sparse OCR or full PDF.
-        throw new RuntimeException('QA_NATIVE_WINDOWS_SCOPE_COMPLETE');
-    }
+    }else{
     if($q['qualification']['candidate_fragment_count']<1||$q['qualification']['physical_pages']<2
         ||$q['fragment_count']!==0||$q['download_authorized']!==false||$q['extraction_authorized']!==false
         ||$q['qualification']['parent_bundle_id']!==$parent||$id===$parent)
@@ -196,8 +195,9 @@ try{
     $out+=['retention_idempotence'=>'PASS','original_sha'=>'MATCH','logical_restore'=>'PASS','tamper'=>'HOLD',
         'network_after_acquisition'=>false,'independent_physical_dr'=>'NOT_ASSESSED'];
     $out['state']='PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE';
+    }
 }catch(Throwable $e){
-    if($e->getMessage()!=='QA_NATIVE_WINDOWS_SCOPE_COMPLETE')$out['reason']=preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'UNCLASSIFIED_QUALIFICATION_HOLD';
+    $out['state']='HOLD';$out['reason']=preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'UNCLASSIFIED_QUALIFICATION_HOLD';
     $out['exception_class']=get_class($e);
 }finally{
     $bytes=json_encode($out,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n";
