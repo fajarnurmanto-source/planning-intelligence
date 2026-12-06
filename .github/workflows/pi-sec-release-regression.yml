@@ -84,6 +84,21 @@ jobs:
           python -B ../scripts/pi-document-package-parity-readonly.py --self-test
           python -B ../scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA"
           python -B ../scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --hosted-rehearsal
+      - name: Export exact protected source transport
+        if: runner.os == 'Windows' && github.ref == 'refs/heads/codex/pi-core-w1-document-intelligence'
+        run: |
+          python -B ../scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --export-package "$RUNNER_TEMP/pi-document-source-package.zip" > "$RUNNER_TEMP/pi-document-source-package-receipt.json"
+          cat "$RUNNER_TEMP/pi-document-source-package-receipt.json"
+      - name: Retain verified protected source transport
+        if: runner.os == 'Windows' && github.ref == 'refs/heads/codex/pi-core-w1-document-intelligence'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-document-source-package
+          path: |
+            ${{ runner.temp }}/pi-document-source-package.zip
+            ${{ runner.temp }}/pi-document-source-package-receipt.json
+          retention-days: 30
+          if-no-files-found: error
       - name: Frontend regression
         run: |
           node --test tests/frontend/*.test.cjs tests/js/*.test.cjs

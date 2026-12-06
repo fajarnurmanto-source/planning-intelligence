@@ -17,6 +17,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 MATRIX = "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json"
 HEX40 = re.compile(r"[a-f0-9]{40}\Z")
@@ -465,6 +466,63 @@ raise RuntimeError('INJECTED_EXIT_NOT_REACHED')
     }
 
 
+def export_package(repo, head, destination):
+    """Export exact source bytes, no owner access. Composer entries are
+    verification-only. The manifest is a derived transport receipt, not
+    deployment authorization or a second canonical scope.
+    """
+    scope, entries, pins = inspect_candidate(repo, head)
+    dest = Path(destination)
+    require(dest.is_absolute() and dest.suffix.lower() == ".zip"
+            and checked_path(dest.parent) is not None and dest.parent.is_dir()
+            and checked_path(dest) is None and not (repo == dest.parent or repo in dest.parents),
+            "EXPORT_DESTINATION_HOLD")
+    security = {"laravel/composer.json", "laravel/composer.lock"}
+    rows = []
+    for e in entries:
+        name = e["path"]
+        mode = "VERIFY_ONLY" if name in security else "SOURCE_OVERLAY_IF_BASELINE_MATCHES"
+        rows.append({"path": name, "mode": mode,
+                     "baseline_git_blob": e["baseline_git_blob"],
+                     "baseline_reference": e["baseline_reference"],
+                     "target_git_blob": e["target_git_blob"],
+                     "target_bytes": len(pins[name]),
+                     "target_sha256": hashlib.sha256(pins[name]).hexdigest()})
+    manifest = {"schema": "PI_DOCUMENT_SOURCE_PACKAGE_V1", "head": head,
+                "source_candidate": scope["source_candidate"], "scope_count": len(rows),
+                "canonical_matrix_git_blob": git(repo, "rev-parse", "HEAD:" + MATRIX).decode().strip(),
+                "security_owner_expected": scope["security_owner_expected"],
+                "entries": rows, "deployment": "NOT_AUTHORIZED",
+                "owner_runtime": "NOT_ACCESSED", "production_admission": "DENIED"}
+    raw = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    expected = {"manifest.json": raw}
+    expected.update({"payload/" + n: b for n, b in pins.items() if n not in security})
+    # Exclusive new path, deterministic member order and timestamps.
+    with dest.open("xb") as f:
+        with zipfile.ZipFile(f, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for n, b in sorted(expected.items()):
+                info = zipfile.ZipInfo(n, (1980, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o100600 << 16
+                z.writestr(info, b)
+        f.flush()
+        os.fsync(f.fileno())
+    # Verify the transport artifact itself, not merely its inputs.
+    with zipfile.ZipFile(dest) as z:
+        require(sorted(z.namelist()) == sorted(expected) and z.testzip() is None,
+                "EXPORT_ZIP_SCOPE_HOLD")
+        for n, b in expected.items():
+            require(z.read(n) == b, "EXPORT_ZIP_MEMBER_HOLD")
+    with dest.open("rb") as f:
+        digest = hashlib.file_digest(f, "sha256").hexdigest()
+    return {"state": "EXACT_SOURCE_PACKAGE_EXPORTED", "head": head,
+            "scope_count": len(rows), "payload_files": len(expected)-1,
+            "verification_only": sorted(security), "zip_sha256": digest,
+            "manifest_sha256": hashlib.sha256(raw).hexdigest(), "bytes": dest.stat().st_size,
+            "owner_runtime": "NOT_ACCESSED", "deployment": "NOT_AUTHORIZED",
+            "production_admission": "DENIED"}
+
+
 def self_test():
     a, b = b"baseline\n", b"target\n"
     e = {"path": "laravel/app/Example.php", "baseline_git_blob": blob_id(a), "target_git_blob": blob_id(b)}
@@ -502,6 +560,7 @@ def main():
     p.add_argument("--expected-head")
     p.add_argument("--owner-root", type=Path, help="Absolute existing directory containing laravel and scripts")
     p.add_argument("--self-test", action="store_true")
+    p.add_argument("--export-package", type=Path, help="Explicit new ZIP outside candidate checkout; no owner access")
     p.add_argument("--hosted-rehearsal", action="store_true",
                    help="Exact source staging and rollback in disposable hosted CI only")
     args = p.parse_args()
@@ -511,7 +570,10 @@ def main():
     try:
         require(args.expected_head is not None, "HEAD_PIN_REQUIRED")
         repo = Path(__file__).resolve().parent.parent
-        if args.hosted_rehearsal:
+        if args.export_package:
+            require(args.owner_root is None and not args.hosted_rehearsal, "EXPORT_OWNER_SCOPE_FORBIDDEN")
+            result, code = export_package(repo, args.expected_head, args.export_package), 0
+        elif args.hosted_rehearsal:
             require(args.owner_root is None, "REHEARSAL_OWNER_ROOT_FORBIDDEN")
             result, code = rehearsal(repo, args.expected_head), 0
         else:
