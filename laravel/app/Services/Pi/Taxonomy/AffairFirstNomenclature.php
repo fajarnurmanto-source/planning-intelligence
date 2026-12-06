@@ -86,6 +86,66 @@ final class AffairFirstNomenclature
     }
 
     /**
+     * Compare observations in the same local registry scope, not legal identities.
+     * A repeated code or label alone cannot establish a continuing program.
+     * Registry observations are not a national master or indicator evidence.
+     */
+    public function comparePeriods(string $sourceCode, int $sourceYear, string $targetCode, int $targetYear): array
+    {
+        $source = $this->classify($sourceCode, $sourceYear);
+        $target = $this->classify($targetCode, $targetYear);
+        $status = 'ABSTAIN_MISSING_COMPARISON_VERSION';
+        $reason = 'An exact local observation is required for both requested years; a prefix or historical observation is insufficient.';
+        $signals = [];
+        if ($targetYear <= $sourceYear) {
+            $status = 'ABSTAIN_INVALID_FORWARD_PERIOD';
+            $reason = 'The planning target must follow the reference period.';
+        } elseif (in_array('VERSION_SCOPE_REVIEW_REQUIRED', [$source['status'], $target['status']], true)) {
+            $status = 'ABSTAIN_AMBIGUOUS_COMPARISON_VERSION';
+            $reason = 'Multiple observations in a requested year require an explicit source/version decision.';
+        } elseif ($source['status'] === 'EXACT_LOCAL_OBSERVATION' && $target['status'] === 'EXACT_LOCAL_OBSERVATION') {
+            $a = $source['match'];
+            $b = $target['match'];
+            $normalize = static fn(string $v): string => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $v) ?? ''));
+            $signals = [
+                'same_code' => $sourceCode === $targetCode,
+                'same_normalized_label' => $normalize($a['label']) === $normalize($b['label']),
+                'same_affair' => $a['affair_id'] === $b['affair_id'],
+                'same_level' => $a['level'] === $b['level'],
+                'same_parent_code' => ($a['parent_code'] ?? null) === ($b['parent_code'] ?? null),
+                'source_bytes_pinned' => is_string($a['sha256'] ?? null) && preg_match('/\A[a-fA-F0-9]{64}\z/D', $a['sha256']) === 1,
+                'target_bytes_pinned' => is_string($b['sha256'] ?? null) && preg_match('/\A[a-fA-F0-9]{64}\z/D', $b['sha256']) === 1,
+            ];
+            if (!$signals['same_affair'] || !$signals['same_level']) {
+                $status = 'ABSTAIN_STRUCTURAL_SCOPE_DIFFERENCE';
+                $reason = 'Different affairs or hierarchy levels cannot be assumed to represent the same planning object.';
+            } else {
+                $status = 'CANDIDATE_REVIEW_REQUIRED';
+                $reason = 'Local documentary observations exist in both periods. Check substantive scope, official version lineage, jurisdiction, operational indicator definitions and applicable authority before any continuity or equivalence decision.';
+            }
+        }
+        return [
+            'schema' => 'PI_LOCAL_NOMENCLATURE_CONTINUITY_CANDIDATE_V1',
+            'scope' => 'SAME_LOCAL_REGISTRY_ONLY_NOT_NATIONAL_MASTER',
+            'status' => $status,
+            'reference_year' => $sourceYear,
+            'reference_code' => $sourceCode,
+            'comparison_year' => $targetYear,
+            'comparison_code' => $targetCode,
+            'source' => $source,
+            'target' => $target,
+            'signals' => $signals,
+            'reason' => $reason,
+            'equivalence_asserted' => false,
+            'continuity_asserted' => false,
+            'national_master_verified' => false,
+            'legal_applicability' => 'NOT_ASSESSED',
+            'numeric_comparison' => 'BLOCKED',
+            'production_admission' => 'DENIED',
+        ];
+    }
+
+    /**
      * Future batches are validated and reported, never persisted or promoted.
      * @param list<array<string, mixed>> $batch
      * @return array<string, mixed>
@@ -166,6 +226,12 @@ final class AffairFirstNomenclature
             if (! isset($ids[$item['affair_id'] ?? '']) || isset($seen[$key])
                 || ! is_int($item['year'] ?? null)
                 || ! is_string($item['code'] ?? null)
+                || ! preg_match('/\A\d{1,2}(?:\.\d{1,4}){1,5}\z/D', $item['code'])
+                || ! is_string($item['label'] ?? null) || trim($item['label']) === ''
+                || ! is_string($item['version'] ?? null) || trim($item['version']) === ''
+                || ! is_string($item['level'] ?? null) || trim($item['level']) === ''
+                || ! is_string($item['locator'] ?? null) || trim($item['locator']) === ''
+                || $item['year'] < 2000 || $item['year'] > 2100
                 || ! $this->safeSource($item['source_url'] ?? null)) {
                 throw new RuntimeException('NOMENCLATURE_ENTRY_INVALID');
             }
