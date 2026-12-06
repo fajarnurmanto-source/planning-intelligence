@@ -3,6 +3,7 @@ independent real reference using exact source/model/wheel pins.
 Solver-selected native closure is verified against channel metadata before
 offline installation. No owner deployment, no security certification.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -11,10 +12,37 @@ import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 E = ROOT / "qualification/core-completion-20261205"
 POPPLER = "poppler-26.12.0-hc5a853f_0.conda"
+QUALIFIED_HEAD = "32c6655258f02cdb07980f84b23f331680c9431d"
+QUALIFIED_ZIP_SHA = "df4028a45f988cad3b7c349839817c73aedec653e428f34497956415ef7c2ddb"
+QUALIFIED_FILES = {
+    "installed-native-inventory.json": "50050e4961ffb6d155251b5c3cc8581100dba21b614b791ac3d3a476ad06673e",
+    "native-manifest.json": "a81b21115b80df7ef14239d85c582fce49b7b862bbfacb69053665f5a3907137",
+    "native-win64-explicit.lock": "33af4cb078f605f9def095e4fbdf8359674f924a237ed3f03081f15e651400fe",
+    "p83.json": "7483fcd7c47139fe59f36fcabde1076205ad3fa29384918125f5e5af03ddf004",
+    "receipt.json": "dae0c078ef4576e49cd065f1fa7c3b378f57d360be49ed4716ccd45926a5e6d2",
+    "solve.json": "6c018888110738f16293bfde27e2cdfb4a4f36b662960208fe740bf4595c7851",
+}
+
+def qualified_reference(path):
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size==102575
+            and sha(path)==QUALIFIED_ZIP_SHA,"PI_QUALIFIED_ARTIFACT_PIN_HOLD")
+    with zipfile.ZipFile(path) as z:
+        require(sorted(z.namelist())==sorted(QUALIFIED_FILES)
+                and sum(i.file_size for i in z.infolist())<=1024*1024,
+                "PI_QUALIFIED_ARTIFACT_SCOPE_HOLD")
+        data={n:z.read(n) for n in QUALIFIED_FILES}
+    require(all(hashlib.sha256(v).hexdigest()==QUALIFIED_FILES[n] for n,v in data.items()),
+            "PI_QUALIFIED_ARTIFACT_FILE_HOLD")
+    r=json.loads(data["receipt.json"])
+    require(r["source_head"]==QUALIFIED_HEAD and r["state"]=="PASS_MAINTAINED_WINDOWS_SELECTED_OCR"
+            and r["native_package_count"]==54 and r["installed_native_count"]==327 and r["exact"]==6,
+            "PI_QUALIFIED_RECEIPT_HOLD")
+    return data
 
 def require(ok, reason):
     if not ok:
@@ -47,7 +75,7 @@ def fetch(url, dest, pin, limit):
          "--max-time", "120", "--max-filesize", str(limit), "-o", dest, url], 140)
     require(0 < dest.stat().st_size <= limit and sha(dest) == pin.lower(), "PI_DOWNLOAD_PIN_HOLD")
 
-def qualify(work, out, receipt):
+def qualify(work, out, receipt, reference=None):
     provenance = read(E/"visual-secure-package/micromamba-provenance.json")
     solver = work/"micromamba.exe"
     fetch(provenance["url"], solver, provenance["sha256"], 64*1024*1024)
@@ -58,7 +86,7 @@ def qualify(work, out, receipt):
     args = [solver, "create", "--no-rc", "-y", "-r", cache, "-p", prefix,
             "--override-channels", "-c", "https://conda.anaconda.org/conda-forge",
             "--strict-channel-priority", "poppler=26.12.0=hc5a853f_0", "tesseract=5.5.5"]
-    solved = json.loads(run(args+["--dry-run", "--json"], 300, env))
+    solved = json.loads(reference["solve.json"]) if reference else json.loads(run(args+["--dry-run", "--json"], 300, env))
     save(out/"solve.json", solved)
     packages = solved.get("actions", {}).get("FETCH", [])
     linked = solved.get("actions", {}).get("LINK", [])
@@ -82,7 +110,15 @@ def qualify(work, out, receipt):
     require(total<=768*1024*1024,"PI_SOLVER_SIZE_HOLD")
     save(out/"native-manifest.json",packages)
     lock=out/"native-win64-explicit.lock"
-    lock.write_text("@EXPLICIT\n"+"\n".join(p["url"]+"#"+p["md5"] for p in packages)+"\n",encoding="ascii")
+    if reference:
+        require(packages==json.loads(reference["native-manifest.json"]),"PI_QUALIFIED_MANIFEST_DRIFT_HOLD")
+        lock.write_bytes(reference["native-win64-explicit.lock"])
+        require(lock.read_text(encoding="ascii")=="@EXPLICIT\n"+"\n".join(p["url"]+"#"+p["md5"] for p in packages)+"\n",
+                "PI_QUALIFIED_LOCK_DRIFT_HOLD")
+        receipt["exact_lock_restore"]="NO_NEW_SOLVE"
+        receipt["qualified_artifact_sha256"]=QUALIFIED_ZIP_SHA
+    else:
+        lock.write_text("@EXPLICIT\n"+"\n".join(p["url"]+"#"+p["md5"] for p in packages)+"\n",encoding="ascii")
     base=[solver,"create","--no-rc","-y","-r",cache,"-p",prefix,"--file",lock]
     run(base+["--download-only"],420,env)
     for p in packages:
@@ -110,6 +146,13 @@ def qualify(work, out, receipt):
             for p in sorted(prefix.rglob("*")) if p.is_file() and p.suffix.lower() in (".exe",".dll",".pyd")]
     require(0<len(native)<=3000,"PI_NATIVE_INVENTORY_HOLD")
     save(out/"installed-native-inventory.json",native)
+    if reference:
+        original=json.loads(reference["installed-native-inventory.json"])
+        require(len(native)==327 and len(original)==327
+                and {v["path"]: (v["sha256"],v["bytes"]) for v in native}
+                    =={v["path"]: (v["sha256"],v["bytes"]) for v in original},
+                "PI_QUALIFIED_NATIVE_INVENTORY_DRIFT_HOLD")
+        receipt["native_inventory_replay"]="327_OF_327_EXACT"
     receipt["native_package_count"]=len(packages)
     receipt["installed_native_count"]=len(native)
     receipt["state"]="NATIVE_CLOSURE_VERIFIED_OCR_PENDING"
@@ -158,19 +201,40 @@ def qualify(work, out, receipt):
             and r["numeric_admission"]==0 and r["production_admission"]=="DENIED",
             "PI_REAL_SELECTED_OCR_HOLD")
     receipt["state"]="PASS_MAINTAINED_WINDOWS_SELECTED_OCR"
+    if reference: receipt["exact_restore_state"]="PASS_EXACT_NATIVE_CLOSURE_AND_SELECTED_OCR"
 
 def main():
-    require(os.environ.get("GITHUB_ACTIONS")=="true" and os.name=="nt"
-            and sys.version_info[:2]==(3,14) and os.environ.get("RUNNER_TEMP"),"PI_HOSTED_ONLY")
-    out=Path(os.environ["RUNNER_TEMP"])/"pi-maintained-renderer-receipt"
-    out.mkdir()
+    ap=argparse.ArgumentParser(description="Isolated Windows QA only, no owner runtime mutation")
+    ap.add_argument("--restore-receipt",type=Path)
+    ap.add_argument("--destination",type=Path,help="Explicit new isolated QA directory, never an existing runtime")
+    args=ap.parse_args()
+    hosted=os.environ.get("GITHUB_ACTIONS")=="true" and bool(os.environ.get("RUNNER_TEMP"))
+    require(os.name=="nt" and sys.version_info[:3]==(3,14,7),"PI_WINDOWS_PYTHON_PIN_HOLD")
+    require(hosted or (args.restore_receipt and args.destination),"PI_EXPLICIT_ISOLATED_RESTORE_REQUIRED")
+    reference=qualified_reference(args.restore_receipt) if args.restore_receipt else None
+    if args.destination:
+        dest=args.destination
+        require(reference is not None and dest.is_absolute() and not dest.exists()
+                and dest.parent.is_dir() and not dest.parent.is_symlink()
+                and dest.parent.resolve()==dest.parent
+                and not dest.is_relative_to(ROOT) and not ROOT.is_relative_to(dest),
+                "PI_ISOLATED_DESTINATION_HOLD")
+        dest.mkdir()
+        out=dest/"receipt";out.mkdir()
+        work=dest/"package";work.mkdir()
+    else:
+        out=Path(os.environ["RUNNER_TEMP"])/"pi-maintained-renderer-receipt";out.mkdir()
+        work=None
     receipt={"schema":"PI_MAINTAINED_WINDOWS_RENDERER_QA_V1","source_head":os.environ.get("GITHUB_SHA"),
              "state":"HOLD","target":POPPLER,"known_advisory_version_ranges":"OUTSIDE_TWO_RECORDED_AFFECTED_RANGES",
              "security_approval":"NOT_ASSESSED","owner_runtime":"NOT_RUN",
              "numeric_admission":0,"production_admission":"DENIED"}
     try:
-        with tempfile.TemporaryDirectory(prefix="pi-maintained-",dir=os.environ["RUNNER_TEMP"]) as d:
-            qualify(Path(d),out,receipt)
+        if work is not None:
+            qualify(work,out,receipt,reference)
+        else:
+            with tempfile.TemporaryDirectory(prefix="pi-maintained-",dir=os.environ["RUNNER_TEMP"]) as d:
+                qualify(Path(d),out,receipt,reference)
     except Exception as e:
         receipt["last_stage"]=receipt["state"]
         receipt["state"]="HOLD"
