@@ -194,6 +194,8 @@ final class RegulatoryPlanningCrosswalk
             'status'=>$forward?'PRELIMINARY_REVIEW_ONLY':'HOLD_INVALID_FORWARD_PERIOD',
             'context'=>$f,'checks'=>$checks,'warnings'=>$warnings,
             'guidance_revalidation_token'=>$annual['revalidation_token'],
+            'guidance_dependency_fingerprint'=>$annual['dependency_fingerprint'],
+            'guidance_artifact_fingerprints'=>array_column($annual['groups'],'dependency_fingerprint','artifact'),
             'persisted'=>false,'official_adoption'=>false,'ready_for_adoption'=>false,
             'legal_harmonization'=>'NOT_ASSESSED','numeric_comparison'=>'BLOCKED','production_admission'=>'DENIED',
         ];
