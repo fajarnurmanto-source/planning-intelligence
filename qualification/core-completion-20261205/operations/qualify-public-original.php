@@ -14,7 +14,7 @@ if(!is_string($root)||!is_dir($root)||is_link($root)||realpath($root)!==$root
     ||!str_starts_with($root,sys_get_temp_dir().DIRECTORY_SEPARATOR))throw new RuntimeException('QA_ROOT_HOLD');
 $receiptFile=getenv('PI_PUBLIC_QA_RECEIPT');
 if(!is_string($receiptFile)||dirname($receiptFile)!==$root)throw new RuntimeException('QA_RECEIPT_PATH_HOLD');
-// Both exact originals were independently observed in prior real runs.
+// Exact original hashes were independently observed in prior real runs.
 $samples=[
     ['seed'=>'gunungkidul-esakip-reporting','url'=>'https://e-gov.gunungkidulkab.go.id/uploads/2026/58_DINAS%20PERDAGANGAN%20DAN%20TENAGA%20KERJA/69b7aad14a8f2Laporan_Kinerja.pdf',
         'sha'=>'ba65a1f5700187720a7f0712c1ad072168ed61dd81fa42b091410416c124c3cf'],

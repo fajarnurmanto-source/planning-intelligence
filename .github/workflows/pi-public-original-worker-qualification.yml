@@ -76,7 +76,7 @@ jobs:
           bundle="$(basename "$(dirname "$source")")"
           [[ "$bundle" =~ ^[A-F0-9]{64}$ && "$(realpath "$source")" = "$source" ]]
           source_sha="$(sha256sum "$source" | cut -d' ' -f1)"
-          [[ "$source_sha" = 3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1 || "$source_sha" = 979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84 ]]
+          [[ "$source_sha" = 3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1 || "$source_sha" = 979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84 || "$source_sha" = ba65a1f5700187720a7f0712c1ad072168ed61dd81fa42b091410416c124c3cf ]]
           temp="$(mktemp /tmp/pi-public-pdf-XXXXXXXX)"
           trap 'rm -f "$temp"' EXIT
           cp -- "$source" "$temp"

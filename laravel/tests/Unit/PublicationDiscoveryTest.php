@@ -153,7 +153,12 @@ final class PublicationDiscoveryTest extends TestCase
         $r=(new OfficialSourceRegistry)->administrativeCoverage();
         self::assertSame(552,$r['administrative_units']);
         self::assertSame(6,$r['registered_jurisdictions']);
-        self::assertSame(12,$r['registered_seed_count']);
+        self::assertSame(13,$r['registered_seed_count']);
+        $report=(new OfficialSourceRegistry)->get('gunungkidul-esakip-reporting');
+        self::assertSame('Kabupaten Gunungkidul',$report['jurisdiction']);
+        self::assertSame('PUBLIC_OFFICIAL_PDF_PRIOR_HASH_VERIFIED',$report['observed_documents'][0]['observation_scope']);
+        self::assertSame('ba65a1f5700187720a7f0712c1ad072168ed61dd81fa42b091410416c124c3cf',
+            $report['observed_documents'][0]['observed_sha256']);
         self::assertSame(1,$r['central_seed_count']);
         self::assertSame('ALL_38_PROVINCE_COUNTS_RECONCILED',$r['official_count_reconciliation']['state']);
         self::assertSame(546,$r['unregistered_administrative_units']);

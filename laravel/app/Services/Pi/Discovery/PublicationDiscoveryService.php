@@ -68,7 +68,15 @@ final class PublicationDiscoveryService
             // They never bypass the exact host, robots, DNS, TLS, transfer or quarantine gates.
             foreach($seed['observed_documents']??[] as $v){
                 $this->http->host($v['url'],$allowed);$this->http->host($v['publisher_reference'],$allowed);
-                if(!preg_match('~\.pdf\z~i',parse_url($v['url'],PHP_URL_PATH)??'')||!preg_match('/\A20\d{2}-\d{2}-\d{2}\z/D',$v['observed_on'])||!in_array($v['observation_scope'],['PUBLIC_OFFICIAL_PDF_HEADER_OBSERVED_BYTES_NOT_VERIFIED','PUBLIC_OFFICIAL_SEARCH_INDEX_LINK_BYTES_NOT_VERIFIED'],true))throw new \RuntimeException('OBSERVED_DOCUMENT_SCOPE_HOLD');
+                $scope=$v['observation_scope']??null;
+                $priorHash=$scope==='PUBLIC_OFFICIAL_PDF_PRIOR_HASH_VERIFIED';
+                if(!preg_match('~\.pdf\z~i',parse_url($v['url'],PHP_URL_PATH)??'')
+                    ||!preg_match('/\A20\d{2}-\d{2}-\d{2}\z/D',$v['observed_on']??'')
+                    ||!in_array($scope,['PUBLIC_OFFICIAL_PDF_HEADER_OBSERVED_BYTES_NOT_VERIFIED','PUBLIC_OFFICIAL_SEARCH_INDEX_LINK_BYTES_NOT_VERIFIED','PUBLIC_OFFICIAL_PDF_PRIOR_HASH_VERIFIED'],true)
+                    ||($priorHash&&(!is_string($v['observed_sha256']??null)||!preg_match('/\A[a-f0-9]{64}\z/D',$v['observed_sha256']))))
+                    throw new \RuntimeException('OBSERVED_DOCUMENT_SCOPE_HOLD');
+                // Prior observation hash is provenance, not a promise that the
+                // current publisher bytes are unchanged. Normal HTTP and receipt gates still apply.
                 $this->frontier->enqueue($state,'DOCUMENT',$v['url'],$v+['index_url'=>$seed['url'],'discovery_method'=>'EXPLICIT_OBSERVED_OFFICIAL_LINK','rights'=>'UNASSESSED','extraction_authorized'=>false]);
             }
             $this->frontier->save($disk,$state);

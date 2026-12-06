@@ -57,7 +57,9 @@ final class OfficialSourceRegistry
              'observed_documents'=>[['url'=>'https://e-gov.gunungkidulkab.go.id/uploads/2026/58_DINAS%20PERDAGANGAN%20DAN%20TENAGA%20KERJA/69b7aad14a8f2Laporan_Kinerja.pdf',
                  'label'=>'Laporan Kinerja Dinas Perdagangan dan Tenaga Kerja 2025','observed_on'=>'2026-12-06',
                  'publisher_reference'=>'https://e-gov.gunungkidulkab.go.id/pelaporan',
-                 'observation_scope'=>'EXACT_OFFICIAL_PDF_PRIOR_HOSTED_HASH_AND_PUBLIC_REPORTING_AGENCY_LISTING; EXACT_LISTING_LINK_NOT_REVERIFIED']],
+                 'observation_scope'=>'PUBLIC_OFFICIAL_PDF_PRIOR_HASH_VERIFIED',
+                 'observed_sha256'=>'ba65a1f5700187720a7f0712c1ad072168ed61dd81fa42b091410416c124c3cf',
+                 'observation_detail'=>'PUBLIC_REPORTING_AGENCY_LISTING_OBSERVED; EXACT_LISTING_LINK_NOT_REVERIFIED']],
              'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
             ['id'=>'gunungkidul-rkpd-archive','jurisdiction'=>'Kabupaten Gunungkidul','kind'=>'RKPD_ARCHIVE_ACTION','url'=>'https://gunungkidulkab.go.id/rkpd/','alternate_indexes'=>[],'allowed_hosts'=>['gunungkidulkab.go.id','e-gov.gunungkidulkab.go.id'],'rights'=>'UNASSESSED','obligation'=>'REQUIRES_NORMATIVE_VERIFICATION'],
         ];
