@@ -89,6 +89,85 @@
     "audit_reference": "Roadmap §3.2 records proposed gap reconciliation; not new owner approval or acceptance.",
     "source_commit": "032e573f6d9fb1870604d707692304e310466956"
   },
+  "feasibility_owner_mandate_20261206": {
+    "date": "2026-12-06",
+    "status": "ACTIVE_OWNER_APPROVED_CONDITIONAL_FEASIBILITY_REQUIREMENTS_NOT_IMPLEMENTATION_ACCEPTED",
+    "canonical": "docs/PI_MASTER_ROADMAP_CANONICAL_20261108.md §3.3",
+    "roadmap_commit": "cfe82f9a14b2e02cb3e09d52b60ca938f3e5de5c",
+    "implementation": "Existing capability and contracts only; 1+5+N; output-level dependencies; partial analysis cannot count as acceptance of blocked substantive capability.",
+    "public_baseline": "Lawfully usable official publications and statistical aggregates + authorized inputs; no direct SIPD API or paid dependency required.",
+    "institutional_extension": "Permission-controlled actual exports when detail unavailable; same runtime, evidence, object IDs and shared engines.",
+    "source_observations": [
+      {
+        "object": "annual guidance/regulation",
+        "url": "https://peraturan.go.id/id/permendagri-no-14-tahun-2026",
+        "observation": "OFFICIAL_METADATA_OBSERVED",
+        "limit": "Text, annex, effective version and rights qualification required."
+      },
+      {
+        "object": "planning/budget",
+        "url": "https://jogjakota.go.id/ipkd",
+        "observation": "MULTI_YEAR_OFFICIAL_CATALOGUE_OBSERVED",
+        "limit": "File bytes, actual fiscal year, granularity and scope unverified."
+      },
+      {
+        "object": "statistics",
+        "url": "https://jogjakota.bps.go.id/id/publication/2026/02/27/59d960318da3438db4a83474/kota-yogyakarta-dalam-angka-2026.html",
+        "observation": "OFFICIAL_PUBLICATION_OBSERVED",
+        "limit": "Definition, time, spatial coverage and actual tables needed; BPS API access requires approval."
+      },
+      {
+        "object": "finance",
+        "url": "https://djpk.kemenkeu.go.id/portal/data/apbd",
+        "observation": "REPORTED_AGGREGATE_PORTAL_OBSERVED",
+        "limit": "Cannot support subactivity/transaction-level conclusion."
+      },
+      {
+        "object": "cost rule versions",
+        "url": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3891",
+        "observation": "SAME_YEAR_AMENDMENT_METADATA_OBSERVED",
+        "limit": "Actual annex, applicability and unit/quantity qualification needed."
+      },
+      {
+        "object": "performance/evaluation",
+        "url": "https://jogjakota.go.id/page/dokumen-perencanaan-pemerintah-kota-yogyakarta",
+        "observation": "REPORT_CATALOGUE_OBSERVED",
+        "limit": "No guarantee of compatible denominator or current granular result."
+      },
+      {
+        "object": "geospatial",
+        "url": "https://geoportal.jogjakota.go.id/metadata/748",
+        "observation": "VECTOR_METADATA_AND_STATED_USE_CONDITIONS_OBSERVED",
+        "limit": "Actual layer access, geometry/CRS/legal status not verified."
+      },
+      {
+        "object": "procurement",
+        "url": "https://data.lkpp.go.id/dataset/data-sirup-sistem-informasi-rencana-umum-pengadaan/resource/c3336da4-9eee-4416-acee-5ffd19f4bca3",
+        "observation": "RESOURCE_OPEN_FAILED_IN_AUDIT_TOOL",
+        "limit": "Catalogue/older dataset not current contract/progress proof; seek correct-year authorized RUP."
+      },
+      {
+        "object": "proposals/stages",
+        "url": "https://bappeda.jogjakota.go.id/detail/index/44255/kawula-kamus-aspirasi-wujud-laku-akuntabel-2025-11-03",
+        "observation": "OFFICIAL_PROCESS_DESCRIPTION_OBSERVED",
+        "limit": "Item-level records/decisions not verified; authorized export where needed."
+      }
+    ],
+    "acceptance_by_existing_milestone": {
+      "M06": "Temporal object identity, as-of/target, granularity and lineage.",
+      "M07": "Applicable annual and sectoral obligations, provenance and correct-year hold.",
+      "M08": "Scoped dependency and cross-object coherence; preserve independent results.",
+      "M09": "Actual compatible fiscal inputs and cost units; no aggregate-to-detail substitution.",
+      "M10": "Actual multi-period supported draft and evaluation feedback, stage, participation, SPM, spatial and control at available scope; conditional internal capability requires authorized real evidence.",
+      "M11": "Method/input fit; independently qualify material tool/analytical capabilities; no paid dependency or fake inference.",
+      "M12": "One public/institutional journey, no forced app sequence, authorized global search and file import/export.",
+      "M13": "Bounded retry/fallback, resume and targeted revalidation after failure.",
+      "M14": "Rights, no bypass, tenant/access isolation and data minimization.",
+      "M15": "Representative official evidence-bound user journey in Yogyakarta and diverse non-Yogyakarta scope, positive/negative controls, honest limitations and actual authorized institutional evidence when needed."
+    },
+    "blocking_policy": "Keep genuine required dependencies closed; defer nonviable methods or replace with narrower truthful methods; no false completion. Existing external renderer and owner operation holds retained.",
+    "production_mutation": "NONE"
+  },
   "groups": [
     {
       "id": "M01",
