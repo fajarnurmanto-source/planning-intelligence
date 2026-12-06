@@ -358,6 +358,14 @@ try{
   await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.target_year.value='';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}))})()")
   assert.ok(await evalPage("!document.querySelector('#r88-results').children.length && document.querySelector('#r88-export').disabled"))
   console.log('PI_R88_DRAFT_CHANGE_PREFLIGHT_WITH_REAL_PLANNED_OBSERVATION=PASS')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-12-06';f.elements.draft_action.value='STOP';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));f.requestSubmit()})()")
+  await until("!!document.querySelector('#r88-draft-preflight [data-warning=STOP_EXISTING_PLANNED_CONTINUATION]') && document.querySelector('#r88-results').getAttribute('aria-busy')==='false'",'R88_WORKING_COPY_BASE')
+  await evalPage("(()=>{document.querySelector('#r88-draft-title').value='Usulan QA persampahan';document.querySelector('#r88-draft-reason').value='Kontrol QA penyimpanan rancangan';const make=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;try{URL.createObjectURL=b=>{window.__piDraftQA=b;return make.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};document.querySelector('#r88-draft-save').click()}finally{URL.createObjectURL=make;HTMLAnchorElement.prototype.click=click}return !!window.__piDraftQA})()")
+  await evalPage("(()=>{const input=document.querySelector('#r88-draft-open'),f=document.querySelector('#r88-controls'),dt=new DataTransfer();dt.items.add(new File([window.__piDraftQA],'qa.json',{type:'application/json'}));delete window.__piDraftQA;f.elements.draft_action.value='ADD';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#r88-draft-title').value='Temporary';input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
+  await until("document.querySelector('#r88-draft-status').textContent.includes('snapshot cocok') && !!document.querySelector('#r88-draft-preflight [data-warning=STOP_EXISTING_PLANNED_CONTINUATION]')",'R88_WORKING_COPY_REOPEN')
+  assert.ok(await evalPage("document.querySelector('#r88-draft-title').value==='Usulan QA persampahan' && document.querySelector('#r89-preview').disabled"))
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.draft_action.value='CONTINUE';f.elements.target_year.value='';f.elements.target_code.value='';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
+  console.log('PI_R88_PORTABLE_WORKING_COPY_ROUNDTRIP_REVALIDATION=PASS')
 
   await until("document.querySelector('#r100-count-metadata')?.textContent === '18'",'R100_INDEX_READY')
   const sourceState=await evalPage("({"+

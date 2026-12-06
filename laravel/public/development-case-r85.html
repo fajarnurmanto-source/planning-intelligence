@@ -67,6 +67,24 @@
             <button id="r88-run" type="submit" class="primary-btn">Periksa kesesuaian</button>
             <button id="r88-export" type="button" class="secondary-btn" disabled>Ekspor data bukti (lanjutan)</button>
           </form>
+          <section id="r88-working-copy" aria-labelledby="r88-working-copy-title">
+            <h3 id="r88-working-copy-title">Rancangan kerja periode berikutnya</h3>
+            <p>Satu usulan subkegiatan per berkas. Narasi, target dan lokasi merupakan masukan penyusun, belum dinilai atau disahkan. Berkas tersimpan di perangkat Anda, bukan di database PI. Jangan masukkan informasi rahasia atau data pribadi.</p>
+            <div class="r85-filters">
+              <label>Judul usulan<input id="r88-draft-title" maxlength="200"></label>
+              <label>Indikator usulan<input id="r88-draft-indicator" maxlength="300"></label>
+              <label>Target usulan<input id="r88-draft-target" maxlength="80"></label>
+              <label>Satuan<input id="r88-draft-unit" maxlength="80"></label>
+              <label>Lokasi/cakupan<input id="r88-draft-location" maxlength="300"></label>
+            </div>
+            <label for="r88-draft-reason">Alasan dan kebutuhan perubahan</label>
+            <textarea id="r88-draft-reason" rows="4" maxlength="4000"></textarea>
+            <div class="r85-filters">
+              <button id="r88-draft-save" type="button" class="secondary-btn">Simpan berkas rancangan</button>
+              <label>Buka berkas rancangan dan periksa ulang<input id="r88-draft-open" type="file" accept=".json,application/json"></label>
+            </div>
+            <p id="r88-draft-status" role="status" aria-live="polite">Rancangan belum disimpan. Pemeriksaan bukti tidak menilai narasi usulan.</p>
+          </section>
           <p id="r88-status" role="status" aria-live="polite">Pilih Periksa kesesuaian untuk memuat bukti.</p>
           <p id="r88-context" class="pi-crosswalk-context">Belum ada konteks crosswalk yang diterima. Filter ini terpisah dari kasus contoh di atas.</p>
 

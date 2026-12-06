@@ -187,7 +187,7 @@
       sourceLink(audit,p.source_url)
     }
   }
-  get('r88-controls').addEventListener('submit', async event => {
+  const runCrosswalk = async event => {
     event.preventDefault()
     if(crosswalkBusy||runBusy)return
     const own=++generation
@@ -212,7 +212,8 @@
       get('r88-status').textContent=next.result_count?'Jejak tersedia untuk review · pembanding belum terverifikasi':'ABSTAIN · Tidak ada jejak sesuai filter'
     }catch(error){if(own===generation)fail('Bukti belum dapat diperiksa. Periksa akses atau pilih Periksa kesesuaian kembali.')}
     finally{crosswalkBusy=false;get('r88-run').disabled=false;get('r88-results').setAttribute('aria-busy','false')}
-  })
+  }
+  get('r88-controls').addEventListener('submit',runCrosswalk)
   const approved = get('r89-consent')
   const sameFilters = () => {
     if (!data) return false
@@ -363,6 +364,108 @@
       get('r88-export').disabled=!data||!sameFilters()
       get('r89-preview').disabled = !semanticScope(data) || !sameFilters()
     }
+  })
+  // Portable working copies are deliberately separate from the server review ledger.
+  // Imported evidence is never rendered/admitted. A fresh authenticated crosswalk
+  // is the sole authority for the displayed comparison at the selected cutoff.
+  const draftFields={title:200,indicator:300,target:80,unit:80,location:300,reason:4000}
+  const draftKeys=['year','as_of','code','target_year','target_code','draft_action']
+  let draftEdit=0, openSequence=0, opening=false
+  const draftStatus=message=>{get('r88-draft-status').textContent=message}
+  const readProposal=()=>Object.fromEntries(Object.keys(draftFields).map(k=>[k,get('r88-draft-'+k).value.trim()]))
+  const validDate=v=>{
+    if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false
+    const d=new Date(v+'T00:00:00Z')
+    return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===v
+  }
+  const validateContext=f=>{
+    if(!f||typeof f!=='object'||!['year','target_year'].every(k=>Number.isInteger(f[k])&&f[k]>=2000&&f[k]<=2100)
+      ||!validDate(f.as_of)||!['code','target_code'].every(k=>typeof f[k]==='string'&&/^\d{1,2}(?:\.\d{1,4}){1,5}$/.test(f[k]))
+      ||!['CONTINUE','ADD','CHANGE','MERGE','REPLACE','STOP'].includes(f.draft_action))throw Error('DRAFT_CONTEXT_HOLD')
+    return Object.fromEntries(draftKeys.map(k=>[k,f[k]]))
+  }
+  const validateProposal=p=>{
+    if(!p||typeof p!=='object'||!Object.entries(draftFields).every(([k,n])=>typeof p[k]==='string'&&p[k].length<=n)
+      ||!p.title.trim()||!p.reason.trim())throw Error('DRAFT_PROPOSAL_HOLD')
+    return Object.fromEntries(Object.keys(draftFields).map(k=>[k,p[k].trim()]))
+  }
+  const readContext=()=>{
+    const q=currentFilters(),f=Object.fromEntries(draftKeys.map(k=>[k,q.get(k)]))
+    f.year=Number(f.year);f.target_year=Number(f.target_year)
+    return validateContext(f)
+  }
+  const evidenceSnapshot=d=>({
+    source_registry_sha256:d.source_registry_sha256,
+    backbone_registry_sha256:d.backbone_registry_sha256,
+    definitions_registry_sha256:d.definitions_registry_sha256,
+    review:d.draft_review,
+    guidance:d.annual_guidance,
+    continuity:d.continuity,
+    relations:d.relations
+  })
+  const makeCopy=()=>{
+    const context=readContext(),proposal=validateProposal(readProposal())
+    const current=data&&sameFilters()&&!crosswalkBusy&&!runBusy
+    return {schema:'PI_PORTABLE_PLANNING_WORKING_COPY_V1',jurisdiction_id:'ID-DIY-YOG',
+      context,proposal,saved_at:new Date().toISOString(),
+      evidence_state:current?'PRELIMINARY_CONTEXT_REVIEW_SNAPSHOT':'NOT_REVIEWED',
+      evidence:current?evidenceSnapshot(data):null,
+      proposal_substance_assessed:false,official_adoption:false,ready_for_adoption:false,
+      legal_harmonization:'NOT_ASSESSED',numeric_comparison:'BLOCKED',production_admission:'DENIED'}
+  }
+  const parseCopy=raw=>{
+    const v=JSON.parse(raw)
+    if(!v||v.schema!=='PI_PORTABLE_PLANNING_WORKING_COPY_V1'||v.jurisdiction_id!=='ID-DIY-YOG'
+      ||v.official_adoption!==false||v.ready_for_adoption!==false||v.proposal_substance_assessed!==false
+      ||v.legal_harmonization!=='NOT_ASSESSED'||v.numeric_comparison!=='BLOCKED'||v.production_admission!=='DENIED'
+      ||!['PRELIMINARY_CONTEXT_REVIEW_SNAPSHOT','NOT_REVIEWED'].includes(v.evidence_state)
+      ||(v.evidence_state==='NOT_REVIEWED'?v.evidence!==null:!v.evidence||typeof v.evidence!=='object'||Array.isArray(v.evidence)))throw Error('DRAFT_FILE_HOLD')
+    return {context:validateContext(v.context),proposal:validateProposal(v.proposal),prior:v.evidence}
+  }
+  for(const k of Object.keys(draftFields))get('r88-draft-'+k).addEventListener('input',()=>{
+    draftEdit++;draftStatus('Masukan berubah. Narasi usulan belum dinilai; simpan kembali bila diperlukan.')
+  })
+  for(const name of ['change','input'])get('r88-controls').addEventListener(name,()=>{
+    draftEdit++;draftStatus('Konteks berubah. Periksa kembali bukti sebelum menyimpan snapshot telaah.')
+  })
+  get('r88-draft-save').addEventListener('click',()=>{
+    if(opening||runBusy||crosswalkBusy){draftStatus('Tunggu pemeriksaan aktif selesai.');return}
+    try{
+      const v=makeCopy(),raw=JSON.stringify(v,null,2),blob=new Blob([raw],{type:'application/json;charset=utf-8'})
+      if(blob.size>1024*1024)throw Error('DRAFT_FILE_SIZE_HOLD')
+      const url=URL.createObjectURL(blob),link=document.createElement('a')
+      link.href=url;link.download='PI-rancangan-kerja-'+v.context.target_year+'.json';link.click()
+      setTimeout(()=>URL.revokeObjectURL(url),1000)
+      draftStatus('Berkas rancangan disiapkan untuk unduhan · '+(v.evidence?'snapshot telaah awal':'belum diperiksa')+'. Bukan dokumen resmi.')
+    }catch(_){draftStatus('Rancangan belum dapat disimpan. Lengkapi judul, alasan, kode dan periode yang valid.')}
+  })
+  get('r88-draft-open').addEventListener('change',async()=>{
+    const input=get('r88-draft-open'),file=input.files?.[0]
+    input.value=''
+    if(!file)return
+    if(opening||runBusy||crosswalkBusy){draftStatus('Pemeriksaan aktif; buka kembali berkas setelah selesai.');return}
+    const own=++openSequence,edit=draftEdit
+    opening=true
+    try{
+      if(!Number.isInteger(file.size)||file.size<1||file.size>1024*1024)throw Error('DRAFT_FILE_SIZE_HOLD')
+      const parsed=parseCopy(await file.text())
+      if(own!==openSequence||edit!==draftEdit||runBusy||crosswalkBusy){draftStatus('Konteks berubah; berkas tidak diterapkan.');return}
+      // The reference-year selector has bounded supported choices.
+      const yearField=get('r88-controls').elements.namedItem('year')
+      if(yearField.options&&![...yearField.options].some(o=>o.value===String(parsed.context.year)))throw Error('DRAFT_REFERENCE_YEAR_UNSUPPORTED')
+      invalidate()
+      for(const k of draftKeys)get('r88-controls').elements.namedItem(k).value=String(parsed.context[k])
+      for(const k of Object.keys(draftFields))get('r88-draft-'+k).value=parsed.proposal[k]
+      draftEdit++
+      const appliedEdit=draftEdit
+      draftStatus('Berkas dibuka. Memeriksa ulang sumber pada tanggal acuan tersimpan; bukti dari berkas tidak digunakan sebagai otoritas.')
+      await runCrosswalk({preventDefault(){}})
+      if(appliedEdit!==draftEdit){draftStatus('Rancangan berubah saat pemeriksaan. Periksa ulang konteks.');return}
+      if(!data||!sameFilters()){draftStatus('Rancangan terbuka, tetapi verifikasi ulang sumber belum berhasil. Bukti lama tidak ditampilkan.');return}
+      const same=parsed.prior!==null&&JSON.stringify(parsed.prior)===JSON.stringify(evidenceSnapshot(data))
+      draftStatus(parsed.prior===null?'Rancangan terbuka; telaah awal baru diperoleh pada tanggal acuan tersimpan.':same?'Rancangan terbuka; snapshot cocok dengan telaah ulang pada tanggal acuan tersimpan.':'Rancangan terbuka; snapshot berbeda. Gunakan telaah baru dan periksa perubahan bukti.')
+    }catch(_){draftStatus('Berkas rancangan tidak valid atau tidak didukung. Tidak ada bukti impor yang diterima.')}
+    finally{opening=false}
   })
   get('r88-export').addEventListener('click', () => {
     if (!data || !sameFilters() || runBusy || crosswalkBusy) return

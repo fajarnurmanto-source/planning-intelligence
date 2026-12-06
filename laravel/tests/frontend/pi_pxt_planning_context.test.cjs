@@ -15,14 +15,14 @@ function setup(fetch){
  const ids={},exports=[]
  const TestURL=class extends URL{static createObjectURL(blob){exports.push(blob);return 'blob:fixture'}static revokeObjectURL(){}}
  function el(tag){return {tag,textContent:'',children:[],disabled:false,hidden:false,checked:false,value:'',events:{},dataset:{},appendChild(n){this.children.push(n)},replaceChildren(){this.children=[]},setAttribute(k,v){this[k]=v},addEventListener(k,fn){this.events[k]=fn},click(){}}}
- for(const id of ['r88-controls','r88-run','r88-results','r88-context','r88-status','r88-export','r89-preview','r89-run','r89-consent','r89-data','r89-results','r89-status','r89-provider'])ids[id]=el(id)
+ for(const id of ['r88-controls','r88-run','r88-results','r88-context','r88-status','r88-export','r89-preview','r89-run','r89-consent','r89-data','r89-results','r89-status','r89-provider','r88-draft-title','r88-draft-indicator','r88-draft-target','r88-draft-unit','r88-draft-location','r88-draft-reason','r88-draft-save','r88-draft-open','r88-draft-status'])ids[id]=el(id)
  const filters={year:'2026',as_of:'2026-11-21',code:'2.11.11.2.01.0004',target_year:'',target_code:'',draft_action:'CONTINUE'}
  ids['r89-provider'].value='gemini'
- const fields=Object.fromEntries(Object.keys(filters).map(name=>[name,{get value(){return filters[name]},disabled:false}]))
+ const fields=Object.fromEntries(Object.keys(filters).map(name=>[name,{get value(){return filters[name]},set value(v){filters[name]=v},disabled:false}]))
  ids['r88-controls'].elements=[...Object.values(fields),ids['r88-run'],ids['r88-export']]
  ids['r88-controls'].elements.namedItem=name=>fields[name]
  vm.runInNewContext(read('regulatory-planning-r88.js'),{window:{},document:{getElementById:id=>ids[id],createElement:el},URL:TestURL,Blob,setTimeout:()=>0,URLSearchParams,FormData:class{constructor(){return Object.entries(filters)}},fetch,location:{href:'http://127.0.0.1:8820/'}})
- return {ids,filters,fields,exportData:async()=>{ids['r88-export'].events.click();return JSON.parse(await exports.at(-1).text())},run:()=>ids['r89-run'].events.click(),submit:()=>ids['r88-controls'].events.submit({preventDefault(){},currentTarget:ids['r88-controls']}),change:()=>ids['r88-controls'].events.change(),preview:()=>ids['r89-preview'].events.click(),providerChange:()=>ids['r89-provider'].events.change()}
+ return {ids,filters,fields,saveDraft:async()=>{ids['r88-draft-save'].events.click();return JSON.parse(await exports.at(-1).text())},openDraft:async raw=>{ids['r88-draft-open'].files=[new Blob([raw])];await ids['r88-draft-open'].events.change()},exportData:async()=>{ids['r88-export'].events.click();return JSON.parse(await exports.at(-1).text())},run:()=>ids['r89-run'].events.click(),submit:()=>ids['r88-controls'].events.submit({preventDefault(){},currentTarget:ids['r88-controls']}),change:()=>ids['r88-controls'].events.change(),preview:()=>ids['r89-preview'].events.click(),providerChange:()=>ids['r89-provider'].events.change()}
 }
 const response=data=>({ok:true,json:async()=>data})
 test('F3 historical receipt with current synthetic contract renders context and gaps; input invalidates all results',async()=>{
@@ -197,4 +197,40 @@ test('R88 proposed STOP context is exported but never enables reference-only clo
  await u.preview();assert.equal(requests,1)
  u.filters.target_year='2028';u.change()
  assert.equal(u.ids['r88-export'].disabled,true);assert.equal(u.ids['r88-results'].children.length,0)
+})
+
+
+test('portable proposal save/reopen revalidates server evidence and never imports approval',async()=>{
+ let requests=0
+ const u=setup(async()=>{requests++;return response(fixture())})
+ u.ids['r88-draft-title'].value='Usulan QA';u.ids['r88-draft-reason'].value='Alasan pengujian'
+ const draft=await u.saveDraft()
+ assert.equal(draft.evidence,null);assert.equal(draft.ready_for_adoption,false)
+ await u.submit()
+ const reviewed=await u.saveDraft()
+ assert.equal(reviewed.evidence_state,'PRELIMINARY_CONTEXT_REVIEW_SNAPSHOT')
+ assert.equal(reviewed.proposal_substance_assessed,false)
+ assert.equal(requests,1)
+ u.ids['r88-draft-title'].value='Ubah sementara'
+ await u.openDraft(JSON.stringify(reviewed))
+ assert.equal(requests,2);assert.equal(u.ids['r88-draft-title'].value,'Usulan QA')
+ assert.match(u.ids['r88-draft-status'].textContent,/snapshot cocok/)
+ reviewed.evidence.review.ready_for_adoption=true
+ await u.openDraft(JSON.stringify(reviewed))
+ assert.equal(requests,3);assert.match(u.ids['r88-draft-status'].textContent,/snapshot berbeda/)
+ assert.equal((await u.exportData()).draft_review.ready_for_adoption,false)
+ reviewed.ready_for_adoption=true
+ await u.openDraft(JSON.stringify(reviewed))
+ assert.equal(requests,3);assert.match(u.ids['r88-draft-status'].textContent,/tidak valid/)
+})
+test('portable proposal reopens without inventing source evidence when fresh fetch fails',async()=>{
+ let available=true
+ const u=setup(async()=>available?response(fixture()):{ok:false})
+ u.ids['r88-draft-title'].value='Usulan QA';u.ids['r88-draft-reason'].value='Alasan pengujian'
+ await u.submit();const draft=await u.saveDraft()
+ available=false;await u.openDraft(JSON.stringify(draft))
+ assert.equal(u.ids['r88-draft-title'].value,'Usulan QA')
+ assert.equal(u.ids['r88-results'].children.length,0);assert.equal(u.ids['r88-export'].disabled,true)
+ assert.match(u.ids['r88-draft-status'].textContent,/belum berhasil/)
+ const held=await u.saveDraft();assert.equal(held.evidence,null)
 })
