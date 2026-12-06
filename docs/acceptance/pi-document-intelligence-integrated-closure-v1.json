@@ -251,9 +251,9 @@
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
   },
   "next_critical_path": [
-    "Prepare one protected local functional cutover for existing frozen 48-overlay/2-verification package, retaining existing data and launcher; owner local functional acceptance of reading, structure, semantics, archive/replay. No repeat corpus or optional enterprise gates.",
-    "Use existing Laravel local disk setting for installation folder selection; retain current default for existing installations. Installer UI remains follow-up, no silent data migration.",
-    "Continue M06–M08 independent source delivery. Optional recovery/scanner workflows retain their own prerequisites only when enabled."
+    "Apply previously qualified frozen 48-overlay/2-verification package only after exact owner parity and explicit protected cutover authorization; preserve existing data/accounts/APP_KEY/config/launcher. Enable ordinary local archive only with explicit existing local config reconciliation; no mandatory enterprise options. Verify actual reading, structure, semantics and archive/replay through owner runtime.",
+    "Fresh installation uses separate scripts/pi-local-install.ps1 and laravel/scripts/pi-prepare-local-env.php; preserve existing Composer pin; actual Windows GUI/full setup acceptance remains open, independent of current owner's upgrade.",
+    "Continue M06–M08 source-only; qualify target-year object observation independently of reference-code continuity using existing real Renstra evidence, preserve cutoff and legal/numeric holds."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -2688,7 +2688,14 @@
       "laravel/resources/pi/affairs-nomenclature-seed-r87.json",
       "laravel/tests/Unit/PiAffairsNomenclatureTest.php"
     ],
-    "document_package_scope": "EXCLUDED_FROM_FROZEN_50_FILE_DOCUMENT_PACKAGE; NO_DEPLOYMENT_OR_M06_M08_CLOSURE"
+    "document_package_scope": "EXCLUDED_FROM_FROZEN_50_FILE_DOCUMENT_PACKAGE; NO_DEPLOYMENT_OR_M06_M08_CLOSURE",
+    "target_object_preflight": {
+      "state": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "source": "2dd54525d0debde976fed61812951a1dd1e37688",
+      "scope": "Target object observation exact code/year/as-of independent of continuity; ADD duplicate candidate only, evidence IDs, no adoption or numeric/legal promotion",
+      "regression_run": 47672810640,
+      "conclusion": "IN_PROGRESS_AT_OBSERVATION"
+    }
   },
   "independent_annual_guidance_20261206": {
     "starting_head": "ff83c4c7dcf4820a52d1b282ae0ad981b95994f0",
@@ -6516,7 +6523,7 @@
     }
   },
   "local_installation_owner_mandate_20261206": {
-    "state": "ACTIVE_OWNER_POLICY_SOURCE_CONFIG_CANDIDATE",
+    "state": "LOCAL_CONFIGURATION_PREPARATION_SOURCE_AND_ISOLATED_PHP_PASS_WINDOWS_GUI_OPEN",
     "policy": "PI-LOCAL-001 — Owner correction 6 December 2026 WIB: PI is a locally installed/rented application, not a central SaaS document custodian. At installation the user chooses a normal writable local data folder; default preserves existing Laravel local storage. Explain that documents/data remain on the user's device, the user owns and is responsible for storage, authorized access, backup and caution with sensitive or untrusted files. No mandatory encrypted archive, Restic, DPAPI escrow, independent media, special ACL administration, ClamAV installation or enterprise DR qualification as a general condition for local installation, ordinary user-selected document processing, local acceptance or commercial local licensing. Backup and external scanner automation are optional; if enabled retain their existing verified prerequisites and truthful scope, never mark an unscanned automatic download as scanned. Preserve basic product controls: local-only by default, no automatic cloud transfer, existing authentication/tenant boundary, safe local path and file-type handling, provenance/hash, immutable original evidence and no unintended overwrite/deletion, disk-space handling, protection of actual credentials, protected deployment and real functional acceptance. Existing data, accounts, APP_KEY, DB, launcher and configuration must not be moved or overwritten by a new storage setting. Use existing Laravel local filesystem; installation UI selects root once, no manual module passwords, no new infrastructure engine or repeated representative qualification. This supersedes previous enterprise-specific gates for the local product only; preserve historical receipts, legal/numeric holds and safety of explicitly opted-in workflows. Separate local licensing readiness from optional managed/cloud deployments.",
     "installation_notice": "**Pemberitahuan instalasi (Bahasa Indonesia):** Data dan dokumen PI disimpan pada folder lokal yang Anda pilih. PI mengolah data di perangkat Anda secara default. Anda tetap memiliki dan bertanggung jawab atas data tersebut, termasuk pemilihan lokasi, pembatasan akses, pencadangan, dan kewaspadaan saat menggunakan dokumen sensitif atau dari sumber tidak dikenal. Pencadangan tambahan bersifat opsional. Jangan memindahkan folder data instalasi yang sudah digunakan tanpa prosedur migrasi. Pemrosesan eksternal, bila tersedia, memerlukan persetujuan tersendiri.",
     "config": "PI_LOCAL_STORAGE_ROOT (optional; existing default preserved)",
@@ -6529,6 +6536,24 @@
       "ClamAV-assisted automatic intake"
     ],
     "ordinary_local_document_upload": "NO_EXTERNAL_SCANNER_PREREQUISITE_EXISTING_SOURCE_RIGHTS_AND_PARSER_GUARDS_PRESERVED",
-    "remaining": "Protected local source cutover and actual functional acceptance. Installer UI selection not implemented yet. No change to owner runtime."
+    "remaining": "Protected local source cutover and actual functional acceptance. Separate Windows folder picker source implemented; actual Windows GUI and full fresh installation acceptance open. No change to owner runtime.",
+    "local_configuration_candidate": {
+      "source": "814beda8fdc14137cdce9da7210af94fb459bd63",
+      "script_blob": "6c4f6a0cc0a1499df0498e8b3dcdd1eb205628a2",
+      "syntax": "PHP_8.4.24_PASS",
+      "isolated_checks": 8,
+      "isolated_passed": 8,
+      "qualification_scope": "Local container, exact Git blob; no Laravel or Windows end-to-end acceptance",
+      "windows_picker_source": "2cf72e4ef12dac677b654dfb878a2e3ee30cd500",
+      "windows_gui": "NOT_RUN",
+      "composer_pin_repair": "9a4e45cdbe682adf5180ef2bf812e967dd352774",
+      "composer_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+      "scope": "SEPARATE_FRESH_INSTALL_PREPARATION_NOT_OWNER_50_FILE_DEPLOYMENT",
+      "archive_default_bytes": 42949672960,
+      "backup_default_bytes": 42949672960,
+      "warning_percent": 80,
+      "optional_workers": "DISABLED",
+      "existing_installation": "NO_MUTATION"
+    }
   }
 }
