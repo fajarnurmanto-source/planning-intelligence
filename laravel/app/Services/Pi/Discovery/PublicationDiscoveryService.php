@@ -159,6 +159,13 @@ final class PublicationDiscoveryService
                         if(!hash_equals($sha,hash_file('sha256',$disk->path($path))))throw new \RuntimeException('QUARANTINE_HASH_HOLD');
                         $result=['state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','path'=>$path,'sha256'=>$sha,'size'=>$r['size'],'final_url'=>$r['final_url'],'redirect_trail'=>$r['redirect_trail'],'rights'=>'UNASSESSED','malware_scan'=>'NOT_PERFORMED','content_identity'=>'UNASSESSED','extraction_authorized'=>false];
                     }
+                    // Classification is separate from extraction authorization; retain the
+                    // exact occurrence evidence for a subsequent no-network intake.
+                    $policy=$this->catalogue->publicSourcePolicy($seed['id'],$item,$result,$disk);
+                    if($policy!==null){
+                        $result['public_source_policy']=$policy;
+                        $result['public_source_provenance']=array_values($item['provenance']);
+                    }
                     $prior=$item['last_success']['sha256']??$item['last_result']['sha256']??null;
                     $result['prior_sha256']=$prior;$result['changed']=$prior!==null&&$prior!==$result['sha256'];
                     $result['observation_receipt_path']=$this->catalogue->persistObservation($seed['id'],$key,$item,$result,$now,$disk);

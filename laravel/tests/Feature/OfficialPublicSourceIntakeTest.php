@@ -1,0 +1,59 @@
+<?php
+declare(strict_types=1);
+namespace Tests\Feature;
+
+use App\Services\Pi\Discovery\OfficialIndexParser;
+use App\Services\Pi\Discovery\OfficialSourceRegistry;
+use App\Services\Pi\Discovery\PublicationCandidateCatalogue;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+final class OfficialPublicSourceIntakeTest extends TestCase
+{
+    public function test_receipt_bound_public_source_reuses_original_without_network_and_holds_drift():void
+    {
+        Storage::fake('local');$disk=Storage::disk('local');
+        $catalogue=new PublicationCandidateCatalogue;
+        $seed=(new OfficialSourceRegistry)->get('yogyakarta-ppid');
+        $url='https://ppid-files.jogjakota.go.id/apbd.pdf';
+        $receipt=(new OfficialIndexParser)->parse('<a href="'.$url.'">APBD 2026</a>',$seed['url'],$seed['allowed_hosts'],$seed['kind']);
+        self::assertCount(1,$receipt['candidates']);
+        $receipt['seed_id']=$seed['id'];$receipt['jurisdiction']=$seed['jurisdiction'];
+        $index=$catalogue->persist($receipt,$disk);
+        $p=$receipt['candidates'][0]+['catalogue_receipt_path'=>$index];
+        $item=['kind'=>'DOCUMENT','url'=>$url,'provenance'=>[$p]];
+        // Synthetic bytes test the provenance and retention contract only.
+        $bytes="%PDF-1.4\nfixture\n%%EOF\n";$sha=hash('sha256',$bytes);
+        $path='pi/discovery/quarantine/'.$sha.'.pdf.bin';$disk->put($path,$bytes);
+        $result=['state'=>'DOCUMENT_HASH_VERIFIED_QUARANTINE','path'=>$path,'sha256'=>$sha,'size'=>strlen($bytes),
+            'final_url'=>$url,'redirect_trail'=>[['url'=>$url,'status'=>200]],'rights'=>'UNASSESSED',
+            'malware_scan'=>'NOT_PERFORMED','content_identity'=>'UNASSESSED','extraction_authorized'=>false];
+        $policy=$catalogue->publicSourcePolicy($seed['id'],$item,$result,$disk);
+        self::assertSame('PUBLIC_OFFICIAL_INTERNAL_USE',$policy['classification']);
+        self::assertFalse($policy['manual_rights_review_required_for_internal_use']);
+        self::assertFalse($policy['extraction_authorized']);
+        self::assertNull($catalogue->publicSourcePolicy('unknown',$item,$result,$disk));
+        self::assertNull($catalogue->publicSourcePolicy($seed['id'],array_replace($item,['provenance'=>[]]),$result,$disk));
+        self::assertNull($catalogue->publicSourcePolicy($seed['id'],$item,array_replace($result,['final_url'=>'https://evil.example/a.pdf']),$disk));
+        $restricted=$item;$restricted['provenance'][]=['label'=>'Data pribadi'];
+        self::assertNull($catalogue->publicSourcePolicy($seed['id'],$restricted,$result,$disk));
+        $result['public_source_policy']=$policy;$result['public_source_provenance']=[$p];
+        $observation=$catalogue->persistObservation($seed['id'],hash('sha256','DOCUMENT'."\0".$url),$item,$result,1796500000,$disk);
+        $retained=$catalogue->verifiedPublicOriginal($observation,$disk);
+        self::assertSame($sha,$retained['sha256']);self::assertSame($path,$retained['path']);
+        self::assertFalse($retained['network_used']);self::assertFalse($retained['extraction_authorized']);
+        $disk->put($path,$bytes.'modified');
+        $this->expectExceptionMessage('PUBLIC_ORIGINAL_HASH_HOLD');
+        $catalogue->verifiedPublicOriginal($observation,$disk);
+    }
+
+    public function test_observation_tampering_and_unknown_receipts_hold():void
+    {
+        Storage::fake('local');$disk=Storage::disk('local');$catalogue=new PublicationCandidateCatalogue;
+        $bytes='{"schema":"PI_PUBLICATION_OBSERVATION_V1"}';
+        $path='pi/discovery/observations/'.hash('sha256',$bytes).'.json';
+        $disk->put($path,$bytes.'tampered');
+        $this->expectExceptionMessage('PUBLIC_ORIGINAL_RECEIPT_HASH_HOLD');
+        $catalogue->verifiedPublicOriginal($path,$disk);
+    }
+}
