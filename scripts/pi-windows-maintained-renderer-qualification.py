@@ -5,6 +5,7 @@ offline installation. No owner deployment, no security certification.
 """
 import argparse
 import hashlib
+import gzip
 import json
 import os
 from pathlib import Path
@@ -75,7 +76,29 @@ def fetch(url, dest, pin, limit):
          "--max-time", "120", "--max-filesize", str(limit), "-o", dest, url], 140)
     require(0 < dest.stat().st_size <= limit and sha(dest) == pin.lower(), "PI_DOWNLOAD_PIN_HOLD")
 
-def qualify(work, out, receipt, reference=None):
+def committed_reference():
+    path=E/"visual-secure-package/maintained-win64-closure.json.gz"
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size==5385
+            and sha(path)=="b34186b62be57fbbbb90b74c5a3cd5e95fc48f39c55e2069d75b1a04b557ecb5",
+            "PI_COMMITTED_CLOSURE_PIN_HOLD")
+    raw=gzip.decompress(path.read_bytes())
+    require(len(raw)==10762 and hashlib.sha256(raw).hexdigest()=="a1dd5101926c34955cf89976681a3700e7628a3b4d19897a29a91eb6fc2d226a",
+            "PI_COMMITTED_CLOSURE_CONTENT_HOLD")
+    v=json.loads(raw)
+    require(v["schema"]=="PI_QUALIFIED_NATIVE_CLOSURE_LOCK_V1"
+            and v["source_head"]==QUALIFIED_HEAD and v["artifact_id"]==15980990358
+            and v["artifact_sha256"]==QUALIFIED_ZIP_SHA and len(v["packages"])==54
+            and v["native_inventory_count"]==327
+            and v["native_lock_sha256"]==QUALIFIED_FILES["native-win64-explicit.lock"],
+            "PI_COMMITTED_CLOSURE_SCOPE_HOLD")
+    packages=[dict(zip(v["package_fields"],row,strict=True)) for row in v["packages"]]
+    for p in packages:
+        p["url"]="https://conda.anaconda.org/conda-forge/"+p["subdir"]+"/"+p["fn"]
+    exact_lock=("@EXPLICIT\r\n"+"\r\n".join(p["url"]+"#"+p["md5"] for p in packages)+"\r\n").encode("ascii")
+    require(hashlib.sha256(exact_lock).hexdigest()==v["native_lock_sha256"],"PI_COMMITTED_LOCK_RECONSTRUCTION_HOLD")
+    return {"packages":packages,"lock":exact_lock,"native_inventory_sha256":v["native_inventory_sha256"]}
+
+def qualify(work, out, receipt, reference=None, committed=None):
     provenance = read(E/"visual-secure-package/micromamba-provenance.json")
     solver = work/"micromamba.exe"
     fetch(provenance["url"], solver, provenance["sha256"], 64*1024*1024)
@@ -86,11 +109,17 @@ def qualify(work, out, receipt, reference=None):
     args = [solver, "create", "--no-rc", "-y", "-r", cache, "-p", prefix,
             "--override-channels", "-c", "https://conda.anaconda.org/conda-forge",
             "--strict-channel-priority", "poppler=26.12.0=hc5a853f_0", "tesseract=5.5.5"]
-    solved = json.loads(reference["solve.json"]) if reference else json.loads(run(args+["--dry-run", "--json"], 300, env))
-    save(out/"solve.json", solved)
-    packages = solved.get("actions", {}).get("FETCH", [])
-    linked = solved.get("actions", {}).get("LINK", [])
-    require(solved.get("success") is True and 0 < len(packages) <= 150
+    if committed:
+        packages=committed["packages"];linked=packages
+        save(out/"committed-lock-metadata.json",{"origin":"EXACT_PRIOR_QUALIFIED_ARCHIVE_PROJECTION_NOT_NEW_SOLVE","packages":packages})
+        solved_ok=True
+    else:
+        solved=json.loads(reference["solve.json"]) if reference else json.loads(run(args+["--dry-run","--json"],300,env))
+        save(out/"solve.json",solved)
+        packages=solved.get("actions",{}).get("FETCH",[])
+        linked=solved.get("actions",{}).get("LINK",[])
+        solved_ok=solved.get("success") is True
+    require(solved_ok and 0 < len(packages) <= 150
             and {x["name"] for x in linked} == {x["name"] for x in packages}
             and len({x["name"] for x in packages}) == len(packages),
             "PI_SOLVER_CLOSURE_HOLD")
@@ -110,7 +139,12 @@ def qualify(work, out, receipt, reference=None):
     require(total<=768*1024*1024,"PI_SOLVER_SIZE_HOLD")
     save(out/"native-manifest.json",packages)
     lock=out/"native-win64-explicit.lock"
-    if reference:
+    if committed:
+        lock.write_bytes(committed["lock"])
+        receipt["exact_lock_restore"]="NO_NEW_SOLVE"
+        receipt["qualified_artifact_sha256"]=QUALIFIED_ZIP_SHA
+        receipt["lock_origin"]="REPOSITORY_DURABLE_QUALIFIED_PROJECTION"
+    elif reference:
         require(packages==json.loads(reference["native-manifest.json"]),"PI_QUALIFIED_MANIFEST_DRIFT_HOLD")
         lock.write_bytes(reference["native-win64-explicit.lock"])
         require(lock.read_text(encoding="ascii")=="@EXPLICIT\n"+"\n".join(p["url"]+"#"+p["md5"] for p in packages)+"\n",
@@ -146,7 +180,13 @@ def qualify(work, out, receipt, reference=None):
             for p in sorted(prefix.rglob("*")) if p.is_file() and p.suffix.lower() in (".exe",".dll",".pyd")]
     require(0<len(native)<=3000,"PI_NATIVE_INVENTORY_HOLD")
     save(out/"installed-native-inventory.json",native)
-    if reference:
+    if committed:
+        fingerprint=hashlib.sha256(json.dumps(sorted((x["path"],x["sha256"],x["bytes"]) for x in native),
+                                                  separators=(",",":"),ensure_ascii=False).encode("utf-8")).hexdigest()
+        require(len(native)==327 and fingerprint==committed["native_inventory_sha256"],"PI_QUALIFIED_NATIVE_INVENTORY_DRIFT_HOLD")
+        receipt["native_inventory_replay"]="327_OF_327_EXACT"
+        receipt["native_inventory_sha256"]=fingerprint
+    elif reference:
         original=json.loads(reference["installed-native-inventory.json"])
         require(len(native)==327 and len(original)==327
                 and {v["path"]: (v["sha256"],v["bytes"]) for v in native}
@@ -201,20 +241,30 @@ def qualify(work, out, receipt, reference=None):
             and r["numeric_admission"]==0 and r["production_admission"]=="DENIED",
             "PI_REAL_SELECTED_OCR_HOLD")
     receipt["state"]="PASS_MAINTAINED_WINDOWS_SELECTED_OCR"
-    if reference: receipt["exact_restore_state"]="PASS_EXACT_NATIVE_CLOSURE_AND_SELECTED_OCR"
+    if reference or committed: receipt["exact_restore_state"]="PASS_EXACT_NATIVE_CLOSURE_AND_SELECTED_OCR"
 
 def main():
     ap=argparse.ArgumentParser(description="Isolated Windows QA only, no owner runtime mutation")
-    ap.add_argument("--restore-receipt",type=Path)
+    mode=ap.add_mutually_exclusive_group()
+    mode.add_argument("--restore-receipt",type=Path)
+    mode.add_argument("--restore-committed-lock",action="store_true")
+    mode.add_argument("--verify-committed-lock",action="store_true")
     ap.add_argument("--destination",type=Path,help="Explicit new isolated QA directory, never an existing runtime")
     args=ap.parse_args()
+    if args.verify_committed_lock:
+        v=committed_reference()
+        print(json.dumps({"state":"COMMITTED_EXACT_LOCK_MATCH","packages":len(v["packages"]),
+                          "lock_sha256":hashlib.sha256(v["lock"]).hexdigest(),
+                          "native_inventory_sha256":v["native_inventory_sha256"],"production_admission":"DENIED"}))
+        return
     hosted=os.environ.get("GITHUB_ACTIONS")=="true" and bool(os.environ.get("RUNNER_TEMP"))
     require(os.name=="nt" and sys.version_info[:3]==(3,14,7),"PI_WINDOWS_PYTHON_PIN_HOLD")
-    require(hosted or (args.restore_receipt and args.destination),"PI_EXPLICIT_ISOLATED_RESTORE_REQUIRED")
+    require(hosted or ((args.restore_receipt or args.restore_committed_lock) and args.destination),"PI_EXPLICIT_ISOLATED_RESTORE_REQUIRED")
     reference=qualified_reference(args.restore_receipt) if args.restore_receipt else None
+    committed=committed_reference() if args.restore_committed_lock else None
     if args.destination:
         dest=args.destination
-        require(reference is not None and dest.is_absolute() and not dest.exists()
+        require((reference is not None or committed is not None) and dest.is_absolute() and not dest.exists()
                 and dest.parent.is_dir() and not dest.parent.is_symlink()
                 and dest.parent.resolve()==dest.parent
                 and not dest.is_relative_to(ROOT) and not ROOT.is_relative_to(dest),
@@ -231,10 +281,10 @@ def main():
              "numeric_admission":0,"production_admission":"DENIED"}
     try:
         if work is not None:
-            qualify(work,out,receipt,reference)
+            qualify(work,out,receipt,reference,committed)
         else:
             with tempfile.TemporaryDirectory(prefix="pi-maintained-",dir=os.environ["RUNNER_TEMP"]) as d:
-                qualify(Path(d),out,receipt,reference)
+                qualify(Path(d),out,receipt,reference,committed)
     except Exception as e:
         receipt["last_stage"]=receipt["state"]
         receipt["state"]="HOLD"

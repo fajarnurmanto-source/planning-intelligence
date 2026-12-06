@@ -6,12 +6,12 @@ on:
       - '.github/workflows/pi-windows-visual-package-qualification.yml'
       - 'scripts/pi-windows-visual-package-qualification.py'
       - 'scripts/pi-windows-maintained-renderer-qualification.py'
+      - 'qualification/core-completion-20261205/visual-secure-package/maintained-win64-closure.json.gz'
       - 'qualification/core-completion-20261205/windows/requirements-win-amd64-py314-candidate.lock'
       - 'scripts/pi-raster-grid.py'
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   windows-visual-package:
     runs-on: windows-latest
@@ -72,17 +72,13 @@ jobs:
           php -v
           composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Retrieve exact prior qualified receipt, not a new solver result
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh api repos/fajarnurmanto-source/planning-intelligence/actions/artifacts/15980990358/zip > "$RUNNER_TEMP/pi-qualified-renderer.zip"
-          echo "df4028a45f988cad3b7c349839817c73aedec653e428f34497956415ef7c2ddb  $RUNNER_TEMP/pi-qualified-renderer.zip" | sha256sum -c -
-      - name: Restore exact qualified closure and verify native inventory and selected OCR
+      - name: Verify durable exact lock and restore without prior artifact or solver
         shell: pwsh
-        run: python -I -B scripts/pi-windows-maintained-renderer-qualification.py --restore-receipt "$env:RUNNER_TEMP/pi-qualified-renderer.zip"
+        run: |
+          python -I -B scripts/pi-windows-maintained-renderer-qualification.py --verify-committed-lock
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -I -B scripts/pi-windows-maintained-renderer-qualification.py --restore-committed-lock
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
