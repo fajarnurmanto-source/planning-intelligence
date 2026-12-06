@@ -100,6 +100,10 @@ final class RegulatoryPlanningCrosswalkTest extends TestCase
             ->assertJsonPath('draft_review.persisted',false)
             ->assertJsonPath('draft_review.numeric_comparison','BLOCKED');
         $this->assertContains('STOP_EXISTING_PLANNED_CONTINUATION',array_column($r->json('draft_review.warnings'),'id'));
+        $this->assertContains('CROSS_DOCUMENT_TARGET_LITERAL_DIFFERENCE',array_column($r->json('draft_review.warnings'),'id'));
+        $warning=collect($r->json('draft_review.warnings'))->firstWhere('id','CROSS_DOCUMENT_TARGET_LITERAL_DIFFERENCE');
+        $this->assertSame('REFERENCE',$warning['evidence_scope']['side']);
+        $this->assertSame(2026,$warning['evidence_scope']['year']);
         $this->assertSame($r->json('annual_guidance.revalidation_token'),$r->json('draft_review.guidance_revalidation_token'));
         $r=$this->getJson($base.'&draft_action=ADD')->assertOk();
         $this->assertContains('POTENTIAL_DUPLICATE_PLANNED_ENTRY',array_column($r->json('draft_review.warnings'),'id'));
@@ -110,6 +114,7 @@ final class RegulatoryPlanningCrosswalkTest extends TestCase
             ->assertJsonPath('draft_review.status','HOLD_INVALID_FORWARD_PERIOD');
         $r=$this->getJson(self::URL.'?year=2026&target_year=2027&as_of=2026-11-21&draft_action=STOP')->assertOk();
         $this->assertNotContains('STOP_EXISTING_PLANNED_CONTINUATION',array_column($r->json('draft_review.warnings'),'id'));
+        $this->assertNotContains('CROSS_DOCUMENT_TARGET_LITERAL_DIFFERENCE',array_column($r->json('draft_review.warnings'),'id'));
         $this->getJson($base.'&draft_action=APPROVE')->assertUnprocessable();
     }
 

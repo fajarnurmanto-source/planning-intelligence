@@ -151,6 +151,19 @@ final class RegulatoryPlanningCrosswalk
         $checks[] = ['id'=>'COHERENCE','status'=>'HOLD_COHERENCE_ASSESSMENT',
             'detail'=>'Koherensi substantif, vertikal, horizontal, indikator dan kewenangan belum dapat diputuskan dari kode atau judul saja.'];
         $warnings = [];
+        $cross = $continuity['cross_document_evidence'];
+        foreach ($cross['comparisons'] as $pair) {
+            $difference = $pair['status'] === 'TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED';
+            $checks[] = ['id'=>'CROSS_DOCUMENT_'.$pair['side'],'status'=>'REVIEW_REQUIRED',
+                'evidence_status'=>$pair['status'],
+                'detail'=>'Perbandingan dokumen tahun '.$pair['year'].' untuk kode '.$pair['code'].': tahap, versi dan definisi operasional harus diverifikasi sebelum menyimpulkan kesesuaian.'];
+            if ($difference) {
+                $warnings[] = ['id'=>'CROSS_DOCUMENT_TARGET_LITERAL_DIFFERENCE',
+                    'detail'=>'Target Renstra dan Renja yang teramati berbeda pada tahun '.$pair['year'].' ('.$pair['side'].'). Periksa tahap dokumen, alasan penyesuaian dan versi resmi; bukan putusan pelanggaran.',
+                    'evidence_scope'=>['side'=>$pair['side'],'year'=>$pair['year'],'code'=>$pair['code'],
+                        'observation_ids'=>array_column($pair['observations'],'id')]];
+            }
+        }
         if ($observed) {
             $warnings[] = ['id'=>'DOCUMENT_PERIOD_SCOPE_REVIEW','detail'=>'Periksa catatan cakupan periode dokumen Renstra; observasi hanya berlaku untuk kolom yang diperiksa.'];
             if ($action === 'STOP') {
