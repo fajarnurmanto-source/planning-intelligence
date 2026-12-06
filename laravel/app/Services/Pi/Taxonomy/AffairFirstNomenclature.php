@@ -137,6 +137,7 @@ final class AffairFirstNomenclature
             'signals' => $signals,
             'planning_document_evidence' => $this->planningEvidence($sourceCode, $sourceYear, $targetCode, $targetYear, $asOf),
             'cross_document_evidence' => $this->crossDocumentEvidence($sourceCode, $sourceYear, $targetCode, $targetYear, $asOf),
+            'target_plan_evidence' => $this->targetPlanningEvidence($targetCode, $sourceYear, $targetYear, $asOf),
             'reason' => $reason,
             'equivalence_asserted' => false,
             'continuity_asserted' => false,
@@ -145,6 +146,39 @@ final class AffairFirstNomenclature
             'numeric_comparison' => 'BLOCKED',
             'production_admission' => 'DENIED',
         ];
+    }
+
+    /**
+     * A target object can already be present even when the reference code differs.
+     * Return only exact code/year observations, never an official duplicate verdict.
+     */
+    private function targetPlanningEvidence(string $targetCode, int $sourceYear, int $targetYear, ?string $asOf): array
+    {
+        $result = [
+            'status' => 'ABSTAIN_NO_SCOPED_TARGET_OBSERVATION',
+            'target_code' => $targetCode, 'target_year' => $targetYear,
+            'as_of' => $asOf, 'observations' => [],
+            'duplicate_asserted' => false, 'official_adoption_asserted' => false,
+            'numeric_comparison' => 'BLOCKED', 'production_admission' => 'DENIED',
+        ];
+        if ($asOf === null || !$this->validDate($asOf) || $targetYear <= $sourceYear) {
+            return $result;
+        }
+        foreach ($this->load()['planning_observations'] ?? [] as $row) {
+            if ($row['code'] !== $targetCode || $row['observed_on'] > $asOf) {
+                continue;
+            }
+            $periods = array_column($row['periods'], null, 'year');
+            if (!isset($periods[$targetYear])) {
+                continue;
+            }
+            $row['periods'] = [$periods[$targetYear]];
+            $result['observations'][] = $this->scopeSelectedLiteralEvidence($row, $asOf);
+        }
+        if ($result['observations']) {
+            $result['status'] = 'TARGET_PLAN_OBSERVED_REVIEW_REQUIRED';
+        }
+        return $result;
     }
 
     /**
