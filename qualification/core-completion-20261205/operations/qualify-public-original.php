@@ -88,6 +88,29 @@ try{
         ||count($plan['native_only_pages'])+count($plan['visual_review_queue'])!==$plan['physical_pages']
         ||count($observations)!==count($plan['selected_pages'])||!$recovered)
         throw new RuntimeException('QA_SPARSE_RECOVERY_CANDIDATE_HOLD');
+    // Resume only pages that have not yet been attempted, using the already
+    // scanned original and retained native catalogue. Preserve the first bundle.
+    if(!$plan['deferred_pages'])throw new RuntimeException('QA_SPARSE_RESUME_NO_DEFERRED_SAMPLE_HOLD');
+    $firstId=$id;$firstQualification=$q['qualification'];
+    $next=$with($root.'/archive',fn($reserve)=>$service->resumeRetainedSparseRecovery($root.'/archive',$firstId,2,$visual,$reserve));
+    $chain=$next['qualification']['sparse_continuations']??[];
+    $last=$chain[0]??[];
+    if(count($chain)!==1||($last['predecessor_bundle_id']??null)!==$firstId
+        ||($last['plan']['previously_attempted_pages']??null)!==$plan['selected_pages']
+        ||($last['plan']['selected_pages']??null)!==array_slice($plan['deferred_pages'],0,2)
+        ||array_intersect($plan['selected_pages'],$last['plan']['selected_pages'])
+        ||$next['qualification']['sparse_recovery']!==$firstQualification['sparse_recovery']
+        ||$next['qualification']['candidate_fragment_count']!==$firstQualification['candidate_fragment_count']
+        ||$service->inspectDocument($root.'/archive',$firstId)['qualification']!==$firstQualification
+        ||$next['source_sha256']!==$q['source_sha256']||$next['bundle_id']===$firstId
+        ||$next['download_authorized']!==false||$next['extraction_authorized']!==false)
+        throw new RuntimeException('QA_SPARSE_RESUME_HISTORY_HOLD');
+    $out['sparse_resume']=['state'=>'RETAINED_DEFERRED_BATCH_OBSERVED','predecessor'=>$firstId,
+        'bundle_id'=>$next['bundle_id'],'first_pages'=>$plan['selected_pages'],
+        'next_pages'=>$last['plan']['selected_pages'],'remaining_pages'=>$last['plan']['deferred_pages'],
+        'attempts'=>$last['attempts'],'native_reparsed'=>false,'network_used'=>false,
+        'prior_bundle_unchanged'=>true,'independent_semantic_reference'=>'NOT_ESTABLISHED'];
+    $q=$next;$id=$q['bundle_id'];
     $b=$with($root.'/backup',fn($reserve)=>$service->copyDocument($root.'/archive',$root.'/backup',$id,$reserve));
     $c=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$id,$reserve));
     if($b['bundle_id']!==$id||$c['bundle_id']!==$id||$c['qualification']!==$q['qualification']
