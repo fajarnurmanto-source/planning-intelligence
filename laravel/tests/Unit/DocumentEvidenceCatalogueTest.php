@@ -318,6 +318,14 @@ final class DocumentEvidenceCatalogueTest extends TestCase
             'width'=>1000,'height'=>800,'x_edges'=>[10,300,580,900],'y_edges'=>[10,200,700]];
         $r=$s->reconstructGrid($i);
         self::assertSame(7,$r['mapped_words']);self::assertSame(1,$r['held_words']);
+        $i['grid_observation']['coverage']='FULL_CONNECTED_COMPONENT';
+        self::assertSame($r['cells'],$s->reconstructGrid($i)['cells']);
+        $i['grid_observation']['coverage']='OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD';
+        $partial=$s->reconstructGrid($i);
+        self::assertSame('UNQUALIFIED_REMAINDER',$partial['outside_subframe']);
+        self::assertSame($r['cells'],$partial['cells']);
+        unset($i['grid_observation']['coverage']);
+        self::assertSame($r,$s->reconstructGrid($i));
         self::assertSame('0 Laporan',$r['cells'][4]['text']);
         $gridCatalogue=(new DocumentEvidenceCatalogue)->fromInventory('RASTER-TABLE',$i);
         self::assertSame('image#page=1/ocr-grid-word=1',$gridCatalogue['records'][0]['locator']);

@@ -236,6 +236,10 @@ final class VisualDocumentEvidence
         if(($grid['state']??null)!=='CLOSED_RECTANGULAR_GRID_CANDIDATE')
             return $base+['state'=>'HOLD','reason'=>$grid['state']??'GRID_NOT_REQUESTED','cells'=>[],
                 'mapped_words'=>0,'held_words'=>$count,'held_word_ids'=>array_column($words,'evidence_id')];
+        if(!in_array($grid['coverage']??'FULL_CONNECTED_COMPONENT',['FULL_CONNECTED_COMPONENT','OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD'],true))
+            throw new RuntimeException('PI_RASTER_GRID_COVERAGE_HOLD');
+        if(($grid['coverage']??null)==='OBSERVED_CLOSED_SUBFRAME_ONLY_REMAINDER_HELD')
+            $base+=['grid_coverage'=>$grid['coverage'],'outside_subframe'=>'UNQUALIFIED_REMAINDER'];
         if(($grid['raster_sha256']??null)!==$inventory['raster_sha256']||($grid['width']??null)!==$inventory['width']
             ||($grid['height']??null)!==$inventory['height']
             ||(isset($grid['ocr_input_raster_sha256'])&&$grid['ocr_input_raster_sha256']!==($inventory['ocr_input_raster_sha256']??null)))throw new RuntimeException('PI_RASTER_GRID_PIN_HOLD');
