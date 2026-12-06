@@ -21,11 +21,12 @@
         "Actual DLH Renstra and Renja source SHA and native catalogue 8250+3125 fragments; maintained isolated Linux renderer, same-source raster/native frame matched, actual fresh grid+native read and independent replay PASS; no OCR needed for this native scope.",
         "Existing bounded PDF page acquisition now supports explicitly selected native-grid pages using the maintained renderer and existing raster adapter without OCR; actual DLH route15/15 PASS, 47608848340.",
         "Hosted actual DLH retained native catalogue8250; page100 subframe307 mapped/44 held, page102 different six-column table127 mapped/111 held. Remainders remain unqualified; run47619427822.",
-        "Exact real Tapteng sparse OCR and resumed pages3–6 in 12-page original; exact Yogyakarta JDIH 1586-page source, bounded native windows1–60 and4254 fragments, stale/gap/tamper controls PASS. Runs47622263433 and47629090397."
+        "Exact real Tapteng sparse OCR and resumed pages3–6 in 12-page original; exact Yogyakarta JDIH 1586-page source, bounded native windows1–60 and4254 fragments, stale/gap/tamper controls PASS. Runs47622263433 and47629090397.",
+        "Poppler26.12 Windows exact solver closure54 packages/327 native files, real independent selected OCR6/6 Gunungkidul p83, geometry19/19, all seven workflows PASS run47632848850/47632848852."
       ],
       "blockers": [
-        "Published Windows Poppler26.12.0 now available on conda-forge, outside two recorded affected CVE ranges; exact maintained binary/dependency closure and real selected OCR QA pending. Owner worker approval and operational acceptance remain open.",
-        "Unsupported encoding/reading-order scopes held; representative accepted native/hybrid/Office/structured scopes retained."
+        "Maintained renderer availability and selected functional compatibility cleared. Two recorded CVE ranges excluded; exact restore replay, owner worker binding, access/ACL/isolation and package security approval remain open.",
+        "Unsupported reading scopes retain HOLD; representative coverage does not require national census."
       ]
     },
     {
@@ -208,7 +209,7 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "REPRESENTATIVE_HOSTED_DOCUMENT_PIPELINE_PASS_9B37A8D0; MAINTAINED_WINDOWS_RENDERER_QA_PENDING",
+    "source_qualification": "ALL_7_SUCCESS_32C66552; PRODUCT_SOURCE_50_PINS_UNCHANGED",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
@@ -235,7 +236,7 @@
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
     "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
-    "owner_visual_dependency_security": "WINDOWS_26_12_0_CONDA_FORGE_BUILD_NOW_AVAILABLE_QA_PENDING",
+    "owner_visual_dependency_security": "MAINTAINED_WINDOWS_26_12_SELECTED_FUNCTIONAL_PASS; EXACT_RESTORE_PENDING; OWNER_SECURITY_POLICY_AND_BINDING_OPEN",
     "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR",
     "dlh_native_raster_selected_scope": "PASS_47607913379_AND47607913314",
     "public_official_internal_use": "EXACT_DLH_PIN_ARCHIVE_POLICY_PASS_GENERAL_DISCOVERY_INTEGRATION_OPEN",
@@ -247,9 +248,9 @@
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80"
   },
   "next_critical_path": [
-    "Resolve maintained Windows Poppler26.12.0 exact dependency closure and focused existing independent real OCR qualification; do not repeat unaffected product work.",
-    "Reconcile current exact 50 source pins and protected owner read-only parity/operational preflight. Obtain explicit authorization for protected merge/cutover and approved worker/storage policy, preserve all protected state.",
-    "Actual owner product/worker/private archive and independent recovery acceptance, then close M02–M05 per canonical criteria. M06–M08 source-only preparation can be independent but does not constitute closure."
+    "Verify focused exact restore on Windows, retain qualified receipt ZIP before expiration; no additional dependency solving or unaffected product changes.",
+    "Run consolidated read-only owner parity and operational preflight, agree actual private storage policy, approved worker and separate encrypted backup media. Owner runtime is not accessible in this chat; do not fabricate evidence or silently authorize cutover.",
+    "Explicitly authorize and perform protected package merge/cutover with preserved DB/account/APP_KEY/env/config/launcher/archives and rollback; exercise actual authorized owner acceptance and independent restore; only then close M02–M05. No promotion based on hosted receipt alone."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -2747,7 +2748,7 @@
     "decision": "NO_MILESTONE_PROMOTION_WITHOUT_CANONICAL_GATES",
     "remaining": {
       "M02": [
-        "New maintained Windows candidate exact closure and p83 targeted QA pending; verify approval and actual owner worker binding."
+        "Exact artifact restore replay and owner worker binding/security/operational acceptance; no search for alternative renderer required."
       ],
       "M03": [
         "Supported actual SIPD cross-page positive and representative complex structures PASS; varying unsupported layouts held; owner product acceptance open."
@@ -5889,7 +5890,7 @@
   },
   "maintained_windows_renderer_20261206": {
     "source": "6389477835d15c25b8a97e42ab1368a066fc4cb9",
-    "state": "PUBLISHED_WIN64_PACKAGE_FOUND_QA_PENDING",
+    "state": "PASS_MAINTAINED_WINDOWS_SELECTED_OCR",
     "package": "poppler-26.12.0-hc5a853f_0.conda",
     "provider": "conda-forge",
     "listing": "https://anaconda.org/channels/conda-forge/packages/poppler/files",
@@ -5910,6 +5911,56 @@
     "qualification": "Existing Windows package workflow extends maintained-renderer job; pinned micromamba, conda-forge exact Poppler build and Tesseract5.5.5, solver FETCH/LINK closure, channel SHA256 checked prior offline install, native DLL/exe inventory, exact locked wheels and model/config pins, existing independent Gunungkidul p83 6 selected tuples reference and unchanged engine. No product source changes; exact50 file scope preserved.",
     "owner_runtime": "NOT_RUN",
     "security_approval": "NOT_ASSESSED",
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "real_qualification": {
+      "head": "32c6655258f02cdb07980f84b23f331680c9431d",
+      "run": 47632848850,
+      "job": 146029125103,
+      "artifact": 15980990358,
+      "artifact_sha256": "df4028a45f988cad3b7c349839817c73aedec653e428f34497956415ef7c2ddb",
+      "artifact_bytes": 102575,
+      "expires_at": "2027-01-05T09:25:26Z",
+      "native_package_count": 54,
+      "installed_native_count": 327,
+      "archive_hashes": "MATCH",
+      "native_versions": {
+        "poppler": "26.12.0",
+        "tesseract": "5.5.5",
+        "leptonica": "1.87.0",
+        "opencv": "4.14.0.94",
+        "numpy": "2.5.5",
+        "python": "3.14.7"
+      },
+      "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+      "page": 83,
+      "expected": 6,
+      "exact": 6,
+      "words": 216,
+      "mapped": 103,
+      "held": 113,
+      "geometry": {
+        "job": 146029124781,
+        "regular": "9/9",
+        "merged": "10/10"
+      },
+      "regression_run": 47632848852,
+      "all_workflows": "ALL_7_SUCCESS",
+      "security_approval": "NOT_ASSESSED",
+      "owner_runtime": "NOT_RUN"
+    },
+    "artifact_file_sha256": {
+      "installed-native-inventory.json": "50050e4961ffb6d155251b5c3cc8581100dba21b614b791ac3d3a476ad06673e",
+      "native-manifest.json": "a81b21115b80df7ef14239d85c582fce49b7b862bbfacb69053665f5a3907137",
+      "native-win64-explicit.lock": "33af4cb078f605f9def095e4fbdf8359674f924a237ed3f03081f15e651400fe",
+      "p83.json": "7483fcd7c47139fe59f36fcabde1076205ad3fa29384918125f5e5af03ddf004",
+      "receipt.json": "dae0c078ef4576e49cd065f1fa7c3b378f57d360be49ed4716ccd45926a5e6d2",
+      "solve.json": "6c018888110738f16293bfde27e2cdfb4a4f36b662960208fe740bf4595c7851"
+    },
+    "exact_restore": {
+      "source": "3e2201c1260a7ff41223c12583053328d9af1efb",
+      "state": "IMPLEMENTED_PENDING_HOSTED_REPLAY",
+      "script": "scripts/pi-windows-maintained-renderer-qualification.py",
+      "scope": "Reuse exact verified original ZIP, six member hash pins, 54 locked archives checked before offline link, compare 327 native installed path/hash/size tuples, existing pinned wheel/model/config and actual selected OCR. No solver rerun. Hosted or explicit new isolated Windows QA destination only; no owner runtime activation. Artifact must be retained separately before expiration."
+    }
   }
 }

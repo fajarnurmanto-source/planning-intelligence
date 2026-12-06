@@ -115,3 +115,28 @@ Final Work/Codex b4c6e7eb regression47533518977 PASS301 tests both OS, Linux2197
 
 
 6 Dec actual observation: maintained Linux backport47535012576 passed6/6 selected OCR pairs with exact prior derivative hash. Windows Docker CLI is installed but daemon is not running;8820 has no observed listener. No daemon or PI runtime startup was attempted. Full native security, protected Windows worker, effective NTFS ACL, approved retention/quota/scan and independent encrypted recovery remain OPEN. Independent annual-guidance/search changes do not expand or activate the49-file protected archive package.
+
+
+## 6 December: consolidated M02–M05 closure path after maintained Windows qualification
+
+Hosted run 47632848850 job 146029125103 PASS on Poppler26.12.0/Tesseract5.5.5, 54 SHA-verified archive packages and 327 installed native files. Actual Gunungkidul p83 6/6 selected reference; 19/19 selected geometry separately. The two known Poppler CVE ranges that blocked 26.09 are excluded by 26.12; not a full security audit or runtime approval. Existing exact product candidate 9b37a8d0 passed all ten workflows and unchanged source pins passed seven workflows at 32c66552. Hosted backup/restore for native windows and isolated scheduled advancement through page80 verified. No need to expand corpus or replace renderer.
+
+Preserve original qualification ZIP artifact15980990358 (run47632848850) before expiry 2027-01-05T09:25:26Z. SHA256 df4028a45f988cad3b7c349839817c73aedec653e428f34497956415ef7c2ddb. No new dependency solve. From an isolated candidate checkout with locked vendor dependencies and Python3.14.7, explicit NEW QA destination only:
+
+```powershell
+# Define $ReceiptZip, $IsolatedQaDestination, $CandidateRoot and $WorkerPython
+# using the actual existing local paths; never target the active runtime.
+& $WorkerPython -I -B (Join-Path $CandidateRoot 'scripts/pi-windows-maintained-renderer-qualification.py') --restore-receipt $ReceiptZip --destination $IsolatedQaDestination
+if ($LASTEXITCODE -ne 0) { throw 'PI_EXACT_RESTORE_HOLD' }
+```
+
+Restore requires exact prior ZIP/member hashes and package archive digests; compare all327 installed files, selected real OCR; source candidate code and owner runtime untouched. Hosted exact replay pending. This is not deployment. Verify real worker binding and actual Windows ACL before approval.
+
+One consolidated owner acceptance sequence, do not perform protected writes from a read-only preflight:
+1. Actual owner root + candidate HEAD parity, using existing read-only utility. No unknown drift, Composer exact match and verified baseline.
+2. Actual worker executable paths and hashes, dependency security review, immutable trusted model files, restricted process/ACL and malware handling; use the existing visual runtime probe and explicit worker binding as applicable.
+3. Observe existing private archive paths and actual service identity; approve per-tenant quota and warning, retention/JRA/legal holds, scanning and privacy handling, separate encrypted backup media with independent recovery. Public official internal use does not waive security or privacy. Existing owner operational preflight is read-only. Do not invent an independent medium or policy.
+4. Explicit protected cutover approval after exact CI, backup of real protected objects, staging, rollback and drift stop; preserve DB, accounts, APP_KEY, env/config, cache, launcher, evidence archives and all existing data. No merge or deployment implied by this document.
+5. Actual owner runtime/browser acceptance: representative official PDF native/hybrid/OCR and structured Office/HTML, table and selected semantic evidence, negative HOLD/tenant controls, original+catalogue+native-window series hashes, independent restore. Record actual receipts and close only satisfied canonical M02/M03/M04/M05. Do not use hosted QA or same-disk logical restore as physical DR or production proof.
+
+Remaining owner-side conditions are materially distinct from renderer availability, which is functionally cleared. No fake closure, numeric/legal/admission promotion.
