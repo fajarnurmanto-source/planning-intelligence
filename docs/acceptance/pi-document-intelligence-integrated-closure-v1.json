@@ -1493,7 +1493,44 @@
     "scope_limit": "Source census only; Git blob identity is not owner SHA256 or complete owner runtime parity. Includes inherited source differences outside 18 applied M01 files, not deployment allowlist. Excludes data, env, DB, credentials, launcher, vendor, logs, tests and QA-only scripts. Actual observed owner baseline, source path dependency review, rights/security, protected staging, rollback and explicit approval required.",
     "owner_runtime": "HISTORICAL49_OBSERVATION_RETAINED_CURRENT50_NOT_OBSERVED",
     "deployment": "NOT_AUTHORIZED",
-    "preflight": "RECHECK_REQUIRED",
+    "preflight": {
+      "script": "scripts/pi-document-package-parity-readonly.py",
+      "mode": "READ_ONLY_NON_ATOMIC",
+      "candidate_pin_check": "PASS_LINUX_WINDOWS_47484772008",
+      "owner_parity": "NOT_EXECUTED",
+      "security_boundary": "Exact owner SHA256 and target bytes independently compared; current target Laravel13.44.1, Symfony http-foundation/http-kernel/mailer/routing8.1.12; prior security reference fetch unavailable; no lock replacement or assumed owner equality.",
+      "receipt": {
+        "source": "fb980bb1c561d0e46214a8369e988781dec937a0",
+        "run": 47484772008,
+        "state": "SUCCESS",
+        "linux": {
+          "tests": 288,
+          "assertions": 2116
+        },
+        "windows": {
+          "tests": 288,
+          "assertions": 2109,
+          "skipped": 1
+        },
+        "candidate_scope": 48,
+        "pin_check": "MATCH_BOTH_OS",
+        "self_test": "PASS_BOTH_OS",
+        "owner_runtime": "NOT_ACCESSED"
+      },
+      "latest_owner_observation": {
+        "source": "5cbc646476de29e4d443d28e1437fac39393814f",
+        "state": "RECORDED_SCOPE_OBSERVED",
+        "receipt": "qualification/core-completion-20261205/operations/owner-parity49.json",
+        "scope": 49,
+        "additions": 21,
+        "replacements": 15,
+        "target_matches": 11,
+        "security_matches": 2,
+        "unknown_drift": 0,
+        "mode": "READ_ONLY_NON_ATOMIC_RECHECK_BEFORE_APPROVED_WRITES"
+      },
+      "current_candidate_pin_check": "PENDING_EXACT_CANDIDATE_CI"
+    },
     "rehearsal": {
       "state": "PASS_HOSTED_49_FILE_SOURCE_28265661",
       "scope": "Disposable hosted runner only; exact historical Git blobs and target payload; 35 expected source writes, 11 match, 2 security observe only; first/mid/final exception rollback; protected synthetic sentinels; not real process-crash or owner cutover.",
@@ -1591,7 +1628,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_DYNAMIC_PUBLIC_SOURCE_CANDIDATE_PENDING_CI",
+    "target_scope_revision": "50_FILE_LANDING_PROVENANCE_CANDIDATE_PENDING_CI",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -1954,7 +1991,13 @@
         "qualification": "HOSTED_DISPOSABLE_LINUX_CANDIDATE_JOB_PENDING: official image observed digest, exact signed distro RPMs, restricted no-network renderer on pinned p83, existing host grid/OCR derivative comparison; full security and protected owner binding not assessed"
       }
     },
-    "current_candidate": "a246361008be75ea2c83833b3d45b24c0fafd96b",
+    "current_candidate": {
+      "state": "SOURCE_INTEGRATED_PENDING_CI",
+      "source": "a246361008be75ea2c83833b3d45b24c0fafd96b",
+      "scope": 50,
+      "owner_runtime": "NOT_ACCESSED",
+      "prior_qualified_head": "ef2293f4ee68ce32abc44538ff8873935512ce30"
+    },
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
       "delta_from_prior_target": [
