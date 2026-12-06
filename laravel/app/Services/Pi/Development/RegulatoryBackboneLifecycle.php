@@ -481,14 +481,31 @@ final class RegulatoryBackboneLifecycle
                     ];
                 }
             }
+            // Snapshot timestamps are audit metadata, not evidence changes.
+            // The dependency identity changes only when the selected group,
+            // temporal result or provision content changes.
+            $dependencies = array_map(static function (array $candidate): array {
+                unset($candidate['as_of']);
+                return $candidate;
+            }, $candidates);
+            usort($dependencies, static fn (array $a, array $b): int =>
+                strcmp($a['regulation_version_id'], $b['regulation_version_id']));
+            $requirementDependencies = array_map(static fn (array $row): string =>
+                json_encode($row, JSON_THROW_ON_ERROR), $requirements);
+            sort($requirementDependencies, SORT_STRING);
+            $fingerprint = strtoupper(hash('sha256', json_encode(
+                [$kind, $targetYear, $status, $dependencies, $requirementDependencies], JSON_THROW_ON_ERROR)));
             $groups[] = ['artifact' => $kind, 'status' => $status, 'versions' => $candidates,
-                'requirements' => $requirements, 'previous_year_substitution' => false];
+                'requirements' => $requirements, 'previous_year_substitution' => false,
+                'dependency_fingerprint' => $fingerprint];
         }
         return ['schema' => 'PI_ANNUAL_GUIDANCE_CONTEXT_V1', 'target_year' => $targetYear,
             'available_target_years' => array_values(array_unique(array_merge(...array_map(
                 static fn (array $v): array => $v['planning_years'] ?? $v['budget_years'] ?? [], $registry['regulation_versions'])))),
             'as_of' => $asOf->format('Y-m-d'), 'groups' => $groups, 'preliminary_draft_allowed' => true,
             'revalidation_token' => strtoupper(hash('sha256', json_encode([$targetYear, $asOf->format('Y-m-d'), $groups], JSON_THROW_ON_ERROR))),
+            'dependency_fingerprint' => strtoupper(hash('sha256', json_encode(
+                [$targetYear, array_column($groups, 'dependency_fingerprint', 'artifact')], JSON_THROW_ON_ERROR))),
             'coverage' => 'REGISTERED_SELECTED_GUIDANCE_ONLY_NOT_EXHAUSTIVE_DISCOVERY_OR_AMENDMENT_REVIEW',
             'legal_harmonization' => 'NOT_ASSESSED', 'numeric_comparison' => 'BLOCKED', 'production_admission' => 'DENIED'];
     }
