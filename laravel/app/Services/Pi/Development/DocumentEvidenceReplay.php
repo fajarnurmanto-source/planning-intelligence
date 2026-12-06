@@ -1010,7 +1010,7 @@ final class DocumentEvidenceReplay
                 // Shared capacity/busy prerequisites are not document defects.
                 // Wait without consuming its extraction attempt budget.
                 $shared=in_array($reason,['PI_ARCHIVE_CAPACITY_BUSY_HOLD','PI_ARCHIVE_CAPACITY_LIMIT_HOLD',
-                    'PI_ARCHIVE_VOLUME_HEADROOM_HOLD'],true);
+                    'PI_ARCHIVE_VOLUME_HEADROOM_HOLD','PI_ARCHIVE_INDEX_BUILD_PENDING'],true);
                 $retry=$shared||(in_array($reason,['PI_ARCHIVE_WORKER_TIMEOUT_HOLD',
                     'PI_RDI_EXPLICIT_EXTRACTOR_TIMEOUT_HOLD','PI_VISUAL_PROCESS_TIMEOUT_HOLD'],true)&&$attempt<3);
                 $saved=['attempts'=>$shared?$prior['attempts']:$attempt,
@@ -1447,7 +1447,31 @@ final class DocumentEvidenceReplay
      * No network, raw path, new tenant, external worker or implied admission.
      * Historical observations remain in discovery; this is not a full backfill.
      */
-    private function retainDiscoveredOriginalTick(string $root,string $tenant,array $retained,callable $reserve):array
+    /** Reuse an already retained exact version only when the independently
+     * verified new receipt has identical policy, source bytes and occurrence.
+     * Separate publisher occurrences or changed policy remain independent.
+     */
+    private function equivalentRetainedVersion(string $root,string $receipt,string $sha,array $expected,array $policy,
+        array $retainedBySha,\Illuminate\Filesystem\FilesystemAdapter $disk):?string
+    {
+        $candidates=$retainedBySha[strtoupper($sha)]??[];
+        if(!$candidates)return null;
+        // Preserve a hard bound on ambiguous duplicate lineage work.
+        if(count($candidates)>128)throw new RuntimeException('PI_ARCHIVE_RETENTION_DUPLICATE_SCOPE_HOLD');
+        foreach($candidates as $id){
+            $existing=$this->inspectDocument($root,$id);
+            if(($existing['source_sha256']??null)!==strtoupper($sha)||($existing['source_policy']??null)!==$policy)continue;
+            $verified=(new \App\Services\Pi\Discovery\PublicationCandidateCatalogue)->verifiedPublicOriginal($receipt,$disk);
+            $obs=json_decode($verified['observation_receipt'],true,64,JSON_THROW_ON_ERROR);
+            if($expected!==['seed_id'=>$obs['seed_id']??null,'item_id'=>$obs['item_id']??null,'sha256'=>$verified['sha256']]
+                ||$verified['source_policy']!==$existing['source_policy'])
+                throw new RuntimeException('PI_ARCHIVE_RETENTION_FRONTIER_BINDING_HOLD');
+            return $id;
+        }
+        return null;
+    }
+
+    private function retainDiscoveredOriginalTick(string $root,string $tenant,array $retained,array $retainedBySha,callable $reserve):array
     {
         if(config('pi.document_evidence.retention_auto_admit',false)!==true)return ['state'=>'DISABLED'];
         $configured=config('pi.document_evidence.retention_seeds');
@@ -1468,16 +1492,20 @@ final class DocumentEvidenceReplay
             foreach($state['items'] as $itemId=>$item){
                 if(($item['kind']??null)!=='DOCUMENT')continue;
                 $last=$item['last_success']??null;
-                if(!is_array($last)||($last['state']??null)!=='DOCUMENT_HASH_VERIFIED_QUARANTINE'
-                    ||($last['public_source_policy']['classification']??null)!=='PUBLIC_OFFICIAL_INTERNAL_USE')continue;
+                if(!is_array($last))continue;
+                $eligible=($last['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'
+                    &&($last['public_source_policy']['classification']??null)==='PUBLIC_OFFICIAL_INTERNAL_USE';
+                $historical=config('pi.document_evidence.retention_history_enabled',false)===true;
+                if(!$eligible&&!$historical)continue;
                 $receipt=$last['observation_receipt_path']??null;$sha=$last['sha256']??null;
+                if(!$eligible&&$receipt===null)continue;
                 if(!is_string($receipt)||!preg_match('~\Api/discovery/observations/([a-f0-9]{64})\.json\z~D',$receipt,$m)
                     ||!is_string($itemId)||!preg_match('/\A[a-f0-9]{64}\z/D',$itemId)
                     ||!is_string($sha)||!preg_match('/\A[a-f0-9]{64}\z/D',$sha)){
                     $queue[]=['seed_id'=>$seed,'state'=>'HOLD','reason'=>'PI_ARCHIVE_RETENTION_RECEIPT_SCOPE_HOLD'];continue;
                 }
-                if(config('pi.document_evidence.retention_history_enabled',false)===true)
-                    $historyHeads[$seed.'|'.$itemId]=['seed'=>$seed,'item'=>$itemId,'head'=>$receipt,'sha'=>$sha];
+                if($historical)$historyHeads[$seed.'|'.$itemId]=['seed'=>$seed,'item'=>$itemId,'head'=>$receipt,'sha'=>$sha];
+                if(!$eligible)continue;
                 if(isset($retained[$receipt])){
                     // Do not repeat retention based only on an unverified manifest.
                     try{$this->inspectDocument($root,$retained[$receipt]);}
@@ -1487,6 +1515,8 @@ final class DocumentEvidenceReplay
                     continue;
                 }
                 try{
+                    if($historical&&$this->equivalentRetainedVersion($root,$receipt,$sha,
+                        ['seed_id'=>$seed,'item_id'=>$itemId,'sha256'=>$sha],$last['public_source_policy'],$retainedBySha,$disk)!==null)continue;
                     $key=$this->continuationKey('retention',$tenant,$m[1]);
                     $retry=$this->continuationState($key);
                     if($retry['state']!=='READY'){
@@ -1502,7 +1532,7 @@ final class DocumentEvidenceReplay
             }
         }
         if($historyHeads){
-            $history=$this->retainHistoricalReceiptTick($root,$tenant,$historyHeads,$retained,$disk,$reserve);
+            $history=$this->retainHistoricalReceiptTick($root,$tenant,$historyHeads,$retained,$retainedBySha,$disk,$reserve);
             if(isset($history['action']))return $history+['latest_queue'=>$queue];
             $queue=array_merge($queue,$history['queue']);
         }
@@ -1515,7 +1545,7 @@ final class DocumentEvidenceReplay
      * operational, not evidence; original links and selected policy/hash are
      * independently verified. Lost/corrupt cursor fails closed, no admission.
      */
-    private function retainHistoricalReceiptTick(string $root,string $tenant,array $heads,array $retained,
+    private function retainHistoricalReceiptTick(string $root,string $tenant,array $heads,array $retained,array $retainedBySha,
         \Illuminate\Filesystem\FilesystemAdapter $disk,callable $reserve):array
     {
         $secret=config('app.key');$name='.retention-history.json';$path=$root.DIRECTORY_SEPARATOR.$name;
@@ -1545,12 +1575,12 @@ final class DocumentEvidenceReplay
         // Retain prior cursors for temporarily unobserved seed items; order
         // current chains by last service to avoid one long chain monopolizing.
         uksort($heads,static fn($a,$b)=>[($rows[$a]['last_service']??0),$a]<=>[($rows[$b]['last_service']??0),$b]);
-        $visited=0;
+        $visited=0;$sequence=max(array_column($rows,'last_service')?:[0]);
         foreach($heads as $key=>$h){
             $state=$rows[$key]??null;
             if(!is_array($state)||($state['head']??null)!==$h['head']){
                 $state=['head'=>$h['head'],'next'=>$h['head'],'sha'=>$h['sha'],'not_after'=>time(),
-                    'last_service'=>0,'observed_links'=>0,'holds'=>[],'versions'=>[]];
+                    'last_service'=>0,'observed_links'=>0,'holds'=>$state['holds']??[]];
             }
             if($state['next']===null){
                 if($state['holds'])$queue[]=['seed_id'=>$h['seed'],'state'=>'HOLD','reason'=>'PI_ARCHIVE_HISTORY_CHAIN_HAS_HOLDS','held_receipts'=>count($state['holds'])];
@@ -1558,29 +1588,21 @@ final class DocumentEvidenceReplay
             }
             if($visited>=16){$queue[]=['state'=>'COOLDOWN','reason'=>'PI_ARCHIVE_HISTORY_BOUNDED_SLICE_PENDING'];break;}
             $visited++;
-            $state['last_service']=max(time(),1+max(array_column($rows,'last_service')?:[0]));
+            $state['last_service']=++$sequence;
             try{
                 $link=$catalogue->verifiedHistoryLink($state['next'],$h['seed'],$h['item'],$state['sha'],$state['not_after'],$disk);
                 $receipt=$link['receipt'];$sha=$link['sha256'];
                 // Exact archived receipt remains verified before skipping.
                 if(isset($retained[$receipt])){
                     $this->inspectDocument($root,$retained[$receipt]);
-                    $state['versions'][$sha]=['receipt'=>$receipt,'bundle'=>$retained[$receipt]];
+                    unset($state['holds'][$receipt]);
                 }elseif($link['eligible']){
-                    $version=$state['versions'][$sha]??null;
-                    $reused=false;
-                    if(is_array($version)&&isset($retained[$version['receipt']])&&$retained[$version['receipt']]===$version['bundle']){
-                        $existing=$this->inspectDocument($root,$version['bundle']);
-                        // Same occurrence, same bytes, exact policy only. Verify
-                        // the historical source policy through the existing gate.
-                        if(($existing['source_policy']??null)===$link['policy']){
-                            $verified=$catalogue->verifiedPublicOriginal($receipt,$disk);
-                            $reused=$verified['source_policy']===$existing['source_policy']&&strtoupper($sha)===$existing['source_sha256'];
-                        }
-                    }
-                    if(!$reused){
+                    $expected=['seed_id'=>$h['seed'],'item_id'=>$h['item'],'sha256'=>$sha];
+                    $reused=$this->equivalentRetainedVersion($root,$receipt,$sha,$expected,$link['policy'],$retainedBySha,$disk);
+                    if($reused!==null)unset($state['holds'][$receipt]);
+                    else{
                         $retryKey=$this->continuationKey('retention',$tenant,basename($receipt,'.json'));
-                        $retry=$this->continuationState($retryKey);
+                        $out=[];$retry=$this->continuationState($retryKey);
                         if($retry['state']==='COOLDOWN'){
                             $rows[$key]=$state;$queue[]=['seed_id'=>$h['seed'],'state'=>'COOLDOWN','reason'=>$retry['reason']];continue;
                         }
@@ -1589,7 +1611,8 @@ final class DocumentEvidenceReplay
                                 ['seed_id'=>$h['seed'],'item_id'=>$h['item'],'sha256'=>$sha]));
                             // No cursor advancement before actual immutable commit.
                             if(($out['state']??null)==='TICK_OBSERVED'){
-                                $state['versions'][$sha]=['receipt'=>$receipt,'bundle'=>$out['checkpoint']['bundle_id']];
+                                unset($state['holds'][$receipt]);
+                                if($link['history_scope']==='LEGACY_CHECKPOINT_ONLY')$state['holds'][$receipt]='PI_ARCHIVE_HISTORY_LEGACY_GAP_HOLD';
                                 $state['next']=$link['previous'];$state['sha']=$link['prior_sha256'];$state['not_after']=$link['observed_at'];
                                 $state['observed_links']++;$rows[$key]=$state;$save();
                                 return $out+['action'=>'RETAIN_DISCOVERED_ORIGINAL','history'=>true,'seed_id'=>$h['seed'],'observation_receipt_path'=>$receipt,'queue'=>$queue];
@@ -1598,17 +1621,19 @@ final class DocumentEvidenceReplay
                         }
                         // Terminal/exhausted or missing completed result is an
                         // explicit unresolved receipt, never silently completed.
-                        $state['holds'][$receipt]=$retry['reason']??'PI_ARCHIVE_HISTORY_RETENTION_HOLD';
+                        $state['holds'][$receipt]=$out['reason']??$retry['reason']??'PI_ARCHIVE_HISTORY_RETENTION_HOLD';
                         $queue[]=['seed_id'=>$h['seed'],'state'=>'HOLD','reason'=>'PI_ARCHIVE_HISTORY_RETENTION_HOLD'];
                     }
                 }else{
                     $state['holds'][$receipt]='PI_ARCHIVE_HISTORY_POLICY_HOLD';
                     $queue[]=['seed_id'=>$h['seed'],'state'=>'HOLD','reason'=>'PI_ARCHIVE_HISTORY_POLICY_HOLD'];
                 }
-                if(count($state['holds'])>128||count($state['versions'])>256||$state['observed_links']>=10000)
+                if($link['history_scope']==='LEGACY_CHECKPOINT_ONLY')$state['holds'][$receipt]='PI_ARCHIVE_HISTORY_LEGACY_GAP_HOLD';
+                if(count($state['holds'])>128||$state['observed_links']>=10000)
                     throw new RuntimeException('PI_ARCHIVE_HISTORY_CHAIN_LIMIT_HOLD');
                 $state['next']=$link['previous'];$state['sha']=$link['prior_sha256'];$state['not_after']=$link['observed_at'];
                 $state['observed_links']++;$rows[$key]=$state;
+                if($state['holds'])$queue[]=['seed_id'=>$h['seed'],'state'=>'HOLD','reason'=>'PI_ARCHIVE_HISTORY_CHAIN_HAS_HOLDS','held_receipts'=>count($state['holds'])];
                 if($state['next']!==null)$queue[]=['seed_id'=>$h['seed'],'state'=>'COOLDOWN','reason'=>'PI_ARCHIVE_HISTORY_LINKS_REMAIN'];
             }catch(RuntimeException|\JsonException $e){
                 $rows[$key]=$state;
@@ -1712,7 +1737,7 @@ final class DocumentEvidenceReplay
                 }
                 // Existing ready qualification has priority. When it is idle,
                 // resume retained intake from successful discovery checkpoints.
-                $intake=$this->retainDiscoveredOriginalTick($root,$tenant,$retained,$reserve);
+                $intake=$this->retainDiscoveredOriginalTick($root,$tenant,$retained,$raw,$reserve);
                 if(isset($intake['action']))return $base+$intake+['qualification_queue'=>$observed];
                 $holds=array_filter($observed,static fn($v)=>$v['state']==='HOLD');
                 $waiting=array_filter($observed,static fn($v)=>$v['state']==='COOLDOWN');

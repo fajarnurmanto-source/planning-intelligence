@@ -247,7 +247,7 @@ final class PublicationCandidateCatalogue
     public function verifiedHistoryLink(string $path,string $seed,string $item,string $expectedSha,int $notAfter,\Illuminate\Filesystem\FilesystemAdapter $disk):array
     {
         if(!preg_match('~\Api/discovery/observations/([a-f0-9]{64})\.json\z~D',$path,$m)
-            ||!preg_match('/\A[a-f0-9-]{1,80}\z/D',$seed)||!preg_match('/\A[a-f0-9]{64}\z/D',$item)
+            ||!preg_match('/\A[a-z0-9-]{1,80}\z/D',$seed)||!preg_match('/\A[a-f0-9]{64}\z/D',$item)
             ||!preg_match('/\A[a-f0-9]{64}\z/D',$expectedSha)||!$disk->exists($path))
             throw new \RuntimeException('PUBLIC_HISTORY_PATH_HOLD');
         $raw=$disk->get($path);
@@ -259,6 +259,7 @@ final class PublicationCandidateCatalogue
             ||($r['seed_id']??null)!==$seed||($r['item_id']??null)!==$item||($r['kind']??null)!=='DOCUMENT'
             ||!is_string($url)||hash('sha256','DOCUMENT'."\0".$url)!==$item||!is_int($at)||$at<0||$at>$notAfter
             ||!is_array($v)||($v['sha256']??null)!==$expectedSha
+            ||($previous===null&&($r['previous_history_scope']??null)==='HASH_BOUND')
             ||($previous!==null&&(!is_string($previous)||$previous===$path||!preg_match('~\Api/discovery/observations/[a-f0-9]{64}\.json\z~D',$previous)
                 ||!is_string($prior)||!preg_match('/\A[a-f0-9]{64}\z/D',$prior)||($r['previous_history_scope']??null)!=='HASH_BOUND')))
             throw new \RuntimeException('PUBLIC_HISTORY_BINDING_HOLD');

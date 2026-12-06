@@ -127,7 +127,28 @@ try{
         throw new RuntimeException('QA_AUTOMATIC_QUALIFICATION_IDEMPOTENCE_HOLD');
     $out['automatic_qualification_cooldown']='CONTROLLED_INTERRUPTION_COOLDOWN_AND_RESUME_PASS';
     $out['automatic_qualification_replay']='ALREADY_QUALIFIED_NO_REPARSE';
-    config(['pi.document_evidence.qualification_scheduled'=>false]);
+    // Controlled refresh of the actual verified receipt; no new network
+    // transfer is claimed. A second observation of identical bytes/policy
+    // must not create another retained original or rerun the parser.
+    $frontierState=$frontier->load($disk,$seed);
+    $realItemId=$matches[0]['item_id'];$realItem=$frontierState['items'][$realItemId];
+    $realResult=$realItem['last_success'];
+    $newReceipt=(new \App\Services\Pi\Discovery\PublicationCandidateCatalogue)->persistObservation(
+        $seed,$realItemId,$realItem,$realResult,time(),$disk);
+    if($newReceipt===$obs)throw new RuntimeException('QA_HISTORY_REFRESH_RECEIPT_HOLD');
+    $realResult['observation_receipt_path']=$newReceipt;
+    $frontier->complete($frontierState,$realItemId,$realResult,time());$frontier->save($disk,$frontierState);
+    config(['pi.document_evidence.retention_history_enabled'=>true,'pi.document_evidence.archive_index_enabled'=>true]);
+    $beforeIds=glob($pilot.DIRECTORY_SEPARATOR.str_repeat('[A-F0-9]',64),GLOB_ONLYDIR);
+    $h1=$service->scheduledQualificationTick();$h2=$service->scheduledQualificationTick();
+    $afterIds=glob($pilot.DIRECTORY_SEPARATOR.str_repeat('[A-F0-9]',64),GLOB_ONLYDIR);
+    if($beforeIds!==$afterIds||($h1['state']??null)!=='QUEUE_WAITING'||($h2['state']??null)!=='QUEUE_IDLE'
+        ||!is_file($pilot.DIRECTORY_SEPARATOR.'.retention-history.json'))
+        throw new RuntimeException('QA_HISTORY_SAME_VERSION_CONTINUITY_HOLD');
+    $out['controlled_history_refresh']=['state'=>'PASS_SAME_REAL_BYTES_POLICY_NO_DUPLICATE_RETENTION',
+        'original_receipt'=>$obs,'controlled_refresh_receipt'=>$newReceipt,'actual_network_refresh'=>false,
+        'archive_bundle_count'=>count($afterIds),'history_tick_states'=>[$h1['state'],$h2['state']]];
+    config(['pi.document_evidence.qualification_scheduled'=>false,'pi.document_evidence.retention_history_enabled'=>false]);
     $q=$with($root.'/archive',fn($reserve)=>$service->copyDocument($pilot,$root.'/archive',$qualifiedId,$reserve));
     $id=$q['bundle_id'];$out['qualified_bundle_id']=$id;$out['qualification']=$q['qualification'];
     // A real additional bounded ClamAV scan on these same retained bytes.
