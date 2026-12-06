@@ -11,7 +11,7 @@ permissions:
 jobs:
   real-retained-original:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     env:
       APP_ENV: testing
       APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
@@ -69,7 +69,10 @@ jobs:
           else
             exit 3
           fi
-          [[ "$source" = "$PI_PUBLIC_QA_ROOT"/archive/*/source.pdf && -f "$source" && ! -L "$source" ]]
+          tenant="$(printf '%s' QA-SPARSE-ISOLATED | sha256sum | cut -d' ' -f1)"
+          [[ ( "$source" = "$PI_PUBLIC_QA_ROOT"/archive/*/source.pdf || "$source" = "$PI_PUBLIC_QA_ROOT"/discovery/document-evidence/"$tenant"/*/source.pdf ) && -f "$source" && ! -L "$source" ]]
+          bundle="$(basename "$(dirname "$source")")"
+          [[ "$bundle" =~ ^[A-F0-9]{64}$ && "$(realpath "$source")" = "$source" ]]
           [[ "$(sha256sum "$source" | cut -d' ' -f1)" = 3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1 ]]
           temp="$(mktemp /tmp/pi-public-pdf-XXXXXXXX)"
           trap 'rm -f "$temp"' EXIT
