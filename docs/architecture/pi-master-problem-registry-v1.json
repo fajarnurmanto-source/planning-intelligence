@@ -2793,7 +2793,7 @@
         "existing_mechanism": "SecurePublicationHttp / PublicationFrontier / OfficialSourceRegistry / PublicationDiscoveryService",
         "required_behavior": "Bounded retry/cooldown, admissible alternate source, immutable receipt, resume from frontier; restricted source stays held.",
         "state": "PARTIAL_REAL_SCOPED",
-        "evidence": "Real Tapteng transfer timeout and Yogyakarta alternate success in hosted QA; managed corpus47619932606 separate failure.",
+        "evidence": "Real Tapteng transfer timeout and Yogyakarta alternate success in hosted QA; managed corpus47619932606 separate failure.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.",
         "remaining": "Prove ordinary scheduler autonomously chooses alternatives/continues unaffected jobs and resumes after cooldown; QA sample fallback is not runtime proof."
       },
       {
@@ -2807,7 +2807,7 @@
         "existing_mechanism": "PublicationCandidateCatalogue / PublicSourcePolicy / PublicationFrontier",
         "required_behavior": "Version and occurrence verification, retain prior evidence, refresh or alternate, no silent replacement.",
         "state": "PARTIAL",
-        "evidence": "Jateng source HOLD47624569136 then durable replay47628399645 PASS; dynamic official lineage and immutable receipts qualified.",
+        "evidence": "Jateng source HOLD47624569136 then durable replay47628399645 PASS; dynamic official lineage and immutable receipts qualified.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.",
         "remaining": "Prove runtime change handling, truthful coverage and continued independent jobs without assistant."
       },
       {
@@ -2821,8 +2821,8 @@
         "existing_mechanism": "FullDocumentInventory / DocumentEvidenceReplay::advanceNativeWindow / scheduledNativeWindowTick",
         "required_behavior": "Retain source, bounded prefix and exact contiguous physical windows, resume and hash verification.",
         "state": "HOSTED_REAL_SCOPED_PASS",
-        "evidence": "47629090397 native1–60; 47632214703 isolated scheduled61–80.",
-        "remaining": "Prove automatic acquisition-to-qualification and native job admission beyond explicitly configured pilot, scan renewal and owner runtime. New scheduler qualifies retained originals and auto-admits native prefixes; controlled interruption/real replay QA pending. Discovery-to-retention, fresh scan renewal and actual owner recurrence not established.",
+        "evidence": "47629090397 native1–60; 47632214703 isolated scheduled61–80.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.",
+        "remaining": "Verify actual receipt-to-retention-to-qualification run; native checkpoint recovery recurrence/exhaustion, scan renewal and owner runtime remain open.",
         "current_source_change": "dce1a985bd85355f8ec42a2e58e61c14d356cc52",
         "current_source_state": "AUTOMATIC_RETAINED_QUALIFICATION_AND_NATIVE_AUTO_ADMISSION_IMPLEMENTED_PENDING_CI"
       },
@@ -2838,7 +2838,7 @@
         "existing_mechanism": "UniversalNativeDocumentAcquisition::sparsePagePlan / DocumentEvidenceReplay::resumeRetainedSparseRecovery / scheduledSparseTick",
         "required_behavior": "Bounded OCR candidates, separate native/visual evidence, quality holds, immutable checkpoints.",
         "state": "PARTIAL_REAL_SCOPED",
-        "evidence": "47622263433 actual Tapteng pages3–6; OCR candidates not universal transcription accuracy.",
+        "evidence": "47622263433 actual Tapteng pages3–6; OCR candidates not universal transcription accuracy.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.",
         "remaining": "Actual scheduler/auto-admission and review of held OCR pages still required. Large native prefix track does not qualify sparse scheduler. New scheduler qualifies retained originals and auto-admits native prefixes; controlled interruption/real replay QA pending. Discovery-to-retention, fresh scan renewal and actual owner recurrence not established.",
         "current_source_change": "dce1a985bd85355f8ec42a2e58e61c14d356cc52",
         "current_source_state": "AUTOMATIC_RETAINED_QUALIFICATION_AND_NATIVE_AUTO_ADMISSION_IMPLEMENTED_PENDING_CI"
@@ -2854,7 +2854,7 @@
         "existing_mechanism": "DocumentEvidenceReplay::retainedSparseHead / advanceRetainedSparseRecovery / advanceNativeWindow",
         "required_behavior": "Resolve verified successor, no duplicate work, capacity lock, fail closed on fork/gap/tamper.",
         "state": "PARTIAL_REAL_SCOPED",
-        "evidence": "47629090397 native stale/gap/tamper PASS; sparse stale replay actual not reached in later external qualification.",
+        "evidence": "47629090397 native stale/gap/tamper PASS; sparse stale replay actual not reached in later external qualification.; continuation regression47642137093 SUCCESS; discovery frontier retention bridge 435a358c source and real QA candidate pending qualification.",
         "remaining": "Prove sparse restart/replay and ordinary scheduled restart, safe recovery of interrupted publication and bounded stale scan renewal. New scheduler qualifies retained originals and auto-admits native prefixes; controlled interruption/real replay QA pending. Discovery-to-retention, fresh scan renewal and actual owner recurrence not established.",
         "current_source_change": "dce1a985bd85355f8ec42a2e58e61c14d356cc52",
         "current_source_state": "AUTOMATIC_RETAINED_QUALIFICATION_AND_NATIVE_AUTO_ADMISSION_IMPLEMENTED_PENDING_CI"
@@ -2992,6 +2992,13 @@
         "evidence": "Historical PI-APR ledger, real and simulated frontend controls; future object integration not accepted.",
         "remaining": "Prove same failure class through authorized user journey and object refresh; developer UI fix is not autonomous runtime proof."
       }
-    ]
+    ],
+    "latest_source_checkpoint": {
+      "source": "472eabcc74a51b3c986f756cdd6e8686c33d6750",
+      "retention_qa_run": 47645013469,
+      "regression_run": 47645054102,
+      "state": "SOURCE_IMPLEMENTED_PENDING_CI",
+      "owner_runtime": "NOT_RUN"
+    }
   }
 }
