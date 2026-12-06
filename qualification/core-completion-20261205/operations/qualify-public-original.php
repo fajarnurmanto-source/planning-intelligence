@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+use App\Services\Pi\Discovery\PublicationDiscoveryService;
+use App\Services\Pi\Discovery\PublicationFrontier;
+use App\Services\Pi\Development\DocumentEvidenceReplay;
+use Illuminate\Support\Facades\Storage;
+require dirname(__DIR__,3).'/laravel/vendor/autoload.php';
+$app=require dirname(__DIR__,3).'/laravel/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if(getenv('GITHUB_ACTIONS')!=='true'||PHP_OS_FAMILY!=='Linux'||!app()->environment('testing')
+    ||config('pi_discovery.scheduled'))throw new RuntimeException('ISOLATED_QA_REQUIRED');
+$root=getenv('PI_PUBLIC_QA_ROOT');
+if(!is_string($root)||!is_dir($root)||is_link($root)||realpath($root)!==$root
+    ||!str_starts_with($root,sys_get_temp_dir().DIRECTORY_SEPARATOR))throw new RuntimeException('QA_ROOT_HOLD');
+$receiptFile=getenv('PI_PUBLIC_QA_RECEIPT');
+if(!is_string($receiptFile)||dirname($receiptFile)!==$root)throw new RuntimeException('QA_RECEIPT_PATH_HOLD');
+$sha='3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1';
+$url='https://tapteng.go.id/ipkd/v1/download/26';$seed='tapteng-apbd-pair';
+$out=['schema'=>'PI_REAL_OFFICIAL_RETAINED_WORKER_QA_V1','source_sha256'=>$sha,'source_url'=>$url,
+    'source_seed'=>$seed,'production_admission'=>'DENIED','numeric_admission'=>0,'owner_runtime'=>'NOT_RUN','state'=>'HOLD'];
+try{
+    foreach(['discovery','archive','backup','restore'] as $name)
+        if(!mkdir($root.'/'.$name,0700))throw new RuntimeException('QA_NAMESPACE_HOLD');
+    config(['filesystems.disks.local.root'=>$root.'/discovery','cache.default'=>'array','queue.default'=>'sync']);
+    Storage::forgetDisk('local');$disk=Storage::disk('local');
+    $discovery=app(PublicationDiscoveryService::class);$frontier=app(PublicationFrontier::class);
+    $first=$discovery->run($seed,false,1);
+    $out['index_attempts']=$first['attempts'];$state=$frontier->load($disk,$seed);$found=false;
+    foreach($state['items'] as &$item){
+        if($item['kind']==='DOCUMENT'&&$item['url']===$url&&$item['status']==='PENDING'&&$item['next_at']<=time()){$found=true;continue;}
+        if($item['status']==='PENDING')$item['next_at']=time()+86400;
+    }unset($item);
+    if(!$found)throw new RuntimeException('QA_SELECTED_OFFICIAL_LINK_HOLD');
+    $frontier->save($disk,$state);
+    $run=$discovery->run($seed,true,1);$out['downloads']=$run['downloads'];
+    $matches=array_values(array_filter($run['downloads'],static fn($d)=>($d['state']??null)==='DOCUMENT_HASH_VERIFIED_QUARANTINE'
+        &&($d['sha256']??null)===$sha&&($d['final_url']??null)===$url
+        &&($d['public_source_policy']['classification']??null)==='PUBLIC_OFFICIAL_INTERNAL_USE'));
+    if(count($matches)!==1)throw new RuntimeException('QA_SELECTED_PUBLIC_SOURCE_POLICY_HOLD');
+    $obs=$matches[0]['observation_receipt_path'];$service=new DocumentEvidenceReplay;
+    $with=static fn(string $dir,callable $op)=>$service->withArchiveCapacity($dir,134217728,80,0,$op);
+    $a=$with($root.'/archive',fn($reserve)=>$service->archiveRetainedPublicOriginal($root.'/archive',$obs,$disk,$reserve));
+    $parent=$a['bundle_id'];$out['parent_bundle_id']=$parent;
+    $again=$with($root.'/archive',fn($reserve)=>$service->archiveRetainedPublicOriginal($root.'/archive',$obs,$disk,$reserve));
+    if($again['bundle_id']!==$parent||$a['download_authorized']!==false)throw new RuntimeException('QA_RETENTION_IDEMPOTENCE_HOLD');
+    $bindings=[];
+    foreach(['PI_QA_SCANNER','PI_QA_PDFINFO','PI_QA_EXTRACTOR'] as $key){
+        $p=getenv($key);if(!is_string($p)||!is_file($p)||realpath($p)!==$p)throw new RuntimeException('QA_WORKER_BINDING_HOLD');
+        $bindings[]=$p;$bindings[]=strtoupper(hash_file('sha256',$p));
+    }
+    $q=$with($root.'/archive',fn($reserve)=>$service->qualifyRetainedPublicOriginal($root.'/archive',$parent,...[...$bindings,$reserve]));
+    $id=$q['bundle_id'];$out['qualified_bundle_id']=$id;$out['qualification']=$q['qualification'];
+    if($q['qualification']['candidate_fragment_count']<1||$q['qualification']['physical_pages']<2
+        ||$q['fragment_count']!==0||$q['download_authorized']!==false||$q['extraction_authorized']!==false
+        ||$q['qualification']['parent_bundle_id']!==$parent||$id===$parent)
+        throw new RuntimeException('QA_QUALIFICATION_SCOPE_HOLD');
+    $b=$with($root.'/backup',fn($reserve)=>$service->copyDocument($root.'/archive',$root.'/backup',$id,$reserve));
+    $c=$with($root.'/restore',fn($reserve)=>$service->copyDocument($root.'/backup',$root.'/restore',$id,$reserve));
+    if($b['bundle_id']!==$id||$c['bundle_id']!==$id||$c['qualification']!==$q['qualification']
+        ||hash_file('sha256',$root.'/restore/'.$id.'/source.pdf')!==$sha)
+        throw new RuntimeException('QA_QUALIFICATION_RESTORE_HOLD');
+    $tamper=$root.'/restore/'.$id.'/bundle.json';
+    file_put_contents($tamper,file_get_contents($tamper).' ');
+    try{$service->inspectDocument($root.'/restore',$id);throw new RuntimeException('QA_TAMPER_NOT_HELD');}
+    catch(RuntimeException $e){if($e->getMessage()!=='PI_ARCHIVE_HASH_HOLD')throw $e;}
+    $out+=['retention_idempotence'=>'PASS','original_sha'=>'MATCH','logical_restore'=>'PASS','tamper'=>'HOLD',
+        'network_after_acquisition'=>false,'independent_physical_dr'=>'NOT_ASSESSED'];
+    $out['state']='PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE';
+}catch(Throwable $e){
+    $out['reason']=preg_match('/\A[A-Z0-9_]+\z/D',$e->getMessage())?$e->getMessage():'UNCLASSIFIED_QUALIFICATION_HOLD';
+    $out['exception_class']=get_class($e);
+}finally{
+    $bytes=json_encode($out,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n";
+    if(file_put_contents($receiptFile,$bytes,LOCK_EX)!==strlen($bytes))throw new RuntimeException('QA_RECEIPT_WRITE_HOLD');
+    echo $bytes;
+}
+exit($out['state']==='PASS_BOUNDED_REAL_RETAIN_SCAN_NATIVE_CANDIDATE'?0:3);

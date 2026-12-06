@@ -1,0 +1,94 @@
+name: PI retained official original worker qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-public-original-worker-qualification.yml'
+      - 'qualification/core-completion-20261205/operations/qualify-public-original.php'
+permissions:
+  contents: read
+jobs:
+  real-retained-original:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      PI_DISCOVERY_ENABLED: 'true'
+      PI_DISCOVERY_SCHEDULED: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependency install
+        run: |
+          composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          mkdir -p laravel/bootstrap/cache laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views laravel/storage/logs
+      - name: Existing maintained signed renderer and official signature scanner
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam.service || true
+          timeout 240 sudo freshclam --stdout
+          docker pull --platform linux/amd64 openeuler/openeuler:24.03-lts-sp4
+          base=$(docker image inspect --format '{{index .RepoDigests 0}}' openeuler/openeuler:24.03-lts-sp4)
+          [[ "$base" =~ ^openeuler/openeuler@sha256:[a-f0-9]{64}$ ]]
+          sed 's|https://repo.openeuler.org|https://repo.huaweicloud.com/openeuler|g' qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile > "$RUNNER_TEMP/pi-public.Dockerfile"
+          timeout 420s docker build --platform linux/amd64 --build-arg "BASE=$base" -f "$RUNNER_TEMP/pi-public.Dockerfile" -t pi-public:qa qualification/core-completion-20261205/renderer-evaluation
+          echo "PI_PUBLIC_IMAGE=$(docker image inspect --format '{{.Id}}' pi-public:qa)" >> "$GITHUB_ENV"
+      - name: Real receipt-bound retention and restricted native worker
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d /tmp/pi-public-XXXXXXXX)"
+          echo "PI_PUBLIC_QA_ROOT=$root" >> "$GITHUB_ENV"
+          export PI_PUBLIC_QA_ROOT="$root"
+          export PI_PUBLIC_QA_RECEIPT="$root/qualification.json"
+          export PI_QA_SCANNER="$(realpath "$(command -v clamscan)")"
+          bin="$root/bin"
+          mkdir "$bin"
+          cat > "$bin/worker" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          [[ "$PI_PUBLIC_IMAGE" =~ ^sha256:[a-f0-9]{64}$ ]]
+          tool="$(basename "$0")"
+          if [[ "$tool" = pdfinfo && "$#" = 1 ]]; then
+            source="$1"
+          elif [[ "$tool" = pdftotext && "$#" = 5 && "$1" = -layout && "$2" = -enc && "$3" = UTF-8 && "$5" = - ]]; then
+            source="$4"
+          else
+            exit 3
+          fi
+          [[ "$source" = "$PI_PUBLIC_QA_ROOT"/archive/*/source.pdf && -f "$source" && ! -L "$source" ]]
+          [[ "$(sha256sum "$source" | cut -d' ' -f1)" = 3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1 ]]
+          temp="$(mktemp /tmp/pi-public-pdf-XXXXXXXX)"
+          trap 'rm -f "$temp"' EXIT
+          cp -- "$source" "$temp"
+          chmod 0444 "$temp"
+          [[ "$(sha256sum "$temp" | cut -d' ' -f1)" = 3f134a562ee169ba8d8290f9cca2843a10c30cb582da3a08bfd313a29002eeb1 ]]
+          args=(--rm --pull=never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 64 --memory 512m --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m --mount "type=bind,src=$temp,dst=/input.pdf,readonly" "$PI_PUBLIC_IMAGE")
+          if [[ "$tool" = pdfinfo ]]; then
+            docker run "${args[@]}" pdfinfo /input.pdf
+          else
+            docker run "${args[@]}" pdftotext -layout -enc UTF-8 /input.pdf -
+          fi
+          SH
+          cp "$bin/worker" "$bin/pdfinfo"
+          cp "$bin/worker" "$bin/pdftotext"
+          chmod 755 "$bin/pdfinfo" "$bin/pdftotext"
+          export PI_QA_PDFINFO="$bin/pdfinfo"
+          export PI_QA_EXTRACTOR="$bin/pdftotext"
+          php -d memory_limit=768M qualification/core-completion-20261205/operations/qualify-public-original.php
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pi-public-original-worker-receipt
+          path: ${{ env.PI_PUBLIC_QA_ROOT }}/qualification.json
+          retention-days: 7
+          if-no-files-found: warn
