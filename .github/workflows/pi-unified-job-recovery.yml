@@ -2,7 +2,10 @@ name: PI PDF job inventory and recovery regression
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
-    paths: ['.github/workflows/pi-unified-job-recovery.yml']
+    paths:
+      - '.github/workflows/pi-unified-job-recovery.yml'
+      - 'laravel/tests/Feature/UnifiedPdfJobRecoveryTest.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfJob.php'
 permissions:
   contents: read
 jobs:
