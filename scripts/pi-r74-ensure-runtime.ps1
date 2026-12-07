@@ -123,7 +123,22 @@ try {
     $stderr = Join-Path $logDir ('r74-' + $token + '.err.log')
     # Absolute artisan path links the PHP process chain back to app root.
     $artisan = Join-Path $Root 'artisan'
-    $args = @($artisan,'serve','--host=127.0.0.1',('--port=' + $Port))
+    # PI-local PHP upload profile; do not edit the shared Herd PHP ini.
+    $iniDir = Join-Path $PSScriptRoot 'PI-PHP-INI'
+    if (-not (Test-Path -LiteralPath $iniDir -PathType Container)) {
+        New-Item -ItemType Directory -Path $iniDir -Force | Out-Null
+    }
+    $ini = Join-Path $iniDir '99-pi-document-upload.ini'
+    $profile = "upload_max_filesize=20M`r`npost_max_size=32M`r`n"
+    if (-not (Test-Path -LiteralPath $ini)) {
+        [IO.File]::WriteAllText($ini,$profile,[Text.Encoding]::ASCII)
+    }
+    elseif ([IO.File]::ReadAllText($ini) -cne $profile) {
+        throw 'PI_UPLOAD_PROFILE_DRIFT_HOLD'
+    }
+    $env:PHP_INI_SCAN_DIR = [string]$env:PHP_INI_SCAN_DIR + ';' + $iniDir
+    # Retain the process-scoped INI environment in Laravel's server child.
+    $args = @($artisan,'serve','--no-reload','--host=127.0.0.1',('--port=' + $Port))
     $process = Start-Process -FilePath $PhpExe -ArgumentList $args -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     for ($i=0; $i -lt 60; $i++) {
         Start-Sleep -Milliseconds 500
