@@ -13,20 +13,9 @@ final class PublicationIdentityHints
     private function isHeldUnifiedCell(array $catalogue,array $record):bool
     {
         if(($record['kind']??null)!=='pdf_engine_unverified_cell')return false;
-        if(($catalogue['coverage']['scope']??null)!=='UNIFIED_PDF_ENGINE'
-            ||!preg_match('~\Apdf#page=([1-9]\d*)/block=([1-9]\d*)/engine-cell=([1-9]\d*)\z~D',$record['locator'],$m)
-            ||($record['metadata']['page']??null)!==(int)$m[1]
-            ||($record['metadata']['engine_cell_index']??null)!==(int)$m[3]
-            ||($record['metadata']['structure_state']??null)!=='STRUCTURE_REVIEW_REQUIRED'
-            ||($record['metadata']['table_locator']??null)!=='pdf#page='.$m[1].'/block='.$m[2])
+        if(!\App\Services\Pi\Development\UnifiedPdfEvidence::isHeldCell($catalogue,$record))
             throw new \RuntimeException('IDENTITY_LOCATOR_HOLD');
-        foreach($catalogue['coverage']['table_holds']??[] as $hold){
-            if(($hold['locator']??null)===$record['metadata']['table_locator']
-                &&($hold['page']??null)===(int)$m[1]
-                &&($hold['state']??null)==='STRUCTURE_REVIEW_REQUIRED'
-                &&is_int($hold['reported_cells']??null)&&(int)$m[3]<=$hold['reported_cells'])return true;
-        }
-        throw new \RuntimeException('IDENTITY_LOCATOR_HOLD');
+        return true;
     }
 
     public function fromCatalogue(array $catalogue,string $expectedSha):array
