@@ -25,7 +25,7 @@ final class UnifiedPdfEvidence
         }
     }
 
-    public function observations(string $id,string $path,string $sha,int $physicalPages,array $selected=[]):array
+    public function observations(string $id,string $path,string $sha,int $physicalPages,array $selected=[],?callable $progress=null):array
     {
         $script=base_path('scripts/pi-unified-pdf.py');
         $python=getenv('PI_UNIFIED_PYTHON')?:'python';
@@ -35,10 +35,10 @@ final class UnifiedPdfEvidence
             $args=[$python,$script,$path,$out];
             if($selected)$args=array_merge($args,['--pages'],array_map('strval',$selected));
             $p=new Process($args,base_path(),null,null,1800);
-            if(getenv('PI_UNIFIED_DIAGNOSTICS')==='true'){
+            if($progress!==null||getenv('PI_UNIFIED_DIAGNOSTICS')==='true'){
                 // Only adapter timing/page-count markers, never engine text or PDF data.
                 $pending='';
-                $p->mustRun(static function(string $type,string $chunk)use(&$pending):void{
+                $p->mustRun(static function(string $type,string $chunk)use(&$pending,$progress):void{
                     if($type!==Process::OUT)return;
                     $pending.=$chunk;
                     $lines=explode("\n",$pending);$pending=array_pop($lines);
@@ -47,7 +47,8 @@ final class UnifiedPdfEvidence
                         if(strlen($line)>32768||!preg_match('/\A(PI_PDF_ROUTE|PI_PDF_GROUP_START|PI_PDF_GROUP_DONE)=(.+)\z/D',trim($line),$m))continue;
                         $data=json_decode($m[2],true,16);
                         if(!is_array($data))continue;
-                        \Illuminate\Support\Facades\Log::info($m[1],['observation'=>$data]);
+                        if(getenv('PI_UNIFIED_DIAGNOSTICS')==='true')\Illuminate\Support\Facades\Log::info($m[1],['observation'=>$data]);
+                        if($progress!==null)$progress($m[1],$data);
                     }
                 });
             }else{$p->disableOutput();$p->mustRun();}
