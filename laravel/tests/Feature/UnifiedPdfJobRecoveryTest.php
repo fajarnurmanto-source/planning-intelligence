@@ -77,6 +77,38 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         $this->getJson('/api/document-evidence/pdf-jobs')->assertForbidden();
     }
 
+    public function test_adaptive_checkpoints_preserve_contiguous_scope_and_finalize():void
+    {
+        [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
+        $reserve=static function(int $bytes):void{};
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=true');
+            $s=$job->start($root,$source,'QA-ADAPTIVE',$sha,9,$reserve);
+            $id=$s['job_id'];$dir=$root.'/.pdf-job-'.$id;
+            self::assertSame('ADAPTIVE_V1',json_decode(file_get_contents($dir.'/job.json'),true)['batch_policy']);
+            // Prepared observations are controlled fixtures, not engine inference.
+            foreach([[1,3],[4,4],[5,9]] as [$start,$end]){
+                $nums=range(max(1,$start-1),$end);$pages=[];
+                foreach($nums as $n)$pages[]=['page'=>$n,'engine'=>'mineru','blocks'=>[
+                    ['kind'=>'text','bbox'=>[0,0,10,10],'coordinate_space'=>'NORMALIZED_PAGE','text'=>'Adaptive fixture '.$n]
+                ]];
+                $b=['schema'=>'PI_UNIFIED_PDF_V1','source_sha256'=>$sha,'physical_pages'=>9,'selected_pages'=>$nums,
+                    'pages'=>$pages,'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]];
+                $r=$job->advance($root,$id,$reserve,$b);
+                self::assertSame($end,$r['completed_pages']);
+                self::assertSame(range($start,$end),json_decode(file_get_contents($dir.'/batch-'.$start.'.json'),true)['selected_pages']);
+            }
+            self::assertSame('READY_TO_ARCHIVE',$job->state($root,$id)['state']);
+            $r=$job->advance($root,$id,$reserve);
+            self::assertSame(range(1,9),$r['unified_pdf']['coverage']['selected_pages']);
+            self::assertSame('RETAINED_OBSERVATION_REPLAY_MATCH',(new DocumentEvidenceReplay)->inspectDocument($root,$r['bundle_id'],true)['state']);
+            self::assertSame($r['bundle_id'],$job->advance($root,$id,$reserve)['bundle_id']);
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=false');
+            self::assertSame($id,$job->start($root,$source,'QA-ADAPTIVE',$sha,9,$reserve)['job_id']);
+        }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
+    }
+
     public function test_interrupted_completion_reuses_same_published_archive_without_inference():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
