@@ -12,9 +12,9 @@ def main():
     assert os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("APP_ENV")=="testing"
     src,_,_=j.obtain("planning");f=ROOT/"worker-sample.pdf"
     with fitz.open(src) as doc,fitz.open() as d:
-        d.insert_pdf(doc,from_page=73,to_page=83);d.save(f)
+        d.insert_pdf(doc,from_page=69,to_page=83);d.save(f)
     pin=j.sha(f.read_bytes());s=requests.Session()
-    total=11;windows=[];start=1
+    total=15;windows=[];start=1
     while start<=total:
         plan=json.loads(subprocess.check_output([sys.executable,"laravel/scripts/pi-pdf-window.py",str(f),str(start)]));end=plan["pages"][-1];windows.append(end);start=end+1
     assert len(windows)>1 and windows[0]!=8,windows
