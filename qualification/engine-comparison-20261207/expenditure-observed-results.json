@@ -1,0 +1,941 @@
+{
+  "schema": "PI_ENGINE_EXPENDITURE_OBSERVATION_V1",
+  "source": "a5efc17af7d86a4753a19a79a688f8034a71bf47",
+  "scope": "APBD original SHA pinned; physical311–312; 18 selected account-value-subactivity triples, two cross-page carryover; evaluator retains preceding subactivity in emitted ordered rows, not engine-generated government relations",
+  "runs": [
+    {
+      "id": 47811738826,
+      "jobs": [
+        {
+          "id": 146603610732,
+          "name": "compare (pymupdf, apbd)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611022,
+          "name": "compare (paddle-vl, nomenclature)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 146603611253,
+          "name": "compare (mineru, nomenclature)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611272,
+          "name": "compare (docling, apbd)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611274,
+          "name": "compare (paddle-vl, apbd)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 146603611311,
+          "name": "compare (pymupdf, scan)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611325,
+          "name": "compare (mineru, apbd)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611326,
+          "name": "compare (mineru, scan)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611336,
+          "name": "compare (paddle-vl, scan)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 146603611418,
+          "name": "compare (docling, nomenclature)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611420,
+          "name": "compare (docling, scan)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611771,
+          "name": "compare (pymupdf, nomenclature)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 47813160859,
+      "jobs": [
+        {
+          "id": 146609790873,
+          "name": "compare (mineru)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 146609792942,
+          "name": "compare (pymupdf)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146609871943,
+          "name": "compare (docling)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "run": 47811738826,
+      "job": 146603611326,
+      "engine": "mineru",
+      "case": "scan",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "3EE20D0F794E0D6FB496580C0CB33EEE57BBE7868555C2684B1963BF083566A3",
+        "url": "https://e-gov.gunungkidulkab.go.id/uploads/2026/137_kecamatan%20rongkop/69cb7e50bc0d7Laporan_Kinerja.pdf",
+        "pages": [
+          {
+            "page": 63,
+            "native_chars": 0,
+            "images": 1
+          }
+        ],
+        "sample_sha256": "423F1DBFB3373A8034971056C49B30EAFBAB0A4C57831CA88681E547CB87A72B"
+      },
+      "seconds": 353.92,
+      "score": {
+        "matched": 6,
+        "expected": 6,
+        "details": [
+          {
+            "code": "1.1",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.2",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.3",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.4",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.5",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.6",
+            "matched": true,
+            "occurrences": 1
+          }
+        ],
+        "table_shapes": [
+          [
+            10,
+            5,
+            46
+          ]
+        ]
+      }
+    },
+    {
+      "run": 47813160859,
+      "job": 146609792942,
+      "engine": "pymupdf",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "32C9CAD02B2AE49DCE72DBF851C59C2E97451410D1731303885F7BE835B064D9",
+        "url": "https://jdih.kukarkab.go.id/storage/Peraturan/2026-02/19/2025pb6402051.pdf",
+        "pages": [
+          {
+            "page": 311,
+            "native_chars": 2397,
+            "images": 1
+          },
+          {
+            "page": 312,
+            "native_chars": 2290,
+            "images": 1
+          }
+        ],
+        "sample_sha256": "ED048EE2B065D9B422EBB8A61DAE6905BD91105B82371FF927B6314108EA68E7"
+      },
+      "seconds": 1.63,
+      "table_output": {
+        "expected": 18,
+        "account_amount_matches": 18,
+        "subactivity_account_amount_matches": 18,
+        "cross_page_expected": 2,
+        "cross_page_matches": 2,
+        "observed_subactivities": [
+          "1.05.01.2.06.0002",
+          "1.05.01.2.06.0003",
+          "1.05.01.2.06.0004",
+          "1.05.01.2.06.0005",
+          "1.05.01.2.06.0007",
+          "1.05.01.2.06.0009",
+          "1.05.01.2.06.0010",
+          "1.05.01.2.06.0011"
+        ],
+        "details": [
+          {
+            "subactivity": "1.05.01.2.06.0002",
+            "account": "5.1.02.01.001.00024",
+            "amount": "756741",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0002",
+            "account": "5.1.02.01.001.00025",
+            "amount": "9428497",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0002",
+            "account": "5.1.02.01.001.00026",
+            "amount": "4814762",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0003",
+            "account": "5.1.02.01.001.00026",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0003",
+            "account": "5.1.02.01.001.00036",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.01.001.00026",
+            "amount": "225340",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.01.001.00043",
+            "amount": "17890260",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.01.001.00052",
+            "amount": "78854400",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.02.001.00080",
+            "amount": "3030000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0005",
+            "account": "5.1.02.01.001.00025",
+            "amount": "42477050",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0005",
+            "account": "5.1.02.01.001.00026",
+            "amount": "45900",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0007",
+            "account": "5.1.02.01.001.00026",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0007",
+            "account": "5.1.02.01.001.00053",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0009",
+            "account": "5.1.02.01.001.00026",
+            "amount": "98000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0009",
+            "account": "5.1.02.04.001.00001",
+            "amount": "123640000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0009",
+            "account": "5.1.02.04.001.00003",
+            "amount": "86350000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0010",
+            "account": "5.1.02.01.001.00026",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0011",
+            "account": "5.1.02.01.001.00024",
+            "amount": "253600",
+            "match": true
+          }
+        ],
+        "observed_rows": [
+          [
+            null,
+            "5.1.02.01.001.00031",
+            "10000000"
+          ],
+          [
+            "1.05.01.2.06.0002",
+            "5.1.02.01.001.00024",
+            "756741"
+          ],
+          [
+            "1.05.01.2.06.0002",
+            "5.1.02.01.001.00025",
+            "9428497"
+          ],
+          [
+            "1.05.01.2.06.0002",
+            "5.1.02.01.001.00026",
+            "4814762"
+          ],
+          [
+            "1.05.01.2.06.0003",
+            "5.1.02.01.001.00026",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0003",
+            "5.1.02.01.001.00036",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.01.001.00026",
+            "225340"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.01.001.00043",
+            "17890260"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.01.001.00052",
+            "78854400"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.02.001.00080",
+            "3030000"
+          ],
+          [
+            "1.05.01.2.06.0005",
+            "5.1.02.01.001.00025",
+            "42477050"
+          ],
+          [
+            "1.05.01.2.06.0005",
+            "5.1.02.01.001.00026",
+            "45900"
+          ],
+          [
+            "1.05.01.2.06.0007",
+            "5.1.02.01.001.00026",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0007",
+            "5.1.02.01.001.00053",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0009",
+            "5.1.02.01.001.00026",
+            "98000"
+          ],
+          [
+            "1.05.01.2.06.0009",
+            "5.1.02.04.001.00001",
+            "123640000"
+          ],
+          [
+            "1.05.01.2.06.0009",
+            "5.1.02.04.001.00003",
+            "86350000"
+          ],
+          [
+            "1.05.01.2.06.0010",
+            "5.1.02.01.001.00026",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0011",
+            "5.1.02.01.001.00024",
+            "253600"
+          ]
+        ],
+        "table_shapes": [
+          [
+            41,
+            4
+          ],
+          [
+            42,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "run": 47813160859,
+      "job": 146609871943,
+      "engine": "docling",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "32C9CAD02B2AE49DCE72DBF851C59C2E97451410D1731303885F7BE835B064D9",
+        "url": "https://jdih.kukarkab.go.id/storage/Peraturan/2026-02/19/2025pb6402051.pdf",
+        "pages": [
+          {
+            "page": 311,
+            "native_chars": 2397,
+            "images": 1
+          },
+          {
+            "page": 312,
+            "native_chars": 2290,
+            "images": 1
+          }
+        ],
+        "sample_sha256": "BF549A5D18A7106A8AE39E69790CF7E6EE4D4CEA9E5F0E2795CABCA0BA988E16"
+      },
+      "seconds": 32.29,
+      "table_output": {
+        "expected": 18,
+        "account_amount_matches": 18,
+        "subactivity_account_amount_matches": 18,
+        "cross_page_expected": 2,
+        "cross_page_matches": 2,
+        "observed_subactivities": [
+          "1.05.01.2.06.0002",
+          "1.05.01.2.06.0003",
+          "1.05.01.2.06.0004",
+          "1.05.01.2.06.0005",
+          "1.05.01.2.06.0007",
+          "1.05.01.2.06.0009",
+          "1.05.01.2.06.0010",
+          "1.05.01.2.06.0011"
+        ],
+        "details": [
+          {
+            "subactivity": "1.05.01.2.06.0002",
+            "account": "5.1.02.01.001.00024",
+            "amount": "756741",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0002",
+            "account": "5.1.02.01.001.00025",
+            "amount": "9428497",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0002",
+            "account": "5.1.02.01.001.00026",
+            "amount": "4814762",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0003",
+            "account": "5.1.02.01.001.00026",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0003",
+            "account": "5.1.02.01.001.00036",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.01.001.00026",
+            "amount": "225340",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.01.001.00043",
+            "amount": "17890260",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.01.001.00052",
+            "amount": "78854400",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.02.001.00080",
+            "amount": "3030000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0005",
+            "account": "5.1.02.01.001.00025",
+            "amount": "42477050",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0005",
+            "account": "5.1.02.01.001.00026",
+            "amount": "45900",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0007",
+            "account": "5.1.02.01.001.00026",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0007",
+            "account": "5.1.02.01.001.00053",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0009",
+            "account": "5.1.02.01.001.00026",
+            "amount": "98000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0009",
+            "account": "5.1.02.04.001.00001",
+            "amount": "123640000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0009",
+            "account": "5.1.02.04.001.00003",
+            "amount": "86350000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0010",
+            "account": "5.1.02.01.001.00026",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0011",
+            "account": "5.1.02.01.001.00024",
+            "amount": "253600",
+            "match": true
+          }
+        ],
+        "observed_rows": [
+          [
+            null,
+            "5.1.02.01.001.00031",
+            "10000000"
+          ],
+          [
+            "1.05.01.2.06.0002",
+            "5.1.02.01.001.00024",
+            "756741"
+          ],
+          [
+            "1.05.01.2.06.0002",
+            "5.1.02.01.001.00025",
+            "9428497"
+          ],
+          [
+            "1.05.01.2.06.0002",
+            "5.1.02.01.001.00026",
+            "4814762"
+          ],
+          [
+            "1.05.01.2.06.0003",
+            "5.1.02.01.001.00026",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0003",
+            "5.1.02.01.001.00036",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.01.001.00026",
+            "225340"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.01.001.00043",
+            "17890260"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.01.001.00052",
+            "78854400"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.02.001.00080",
+            "3030000"
+          ],
+          [
+            "1.05.01.2.06.0005",
+            "5.1.02.01.001.00025",
+            "42477050"
+          ],
+          [
+            "1.05.01.2.06.0005",
+            "5.1.02.01.001.00026",
+            "45900"
+          ],
+          [
+            "1.05.01.2.06.0007",
+            "5.1.02.01.001.00026",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0007",
+            "5.1.02.01.001.00053",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0009",
+            "5.1.02.01.001.00026",
+            "98000"
+          ],
+          [
+            "1.05.01.2.06.0009",
+            "5.1.02.04.001.00001",
+            "123640000"
+          ],
+          [
+            "1.05.01.2.06.0009",
+            "5.1.02.04.001.00003",
+            "86350000"
+          ],
+          [
+            "1.05.01.2.06.0010",
+            "5.1.02.01.001.00026",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0011",
+            "5.1.02.01.001.00024",
+            "253600"
+          ]
+        ],
+        "table_shapes": [
+          [
+            41,
+            4
+          ],
+          [
+            42,
+            4
+          ]
+        ]
+      },
+      "markdown_output": {
+        "expected": 18,
+        "account_amount_matches": 18,
+        "subactivity_account_amount_matches": 18,
+        "cross_page_expected": 2,
+        "cross_page_matches": 2,
+        "observed_subactivities": [
+          "1.05.01.2.06.0002",
+          "1.05.01.2.06.0003",
+          "1.05.01.2.06.0004",
+          "1.05.01.2.06.0005",
+          "1.05.01.2.06.0007",
+          "1.05.01.2.06.0009",
+          "1.05.01.2.06.0010",
+          "1.05.01.2.06.0011"
+        ],
+        "details": [
+          {
+            "subactivity": "1.05.01.2.06.0002",
+            "account": "5.1.02.01.001.00024",
+            "amount": "756741",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0002",
+            "account": "5.1.02.01.001.00025",
+            "amount": "9428497",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0002",
+            "account": "5.1.02.01.001.00026",
+            "amount": "4814762",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0003",
+            "account": "5.1.02.01.001.00026",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0003",
+            "account": "5.1.02.01.001.00036",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.01.001.00026",
+            "amount": "225340",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.01.001.00043",
+            "amount": "17890260",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.01.001.00052",
+            "amount": "78854400",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0004",
+            "account": "5.1.02.02.001.00080",
+            "amount": "3030000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0005",
+            "account": "5.1.02.01.001.00025",
+            "amount": "42477050",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0005",
+            "account": "5.1.02.01.001.00026",
+            "amount": "45900",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0007",
+            "account": "5.1.02.01.001.00026",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0007",
+            "account": "5.1.02.01.001.00053",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0009",
+            "account": "5.1.02.01.001.00026",
+            "amount": "98000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0009",
+            "account": "5.1.02.04.001.00001",
+            "amount": "123640000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0009",
+            "account": "5.1.02.04.001.00003",
+            "amount": "86350000",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0010",
+            "account": "5.1.02.01.001.00026",
+            "amount": "0",
+            "match": true
+          },
+          {
+            "subactivity": "1.05.01.2.06.0011",
+            "account": "5.1.02.01.001.00024",
+            "amount": "253600",
+            "match": true
+          }
+        ],
+        "observed_rows": [
+          [
+            null,
+            "5.1.02.01.001.00031",
+            "10000000"
+          ],
+          [
+            "1.05.01.2.06.0002",
+            "5.1.02.01.001.00024",
+            "756741"
+          ],
+          [
+            "1.05.01.2.06.0002",
+            "5.1.02.01.001.00025",
+            "9428497"
+          ],
+          [
+            "1.05.01.2.06.0002",
+            "5.1.02.01.001.00026",
+            "4814762"
+          ],
+          [
+            "1.05.01.2.06.0003",
+            "5.1.02.01.001.00026",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0003",
+            "5.1.02.01.001.00036",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.01.001.00026",
+            "225340"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.01.001.00043",
+            "17890260"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.01.001.00052",
+            "78854400"
+          ],
+          [
+            "1.05.01.2.06.0004",
+            "5.1.02.02.001.00080",
+            "3030000"
+          ],
+          [
+            "1.05.01.2.06.0005",
+            "5.1.02.01.001.00025",
+            "42477050"
+          ],
+          [
+            "1.05.01.2.06.0005",
+            "5.1.02.01.001.00026",
+            "45900"
+          ],
+          [
+            "1.05.01.2.06.0007",
+            "5.1.02.01.001.00026",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0007",
+            "5.1.02.01.001.00053",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0009",
+            "5.1.02.01.001.00026",
+            "98000"
+          ],
+          [
+            "1.05.01.2.06.0009",
+            "5.1.02.04.001.00001",
+            "123640000"
+          ],
+          [
+            "1.05.01.2.06.0009",
+            "5.1.02.04.001.00003",
+            "86350000"
+          ],
+          [
+            "1.05.01.2.06.0010",
+            "5.1.02.01.001.00026",
+            "0"
+          ],
+          [
+            "1.05.01.2.06.0011",
+            "5.1.02.01.001.00024",
+            "253600"
+          ]
+        ],
+        "table_shapes": [
+          [
+            41,
+            4
+          ],
+          [
+            42,
+            4
+          ]
+        ]
+      }
+    }
+  ],
+  "mineru_scan_artifact_review": {
+    "artifact": 16056777595,
+    "docling_artifact": 16057160054,
+    "observation": "Both preserve 6 selected target/unit pairs and nonnumeric xxx (Docling xXx); MinerU 46 HTML physical cells vs Docling49, no blanket structural accuracy claim",
+    "seconds": 353.92
+  },
+  "mineru_expenditure_retry": {
+    "job": 146608516101,
+    "requested": true,
+    "reason": "HF model download HTTP429; no score from blocked execution",
+    "paid_credentials": false
+  },
+  "limitations": [
+    "No Windows runtime test",
+    "No before-after change APBD columns tested",
+    "No full-document throughput",
+    "No engine selection or PI migration",
+    "No commercial-license or subscription scoring"
+  ]
+}
