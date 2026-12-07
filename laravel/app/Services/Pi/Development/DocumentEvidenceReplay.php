@@ -367,7 +367,7 @@ final class DocumentEvidenceReplay
         $data=['schema'=>'PI_DOCUMENT_ARCHIVE_V1','source_sha256'=>$sha,'format'=>$format,'document_id'=>$id,
             'expected_pages'=>$pages,'created_at'=>gmdate('c'),'minimum_retention_days'=>365,
             'retention_policy'=>'NO_AUTOMATIC_DELETION; REVIEW_AFTER_MINIMUM; NOT_A_STATUTORY_POLICY',
-            'catalogue'=>$catalogue,'source_rights'=>'USER_LOCAL_PROCESSING_ATTESTATION_NOT_LEGAL_ADMISSION',
+            'catalogue'=>$catalogue,'source_rights'=>'ACCOUNT_AUTHORIZED_LOCAL_PROCESSING_NOT_LEGAL_ADMISSION',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
         if($scope!=='NATIVE_DEFAULT')$data['extraction_scope']=$scope;
         if($official!==null){$data['source_rights']='PUBLIC_OFFICIAL_INTERNAL_USE';$data['official_source']=$official;}
@@ -1911,7 +1911,7 @@ final class DocumentEvidenceReplay
             if($b['format']!=='pdf'||$official===null||($b['official_source']??null)!==$official||$official['physical_pages']!==$b['expected_pages'])
                 throw new RuntimeException('PI_ARCHIVE_OFFICIAL_SOURCE_HOLD');
         }elseif(isset($b['official_source'])||(
-            ($b['source_rights']??null)!=='USER_LOCAL_PROCESSING_ATTESTATION_NOT_LEGAL_ADMISSION'
+            !in_array($b['source_rights']??null,['USER_LOCAL_PROCESSING_ATTESTATION_NOT_LEGAL_ADMISSION','ACCOUNT_AUTHORIZED_LOCAL_PROCESSING_NOT_LEGAL_ADMISSION'],true)
             &&!( !array_key_exists('source_rights',$b)&&in_array($scope,['NATIVE_DEFAULT','HTML_TABLES'],true)&&!isset($b['native_tables']) )
         ))throw new RuntimeException('PI_ARCHIVE_SOURCE_POLICY_HOLD');
         // Historical V1 manifests can lack source_rights. Their existing private
@@ -1926,6 +1926,7 @@ final class DocumentEvidenceReplay
         return ['schema'=>'PI_DOCUMENT_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,'state'=>$rederive?'REPLAY_MATCH':'INTEGRITY_VERIFIED',
             'source_sha256'=>$b['source_sha256'],'document_id'=>$b['document_id'],'format'=>$b['format'],
             'fragment_count'=>$b['catalogue']['fragment_count'],'catalogue'=>$b['catalogue'],'created_at'=>$b['created_at'],
+            'physical_pages'=>$b['expected_pages']??null,'source_rights'=>$b['source_rights']??'NOT_ASSESSED',
             'minimum_retention_days'=>365,'deletion'=>'NOT_IMPLEMENTED_NO_AUTOMATIC_PURGE','numeric_admission'=>0,'production_admission'=>'DENIED']
             +($scope!=='NATIVE_DEFAULT'?['extraction_scope'=>$scope]:[])
             +($official!==null?['source_policy'=>$official]:[])
