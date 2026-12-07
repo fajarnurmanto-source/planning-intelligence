@@ -1,0 +1,50 @@
+name: PI retained real receipts workspace integration
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths: ['.github/workflows/pi-unified-workspace-real.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: unified-journey-native
+          run-id: 47816958010
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/native-receipts
+      - name: Obtain exact original sources
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/workspace-fixtures"
+          for case in planning fiscal amendment; do
+            file=$(find "$RUNNER_TEMP/native-receipts" -name "$case-store.json" -print -quit)
+            test -f "$file"
+            cp "$file" "$RUNNER_TEMP/workspace-fixtures/$case-store.json"
+          done
+          curl -fsSL --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/workspace-fixtures/planning.pdf"
+          curl -fsSL --max-time 120 --max-filesize 20971520 'https://jdih.kukarkab.go.id/storage/Peraturan/2026-02/19/2025pb6402051.pdf' -o "$RUNNER_TEMP/workspace-fixtures/fiscal.pdf"
+          curl -fsSL --max-time 120 --max-filesize 20971520 'https://jdih.jogjakota.go.id/index.php/pages/download_file/l6SYnQ70k3R3D70k3R3D' -o "$RUNNER_TEMP/workspace-fixtures/amendment.pdf"
+          echo "PI_REAL_RECEIPTS=$RUNNER_TEMP/workspace-fixtures" >> "$GITHUB_ENV"
+      - name: Verify archive compatibility and real workspace APIs
+        working-directory: laravel
+        run: |
+          mkdir -p bootstrap/cache storage/framework/{cache,sessions,views} storage/logs
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          php artisan package:discover --ansi
+          php vendor/bin/phpunit --filter 'UnifiedWorkspaceRealReceiptTest|UnifiedPdfReferenceTest|PlanningNarrativeStructureTest|DocumentEvidenceArchiveTest|RegulatoryPlanningCrosswalkTest'
