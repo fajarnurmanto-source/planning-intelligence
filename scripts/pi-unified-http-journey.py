@@ -22,7 +22,7 @@ def obtain(case):
     assert sha(f.read_bytes())==pin,case+" source drift"
     return f,pin,pages
 def check_domain(case,domain):
-    if case in ("planning","full","mixed"):
+    if case in ("planning","full","mixed","batch"):
         observed={(r["code"],r["year"],r["role"],r["raw"].replace(" ","")) for r in domain["planning"]}
         expected={(code,2026+j,role,val) for code,(target,pagu) in GOLD.items() for j in range(5) for role,val in [("TARGET",target),("PAGU",pagu[j])]}
         assert expected<=observed,("missing planning",sorted(expected-observed))
@@ -45,8 +45,12 @@ def main():
     r=s.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_operator","password":"R93-CI-Only-Password-Not-A-User-Secret!"},timeout=20);r.raise_for_status()
     r=s.get(ORIGIN+"/api/auth/setup-status",timeout=15);r.raise_for_status();s.headers["X-CSRF-TOKEN"]=r.json()["csrf"]
     print("PI_UNIFIED_HTTP_LOGIN=PASS",flush=True)
-    for case in {"native":["planning","fiscal","amendment"],"scan":["scan","mixed"],"full":["full"],"supplement":["amendment"]}[mode]:
-        if case=="mixed":
+    for case in {"native":["planning","fiscal","amendment"],"scan":["scan","mixed"],"full":["full"],"batch":["batch"],"supplement":["amendment"]}[mode]:
+        if case=="batch":
+            src,_,_=obtain("planning");f=ROOT/"batch.pdf";d=fitz.open()
+            with fitz.open(src) as doc:d.insert_pdf(doc,from_page=93,to_page=104)
+            d.save(f);d.close();pin=sha(f.read_bytes());pages=[]
+        elif case=="mixed":
             f=ROOT/"mixed.pdf";d=fitz.open()
             for k in ["planning","scan","amendment"]:
                 src,_,pages=obtain(k)
@@ -61,12 +65,26 @@ def main():
         with f.open("rb") as file:
             r=s.post(ORIGIN+"/api/document-evidence",data=form,files={"file":(f.name,file,"application/pdf")},timeout=1800)
         print("PI_UNIFIED_HTTP_UPLOAD="+case+":"+str(r.status_code),flush=True)
-        if r.status_code!=201:raise AssertionError(r.text[:500])
-        b=r.json();(out/(case+"-store.json")).write_text(json.dumps(b,ensure_ascii=False),encoding="utf8")
+        if case in ("full","batch"):
+            assert r.status_code==202,r.text[:500]
+            b=r.json();job=b["job_id"];job_url=ORIGIN+"/api/document-evidence/pdf-jobs/"+job
+            assert b["completed_pages"]==0 and b["source_sha256"]==pin
+            while b["schema"]=="PI_PDF_JOB_V1":
+                prior=b["completed_pages"];r=s.post(job_url,timeout=1800);r.raise_for_status();b=r.json()
+                if b["schema"]=="PI_PDF_JOB_V1":
+                    assert b["completed_pages"]>prior
+                    reopened=s.get(job_url,timeout=60);reopened.raise_for_status();assert reopened.json()["completed_pages"]==b["completed_pages"]
+                    print("PI_PDF_BATCH_COMMITTED="+json.dumps({"case":case,"done":b["completed_pages"],"physical":b["physical_pages"]}),flush=True)
+            assert b["schema"]=="PI_DOCUMENT_ARCHIVE_RECEIPT_V1"
+            repeat=s.post(job_url,timeout=120);repeat.raise_for_status();assert repeat.json()["bundle_id"]==b["bundle_id"]
+        else:
+            if r.status_code!=201:raise AssertionError(r.text[:500])
+            b=r.json()
+        (out/(case+"-store.json")).write_text(json.dumps(b,ensure_ascii=False),encoding="utf8")
         assert b["source_sha256"]==pin and b["extraction_scope"]=="PDF_UNIFIED"
         v=b["unified_pdf"];cv=v["coverage"]
         assert cv["selected_pages"]==(pages or list(range(1,b["physical_pages"]+1)))
-        assert set(cv["engines"])==({"mineru","docling"} if case=="mixed" else {"docling"} if case=="scan" else set(cv["engines"]) if case=="full" else {"mineru"})
+        assert set(cv["engines"])==({"mineru","docling"} if case=="mixed" else {"docling"} if case=="scan" else set(cv["engines"]) if case in ("full","batch") else {"mineru"})
         assert b["catalogue"]["records"]
         id=b["bundle_id"];url=ORIGIN+"/api/document-evidence/"+id
         reopened=s.get(url,timeout=120);reopened.raise_for_status();assert reopened.json()["bundle_id"]==id
