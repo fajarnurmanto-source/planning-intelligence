@@ -20,9 +20,18 @@ final class UnifiedWorkspaceEvidence
         // The archived interpretation remains immutable; consumers use the current
         // domain interpretation of the same verified observations.
         $d=(new UnifiedPdfEvidence)->domain($b['catalogue'],2);
+        $identity=static fn()=>(new \App\Services\Pi\Discovery\PublicationIdentityHints)->fromCatalogue($b['catalogue'],$b['source_sha256']);
         $data=match($workspace){
             'planning'=>['targets_and_pagu'=>$d['planning'],'nomenclature'=>$d['nomenclature']],
             'fiscal'=>['accounts_and_amendments'=>$d['fiscal']],
+            'regulatory'=>['identity'=>$identity(),'nomenclature'=>$d['nomenclature']],
+            'control'=>['planned_targets'=>$d['planning'],'budget_candidates'=>$d['fiscal'],'reported_performance'=>$d['performance'],
+                'comparison_state'=>'NO_VERIFIED_PLAN_REALIZATION_BINDING'],
+            'evaluation'=>['reported_performance'=>$d['performance'],'planned_targets'=>$d['planning'],
+                'comparison_state'=>'NO_VERIFIED_PLAN_REALIZATION_BINDING'],
+            'superior'=>['identity'=>$identity(),'targets_and_pagu'=>$d['planning'],'accounts_and_amendments'=>$d['fiscal'],
+                'reported_performance'=>$d['performance'],'nomenclature'=>$d['nomenclature'],
+                'comparison_state'=>'NO_VERIFIED_CROSS_DOMAIN_BINDING'],
             default=>throw new RuntimeException('PI_UNIFIED_WORKSPACE_UNKNOWN'),
         };
         return ['schema'=>'PI_UNIFIED_WORKSPACE_EVIDENCE_V1','workspace'=>$workspace,
