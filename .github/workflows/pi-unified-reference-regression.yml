@@ -1,0 +1,38 @@
+name: PI unified reference regression
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths: ['.github/workflows/pi-unified-reference-regression.yml','laravel/tests/Unit/UnifiedPdfReferenceTest.php']
+permissions:
+  contents: read
+jobs:
+  reference-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: laravel
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Locked dependencies
+        run: |
+          mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          php artisan package:discover --ansi
+      - name: Existing and unified consumers
+        run: |
+          php -l app/Services/Pi/Development/UnifiedPdfEvidence.php
+          php -l app/Services/Pi/Development/PlanningNarrativeStructure.php
+          php -l app/Services/Pi/Discovery/PublicationIdentityHints.php
+          php -l app/Http/Controllers/Api/DocumentEvidenceArchiveController.php
+          php vendor/bin/phpunit --filter 'UnifiedPdfReferenceTest|PlanningNarrativeStructureTest|PlanningIntegratedEvidenceTest|PublicationDiscoveryTest|DocumentEvidenceArchiveTest|DocumentEvidenceCatalogueTest|RegulatoryPlanningCrosswalkTest|PiAffairsNomenclatureTest'
