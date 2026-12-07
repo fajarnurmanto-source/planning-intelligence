@@ -1,0 +1,56 @@
+"""Real daemon-driven Windows acceptance, using the existing CI launcher.
+No manual worker ticks, no owner runtime, no synthetic extraction."""
+import json,os,time
+from pathlib import Path
+import requests,fitz
+from importlib.util import spec_from_file_location,module_from_spec
+spec=spec_from_file_location("journey",Path(__file__).with_name("pi-unified-http-journey.py"))
+j=module_from_spec(spec);spec.loader.exec_module(j)
+def main():
+    assert os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("RUNNER_OS")=="Windows" and os.environ.get("APP_ENV")=="testing"
+    src,_,_=j.obtain("planning");f=j.ROOT/"windows-worker-sample.pdf"
+    with fitz.open(src) as d,fitz.open() as part:
+        part.insert_pdf(d,from_page=69,to_page=83);part.save(f)
+    pin=j.sha(f.read_bytes());s=requests.Session()
+    s.headers.update({"Accept":"application/json","Origin":j.ORIGIN,"Referer":j.ORIGIN+"/regulatory-sources-r70b.html"})
+    def request(method,path,**kw):
+        r=s.request(method,j.ORIGIN+path,timeout=20,**kw);r.raise_for_status();return r
+    cap=request("GET","/api/auth/setup-status").json()
+    assert cap["document_worker_enabled"] and not cap["needs_setup"]
+    s.headers["X-CSRF-TOKEN"]=cap["csrf"]
+    request("POST","/api/auth/login",json={"username":"r93_ci_operator","password":"R93-CI-Only-Password-Not-A-User-Secret!"})
+    s.headers["X-CSRF-TOKEN"]=request("GET","/api/auth/setup-status").json()["csrf"]
+    with f.open("rb") as file:
+        r=request("POST","/api/document-evidence",data={"document_id":"QA-WINDOWS-REAL-WORKER","extraction_scope":"NATIVE_DEFAULT"},files={"file":(f.name,file,"application/pdf")})
+    assert r.status_code==202
+    b=r.json();assert b["physical_pages"]==15 and b["source_sha256"]==pin
+    path="/api/document-evidence/pdf-jobs/"+b["job_id"];active=False;paused=False;checkpoints=[];t=time.monotonic()
+    deadline=t+720
+    while time.monotonic()<deadline:
+        b=request("GET",path).json()
+        if b["schema"]=="PI_DOCUMENT_ARCHIVE_RECEIPT_V1":break
+        w=b["worker"];assert w["state"]!="RETRY_REQUIRED",w.get("error")
+        active=active or w["state"]=="RUNNING"
+        n=b["completed_pages"]
+        if n and (not checkpoints or n>checkpoints[-1]):
+            checkpoints.append(n);print("PI_WINDOWS_REAL_CHECKPOINT="+str(n),flush=True)
+        if active and not paused and w["state"]=="RUNNING" and n==0:
+            request("POST",path,json={"action":"pause"});paused=True
+        if paused and w["state"]=="PAUSED":
+            assert 0<n<15
+            request("POST",path,json={"action":"resume"});paused="RESUMED"
+        time.sleep(3)
+    else:raise TimeoutError("WINDOWS_WORKER_QUALIFICATION_TIMEOUT")
+    assert active and paused=="RESUMED" and checkpoints
+    v=b["unified_pdf"];assert v["coverage"]["selected_pages"]==list(range(1,16)) and v["domain"]["planning"]
+    assert b["numeric_admission"]==0 and b["production_admission"]=="DENIED"
+    doc="/api/document-evidence/"+b["bundle_id"]
+    assert j.sha(request("GET",doc+"/original").content)==pin
+    assert j.sha(request("GET",doc+"/result").content)==b["bundle_id"]
+    assert request("GET",doc+"?replay=1").json()["state"]=="RETAINED_OBSERVATION_REPLAY_MATCH"
+    out=j.ROOT/"windows-inference-receipt";out.mkdir()
+    receipt={"state":"PASS","scope":"actual Windows daemon on derived original pages70-84","pages":15,"checkpoints":checkpoints,"pause_resume":True,"http_responsive":True,"original_and_export_hashes":True,"replay":"PASS","planning_candidates":len(v["domain"]["planning"]),"seconds":round(time.monotonic()-t,2)}
+    (out/"summary.json").write_text(json.dumps(receipt,indent=2),encoding="utf8")
+    print("PI_WINDOWS_REAL_INFERENCE="+json.dumps(receipt),flush=True)
+if __name__=="__main__":main()
+
