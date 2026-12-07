@@ -1,0 +1,43 @@
+{
+  "schema": "PI_UNIFIED_RESUMABLE_DOCUMENT_CHECKPOINT_V1",
+  "tested_source": "8d418fba1231d3775adc5d7f3ad167adad0c33a4",
+  "prior": "af3ee56ff96a3f884dcd47a17b2fb4805dfd1d71",
+  "failed_full": {
+    "run": 47816958010,
+    "job": 146621465443,
+    "conclusion": "failure",
+    "observed": "Client ReadTimeout at 1800 seconds and Symfony process timeout; no full receipt. Not evidence of accuracy failure."
+  },
+  "implemented": [
+    "Full PDF over eight pages returns job id and HTTP202 after retaining original in tenant local storage",
+    "Each explicit advance request processes at most eight new pages plus one overlap page; retained checkpoints survive requests",
+    "Conservative cross-batch continuity: exact overlap observation comparison, else do not claim continuation",
+    "Finalization uses existing immutable archive publication and replay, without model rerun",
+    "Browser shows persisted page count and resume last job; no background daemon; current browser must drive advances",
+    "Preserve small and explicit selected page workflows"
+  ],
+  "run": 47824600586,
+  "jobs": [
+    {
+      "id": 146647534598,
+      "name": "journey (batch)",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 146647535103,
+      "name": "journey (full)",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ],
+  "limits": [
+    "No full or browser acceptance claim until actual receipts exist",
+    "Checkpoint files retained after successful finalization; storage overhead included in tenant capacity",
+    "Overlap comparison is conservative; may withhold valid continuation if engine output differs; no semantic assertion",
+    "HTTP progress per completed batch, not per page inference; no automatic work when page closed",
+    "Single last pending job reference in browser; no global job inventory implemented",
+    "512M PHP memory limit used in isolated test only; no owner Windows change",
+    "Legacy owner HTTP500 and GRID_ENGINE_UNAVAILABLE not yet resolved on Windows"
+  ]
+}
