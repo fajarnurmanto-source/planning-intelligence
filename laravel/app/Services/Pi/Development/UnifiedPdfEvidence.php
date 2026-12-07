@@ -71,7 +71,7 @@ final class UnifiedPdfEvidence
     public function catalogue(string $id,array $d):array
     {
         $sha=$d['source_sha256'];$physicalPages=$d['physical_pages'];
-            $records=[];$tables=[];$lastTable=null;
+            $records=[];$tables=[];$tableHolds=[];$lastTable=null;
             $add=function(string $locator,string $text,string $kind,array $metadata)use(&$records,$id,$sha):void{
                 $records[]=['document_id'=>$id,'source_sha256'=>$sha,'locator'=>$locator,'text'=>$text,'kind'=>$kind,
                     'text_sha256'=>strtoupper(hash('sha256',$text)),'evidence_id'=>strtoupper(hash('sha256',$sha."\0".$locator)),
@@ -87,6 +87,34 @@ final class UnifiedPdfEvidence
                         continue;
                     }
                     $cells=$b['cells'];$grid=[];$nr=0;$nc=0;
+                     // Retain the immutable engine observation but isolate the
+                     // demonstrably overwide empty-cell output from domain inference.
+                     $wide=false;$wideColumns=0;$literalCount=0;
+                     foreach($cells as $c){
+                         foreach(['r','c','rs','cs'] as $k)if(!is_int($c[$k]??null))throw new RuntimeException('PI_UNIFIED_CELL_INVALID');
+                         if(min($c['r'],$c['c'])<0||min($c['rs'],$c['cs'])<1||$c['r']>10000||$c['rs']>10000||$c['r']+$c['rs']>10000||!is_string($c['text']??null))
+                             throw new RuntimeException('PI_UNIFIED_CELL_INVALID');
+                         if($c['c']>100000||$c['cs']>100000)throw new RuntimeException('PI_UNIFIED_CELL_INVALID');
+                         $end=$c['c']+$c['cs'];$wideColumns=max($wideColumns,$end);
+                         if(trim($c['text'])!=='')$literalCount++;
+                         if($end>200){
+                             if(trim($c['text'])!==''||$c['rs']!==1||$c['cs']!==1)throw new RuntimeException('PI_UNIFIED_CELL_INVALID');
+                             $wide=true;
+                         }
+                     }
+                     if($wide){
+                         // Never claim a corrected grid or infer a semantic relation
+                         // from these cells. Preserve literal candidates individually.
+                         $tableHolds[]=$meta+['locator'=>$loc,'reason'=>'ENGINE_EXCESS_EMPTY_COLUMNS','state'=>'STRUCTURE_REVIEW_REQUIRED',
+                             'reported_columns'=>$wideColumns,'reported_cells'=>count($cells),'literal_cells'=>$literalCount];
+                         $lastTable=null;
+                         foreach($cells as $ci=>$c){
+                             if(trim($c['text'])==='')continue;
+                             $add($loc.'/engine-cell='.($ci+1),$c['text'],'pdf_engine_unverified_cell',$meta+[
+                                 'table_locator'=>$loc,'structure_state'=>'STRUCTURE_REVIEW_REQUIRED','engine_cell_index'=>$ci+1]);
+                         }
+                         continue;
+                     }
                     foreach($cells as $c){
                         foreach(['r','c','rs','cs'] as $k)if(!is_int($c[$k]??null))throw new RuntimeException('PI_UNIFIED_CELL_INVALID');
                         if(min($c['r'],$c['c'])<0||min($c['rs'],$c['cs'])<1||$c['r']+$c['rs']>10000||$c['c']+$c['cs']>200)
@@ -115,6 +143,10 @@ final class UnifiedPdfEvidence
                     'engines'=>$d['engines'],'tables'=>$tables,'resource_advisories'=>$d['resource_advisories']],
                 'source_rights'=>'NOT_ASSESSED','semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,
                 'production_admission'=>'DENIED','records'=>$records];
+            if($tableHolds){
+                $catalogue['coverage']['table_holds']=$tableHolds;
+                $catalogue['coverage']['structural_coverage']='PARTIAL_REVIEW_REQUIRED';
+            }
             (new DocumentEvidenceCatalogue)->search($catalogue,'integrity-check',1);
             return $catalogue;
     }
