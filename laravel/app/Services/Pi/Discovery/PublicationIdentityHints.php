@@ -10,6 +10,25 @@ final class PublicationIdentityHints
      * identity candidates only. The caller supplies an existing authorized catalogue
      * and expected source byte hash; never grants rights or extraction authorization.
      */
+    private function isHeldUnifiedCell(array $catalogue,array $record):bool
+    {
+        if(($record['kind']??null)!=='pdf_engine_unverified_cell')return false;
+        if(($catalogue['coverage']['scope']??null)!=='UNIFIED_PDF_ENGINE'
+            ||!preg_match('~\Apdf#page=([1-9]\d*)/block=([1-9]\d*)/engine-cell=([1-9]\d*)\z~D',$record['locator'],$m)
+            ||($record['metadata']['page']??null)!==(int)$m[1]
+            ||($record['metadata']['engine_cell_index']??null)!==(int)$m[3]
+            ||($record['metadata']['structure_state']??null)!=='STRUCTURE_REVIEW_REQUIRED'
+            ||($record['metadata']['table_locator']??null)!=='pdf#page='.$m[1].'/block='.$m[2])
+            throw new \RuntimeException('IDENTITY_LOCATOR_HOLD');
+        foreach($catalogue['coverage']['table_holds']??[] as $hold){
+            if(($hold['locator']??null)===$record['metadata']['table_locator']
+                &&($hold['page']??null)===(int)$m[1]
+                &&($hold['state']??null)==='STRUCTURE_REVIEW_REQUIRED'
+                &&is_int($hold['reported_cells']??null)&&(int)$m[3]<=$hold['reported_cells'])return true;
+        }
+        throw new \RuntimeException('IDENTITY_LOCATOR_HOLD');
+    }
+
     public function fromCatalogue(array $catalogue,string $expectedSha):array
     {
         $sha=strtoupper($expectedSha);
@@ -20,6 +39,7 @@ final class PublicationIdentityHints
         $unified=($catalogue['coverage']['scope']??null)==='UNIFIED_PDF_ENGINE';
         foreach($catalogue['records'] as $r){
             if($unified&&($r['kind']??null)==='pdf_engine_table_row')continue;
+            if($unified&&$this->isHeldUnifiedCell($catalogue,$r))continue;
             if($unified){
                 if(($r['kind']??null)!=='pdf_engine_text'||!preg_match('~\Apdf#page=([1-9]\d*)/block=([1-9]\d*)\z~D',$r['locator'],$m)
                     ||($r['metadata']['page']??null)!==(int)$m[1])throw new \RuntimeException('IDENTITY_LOCATOR_HOLD');
@@ -127,6 +147,7 @@ final class PublicationIdentityHints
         $pattern='/\b(PERATURAN\h+(?:DAERAH|WALI\h*KOTA|BUPATI|GUBERNUR)|KEPUTUSAN\h+(?:WALI\h*KOTA|BUPATI|GUBERNUR|KEPALA\h+[A-Z ]{2,70}))\h+([A-Z][A-Z .-]{2,80}?)\h+NOMOR\h+([0-9][0-9A-Z.\/-]{0,30})\h+TAHUN\h+(20\d{2})\b/iu';
         foreach($source['records'] as $r){
             if(($source['coverage']['scope']??null)==='UNIFIED_PDF_ENGINE'&&($r['kind']??null)==='pdf_engine_table_row')continue;
+            if($this->isHeldUnifiedCell($source,$r)){$unreviewed++;continue;}
             if(!in_array($r['kind']??null,['pdf_native_text_line','pdf_engine_text'],true))throw new \RuntimeException('PI_REFERENCE_SOURCE_KIND_HOLD');
             if(!$quality($r)){$unreviewed++;continue;}
             preg_match_all($pattern,$r['text'],$hits,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
