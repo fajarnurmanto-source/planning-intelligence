@@ -2,7 +2,11 @@ name: PI Windows worker environment and lifecycle
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
-    paths: ['.github/workflows/pi-unified-windows-worker.yml']
+    paths:
+      - '.github/workflows/pi-unified-windows-worker.yml'
+      - 'scripts/pi-r74-ensure-runtime.ps1'
+      - 'scripts/pi-unified-windows-launcher-qa.ps1'
+      - 'laravel/app/Http/Controllers/Auth/SessionController.php'
 permissions:
   contents: read
 jobs:
@@ -64,4 +68,22 @@ jobs:
           Pop-Location
           php scripts/pi-r93-ci-seed.php
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & scripts/pi-unified-windows-launcher-qa.ps1 -AppRoot (Resolve-Path laravel).Path -Python (Get-Command python.exe).Source
+          try {
+            & scripts/pi-unified-windows-launcher-qa.ps1 -AppRoot (Resolve-Path laravel).Path -Python (Get-Command python.exe).Source
+          } catch {
+            # Disposable CI only. Emit classification, not request bodies,
+            # stack traces, environment values, credentials or CSRF tokens.
+            $dirs=@((Join-Path $env:LARAVEL_STORAGE_PATH 'logs'), (Join-Path (Resolve-Path laravel).Path 'storage/logs'), (Join-Path $env:LOCALAPPDATA 'PlanningIntelligence/Runtime'))
+            $patterns=@('SQLSTATE\[[A-Z0-9]+\]','[A-Za-z0-9_]+(?:Exception|Error)\b','Database file at path','No application encryption key','Permission denied','could not find driver','No such file or directory','Failed opening required','Undefined variable','Class .* not found')
+            foreach ($dir in ($dirs | Select-Object -Unique)) {
+              if (!(Test-Path -LiteralPath $dir -PathType Container)) { continue }
+              foreach ($log in (Get-ChildItem -LiteralPath $dir -File -Filter '*.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 6)) {
+                $tail=(Get-Content -LiteralPath $log.FullName -Tail 200 -ErrorAction SilentlyContinue) -join "`n"
+                $classes=@(foreach ($pattern in $patterns) { if ($tail -match $pattern) {
+                  if ($pattern -eq 'Class .* not found') { 'CLASS_NOT_FOUND' } else { $Matches[0] }
+                } })
+                if ($classes.Count) { Write-Host ('PI_CI_LOG_CLASSIFICATION=' + (($classes | Select-Object -Unique) -join ',')) }
+              }
+            }
+            throw
+          }
