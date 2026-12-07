@@ -38,6 +38,8 @@ final class UnifiedWorkspaceEvidence
             'bundle_id'=>$b['bundle_id'],'source_sha256'=>$b['source_sha256'],'document_id'=>$b['document_id'],
             'physical_pages'=>$b['physical_pages'],'selected_pages'=>$b['unified_pdf']['coverage']['selected_pages'],
             'complete_document_scope'=>$b['unified_pdf']['coverage']['complete_document_scope'],
+            'table_holds'=>$b['unified_pdf']['coverage']['table_holds']??[],
+            'structural_coverage'=>$b['unified_pdf']['coverage']['structural_coverage']??'NOT_INDEPENDENTLY_VERIFIED',
             'archived_domain_version'=>$b['unified_pdf']['domain_version'],'interpretation_version'=>2,
             'state'=>'DOCUMENT_EVIDENCE_CANDIDATES','data'=>$data,
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
