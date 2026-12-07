@@ -83,6 +83,19 @@ jobs:
                   if ($pattern -eq 'Class .* not found') { 'CLASS_NOT_FOUND' } else { $Matches[0] }
                 } })
                 if ($classes.Count) { Write-Host ('PI_CI_LOG_CLASSIFICATION=' + (($classes | Select-Object -Unique) -join ',')) }
+                foreach ($line in (($tail -split "`n") | Where-Object { $_ -match 'No such file or directory' } | Select-Object -First 3)) {
+                  $norm=($line.Replace('\','/') -replace '/+','/').ToLowerInvariant()
+                  $isolated=($env:LARAVEL_STORAGE_PATH.Replace('\','/') -replace '/+','/').ToLowerInvariant()
+                  $default=((Join-Path (Resolve-Path laravel).Path 'storage').Replace('\','/') -replace '/+','/').ToLowerInvariant()
+                  $labels=@(
+                    if ($norm.Contains($isolated)) { 'ISOLATED_STORAGE' }
+                    if ($norm.Contains($default)) { 'DEFAULT_APP_STORAGE' }
+                    foreach ($token in @('file_put_contents','file_get_contents','fopen','include','require','framework/sessions','framework/views','framework/cache','bootstrap/cache','vendor','server.php','public/index.php')) {
+                      if ($norm.Contains($token)) { $token }
+                    }
+                  )
+                  Write-Host ('PI_CI_MISSING_PATH_CONTEXT=' + ($labels -join ','))
+                }
               }
             }
             throw
