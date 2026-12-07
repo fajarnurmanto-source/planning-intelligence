@@ -9,6 +9,22 @@ use Symfony\Component\Process\Process;
  * engine. Domain interpretation consumes table rows, not guessed PDF geometry. */
 final class UnifiedPdfEvidence
 {
+    /** Advisory only. Unknown or low RAM never blocks document intake. */
+    public function resourceStatus():array
+    {
+        try{
+            $python=getenv('PI_UNIFIED_PYTHON')?:'python';
+            $p=new Process([$python,'-c','import psutil; print(psutil.virtual_memory().available)'],base_path(),null,null,4);
+            $p->mustRun();
+            $raw=trim($p->getOutput());
+            if(!ctype_digit($raw))throw new RuntimeException('PI_RAM_PROBE_INVALID');
+            $available=(int)$raw;
+            return ['state'=>$available<4*1024**3?'LOW':'AVAILABLE','available_bytes'=>$available,'advisory_only'=>true];
+        }catch(\Throwable){
+            return ['state'=>'UNKNOWN','available_bytes'=>null,'advisory_only'=>true];
+        }
+    }
+
     public function read(string $id,string $path,string $sha,int $physicalPages,array $selected=[]):array
     {
         $script=base_path('scripts/pi-unified-pdf.py');
