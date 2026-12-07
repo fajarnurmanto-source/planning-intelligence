@@ -228,6 +228,23 @@ final class DocumentEvidenceArchiveController extends Controller
         }
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_RESTORE_HOLD'],409);}
     }
+    public function nativeGrid(Request $r,DocumentEvidenceReplay $s,string $id)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','reviewer','institution_admin'],true),403);
+        $v=$r->validate(['page'=>['required','integer','min:1','max:10000']]);
+        try{
+            $result=$s->nativeGridCandidate($this->root($r),$id,(int)$v['page']);
+            return response()->json($result)->header('Cache-Control','private, no-store')
+                ->header('X-Content-Type-Options','nosniff')
+                ->header('Content-Disposition','attachment; filename="native-grid-page-'.(int)$v['page'].'.json"');
+        }catch(Throwable $e){
+            report($e);
+            $code=$e->getMessage()==='PI_NATIVE_GRID_ENGINE_UNAVAILABLE'?'NATIVE_GRID_ENGINE_UNAVAILABLE':'NATIVE_GRID_SCOPE_OR_OBSERVATION_HOLD';
+            return response()->json(['code'=>$code,'numeric_admission'=>0,'production_admission'=>'DENIED'],409)
+                ->header('Cache-Control','private, no-store');
+        }
+    }
+
     public function consolidated(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         try{
