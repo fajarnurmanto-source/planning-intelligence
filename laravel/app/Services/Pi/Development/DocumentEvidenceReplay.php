@@ -352,7 +352,7 @@ final class DocumentEvidenceReplay
     }
 
     /** Private application snapshots reuse the catalogue and its exact evidence IDs. */
-    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null,?callable $reserve=null,string $scope='NATIVE_DEFAULT',array $nativeTablePages=[]):array
+    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null,?callable $reserve=null,string $scope='NATIVE_DEFAULT',array $nativeTablePages=[],?array $unifiedObservations=null):array
     {
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $this->source($original,$sha);
@@ -363,7 +363,8 @@ final class DocumentEvidenceReplay
         }elseif($nativeTablePages)throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SELECTION_HOLD');
         $official=$format==='pdf'?(new \App\Services\Pi\Discovery\OfficialSourceRegistry)->publicInternalUseDocument($sha):null;
         if($official!==null&&$official['physical_pages']!==$pages)throw new RuntimeException('PI_ARCHIVE_OFFICIAL_PAGE_COUNT_HOLD');
-        $catalogue=$scope==='PDF_UNIFIED'?(new UnifiedPdfEvidence)->read($id,$original,$sha,$pages??0,$nativeTablePages):$this->documentCatalogue($id,$original,$sha,$pages,$scope==='PDF_NATIVE_TABLES'?'NATIVE_DEFAULT':$scope);
+        if($unifiedObservations!==null&&($scope!=='PDF_UNIFIED'||($unifiedObservations['source_sha256']??null)!==$sha||($unifiedObservations['physical_pages']??null)!==$pages||($unifiedObservations['selected_pages']??null)!==range(1,$pages)||array_column($unifiedObservations['pages'],'page')!==range(1,$pages)))throw new RuntimeException('PI_UNIFIED_OUTPUT_SCOPE');
+        $catalogue=$scope==='PDF_UNIFIED'?($unifiedObservations===null?(new UnifiedPdfEvidence)->read($id,$original,$sha,$pages??0,$nativeTablePages):(new UnifiedPdfEvidence)->catalogue($id,$unifiedObservations)):$this->documentCatalogue($id,$original,$sha,$pages,$scope==='PDF_NATIVE_TABLES'?'NATIVE_DEFAULT':$scope);
         $data=['schema'=>'PI_DOCUMENT_ARCHIVE_V1','source_sha256'=>$sha,'format'=>$format,'document_id'=>$id,
             'expected_pages'=>$pages,'created_at'=>gmdate('c'),'minimum_retention_days'=>365,
             'retention_policy'=>'NO_AUTOMATIC_DELETION; REVIEW_AFTER_MINIMUM; NOT_A_STATUTORY_POLICY',
