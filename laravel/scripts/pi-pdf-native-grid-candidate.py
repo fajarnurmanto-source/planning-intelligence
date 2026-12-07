@@ -1,6 +1,6 @@
 """Bounded native PDF geometry candidate; no inference, OCR, or semantic admission.
 Original PDF bytes and original physical-page locator are mandatory."""
-import argparse,hashlib,json,math
+import argparse,hashlib,json,math,sys
 from pathlib import Path
 import fitz
 def sha(p):
@@ -55,5 +55,8 @@ def candidate(source,page_no,expected_sha):
 def main():
     p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);a=p.parse_args()
     result=candidate(a.source,a.page,a.sha)
-    a.out.write_text(json.dumps(result,ensure_ascii=False,separators=(",",":")),encoding="utf8")
+    raw=json.dumps(result,ensure_ascii=False,separators=(",",":")).encode("utf8")
+    if len(raw)>12*1024*1024:raise ValueError("NATIVE_GRID_OUTPUT_LIMIT")
+    if str(a.out)=="-":sys.stdout.buffer.write(raw)
+    else:a.out.write_bytes(raw)
 if __name__=="__main__":main()
