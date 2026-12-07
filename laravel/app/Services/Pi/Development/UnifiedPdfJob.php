@@ -1,0 +1,109 @@
+<?php
+declare(strict_types=1);
+namespace App\Services\Pi\Development;
+
+use RuntimeException;
+
+/** Request-driven resumable local extraction. A batch commits once; the next
+ * request resumes from retained observations. No background daemon required. */
+final class UnifiedPdfJob
+{
+    private const BATCH=8;
+    private function encode(array $a):string{return json_encode($a,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION);}
+    private function dir(string $root,string $job):string{
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$job))throw new RuntimeException('PI_PDF_JOB_ID');
+        $d=$root.DIRECTORY_SEPARATOR.'.pdf-job-'.$job;
+        if(is_link($d))throw new RuntimeException('PI_PDF_JOB_PATH');
+        return $d;
+    }
+    private function write(string $dir,string $name,array $value,callable $reserve):void{
+        $raw=$this->encode($value);$reserve(strlen($raw));
+        $path=$dir.DIRECTORY_SEPARATOR.$name;
+        if(file_exists($path)||is_link($path))throw new RuntimeException('PI_PDF_JOB_ALREADY_COMMITTED');
+        $tmp=$path.'.tmp-'.bin2hex(random_bytes(8));
+        try{
+            if(file_put_contents($tmp,$raw,LOCK_EX)!==strlen($raw))throw new RuntimeException('PI_PDF_JOB_WRITE');
+            if(DIRECTORY_SEPARATOR!=='\\')chmod($tmp,0600);
+            if(!rename($tmp,$path))throw new RuntimeException('PI_PDF_JOB_COMMIT');
+        }finally{if(is_file($tmp))unlink($tmp);}
+    }
+    private function read(string $path):array{
+        if(is_link($path)||!is_file($path)||filesize($path)>24*1024*1024)throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
+        return json_decode(file_get_contents($path),true,96,JSON_THROW_ON_ERROR);
+    }
+    public function start(string $root,string $source,string $id,string $sha,int $pages,callable $reserve):array{
+        $job=strtoupper(hash('sha256',"PI_PDF_BATCH_V1\0".$sha."\0".$id));
+        $dir=$this->dir($root,$job);
+        if(!is_dir($dir)){
+            $reserve(filesize($source));
+            if(!mkdir($dir,0700))throw new RuntimeException('PI_PDF_JOB_CREATE');
+            if(!copy($source,$dir.'/source.pdf'))throw new RuntimeException('PI_PDF_JOB_COPY');
+            if(DIRECTORY_SEPARATOR!=='\\')chmod($dir.'/source.pdf',0600);
+            $this->write($dir,'job.json',['source_sha256'=>$sha,'document_id'=>$id,'physical_pages'=>$pages,'batch_size'=>self::BATCH],$reserve);
+        }
+        return $this->state($root,$job);
+    }
+    private function inputs(string $root,string $job):array{
+        $dir=$this->dir($root,$job);$m=$this->read($dir.'/job.json');
+        $source=$dir.'/source.pdf';
+        if(is_link($source)||!is_file($source)||strtoupper(hash_file('sha256',$source))!==$m['source_sha256']
+           ||strtoupper(hash('sha256',"PI_PDF_BATCH_V1\0".$m['source_sha256']."\0".$m['document_id']))!==$job
+           ||$m['batch_size']!==self::BATCH||!is_int($m['physical_pages'])||$m['physical_pages']<1||$m['physical_pages']>10000)
+            throw new RuntimeException('PI_PDF_JOB_SOURCE');
+        return [$dir,$m,$source];
+    }
+    private function completed(string $dir,array $m):int{
+        $done=0;
+        for($start=1;$start<=$m['physical_pages'];$start+=self::BATCH){
+            if(!is_file($dir.'/batch-'.$start.'.json'))break;
+            $done=min($start+self::BATCH-1,$m['physical_pages']);
+        }
+        return $done;
+    }
+    public function state(string $root,string $job):array{
+        [$dir,$m]=$this->inputs($root,$job);
+        $done=$this->completed($dir,$m);
+        $result=['schema'=>'PI_PDF_JOB_V1','job_id'=>$job,'state'=>$done===$m['physical_pages']?'READY_TO_ARCHIVE':'PENDING',
+            'completed_pages'=>$done,'physical_pages'=>$m['physical_pages'],'source_sha256'=>$m['source_sha256']];
+        if(is_file($dir.'/complete.json'))return $result+['bundle_id'=>$this->read($dir.'/complete.json')['bundle_id']];
+        return $result;
+    }
+    public function advance(string $root,string $job,callable $reserve):array{
+        [$dir,$m,$source]=$this->inputs($root,$job);
+        $reader=new DocumentEvidenceReplay;
+        if(is_file($dir.'/complete.json'))return $reader->inspectDocument($root,$this->read($dir.'/complete.json')['bundle_id']);
+        $done=$this->completed($dir,$m);$n=$m['physical_pages'];$engine=new UnifiedPdfEvidence;
+        if($done<$n){
+            $start=$done+1;$end=min($done+self::BATCH,$n);
+            // Include one preceding page to preserve engine-native continuity
+            // only when its retained observations match the overlap exactly.
+            $first=max(1,$start-1);
+            $o=$engine->observations($m['document_id'],$source,$m['source_sha256'],$n,range($first,$end));
+            if($first<$start){
+                $previous=$this->read($dir.'/batch-'.($start-self::BATCH).'.json');
+                $last=end($previous['pages']);$overlap=array_shift($o['pages']);
+                if($last!==$overlap){
+                    foreach($o['pages'][0]['blocks'] as &$b)if($b['kind']==='table')$b['continues_prev']=false;
+                    unset($b);
+                    $o['resource_advisories'][]='BATCH_BOUNDARY_CONTINUITY_NOT_CONFIRMED';
+                }
+            }
+            $o['selected_pages']=range($start,$end);
+            $this->write($dir,'batch-'.$start.'.json',$o,$reserve);
+            return $this->state($root,$job);
+        }
+        $all=['schema'=>'PI_UNIFIED_PDF_V1','source_sha256'=>$m['source_sha256'],'physical_pages'=>$n,'selected_pages'=>range(1,$n),'pages'=>[],'engines'=>[],'resource_advisories'=>[]];
+        for($start=1;$start<=$n;$start+=self::BATCH){
+            $b=$this->read($dir.'/batch-'.$start.'.json');$expected=range($start,min($start+self::BATCH-1,$n));
+            if($b['source_sha256']!==$m['source_sha256']||$b['physical_pages']!==$n||$b['selected_pages']!==$expected||array_column($b['pages'],'page')!==$expected)
+                throw new RuntimeException('PI_PDF_JOB_BATCH_SCOPE');
+            foreach($b['engines'] as $k=>$v)if(isset($all['engines'][$k])&&$all['engines'][$k]!==$v)throw new RuntimeException('PI_PDF_JOB_ENGINE_VERSION_CHANGED');
+            $all['engines']=array_replace($all['engines'],$b['engines']);
+            array_push($all['pages'],...$b['pages']);array_push($all['resource_advisories'],...$b['resource_advisories']);
+        }
+        $all['resource_advisories']=array_values(array_unique($all['resource_advisories']));
+        $result=$reader->archiveDocument($root,$source,$m['document_id'],$m['source_sha256'],$n,$reserve,'PDF_UNIFIED',[],$all);
+        $this->write($dir,'complete.json',['bundle_id'=>$result['bundle_id']],$reserve);
+        return $result;
+    }
+}
