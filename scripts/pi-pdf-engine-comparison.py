@@ -1,5 +1,5 @@
 """Disposable comparison of document engines; no PI/runtime changes."""
-import argparse, hashlib, importlib.metadata as md, json, os, re, resource, subprocess, time, traceback, zipfile
+import argparse, hashlib, importlib.metadata as md, json, os, re, subprocess, time, traceback, zipfile
 from pathlib import Path
 from html.parser import HTMLParser
 
@@ -166,7 +166,9 @@ def main():
     except Exception as exc:
         traceback.print_exc();result.update(state="BLOCKED",error=type(exc).__name__+": "+str(exc)[:300])
     result["elapsed_total_s"]=round(time.monotonic()-start,2)
-    result["python_peak_rss_mib"]=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1)
+    if os.name!='nt':
+        import resource
+        result["python_peak_rss_mib"]=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1)
     (args.out/"summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf8")
     print("PI_ENGINE_SUMMARY="+json.dumps(result,ensure_ascii=False),flush=True)
 if __name__=="__main__":main()
