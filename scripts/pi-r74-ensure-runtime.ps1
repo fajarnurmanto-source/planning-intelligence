@@ -107,12 +107,32 @@ function Enable-DocumentWorkerEnvironment {
     $env:PI_UNIFIED_PYTHON = $UnifiedPython
 }
 function Test-DocumentWorkerCapability {
-    try {
-        $r = Invoke-RestMethod -Uri ($Origin + '/api/auth/setup-status') -TimeoutSec 5 -ErrorAction Stop
-        $enabled = ($null -ne $r.PSObject.Properties['document_worker_enabled'] -and $r.document_worker_enabled -eq $true)
-        if (-not $enabled) { Write-Warning 'PI_DOCUMENT_WORKER_HTTP_FLAG_FALSE_OR_MISSING' }
-        return $enabled
-    } catch { Write-Warning ('PI_DOCUMENT_WORKER_HTTP_PROBE_FAILED=' + $_.Exception.GetType().Name); return $false }
+    # An exact static asset establishes origin identity, not dynamic Laravel readiness.
+    # Retry only bounded transient transport failures; preserve real HTTP errors.
+    for ($attempt=1; $attempt -le 4; $attempt++) {
+        try {
+            $r = Invoke-RestMethod -Uri ($Origin + '/api/auth/setup-status') -Headers @{Accept='application/json'} -TimeoutSec 5 -ErrorAction Stop
+            $enabled = ($null -ne $r -and $null -ne $r.PSObject.Properties['document_worker_enabled'] -and $r.document_worker_enabled -eq $true)
+            if (-not $enabled) { Write-Warning 'PI_DOCUMENT_WORKER_HTTP_FLAG_FALSE_OR_MISSING' }
+            return $enabled
+        } catch {
+            $ex = $_.Exception
+            $status = $null
+            if ($ex -is [System.Net.WebException] -and $null -ne $ex.Response -and $ex.Response -is [System.Net.HttpWebResponse]) {
+                $status = [int]$ex.Response.StatusCode
+            } elseif ($ex.PSObject.Properties['Response'] -and $null -ne $ex.Response -and $ex.Response.PSObject.Properties['StatusCode']) {
+                $status = [int]$ex.Response.StatusCode
+            }
+            if ($null -ne $status) {
+                Write-Warning ('PI_DOCUMENT_WORKER_HTTP_STATUS=' + $status)
+                if ($status -notin @(502,503,504)) { return $false }
+            } else {
+                Write-Warning ('PI_DOCUMENT_WORKER_HTTP_TRANSPORT=' + $ex.GetType().Name)
+            }
+            if ($attempt -lt 4) { Start-Sleep -Milliseconds (250 * $attempt) }
+        }
+    }
+    return $false
 }
 function Ensure-DocumentWorker {
     if (-not $EnableDocumentWorker) { return }
