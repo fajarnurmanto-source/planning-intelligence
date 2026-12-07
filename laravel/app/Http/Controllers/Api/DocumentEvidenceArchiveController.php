@@ -29,37 +29,45 @@ final class DocumentEvidenceArchiveController extends Controller
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
         $v=$r->validate(['file'=>['required','file','max:20480'],'document_id'=>['required','regex:/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/D'],
-            'local_processing_rights'=>['sometimes','accepted'],'pdf_pages'=>['nullable','integer','min:1','max:10000'],
             'extraction_scope'=>['nullable','in:NATIVE_DEFAULT,HTML_TABLES,PDF_NATIVE_TABLES'],
             'native_table_pages'=>['sometimes','array','min:1','max:4'],'native_table_pages.*'=>['required','integer','min:1','max:10000','distinct']]);
         $ext=strtolower($r->file('file')->getClientOriginalExtension());
-        abort_unless(in_array($ext,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true),422);
-        abort_if($ext==='pdf'&&!isset($v['pdf_pages']),422);
+        abort_unless(in_array($ext,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true),422,'DOCUMENT_FORMAT_UNSUPPORTED');
         $scope=$v['extraction_scope']??'NATIVE_DEFAULT';
-        abort_if($scope==='HTML_TABLES'&&!in_array($ext,['html','htm'],true),422);
+        abort_if($scope==='HTML_TABLES'&&!in_array($ext,['html','htm'],true),422,'DOCUMENT_SCOPE_INVALID');
         $selection=array_map('intval',$v['native_table_pages']??[]);
         abort_unless(array_is_list($selection)&&($scope==='PDF_NATIVE_TABLES'
-            ?($ext==='pdf'&&count($selection)>0&&max($selection)<=(int)$v['pdf_pages'])
-            :!$selection),422);
+            ?($ext==='pdf'&&count($selection)>0):!$selection),422,'DOCUMENT_SCOPE_INVALID');
         $uploadSha=strtoupper((string)hash_file('sha256',$r->file('file')->getRealPath()));
         $official=$ext==='pdf'?(new \App\Services\Pi\Discovery\OfficialSourceRegistry)->publicInternalUseDocument($uploadSha):null;
-        abort_unless($official!==null||$r->boolean('local_processing_rights'),422,'SOURCE_POLICY_HOLD');
-        abort_if($official!==null&&$official['physical_pages']!==(int)$v['pdf_pages'],422);
+        // Existing account authorization permits ordinary local analysis.
+        // Official-source classification remains derived from bytes, never
+        // from a checkbox or a client-supplied source label.
+        $pages=null;
+        if($ext==='pdf'){
+            try{$pages=(new \App\Services\Pi\Development\VisualDocumentEvidence)->pdfPageCount($r->file('file')->getRealPath());}
+            catch(RuntimeException $e){
+                $code=$e->getMessage()==='PI_PDF_METADATA_INVALID'?'PDF_METADATA_INVALID':'PDF_METADATA_ENGINE_UNAVAILABLE';
+                return response()->json(['code'=>$code],$code==='PDF_METADATA_INVALID'?422:503);
+            }
+            abort_if($selection&&max($selection)>$pages,422,'DOCUMENT_PAGE_OUT_OF_RANGE');
+            abort_if($official!==null&&$official['physical_pages']!==$pages,422,'DOCUMENT_SOURCE_METADATA_MISMATCH');
+        }
         try{
             [$limit,$warning]=$this->capacityPolicy();
             $root=$this->root($r,false,true);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
             $size=$r->file('file')->getSize();
             if(!is_int($size)||$size<0)throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
-            $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s,$scope,$selection,$uploadSha):array{
+            $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s,$scope,$selection,$uploadSha,$pages):array{
                 try{
             $r->file('file')->move($root,basename($tmp));
             if(DIRECTORY_SEPARATOR!=='\\'&&!chmod($tmp,0600))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
             if(strtoupper(hash_file('sha256',$tmp))!==$uploadSha)throw new RuntimeException('PI_ARCHIVE_UPLOAD_DRIFT_HOLD');
-            return $s->archiveDocument($root,$tmp,$v['document_id'],$uploadSha,isset($v['pdf_pages'])?(int)$v['pdf_pages']:null,$reserve,$scope,$selection);
+            return $s->archiveDocument($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve,$scope,$selection);
                 }finally{if(is_file($tmp)&&!is_link($tmp))unlink($tmp);}
             });
             return response()->json($result,201)->header('Cache-Control','private, no-store');
-        }catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_UNAVAILABLE','numeric_admission'=>0,'production_admission'=>'DENIED'],503);}
+        }catch(Throwable $e){report($e);$code=match($e->getMessage()){'PI_ARCHIVE_CAPACITY_LIMIT_HOLD'=>'DOCUMENT_STORAGE_FULL','PI_ARCHIVE_CAPACITY_BUSY_HOLD'=>'DOCUMENT_STORAGE_BUSY','PI_ARCHIVE_CAPACITY_POLICY_HOLD'=>'DOCUMENT_STORAGE_NOT_CONFIGURED',default=>'DOCUMENT_ARCHIVE_UNAVAILABLE'};return response()->json(['status'=>'HOLD','code'=>$code,'numeric_admission'=>0,'production_admission'=>'DENIED'],503);}
     }
     /** The input is only an immutable discovery receipt identifier. No URL, upload,
      * client source policy or raw path is accepted. Retention is not extraction.
