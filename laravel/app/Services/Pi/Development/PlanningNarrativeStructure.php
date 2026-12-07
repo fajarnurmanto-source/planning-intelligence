@@ -10,41 +10,47 @@ final class PlanningNarrativeStructure
 {
     public function build(array $c):array
     {
+        $unified=($c['coverage']['scope']??null)==='UNIFIED_PDF_ENGINE';
         if(($c['schema']??null)!=='PI_DOCUMENT_EVIDENCE_CATALOGUE_V1'
-            ||($c['format']??null)!=='pdf'||($c['coverage']['scope']??null)!=='ALL_NATIVE_TEXT_LINES'
+            ||($c['format']??null)!=='pdf'||(!$unified&&($c['coverage']['scope']??null)!=='ALL_NATIVE_TEXT_LINES')
             ||($c['numeric_admission']??null)!==0||($c['production_admission']??null)!=='DENIED'
             ||!preg_match('/\A[A-F0-9]{64}\z/D',$c['source_sha256']??'')
             ||!is_array($c['records']??null)||!array_is_list($c['records'])
             ||count($c['records'])>25000||count($c['records'])!==($c['fragment_count']??null)
-            ||count($c['records'])!==($c['coverage']['native_line_count']??null)
-            ||($c['coverage']['omitted_native_lines']??null)!==0){
+            ||(!$unified&&(count($c['records'])!==($c['coverage']['native_line_count']??null)
+            ||($c['coverage']['omitted_native_lines']??null)!==0))){
             throw new RuntimeException('PI_PLAN_STRUCTURE_INPUT_HOLD');
         }
         $nodes=[];$observations=[];$assignments=[];$counts=[];$seen=[];
         $page=0;$line=0;$chapter=null;$section=null;$program=null;$zone='UNRESOLVED';$sectionCode=null;$chapterNumber=null;$sections=[];$firstContent=[];
         foreach($c['records'] as $r){
             $loc=$r['locator']??'';$raw=$r['text']??null;
-            if(!is_string($loc)||!preg_match('/\Apdf#page=([1-9]\d*)\/line=([1-9]\d*)\z/D',$loc,$m)
+            $row=$unified&&($r['kind']??null)==='pdf_engine_table_row';
+            if(!is_string($loc)||!preg_match($unified?'~\Apdf#page=([1-9]\d*)/block=([1-9]\d*)(?:/row=([1-9]\d*))?\z~D':'~\Apdf#page=([1-9]\d*)/line=([1-9]\d*)\z~D',$loc,$m)
                 ||!is_string($raw)||strlen($raw)>65536||!preg_match('//u',$raw)
                 ||($r['document_id']??null)!==$c['document_id']
                 ||($r['source_sha256']??null)!==$c['source_sha256']
                 ||($r['status']??null)!=='EXTRACTED_CANDIDATE'
-                ||($r['kind']??null)!=='pdf_native_text_line'
+                ||($unified?!in_array($r['kind']??null,['pdf_engine_text','pdf_engine_table_row'],true):($r['kind']??null)!=='pdf_native_text_line')
                 ||($r['text_sha256']??null)!==strtoupper(hash('sha256',$raw))
-                ||($r['metadata']['original_line_sha256']??null)!==$r['text_sha256']
+                ||(!$unified&&($r['metadata']['original_line_sha256']??null)!==$r['text_sha256'])
                 ||($r['evidence_id']??null)!==strtoupper(hash('sha256',$c['source_sha256']."\0".$loc))){
                 throw new RuntimeException('PI_PLAN_STRUCTURE_LINE_HOLD');
             }
             $p=(int)$m[1];$n=(int)$m[2];
-            if($p===$page){if($n!==$line+1)throw new RuntimeException('PI_PLAN_STRUCTURE_ORDER_HOLD');}
+            if($unified){
+                if($p<$page||($r['metadata']['page']??null)!==$p||!in_array($p,$c['coverage']['selected_pages'],true))throw new RuntimeException('PI_PLAN_STRUCTURE_ORDER_HOLD');
+                if($p!==$page){$program=null;if($p!==$page+1){$chapter=$section=$sectionCode=$chapterNumber=null;$zone='UNRESOLVED';}$n=1;}else $n=$line+1;
+            }elseif($p===$page){if($n!==$line+1)throw new RuntimeException('PI_PLAN_STRUCTURE_ORDER_HOLD');}
             elseif($p!==$page+1||$n!==1){throw new RuntimeException('PI_PLAN_STRUCTURE_ORDER_HOLD');}
             else{$program=null;} // no inferred program continuity across page boundaries
             $page=$p;$line=$n;
             $text=trim($raw);
             if($text!==''&&!isset($firstContent[$p])){$firstContent[$p]=$n;}
             $atPageStart=($firstContent[$p]??null)===$n;$kind='UNCLASSIFIED_TEXT';$parent=null;$nodeKind=null;$label=null;
-            $quality=$r['metadata']['page_quality']??'UNKNOWN';
-            if($text===''){$kind='BLANK';}
+            $quality=$unified?'UNVERIFIED_TEXT_AVAILABLE':($r['metadata']['page_quality']??'UNKNOWN');
+            if($row){$kind='TABLE_LAYOUT_CANDIDATE';}
+            elseif($text===''){$kind='BLANK';}
             elseif($quality!=='UNVERIFIED_TEXT_AVAILABLE'||PdfCoordinateEvidence::encodingSignals($raw)){
                 $kind='VISUAL_REVIEW_REQUIRED';$chapter=$section=$program=$sectionCode=null;$zone='UNRESOLVED';
             }elseif(preg_match('/^DAFTAR\h+(?:ISI|TABEL|GAMBAR)$/iu',$text)){
@@ -103,7 +109,7 @@ final class PlanningNarrativeStructure
                     'context_candidate'=>$parent,'state'=>'UNINTERPRETED_EVIDENCE'];
             }
         }
-        if($page!==($c['coverage']['physical_pages']??null))throw new RuntimeException('PI_PLAN_STRUCTURE_PAGE_HOLD');
+        if(!$unified&&$page!==($c['coverage']['physical_pages']??null))throw new RuntimeException('PI_PLAN_STRUCTURE_PAGE_HOLD');
         foreach($nodes as &$node){
             $parent=$node['parent_candidate'];
             if($parent!==null&&($nodes[$parent]['state']??null)!=='CANDIDATE_ONLY')$node['state']='AMBIGUOUS_REVIEW_REQUIRED';
@@ -113,7 +119,7 @@ final class PlanningNarrativeStructure
         foreach($assignments as &$a){if($a['context_candidate']!==null&&($nodes[$a['context_candidate']]['state']??null)!=='CANDIDATE_ONLY')$a['context_candidate']=null;}unset($a);
         foreach($observations as &$o){if($o['context_candidate']!==null&&($nodes[$o['context_candidate']]['state']??null)!=='CANDIDATE_ONLY')$o['context_candidate']=null;}unset($o);
         return ['schema'=>'PI_PLANNING_NARRATIVE_STRUCTURE_V1','source_sha256'=>$c['source_sha256'],
-            'document_id'=>$c['document_id'],'physical_pages'=>$page,'line_count'=>count($assignments),
+            'document_id'=>$c['document_id'],'physical_pages'=>$unified?$c['coverage']['physical_pages']:$page,'line_count'=>count($assignments),
             'classification_counts'=>$counts,'nodes'=>array_values($nodes),'line_assignments'=>$assignments,
             'observations'=>$observations,'structure_verification'=>'NOT_PERFORMED','table_reconstruction'=>'NOT_PERFORMED',
             'semantic_accuracy'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -127,7 +133,7 @@ final class PlanningNarrativeStructure
         $index=[];$positions=[];$mentions=[];$relations=[];$blockedPages=[];
         $key=static fn(string $label):string=>'TABEL '.$label;
         $page=static fn(array $r):int=>(int)explode('/',substr($r['locator'],9),2)[0];
-        $clean=static fn(array $r):bool=>($r['metadata']['page_quality']??null)==='UNVERIFIED_TEXT_AVAILABLE'
+        $clean=static fn(array $r):bool=>(($r['metadata']['page_quality']??null)==='UNVERIFIED_TEXT_AVAILABLE'||($r['kind']??null)==='pdf_engine_text')
             &&!PdfCoordinateEvidence::encodingSignals($r['text']);
         // Do not infer body from the absence of a TOC marker on an individual line.
         // A known contents or outline page is unavailable to the local fallback.
@@ -138,6 +144,7 @@ final class PlanningNarrativeStructure
         }
         foreach($structure['line_assignments'] as $i=>$assignment){
             $r=$c['records'][$i];$raw=$r['text'];
+            if(($r['kind']??null)==='pdf_engine_table_row')continue;
             if($assignment['kind']==='TABLE_CAPTION_CANDIDATE'
                 &&preg_match('/\A\s*Tabel\h+(\d{1,2}(?:\.\d{1,3}){1,3})\h*[.:]?\h+([\p{L}].{1,240})\s*\z/iuD',$raw,$m)
                 &&!preg_match('/(?:\.{3,}|…|\h{3,}\d+\s*$)/u',$raw)){
