@@ -34,11 +34,23 @@ try {
     $listener=@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop)
     if ($listener.Count -ne 1) { throw 'CI_LISTENER_COUNT' }
     $listenerId=[int]$listener[0].OwningProcess;$owned+=$listenerId
-    Assert-OwnPhp $server 'artisan.*serve'
+    if ($server -ne $listenerId) { throw 'HTTP_DIRECT_PROCESS_IDENTITY_MISMATCH' }
+    Assert-OwnPhp $server ' -S .*server\.php'
     Assert-OwnPhp $worker 'artisan.*pi:pdf-worker'
     Assert-OwnPhp $listenerId 'server\.php'
-    $cap=Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/auth/setup-status" -TimeoutSec 10
-    if ($cap.document_worker_enabled -ne $true) { throw 'WORKER_CAPABILITY_NOT_ACTIVE' }
+    $headers=@{Accept='application/json';Origin="http://127.0.0.1:$port";Referer="http://127.0.0.1:$port/login.html"}
+    $cap=Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/auth/setup-status" -Headers $headers -SessionVariable session -TimeoutSec 10
+    if ($cap.document_worker_enabled -ne $true -or $cap.needs_setup -ne $false) { throw 'WORKER_CAPABILITY_OR_DB_NOT_ACTIVE' }
+    $headers['X-CSRF-TOKEN']=$cap.csrf
+    $login=Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/auth/login" -Method Post -WebSession $session -Headers $headers -ContentType 'application/json' -Body (@{username='r93_ci_operator';password='R93-CI-Only-Password-Not-A-User-Secret!'}|ConvertTo-Json -Compress) -TimeoutSec 10
+    if ($login.status -ne 'AUTHENTICATED' -or $login.user.tenant_id -ne 'ID-DIY-YOG') { throw 'CI_HTTP_LOGIN_FAILED' }
+    $auth=Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/auth/session" -Headers $headers -WebSession $session -TimeoutSec 10
+    if ($auth.status -ne 'AUTHENTICATED' -or $auth.username -ne 'r93_ci_operator') { throw 'CI_HTTP_SESSION_NOT_PERSISTED' }
+    $configuredSessions=Join-Path $env:LARAVEL_STORAGE_PATH 'framework/sessions'
+    if (@(Get-ChildItem -LiteralPath $configuredSessions -File -ErrorAction Stop | Where-Object {$_.Name -ne '.gitignore'}).Count -lt 1) { throw 'CI_CONFIGURED_SESSION_PATH_UNUSED' }
+    $defaultSessions=Join-Path $root 'storage/framework/sessions'
+    if ((Test-Path -LiteralPath $defaultSessions) -and @(Get-ChildItem -LiteralPath $defaultSessions -File | Where-Object {$_.Name -ne '.gitignore'}).Count) { throw 'CI_DEFAULT_SESSION_PATH_USED' }
+    Write-Output 'PI_WINDOWS_HTTP_SESSION_STORAGE=PASS'
     $second=Invoke-Launcher
     if ((Read-Pid $second 'PI_DOCUMENT_WORKER=REUSED PID=') -ne $worker) { throw 'WORKER_NOT_REUSED' }
     # Deliberately stop only the worker started by this disposable CI launcher.
@@ -53,7 +65,7 @@ try {
     if ($current.Count -ne 1 -or $current[0].OwningProcess -ne $listenerId) { throw 'HTTP_RESTARTED_UNEXPECTEDLY' }
     $audit=@(& $helper -AppRoot $root -Port $port -Mode Audit -PhpExe $php)
     if ($audit -notcontains 'PI_R74_AUDIT_MUTATION=NONE') { throw 'AUDIT_MISSING' }
-    Write-Output ('PI_WINDOWS_WORKER_LIFECYCLE='+(@{state='PASS';http_preserved=$true;worker_reused=$true;worker_recovered=$true;original_worker_pid=$worker;recovered_worker_pid=$recovered;listener_pid=$listenerId;scope='isolated Windows runner; no inference'} | ConvertTo-Json -Compress))
+    Write-Output ('PI_WINDOWS_WORKER_LIFECYCLE='+(@{state='PASS';http_preserved=$true;http_storage_verified=$true;authenticated_session_verified=$true;worker_reused=$true;worker_recovered=$true;original_worker_pid=$worker;recovered_worker_pid=$recovered;listener_pid=$listenerId;scope='isolated Windows runner; no inference'} | ConvertTo-Json -Compress))
 } finally {
     foreach ($id in ($owned | Select-Object -Unique)) {
         $p=Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -ErrorAction SilentlyContinue
