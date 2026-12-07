@@ -68,9 +68,18 @@ final class UnifiedPdfWorker
                 if(!flock($f,LOCK_EX|LOCK_NB))continue;
                 if($this->control($dir)['desired']!=='RUN')continue;
                 try{
-                    $reader->withArchiveCapacity($root,$limit,$warning,0,fn(callable $reserve)=>$jobs->advance($root,$id,$reserve));
+                    $prepared=$jobs->prepare($root,$id);
+                    // Keep completed inference in memory while a short archive
+                    // write by another request finishes; do not restart parsing.
+                    for($attempt=0;;$attempt++){
+                        try{$reader->withArchiveCapacity($root,$limit,$warning,0,fn(callable $reserve)=>$jobs->advance($root,$id,$reserve,$prepared));break;}
+                        catch(RuntimeException $e){
+                            if($e->getMessage()!=='PI_ARCHIVE_CAPACITY_BUSY_HOLD'||$attempt>=60)throw $e;
+                            usleep(250000);
+                        }
+                    }
                 }catch(\Throwable $e){
-                    if($e->getMessage()==='PI_ARCHIVE_CAPACITY_BUSY_HOLD')return false;
+                    
                     report($e);
                     $this->control($dir,'PAUSED','PDF_JOB_RETRY_REQUIRED');
                 }
