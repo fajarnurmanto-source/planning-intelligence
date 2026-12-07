@@ -1,0 +1,91 @@
+{
+  "schema": "PI_ADAPTIVE_WORKER_WINDOWS_LIFECYCLE_CHECKPOINT_V1",
+  "prior": "fc435bc579f2abc3a682eeb6694ef15a7b922e1f",
+  "source": "d600a9ea69e3f036782c2d92abbb588905bd48bb",
+  "adaptive_acceptance": {
+    "run": 47867853498,
+    "job": 146798939516,
+    "source": "be26644c8b2db522daab5582a94b8fac9527a996",
+    "conclusion": "success",
+    "scope": "Actual derived Renstra physical70–84, not full original",
+    "receipts": [
+      "2026-12-07T16:37:33.2694404Z [2026-12-07 16:37:33] testing.INFO: PI_PDF_GROUP_DONE {\"observation\":{\"engine\":\"mineru\",\"pages\":[1,2,3,4,5,6,7,8,9,10,11],\"seconds\":140.92,\"blocks\":188}} ",
+      "2026-12-07T16:37:33.6952108Z PI_LOCAL_WORKER_CHECKPOINT={\"pages\": 11, \"pause_at_boundary\": true, \"http_responsive_during_inference\": true}",
+      "2026-12-07T16:37:52.8583471Z [2026-12-07 16:37:52] testing.INFO: PI_PDF_GROUP_DONE {\"observation\":{\"engine\":\"mineru\",\"pages\":[11,12,13,14,15],\"seconds\":18.53,\"blocks\":20}} ",
+      "2026-12-07T16:37:53.4181530Z PI_ADAPTIVE_WORKER_ACCEPTANCE={\"state\": \"PASS\", \"pages\": 15, \"checkpoint\": 11, \"windows\": [11, 15], \"pause_after_active_batch\": true, \"worker_restart\": true, \"http_responsive\": true, \"export_hash_matches_bundle\": true, \"original_hash_matches\": true, \"replay\": \"PASS\", \"planning_candidates\": 100, \"source_sha256\": \"C6463707F46E5E35CC14ADFE4E55E52D24077AF94F288FA4C288A3F0D439551F\", \"bundle_id\": \"9492B79F82040FFCD21A64685161C6FF79D5F3B447C320669728B660233D2FD2\"}"
+    ]
+  },
+  "timing_diagnosis": {
+    "job": 146779654113,
+    "engine": "mineru",
+    "original_window": [
+      40,
+      48
+    ],
+    "total_seconds": 1019.77,
+    "inference_seconds": 1013.636051,
+    "predictor_load_seconds": 0.92,
+    "interpretation": "Measured inference dominates; cause of page-specific variance beyond inference is not established"
+  },
+  "launcher_changes": [
+    "Existing authenticated setup-status flow exposes only nonsecret worker-enabled boolean",
+    "Repeated launcher with verified owned HTTP server and active worker capability checks and recovers missing owned worker; no unrelated PHP process termination",
+    "MinerU executable prefers selected Python interpreter sibling entry point, PATH fallback retained",
+    "Windows hosted lifecycle trial failed HTTP capability check; successor explicitly adds process-scoped PHP variables_order=EGPCS and safe probe warning, no shared PHP ini or owner env mutation"
+  ],
+  "windows_first": {
+    "run": 47869516094,
+    "job": 146804848301,
+    "conclusion": "failure",
+    "error": "PI_DOCUMENT_WORKER_HTTP_CAPABILITY_MISSING",
+    "cause_hypothesis": "Laravel serve child did not inherit worker flags or HTTP probe was unsuccessful; exact cause awaits corrected run"
+  },
+  "limits": [
+    "No claim of speedup over fixed batches; 100 candidates have evidence locator linkage, not exhaustive literal ground-truth validation",
+    "Windows trial is disposable runner, no actual Windows owner deployment or launcher supervision acceptance",
+    "Correction for HTTP capability failure not accepted until successor receipt",
+    "MinerU executable resolution change not yet exercised by real Windows inference",
+    "Sharded full finalization remains pending until all extraction results are available",
+    "No owner database, account, .env, APP_KEY, archive, launcher or runtime changes; focus M02–M05"
+  ],
+  "full_sharded": {
+    "run": 47862392902,
+    "jobs": [
+      {
+        "id": 146779653408,
+        "name": "extract (1, 32)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146779653879,
+        "name": "extract (105, 124)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 146779654113,
+        "name": "extract (33, 64)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146779654446,
+        "name": "extract (65, 104)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "windows_successor": {
+    "run": 47870024315,
+    "jobs": [
+      {
+        "id": 146806685732,
+        "name": "lifecycle",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ]
+  }
+}
