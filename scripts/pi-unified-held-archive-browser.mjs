@@ -171,6 +171,17 @@ try{
   const archive=await evalPage("document.querySelector('#document-evidence-result').innerText")
   assert.match(archive,/halaman 112 perlu ditelaah/)
   assert.match(archive,/tidak digunakan untuk relasi semantik atau perhitungan/)
+  if(process.env.PI_NATIVE_GRID_PYTHON){
+    const link=await evalPage("Array.from(document.querySelectorAll('#document-evidence-result a')).find(a=>a.textContent==='Periksa kandidat geometri native halaman 112')?.href")
+    assert.ok(link?.endsWith('/'+receipt.bundle_id+'/native-grid?page=112'))
+    const supplement=await evalPage("(async()=>{const r=await fetch("+JSON.stringify(link)+");const v=await r.json();return {status:r.status,schema:v.schema,state:v.state,page:v.physical_page,replace:v.replacement_authorized,words:v.observation?.tables[0]?.assigned_words,disposition:r.headers.get('Content-Disposition')}})()")
+    assert.equal(supplement.status,200)
+    assert.equal(supplement.schema,'PI_NATIVE_GRID_SUPPLEMENT_V1')
+    assert.equal(supplement.state,'CANDIDATE_REVIEW_REQUIRED')
+    assert.equal(supplement.page,112);assert.equal(supplement.replace,false);assert.equal(supplement.words,2185)
+    assert.match(supplement.disposition,/native-grid-page-112\.json/)
+    console.log('PI_NATIVE_GRID_SUPPLEMENT_BROWSER=PASS')
+  }
   const bar="document.querySelector('progress[aria-label=\"Halaman PDF tersimpan\"]')"
   assert.equal(await evalPage(bar+".value"),100)
   const href=await evalPage("Array.from(document.querySelectorAll('#document-evidence-result a')).find(a=>a.textContent==='Unduh hasil ekstraksi (JSON)').href")
