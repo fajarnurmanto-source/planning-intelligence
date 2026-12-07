@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Services\Pi\Development\DocumentEvidenceReplay;
 use App\Services\Pi\Development\UnifiedPdfJob;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use App\Models\User;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -12,6 +14,7 @@ use Tests\TestCase;
  * an additional engine accuracy test. Real engine/browser resume tested separately. */
 final class UnifiedPdfJobRecoveryTest extends TestCase
 {
+    use LazilyRefreshDatabase;
     private function fixture():array
     {
         Storage::fake('local');
@@ -50,6 +53,30 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         $r=$job->start($root,$source,'QA-START',$sha,9,static function(int $bytes):void{});
         self::assertSame(0,$r['completed_pages']);self::assertSame($sha,$r['source_sha256']);
     }
+    public function test_job_inventory_recovers_multiple_jobs_without_browser_storage_and_is_tenant_scoped():void
+    {
+        [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;
+        $reserve=static function(int $bytes):void{};
+        $first=$job->start($root,$source,'QA-A',$sha,9,$reserve);
+        $second=$job->start($root,$source,'QA-B',$sha,9,$reserve);
+        $other=$reader->tenantArchiveRoot('QA-OTHER',false,true);
+        $foreign=$job->start($other,$source,'QA-FOREIGN',$sha,9,$reserve);
+        config(['pi.document_evidence.enabled'=>true]);
+        $this->actingAs(User::factory()->create(['tenant_id'=>'QA-JOB-RECOVERY','role'=>'institution_admin']));
+        $r=$this->getJson('/api/document-evidence/pdf-jobs')->assertOk()->assertJsonPath('schema','PI_PDF_JOB_INVENTORY_V1')->json();
+        self::assertSame([$first['job_id'],$second['job_id']],array_column($r['jobs'],'job_id'));
+        self::assertNotContains($foreign['job_id'],array_column($r['jobs'],'job_id'));
+        self::assertSame([0,0],array_column($r['jobs'],'completed_pages'));
+        // Inventory is not integrity verification. Actual resume must reject changed source.
+        $path=$root.'/.pdf-job-'.$first['job_id'].'/source.pdf';
+        file_put_contents($path,'tampered');
+        $this->getJson('/api/document-evidence/pdf-jobs')->assertOk()->assertJsonCount(2,'jobs');
+        $this->getJson('/api/document-evidence/pdf-jobs/'.$first['job_id'])->assertStatus(503);
+        $this->getJson('/api/document-evidence/pdf-jobs/'.$foreign['job_id'])->assertStatus(503);
+        $this->actingAs(User::factory()->create(['tenant_id'=>'QA-JOB-RECOVERY','role'=>'viewer']));
+        $this->getJson('/api/document-evidence/pdf-jobs')->assertForbidden();
+    }
+
     public function test_interrupted_completion_reuses_same_published_archive_without_inference():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
@@ -81,6 +108,8 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         self::assertSame($archives[0],$r['bundle_id']);self::assertSame($archives,$this->archiveIds($root));
         self::assertSame($manifest,file_get_contents($root.'/'.$archives[0].'/bundle.json'));
         self::assertSame($r['bundle_id'],$job->advance($root,$id,$reserve)['bundle_id']);
+        self::assertSame('COMPLETE',$job->inventory($root)['jobs'][0]['state']);
+        self::assertSame($r['bundle_id'],$job->inventory($root)['jobs'][0]['bundle_id']);
         self::assertSame('RETAINED_OBSERVATION_REPLAY_MATCH',(new DocumentEvidenceReplay)->inspectDocument($root,$r['bundle_id'],true)['state']);
         self::assertSame($sha,strtoupper(hash_file('sha256',$source)));
     }
