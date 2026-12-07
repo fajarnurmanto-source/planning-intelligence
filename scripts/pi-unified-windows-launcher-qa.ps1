@@ -1,5 +1,5 @@
 #requires -Version 5.1
-param([Parameter(Mandatory=$true)][string]$AppRoot,[Parameter(Mandatory=$true)][string]$Python)
+param([Parameter(Mandatory=$true)][string]$AppRoot,[Parameter(Mandatory=$true)][string]$Python,[switch]$RealInference)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 2
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows' -or $env:APP_ENV -ne 'testing') { throw 'CI_ONLY' }
@@ -63,6 +63,13 @@ try {
     Assert-OwnPhp $recovered 'artisan.*pi:pdf-worker'
     $current=@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop)
     if ($current.Count -ne 1 -or $current[0].OwningProcess -ne $listenerId) { throw 'HTTP_RESTARTED_UNEXPECTEDLY' }
+    if ($RealInference) {
+        & $Python (Join-Path $PSScriptRoot 'pi-unified-windows-inference-qa.py')
+        if ($LASTEXITCODE -ne 0) { throw 'CI_REAL_WINDOWS_INFERENCE_FAILED' }
+        $after=@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop)
+        if ($after.Count -ne 1 -or $after[0].OwningProcess -ne $listenerId) { throw 'CI_HTTP_CHANGED_DURING_INFERENCE' }
+        Assert-OwnPhp $recovered 'artisan.*pi:pdf-worker'
+    }
     $audit=@(& $helper -AppRoot $root -Port $port -Mode Audit -PhpExe $php)
     if ($audit -notcontains 'PI_R74_AUDIT_MUTATION=NONE') { throw 'AUDIT_MISSING' }
     Write-Output ('PI_WINDOWS_WORKER_LIFECYCLE='+(@{state='PASS';http_preserved=$true;http_storage_verified=$true;authenticated_session_verified=$true;worker_reused=$true;worker_recovered=$true;original_worker_pid=$worker;recovered_worker_pid=$recovered;listener_pid=$listenerId;scope='isolated Windows runner; no inference'} | ConvertTo-Json -Compress))
