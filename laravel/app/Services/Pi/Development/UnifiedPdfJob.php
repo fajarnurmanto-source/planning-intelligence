@@ -68,6 +68,27 @@ final class UnifiedPdfJob
         if(is_file($dir.'/complete.json'))return $result+['bundle_id'=>$this->read($dir.'/complete.json')['bundle_id']];
         return $result;
     }
+    /** An overlap page loses its inbound continuation flag when it becomes
+     * the first page of the next engine request. That flag is relative to
+     * the request, not a difference in its observed cells or geometry.
+     * Only adjudicate a boundary when the engine claims a new continuation.
+     */
+    public function reconcileBoundary(array $retained,array $overlap,array $next,array &$advisories):array
+    {
+        $claims=array_filter($next['blocks'],static fn($b)=>$b['kind']==='table'&&($b['continues_prev']??false));
+        if(!$claims)return $next;
+        $normalized=static function(array $p):array{
+            foreach($p['blocks'] as &$b)if($b['kind']==='table')unset($b['continues_prev']);
+            unset($b);
+            return $p;
+        };
+        if($normalized($retained)!==$normalized($overlap)){
+            foreach($next['blocks'] as &$b)if($b['kind']==='table')$b['continues_prev']=false;
+            unset($b);
+            $advisories[]='BATCH_BOUNDARY_CONTINUITY_NOT_CONFIRMED';
+        }
+        return $next;
+    }
     public function advance(string $root,string $job,callable $reserve):array{
         [$dir,$m,$source]=$this->inputs($root,$job);
         $reader=new DocumentEvidenceReplay;
@@ -82,11 +103,7 @@ final class UnifiedPdfJob
             if($first<$start){
                 $previous=$this->read($dir.'/batch-'.($start-self::BATCH).'.json');
                 $last=end($previous['pages']);$overlap=array_shift($o['pages']);
-                if($last!==$overlap){
-                    foreach($o['pages'][0]['blocks'] as &$b)if($b['kind']==='table')$b['continues_prev']=false;
-                    unset($b);
-                    $o['resource_advisories'][]='BATCH_BOUNDARY_CONTINUITY_NOT_CONFIRMED';
-                }
+                $o['pages'][0]=$this->reconcileBoundary($last,$overlap,$o['pages'][0],$o['resource_advisories']);
             }
             $o['selected_pages']=range($start,$end);
             $this->write($dir,'batch-'.$start.'.json',$o,$reserve);
