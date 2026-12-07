@@ -1,0 +1,199 @@
+{
+  "schema": "PI_UNIFIED_REAL_HTTP_JOURNEY_OBSERVATION_V1",
+  "tested_source": "5ceac13c6bb3bdcf1a60978ddad8c58f7935b26a",
+  "selected_engines": "MinerU 4.3.0 + Docling 2.156.0",
+  "owner_instruction": "Hardware resource usage does not disqualify an engine by itself; advise user about RAM/CPU and close unnecessary apps if needed, no extra authorization. Individual local PI, no subscription/commerce scoring. Test actual PI workflow on isolated Linux before owner Windows.",
+  "run": 47816958010,
+  "receipts": [
+    {
+      "run": 47816958010,
+      "job": 146621465882,
+      "case": "scan",
+      "bundle_id": "24B2FDA232EB5BCBC9FB7C512CB8611CDE0E6FF2F2BCA7B93DBB5EC937CAF238",
+      "source_sha256": "3EE20D0F794E0D6FB496580C0CB33EEE57BBE7868555C2684B1963BF083566A3",
+      "physical_pages": 130,
+      "selected_pages": [
+        63
+      ],
+      "engines": {
+        "docling": "2.156.0"
+      },
+      "tables": 1,
+      "fragments": 11,
+      "domain_counts": {
+        "planning": 0,
+        "fiscal": 0,
+        "performance": 6
+      },
+      "seconds": 21.86,
+      "original_hash": "MATCH",
+      "replay": "RETAINED_OBSERVATION_REPLAY_MATCH",
+      "domain_check": "PASS",
+      "advisories": [],
+      "scope": "isolated real HTTP; mixed is a derived fixture; not fresh model rerun"
+    },
+    {
+      "run": 47816958010,
+      "job": 146621465882,
+      "case": "mixed",
+      "bundle_id": "6B428C0CCF2A6832954427114D57825C84D6721EBB09E00677926F9C302FFEB6",
+      "source_sha256": "F5369A1119783EC64A8029AE7B37C207019C9216645ECB07376D88E39FAD751E",
+      "physical_pages": 3,
+      "selected_pages": [
+        1,
+        2,
+        3
+      ],
+      "engines": {
+        "mineru": "4.3.0",
+        "docling": "2.156.0"
+      },
+      "tables": 3,
+      "fragments": 52,
+      "domain_counts": {
+        "planning": 30,
+        "fiscal": 29,
+        "performance": 6
+      },
+      "seconds": 44.26,
+      "original_hash": "MATCH",
+      "replay": "RETAINED_OBSERVATION_REPLAY_MATCH",
+      "domain_check": "PASS",
+      "advisories": [],
+      "scope": "isolated real HTTP; mixed is a derived fixture; not fresh model rerun"
+    },
+    {
+      "run": 47816958010,
+      "job": 146621465926,
+      "case": "planning",
+      "bundle_id": "FE661C741E173DDB2EC3BDAB7326C5858F1CD4619DFFC90A0A982585FAD1AAD0",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "physical_pages": 124,
+      "selected_pages": [
+        101
+      ],
+      "engines": {
+        "mineru": "4.3.0"
+      },
+      "tables": 1,
+      "fragments": 14,
+      "domain_counts": {
+        "planning": 30,
+        "fiscal": 0,
+        "performance": 0
+      },
+      "seconds": 19.63,
+      "original_hash": "MATCH",
+      "replay": "RETAINED_OBSERVATION_REPLAY_MATCH",
+      "domain_check": "PASS",
+      "advisories": [],
+      "scope": "isolated real HTTP; mixed is a derived fixture; not fresh model rerun"
+    },
+    {
+      "run": 47816958010,
+      "job": 146621465926,
+      "case": "fiscal",
+      "bundle_id": "B071B3547EAE1ED6ACDD36063FDCA1EDDD378079D1E2D27D7641E48183CCFAFA",
+      "source_sha256": "32C9CAD02B2AE49DCE72DBF851C59C2E97451410D1731303885F7BE835B064D9",
+      "physical_pages": 1302,
+      "selected_pages": [
+        311,
+        312
+      ],
+      "engines": {
+        "mineru": "4.3.0"
+      },
+      "tables": 2,
+      "fragments": 88,
+      "domain_counts": {
+        "planning": 0,
+        "fiscal": 19,
+        "performance": 0
+      },
+      "seconds": 10.14,
+      "original_hash": "MATCH",
+      "replay": "RETAINED_OBSERVATION_REPLAY_MATCH",
+      "domain_check": "PASS",
+      "advisories": [],
+      "scope": "isolated real HTTP; mixed is a derived fixture; not fresh model rerun"
+    },
+    {
+      "run": 47816958010,
+      "job": 146621465926,
+      "case": "amendment",
+      "bundle_id": "9982022978F1F388F8E0E9411527E20AD9CAA093F3E60812443F4234952280D4",
+      "source_sha256": "CCAA8C1B169EA7188DA37D0322E27BA59944F33FC3C2D2068003B23CADE5536E",
+      "physical_pages": 102,
+      "selected_pages": [
+        45
+      ],
+      "engines": {
+        "mineru": "4.3.0"
+      },
+      "tables": 1,
+      "fragments": 27,
+      "domain_counts": {
+        "planning": 0,
+        "fiscal": 29,
+        "performance": 0
+      },
+      "seconds": 7.66,
+      "original_hash": "MATCH",
+      "replay": "RETAINED_OBSERVATION_REPLAY_MATCH",
+      "domain_check": "PASS",
+      "advisories": [],
+      "scope": "isolated real HTTP; mixed is a derived fixture; not fresh model rerun"
+    }
+  ],
+  "artifact_review": {
+    "native": 16057832883,
+    "scan_mixed": 16058751109,
+    "planning": "30/30 target/pagu, exact original SHA, page101 locator",
+    "expenditure": "18/18 original reference triples incl 2 cross-page carry; selected original pages311–312",
+    "amendment": "11/11 original reference rows; 7 extra generic ACCOUNT candidates duplicated amendment classification, corrected in successor776ba9808, not yet accepted",
+    "locator_review": "All domain relation evidence_ids and locators on five store/replay receipts match archived catalogue records; evidence IDs recomputed from source SHA and locators; retained domain output identical on replay",
+    "mixed": "Derived 3-page fixture with digital planning/scan/amendment; automatic mineru/docling/mineru route, no manually selected page",
+    "replay_basis": "RETAINED_ENGINE_OBSERVATIONS_NOT_FRESH_MODEL_INFERENCE"
+  },
+  "successor": {
+    "source": "c6bc67cba55928def3ce57e328bd2e6cf6d696e7",
+    "run": 47818047791,
+    "purpose": "Target no amendment/account duplicate; actual Chrome browser workflow with original nomenclature PDF page112, seven code-label-unit rows",
+    "jobs": [
+      {
+        "id": 146625144609,
+        "name": "journey (supplement)",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ]
+  },
+  "limits": [
+    "Only new experimental archive scope, no legacy HTTP500 or old GRID_ENGINE_UNAVAILABLE fix claimed",
+    "No owner runtime or Windows cutover performed",
+    "Existing cross-document reference and specialized workflow consumers not yet adapted; domain candidates exposed by actual archive API, not final regulatory/fiscal decisions",
+    "Resource advisory 4GiB available heuristic not qualified under actual low-RAM condition; message informational, no resource authorization gate",
+    "No automatic fallback/quality adjudication on incorrect extraction yet; native/scan routing only",
+    "Full-document and supplemental browser tests pending if not recorded complete"
+  ],
+  "jobs": [
+    {
+      "id": 146621465443,
+      "name": "journey (full)",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 146621465882,
+      "name": "journey (scan)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146621465926,
+      "name": "journey (native)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}
