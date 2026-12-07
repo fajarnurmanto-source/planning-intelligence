@@ -1,0 +1,1111 @@
+{
+  "schema": "PI_ENGINE_EXTENDED_OBSERVATION_V1",
+  "runs": [
+    {
+      "id": 47809340066,
+      "jobs": [
+        {
+          "id": 146595409368,
+          "name": "compare (paddle-vl)",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "id": 146595409775,
+          "name": "compare (pdfplumber)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146595409828,
+          "name": "compare (docling)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146595409898,
+          "name": "compare (mineru)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146595409939,
+          "name": "compare (poppler)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146595409972,
+          "name": "compare (pymupdf)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 47811738826,
+      "jobs": [
+        {
+          "id": 146603610732,
+          "name": "compare (pymupdf, apbd)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611022,
+          "name": "compare (paddle-vl, nomenclature)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 146603611253,
+          "name": "compare (mineru, nomenclature)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611272,
+          "name": "compare (docling, apbd)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611274,
+          "name": "compare (paddle-vl, apbd)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 146603611311,
+          "name": "compare (pymupdf, scan)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611325,
+          "name": "compare (mineru, apbd)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611326,
+          "name": "compare (mineru, scan)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 146603611336,
+          "name": "compare (paddle-vl, scan)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 146603611418,
+          "name": "compare (docling, nomenclature)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611420,
+          "name": "compare (docling, scan)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146603611771,
+          "name": "compare (pymupdf, nomenclature)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "run": 47809340066,
+      "job": 146595409898,
+      "engine": "mineru",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "scope": "native physical101, derived raster101, physical100-102; no owner runtime; no universal accuracy",
+      "versions": {
+        "PyMuPDF": "2.2",
+        "mineru": "4.3.0"
+      },
+      "cases": {
+        "native": {
+          "state": "EXECUTED",
+          "elapsed_s": 18.72,
+          "table_count": 1,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 12,
+            "columns": 15,
+            "physical_cells": 156,
+            "year_headers": 5,
+            "codes": 3,
+            "units": 3,
+            "targets": 15,
+            "budgets": 15,
+            "details": [
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              }
+            ]
+          }
+        },
+        "raster": {
+          "state": "EXECUTED",
+          "elapsed_s": 424.28,
+          "table_count": 1,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 12,
+            "columns": 15,
+            "physical_cells": 143,
+            "year_headers": 5,
+            "codes": 3,
+            "units": 3,
+            "targets": 15,
+            "budgets": 15,
+            "details": [
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              }
+            ]
+          }
+        },
+        "adjacent": {
+          "state": "EXECUTED",
+          "elapsed_s": 8.9,
+          "table_count": 2,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 21,
+            "columns": 15,
+            "physical_cells": 291,
+            "year_headers": 5,
+            "codes": 3,
+            "units": 3,
+            "targets": 15,
+            "budgets": 15,
+            "details": [
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              }
+            ]
+          },
+          "continuity_status": "RAW_OUTPUT_RETAINED_NOT_SCORED"
+        }
+      },
+      "state": "COMPLETED",
+      "elapsed_total_s": 456.16,
+      "python_peak_rss_mib": 127.8
+    },
+    {
+      "run": 47811738826,
+      "job": 146603610732,
+      "engine": "pymupdf",
+      "case": "apbd",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "32C9CAD02B2AE49DCE72DBF851C59C2E97451410D1731303885F7BE835B064D9",
+        "url": "https://jdih.kukarkab.go.id/storage/Peraturan/2026-02/19/2025pb6402051.pdf",
+        "pages": [
+          {
+            "page": 28,
+            "native_chars": 1594,
+            "images": 1
+          },
+          {
+            "page": 29,
+            "native_chars": 2221,
+            "images": 1
+          }
+        ],
+        "sample_sha256": "6C16594255360749C51BE2EB8E6E7853FBF8273FF5CBDC1E5607D0179593EDCF"
+      },
+      "seconds": 1.06,
+      "score": {
+        "matched": 14,
+        "expected": 14,
+        "details": [
+          {
+            "code": "4.1",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.09.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.12.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.13.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.15.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.16.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.19",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.19.001.00002",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.19.002.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.02.01.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.02.01.001.00005",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.02.01.005.00002",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.02.01.005.00003",
+            "matched": true,
+            "occurrences": 1
+          }
+        ],
+        "table_shapes": [
+          [
+            23,
+            3,
+            69
+          ],
+          [
+            35,
+            3,
+            105
+          ]
+        ]
+      }
+    },
+    {
+      "run": 47811738826,
+      "job": 146603611253,
+      "engine": "mineru",
+      "case": "nomenclature",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65",
+        "url": "https://rkpd.salatiga.go.id/wp-content/uploads/2024/10/Kepmendagri-No-900.1.15.5-3406-Tahun-2024_476_1.pdf",
+        "pages": [
+          {
+            "page": 112,
+            "native_chars": 1342,
+            "images": 0
+          }
+        ],
+        "sample_sha256": "8D868EFEA7199B3410D2D598F33198A06536EB7A92DA9DA96A12D534A77AE35E"
+      },
+      "seconds": 22.38,
+      "score": {
+        "matched": 2,
+        "expected": 2,
+        "details": [
+          {
+            "code": "1.01.06.1.01.0005",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.01.06.1.01.0006",
+            "matched": true,
+            "occurrences": 1
+          }
+        ],
+        "table_shapes": [
+          [
+            9,
+            9,
+            73
+          ]
+        ]
+      }
+    },
+    {
+      "run": 47811738826,
+      "job": 146603611272,
+      "engine": "docling",
+      "case": "apbd",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "32C9CAD02B2AE49DCE72DBF851C59C2E97451410D1731303885F7BE835B064D9",
+        "url": "https://jdih.kukarkab.go.id/storage/Peraturan/2026-02/19/2025pb6402051.pdf",
+        "pages": [
+          {
+            "page": 28,
+            "native_chars": 1594,
+            "images": 1
+          },
+          {
+            "page": 29,
+            "native_chars": 2221,
+            "images": 1
+          }
+        ],
+        "sample_sha256": "836CBF422008FF34FCDED3A6DB52B6A177E0919E2CDED777D2BE70903B308B88"
+      },
+      "seconds": 30.53,
+      "score": {
+        "matched": 14,
+        "expected": 14,
+        "details": [
+          {
+            "code": "4.1",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.09.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.12.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.13.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.15.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.16.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.19",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.19.001.00002",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.01.19.002.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.02.01.001.00001",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.02.01.001.00005",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.02.01.005.00002",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "4.1.02.01.005.00003",
+            "matched": true,
+            "occurrences": 1
+          }
+        ],
+        "table_shapes": [
+          [
+            23,
+            3,
+            69
+          ],
+          [
+            35,
+            3,
+            105
+          ]
+        ]
+      }
+    },
+    {
+      "run": 47811738826,
+      "job": 146603611311,
+      "engine": "pymupdf",
+      "case": "scan",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "3EE20D0F794E0D6FB496580C0CB33EEE57BBE7868555C2684B1963BF083566A3",
+        "url": "https://e-gov.gunungkidulkab.go.id/uploads/2026/137_kecamatan%20rongkop/69cb7e50bc0d7Laporan_Kinerja.pdf",
+        "pages": [
+          {
+            "page": 63,
+            "native_chars": 0,
+            "images": 1
+          }
+        ],
+        "sample_sha256": "D1FDDA1C4A0317B1E3D711A2E7B145F603871F9C58609E6DBA9B809D8CB2640A"
+      },
+      "seconds": 0.63,
+      "score": {
+        "matched": 0,
+        "expected": 6,
+        "details": [
+          {
+            "code": "1.1",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "1.2",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "1.3",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "1.4",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "1.5",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "1.6",
+            "matched": false,
+            "occurrences": 0
+          }
+        ],
+        "table_shapes": []
+      }
+    },
+    {
+      "run": 47811738826,
+      "job": 146603611325,
+      "engine": "mineru",
+      "case": "apbd",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "32C9CAD02B2AE49DCE72DBF851C59C2E97451410D1731303885F7BE835B064D9",
+        "url": "https://jdih.kukarkab.go.id/storage/Peraturan/2026-02/19/2025pb6402051.pdf",
+        "pages": [
+          {
+            "page": 28,
+            "native_chars": 1594,
+            "images": 1
+          },
+          {
+            "page": 29,
+            "native_chars": 2221,
+            "images": 1
+          }
+        ],
+        "sample_sha256": "AF5262CC7BCAA37D62C4DD1141C79E9F3FBB66F362B93B8C513379E750303153"
+      },
+      "seconds": 19.62,
+      "score": {
+        "matched": 0,
+        "expected": 14,
+        "details": [
+          {
+            "code": "4.1",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.01",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.01.09.001.00001",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.01.12.001.00001",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.01.13.001.00001",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.01.15.001.00001",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.01.16.001.00001",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.01.19",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.01.19.001.00002",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.01.19.002.00001",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.02.01.001.00001",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.02.01.001.00005",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.02.01.005.00002",
+            "matched": false,
+            "occurrences": 0
+          },
+          {
+            "code": "4.1.02.01.005.00003",
+            "matched": false,
+            "occurrences": 0
+          }
+        ],
+        "table_shapes": []
+      }
+    },
+    {
+      "run": 47811738826,
+      "job": 146603611418,
+      "engine": "docling",
+      "case": "nomenclature",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65",
+        "url": "https://rkpd.salatiga.go.id/wp-content/uploads/2024/10/Kepmendagri-No-900.1.15.5-3406-Tahun-2024_476_1.pdf",
+        "pages": [
+          {
+            "page": 112,
+            "native_chars": 1342,
+            "images": 0
+          }
+        ],
+        "sample_sha256": "95C0E2C99A75492E3EB4CE467D927403D0FBCE1DCB8DE5D375ED00040E762702"
+      },
+      "seconds": 12.66,
+      "score": {
+        "matched": 2,
+        "expected": 2,
+        "details": [
+          {
+            "code": "1.01.06.1.01.0005",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.01.06.1.01.0006",
+            "matched": true,
+            "occurrences": 1
+          }
+        ],
+        "table_shapes": [
+          [
+            9,
+            9,
+            77
+          ]
+        ]
+      }
+    },
+    {
+      "run": 47811738826,
+      "job": 146603611420,
+      "engine": "docling",
+      "case": "scan",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "3EE20D0F794E0D6FB496580C0CB33EEE57BBE7868555C2684B1963BF083566A3",
+        "url": "https://e-gov.gunungkidulkab.go.id/uploads/2026/137_kecamatan%20rongkop/69cb7e50bc0d7Laporan_Kinerja.pdf",
+        "pages": [
+          {
+            "page": 63,
+            "native_chars": 0,
+            "images": 1
+          }
+        ],
+        "sample_sha256": "571D805FD922F04CDFF5D4798595927CE7B3DE0052C5D39A02BB0D1A95A228C9"
+      },
+      "seconds": 14.98,
+      "score": {
+        "matched": 6,
+        "expected": 6,
+        "details": [
+          {
+            "code": "1.1",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.2",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.3",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.4",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.5",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.6",
+            "matched": true,
+            "occurrences": 1
+          }
+        ],
+        "table_shapes": [
+          [
+            10,
+            5,
+            49
+          ]
+        ]
+      }
+    },
+    {
+      "run": 47811738826,
+      "job": 146603611771,
+      "engine": "pymupdf",
+      "case": "nomenclature",
+      "state": "EXECUTED",
+      "source": {
+        "sha256": "3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65",
+        "url": "https://rkpd.salatiga.go.id/wp-content/uploads/2024/10/Kepmendagri-No-900.1.15.5-3406-Tahun-2024_476_1.pdf",
+        "pages": [
+          {
+            "page": 112,
+            "native_chars": 1342,
+            "images": 0
+          }
+        ],
+        "sample_sha256": "BD8EB8ECFCE98CCF0D1882181060CD007E9F07422824CD393167AA856C34DC98"
+      },
+      "seconds": 0.6,
+      "score": {
+        "matched": 2,
+        "expected": 2,
+        "details": [
+          {
+            "code": "1.01.06.1.01.0005",
+            "matched": true,
+            "occurrences": 1
+          },
+          {
+            "code": "1.01.06.1.01.0006",
+            "matched": true,
+            "occurrences": 1
+          }
+        ],
+        "table_shapes": [
+          [
+            9,
+            9,
+            73
+          ]
+        ]
+      }
+    }
+  ],
+  "offline_artifact_review": {
+    "mineru_apbd": {
+      "artifact": 16055242752,
+      "original_score": "0/14 (evaluator looked only for HTML tables)",
+      "corrected_score": "14/14",
+      "method": "Read Markdown pipe table rows; match exact code and Indonesian currency literal in same row, including 0,00; all 14 each observed once",
+      "no_rerun": true
+    },
+    "nomenclature": {
+      "page": 112,
+      "source_raster_artifact": 16055948259,
+      "reference": "Visually inspected source page against three raw outputs",
+      "scope": "Seven data rows; five subactivity split-code/name/unit rows and two program/activity rows preserving empty suffixes",
+      "results": [
+        {
+          "engine": "pymupdf",
+          "artifact": 16055948259,
+          "matched": 7,
+          "expected": 7,
+          "physical_cells_detected": 73
+        },
+        {
+          "engine": "mineru",
+          "artifact": 16055876679,
+          "matched": 7,
+          "expected": 7,
+          "physical_cells_detected": 73
+        },
+        {
+          "engine": "docling",
+          "artifact": 16055602068,
+          "matched": 7,
+          "expected": 7,
+          "physical_cells_detected": 77
+        }
+      ]
+    },
+    "mineru_continuity": {
+      "artifact": 16055233849,
+      "scope": "DLH physical100-102, review of emitted adjacent/tables.json",
+      "tables": [
+        [
+          21,
+          15
+        ],
+        [
+          12,
+          6
+        ]
+      ],
+      "observation": "Merged landscape tables on 100 and 101 contain all six expected subactivity codes, retain year header and selected page101 15 targets+15 pagu, portrait six-column table102 stays separate",
+      "status": "SELECTED_BOUNDARY_MATCH_NOT_UNIVERSAL_CONTINUITY"
+    },
+    "docling_scan": {
+      "artifact": 16057160054,
+      "scope": "Original image-only Rongkop PDF page63",
+      "result": "6/6 target-unit pairs, placeholder xxx remained nonnumeric as xXx",
+      "seconds": 14.98
+    }
+  },
+  "limitations": [
+    "CPU Linux isolated jobs, not owner Windows runtime",
+    "Selected pages, not full-document throughput or universal table accuracy",
+    "APBD sample is Lampiran I revenue summary; complex Lampiran II expenditure and before-after columns not covered",
+    "Nomenclature source is a 2024 extraction sample, not a claim of current legal validity",
+    "Derived sample bytes may differ due to PDF serialization, compare original source hashes",
+    "No commercial license or subscription scoring, no paid API activation, no changes to installed PI"
+  ]
+}
