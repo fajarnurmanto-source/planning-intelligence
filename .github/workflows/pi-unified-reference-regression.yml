@@ -1,4 +1,4 @@
-name: PI unified reference regression
+name: PI unified reference and resource regression
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
@@ -29,10 +29,12 @@ jobs:
           mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
           composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
           php artisan package:discover --ansi
+      - name: Install lightweight resource probe
+        run: python -m pip install psutil
       - name: Existing and unified consumers
         run: |
           php -l app/Services/Pi/Development/UnifiedPdfEvidence.php
           php -l app/Services/Pi/Development/PlanningNarrativeStructure.php
           php -l app/Services/Pi/Discovery/PublicationIdentityHints.php
           php -l app/Http/Controllers/Api/DocumentEvidenceArchiveController.php
-          php vendor/bin/phpunit --filter 'UnifiedPdfReferenceTest|PlanningNarrativeStructureTest|PlanningIntegratedEvidenceTest|PublicationDiscoveryTest|DocumentEvidenceArchiveTest|DocumentEvidenceCatalogueTest|RegulatoryPlanningCrosswalkTest|PiAffairsNomenclatureTest'
+          php vendor/bin/phpunit --filter 'UnifiedPdfResourceAdvisoryTest|UnifiedPdfReferenceTest|PlanningNarrativeStructureTest|PlanningIntegratedEvidenceTest|PublicationDiscoveryTest|DocumentEvidenceArchiveTest|DocumentEvidenceCatalogueTest|RegulatoryPlanningCrosswalkTest|PiAffairsNomenclatureTest'
