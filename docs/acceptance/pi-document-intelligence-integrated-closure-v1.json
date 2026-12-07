@@ -251,7 +251,7 @@
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
   },
   "next_critical_path": [
-    "Use qualified scripts/pi-document-owner-cutover.py against a separate exact candidate checkout, read-only plan first. Explicit owner execution while PI and relevant Artisan workers stopped; source-only protected cutover, then existing local archive configuration reconciliation and actual functional acceptance. No enterprise prerequisites; no implicit env rewrite. No source rollback after protected sentinel drift without review.",
+    "Owner source cutover and archive configuration applied on 2026-12-07 per owner receipt; do not redeploy. Restart original launcher, verify existing authentication and actual selected Renstra DLH archive upload, native table page 101, replay and original download, using existing acceptance helper. No repeat corpus or optional enterprise prerequisites.",
     "Fresh installation uses separate scripts/pi-local-install.ps1 and laravel/scripts/pi-prepare-local-env.php; preserve existing Composer pin; actual Windows GUI/full setup acceptance remains open, independent of current owner's upgrade.",
     "Continue M06–M08 source-only; qualify target-year object observation independently of reference-code continuity using existing real Renstra evidence, preserve cutoff and legal/numeric holds."
   ],
@@ -6577,6 +6577,36 @@
     "owner_cutover": "NOT_EXECUTED",
     "rollback_limit": "Protected sentinels must remain identical; close PI and relevant Artisan processes; do not use pre-restart source rollback after DB or configuration changes without review",
     "archive_activation": "Existing local configuration requires explicit reconciliation; no implicit env rewrite",
+    "production_admission": "DENIED"
+  },
+  "owner_actual_cutover_20261207": {
+    "state": "SOURCE_AND_LOCAL_ARCHIVE_CONFIGURATION_APPLIED_PENDING_FUNCTIONAL_ACCEPTANCE",
+    "evidence": "OWNER_SUPPLIED_POWERSHELL_RECEIPT",
+    "source": "5b426dd33b25b7b061454bd099b1f07449b8557a",
+    "qualification_workflow": 47799076221,
+    "qualification": "SUCCESS_WINDOWS_AND_LINUX",
+    "owner_scope": {
+      "source_writes": 42,
+      "security_verification_only": 2,
+      "worker_attribution": "II_EXTERNAL_LARAVEL_ENTRY_OBSERVED",
+      "external_workers_preserved": [
+        18920,
+        23376
+      ],
+      "pi_port": "STOPPED_AT_CUTOVER"
+    },
+    "recovery": "PI_RECOVERY_8b7563c5d74049c497b1583c34ec1360",
+    "archive_config": {
+      "enabled": true,
+      "archive_quota_bytes": 42949672960,
+      "backup_quota_bytes": 42949672960,
+      "warning_percent": 80,
+      "optional_workers": "UNCHANGED",
+      "after_sha256": "FD6CD175C66171FC6E580765B53E59619D244A417EABEB64003DA7631F84CB9E"
+    },
+    "protected_source_transaction": "PASS_REPORTED",
+    "owner_restart": "PENDING",
+    "runtime_acceptance": "NOT_RUN",
     "production_admission": "DENIED"
   }
 }
