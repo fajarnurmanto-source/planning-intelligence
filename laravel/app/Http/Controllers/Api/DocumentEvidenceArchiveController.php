@@ -108,9 +108,7 @@ final class DocumentEvidenceArchiveController extends Controller
                 if($ids||$r->boolean('references'))return response()->json(['code'=>'DOCUMENT_QUARANTINE_ANALYSIS_HOLD'],409);
                 return response()->json($result)->header('Cache-Control','private, no-store');
             }
-            if($r->boolean('references')&&($result['extraction_scope']??null)==='PDF_UNIFIED'){
-                $result['internal_table_references']=['state'=>'UNIFIED_REFERENCE_VIEW_NOT_YET_INTEGRATED','relations'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
-            }elseif($r->boolean('references')){
+            if($r->boolean('references')){
                 // Read-only analysis of the verified tenant archive. Never
                 // rewrite the immutable catalogue or request external data.
                 $result['internal_table_references']=$result['format']==='pdf'
@@ -120,7 +118,7 @@ final class DocumentEvidenceArchiveController extends Controller
             if($ids){
                 $held=static fn(string $code):array=>['state'=>$code,'relations'=>[],'numeric_admission'=>0,'production_admission'=>'DENIED'];
                 $relations=$held('FORMAT_SCOPE_HOLD');
-                if($result['format']==='pdf'&&($result['extraction_scope']??null)!=='PDF_UNIFIED'){
+                if($result['format']==='pdf'){
                     // Bound aggregate decoded catalogue cost before opening the
                     // next manifest; retain the source response on analysis HOLD.
                     try{
