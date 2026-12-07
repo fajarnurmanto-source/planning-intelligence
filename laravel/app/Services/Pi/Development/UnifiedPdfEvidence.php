@@ -35,7 +35,22 @@ final class UnifiedPdfEvidence
             $args=[$python,$script,$path,$out];
             if($selected)$args=array_merge($args,['--pages'],array_map('strval',$selected));
             $p=new Process($args,base_path(),null,null,1800);
-            $p->disableOutput();$p->mustRun();
+            if(getenv('PI_UNIFIED_DIAGNOSTICS')==='true'){
+                // Only adapter timing/page-count markers, never engine text or PDF data.
+                $pending='';
+                $p->mustRun(static function(string $type,string $chunk)use(&$pending):void{
+                    if($type!==Process::OUT)return;
+                    $pending.=$chunk;
+                    $lines=explode("\n",$pending);$pending=array_pop($lines);
+                    if(strlen($pending)>32768)$pending='';
+                    foreach($lines as $line){
+                        if(strlen($line)>32768||!preg_match('/\A(PI_PDF_ROUTE|PI_PDF_GROUP_START|PI_PDF_GROUP_DONE)=(.+)\z/D',trim($line),$m))continue;
+                        $data=json_decode($m[2],true,16);
+                        if(!is_array($data))continue;
+                        \Illuminate\Support\Facades\Log::info($m[1],['observation'=>$data]);
+                    }
+                });
+            }else{$p->disableOutput();$p->mustRun();}
             if(!is_file($out)||filesize($out)>24*1024*1024)throw new RuntimeException('PI_UNIFIED_OUTPUT_SIZE');
             $d=json_decode(file_get_contents($out),true,96,JSON_THROW_ON_ERROR);
             if(($d['schema']??null)!=='PI_UNIFIED_PDF_V1'||($d['source_sha256']??null)!==$sha
