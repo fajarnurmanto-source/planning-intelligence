@@ -1,0 +1,622 @@
+{
+  "workflow": 47809340066,
+  "source": "cab446b9c6ac322db8cb9d027b5dce5162884594",
+  "source_pdf_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+  "policy": "Individual local PI; accuracy, capability, performance and ease of integration, no license/subscription scoring; no PI runtime change",
+  "scope": "Physical pages 100–102 and derived raster 101, not actual independent scan or APBD/nomenclature decree; no blanket accuracy claim",
+  "jobs": [
+    {
+      "name": "compare (paddle-vl)",
+      "id": 146595409368,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "compare (pdfplumber)",
+      "id": 146595409775,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "compare (docling)",
+      "id": 146595409828,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "compare (mineru)",
+      "id": 146595409898,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "compare (poppler)",
+      "id": 146595409939,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "compare (pymupdf)",
+      "id": 146595409972,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "receipts": [
+    {
+      "engine": "pdfplumber",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "scope": "native physical101, derived raster101, physical100-102; no owner runtime; no universal accuracy",
+      "versions": {
+        "PyMuPDF": "2.2",
+        "pdfplumber": "0.11.11"
+      },
+      "cases": {
+        "native": {
+          "state": "EXECUTED",
+          "elapsed_s": 0.46,
+          "table_count": 8,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 52,
+            "columns": 45,
+            "physical_cells": 263,
+            "year_headers": 0,
+            "codes": 0,
+            "units": 0,
+            "targets": 0,
+            "budgets": 0,
+            "details": []
+          }
+        },
+        "raster": {
+          "state": "EXECUTED",
+          "elapsed_s": 0.01,
+          "table_count": 0,
+          "raw_codes_present": 0,
+          "score": {
+            "rows": 0,
+            "columns": 0,
+            "physical_cells": null,
+            "year_headers": 0,
+            "codes": 0,
+            "units": 0,
+            "targets": 0,
+            "budgets": 0,
+            "details": []
+          }
+        },
+        "adjacent": {
+          "state": "EXECUTED",
+          "elapsed_s": 1.08,
+          "table_count": 21,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 57,
+            "columns": 45,
+            "physical_cells": 288,
+            "year_headers": 0,
+            "codes": 0,
+            "units": 0,
+            "targets": 0,
+            "budgets": 0,
+            "details": []
+          },
+          "continuity_status": "RAW_OUTPUT_RETAINED_NOT_SCORED"
+        }
+      },
+      "state": "COMPLETED",
+      "elapsed_total_s": 4.9,
+      "python_peak_rss_mib": 148.3
+    },
+    {
+      "engine": "docling",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "scope": "native physical101, derived raster101, physical100-102; no owner runtime; no universal accuracy",
+      "versions": {
+        "PyMuPDF": "2.2",
+        "docling": "2.156.0"
+      },
+      "cases": {
+        "native": {
+          "state": "EXECUTED",
+          "elapsed_s": 25.2,
+          "table_count": 1,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 12,
+            "columns": 15,
+            "physical_cells": 167,
+            "year_headers": 5,
+            "codes": 3,
+            "units": 3,
+            "targets": 15,
+            "budgets": 15,
+            "details": [
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              }
+            ]
+          }
+        },
+        "raster": {
+          "state": "EXECUTED",
+          "elapsed_s": 18.38,
+          "table_count": 1,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 12,
+            "columns": 15,
+            "physical_cells": 166,
+            "year_headers": 5,
+            "codes": 3,
+            "units": 3,
+            "targets": 15,
+            "budgets": 15,
+            "details": [
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              }
+            ]
+          }
+        },
+        "adjacent": {
+          "state": "EXECUTED",
+          "elapsed_s": 46.72,
+          "table_count": 3,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 12,
+            "columns": 15,
+            "physical_cells": 167,
+            "year_headers": 5,
+            "codes": 3,
+            "units": 3,
+            "targets": 15,
+            "budgets": 15,
+            "details": [
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0004",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0008",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2026,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2027,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2028,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2029,
+                "target_match": true,
+                "pagu_match": true
+              },
+              {
+                "code": "2.11.11.2.01.0011",
+                "year": 2030,
+                "target_match": true,
+                "pagu_match": true
+              }
+            ]
+          },
+          "continuity_status": "RAW_OUTPUT_RETAINED_NOT_SCORED"
+        }
+      },
+      "state": "COMPLETED",
+      "elapsed_total_s": 98.79,
+      "python_peak_rss_mib": 2276.3
+    },
+    {
+      "engine": "poppler",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "scope": "native physical101, derived raster101, physical100-102; no owner runtime; no universal accuracy",
+      "versions": {
+        "PyMuPDF": "2.2"
+      },
+      "cases": {
+        "native": {
+          "state": "EXECUTED",
+          "elapsed_s": 0.03,
+          "table_count": 0,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 0,
+            "columns": 0,
+            "physical_cells": null,
+            "year_headers": 0,
+            "codes": 0,
+            "units": 0,
+            "targets": 0,
+            "budgets": 0,
+            "details": []
+          }
+        },
+        "raster": {
+          "state": "EXECUTED",
+          "elapsed_s": 0.01,
+          "table_count": 0,
+          "raw_codes_present": 0,
+          "score": {
+            "rows": 0,
+            "columns": 0,
+            "physical_cells": null,
+            "year_headers": 0,
+            "codes": 0,
+            "units": 0,
+            "targets": 0,
+            "budgets": 0,
+            "details": []
+          }
+        },
+        "adjacent": {
+          "state": "EXECUTED",
+          "elapsed_s": 0.02,
+          "table_count": 0,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 0,
+            "columns": 0,
+            "physical_cells": null,
+            "year_headers": 0,
+            "codes": 0,
+            "units": 0,
+            "targets": 0,
+            "budgets": 0,
+            "details": []
+          },
+          "continuity_status": "RAW_OUTPUT_RETAINED_NOT_SCORED"
+        }
+      },
+      "state": "COMPLETED",
+      "elapsed_total_s": 4.59,
+      "python_peak_rss_mib": 128.1
+    },
+    {
+      "engine": "pymupdf",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "scope": "native physical101, derived raster101, physical100-102; no owner runtime; no universal accuracy",
+      "versions": {
+        "PyMuPDF": "2.2"
+      },
+      "cases": {
+        "native": {
+          "state": "EXECUTED",
+          "elapsed_s": 0.77,
+          "table_count": 1,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 52,
+            "columns": 45,
+            "physical_cells": 263,
+            "year_headers": 0,
+            "codes": 0,
+            "units": 0,
+            "targets": 0,
+            "budgets": 0,
+            "details": []
+          }
+        },
+        "raster": {
+          "state": "EXECUTED",
+          "elapsed_s": 0.24,
+          "table_count": 0,
+          "raw_codes_present": 0,
+          "score": {
+            "rows": 0,
+            "columns": 0,
+            "physical_cells": null,
+            "year_headers": 0,
+            "codes": 0,
+            "units": 0,
+            "targets": 0,
+            "budgets": 0,
+            "details": []
+          }
+        },
+        "adjacent": {
+          "state": "EXECUTED",
+          "elapsed_s": 1.45,
+          "table_count": 3,
+          "raw_codes_present": 3,
+          "score": {
+            "rows": 57,
+            "columns": 45,
+            "physical_cells": 288,
+            "year_headers": 0,
+            "codes": 0,
+            "units": 0,
+            "targets": 0,
+            "budgets": 0,
+            "details": []
+          },
+          "continuity_status": "RAW_OUTPUT_RETAINED_NOT_SCORED"
+        }
+      },
+      "state": "COMPLETED",
+      "elapsed_total_s": 6.68,
+      "python_peak_rss_mib": 453.4
+    }
+  ],
+  "local_secondary": {
+    "engine": "PyMuPDF 1.26.7 lines_strict",
+    "source_artifact": 16054212731,
+    "physical101": {
+      "rows": 12,
+      "columns": 15,
+      "detected_cells": 156,
+      "year_headers": 5,
+      "codes": 3,
+      "units": 3,
+      "targets": 15,
+      "pagu": 15,
+      "seconds": 0.259
+    },
+    "physical100": {
+      "targets": 15,
+      "pagu": 15,
+      "units": 3,
+      "codes": 3
+    },
+    "physical102": {
+      "code_label_pairs": 6
+    },
+    "raster": "Not solved by native table detector"
+  },
+  "docling_independent_artifact_review": {
+    "artifact": 16054903942,
+    "physical100": {
+      "targets": 15,
+      "pagu": 15,
+      "units": 3,
+      "codes": 3
+    },
+    "physical102": {
+      "code_label_pairs": 6
+    },
+    "raster101": "One indicator word-order change despite selected exact numeric matches",
+    "continuity": "Three separate tables observed; automatic merge not established"
+  },
+  "runtime_state": "M02–M05 live replay and grid defect remain, no engine chosen for deployment"
+}
