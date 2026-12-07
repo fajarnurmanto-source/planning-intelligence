@@ -1,0 +1,47 @@
+{
+  "schema": "PI_UNIFIED_JOB_INVENTORY_CHECKPOINT_V1",
+  "source": "fb7a02b06c3ce241e517ea604638754cc9e27e48",
+  "prior": "231e33f8434ae81929595f020a989eabd0b57a72",
+  "implemented": [
+    "Authenticated tenant-local PDF job inventory, pending and completed jobs can be discovered without browser storage",
+    "Read-only inventory does not claim verification; selected resume validates original SHA and archive integrity",
+    "UI selection of stored jobs; distinct labels for completed and pending jobs"
+  ],
+  "regression": {
+    "run": 47833971513,
+    "job": 146679869433,
+    "conclusion": "success",
+    "tests": 30,
+    "assertions": 225,
+    "skipped": 1,
+    "fixture": "Two disposable jobs, foreign tenant, tampered source, viewer authorization; no engine inference"
+  },
+  "initial_failure": {
+    "run": 47833762954,
+    "status": 403,
+    "cause": "Fixture tenant differed from configured runtime tenant",
+    "resolution": "Set matching fixture and PI_TENANT_ID; no auth guard relaxation"
+  },
+  "limitations": [
+    "Full Renstra124 job status may still be in progress; do not infer full completion",
+    "New inventory browser test uses synthetic jobs through actual service, not fresh engine inference",
+    "Inventory state indicates persisted checkpoint count; does not verify each source until selected",
+    "Windows owner runtime, DB, account, launcher, config and existing archives unchanged",
+    "M02–M05 acceptance remains open until actual full and owner runtime gates"
+  ],
+  "full_job": {
+    "run": 47824600586,
+    "id": 146647535103,
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "inventory_browser": {
+    "run": 47834371135,
+    "id": 146681228454,
+    "status": "completed",
+    "conclusion": "success",
+    "receipts": [
+      "2026-12-07T13:47:47.8531081Z PI_BROWSER_JOB_INVENTORY={\"state\":\"PASS\",\"jobs\":2,\"local_storage_cleared\":true,\"selection_recovered\":true,\"engine_rerun\":false,\"fixture\":\"synthetic jobs via real service\"}"
+    ]
+  }
+}
