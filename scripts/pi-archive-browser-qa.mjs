@@ -177,8 +177,8 @@ try{
   assert.ok(input.nodeId)
   await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[source]})
   await evalPage("document.querySelector('#document-evidence-upload [name=document_id]').value='QA-METRO'; document.querySelector('#document-evidence-upload button').click()")
-  await until("document.querySelector('#document-evidence-state')?.textContent.match(/Bukti tersimpan|Penyimpanan ditahan/)",'ARCHIVE_UPLOAD')
-  assert.match(await evalPage("document.querySelector('#document-evidence-state').textContent"),/^Bukti tersimpan/,'ARCHIVE_UI_UPLOAD_HOLD')
+  await until("document.querySelector('#document-evidence-state')?.textContent.match(/Dokumen berhasil dibaca dan disimpan|Dokumen belum dapat diproses/)",'ARCHIVE_UPLOAD')
+  assert.match(await evalPage("document.querySelector('#document-evidence-state').textContent"),/^Dokumen berhasil dibaca dan disimpan/,'ARCHIVE_UI_UPLOAD_HOLD')
   const href=await evalPage("document.querySelector('#document-evidence-result a').getAttribute('href')")
   assert.match(href,/^\/api\/document-evidence\/[A-F0-9]{64}\/original$/)
   const id=href.split('/')[3]
@@ -212,8 +212,8 @@ try{
     const file=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#document-evidence-upload input[type=file]'})
     await send('DOM.setFileInputFiles',{nodeId:file.nodeId,files:[htmlSource]})
     await evalPage("document.querySelector('#document-evidence-upload [name=document_id]').value='QA-SUMEDANG'; document.querySelector('#document-evidence-upload [name=extraction_scope]').value='HTML_TABLES'; document.querySelector('#document-evidence-upload button').click()")
-    await until("document.querySelector('#document-evidence-state')?.textContent.match(/Bukti tersimpan|Penyimpanan ditahan/)",'HTML_ARCHIVE_UPLOAD')
-    assert.match(await evalPage("document.querySelector('#document-evidence-state').textContent"),/^Bukti tersimpan/,'HTML_ARCHIVE_UI_HOLD')
+    await until("document.querySelector('#document-evidence-state')?.textContent.match(/Dokumen berhasil dibaca dan disimpan|Dokumen belum dapat diproses/)",'HTML_ARCHIVE_UPLOAD')
+    assert.match(await evalPage("document.querySelector('#document-evidence-state').textContent"),/^Dokumen berhasil dibaca dan disimpan/,'HTML_ARCHIVE_UI_HOLD')
     const htmlHref=await evalPage("document.querySelector('#document-evidence-result a').getAttribute('href')")
     const htmlId=htmlHref.split('/')[3]
     const htmlReceipt=await api('/api/document-evidence/'+htmlId+'?replay=1')
