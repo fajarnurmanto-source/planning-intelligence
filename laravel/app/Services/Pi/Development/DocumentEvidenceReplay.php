@@ -372,7 +372,10 @@ final class DocumentEvidenceReplay
         if($scope!=='NATIVE_DEFAULT')$data['extraction_scope']=$scope;
         if($official!==null){$data['source_rights']='PUBLIC_OFFICIAL_INTERNAL_USE';$data['official_source']=$official;}
         if($scope==='PDF_NATIVE_TABLES')$data['native_tables']=$this->deriveNativeTables($id,$original,$sha,$pages,$nativeTablePages);
-        if($scope==='PDF_UNIFIED')$data['unified_derivation_sha256']=strtoupper(hash('sha256',$this->encode((new UnifiedPdfEvidence)->domain($catalogue))));
+        if($scope==='PDF_UNIFIED'){
+            $data['unified_domain_version']=2;
+            $data['unified_derivation_sha256']=strtoupper(hash('sha256',$this->encode((new UnifiedPdfEvidence)->domain($catalogue,2))));
+        }
         return $this->publishDocument($root,$original,$sha,$format,$data,$reserve);
     }
 
@@ -1924,10 +1927,18 @@ final class DocumentEvidenceReplay
         if($scope==='PDF_UNIFIED'){
             if($b['format']!=='pdf'||($b['catalogue']['coverage']['scope']??null)!=='UNIFIED_PDF_ENGINE')
                 throw new RuntimeException('PI_UNIFIED_ARCHIVE_SCOPE');
-            $domain=(new UnifiedPdfEvidence)->domain($b['catalogue']);
-            if(!hash_equals($b['unified_derivation_sha256']??'',strtoupper(hash('sha256',$this->encode($domain)))))
-                throw new RuntimeException('PI_UNIFIED_DERIVATION_MISMATCH');
-            $unified=['domain'=>$domain,'coverage'=>$b['catalogue']['coverage'],
+            $interpreter=new UnifiedPdfEvidence;
+            $version=$b['unified_domain_version']??2;
+            if(!is_int($version)||!in_array($version,[1,2],true))throw new RuntimeException('PI_UNIFIED_DOMAIN_VERSION_UNSUPPORTED');
+            $domain=$interpreter->domain($b['catalogue'],$version);
+            $expected=$b['unified_derivation_sha256']??'';
+            $matches=hash_equals($expected,strtoupper(hash('sha256',$this->encode($domain))));
+            if(!$matches&&!isset($b['unified_domain_version'])){
+                $version=1;$domain=$interpreter->domain($b['catalogue'],1);
+                $matches=hash_equals($expected,strtoupper(hash('sha256',$this->encode($domain))));
+            }
+            if(!$matches)throw new RuntimeException('PI_UNIFIED_DERIVATION_MISMATCH');
+            $unified=['domain'=>$domain,'domain_version'=>$version,'coverage'=>$b['catalogue']['coverage'],
                 'replay_basis'=>'RETAINED_ENGINE_OBSERVATIONS_NOT_FRESH_MODEL_INFERENCE'];
         }
         if($rederive&&$scope!=='PDF_UNIFIED'){
