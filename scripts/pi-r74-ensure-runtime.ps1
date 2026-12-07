@@ -13,6 +13,8 @@ param(
     [Parameter(Mandatory=$true)][ValidateRange(1024,65535)][int] $Port,
     [ValidateSet('Audit','Ensure')][string] $Mode = 'Audit',
     [string] $PhpExe,
+    [switch] $EnableDocumentWorker,
+    [string] $UnifiedPython,
     [string] $ProbeRelativePath = 'regulatory-genealogy-r74.js'
 )
 Set-StrictMode -Version 2
@@ -90,6 +92,50 @@ function Assert-SourceReady {
         throw 'PI_R74_PHP_EXE_NOT_FOUND'
     }
 }
+function Enable-DocumentWorkerEnvironment {
+    if (-not $EnableDocumentWorker) { return }
+    if (-not $UnifiedPython -or -not (Test-Path -LiteralPath $UnifiedPython -PathType Leaf)) {
+        throw 'PI_DOCUMENT_WORKER_PYTHON_REQUIRED'
+    }
+    $script:UnifiedPython = [IO.Path]::GetFullPath($UnifiedPython)
+    foreach ($relative in @('scripts\pi-unified-pdf.py','scripts\pi-pdf-window.py','app\Services\Pi\Development\UnifiedPdfWorker.php')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $Root $relative) -PathType Leaf)) { throw ('PI_DOCUMENT_WORKER_SOURCE_MISSING=' + $relative) }
+    }
+    $env:PI_UNIFIED_PDF = 'true'
+    $env:PI_UNIFIED_LOCAL_WORKER = 'true'
+    $env:PI_UNIFIED_ADAPTIVE_BATCH = 'true'
+    $env:PI_UNIFIED_PYTHON = $UnifiedPython
+}
+function Ensure-DocumentWorker {
+    if (-not $EnableDocumentWorker) { return }
+    $artisan = Join-Path $Root 'artisan'
+    $expected = '"' + $artisan + '"'
+    $workers = @(Get-CimInstance Win32_Process -ErrorAction Stop | Where-Object {
+        $_.ExecutablePath -and $_.CommandLine -and
+        [string]::Equals([string]$_.ExecutablePath,[IO.Path]::GetFullPath($PhpExe),[StringComparison]::OrdinalIgnoreCase) -and
+        ($_.CommandLine.IndexOf($expected,[StringComparison]::OrdinalIgnoreCase) -ge 0 -or
+         $_.CommandLine.IndexOf($artisan + ' pi:pdf-worker',[StringComparison]::OrdinalIgnoreCase) -ge 0) -and
+        $_.CommandLine -match '(?i)\s+pi:pdf-worker(?:\s|$)' -and $_.CommandLine -notmatch '(?i)\s--once(?:\s|$)'
+    })
+    if ($workers.Count -gt 1) { throw 'PI_DOCUMENT_WORKER_MULTIPLE_OWNED_PROCESSES' }
+    if ($workers.Count -eq 1) { Write-Output ('PI_DOCUMENT_WORKER=REUSED PID=' + $workers[0].ProcessId); return }
+    $logDir = Join-Path $env:LOCALAPPDATA 'PlanningIntelligence\Runtime'
+    New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+    $token = [guid]::NewGuid().ToString('N')
+    $stdout = Join-Path $logDir ('pdf-worker-' + $token + '.out.log')
+    $stderr = Join-Path $logDir ('pdf-worker-' + $token + '.err.log')
+    $args = @('-d','memory_limit=512M',$expected,'pi:pdf-worker')
+    $worker = Start-Process -FilePath $PhpExe -ArgumentList $args -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    for ($i=0; $i -lt 40; $i++) {
+        Start-Sleep -Milliseconds 250
+        if ($worker.HasExited) { throw 'PI_DOCUMENT_WORKER_START_FAILED_INSPECT_LOGS' }
+        if ((Test-Path -LiteralPath $stdout) -and (Get-Content -LiteralPath $stdout -Raw) -match 'PI_PDF_WORKER_READY') {
+            Write-Output ('PI_DOCUMENT_WORKER=STARTED PID=' + $worker.Id)
+            return
+        }
+    }
+    throw 'PI_DOCUMENT_WORKER_READINESS_NOT_CONFIRMED'
+}
 if (-not (Test-Path -LiteralPath $Root -PathType Container)) {
     throw 'PI_R74_ORIGINAL_APP_ROOT_MISSING'
 }
@@ -111,9 +157,11 @@ try {
     if (-not $locked) { throw 'PI_R74_START_LOCK_TIMEOUT' }
     if (Test-OwnedOrigin) {
         Write-Output 'PI_R74_RUNTIME=REUSED'
+        if ($EnableDocumentWorker) { Write-Output 'PI_DOCUMENT_WORKER_EXISTING_HTTP_ENV_UNVERIFIED=RESTART_REQUIRED_FOR_ACTIVATION' }
         return
     }
     Assert-SourceReady
+    Enable-DocumentWorkerEnvironment
     $logDir = Join-Path $env:LOCALAPPDATA 'PlanningIntelligence\Runtime'
     if (-not (Test-Path -LiteralPath $logDir -PathType Container)) {
         New-Item -ItemType Directory -Path $logDir -Force | Out-Null
@@ -138,7 +186,7 @@ try {
     }
     $env:PHP_INI_SCAN_DIR = [string]$env:PHP_INI_SCAN_DIR + ';' + $iniDir
     # Retain the process-scoped INI environment in Laravel's server child.
-    $args = @($artisan,'serve','--no-reload','--host=127.0.0.1',('--port=' + $Port))
+    $args = @(('"' + $artisan + '"'),'serve','--no-reload','--host=127.0.0.1',('--port=' + $Port))
     $process = Start-Process -FilePath $PhpExe -ArgumentList $args -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     for ($i=0; $i -lt 60; $i++) {
         Start-Sleep -Milliseconds 500
@@ -146,6 +194,7 @@ try {
             if (-not (Test-OwnedOrigin)) { throw 'PI_R74_ORIGIN_OWNERSHIP_FAILED' }
             Write-Output 'PI_R74_RUNTIME=STARTED'
             Write-Output ('PI_R74_START_PID=' + $process.Id)
+            Ensure-DocumentWorker
             return
         }
         if ($process.HasExited) { break }
