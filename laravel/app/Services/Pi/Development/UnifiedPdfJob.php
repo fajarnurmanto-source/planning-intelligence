@@ -85,24 +85,23 @@ final class UnifiedPdfJob
         return $end;
     }
     private function completed(string $dir,array $m,?int &$previousStart=null):int{
-        $done=0;
-        for($start=1;$start<=$m['physical_pages'];$start=$done+1){
-            $path=$dir.'/batch-'.$start.'.json';
-            if(!is_file($path)){
-                if(is_link($path)||file_exists($path))throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
-                break;
-            }
-            // The fixed policy is legacy, not permission to count arbitrary
-            // files as committed pages. Both policies validate retained scope.
-            $done=$this->batchEnd($this->read($path),$m,$start);
-            $previousStart=$start;
-        }
-        // A missing prefix with later committed batches is inconsistent,
-        // not a fresh job. Do not silently repeat work or overwrite evidence.
+        // Snapshot committed names once. A worker may publish another batch
+        // during a progress poll; it belongs to the next snapshot, not a gap.
+        $files=[];
         foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
             if(!preg_match('/\Abatch-([1-9][0-9]*)\.json\z/D',$entry->getFilename(),$match))continue;
-            if($entry->isLink()||!$entry->isFile()||(int)$match[1]>$done)
+            if($entry->isLink()||!$entry->isFile()||(int)$match[1]>$m['physical_pages'])
                 throw new RuntimeException('PI_PDF_JOB_CHECKPOINT_GAP');
+            $files[(int)$match[1]]=$entry->getPathname();
+        }
+        $done=0;
+        ksort($files,SORT_NUMERIC);
+        foreach($files as $start=>$path){
+            // Missing prefix or overlapping start is inconsistent, not
+            // fresh work. Do not silently repeat or overwrite observations.
+            if($start!==$done+1)throw new RuntimeException('PI_PDF_JOB_CHECKPOINT_GAP');
+            $done=$this->batchEnd($this->read($path),$m,$start);
+            $previousStart=$start;
         }
         return $done;
     }
