@@ -1,0 +1,21 @@
+name: PI sharded acceptance harness syntax
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths: ['.github/workflows/pi-unified-shard-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate exact new harness and runtime diagnostics syntax
+        run: |
+          python -m py_compile laravel/scripts/pi-unified-pdf.py scripts/pi-unified-shard-qualification.py scripts/pi-unified-sharded-http-acceptance.py
+          php -l scripts/pi-unified-shard-ci-import.php
+          php -l laravel/app/Services/Pi/Development/UnifiedPdfEvidence.php
+          php -l laravel/app/Services/Pi/Development/UnifiedPdfJob.php
