@@ -86,8 +86,17 @@ final class UnifiedPdfWorker
                     $this->activity($dir,['phase'=>'PREPARING','observed_at'=>gmdate('c')]);
                     $prepared=$jobs->prepare($root,$id,function(string $marker,array $data)use($dir):void{
                         if(!in_array($marker,['PI_PDF_GROUP_START','PI_PDF_GROUP_DONE'],true))return;
-                        $this->activity($dir,['phase'=>$marker==='PI_PDF_GROUP_START'?'EXTRACTING':'GROUP_EXTRACTED',
-                            'engine'=>$data['engine'],'pages'=>$data['pages'],'observed_at'=>gmdate('c')]);
+                        $event=['phase'=>$marker==='PI_PDF_GROUP_START'?'EXTRACTING':'GROUP_EXTRACTED',
+                            'engine'=>$data['engine'],'pages'=>$data['pages'],'observed_at'=>gmdate('c')];
+                        // Already measured by the local engine at group start.
+                        // Advisory only: do not suspend inference or add a probe loop.
+                        if($marker==='PI_PDF_GROUP_START'){
+                            $ram=$data['available_ram_bytes']??null;
+                            $event['available_ram_bytes']=is_int($ram)&&$ram>=0?$ram:null;
+                            $event['resource_state']=$event['available_ram_bytes']===null?'UNKNOWN':
+                                ($event['available_ram_bytes']<4*1024**3?'LOW':'AVAILABLE');
+                        }
+                        $this->activity($dir,$event);
                     });
                     $this->activity($dir,['phase'=>$prepared===null?'FINALIZING':'COMMITTING','observed_at'=>gmdate('c')]);
                     // Keep completed inference in memory while a short archive
