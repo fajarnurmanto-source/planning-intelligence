@@ -1107,5 +1107,125 @@
     "Nomenclature source is a 2024 extraction sample, not a claim of current legal validity",
     "Derived sample bytes may differ due to PDF serialization, compare original source hashes",
     "No commercial license or subscription scoring, no paid API activation, no changes to installed PI"
-  ]
+  ],
+  "paddle_first_run": {
+    "job": 146595409368,
+    "run": 47809340066,
+    "conclusion": "cancelled",
+    "cases": [
+      {
+        "engine": "paddle-vl",
+        "case": "native",
+        "state": "EXECUTED",
+        "elapsed_s": 642.48,
+        "table_count": 1,
+        "raw_codes_present": 3,
+        "score": {
+          "rows": 12,
+          "columns": 15,
+          "physical_cells": 143,
+          "year_headers": 5,
+          "codes": 3,
+          "units": 3,
+          "targets": 15,
+          "budgets": 15,
+          "details": [
+            {
+              "code": "2.11.11.2.01.0004",
+              "year": 2026,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0004",
+              "year": 2027,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0004",
+              "year": 2028,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0004",
+              "year": 2029,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0004",
+              "year": 2030,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0008",
+              "year": 2026,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0008",
+              "year": 2027,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0008",
+              "year": 2028,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0008",
+              "year": 2029,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0008",
+              "year": 2030,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0011",
+              "year": 2026,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0011",
+              "year": 2027,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0011",
+              "year": 2028,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0011",
+              "year": 2029,
+              "target_match": true,
+              "pagu_match": true
+            },
+            {
+              "code": "2.11.11.2.01.0011",
+              "year": 2030,
+              "target_match": true,
+              "pagu_match": true
+            }
+          ]
+        }
+      }
+    ],
+    "model": "PaddleOCR-VL-1.8",
+    "remaining_cases": "NO_COMPLETE_RECEIPT",
+    "basis": "Actual per-case log; job cancelled after native case, no complete job summary"
+  }
 }
