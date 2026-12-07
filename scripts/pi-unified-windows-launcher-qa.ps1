@@ -1,0 +1,65 @@
+#requires -Version 5.1
+param([Parameter(Mandatory=$true)][string]$AppRoot,[Parameter(Mandatory=$true)][string]$Python)
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version 2
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows' -or $env:APP_ENV -ne 'testing') { throw 'CI_ONLY' }
+$root=[IO.Path]::GetFullPath($AppRoot)
+$temp=[IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')+'\'
+if (-not [IO.Path]::GetFullPath($env:DB_DATABASE).StartsWith($temp,[StringComparison]::OrdinalIgnoreCase)) { throw 'CI_DB_OUTSIDE_TEMP' }
+$port=19893
+if (@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue).Count) { throw 'CI_PORT_OCCUPIED' }
+$helper=Join-Path $PSScriptRoot 'pi-r74-ensure-runtime.ps1'
+$php=(Get-Command php.exe -ErrorAction Stop).Source
+$owned=@()
+function Invoke-Launcher {
+    $out=@(& $helper -AppRoot $root -Port $port -Mode Ensure -PhpExe $php -EnableDocumentWorker -UnifiedPython $Python)
+    $out | ForEach-Object { Write-Host $_ }
+    return $out
+}
+function Read-Pid([string[]]$lines,[string]$prefix) {
+    $line=@($lines | Where-Object { $_ -match ('^'+[regex]::Escape($prefix)+'\d+$') })
+    if ($line.Count -ne 1) { throw ('PID_MARKER_MISSING='+$prefix) }
+    return [int]($line[0].Substring($prefix.Length))
+}
+function Assert-OwnPhp([int]$id,[string]$pattern) {
+    $p=Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -ErrorAction Stop
+    if (!$p -or !$p.CommandLine -or $p.CommandLine.IndexOf($root,[StringComparison]::OrdinalIgnoreCase) -lt 0 -or $p.CommandLine -notmatch $pattern -or
+        ![string]::Equals($p.ExecutablePath,$php,[StringComparison]::OrdinalIgnoreCase)) { throw 'CI_PID_OWNERSHIP_MISMATCH' }
+}
+try {
+    $first=Invoke-Launcher
+    $server=Read-Pid $first 'PI_R74_START_PID='
+    $worker=Read-Pid $first 'PI_DOCUMENT_WORKER=STARTED PID='
+    $owned+=@($server,$worker)
+    $listener=@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop)
+    if ($listener.Count -ne 1) { throw 'CI_LISTENER_COUNT' }
+    $listenerId=[int]$listener[0].OwningProcess;$owned+=$listenerId
+    Assert-OwnPhp $server 'artisan.*serve'
+    Assert-OwnPhp $worker 'artisan.*pi:pdf-worker'
+    Assert-OwnPhp $listenerId 'server\.php'
+    $cap=Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/auth/setup-status" -TimeoutSec 10
+    if ($cap.document_worker_enabled -ne $true) { throw 'WORKER_CAPABILITY_NOT_ACTIVE' }
+    $second=Invoke-Launcher
+    if ((Read-Pid $second 'PI_DOCUMENT_WORKER=REUSED PID=') -ne $worker) { throw 'WORKER_NOT_REUSED' }
+    # Deliberately stop only the worker started by this disposable CI launcher.
+    Assert-OwnPhp $worker 'artisan.*pi:pdf-worker'
+    Stop-Process -Id $worker -Force
+    Wait-Process -Id $worker -Timeout 10 -ErrorAction SilentlyContinue
+    $third=Invoke-Launcher
+    $recovered=Read-Pid $third 'PI_DOCUMENT_WORKER=STARTED PID=';$owned+=$recovered
+    if ($recovered -eq $worker) { throw 'WORKER_NOT_RECOVERED' }
+    Assert-OwnPhp $recovered 'artisan.*pi:pdf-worker'
+    $current=@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop)
+    if ($current.Count -ne 1 -or $current[0].OwningProcess -ne $listenerId) { throw 'HTTP_RESTARTED_UNEXPECTEDLY' }
+    $audit=@(& $helper -AppRoot $root -Port $port -Mode Audit -PhpExe $php)
+    if ($audit -notcontains 'PI_R74_AUDIT_MUTATION=NONE') { throw 'AUDIT_MISSING' }
+    Write-Output ('PI_WINDOWS_WORKER_LIFECYCLE='+(@{state='PASS';http_preserved=$true;worker_reused=$true;worker_recovered=$true;original_worker_pid=$worker;recovered_worker_pid=$recovered;listener_pid=$listenerId;scope='isolated Windows runner; no inference'} | ConvertTo-Json -Compress))
+} finally {
+    foreach ($id in ($owned | Select-Object -Unique)) {
+        $p=Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -ErrorAction SilentlyContinue
+        if ($p -and $p.CommandLine -and $p.CommandLine.IndexOf($root,[StringComparison]::OrdinalIgnoreCase) -ge 0 -and
+            [string]::Equals($p.ExecutablePath,$php,[StringComparison]::OrdinalIgnoreCase)) {
+            Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
