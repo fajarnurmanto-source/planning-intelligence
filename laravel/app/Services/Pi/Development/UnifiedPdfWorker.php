@@ -1,0 +1,82 @@
+<?php
+declare(strict_types=1);
+namespace App\Services\Pi\Development;
+use RuntimeException;
+
+/** Dedicated local CLI worker. Existing checkpoint folders are its durable
+ * queue; no database migration, cloud provider or browser request loop. */
+final class UnifiedPdfWorker
+{
+    public static function enabled():bool{return getenv('PI_UNIFIED_LOCAL_WORKER')==='true'&&getenv('PI_UNIFIED_PDF')==='true';}
+    private function path(string $root,string $job):string{
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$job))throw new RuntimeException('PI_PDF_JOB_ID');
+        $dir=$root.DIRECTORY_SEPARATOR.'.pdf-job-'.$job;
+        if(!is_dir($dir)||is_link($dir))throw new RuntimeException('PI_PDF_JOB_PATH');
+        return $dir;
+    }
+    private function lock(string $path){
+        if(is_link($path)||(file_exists($path)&&!is_file($path)))throw new RuntimeException('PI_PDF_WORKER_LOCK');
+        $f=fopen($path,'c+b');if(!$f)throw new RuntimeException('PI_PDF_WORKER_LOCK');
+        if(DIRECTORY_SEPARATOR!=='\\')chmod($path,0600);
+        return $f;
+    }
+    private function control(string $dir,?string $desired=null,?string $error=null):array{
+        $f=$this->lock($dir.'/worker-control.lock');
+        try{
+            if(!flock($f,LOCK_EX))throw new RuntimeException('PI_PDF_WORKER_LOCK');
+            $path=$dir.'/worker-control.json';
+            if(is_link($path))throw new RuntimeException('PI_PDF_WORKER_CONTROL');
+            $c=is_file($path)?json_decode(file_get_contents($path),true,16,JSON_THROW_ON_ERROR):['desired'=>'PAUSED','started_at'=>null,'error'=>null];
+            if($desired!==null){
+                $c['desired']=$desired;$c['started_at']??=gmdate('c');$c['error']=$error;
+                $raw=json_encode($c,JSON_THROW_ON_ERROR);
+                $tmp=$dir.'/.worker-control-'.bin2hex(random_bytes(8));
+                try{
+                    if(file_put_contents($tmp,$raw,LOCK_EX)!==strlen($raw))throw new RuntimeException('PI_PDF_WORKER_WRITE');
+                    if(DIRECTORY_SEPARATOR!=='\\')chmod($tmp,0600);
+                    if(!rename($tmp,$path))throw new RuntimeException('PI_PDF_WORKER_WRITE');
+                }finally{if(is_file($tmp))unlink($tmp);}
+            }
+            return $c;
+        }finally{fclose($f);}
+    }
+    public function request(string $root,string $job,string $desired):array{
+        if(!in_array($desired,['RUN','PAUSED'],true))throw new RuntimeException('PI_PDF_WORKER_CONTROL');
+        $dir=$this->path($root,$job);
+        // Validate source before accepting a change, not on every progress poll.
+        $s=(new UnifiedPdfJob)->state($root,$job);
+        if(!isset($s['bundle_id']))$this->control($dir,$desired);
+        return $this->status($root,$job);
+    }
+    public function status(string $root,string $job):array{
+        $dir=$this->path($root,$job);
+        $s=(new UnifiedPdfJob)->state($root,$job,false);
+        $c=$this->control($dir);
+        $f=$this->lock($dir.'/worker-active.lock');
+        try{$active=!flock($f,LOCK_EX|LOCK_NB);}finally{fclose($f);}
+        $status=isset($s['bundle_id'])?'COMPLETE':($active?($c['desired']==='PAUSED'?'PAUSE_REQUESTED':'RUNNING'):($c['error']?'RETRY_REQUIRED':($c['desired']==='RUN'?'QUEUED':'PAUSED')));
+        return $s+['worker'=>['state'=>$status,'desired'=>$c['desired'],'started_at'=>$c['started_at'],'error'=>$c['error'],'active'=>$active]];
+    }
+    public function tick(string $root,int $limit,int $warning):bool{
+        $jobs=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;
+        foreach($jobs->inventory($root)['jobs'] as $j){
+            if(!in_array($j['state'],['PENDING','READY_TO_ARCHIVE'],true))continue;
+            $id=$j['job_id'];$dir=$this->path($root,$id);
+            if(!is_file($dir.'/worker-control.json'))continue;
+            $f=$this->lock($dir.'/worker-active.lock');
+            try{
+                if(!flock($f,LOCK_EX|LOCK_NB))continue;
+                if($this->control($dir)['desired']!=='RUN')continue;
+                try{
+                    $reader->withArchiveCapacity($root,$limit,$warning,0,fn(callable $reserve)=>$jobs->advance($root,$id,$reserve));
+                }catch(\Throwable $e){
+                    if($e->getMessage()==='PI_ARCHIVE_CAPACITY_BUSY_HOLD')return false;
+                    report($e);
+                    $this->control($dir,'PAUSED','PDF_JOB_RETRY_REQUIRED');
+                }
+                return true;
+            }finally{fclose($f);}
+        }
+        return false;
+    }
+}
