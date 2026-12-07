@@ -251,7 +251,7 @@
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
   },
   "next_critical_path": [
-    "Owner source cutover and archive configuration applied on 2026-12-07 per owner receipt; do not redeploy. Restart original launcher, verify existing authentication and actual selected Renstra DLH archive upload, native table page 101, replay and original download, using existing acceptance helper. No repeat corpus or optional enterprise prerequisites.",
+    "Apply only five changed successor source paths using previous owner-applied exact target baseline; align PI-scoped upload profile with existing 20 MiB bound, restart original runtime, verify real Renstra upload without declaration or manual page count, selected table page101 and replay. No redeployment of unchanged 45 entries.",
     "Fresh installation uses separate scripts/pi-local-install.ps1 and laravel/scripts/pi-prepare-local-env.php; preserve existing Composer pin; actual Windows GUI/full setup acceptance remains open, independent of current owner's upgrade.",
     "Continue M06–M08 source-only; qualify target-year object observation independently of reference-code continuity using existing real Renstra evidence, preserve cutoff and legal/numeric holds."
   ],
@@ -983,7 +983,7 @@
     "production_admission": "DENIED"
   },
   "owner_package_source_scope": {
-    "source_candidate": "dbd05da874b1809b38e960c8f11f04cced1037b4",
+    "source_candidate": "ae46caa192eb745db8f7e4e370aac3973425216d",
     "recorded_pre_m01_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
     "accepted_m01_overlay": "a99cd6081e133d4e4050f3919b62a01ab90ba4d1",
     "m01_overlay_files": 18,
@@ -991,21 +991,21 @@
     "counts": {
       "total": 50,
       "known_m01_source_matches": 7,
-      "reconcile_replacement": 19,
-      "reconcile_addition": 22,
+      "reconcile_replacement": 23,
+      "reconcile_addition": 18,
       "security_lock_verification": 2,
       "inherited_pre_m01_undeployed": 19
     },
     "entries": [
       {
         "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
-        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
-        "baseline_git_blob": null,
-        "target_git_blob": "095f4fe325d7021cb9e76c28f3fbe586bcfc687d",
-        "target_bytes": 13586,
-        "source_change": "RECONCILE_ADDITION",
+        "baseline_reference": "5b426dd33b25b7b061454bd099b1f07449b8557a",
+        "baseline_git_blob": "095f4fe325d7021cb9e76c28f3fbe586bcfc687d",
+        "target_git_blob": "2bc4b6c5942a2d232cbf92c15266f93901263a56",
+        "target_bytes": 14315,
+        "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "RECHECK_REQUIRED"
+        "owner_observed": "PREVIOUS_TARGET_APPLIED_RECHECK_REQUIRED"
       },
       {
         "path": "laravel/app/Http/Controllers/Api/R106NativeAnnexController.php",
@@ -1049,13 +1049,13 @@
       },
       {
         "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
-        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
-        "baseline_git_blob": null,
-        "target_git_blob": "f4856b87c93a3bcfed9053699c05b320f477e874",
-        "target_bytes": 156584,
-        "source_change": "RECONCILE_ADDITION",
+        "baseline_reference": "5b426dd33b25b7b061454bd099b1f07449b8557a",
+        "baseline_git_blob": "f4856b87c93a3bcfed9053699c05b320f477e874",
+        "target_git_blob": "6ff07f7bacf0b6035484dd47f8d987885ea0aaef",
+        "target_bytes": 156769,
+        "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "RECHECK_REQUIRED"
+        "owner_observed": "PREVIOUS_TARGET_APPLIED_RECHECK_REQUIRED"
       },
       {
         "path": "laravel/app/Services/Pi/Development/FullDocumentInventory.php",
@@ -1242,13 +1242,13 @@
       },
       {
         "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
-        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
-        "baseline_git_blob": null,
-        "target_git_blob": "11d1b1c47012ea94409e4d5e1eb1fcb0fb5460d2",
-        "target_bytes": 34151,
-        "source_change": "RECONCILE_ADDITION",
+        "baseline_reference": "5b426dd33b25b7b061454bd099b1f07449b8557a",
+        "baseline_git_blob": "11d1b1c47012ea94409e4d5e1eb1fcb0fb5460d2",
+        "target_git_blob": "616686bad49047d5abbd2dc987f045be8a34fe50",
+        "target_bytes": 35426,
+        "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "RECHECK_REQUIRED"
+        "owner_observed": "PREVIOUS_TARGET_APPLIED_RECHECK_REQUIRED"
       },
       {
         "path": "laravel/app/Services/Pi/Discovery/OfficialIndexParser.php",
@@ -1382,13 +1382,13 @@
       },
       {
         "path": "laravel/public/document-evidence-archive.js",
-        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
-        "baseline_git_blob": null,
-        "target_git_blob": "ee79494450f2cec50cf49809ef30aa547aa1ea2c",
-        "target_bytes": 3922,
-        "source_change": "RECONCILE_ADDITION",
+        "baseline_reference": "5b426dd33b25b7b061454bd099b1f07449b8557a",
+        "baseline_git_blob": "ee79494450f2cec50cf49809ef30aa547aa1ea2c",
+        "target_git_blob": "555f2c32de4dfdc7d62b098c0c64f587c9fcb6c9",
+        "target_bytes": 5549,
+        "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "RECHECK_REQUIRED"
+        "owner_observed": "PREVIOUS_TARGET_APPLIED_RECHECK_REQUIRED"
       },
       {
         "path": "laravel/public/native-annex-r106.js",
@@ -1402,13 +1402,13 @@
       },
       {
         "path": "laravel/public/regulatory-sources-r70b.html",
-        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
-        "baseline_git_blob": "94e4cad40635b6512a90c0766b721b67f156ebd9",
-        "target_git_blob": "ca113ceca6b924fff19ee808eddc7aa6b536ba0c",
-        "target_bytes": 8574,
+        "baseline_reference": "5b426dd33b25b7b061454bd099b1f07449b8557a",
+        "baseline_git_blob": "ca113ceca6b924fff19ee808eddc7aa6b536ba0c",
+        "target_git_blob": "3006b88a77ec735686f012c4ea408997b663cae8",
+        "target_bytes": 8333,
         "source_change": "RECONCILE_REPLACEMENT",
         "inherited_pre_m01_undeployed": false,
-        "owner_observed": "RECHECK_REQUIRED"
+        "owner_observed": "PREVIOUS_TARGET_APPLIED_RECHECK_REQUIRED"
       },
       {
         "path": "laravel/resources/pi/core-w1-public-corpus.json",
@@ -1508,8 +1508,8 @@
       "state": "OWNER_REPORTED_PREVIOUS_ACCEPTANCE_RECHECK_REQUIRED"
     },
     "scope_limit": "Source census only; Git blob identity is not owner SHA256 or complete owner runtime parity. Includes inherited source differences outside 18 applied M01 files, not deployment allowlist. Excludes data, env, DB, credentials, launcher, vendor, logs, tests and QA-only scripts. Actual observed owner baseline, source path dependency review, rights/security, protected staging, rollback and explicit approval required.",
-    "owner_runtime": "HISTORICAL49_OBSERVATION_RETAINED_CURRENT50_NOT_OBSERVED",
-    "deployment": "NOT_AUTHORIZED",
+    "owner_runtime": "PREVIOUS_SCOPE_APPLIED_RECHECK_NEW_TARGET",
+    "deployment": "SUCCESSOR_NOT_APPLIED",
     "preflight": {
       "script": "scripts/pi-document-package-parity-readonly.py",
       "mode": "READ_ONLY_NON_ATOMIC",
@@ -1648,7 +1648,7 @@
         "owner_writes": "NONE"
       }
     },
-    "target_scope_revision": "50_FILE_LIVE_CAPACITY_AND_QUALIFICATION_PRIORITY_PENDING_CI",
+    "target_scope_revision": "PI-LOCAL-002 five-path successor to actual owner applied 50-entry package",
     "owner_preflight_receipt": {
       "source": "55d4477ac6cb8f7cd402086acdf31b4a4f63bf9f",
       "origin": "OWNER_POWERSHELL_RECEIPT_20261205",
@@ -2011,18 +2011,7 @@
         "qualification": "HOSTED_DISPOSABLE_LINUX_CANDIDATE_JOB_PENDING: official image observed digest, exact signed distro RPMs, restricted no-network renderer on pinned p83, existing host grid/OCR derivative comparison; full security and protected owner binding not assessed"
       }
     },
-    "current_candidate": {
-      "state": "HOSTED_REGRESSION_PASS",
-      "source": "dbd05da874b1809b38e960c8f11f04cced1037b4",
-      "scope": 50,
-      "owner_runtime": "NOT_ACCESSED",
-      "prior_qualified_head": "960cc6fa6077736b4733d242068048cefb69e305",
-      "prior_regression_run": 47662858318,
-      "prior_real_worker_run": 47662858312,
-      "qualified_head": "974db9b2db324b275f46a2a4356acad91226fa24",
-      "regression_run": 47663437995,
-      "package_artifact": 15993204375
-    },
+    "current_candidate": "ae46caa192eb745db8f7e4e370aac3973425216d",
     "prior_48_file_candidate": {
       "source": "3ebf2f7a7a6a68d34bdea60fe5a02f45ba471341",
       "delta_from_prior_target": [
@@ -6608,5 +6597,106 @@
     "owner_restart": "PENDING",
     "runtime_acceptance": "NOT_RUN",
     "production_admission": "DENIED"
+  },
+  "previous_applied_scope_20261207": {
+    "source": "5b426dd33b25b7b061454bd099b1f07449b8557a",
+    "canonical_matrix_ref": "9b83a42649747c267cc9f02f7abb4bf9b3b5d002",
+    "changed_entries": [
+      {
+        "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "095f4fe325d7021cb9e76c28f3fbe586bcfc687d",
+        "target_bytes": 13586,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "f4856b87c93a3bcfed9053699c05b320f477e874",
+        "target_bytes": 156584,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "11d1b1c47012ea94409e4d5e1eb1fcb0fb5460d2",
+        "target_bytes": 34151,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/public/document-evidence-archive.js",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": null,
+        "target_git_blob": "ee79494450f2cec50cf49809ef30aa547aa1ea2c",
+        "target_bytes": 3922,
+        "source_change": "RECONCILE_ADDITION",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      },
+      {
+        "path": "laravel/public/regulatory-sources-r70b.html",
+        "baseline_reference": "4a7d1b4623bb3d6e6e0f3b08e9a153353aa90240",
+        "baseline_git_blob": "94e4cad40635b6512a90c0766b721b67f156ebd9",
+        "target_git_blob": "ca113ceca6b924fff19ee808eddc7aa6b536ba0c",
+        "target_bytes": 8574,
+        "source_change": "RECONCILE_REPLACEMENT",
+        "inherited_pre_m01_undeployed": false,
+        "owner_observed": "RECHECK_REQUIRED"
+      }
+    ],
+    "receipt": {
+      "state": "SOURCE_AND_LOCAL_ARCHIVE_CONFIGURATION_APPLIED_PENDING_FUNCTIONAL_ACCEPTANCE",
+      "evidence": "OWNER_SUPPLIED_POWERSHELL_RECEIPT",
+      "source": "5b426dd33b25b7b061454bd099b1f07449b8557a",
+      "qualification_workflow": 47799076221,
+      "qualification": "SUCCESS_WINDOWS_AND_LINUX",
+      "owner_scope": {
+        "source_writes": 42,
+        "security_verification_only": 2,
+        "worker_attribution": "II_EXTERNAL_LARAVEL_ENTRY_OBSERVED",
+        "external_workers_preserved": [
+          18920,
+          23376
+        ],
+        "pi_port": "STOPPED_AT_CUTOVER"
+      },
+      "recovery": "PI_RECOVERY_8b7563c5d74049c497b1583c34ec1360",
+      "archive_config": {
+        "enabled": true,
+        "archive_quota_bytes": 42949672960,
+        "backup_quota_bytes": 42949672960,
+        "warning_percent": 80,
+        "optional_workers": "UNCHANGED",
+        "after_sha256": "FD6CD175C66171FC6E580765B53E59619D244A417EABEB64003DA7631F84CB9E"
+      },
+      "protected_source_transaction": "PASS_REPORTED",
+      "owner_restart": "PENDING",
+      "runtime_acceptance": "NOT_RUN",
+      "production_admission": "DENIED"
+    }
+  },
+  "local_user_intake_20261207": {
+    "source": "ae46caa192eb745db8f7e4e370aac3973425216d",
+    "scope": [
+      "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+      "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+      "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
+      "laravel/public/document-evidence-archive.js",
+      "laravel/public/regulatory-sources-r70b.html"
+    ],
+    "status": "SOURCE_IMPLEMENTED_PENDING_REGRESSION_AND_OWNER_UPDATE",
+    "rights": "Account-authorized local intake without repeated checkbox; historical manifests compatible",
+    "metadata": "Server pdfinfo automatic physical page count; optional expert selected table scope, no whole-document table auto-selection claim",
+    "subscription": "Commercial entitlement policy planned; no invented package enforcement",
+    "runtime": "Previous upload failed due to 2 MiB PHP limit; PI-local launcher profile remains pending actual application"
   }
 }
