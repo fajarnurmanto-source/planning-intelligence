@@ -22,6 +22,7 @@
   <script defer src="./native-annex-r106.js"></script>
   <link rel="stylesheet" href="./planner-workflow-r108.css">
   <script defer src="./planner-workflow-r108.js"></script>
+  <script defer src="./unified-workspace-evidence.js"></script>
   <link rel="icon" type="image/svg+xml" href="./pi-brand.svg">
   <link rel="stylesheet" href="./pi-design-tokens.css">
   <link rel="stylesheet" href="./pi-pxt-dashboard.css">
@@ -38,6 +39,15 @@
       <div class="side-foot">Ruang kerja lokal<br><small>Relasi kandidat memerlukan reviewer</small></div>
     </aside>
     <main class="main-content">
+      <section id="pi-unified-workspace" class="panel" hidden aria-labelledby="pi-unified-workspace-title">
+        <div class="panel-heading"><div><span class="section-number">BUKTI DOKUMEN TERSIMPAN</span><h2 id="pi-unified-workspace-title">Telaah hasil pembacaan dokumen</h2><p id="pi-unified-workspace-status" role="status">Memuat bukti…</p></div></div>
+        <label>Sudut telaah<select id="pi-unified-workspace-view">
+          <option value="regulatory">Regulatory Intelligence</option><option value="planning">Planning Intelligence</option>
+          <option value="fiscal">Fiscal Intelligence</option><option value="control">Development Control</option>
+          <option value="evaluation">Evaluation Intelligence</option><option value="superior" selected>PI Superior</option>
+        </select></label>
+        <div id="pi-unified-workspace-result"></div>
+      </section>
       <header class="topbar"><span><b>Telaah pembangunan</b><span class="top-separator">/</span> Kasus yang sedang diperiksa</span><span class="local-badge">● LOCAL QA</span></header>
       <div class="content-wrap">
         <div class="notice" role="note"><span class="notice-icon">i</span><span>Sumber yang telah diperiksa, hubungan kandidat, dan hasil yang belum dapat disimpulkan ditampilkan terpisah. <strong>Halaman ini tidak membuat kesimpulan hukum atau keputusan review otomatis.</strong></span><span class="notice-label">PERLU TELAAH</span></div>
