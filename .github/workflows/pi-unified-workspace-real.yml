@@ -28,11 +28,17 @@ jobs:
           run-id: 47816958010
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/native-receipts
+      - uses: actions/download-artifact@v4
+        with:
+          name: unified-journey-scan
+          run-id: 47816958010
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/native-receipts
       - name: Obtain exact original sources
         run: |
           set -eu
           mkdir -p "$RUNNER_TEMP/workspace-fixtures"
-          for case in planning fiscal amendment; do
+          for case in planning fiscal amendment scan; do
             file=$(find "$RUNNER_TEMP/native-receipts" -name "$case-store.json" -print -quit)
             test -f "$file"
             cp "$file" "$RUNNER_TEMP/workspace-fixtures/$case-store.json"
@@ -40,6 +46,7 @@ jobs:
           curl -fsSL --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/workspace-fixtures/planning.pdf"
           curl -fsSL --max-time 120 --max-filesize 20971520 'https://jdih.kukarkab.go.id/storage/Peraturan/2026-02/19/2025pb6402051.pdf' -o "$RUNNER_TEMP/workspace-fixtures/fiscal.pdf"
           curl -fsSL --max-time 120 --max-filesize 20971520 'https://jdih.jogjakota.go.id/index.php/pages/download_file/l6SYnQ70k3R3D70k3R3D' -o "$RUNNER_TEMP/workspace-fixtures/amendment.pdf"
+          curl -fsSL --max-time 120 --max-filesize 20971520 'https://e-gov.gunungkidulkab.go.id/uploads/2026/137_kecamatan%20rongkop/69cb7e50bc0d7Laporan_Kinerja.pdf' -o "$RUNNER_TEMP/workspace-fixtures/scan.pdf"
           echo "PI_REAL_RECEIPTS=$RUNNER_TEMP/workspace-fixtures" >> "$GITHUB_ENV"
       - name: Verify archive compatibility and real workspace APIs
         working-directory: laravel
