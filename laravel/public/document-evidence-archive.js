@@ -34,7 +34,8 @@ function paint(b){
  progress.hidden=false;detail.hidden=false;
  progress.max=b.physical_pages;progress.value=b.completed_pages;
  const percent=(100*b.completed_pages/b.physical_pages).toFixed(1);
- const phase=b.completed_pages===b.physical_pages?'Konsolidasi dan verifikasi':'Ekstraksi bertahap';
+ const event=b.worker?.activity;
+ const phase=b.completed_pages===b.physical_pages?'Konsolidasi dan verifikasi':event?.phase==='EXTRACTING'?('Engine '+event.engine+' · halaman '+event.pages[0]+'–'+event.pages.at(-1)):event?.phase==='COMMITTING'?'Menyimpan checkpoint':'Ekstraksi bertahap';
  const elapsed=b.worker?.started_at?Math.max(0,Math.floor((Date.now()-Date.parse(b.worker.started_at))/1000)):null;
  detail.textContent=percent+'% · '+b.completed_pages+'/'+b.physical_pages+' halaman tersimpan · '+phase+(elapsed===null?'':' · '+Math.floor(elapsed/60)+' menit '+elapsed%60+' detik sejak dimulai');
  const labels={RUNNING:'Worker lokal sedang memproses. Anda dapat membuka menu lain.',QUEUED:'Menunggu worker lokal. Jika tidak berjalan, periksa launcher PI.',PAUSE_REQUESTED:'Jeda diminta; batch berjalan akan disimpan terlebih dahulu.',PAUSED:'Pembacaan dijeda. Hasil tersimpan.',RETRY_REQUIRED:'Pemrosesan terhenti. Lanjutkan dari checkpoint.'};
