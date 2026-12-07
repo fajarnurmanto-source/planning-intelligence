@@ -1,0 +1,79 @@
+{
+  "schema": "PI_UNIFIED_JOURNEY_SUCCESSOR_CHECKPOINT_V1",
+  "head": "d8ef18f681f41622a366f3aed9c377662eca0aa0",
+  "prior_receipt": "7d72ea42f20d1899e2d82b5237301b1e0663900d",
+  "supplement_run": 47818047791,
+  "reference_regression": {
+    "run": 47819210003,
+    "tests": 119,
+    "assertions": 907,
+    "skipped": 1,
+    "notices": 2,
+    "conclusion": "success"
+  },
+  "resource_regression": {
+    "run": 47819659367,
+    "tests": 120,
+    "assertions": 918,
+    "skipped": 1,
+    "notices": 2,
+    "conclusion": "success"
+  },
+  "supplement_receipts": [
+    {
+      "state": "PASS",
+      "bundle": "8CCF456FFD69E4964773ACF5D63AC8BD1462D2A843A19C0B19EC81EEF97808A4",
+      "physical": 2748,
+      "selected": [
+        112
+      ],
+      "nomenclature_matches": 7,
+      "original_hash": "MATCH",
+      "replay": "RETAINED_OBSERVATION_REPLAY_MATCH",
+      "no_manual_rights_or_page_count": true
+    },
+    {
+      "case": "amendment",
+      "bundle_id": "D7D1AE24E14B926A5F6FB241E6FC3F5AF00BD99A8E70550D6A215018FEBF5A66",
+      "source_sha256": "CCAA8C1B169EA7188DA37D0322E27BA59944F33FC3C2D2068003B23CADE5536E",
+      "physical_pages": 102,
+      "selected_pages": [
+        45
+      ],
+      "engines": {
+        "mineru": "4.3.0"
+      },
+      "tables": 1,
+      "fragments": 27,
+      "domain_counts": {
+        "planning": 0,
+        "fiscal": 22,
+        "performance": 0
+      },
+      "seconds": 7.57,
+      "original_hash": "MATCH",
+      "replay": "RETAINED_OBSERVATION_REPLAY_MATCH",
+      "domain_check": "PASS",
+      "advisories": [],
+      "scope": "isolated real HTTP; mixed is a derived fixture; not fresh model rerun"
+    }
+  ],
+  "changes": [
+    "Amendment/account duplicate classification removed in experimental successor; 22 amendment candidates, no generic account duplicates",
+    "Actual browser nomenclature seven selected rows page112, original 2748-page PDF",
+    "Existing PlanningNarrativeStructure and PublicationIdentityHints accept unified block/row evidence without replacing IDs; targeted synthetic reference and legacy regression passed",
+    "Resource status actual local psutil, unknown/unavailable measurement fail-open; UI advisory before upload; 4GiB available heuristic not hardware minimum"
+  ],
+  "limits": [
+    "Full 124-page run original source may still be ongoing; do not infer PASS",
+    "Actual cross-document real full-PDF reference acceptance not yet established",
+    "Specialized apps integration remains open",
+    "Resource UI actual low-RAM warning not yet browser-tested",
+    "No Windows deployment, no changes to owner database, archives, account, launcher or main integration branch"
+  ],
+  "full_job": {
+    "id": 146621465443,
+    "status": "in_progress",
+    "conclusion": null
+  }
+}
