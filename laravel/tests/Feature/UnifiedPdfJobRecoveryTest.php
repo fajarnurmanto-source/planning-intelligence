@@ -109,6 +109,28 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
     }
 
+    public function test_corrupt_fixed_checkpoint_is_not_counted_as_progress():void
+    {
+        [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
+        $r=$job->start($root,$source,'QA-CORRUPT',$sha,9,static function(int $n):void{});
+        $dir=$root.'/.pdf-job-'.$r['job_id'];
+        file_put_contents($dir.'/batch-1.json','{"schema":"wrong"}');
+        self::assertSame('UNAVAILABLE',$job->inventory($root)['jobs'][0]['state']);
+        $this->expectExceptionMessage('PI_PDF_JOB_BATCH_SCOPE');
+        $job->state($root,$r['job_id']);
+    }
+
+    public function test_missing_checkpoint_prefix_cannot_be_mistaken_for_fresh_work():void
+    {
+        [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
+        $r=$job->start($root,$source,'QA-GAP',$sha,9,static function(int $n):void{});
+        $dir=$root.'/.pdf-job-'.$r['job_id'];
+        file_put_contents($dir.'/batch-9.json','{}');
+        self::assertSame('UNAVAILABLE',$job->inventory($root)['jobs'][0]['state']);
+        $this->expectExceptionMessage('PI_PDF_JOB_CHECKPOINT_GAP');
+        $job->state($root,$r['job_id']);
+    }
+
     public function test_interrupted_completion_reuses_same_published_archive_without_inference():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
