@@ -127,12 +127,12 @@ final class UnifiedPdfJob
     }
     /** Compute the next observations outside the tenant capacity lock.
      * Caller holds the per-job worker lock; commit rechecks current scope. */
-    public function prepare(string $root,string $job):?array
+    public function prepare(string $root,string $job,?callable $progress=null):?array
     {
         [$dir,$m,$source]=$this->inputs($root,$job);
         $done=$this->completed($dir,$m);$n=$m['physical_pages'];
         if($done===$n||is_file($dir.'/complete.json'))return null;
-        return (new UnifiedPdfEvidence)->observations($m['document_id'],$source,$m['source_sha256'],$n,range(max(1,$done),min($done+self::BATCH,$n)));
+        return (new UnifiedPdfEvidence)->observations($m['document_id'],$source,$m['source_sha256'],$n,range(max(1,$done),min($done+self::BATCH,$n)),$progress);
     }
     public function advance(string $root,string $job,callable $reserve,?array $prepared=null):array{
         [$dir,$m,$source]=$this->inputs($root,$job);
