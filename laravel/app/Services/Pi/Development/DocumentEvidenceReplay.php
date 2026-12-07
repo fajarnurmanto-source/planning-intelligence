@@ -1960,6 +1960,68 @@ final class DocumentEvidenceReplay
             +($unified!==null?['unified_pdf'=>$unified]:[]);
     }
 
+    /** On-demand supplemental geometry of a known held page, not a new archive
+     * or an authoritative replacement. No client-selected executable or path. */
+    public function nativeGridCandidate(string $root,string $id,int $page):array
+    {
+        $b=$this->inspectDocument($root,$id);
+        if(($b['extraction_scope']??null)!=='PDF_UNIFIED'||($b['format']??null)!=='pdf'
+            ||!in_array($page,$b['unified_pdf']['coverage']['selected_pages']??[],true))
+            throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
+        $holds=array_values(array_filter($b['unified_pdf']['coverage']['table_holds']??[],
+            static fn($h)=>($h['page']??null)===$page&&($h['state']??null)==='STRUCTURE_REVIEW_REQUIRED'));
+        if(!$holds)throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
+        $python=getenv('PI_NATIVE_GRID_PYTHON');
+        if(!$python||!is_file($python)||!is_readable($python)||realpath($python)===false
+            ||!(DIRECTORY_SEPARATOR==='\\'?preg_match('~\A[A-Za-z]:[\\\\/]~D',$python):str_starts_with($python,'/')))
+            throw new RuntimeException('PI_NATIVE_GRID_ENGINE_UNAVAILABLE');
+        $source=$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'source.pdf';
+        $script=base_path('scripts/pi-pdf-native-grid-candidate.py');
+        if(!is_file($script)||is_link($script))throw new RuntimeException('PI_NATIVE_GRID_ENGINE_UNAVAILABLE');
+        $raw=$this->boundedWorkerOutput([$python,$script,$source,(string)$page,$b['source_sha256'],'-'],45,12*1024*1024);
+        $d=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+        if(($d['schema']??null)!=='PI_NATIVE_GRID_CANDIDATE_V1'||($d['source_sha256']??null)!==$b['source_sha256']
+            ||($d['physical_pages']??null)!==$b['physical_pages']||($d['physical_page']??null)!==$page
+            ||($d['engine_version']??null)!=='1.26.7'||($d['coordinate_space']??null)!=='PYMUPDF_PAGE_POINTS'
+            ||($d['numeric_admission']??null)!==0||($d['production_admission']??null)!=='DENIED'
+            ||($d['replacement_authorized']??null)!==false||!is_array($d['tables']??null)
+            ||!array_is_list($d['tables'])||count($d['tables'])>20)
+            throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+        foreach($d['tables'] as $i=>$table){
+            if(($table['locator']??null)!=='pdf#page='.$page.'/native-grid='.($i+1)
+                ||($table['structure_state']??null)!=='NATIVE_GEOMETRY_CANDIDATE_REVIEW_REQUIRED'
+                ||!is_int($table['rows']??null)||$table['rows']<1||$table['rows']>10000
+                ||!is_int($table['columns']??null)||$table['columns']<1||$table['columns']>200
+                ||!is_array($table['cells']??null)||!array_is_list($table['cells'])||count($table['cells'])>10000
+                ||!is_int($table['native_words_total']??null)||$table['native_words_total']<0||$table['native_words_total']>50000
+                ||!is_int($table['assigned_words']??null)||$table['assigned_words']<0||$table['assigned_words']>$table['native_words_total']
+                ||!is_array($table['warnings']??null)||!is_array($table['outside_word_indices']??null))
+                throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+            $seen=[];
+            foreach($table['cells'] as $cell){
+                if(!is_array($cell['words']??null))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+                foreach($cell['words'] as $word){
+                    $n=$word['source_word_index']??null;
+                    if(!is_int($n)||$n<0||$n>=$table['native_words_total']||isset($seen[$n])
+                        ||!is_string($word['text']??null)||!is_bool($word['fully_contained']??null)
+                        ||!is_array($word['bbox']??null)||count($word['bbox'])!==4)
+                        throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+                    $seen[$n]=true;
+                }
+            }
+            if(count($seen)!==$table['assigned_words'])throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+        }
+        $this->source($source,$b['source_sha256']);
+        // The original receipt and its derivation must remain unchanged.
+        $this->inspectDocument($root,$id);
+        return ['schema'=>'PI_NATIVE_GRID_SUPPLEMENT_V1','bundle_id'=>$id,
+            'source_sha256'=>$b['source_sha256'],'physical_page'=>$page,
+            'state'=>$d['tables']?'CANDIDATE_REVIEW_REQUIRED':'NO_NATIVE_GRID',
+            'prior_holds'=>$holds,'observation_sha256'=>strtoupper(hash('sha256',$raw)),
+            'observation'=>$d,'persistence'=>'DOWNLOADABLE_SUPPLEMENT_NOT_ARCHIVE_MUTATION',
+            'replacement_authorized'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     private function inspectQuarantinedOriginal(string $dir,string $id,array $b,bool $rederive):array
     {
         if($rederive)throw new RuntimeException('PI_ARCHIVE_QUARANTINE_EXTRACTION_HOLD');
