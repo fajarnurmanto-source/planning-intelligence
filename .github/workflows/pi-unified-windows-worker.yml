@@ -1,0 +1,67 @@
+name: PI Windows local worker lifecycle
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths: ['.github/workflows/pi-unified-windows-worker.yml']
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:19893
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      DB_CONNECTION: sqlite
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      PI_TENANT_ID: ID-DIY-YOG
+      PI_DOCUMENT_EVIDENCE_ENABLED: 'true'
+      PI_DOCUMENT_EVIDENCE_ARCHIVE_QUOTA_BYTES: '536870912'
+      PI_DOCUMENT_EVIDENCE_WARNING_PERCENT: '80'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, sqlite3, mbstring, curl, fileinfo, dom
+          coverage: none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare isolated runtime
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $db=Join-Path $env:RUNNER_TEMP 'worker-lifecycle.sqlite'
+          $storage=Join-Path $env:RUNNER_TEMP 'pi-worker-storage'
+          New-Item -ItemType File -Path $db -ErrorAction Stop | Out-Null
+          New-Item -ItemType Directory -Force -Path $storage | Out-Null
+          "DB_DATABASE=$db" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LARAVEL_STORAGE_PATH=$storage" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Set-Location laravel
+          "APP_KEY=$env:APP_KEY`r`nAPP_URL=$env:APP_URL`r`n" | Set-Content -LiteralPath .env -Encoding ascii
+          New-Item -ItemType Directory -Force -Path bootstrap/cache | Out-Null
+          composer install --prefer-dist --no-interaction --no-progress --no-plugins --no-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test launcher with real Laravel and local worker
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach ($p in @('framework/cache/data','framework/sessions','framework/views','logs','app/private')) {
+            New-Item -ItemType Directory -Force -Path (Join-Path $env:LARAVEL_STORAGE_PATH $p) | Out-Null
+          }
+          Push-Location laravel
+          php artisan package:discover --ansi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          php artisan migrate --force --no-interaction
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          php scripts/pi-r93-ci-seed.php
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & scripts/pi-unified-windows-launcher-qa.ps1 -AppRoot (Resolve-Path laravel).Path -Python (Get-Command python.exe).Source
