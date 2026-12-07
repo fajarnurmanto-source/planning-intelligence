@@ -1,0 +1,65 @@
+{
+  "schema": "PI_DOCUMENT_ENGINE_SELECTION_V1",
+  "decision": "MINERU_4_3_0_NATIVE_MULTIPAGE_PLUS_DOCLING_2_156_0_OCR_GENERAL_LAYOUT",
+  "status": "BENCHMARK_SELECTION_COMPLETE_RUNTIME_ACCEPTANCE_PENDING",
+  "scope": "Selected real government PDF pages, CPU, no license/subscription scoring",
+  "runs": [
+    47809340066,
+    47811738826,
+    47813160859,
+    47814268960,
+    47814399322
+  ],
+  "selected_results": {
+    "renstra_native": {
+      "mineru": "30/30,18.72s",
+      "docling": "30/30,25.2s"
+    },
+    "renstra_raster": {
+      "mineru": "30/30,424.28s",
+      "docling": "30/30,18.38s"
+    },
+    "original_scan": {
+      "mineru": "6/6,353.92s",
+      "docling": "6/6,14.98s",
+      "paddle": "6/6,558.1s"
+    },
+    "expenditure": {
+      "mineru": "18/18,2/2 cross-page,19.38s,one 83x4 table",
+      "docling": "18/18,2/2,32.29s,two tables"
+    },
+    "amendment": {
+      "source_sha256": "CCAA8C1B169EA7188DA37D0322E27BA59944F33FC3C2D2068003B23CADE5536E",
+      "mineru": "11/11,26x6,16.82s",
+      "pymupdf": "11/11,26x6,0.99s Linux,1.61s Windows",
+      "docling": "0/11 fixed-structure score,25x7,20.57s Linux,31.2s Windows; numeric literals present, description column split",
+      "artifact_ids": [
+        16055953515,
+        16055723919,
+        16055778728
+      ]
+    },
+    "session": {
+      "mineru": "37.9s,2 tables 73x15 and 34x6,30/30 selected",
+      "docling": "192.32s,12 tables,30/30 selected",
+      "pymupdf": "7.64s,12 tables,30/30 selected",
+      "physical_pages": "94–105",
+      "code_multiset": "36 occurrences/24 unique, exact MinerU versus PyMuPDF",
+      "mineru_locators": "page_idx,bbox,continues_prev",
+      "artifact_ids": [
+        16056458524,
+        16055613978
+      ]
+    },
+    "paddle_apbd": "cancelled, no complete receipt; native Renstra and scan passed but CPU latency high"
+  },
+  "design": "Two complementary local engines behind one interface, native/multipage MinerU and scan/general Docling. PyMuPDF optional lightweight native verification/metadata or later fast path, not mandatory third model. Preserve original evidence, page locators and PI domain semantics. Avoid double parsing by default; fallback only for material defect. No new table-stitcher unless demonstrated gap remains.",
+  "limits": [
+    "No integrated combined router execution yet",
+    "MinerU native Windows untested; Docling/PyMuPDF isolated Windows executed",
+    "No entire 124/1302 page throughput claim",
+    "No universal table accuracy or legal/numeric adoption claim",
+    "No installed PI mutation; existing GRID_ENGINE_UNAVAILABLE and HTTP500 still require resolution",
+    "Initial Windows harness POSIX resource import corrected in run47814399322; initial MinerU model download HTTP429 recovered in targeted retry"
+  ]
+}
