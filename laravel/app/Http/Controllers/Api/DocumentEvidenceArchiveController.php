@@ -65,10 +65,12 @@ final class DocumentEvidenceArchiveController extends Controller
             $r->file('file')->move($root,basename($tmp));
             if(DIRECTORY_SEPARATOR!=='\\'&&!chmod($tmp,0600))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
             if(strtoupper(hash_file('sha256',$tmp))!==$uploadSha)throw new RuntimeException('PI_ARCHIVE_UPLOAD_DRIFT_HOLD');
+            if($scope==='PDF_UNIFIED'&&!$selection&&$pages>8)
+                return (new \App\Services\Pi\Development\UnifiedPdfJob)->start($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve);
             return $s->archiveDocument($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve,$scope,$selection);
                 }finally{if(is_file($tmp)&&!is_link($tmp))unlink($tmp);}
             });
-            return response()->json($result,201)->header('Cache-Control','private, no-store');
+            return response()->json($result,($result['schema']??null)==='PI_PDF_JOB_V1'?202:201)->header('Cache-Control','private, no-store');
         }catch(Throwable $e){report($e);$code=match($e->getMessage()){'PI_ARCHIVE_CAPACITY_LIMIT_HOLD'=>'DOCUMENT_STORAGE_FULL','PI_ARCHIVE_CAPACITY_BUSY_HOLD'=>'DOCUMENT_STORAGE_BUSY','PI_ARCHIVE_CAPACITY_POLICY_HOLD'=>'DOCUMENT_STORAGE_NOT_CONFIGURED',default=>'DOCUMENT_ARCHIVE_UNAVAILABLE'};return response()->json(['status'=>'HOLD','code'=>$code,'numeric_admission'=>0,'production_admission'=>'DENIED'],503);}
     }
     /** The input is only an immutable discovery receipt identifier. No URL, upload,
@@ -151,6 +153,21 @@ final class DocumentEvidenceArchiveController extends Controller
         }
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_INTEGRITY_OR_ACCESS_HOLD','numeric_admission'=>0,'production_admission'=>'DENIED'],409);}
     }
+    public function pdfJob(Request $r,DocumentEvidenceReplay $s,string $job)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
+        try{
+            $root=$this->root($r);$service=new \App\Services\Pi\Development\UnifiedPdfJob;
+            if($r->isMethod('get'))return response()->json($service->state($root,$job))->header('Cache-Control','private, no-store');
+            [$limit,$warning]=$this->capacityPolicy();
+            $result=$s->withArchiveCapacity($root,$limit,$warning,0,fn(callable $reserve)=>$service->advance($root,$job,$reserve));
+            return response()->json($result,($result['schema']??null)==='PI_PDF_JOB_V1'?202:200)->header('Cache-Control','private, no-store');
+        }catch(Throwable $e){
+            report($e);
+            return response()->json(['code'=>'PDF_JOB_RETRY_REQUIRED','job_id'=>$job,'message'=>'Pemrosesan terhenti. Lanjutkan dari halaman terakhir yang tersimpan.'],503);
+        }
+    }
+
     public function workspace(Request $r)
     {
         $v=$r->validate(['workspace'=>['required','in:regulatory,planning,fiscal,control,evaluation,superior']]);
