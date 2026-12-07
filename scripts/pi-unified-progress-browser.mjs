@@ -58,6 +58,7 @@ async function startChrome(){
 }
 let ws
 let send
+let ramFixture
 try{
   await startChrome()
   let targets=await (await fetch('http://127.0.0.1:'+port+'/json')).json()
@@ -169,6 +170,64 @@ try{
   await until(bar+"?.value===8 && "+bar+".max===9 && !"+bar+".hidden",'CHECKPOINT_PROGRESS')
   assert.ok(await evalPage("document.body.innerText.includes('88.9%')"))
   assert.ok(await evalPage("document.querySelector('#document-evidence-state').textContent.includes('Menunggu worker lokal')"))
+  // Simulate a known engine group-start RAM observation, using actual
+  // server lock/status reading. This is not a physical low-memory stress test.
+  const fixture=readFileSync(join(process.env.RUNNER_TEMP,'pi-progress-low-ram-job-path.txt'),'utf8')
+  assert.ok(fixture.startsWith(process.env.LARAVEL_STORAGE_PATH+'/')&&/\.pdf-job-[A-F0-9]{64}$/.test(fixture))
+  ramFixture=spawn('php',['-r','\$f=fopen(\$argv[1]."/worker-active.lock","c+b");if(!flock(\$f,LOCK_EX|LOCK_NB))exit(2);echo "READY\\n";fflush(STDOUT);sleep(60);',fixture].map(v=>v.replaceAll('\\
+  await until("document.querySelector('#document-evidence-state').textContent.includes('Pembacaan dijeda')",'PAUSE')
+  await until("!"+button('Lanjutkan pembacaan PDF tersimpan')+".disabled",'RESUME_ENABLED')
+  assert.equal(await evalPage(bar+".value"),8)
+  await evalPage("(()=>{const x="+selector+";x.value=x.options[1].value;x.dispatchEvent(new Event('change'))})()")
+  await evalPage(button('Lanjutkan pembacaan PDF tersimpan')+".click()")
+  await until(bar+"?.value===9 && "+bar+".max===9 && document.body.innerText.includes('Konsolidasi dan verifikasi')",'CONSOLIDATION')
+  // Worker finalizes retained observations independently of browser.
+  const worker=spawnSync('php',['artisan','pi:pdf-worker','--once'],{cwd:'laravel',encoding:'utf8',timeout:30000})
+  assert.equal(worker.status,0,worker.stderr)
+  await until("document.querySelector('#document-evidence-state').textContent.includes('Dokumen berhasil dibaca dan disimpan')",'COMPLETE')
+  assert.equal(await evalPage(bar+".value"),100)
+  const href=await evalPage("Array.from(document.querySelectorAll('#document-evidence-result a')).find(a=>a.textContent==='Unduh hasil ekstraksi (JSON)').href")
+  const d=await evalPage("(async()=>{const r=await fetch("+JSON.stringify(href)+");return {status:r.status,schema:(await r.json()).schema}})()")
+  assert.equal(d.status,200);assert.equal(d.schema,'PI_DOCUMENT_ARCHIVE_V1')
+  await navigate('/regulatory-sources-r70b.html')
+  await until("document.body.innerText.includes('1 pekerjaan selesai.')",'COMPLETION_NOTICE')
+  console.log('PI_WORKER_PROGRESS_BROWSER='+JSON.stringify({state:'PASS',checkpoint:'8/9',percent:88.9,pause:true,finalizing:true,complete:true,download:true,completion_notice:true,fixture:'synthetic checkpoints via actual worker finalization; no engine rerun'}))
+} finally {
+  try{ramFixture?.kill('SIGTERM')}catch{}
+  try{ws?.close()}catch{}
+  try{spawned?.kill('SIGTERM')}catch{}
+  try{rmSync(profile,{recursive:true,force:true})}catch{}
+}
+,'
+  await until("document.querySelector('#document-evidence-state').textContent.includes('Pembacaan dijeda')",'PAUSE')
+  await until("!"+button('Lanjutkan pembacaan PDF tersimpan')+".disabled",'RESUME_ENABLED')
+  assert.equal(await evalPage(bar+".value"),8)
+  await evalPage("(()=>{const x="+selector+";x.value=x.options[1].value;x.dispatchEvent(new Event('change'))})()")
+  await evalPage(button('Lanjutkan pembacaan PDF tersimpan')+".click()")
+  await until(bar+"?.value===9 && "+bar+".max===9 && document.body.innerText.includes('Konsolidasi dan verifikasi')",'CONSOLIDATION')
+  // Worker finalizes retained observations independently of browser.
+  const worker=spawnSync('php',['artisan','pi:pdf-worker','--once'],{cwd:'laravel',encoding:'utf8',timeout:30000})
+  assert.equal(worker.status,0,worker.stderr)
+  await until("document.querySelector('#document-evidence-state').textContent.includes('Dokumen berhasil dibaca dan disimpan')",'COMPLETE')
+  assert.equal(await evalPage(bar+".value"),100)
+  const href=await evalPage("Array.from(document.querySelectorAll('#document-evidence-result a')).find(a=>a.textContent==='Unduh hasil ekstraksi (JSON)').href")
+  const d=await evalPage("(async()=>{const r=await fetch("+JSON.stringify(href)+");return {status:r.status,schema:(await r.json()).schema}})()")
+  assert.equal(d.status,200);assert.equal(d.schema,'PI_DOCUMENT_ARCHIVE_V1')
+  await navigate('/regulatory-sources-r70b.html')
+  await until("document.body.innerText.includes('1 pekerjaan selesai.')",'COMPLETION_NOTICE')
+  console.log('PI_WORKER_PROGRESS_BROWSER='+JSON.stringify({state:'PASS',checkpoint:'8/9',percent:88.9,pause:true,finalizing:true,complete:true,download:true,completion_notice:true,fixture:'synthetic checkpoints via actual worker finalization; no engine rerun'}))
+} finally {
+  try{ws?.close()}catch{}
+  try{spawned?.kill('SIGTERM')}catch{}
+  try{rmSync(profile,{recursive:true,force:true})}catch{}
+}
+)),{stdio:['ignore','pipe','pipe']})
+  await Promise.race([new Promise((resolve,reject)=>{ramFixture.stdout.once('data',b=>String(b).includes('READY')?resolve():reject(Error('RAM_FIXTURE_NOT_READY')));ramFixture.once('error',reject);ramFixture.once('exit',()=>reject(Error('RAM_FIXTURE_EXITED')))}),delay(5000).then(()=>{throw Error('RAM_FIXTURE_TIMEOUT')})])
+  await until("document.body.innerText.includes('RAM tersedia pada awal batch: 2.0 GiB.') && document.body.innerText.includes('PI tetap melanjutkan proses.')",'ACTIVE_LOW_RAM_ADVISORY')
+  assert.equal(await evalPage(bar+".value"),8)
+  ramFixture.kill('SIGTERM')
+  await until("document.querySelector('#document-evidence-state').textContent.includes('Menunggu worker lokal')",'RETURN_TO_QUEUED')
+  console.log('PI_ACTIVE_RAM_ADVISORY_BROWSER=PASS:controlled group-start 2GiB observation, actual HTTP and browser, progress retained; not physical stress')
   await evalPage(button('Jeda setelah batch berjalan')+".click()")
   await until("document.querySelector('#document-evidence-state').textContent.includes('Pembacaan dijeda')",'PAUSE')
   await until("!"+button('Lanjutkan pembacaan PDF tersimpan')+".disabled",'RESUME_ENABLED')
