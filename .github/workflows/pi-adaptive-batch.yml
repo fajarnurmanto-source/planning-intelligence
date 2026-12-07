@@ -1,0 +1,53 @@
+name: PI adaptive batch qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths: ['.github/workflows/pi-adaptive-batch.yml']
+permissions:
+  contents: read
+jobs:
+  adaptive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      PI_TENANT_ID: ID-DIY-YOG
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify actual original page planning without inference
+        run: |
+          python -m pip install pymupdf==2.2
+          curl -fsSL --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/renstra.pdf"
+          python - <<'PY'
+          import os,hashlib,json,subprocess,sys
+          from pathlib import Path
+          f=Path(os.environ["RUNNER_TEMP"])/"renstra.pdf"
+          assert hashlib.sha256(f.read_bytes()).hexdigest().upper()=="836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD"
+          start=1;windows=[];coverage=[]
+          while start<=124:
+              d=json.loads(subprocess.check_output([sys.executable,"laravel/scripts/pi-pdf-window.py",str(f),str(start)]))
+              end=d["pages"][-1];assert d["physical_pages"]==124 and d["pages"]==list(range(max(1,start-1),end+1))
+              assert start<=end<=min(start+15,124)
+              coverage+=list(range(start,end+1));windows.append([start,end]);start=end+1
+          assert coverage==list(range(1,125))
+          assert [110,110] in windows
+          print("PI_ADAPTIVE_PROFILE="+json.dumps({"physical_pages":124,"windows":windows,"unique_coverage":len(set(coverage)),"complex_page_110_isolated":True}))
+          PY
+      - name: Variable and legacy checkpoint regressions
+        working-directory: laravel
+        run: |
+          mkdir -p bootstrap/cache storage/framework/{cache,sessions,views} storage/logs
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          php artisan package:discover --ansi
+          php -l app/Services/Pi/Development/UnifiedPdfJob.php
+          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest'
