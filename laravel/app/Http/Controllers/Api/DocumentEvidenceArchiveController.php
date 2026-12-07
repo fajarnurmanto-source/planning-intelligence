@@ -70,6 +70,8 @@ final class DocumentEvidenceArchiveController extends Controller
             return $s->archiveDocument($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve,$scope,$selection);
                 }finally{if(is_file($tmp)&&!is_link($tmp))unlink($tmp);}
             });
+            if(($result['schema']??null)==='PI_PDF_JOB_V1'&&\App\Services\Pi\Development\UnifiedPdfWorker::enabled())
+                $result=(new \App\Services\Pi\Development\UnifiedPdfWorker)->request($root,$result['job_id'],'RUN');
             return response()->json($result,($result['schema']??null)==='PI_PDF_JOB_V1'?202:201)->header('Cache-Control','private, no-store');
         }catch(Throwable $e){report($e);$code=match($e->getMessage()){'PI_ARCHIVE_CAPACITY_LIMIT_HOLD'=>'DOCUMENT_STORAGE_FULL','PI_ARCHIVE_CAPACITY_BUSY_HOLD'=>'DOCUMENT_STORAGE_BUSY','PI_ARCHIVE_CAPACITY_POLICY_HOLD'=>'DOCUMENT_STORAGE_NOT_CONFIGURED',default=>'DOCUMENT_ARCHIVE_UNAVAILABLE'};return response()->json(['status'=>'HOLD','code'=>$code,'numeric_admission'=>0,'production_admission'=>'DENIED'],503);}
     }
@@ -170,6 +172,16 @@ final class DocumentEvidenceArchiveController extends Controller
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
         try{
             $root=$this->root($r);$service=new \App\Services\Pi\Development\UnifiedPdfJob;
+            if(\App\Services\Pi\Development\UnifiedPdfWorker::enabled()){
+                $worker=new \App\Services\Pi\Development\UnifiedPdfWorker;
+                if($r->isMethod('get'))$result=$worker->status($root,$job);
+                else{
+                    $v=$r->validate(['action'=>['nullable','in:resume,pause']]);
+                    $result=$worker->request($root,$job,($v['action']??'resume')==='pause'?'PAUSED':'RUN');
+                }
+                if(isset($result['bundle_id']))$result=$s->inspectDocument($root,$result['bundle_id']);
+                return response()->json($result,($result['schema']??null)==='PI_PDF_JOB_V1'?202:200)->header('Cache-Control','private, no-store');
+            }
             if($r->isMethod('get'))return response()->json($service->state($root,$job))->header('Cache-Control','private, no-store');
             [$limit,$warning]=$this->capacityPolicy();
             $result=$s->withArchiveCapacity($root,$limit,$warning,0,fn(callable $reserve)=>$service->advance($root,$job,$reserve));
@@ -215,6 +227,16 @@ final class DocumentEvidenceArchiveController extends Controller
                 fn(callable $reserve)=>$s->copyDocument($source,$destination,$id,$reserve)))->header('Cache-Control','private, no-store');
         }
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_RESTORE_HOLD'],409);}
+    }
+    public function consolidated(Request $r,DocumentEvidenceReplay $s,string $id)
+    {
+        try{
+            $root=$this->root($r);$b=$s->inspectDocument($root,$id);
+            if(($b['extraction_scope']??null)!=='PDF_UNIFIED'||($b['download_authorized']??true)===false)
+                return response()->json(['code'=>'DOCUMENT_RESULT_UNAVAILABLE'],409);
+            return response()->download($root.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR.'bundle.json','document.json',
+                ['Content-Type'=>'application/json','X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
+        }catch(Throwable $e){report($e);return response()->json(['code'=>'DOCUMENT_RESULT_UNAVAILABLE'],409);}
     }
     public function original(Request $r,DocumentEvidenceReplay $s,string $id)
     {
