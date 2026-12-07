@@ -26,12 +26,15 @@ final class PlanningNarrativeStructure
         foreach($c['records'] as $r){
             $loc=$r['locator']??'';$raw=$r['text']??null;
             $row=$unified&&($r['kind']??null)==='pdf_engine_table_row';
-            if(!is_string($loc)||!preg_match($unified?'~\Apdf#page=([1-9]\d*)/block=([1-9]\d*)(?:/row=([1-9]\d*))?\z~D':'~\Apdf#page=([1-9]\d*)/line=([1-9]\d*)\z~D',$loc,$m)
+            $held=$unified&&UnifiedPdfEvidence::isHeldCell($c,$r);
+            if(!is_string($loc)||!preg_match($unified?'~\Apdf#page=([1-9]\d*)/block=([1-9]\d*)(?:/(?:row|engine-cell)=([1-9]\d*))?\z~D':'~\Apdf#page=([1-9]\d*)/line=([1-9]\d*)\z~D',$loc,$m)
                 ||!is_string($raw)||strlen($raw)>65536||!preg_match('//u',$raw)
                 ||($r['document_id']??null)!==$c['document_id']
                 ||($r['source_sha256']??null)!==$c['source_sha256']
                 ||($r['status']??null)!=='EXTRACTED_CANDIDATE'
-                ||($unified?!in_array($r['kind']??null,['pdf_engine_text','pdf_engine_table_row'],true):($r['kind']??null)!=='pdf_native_text_line')
+                ||($unified?!in_array($r['kind']??null,['pdf_engine_text','pdf_engine_table_row','pdf_engine_unverified_cell'],true):($r['kind']??null)!=='pdf_native_text_line')
+                ||(($r['kind']??null)==='pdf_engine_unverified_cell'&&!$held)
+                ||($unified&&!$held&&str_contains($loc,'/engine-cell='))
                 ||($r['text_sha256']??null)!==strtoupper(hash('sha256',$raw))
                 ||(!$unified&&($r['metadata']['original_line_sha256']??null)!==$r['text_sha256'])
                 ||($r['evidence_id']??null)!==strtoupper(hash('sha256',$c['source_sha256']."\0".$loc))){
@@ -46,10 +49,11 @@ final class PlanningNarrativeStructure
             else{$program=null;} // no inferred program continuity across page boundaries
             $page=$p;$line=$n;
             $text=trim($raw);
-            if($text!==''&&!isset($firstContent[$p])){$firstContent[$p]=$n;}
+            if(!$held&&$text!==''&&!isset($firstContent[$p])){$firstContent[$p]=$n;}
             $atPageStart=($firstContent[$p]??null)===$n;$kind='UNCLASSIFIED_TEXT';$parent=null;$nodeKind=null;$label=null;
             $quality=$unified?'UNVERIFIED_TEXT_AVAILABLE':($r['metadata']['page_quality']??'UNKNOWN');
-            if($row){$kind='TABLE_LAYOUT_CANDIDATE';}
+            if($held){$kind='STRUCTURE_REVIEW_REQUIRED';$program=null;}
+            elseif($row){$kind='TABLE_LAYOUT_CANDIDATE';}
             elseif($text===''){$kind='BLANK';}
             elseif($quality!=='UNVERIFIED_TEXT_AVAILABLE'||PdfCoordinateEvidence::encodingSignals($raw)){
                 $kind='VISUAL_REVIEW_REQUIRED';$chapter=$section=$program=$sectionCode=null;$zone='UNRESOLVED';
@@ -144,7 +148,7 @@ final class PlanningNarrativeStructure
         }
         foreach($structure['line_assignments'] as $i=>$assignment){
             $r=$c['records'][$i];$raw=$r['text'];
-            if(($r['kind']??null)==='pdf_engine_table_row')continue;
+            if(in_array($r['kind']??null,['pdf_engine_table_row','pdf_engine_unverified_cell'],true))continue;
             if($assignment['kind']==='TABLE_CAPTION_CANDIDATE'
                 &&preg_match('/\A\s*Tabel\h+(\d{1,2}(?:\.\d{1,3}){1,3})\h*[.:]?\h+([\p{L}].{1,240})\s*\z/iuD',$raw,$m)
                 &&!preg_match('/(?:\.{3,}|…|\h{3,}\d+\s*$)/u',$raw)){
