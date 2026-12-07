@@ -1,0 +1,43 @@
+"""Actual authenticated upload and finalization of retained real engine observations.
+CI only, no mock extraction; extraction has been qualified separately on shards.
+"""
+import hashlib,json,os,subprocess,time
+from pathlib import Path
+import requests
+ROOT=Path(os.environ["RUNNER_TEMP"])
+ORIGIN="http://127.0.0.1:19893"
+PIN="836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD"
+def main():
+    assert os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("APP_ENV")=="testing"
+    f=ROOT/"renstra.pdf";assert hashlib.sha256(f.read_bytes()).hexdigest().upper()==PIN
+    s=requests.Session();s.headers.update({"Accept":"application/json","Origin":ORIGIN,"Referer":ORIGIN+"/regulatory-sources-r70b.html"})
+    r=s.get(ORIGIN+"/api/auth/setup-status",timeout=15);r.raise_for_status();s.headers["X-CSRF-TOKEN"]=r.json()["csrf"]
+    r=s.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_operator","password":"R93-CI-Only-Password-Not-A-User-Secret!"},timeout=20);r.raise_for_status()
+    r=s.get(ORIGIN+"/api/auth/setup-status",timeout=15);r.raise_for_status();s.headers["X-CSRF-TOKEN"]=r.json()["csrf"]
+    with f.open("rb") as file:
+        r=s.post(ORIGIN+"/api/document-evidence",data={"document_id":"QA-RENSTRA-FULL-SHARDED","extraction_scope":"NATIVE_DEFAULT"},files={"file":("renstra.pdf",file,"application/pdf")},timeout=120)
+    assert r.status_code==202,r.text[:500];job=r.json()
+    assert job["completed_pages"]==0 and job["physical_pages"]==124 and job["source_sha256"]==PIN
+    subprocess.run(["php","scripts/pi-unified-shard-ci-import.php",job["job_id"]],check=True,timeout=180)
+    url=ORIGIN+"/api/document-evidence/pdf-jobs/"+job["job_id"]
+    r=s.get(url,timeout=60);r.raise_for_status();assert r.json()["completed_pages"]==124
+    t=time.monotonic();r=s.post(url,timeout=180);r.raise_for_status();b=r.json()
+    assert b["schema"]=="PI_DOCUMENT_ARCHIVE_RECEIPT_V1" and b["source_sha256"]==PIN
+    v=b["unified_pdf"];c=v["coverage"];assert c["selected_pages"]==list(range(1,125)) and c["complete_document_scope"] is True
+    doc=ORIGIN+"/api/document-evidence/"+b["bundle_id"]
+    r=s.get(doc+"?replay=1",timeout=180);r.raise_for_status();q=r.json();assert q["state"]=="RETAINED_OBSERVATION_REPLAY_MATCH" and q["unified_pdf"]==v
+    r=s.get(doc+"/original",timeout=120);r.raise_for_status();assert hashlib.sha256(r.content).hexdigest().upper()==PIN
+    gold={"2.11.11.2.01.0004":("45",["1.404.846.250","1.433.420.823","1.469.801.043","1.507.998.813","1.556.381.718"]),"2.11.11.2.01.0008":("1",["24.480.000","24.977.923","25.611.863","26.277.474","27.120.565"]),"2.11.11.2.01.0011":("1",["365.211.500","372.639.902","382.097.503","392.027.603","404.605.487"])}
+    expected={(code,2026+j,role,val) for code,(target,pagu) in gold.items() for j in range(5) for role,val in [("TARGET",target),("PAGU",pagu[j])]}
+    observed={(x["code"],x["year"],x["role"],x["raw"].replace(" ","")) for x in v["domain"]["planning"] if x["page"]==101}
+    assert expected<=observed,sorted(expected-observed)
+    evidence={x["evidence_id"]:x["locator"] for x in b["catalogue"]["records"]}
+    for group in ("planning","fiscal","performance","nomenclature"):
+        assert all(evidence.get(x["evidence_id"])==x["locator"] for x in v["domain"][group])
+    out=ROOT/"sharded-receipt";out.mkdir()
+    (out/"store.json").write_text(json.dumps(b,ensure_ascii=False),encoding="utf8")
+    (out/"replay.json").write_text(json.dumps(q,ensure_ascii=False),encoding="utf8")
+    receipt={"state":"PASS","scope":"124 original pages, independently extracted through identical adapter; CI-only retained checkpoint import; authenticated upload and finalization/replay; not sequential single-machine throughput","physical_pages":124,"source_sha256":PIN,"bundle_id":b["bundle_id"],"fragments":b["fragment_count"],"tables":len(c["tables"]),"engines":c["engines"],"selected_page101_matches":len(expected),"domain_counts":{k:len(v["domain"][k]) for k in ("planning","fiscal","performance","nomenclature")},"finalize_and_verify_seconds":round(time.monotonic()-t,2),"advisories":c["resource_advisories"]}
+    (out/"summary.json").write_text(json.dumps(receipt,indent=2),encoding="utf8")
+    print("PI_SHARDED_FULL_ACCEPTANCE="+json.dumps(receipt),flush=True)
+if __name__=="__main__":main()
