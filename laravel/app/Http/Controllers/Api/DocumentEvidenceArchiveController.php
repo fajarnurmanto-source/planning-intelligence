@@ -151,6 +151,17 @@ final class DocumentEvidenceArchiveController extends Controller
         }
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_INTEGRITY_OR_ACCESS_HOLD','numeric_admission'=>0,'production_admission'=>'DENIED'],409);}
     }
+    public function workspace(Request $r)
+    {
+        $v=$r->validate(['workspace'=>['required','in:regulatory,planning,fiscal,control,evaluation,superior']]);
+        try{
+            return response()->json((new \App\Services\Pi\Development\UnifiedWorkspaceEvidence)->read($r,$v['workspace']))
+                ->header('Cache-Control','private, no-store');
+        }catch(RuntimeException $e){
+            report($e);return response()->json(['code'=>'UNIFIED_WORKSPACE_EVIDENCE_UNAVAILABLE'],409);
+        }
+    }
+
     public function backup(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         abort_unless($r->user()->role==='institution_admin',403);
