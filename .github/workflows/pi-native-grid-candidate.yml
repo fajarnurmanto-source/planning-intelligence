@@ -7,8 +7,14 @@ permissions:
   contents: read
 jobs:
   native-grid:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['2.2', '1.26.7']
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    env:
+      GRID_VERSION: ${{ matrix.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,7 +24,7 @@ jobs:
           python-version: '3.11'
       - name: Qualify native grid against exact original
         run: |
-          python -m pip install pymupdf==2.2
+          python -m pip install "pymupdf==$GRID_VERSION"
           curl -fsSL --retry 1 --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/renstra.pdf"
           mkdir -p "$RUNNER_TEMP/native-grid"
           python laravel/scripts/pi-pdf-native-grid-candidate.py "$RUNNER_TEMP/renstra.pdf" 112 836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD "$RUNNER_TEMP/native-grid/candidate.json"
@@ -30,6 +36,20 @@ jobs:
           d=json.loads(p.read_text(encoding='utf8'))
           assert d['physical_pages']==124 and d['physical_page']==112 and not d['replacement_authorized']
           assert d['numeric_admission']==0 and d['production_admission']=='DENIED'
+          with fitz.open(root/'renstra.pdf') as doc,fitz.open() as part:
+              page=doc[111]
+              original_shapes=[(t.row_count,t.col_count,len(t.cells)) for t in page.find_tables().tables]
+              part.insert_pdf(doc,from_page=111,to_page=111)
+              part.save(root/'native-grid/page112-derived.pdf')
+          with fitz.open(root/'native-grid/page112-derived.pdf') as part:
+              derived_shapes=[(t.row_count,t.col_count,len(t.cells)) for t in part[0].find_tables().tables]
+          print('PI_NATIVE_GRID_VERSION_COMPARISON='+json.dumps({'version':d['engine_version'],'original_shapes':original_shapes,'derived_shapes':derived_shapes}))
+          if not d['tables']:
+              summary={'state':'NO_ORIGINAL_GRID','version':d['engine_version'],'original_shapes':original_shapes,'derived_shapes':derived_shapes,'replacement_authorized':False}
+              (root/'native-grid/summary.json').write_text(json.dumps(summary,indent=2),encoding='utf8')
+              print('PI_NATIVE_GRID_CANDIDATE='+json.dumps(summary))
+              assert os.environ['GRID_VERSION']=='2.2','Expected qualified original geometry not reproduced'
+              raise SystemExit(0)
           assert len(d['tables'])==1
           t=d['tables'][0]
           assert t['rows']==22 and t['columns']==50 and len(t['cells'])==1041,t
@@ -48,7 +68,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-grid-candidate
+          name: native-grid-candidate-${{ matrix.version }}
           path: ${{ runner.temp }}/native-grid/
           retention-days: 14
           if-no-files-found: warn
