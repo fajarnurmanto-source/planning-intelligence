@@ -10,7 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [native, scan, full]
+        # Full-original acceptance now uses the resumable adaptive checkpoint workflow.
+        mode: [native, scan]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
