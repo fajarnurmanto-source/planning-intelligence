@@ -352,7 +352,7 @@ final class DocumentEvidenceReplay
     }
 
     /** Private application snapshots reuse the catalogue and its exact evidence IDs. */
-    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null,?callable $reserve=null,string $scope='NATIVE_DEFAULT',array $nativeTablePages=[],?array $unifiedObservations=null):array
+    public function archiveDocument(string $root,string $original,string $id,string $sha,?int $pages=null,?callable $reserve=null,string $scope='NATIVE_DEFAULT',array $nativeTablePages=[],?array $unifiedObservations=null,?string $unifiedFinalizationAt=null):array
     {
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $this->source($original,$sha);
@@ -364,9 +364,10 @@ final class DocumentEvidenceReplay
         $official=$format==='pdf'?(new \App\Services\Pi\Discovery\OfficialSourceRegistry)->publicInternalUseDocument($sha):null;
         if($official!==null&&$official['physical_pages']!==$pages)throw new RuntimeException('PI_ARCHIVE_OFFICIAL_PAGE_COUNT_HOLD');
         if($unifiedObservations!==null&&($scope!=='PDF_UNIFIED'||($unifiedObservations['source_sha256']??null)!==$sha||($unifiedObservations['physical_pages']??null)!==$pages||($unifiedObservations['selected_pages']??null)!==range(1,$pages)||array_column($unifiedObservations['pages'],'page')!==range(1,$pages)))throw new RuntimeException('PI_UNIFIED_OUTPUT_SCOPE');
+        if($unifiedFinalizationAt!==null&&($unifiedObservations===null||!preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00\z/D',$unifiedFinalizationAt)))throw new RuntimeException('PI_UNIFIED_FINALIZATION_TIMESTAMP');
         $catalogue=$scope==='PDF_UNIFIED'?($unifiedObservations===null?(new UnifiedPdfEvidence)->read($id,$original,$sha,$pages??0,$nativeTablePages):(new UnifiedPdfEvidence)->catalogue($id,$unifiedObservations)):$this->documentCatalogue($id,$original,$sha,$pages,$scope==='PDF_NATIVE_TABLES'?'NATIVE_DEFAULT':$scope);
         $data=['schema'=>'PI_DOCUMENT_ARCHIVE_V1','source_sha256'=>$sha,'format'=>$format,'document_id'=>$id,
-            'expected_pages'=>$pages,'created_at'=>gmdate('c'),'minimum_retention_days'=>365,
+            'expected_pages'=>$pages,'created_at'=>$unifiedFinalizationAt??gmdate('c'),'minimum_retention_days'=>365,
             'retention_policy'=>'NO_AUTOMATIC_DELETION; REVIEW_AFTER_MINIMUM; NOT_A_STATUTORY_POLICY',
             'catalogue'=>$catalogue,'source_rights'=>'ACCOUNT_AUTHORIZED_LOCAL_PROCESSING_NOT_LEGAL_ADMISSION',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -1861,7 +1862,9 @@ final class DocumentEvidenceReplay
 
     private function publishDocument(string $root,string $original,string $sha,string $format,array $data,callable $reserve):array
     {
-        $raw=$this->encode($data);$bundle=strtoupper(hash('sha256',$raw));
+        $raw=$this->encode($data);
+        if(strlen($raw)>self::MAX_BYTES)throw new RuntimeException('PI_ARCHIVE_MANIFEST_SIZE_HOLD');
+        $bundle=strtoupper(hash('sha256',$raw));
         $target=$this->archivePath($root,$bundle);
         if(!is_dir($target)){
             $size=filesize($original);
