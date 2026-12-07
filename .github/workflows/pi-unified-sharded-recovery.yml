@@ -8,6 +8,10 @@ on:
       - 'laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php'
       - 'laravel/app/Services/Pi/Discovery/PublicationIdentityHints.php'
       - 'scripts/pi-unified-sharded-http-acceptance.py'
+      - 'scripts/pi-unified-held-archive-browser.mjs'
+      - 'laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php'
+      - 'laravel/public/document-evidence-archive.js'
+      - 'laravel/public/unified-workspace-evidence.js'
 permissions:
   contents: read
   actions: read
@@ -74,6 +78,9 @@ jobs:
             sleep 0.25
           done
           python -u scripts/pi-unified-sharded-http-acceptance.py || { grep -E 'ERROR:|Fatal error|Allowed memory' "$RUNNER_TEMP/pi-sharded-server.log" | cut -c1-450 | tail -n 10 || true; exit 1; }
+          node --check laravel/public/document-evidence-archive.js
+          node --check laravel/public/unified-workspace-evidence.js
+          node scripts/pi-unified-held-archive-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
