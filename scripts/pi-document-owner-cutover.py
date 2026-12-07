@@ -72,6 +72,87 @@ def windows_argv(command):
     finally:
         free(ctypes.cast(ptr,ctypes.c_void_p))
 
+def windows_process_cwd(pid, creation_filetime):
+    """Read only the working-directory field of a same-architecture live
+    process. Windows PEB layout is an implementation detail: fail closed
+    on unsupported architecture, access failure, race, or invalid data.
+    No environment, command-line memory, credentials or other data read."""
+    import ctypes as ct
+    from ctypes import wintypes as wt
+    import struct
+    if ct.sizeof(ct.c_void_p)!=8:
+        return None
+    k=ct.WinDLL("kernel32",use_last_error=True)
+    nt=ct.WinDLL("ntdll",use_last_error=True)
+    k.OpenProcess.argtypes=[wt.DWORD,wt.BOOL,wt.DWORD]
+    k.OpenProcess.restype=wt.HANDLE
+    k.CloseHandle.argtypes=[wt.HANDLE]
+    k.CloseHandle.restype=wt.BOOL
+    k.GetProcessTimes.argtypes=[wt.HANDLE,*([ct.POINTER(wt.FILETIME)]*4)]
+    k.GetProcessTimes.restype=wt.BOOL
+    k.GetExitCodeProcess.argtypes=[wt.HANDLE,ct.POINTER(wt.DWORD)]
+    k.GetExitCodeProcess.restype=wt.BOOL
+    k.IsWow64Process2.argtypes=[wt.HANDLE,ct.POINTER(ct.c_ushort),ct.POINTER(ct.c_ushort)]
+    k.IsWow64Process2.restype=wt.BOOL
+    k.ReadProcessMemory.argtypes=[wt.HANDLE,ct.c_void_p,ct.c_void_p,ct.c_size_t,ct.POINTER(ct.c_size_t)]
+    k.ReadProcessMemory.restype=wt.BOOL
+    nt.NtQueryInformationProcess.argtypes=[wt.HANDLE,ct.c_ulong,ct.c_void_p,ct.c_ulong,ct.POINTER(ct.c_ulong)]
+    nt.NtQueryInformationProcess.restype=ct.c_long
+    h=k.OpenProcess(0x0410,False,pid) # QUERY_INFORMATION | VM_READ
+    if not h:
+        return None
+    try:
+        process_machine=ct.c_ushort()
+        native_machine=ct.c_ushort()
+        if not k.IsWow64Process2(h,ct.byref(process_machine),ct.byref(native_machine)):
+            return None
+        # Explicitly support native Windows x64 only.
+        if process_machine.value!=0 or native_machine.value!=0x8664:
+            return None
+        def live_identity():
+            times=[wt.FILETIME() for _ in range(4)]
+            exitcode=wt.DWORD()
+            if not k.GetProcessTimes(h,*[ct.byref(t) for t in times]):
+                return False
+            stamp=(times[0].dwHighDateTime<<32)|times[0].dwLowDateTime
+            # WMI datetime is microsecond precision; FILETIME is 100ns.
+            return (stamp//10==creation_filetime//10
+                    and k.GetExitCodeProcess(h,ct.byref(exitcode)) and exitcode.value==259)
+        def read(address,length):
+            if not 0<address<2**63 or not 0<length<=65536:
+                raise ValueError("PROCESS_CWD_MEMORY_RANGE_HOLD")
+            b=ct.create_string_buffer(length)
+            n=ct.c_size_t()
+            if not k.ReadProcessMemory(h,address,b,length,ct.byref(n)) or n.value!=length:
+                raise ValueError("PROCESS_CWD_READ_HOLD")
+            return b.raw
+        def cwd():
+            # PROCESS_BASIC_INFORMATION on native x64: PEB pointer at +8.
+            pbi=ct.create_string_buffer(48)
+            returned=ct.c_ulong()
+            if nt.NtQueryInformationProcess(h,0,pbi,len(pbi),ct.byref(returned))!=0:
+                raise ValueError("PROCESS_CWD_QUERY_HOLD")
+            peb=struct.unpack_from("<Q",pbi.raw,8)[0]
+            params=struct.unpack("<Q",read(peb+0x20,8))[0]
+            # RTL_USER_PROCESS_PARAMETERS.CurrentDirectory.DosPath.
+            us=read(params+0x38,16)
+            length,maximum,buffer=struct.unpack("<HH4xQ",us)
+            if not 0<length<=maximum<=65534 or length%2:
+                raise ValueError("PROCESS_CWD_STRING_HOLD")
+            value=read(buffer,length).decode("utf-16-le","strict")
+            if "\0" in value or not Path(value).is_absolute():
+                raise ValueError("PROCESS_CWD_PATH_HOLD")
+            return value
+        if not live_identity():
+            return None
+        first=cwd()
+        second=cwd()
+        return first if first==second and live_identity() else None
+    except (OSError,ValueError,UnicodeError,AttributeError):
+        return None
+    finally:
+        k.CloseHandle(h)
+
 def runtime_status(root):
     require(os.name=="nt","OWNER_WINDOWS_REQUIRED")
     code=r"""
@@ -79,7 +160,7 @@ $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
 $tcp=@(Get-NetTCPConnection -ErrorAction Stop | Where-Object {$_.State -eq 'Listen'})
 $php=@(Get-CimInstance Win32_Process -Filter "Name='php.exe' OR Name='php-cgi.exe'" |
-    Select-Object ProcessId,ParentProcessId,Name,CommandLine)
+    Select-Object ProcessId,ParentProcessId,Name,CommandLine,@{Name='CreationFileTime';Expression={$_.CreationDate.ToUniversalTime().ToFileTimeUtc()}})
 ConvertTo-Json -InputObject @{listeners=@($tcp | Select-Object LocalPort,OwningProcess);processes=$php} -Depth 4 -Compress
 """
     result=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",code],
@@ -125,7 +206,24 @@ ConvertTo-Json -InputObject @{listeners=@($tcp | Select-Object LocalPort,OwningP
             rows.append({"pid":pid,"state":"PI_PATH_OR_PORT_HOLD"})
             continue
         if re.search(r"\bartisan\b|php-cgi|(?:^|\s)-S(?:\s|$)",cmd,re.I):
-            project=external_entry(windows_argv(cmd),owner,resolve_project)
+            argv=windows_argv(cmd)
+            project=external_entry(argv,owner,resolve_project)
+            cwd=None
+            if project is None and len(argv)>=3 and argv[1].lower() in ("artisan",r".\artisan","./artisan") and argv[2] in ("serve","queue:work","queue:listen","schedule:work","schedule:run"):
+                stamp=proc.get("CreationFileTime")
+                if isinstance(stamp,int):
+                    cwd=windows_process_cwd(pid,stamp)
+                if cwd is not None:
+                    try:
+                        p=Path(cwd)
+                        if parity.checked_path(p) is not None and not disjoint(p.resolve(strict=True),base):
+                            rows.append({"pid":pid,"state":"PI_RELATIVE_WORKER_HOLD","project":str(p)})
+                            continue
+                        # Relative entrypoint is tied to the observed current
+                        # Laravel directory, never inferred from parent PID.
+                        project=external_entry([argv[0],str(p/"artisan"),*argv[2:]],owner,resolve_project)
+                    except (OSError,ValueError):
+                        project=None
             if project is None:
                 ports=sorted({int(x["LocalPort"]) for x in snap["listeners"] if int(x["OwningProcess"])==pid})
                 argv=windows_argv(cmd)
@@ -138,7 +236,8 @@ ConvertTo-Json -InputObject @{listeners=@($tcp | Select-Object LocalPort,OwningP
                         declared.append(int(argv[index+1]))
                 rows.append({"pid":pid,"parent_pid":int(proc["ParentProcessId"]),
                              "state":"UNATTRIBUTED_PHP_WORKER_HOLD",
-                             "listener_ports":ports,"declared_artisan_ports":sorted(set(declared))})
+                             "listener_ports":ports,"declared_artisan_ports":sorted(set(declared)),
+                             "relative_cwd_observed":cwd is not None})
             else:
                 rows.append({"pid":pid,"state":"EXTERNAL_LARAVEL_ENTRY_OBSERVED","project":project})
     return {"state":"RUNTIME_STOPPED" if not any(x["state"].endswith("_HOLD") for x in rows)
@@ -305,6 +404,20 @@ def self_test(repo, head):
     for argv in ([php,"artisan","serve"],[php,artisan,"tinker"],
                  [php,"-S","127.0.0.1:8810","server.php"],[php,r"D:\Research\PI\laravel\artisan","serve"]):
         require(external_entry(argv,None,resolve) is None,"AMBIGUOUS_PROCESS_FIXTURE_HOLD")
+    if os.name=="nt":
+        # A real child process in a distinct working directory, not a mock
+        # memory buffer. Check identity pin and cwd through the native API.
+        with tempfile.TemporaryDirectory(prefix="pi cwd ") as cwd:
+            child=subprocess.Popen([sys.executable,"-c","import time; time.sleep(60)"],cwd=cwd)
+            try:
+                query=f"(Get-CimInstance Win32_Process -Filter 'ProcessId={child.pid}').CreationDate.ToUniversalTime().ToFileTimeUtc()"
+                stamp=int(subprocess.check_output(["powershell.exe","-NoProfile","-Command",query],timeout=20).strip())
+                observed=windows_process_cwd(child.pid,stamp)
+                require(observed is not None and Path(observed).resolve()==Path(cwd).resolve(),"WINDOWS_REAL_CWD_FIXTURE_HOLD")
+                require(windows_process_cwd(child.pid,stamp+10000000) is None,"WINDOWS_CWD_IDENTITY_FIXTURE_HOLD")
+            finally:
+                child.terminate()
+                child.wait(timeout=10)
     scope, entries, pins = parity.inspect_candidate(repo, head)
     baseline = {}
     for e in entries:
