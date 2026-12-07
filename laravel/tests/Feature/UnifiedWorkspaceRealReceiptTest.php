@@ -22,7 +22,7 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
         $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
         $service=new DocumentEvidenceReplay;
         $root=$service->tenantArchiveRoot('ID-DIY-YOG',false,true);
-        foreach(['planning','fiscal','amendment'] as $case){
+        foreach(['planning','fiscal','amendment','scan'] as $case){
             $r=json_decode(file_get_contents($fixtures.'/'.$case.'-store.json'),true,96,JSON_THROW_ON_ERROR);
             $source=$fixtures.'/'.$case.'.pdf';
             self::assertSame($r['source_sha256'],strtoupper(hash_file('sha256',$source)));
@@ -52,7 +52,7 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
                 self::assertSame($current['planning'],$out['data']['targets_and_pagu']);
                 $selected=array_filter($out['data']['targets_and_pagu'],static fn($x)=>in_array($x['code'],['2.11.11.2.01.0004','2.11.11.2.01.0008','2.11.11.2.01.0011'],true)&&$x['year']>=2026&&$x['year']<=2030);
                 self::assertGreaterThanOrEqual(30,count($selected));
-            }else{
+            }elseif($case!=='scan'){
                 $out=$this->getJson('/api/qa-superior-r106/annex-fiscal-review?bundle='.$id)->assertOk()
                     ->assertJsonPath('schema','PI_UNIFIED_WORKSPACE_EVIDENCE_V1')->assertJsonPath('bundle_id',$id)->json();
                 self::assertSame($current['fiscal'],$out['data']['accounts_and_amendments']);
@@ -61,6 +61,20 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
                     self::assertSame(['AMENDMENT'],array_values(array_unique(array_column($out['data']['accounts_and_amendments'],'kind'))));
                 }else self::assertGreaterThanOrEqual(18,count($out['data']['accounts_and_amendments']));
             }
+            foreach(['regulatory','planning','fiscal','control','evaluation','superior'] as $workspace){
+                $view=$this->getJson('/api/document-evidence/workspace?bundle='.$id.'&workspace='.$workspace)->assertOk()
+                    ->assertJsonPath('workspace',$workspace)->assertJsonPath('bundle_id',$id)->assertJsonPath('numeric_admission',0)->json();
+                if(in_array($workspace,['control','evaluation','superior'],true)){
+                    self::assertSame($current['performance'],$view['data']['reported_performance']);
+                    self::assertStringStartsWith('NO_VERIFIED_',$view['data']['comparison_state']);
+                }
+                if($workspace==='superior'){
+                    self::assertSame($current['planning'],$view['data']['targets_and_pagu']);
+                    self::assertSame($current['fiscal'],$view['data']['accounts_and_amendments']);
+                }
+            }
+            if($case==='scan')self::assertCount(6,$current['performance']);
+            echo "PI_SIX_WORKSPACE_VIEWS=".json_encode(['case'=>$case,'views'=>6,'performance_count'=>count($current['performance']),'comparison'=>'NOT_INFERRED']).PHP_EOL;
             self::assertSame($raw,file_get_contents($dir.DIRECTORY_SEPARATOR.'bundle.json'));
             echo "PI_REAL_WORKSPACE=".json_encode(['case'=>$case,'archive_domain_version'=>$version,'current_interpretation'=>2,
                 'bundle_reconstructed_from_actual_receipt'=>true,'original_sha256'=>$r['source_sha256'],'source_unchanged'=>true,
