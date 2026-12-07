@@ -16,4 +16,11 @@ foreach([1,9] as $start){
 }
 // QA-B is fully extracted and waiting for consolidation. QA-A is partial.
 copy($dir.'/batch-1.json',$root.'/.pdf-job-'.$a['job_id'].'/batch-1.json');
+// Explicit disposable low-memory observation for the browser contract only.
+$partial=$root.'/.pdf-job-'.$a['job_id'];
+file_put_contents($partial.'/worker-activity.json',json_encode([
+    'phase'=>'EXTRACTING','engine'=>'mineru','pages'=>[8,9],
+    'observed_at'=>gmdate('c'),'available_ram_bytes'=>2147483648,'resource_state'=>'LOW'
+],JSON_THROW_ON_ERROR));
+file_put_contents($temp.'/pi-progress-low-ram-job-path.txt',$partial);
 echo "PI_PROGRESS_FIXTURE=8/9,9/9\n";
