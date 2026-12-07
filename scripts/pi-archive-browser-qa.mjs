@@ -167,6 +167,7 @@ try{
   // Browser real multipart request, no CSRF header must be rejected.
   // Laravel may accept a browser same-origin request via Fetch Metadata.
   // Exercise a genuinely non-same-origin tokenless request using the disposable session.
+  assert.ok(await evalPage("!document.querySelector('#document-evidence-upload [name=local_processing_rights]') && !document.querySelector('#document-evidence-upload [name=pdf_pages]')"),'NO_REDUNDANT_UPLOAD_FIELDS')
   const cookies=await send('Network.getCookies',{urls:['http://127.0.0.1:19893/']})
   const cookie=cookies.cookies.map(c=>c.name+'='+c.value).join('; ')
   const bad=await fetch('http://127.0.0.1:19893/api/document-evidence',{method:'POST',headers:{Cookie:cookie,Accept:'application/json','Content-Type':'application/json','Origin':'http://127.0.0.1:19894','Sec-Fetch-Site':'cross-site'},body:'{}'})
@@ -175,7 +176,7 @@ try{
   const input=await send('DOM.querySelector',{nodeId:root.root.nodeId,selector:'#document-evidence-upload input[type=file]'})
   assert.ok(input.nodeId)
   await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[source]})
-  await evalPage("document.querySelector('#document-evidence-upload [name=document_id]').value='QA-METRO'; document.querySelector('#document-evidence-upload [name=local_processing_rights]').checked=true; document.querySelector('#document-evidence-upload button').click()")
+  await evalPage("document.querySelector('#document-evidence-upload [name=document_id]').value='QA-METRO'; document.querySelector('#document-evidence-upload button').click()")
   await until("document.querySelector('#document-evidence-state')?.textContent.match(/Bukti tersimpan|Penyimpanan ditahan/)",'ARCHIVE_UPLOAD')
   assert.match(await evalPage("document.querySelector('#document-evidence-state').textContent"),/^Bukti tersimpan/,'ARCHIVE_UI_UPLOAD_HOLD')
   const href=await evalPage("document.querySelector('#document-evidence-result a').getAttribute('href')")
@@ -210,7 +211,7 @@ try{
     const doc=await send('DOM.getDocument')
     const file=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#document-evidence-upload input[type=file]'})
     await send('DOM.setFileInputFiles',{nodeId:file.nodeId,files:[htmlSource]})
-    await evalPage("document.querySelector('#document-evidence-upload [name=document_id]').value='QA-SUMEDANG'; document.querySelector('#document-evidence-upload [name=extraction_scope]').value='HTML_TABLES'; document.querySelector('#document-evidence-upload [name=local_processing_rights]').checked=true; document.querySelector('#document-evidence-upload button').click()")
+    await evalPage("document.querySelector('#document-evidence-upload [name=document_id]').value='QA-SUMEDANG'; document.querySelector('#document-evidence-upload [name=extraction_scope]').value='HTML_TABLES'; document.querySelector('#document-evidence-upload button').click()")
     await until("document.querySelector('#document-evidence-state')?.textContent.match(/Bukti tersimpan|Penyimpanan ditahan/)",'HTML_ARCHIVE_UPLOAD')
     assert.match(await evalPage("document.querySelector('#document-evidence-state').textContent"),/^Bukti tersimpan/,'HTML_ARCHIVE_UI_HOLD')
     const htmlHref=await evalPage("document.querySelector('#document-evidence-result a').getAttribute('href')")
