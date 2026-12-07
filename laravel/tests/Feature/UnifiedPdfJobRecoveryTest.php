@@ -19,7 +19,7 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
     {
         Storage::fake('local');
         config(['filesystems.disks.local.root'=>Storage::disk('local')->path('')]);
-        $root=(new DocumentEvidenceReplay)->tenantArchiveRoot('QA-JOB-RECOVERY',false,true);
+        $root=(new DocumentEvidenceReplay)->tenantArchiveRoot('ID-DIY-YOG',false,true);
         $source=Storage::disk('local')->path('fixture.pdf');
         // A minimal nine-page PDF with explicit xref and no content streams.
         $kids=[];$objects=[1=>'<< /Type /Catalog /Pages 2 0 R >>'];
@@ -62,7 +62,7 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         $other=$reader->tenantArchiveRoot('QA-OTHER',false,true);
         $foreign=$job->start($other,$source,'QA-FOREIGN',$sha,9,$reserve);
         config(['pi.document_evidence.enabled'=>true]);
-        $this->actingAs(User::factory()->create(['tenant_id'=>'QA-JOB-RECOVERY','role'=>'institution_admin']));
+        $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
         $r=$this->getJson('/api/document-evidence/pdf-jobs')->assertOk()->assertJsonPath('schema','PI_PDF_JOB_INVENTORY_V1')->json();
         self::assertSame([$first['job_id'],$second['job_id']],array_column($r['jobs'],'job_id'));
         self::assertNotContains($foreign['job_id'],array_column($r['jobs'],'job_id'));
@@ -73,7 +73,7 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         $this->getJson('/api/document-evidence/pdf-jobs')->assertOk()->assertJsonCount(2,'jobs');
         $this->getJson('/api/document-evidence/pdf-jobs/'.$first['job_id'])->assertStatus(503);
         $this->getJson('/api/document-evidence/pdf-jobs/'.$foreign['job_id'])->assertStatus(503);
-        $this->actingAs(User::factory()->create(['tenant_id'=>'QA-JOB-RECOVERY','role'=>'viewer']));
+        $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
         $this->getJson('/api/document-evidence/pdf-jobs')->assertForbidden();
     }
 
