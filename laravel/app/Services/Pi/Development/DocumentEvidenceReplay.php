@@ -1978,8 +1978,23 @@ final class DocumentEvidenceReplay
         $source=$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'source.pdf';
         $script=base_path('scripts/pi-pdf-native-grid-candidate.py');
         if(!is_file($script)||is_link($script))throw new RuntimeException('PI_NATIVE_GRID_ENGINE_UNAVAILABLE');
-        $raw=$this->boundedWorkerOutput([$python,$script,$source,(string)$page,$b['source_sha256'],'-'],45,12*1024*1024);
-        $d=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+        // Native PDF libraries can emit diagnostics on stdout. Use a private
+        // bounded result file, as the existing unified adapter does, rather
+        // than interpreting the entire diagnostic stream as JSON.
+        $out=tempnam(sys_get_temp_dir(),'pi-native-grid-');
+        if($out===false)throw new RuntimeException('PI_NATIVE_GRID_TEMP_HOLD');
+        try{
+            $this->privateFile($out);
+            $this->boundedWorkerOutput([$python,$script,$source,(string)$page,$b['source_sha256'],$out],45,65536);
+            clearstatcache(true,$out);
+            if(is_link($out)||!is_file($out)||filesize($out)>12*1024*1024)
+                throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+            $raw=file_get_contents($out,false,null,0,12*1024*1024+1);
+            if(!is_string($raw)||strlen($raw)>12*1024*1024)throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+            $d=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+        }finally{
+            if(is_file($out)&&!is_link($out))unlink($out);
+        }
         if(($d['schema']??null)!=='PI_NATIVE_GRID_CANDIDATE_V1'||($d['source_sha256']??null)!==$b['source_sha256']
             ||($d['physical_pages']??null)!==$b['physical_pages']||($d['physical_page']??null)!==$page
             ||($d['engine_version']??null)!=='1.26.7'||($d['coordinate_space']??null)!=='PYMUPDF_PAGE_POINTS'
