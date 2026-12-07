@@ -180,6 +180,11 @@ if ($Mode -eq 'Audit') {
 }
 $mutex = [System.Threading.Mutex]::new($false,('Local\PI_R74_ORIGIN_' + $Port))
 $locked = $false
+# Restore only variables this helper sets; children retain their own snapshot.
+$originalProcessEnv = @{}
+foreach ($name in @('PI_UNIFIED_PDF','PI_UNIFIED_LOCAL_WORKER','PI_UNIFIED_ADAPTIVE_BATCH','PI_UNIFIED_PYTHON','PHP_INI_SCAN_DIR')) {
+    $originalProcessEnv[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
+}
 try {
     $locked = $mutex.WaitOne(15000)
     if (-not $locked) { throw 'PI_R74_START_LOCK_TIMEOUT' }
@@ -221,10 +226,24 @@ try {
         throw 'PI_UPLOAD_PROFILE_DRIFT_HOLD'
     }
     $env:PHP_INI_SCAN_DIR = [string]$env:PHP_INI_SCAN_DIR + ';' + $iniDir
-    # Retain the process-scoped INI environment in Laravel's server child.
-    # Populate PHP $_ENV for Laravel ServeCommand's child environment.
-    $args = @('-d','variables_order=EGPCS',('"' + $artisan + '"'),'serve','--no-reload','--host=127.0.0.1',('--port=' + $Port))
-    $process = Start-Process -FilePath $PhpExe -ArgumentList $args -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    # Opt-in worker mode uses the same PHP built-in HTTP server and Laravel
+    # router directly: artisan serve's child did not retain effective storage
+    # configuration on Windows. Keep PHP -d options on the actual HTTP process.
+    # The established non-worker launch path remains unchanged.
+    $workingDirectory = $Root
+    if ($EnableDocumentWorker) {
+        $public = Join-Path $Root 'public'
+        $router = Join-Path $Root 'server.php'
+        if (-not (Test-Path -LiteralPath $router -PathType Leaf)) {
+            $router = Join-Path $Root 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php'
+        }
+        if (-not (Test-Path -LiteralPath $router -PathType Leaf)) { throw 'PI_DOCUMENT_WORKER_LARAVEL_ROUTER_MISSING' }
+        $args = @('-d','variables_order=EGPCS','-d','upload_max_filesize=20M','-d','post_max_size=32M','-S',('127.0.0.1:' + $Port),'-t',('"' + $public + '"'),('"' + $router + '"'))
+        $workingDirectory = $public
+    } else {
+        $args = @('-d','variables_order=EGPCS',('"' + $artisan + '"'),'serve','--no-reload','--host=127.0.0.1',('--port=' + $Port))
+    }
+    $process = Start-Process -FilePath $PhpExe -ArgumentList $args -WorkingDirectory $workingDirectory -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     for ($i=0; $i -lt 60; $i++) {
         Start-Sleep -Milliseconds 500
         if (Test-ExactAsset) {
@@ -239,6 +258,9 @@ try {
     }
     throw 'PI_R74_START_FAILED_INSPECT_LOCALAPPDATA_LOGS'
 } finally {
+    foreach ($name in $originalProcessEnv.Keys) {
+        [Environment]::SetEnvironmentVariable($name,$originalProcessEnv[$name],'Process')
+    }
     if ($locked) { $mutex.ReleaseMutex() }
     $mutex.Dispose()
 }
