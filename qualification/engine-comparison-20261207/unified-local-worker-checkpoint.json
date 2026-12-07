@@ -1,0 +1,77 @@
+{
+  "schema": "PI_LOCAL_RESUMABLE_DOCUMENT_WORKER_CHECKPOINT_V1",
+  "prior": "c2c3411dc00f3afb3d77751bbb0dfb33d18350d8",
+  "source": "5bacc6801162d3fba2cd73c05afc4583e93534b1",
+  "decision": "Durable existing filesystem checkpoint queue, separate Artisan worker, no additional queue table or cloud dependency",
+  "implementation": [
+    "Long unselected PDF upload retains source and enqueues worker under explicit PI_UNIFIED_PDF=true and PI_UNIFIED_LOCAL_WORKER=true",
+    "Artisan pi:pdf-worker processes persisted jobs independently of HTTP; pause after current batch commits, resume from checkpoints, active per-job flock",
+    "Prepare engine observations outside archive capacity lock, verify scope before commit",
+    "Browser uses native progress bar with actual committed pages, elapsed wall time, queued/running/pause/finalization states and optional observed engine activity",
+    "Persistent inventory completion notification, verified single document.json download of existing immutable bundle manifest"
+  ],
+  "actual_worker": {
+    "run": 47865271006,
+    "job": 146789792376,
+    "source": "2440b959ad0fa66dffa807ee8ab9d11af95f7f69",
+    "conclusion": "success",
+    "scope": "Derived Renstra physical93–101, actual MinerU inference; separate --once CLI invocations test restart, no production daemon",
+    "seconds": [
+      38.49,
+      10.05
+    ],
+    "receipts": [
+      "2026-12-07T16:23:22.5339241Z PI_LOCAL_WORKER_CHECKPOINT={\"pages\": 8, \"pause_at_boundary\": true, \"http_responsive_during_inference\": true}",
+      "2026-12-07T16:23:33.5235092Z PI_LOCAL_WORKER_ACCEPTANCE={\"state\": \"PASS\", \"pages\": 9, \"checkpoint\": 8, \"pause_after_active_batch\": true, \"worker_restart\": true, \"http_responsive\": true, \"export_hash_matches_bundle\": true, \"original_hash_matches\": true, \"replay\": \"PASS\", \"planning_matches\": 30, \"source_sha256\": \"E49314718D1B36876F1AC8780DB6B7A2DE4C74B5D36B6BCA363AC734B5B3F263\", \"bundle_id\": \"020BCC28A70DE7BD133BD8E6188A4A3C50E5E9D29152F0C41D5CB6AA2F5FF56B\"}"
+    ]
+  },
+  "browser": {
+    "run": 47866248837,
+    "job": 146793224902,
+    "source": "5bacc6801162d3fba2cd73c05afc4583e93534b1",
+    "conclusion": "success",
+    "scope": "Synthetic retained checkpoints through actual authenticated Chrome and real worker finalization; no model rerun",
+    "receipts": [
+      "2026-12-07T16:26:00.9670570Z PI_WORKER_PROGRESS_BROWSER={\"state\":\"PASS\",\"checkpoint\":\"8/9\",\"percent\":88.9,\"pause\":true,\"finalizing\":true,\"complete\":true,\"download\":true,\"completion_notice\":true,\"fixture\":\"synthetic checkpoints via actual worker finalization; no engine rerun\"}"
+    ]
+  },
+  "limitations": [
+    "Adaptive batch size not implemented: fixed eight-page checkpoint retained for compatibility",
+    "Worker mode opt-in; Windows launcher/service supervision and actual reboot acceptance not yet implemented or executed",
+    "Only long unselected PDF uploads use worker currently; small or explicitly selected pages retain legacy request path",
+    "Latest observed engine activity callback added after real worker inference test; browser checks committed progress, pause and finalization with fixtures, not live engine activity callback",
+    "Progress counts committed pages, not intra-page inference; elapsed time includes pauses",
+    "Completion notice within document workspace, not OS-wide notification",
+    "Single JSON export uses immutable archive manifest with source metadata and consolidated catalogue; current domain interpretations still via PI replay",
+    "Full Renstra sharded qualification not yet closed; no owner runtime or data changes"
+  ],
+  "full_sharded": {
+    "run": 47862392902,
+    "jobs": [
+      {
+        "id": 146779653408,
+        "name": "extract (1, 32)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 146779653879,
+        "name": "extract (105, 124)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 146779654113,
+        "name": "extract (33, 64)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 146779654446,
+        "name": "extract (65, 104)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+}
