@@ -1,4 +1,4 @@
-name: PI Windows local worker lifecycle
+name: PI Windows worker environment and lifecycle
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
