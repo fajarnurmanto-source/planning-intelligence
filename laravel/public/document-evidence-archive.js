@@ -41,6 +41,7 @@ function paint(b){
  const phase=b.completed_pages===b.physical_pages?'Konsolidasi dan verifikasi':event?.phase==='EXTRACTING'?('Engine '+event.engine+' · halaman '+event.pages[0]+'–'+event.pages.at(-1)):event?.phase==='COMMITTING'?'Menyimpan checkpoint':'Ekstraksi bertahap';
  const elapsed=b.worker?.started_at?Math.max(0,Math.floor((Date.now()-Date.parse(b.worker.started_at))/1000)):null;
  detail.textContent=percent+'% · '+b.completed_pages+'/'+b.physical_pages+' halaman tersimpan · '+phase+(elapsed===null?'':' · '+Math.floor(elapsed/60)+' menit '+elapsed%60+' detik sejak dimulai');
+ if(event?.phase==='EXTRACTING'&&event.resource_state==='LOW'&&Number.isFinite(event.available_ram_bytes)&&event.available_ram_bytes>=0){detail.textContent+=' · RAM tersedia pada awal batch: '+(event.available_ram_bytes/1073741824).toFixed(1)+' GiB. Tutup aplikasi yang tidak diperlukan bila pembacaan lambat; PI tetap melanjutkan proses.';}
  const labels={RUNNING:'Worker lokal sedang memproses. Anda dapat membuka menu lain.',QUEUED:'Menunggu worker lokal. Jika tidak berjalan, periksa launcher PI.',PAUSE_REQUESTED:'Jeda diminta; batch berjalan akan disimpan terlebih dahulu.',PAUSED:'Pembacaan dijeda. Hasil tersimpan.',RETRY_REQUIRED:'Pemrosesan terhenti. Lanjutkan dari checkpoint.'};
  state.textContent=b.worker?labels[b.worker.state]||phase:'Membaca PDF: '+b.completed_pages+' dari '+b.physical_pages+' halaman tersimpan. Jangan tutup halaman bila ingin melanjutkan otomatis.';
  pause.hidden=!b.worker||!['RUNNING','QUEUED'].includes(b.worker.state);
