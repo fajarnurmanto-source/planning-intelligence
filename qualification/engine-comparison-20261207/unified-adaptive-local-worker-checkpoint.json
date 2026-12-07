@@ -1,0 +1,84 @@
+{
+  "schema": "PI_ADAPTIVE_LOCAL_WORKER_CHECKPOINT_V1",
+  "prior": "121ace4282c57cd6fc0af281d3325a91ba029080",
+  "source": "be26644c8b2db522daab5582a94b8fac9527a996",
+  "decisions": [
+    "Use cheap PyMuPDF page profiling to choose contiguous 1–16 new-page windows; no change to MinerU/Docling routing or numeric admission",
+    "Retain immutable batch policy on job creation; legacy fixed eight-page jobs and archive identities unchanged",
+    "Dense vector grids alone do not justify one-page batches; use exceptionally high native characters or image count to isolate extreme pages",
+    "Opt-in Windows source helper starts worker only after fresh verified HTTP server; existing runtime environment not inferred"
+  ],
+  "initial_profile": {
+    "run": 47867187117,
+    "job": 146796595080,
+    "conclusion": "success",
+    "windows": 42,
+    "issue": "Overfragmented ordinary planning tables on vector count alone"
+  },
+  "refined_profile": {
+    "run": 47867613627,
+    "job": 146798088946,
+    "conclusion": "success",
+    "tests": 31,
+    "assertions": 237,
+    "skipped": 1,
+    "receipts": [
+      "2026-12-07T16:32:32.8489125Z PI_ADAPTIVE_PROFILE={\"physical_pages\": 124, \"windows\": [[1, 2], [3, 14], [15, 22], [23, 30], [31, 38], [39, 46], [47, 54], [55, 62], [63, 70], [71, 80], [81, 88], [89, 96], [97, 104], [105, 107], [108, 109], [110, 110], [111, 111], [112, 112], [113, 113], [114, 121], [122, 124]], \"unique_coverage\": 124, \"complex_page_110_isolated\": true}",
+      "2026-12-07T16:32:36.9150947Z PI_LAUNCHER_PARSE=PASS"
+    ]
+  },
+  "adaptive_worker": {
+    "run": 47867853498,
+    "scope": "Real derived Renstra physical70–84, actual variable-window engine inference, pause/restart and export",
+    "jobs": [
+      {
+        "id": 146798939516,
+        "name": "journey (worker)",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ]
+  },
+  "launcher": {
+    "path": "scripts/pi-r74-ensure-runtime.ps1",
+    "parse": "PASS",
+    "activation": "NOT_DEPLOYED"
+  },
+  "limits": [
+    "Refined planning profile covers every original physical page; does not prove improved inference duration or complete 124-page extraction",
+    "Existing single-page overlap remains for continuity and can repeat a costly page; adaptive sizes are heuristic, not hard latency guarantees",
+    "Adaptive checkpoint scan reads retained observation files; scalability to thousands of pages not yet qualified",
+    "Worker actual adaptive journey remains open until receipt",
+    "PowerShell parse only; no actual owner launcher or Windows process lifecycle acceptance; existing running HTTP environment requires verified restart before enabling worker",
+    "No owner runtime, data, archive, accounts, APP_KEY or launcher changes; M02–M05 remain open"
+  ],
+  "full_sharded": {
+    "run": 47862392902,
+    "jobs": [
+      {
+        "id": 146779653408,
+        "name": "extract (1, 32)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146779653879,
+        "name": "extract (105, 124)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 146779654113,
+        "name": "extract (33, 64)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 146779654446,
+        "name": "extract (65, 104)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+}
