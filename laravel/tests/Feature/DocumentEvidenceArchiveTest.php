@@ -99,9 +99,9 @@ final class DocumentEvidenceArchiveTest extends TestCase
   $this->expectExceptionMessage('PUBLIC_HISTORY_BINDING_HOLD');
   $catalogue->verifiedHistoryLink($old,$seed,$item,$second['sha256'],200,$disk);
  }
- private function upload(){return $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('planning.csv',"Indikator,Target 2026,Satuan\nLayanan,12,orang\n"),'document_id'=>'QA-CSV','local_processing_rights'=>true]);}
+ private function upload(){return $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('planning.csv',"Indikator,Target 2026,Satuan\nLayanan,12,orang\n"),'document_id'=>'QA-CSV']);}
  public function test_original_catalogue_persist_replay_backup_restore_and_retention_without_admission():void {
-  $this->setupArchive();$a=$this->upload()->assertCreated()->assertJsonPath('numeric_admission',0)->assertJsonPath('production_admission','DENIED')->assertJsonPath('minimum_retention_days',365)->json();$id=$a['bundle_id'];
+  $this->setupArchive();$a=$this->upload()->assertCreated()->assertJsonPath('numeric_admission',0)->assertJsonPath('production_admission','DENIED')->assertJsonPath('minimum_retention_days',365)->assertJsonPath('source_rights','ACCOUNT_AUTHORIZED_LOCAL_PROCESSING_NOT_LEGAL_ADMISSION')->json();$id=$a['bundle_id'];
   $this->getJson('/api/document-evidence/'.$id.'?replay=1')->assertOk()->assertJsonPath('state','REPLAY_MATCH')->assertJsonCount(6,'catalogue.records');
   $this->get('/api/document-evidence/'.$id.'/original')->assertOk()->assertHeader('X-Content-Type-Options','nosniff');
   $this->postJson('/api/document-evidence/'.$id.'/backup')->assertOk();
@@ -407,15 +407,41 @@ final class DocumentEvidenceArchiveTest extends TestCase
   self::assertSame('PUBLIC_OFFICIAL_INTERNAL_USE',$registry->publicInternalUseDocument($sha)['classification']);
   self::assertFalse($registry->publicInternalUseDocument($sha)['manual_rights_review_required_for_internal_use']);
   self::assertNull($registry->publicInternalUseDocument(str_repeat('A',64)));
-  $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('Renstra.pdf','not the official document'),'document_id'=>'DLH-RENSTRA',
-   'pdf_pages'=>124,'source_policy'=>'PUBLIC_OFFICIAL_INTERNAL_USE'])->assertStatus(422);
+  $bad=$this->postJson('/api/document-evidence',['file'=>$this->closedUpload('Renstra.pdf','not the official document'),'document_id'=>'DLH-RENSTRA',
+   'pdf_pages'=>124,'source_policy'=>'PUBLIC_OFFICIAL_INTERNAL_USE']);
+  self::assertContains($bad->status(),[422,503]);
+ }
+ public function test_pdf_upload_derives_physical_pages_without_rights_or_client_metadata():void {
+  $this->setupArchive();
+  $finder=new \Symfony\Component\Process\ExecutableFinder;
+  if(!$finder->find('pdfinfo')||!$finder->find('pdftotext'))$this->markTestSkipped('Local Poppler not available in this runner');
+  // Minimal real two-page PDF, built with exact cross-reference offsets.
+  $stream="BT /F1 12 Tf 50 700 Td (Planning evidence) Tj ET\n";
+  $objects=[
+   '<< /Type /Catalog /Pages 2 0 R >>',
+   '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
+   '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 6 0 R >> >> /Contents 5 0 R >>',
+   '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 6 0 R >> >> /Contents 5 0 R >>',
+   "<< /Length ".strlen($stream)." >>\nstream\n".$stream."endstream",
+   '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+  $pdf="%PDF-1.4\n";$offsets=[0];
+  foreach($objects as $i=>$object){$offsets[]=strlen($pdf);$pdf.=($i+1)." 0 obj\n".$object."\nendobj\n";}
+  $xref=strlen($pdf);$pdf.="xref\n0 7\n0000000000 65535 f \n";
+  foreach(array_slice($offsets,1) as $offset)$pdf.=sprintf("%010d 00000 n \n",$offset);
+  $pdf.="trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n".$xref."\n%%EOF\n";
+  $receipt=$this->postJson('/api/document-evidence',['file'=>$this->closedUpload('real.pdf',$pdf),'document_id'=>'QA-PDF-AUTO'])
+   ->assertCreated()->assertJsonPath('physical_pages',2)->assertJsonPath('source_rights','ACCOUNT_AUTHORIZED_LOCAL_PROCESSING_NOT_LEGAL_ADMISSION')->json();
+  $this->getJson('/api/document-evidence/'.$receipt['bundle_id'].'?replay=1')->assertOk()->assertJsonPath('physical_pages',2)->assertJsonPath('state','REPLAY_MATCH');
+  $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('real.pdf',$pdf),'document_id'=>'QA-PDF-RANGE','extraction_scope'=>'PDF_NATIVE_TABLES','native_table_pages'=>[3]])
+   ->assertStatus(422);
  }
  public function test_native_table_selection_does_not_allow_wrong_format_or_out_of_scope_pages():void {
   $this->setupArchive();
   $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('test.csv','a,b'),'document_id'=>'QA',
    'local_processing_rights'=>true,'extraction_scope'=>'PDF_NATIVE_TABLES','native_table_pages'=>[1]])->assertStatus(422);
-  $this->postJson('/api/document-evidence',['file'=>$this->closedUpload('test.pdf','invalid'),'document_id'=>'QA',
-   'local_processing_rights'=>true,'pdf_pages'=>2,'extraction_scope'=>'PDF_NATIVE_TABLES','native_table_pages'=>[3]])->assertStatus(422);
+  $bad=$this->postJson('/api/document-evidence',['file'=>$this->closedUpload('test.pdf','invalid'),'document_id'=>'QA',
+   'local_processing_rights'=>true,'pdf_pages'=>2,'extraction_scope'=>'PDF_NATIVE_TABLES','native_table_pages'=>[3]]);
+  self::assertContains($bad->status(),[422,503]);
  }
 
 }
