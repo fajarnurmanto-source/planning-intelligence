@@ -41,8 +41,17 @@ jobs:
               coverage+=list(range(start,end+1));windows.append([start,end]);start=end+1
           assert coverage==list(range(1,125))
           assert [110,110] in windows
+          assert all(b>a for a,b in windows if 81<=a<=100),windows
+          assert len(windows)<35,windows
           print("PI_ADAPTIVE_PROFILE="+json.dumps({"physical_pages":124,"windows":windows,"unique_coverage":len(set(coverage)),"complex_page_110_isolated":True}))
           PY
+      - name: Parse launcher candidate without launching Windows runtime
+        shell: pwsh
+        run: |
+          $tokens=$null; $errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/pi-r74-ensure-runtime.ps1'),[ref]$tokens,[ref]$errors)
+          if ($errors.Count) { $errors | Out-String | Write-Error; exit 1 }
+          Write-Output 'PI_LAUNCHER_PARSE=PASS'
       - name: Variable and legacy checkpoint regressions
         working-directory: laravel
         run: |
