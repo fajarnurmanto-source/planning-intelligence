@@ -1,0 +1,48 @@
+{
+  "schema": "PI_UNIFIED_JOB_RECOVERY_CHECKPOINT_V1",
+  "source": "52027262ef94e046fde3518abf87018d521ef8bd",
+  "prior": "18e67aae26d3cfa9a95f794233a8f510acafef48",
+  "browser_resume": {
+    "run": 47826559689,
+    "job": 146654302497,
+    "conclusion": "success",
+    "tested_source": "58944b0a431c3baee6c9173eba03eaffc2ed46d5",
+    "scope": "Derived official Renstra physical93–101; actual browser network interruption deliberately injected after checkpoint",
+    "source_sha256": "419B08EB1D345D60F17EE49D7D558E2A6BF361721AD4CD9926D5A4327EC7DE2F",
+    "resumed_from": 8,
+    "completed_pages": 9,
+    "upload_repeated": false,
+    "overlap_page_reprocessed": true,
+    "continuation": true,
+    "replay": "RETAINED_OBSERVATION_REPLAY_MATCH",
+    "advisories": []
+  },
+  "recovery_regression": {
+    "run": 47828260576,
+    "job": 146660094061,
+    "conclusion": "success",
+    "tests": 29,
+    "assertions": 213,
+    "skipped": 1,
+    "scope": "Synthetic controlled checkpoint/publication interruption and legacy archive regression, no inference"
+  },
+  "changes": [
+    "Atomic job staging and commit, ordinary failed initial creation cleans only its own unpublished stage",
+    "Retained finalization timestamp avoids duplicate archive on retry between publication and complete marker with unchanged interpretation and policy",
+    "Reject oversize manifest before publication to avoid creating unreadable final archive"
+  ],
+  "full_job": {
+    "run": 47824600586,
+    "id": 146647535103,
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "limits": [
+    "Full document run still uses earlier tested source and not successor changes",
+    "No Windows deployment, no owner data/runtime changes",
+    "No actual full-document acceptance until receipt",
+    "No proof of unlimited document sizes; existing 24MiB manifest and 25000 records bounds remain",
+    "Abrupt process termination may leave unpublished staging bytes, counted by storage policy",
+    "Finalization idempotency verified with unchanged interpretation/policy; not a guarantee across arbitrary updates"
+  ]
+}
