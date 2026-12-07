@@ -41,6 +41,45 @@ final class UnifiedPdfReferenceTest extends TestCase
         self::assertSame($source['records'][4]['evidence_id'],$r['relations'][0]['source_evidence_id']);
         self::assertContains($target['records'][0]['evidence_id'],$r['relations'][0]['targets'][0]['heading_evidence_ids']);
     }
+    private function withHeldCell(array $c):array {
+        $r=$c['records'][0];$loc='pdf#page=1/block=2/engine-cell=1';
+        $r['locator']=$loc;$r['kind']='pdf_engine_unverified_cell';
+        $r['text']='Peraturan Daerah Kota Yogyakarta Nomor 4 Tahun 2024; lihat Tabel 2.1';
+        $r['text_sha256']=strtoupper(hash('sha256',$r['text']));
+        $r['evidence_id']=strtoupper(hash('sha256',$c['source_sha256']."\0".$loc));
+        $r['metadata']=['page'=>1,'engine'=>'mineru','table_locator'=>'pdf#page=1/block=2',
+            'structure_state'=>'STRUCTURE_REVIEW_REQUIRED','engine_cell_index'=>1];
+        $c['records'][]=$r;$c['fragment_count']++;
+        $c['coverage']['table_holds']=[['page'=>1,'locator'=>'pdf#page=1/block=2',
+            'state'=>'STRUCTURE_REVIEW_REQUIRED','reported_cells'=>1]];
+        return $c;
+    }
+    public function test_held_cells_are_retained_but_not_interpreted_as_references():void {
+        $source=$this->withHeldCell($this->catalogue('source-held',[1=>['BAB II']]));
+        $target=$this->catalogue('target-held',[1=>['PERATURAN DAERAH KOTA YOGYAKARTA','NOMOR 4 TAHUN 2024']]);
+        $p=new PlanningNarrativeStructure;
+        $structure=$p->build($source);
+        self::assertSame('STRUCTURE_REVIEW_REQUIRED',$structure['line_assignments'][1]['kind']);
+        self::assertSame($source['records'][1]['evidence_id'],$structure['line_assignments'][1]['evidence_id']);
+        self::assertSame([], $p->tableReferences($source)['relations']);
+        $i=new PublicationIdentityHints;
+        self::assertSame([], $i->fromCatalogue($source,$source['source_sha256'])['headings']);
+        $refs=$i->explicitReferences($source,[$target]);
+        self::assertSame([], $refs['relations']);
+        self::assertSame(1,$refs['unreviewed_source_lines']);
+    }
+    public function test_missing_hold_metadata_does_not_bypass_narrative_contract():void {
+        $c=$this->withHeldCell($this->catalogue('missing-held',[1=>['BAB II']]));
+        $c['coverage']['table_holds']=[];
+        $this->expectExceptionMessage('PI_PLAN_STRUCTURE_LINE_HOLD');
+        (new PlanningNarrativeStructure)->build($c);
+    }
+    public function test_out_of_range_held_cell_does_not_bypass_identity_contract():void {
+        $c=$this->withHeldCell($this->catalogue('invalid-held',[1=>['BAB II']]));
+        $c['coverage']['table_holds'][0]['reported_cells']=0;
+        $this->expectExceptionMessage('IDENTITY_LOCATOR_HOLD');
+        (new PublicationIdentityHints)->fromCatalogue($c,$c['source_sha256']);
+    }
     public function test_partial_catalogue_cannot_claim_complete_cross_document_scope():void {
         $c=$this->catalogue('partial',[1=>['BAB I']]);$c['coverage']['complete_document_scope']=false;
         $this->expectExceptionMessage('PI_REFERENCE_CATALOGUE_SCOPE_HOLD');
