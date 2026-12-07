@@ -40,6 +40,29 @@ final class VisualDocumentEvidence
         return null;
     }
 
+    /** Read technical metadata from the existing local Poppler installation. */
+    public function pdfPageCount(string $path):int
+    {
+        $source=realpath($path);
+        if($source===false||!is_file($source)||is_link($path)||!is_readable($source))
+            throw new RuntimeException('PI_PDF_METADATA_INVALID');
+        $info=$this->executable('pdfinfo');
+        if(!$info&&DIRECTORY_SEPARATOR==='\\'){
+            foreach((new NativePdfAnnexIntelligence)->extractorCommands($source) as $candidate){
+                $exe=$candidate['argv'][0];
+                if(!preg_match('~\A[A-Za-z]:[\\\\/]~',$exe))continue;
+                $sibling=dirname($exe).DIRECTORY_SEPARATOR.'pdfinfo.exe';
+                if(is_file($sibling)&&!is_link($sibling)){$info=realpath($sibling);break;}
+            }
+        }
+        if(!$info)throw new RuntimeException('PI_PDF_METADATA_ENGINE_UNAVAILABLE');
+        try{$text=$this->run([$info,$source],20,65536);}
+        catch(RuntimeException){throw new RuntimeException('PI_PDF_METADATA_INVALID');}
+        if(preg_match_all('/^Pages:[ \t]+([1-9][0-9]{0,4})[ \t]*\r?$/m',$text,$matches)!==1
+            ||(int)$matches[1][0]>10000)throw new RuntimeException('PI_PDF_METADATA_INVALID');
+        return (int)$matches[1][0];
+    }
+
     /**
      * Native-text table route. Call only from an explicitly selected page in
      * an approved isolated worker. Uses the existing renderer and grid adapter;
