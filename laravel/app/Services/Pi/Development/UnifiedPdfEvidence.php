@@ -25,7 +25,7 @@ final class UnifiedPdfEvidence
         }
     }
 
-    public function read(string $id,string $path,string $sha,int $physicalPages,array $selected=[]):array
+    public function observations(string $id,string $path,string $sha,int $physicalPages,array $selected=[]):array
     {
         $script=base_path('scripts/pi-unified-pdf.py');
         $python=getenv('PI_UNIFIED_PYTHON')?:'python';
@@ -43,6 +43,18 @@ final class UnifiedPdfEvidence
                 ||$d['selected_pages']!==($selected?:range(1,$physicalPages))
                 ||array_column($d['pages'],'page')!==$d['selected_pages'])
                 throw new RuntimeException('PI_UNIFIED_OUTPUT_SCOPE');
+            return $d;
+        }finally{if(is_file($out))unlink($out);}
+    }
+
+    public function read(string $id,string $path,string $sha,int $physicalPages,array $selected=[]):array
+    {
+        return $this->catalogue($id,$this->observations($id,$path,$sha,$physicalPages,$selected));
+    }
+
+    public function catalogue(string $id,array $d):array
+    {
+        $sha=$d['source_sha256'];$physicalPages=$d['physical_pages'];
             $records=[];$tables=[];$lastTable=null;
             $add=function(string $locator,string $text,string $kind,array $metadata)use(&$records,$id,$sha):void{
                 $records[]=['document_id'=>$id,'source_sha256'=>$sha,'locator'=>$locator,'text'=>$text,'kind'=>$kind,
@@ -89,7 +101,6 @@ final class UnifiedPdfEvidence
                 'production_admission'=>'DENIED','records'=>$records];
             (new DocumentEvidenceCatalogue)->search($catalogue,'integrity-check',1);
             return $catalogue;
-        }finally{if(is_file($out))unlink($out);}
     }
 
     /** Small domain bridge, no reconstruction of table geometry. Header labels
