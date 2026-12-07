@@ -357,13 +357,13 @@ final class DocumentEvidenceReplay
         if($reserve===null)throw new RuntimeException('PI_ARCHIVE_CAPACITY_POLICY_HOLD');
         $this->source($original,$sha);
         $format=strtolower(pathinfo($original,PATHINFO_EXTENSION));
-        if($scope==='PDF_NATIVE_TABLES'){
+        if(in_array($scope,['PDF_NATIVE_TABLES','PDF_UNIFIED'],true)){
             if($format!=='pdf')throw new RuntimeException('PI_ARCHIVE_EXTRACTION_SCOPE_HOLD');
-            $this->nativeTableSelection($pages,$nativeTablePages);
+            if($scope==='PDF_NATIVE_TABLES'||$nativeTablePages)$this->nativeTableSelection($pages,$nativeTablePages);
         }elseif($nativeTablePages)throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SELECTION_HOLD');
         $official=$format==='pdf'?(new \App\Services\Pi\Discovery\OfficialSourceRegistry)->publicInternalUseDocument($sha):null;
         if($official!==null&&$official['physical_pages']!==$pages)throw new RuntimeException('PI_ARCHIVE_OFFICIAL_PAGE_COUNT_HOLD');
-        $catalogue=$this->documentCatalogue($id,$original,$sha,$pages,$scope==='PDF_NATIVE_TABLES'?'NATIVE_DEFAULT':$scope);
+        $catalogue=$scope==='PDF_UNIFIED'?(new UnifiedPdfEvidence)->read($id,$original,$sha,$pages??0,$nativeTablePages):$this->documentCatalogue($id,$original,$sha,$pages,$scope==='PDF_NATIVE_TABLES'?'NATIVE_DEFAULT':$scope);
         $data=['schema'=>'PI_DOCUMENT_ARCHIVE_V1','source_sha256'=>$sha,'format'=>$format,'document_id'=>$id,
             'expected_pages'=>$pages,'created_at'=>gmdate('c'),'minimum_retention_days'=>365,
             'retention_policy'=>'NO_AUTOMATIC_DELETION; REVIEW_AFTER_MINIMUM; NOT_A_STATUTORY_POLICY',
@@ -372,6 +372,7 @@ final class DocumentEvidenceReplay
         if($scope!=='NATIVE_DEFAULT')$data['extraction_scope']=$scope;
         if($official!==null){$data['source_rights']='PUBLIC_OFFICIAL_INTERNAL_USE';$data['official_source']=$official;}
         if($scope==='PDF_NATIVE_TABLES')$data['native_tables']=$this->deriveNativeTables($id,$original,$sha,$pages,$nativeTablePages);
+        if($scope==='PDF_UNIFIED')$data['unified_derivation_sha256']=strtoupper(hash('sha256',$this->encode((new UnifiedPdfEvidence)->domain($catalogue))));
         return $this->publishDocument($root,$original,$sha,$format,$data,$reserve);
     }
 
@@ -1898,7 +1899,7 @@ final class DocumentEvidenceReplay
             ||!in_array($b['format']??null,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true)
             ||($b['catalogue']['source_sha256']??null)!==($b['source_sha256']??null))throw new RuntimeException('PI_ARCHIVE_CONTRACT_HOLD');
         $scope=$b['extraction_scope']??'NATIVE_DEFAULT';
-        if(!in_array($scope,['NATIVE_DEFAULT','HTML_TABLES','PDF_NATIVE_TABLES'],true)
+        if(!in_array($scope,['NATIVE_DEFAULT','HTML_TABLES','PDF_NATIVE_TABLES','PDF_UNIFIED'],true)
             ||($scope==='HTML_TABLES'&&(!in_array($b['format'],['html','htm'],true)
                 ||($b['catalogue']['coverage']['scope']??null)!=='SELECTED_SUPPORTED_DOM_TABLES_ONLY'))
             ||($scope==='NATIVE_DEFAULT'&&($b['catalogue']['coverage']['scope']??null)==='SELECTED_SUPPORTED_DOM_TABLES_ONLY'))
@@ -1919,18 +1920,29 @@ final class DocumentEvidenceReplay
         $tables=null;
         if($scope==='PDF_NATIVE_TABLES')$tables=$this->verifyNativeTables($b);
         elseif(isset($b['native_tables']))throw new RuntimeException('PI_ARCHIVE_NATIVE_TABLE_SCOPE_HOLD');
-        if($rederive){
+        $unified=null;
+        if($scope==='PDF_UNIFIED'){
+            if($b['format']!=='pdf'||($b['catalogue']['coverage']['scope']??null)!=='UNIFIED_PDF_ENGINE')
+                throw new RuntimeException('PI_UNIFIED_ARCHIVE_SCOPE');
+            $domain=(new UnifiedPdfEvidence)->domain($b['catalogue']);
+            if(!hash_equals($b['unified_derivation_sha256']??'',strtoupper(hash('sha256',$this->encode($domain)))))
+                throw new RuntimeException('PI_UNIFIED_DERIVATION_MISMATCH');
+            $unified=['domain'=>$domain,'coverage'=>$b['catalogue']['coverage'],
+                'replay_basis'=>'RETAINED_ENGINE_OBSERVATIONS_NOT_FRESH_MODEL_INFERENCE'];
+        }
+        if($rederive&&$scope!=='PDF_UNIFIED'){
             $new=$this->documentCatalogue($b['document_id'],$original,$b['source_sha256'],$b['expected_pages'],$scope==='PDF_NATIVE_TABLES'?'NATIVE_DEFAULT':$scope);
             if(!hash_equals(hash('sha256',$this->encode($b['catalogue'])),hash('sha256',$this->encode($new))))throw new RuntimeException('PI_ARCHIVE_DERIVATION_HOLD');
         }
-        return ['schema'=>'PI_DOCUMENT_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,'state'=>$rederive?'REPLAY_MATCH':'INTEGRITY_VERIFIED',
+        return ['schema'=>'PI_DOCUMENT_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,'state'=>$rederive?($scope==='PDF_UNIFIED'?'RETAINED_OBSERVATION_REPLAY_MATCH':'REPLAY_MATCH'):'INTEGRITY_VERIFIED',
             'source_sha256'=>$b['source_sha256'],'document_id'=>$b['document_id'],'format'=>$b['format'],
             'fragment_count'=>$b['catalogue']['fragment_count'],'catalogue'=>$b['catalogue'],'created_at'=>$b['created_at'],
             'physical_pages'=>$b['expected_pages']??null,'source_rights'=>$b['source_rights']??'NOT_ASSESSED',
             'minimum_retention_days'=>365,'deletion'=>'NOT_IMPLEMENTED_NO_AUTOMATIC_PURGE','numeric_admission'=>0,'production_admission'=>'DENIED']
             +($scope!=='NATIVE_DEFAULT'?['extraction_scope'=>$scope]:[])
             +($official!==null?['source_policy'=>$official]:[])
-            +($tables!==null?['native_tables'=>$tables]:[]);
+            +($tables!==null?['native_tables'=>$tables]:[])
+            +($unified!==null?['unified_pdf'=>$unified]:[]);
     }
 
     private function inspectQuarantinedOriginal(string $dir,string $id,array $b,bool $rederive):array
