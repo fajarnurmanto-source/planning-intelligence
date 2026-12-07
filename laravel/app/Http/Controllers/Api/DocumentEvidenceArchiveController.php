@@ -186,6 +186,14 @@ final class DocumentEvidenceArchiveController extends Controller
     }
 
     /** Operator visibility reuses the same no-delete quota accounting as writes. */
+    public function resources(Request $r)
+    {
+        $result=getenv('PI_UNIFIED_PDF')==='true'
+            ?(new \App\Services\Pi\Development\UnifiedPdfEvidence)->resourceStatus()
+            :['state'=>'NOT_ENABLED','available_bytes'=>null,'advisory_only'=>true];
+        return response()->json($result)->header('Cache-Control','private, no-store');
+    }
+
     public function capacity(Request $r,DocumentEvidenceReplay $s)
     {
         abort_unless($r->user()->role==='institution_admin',403);
