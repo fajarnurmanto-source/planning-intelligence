@@ -354,3 +354,28 @@ Schedule::command('pi:document-evidence:qualification-tick')->everyFifteenMinute
     ->timezone('Asia/Jakarta')->withoutOverlapping(15)
     ->when(static fn()=>config('pi.document_evidence.enabled',false)===true
         &&config('pi.document_evidence.qualification_scheduled',false)===true);
+
+
+// Dedicated local document worker; run alongside the HTTP process, not in it.
+Artisan::command('pi:pdf-worker {--once} {--sleep=2}', function () {
+    if (!\App\Services\Pi\Development\UnifiedPdfWorker::enabled() || !config('pi.document_evidence.enabled')) {
+        $this->error('PI_PDF_WORKER_DISABLED'); return 1;
+    }
+    $limit=filter_var(config('pi.document_evidence.archive_quota_bytes'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    $warning=filter_var(config('pi.document_evidence.warning_percent'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>99]]);
+    if($limit===false||$warning===false){$this->error('PI_ARCHIVE_CAPACITY_POLICY_HOLD');return 1;}
+    $worker=new \App\Services\Pi\Development\UnifiedPdfWorker;
+    $reader=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+    $sleep=max(1,min(30,(int)$this->option('sleep')));
+    $this->info('PI_PDF_WORKER_READY');
+    do{
+        $worked=false;
+        try{
+            $root=$reader->tenantArchiveRoot((string)config('pi.tenant_id'),false,true);
+            $worked=$worker->tick($root,$limit,$warning);
+        }catch(\Throwable $e){report($e);$this->warn('PI_PDF_WORKER_RETRY');if($this->option('once'))return 1;}
+        if($this->option('once'))break;
+        if(!$worked)sleep($sleep);
+    }while(true);
+    return 0;
+})->purpose('Process durable local PDF checkpoints independently of browser');
