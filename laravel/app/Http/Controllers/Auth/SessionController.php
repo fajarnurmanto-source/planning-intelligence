@@ -19,6 +19,7 @@ class SessionController extends Controller
     {
         return response()->json([
             'needs_setup' => User::query()->doesntExist(),
+            'document_worker_enabled' => \App\Services\Pi\Development\UnifiedPdfWorker::enabled() && config('pi.document_evidence.enabled',false) === true,
             'csrf' => csrf_token(),
         ]);
     }
