@@ -5,9 +5,9 @@ from pathlib import Path
 import fitz
 
 def limit(native,images,drawings):
-    if native>=12000 or images>=30 or drawings>=1000:return 1
+    if native>=12000 or images>=30:return 1
     if native<40 and images:return 2
-    if images>=6 or drawings>=250:return 4
+    if images>=6 or (images>=2 and drawings>=250):return 4
     if drawings>=20:return 8
     return 16
 
