@@ -81,14 +81,14 @@ final class UnifiedPdfEvidence
     public function domain(array $catalogue):array
     {
         (new DocumentEvidenceCatalogue)->search($catalogue,'integrity-check',1);
-        $byTable=[];$planning=[];$fiscal=[];$scan=[];
+        $byTable=[];$planning=[];$fiscal=[];$scan=[];$nomenclature=[];
         foreach($catalogue['records'] as $r)
             if($r['kind']==='pdf_engine_table_row')$byTable[$r['metadata']['table_locator']][]=$r;
         $context=[];
         $normalize=static fn($s)=>mb_strtolower(preg_replace('/\s+/u','',trim((string)$s)),'UTF-8');
         foreach($byTable as $rows){
             $chain=$rows[0]['metadata']['chain'];$columns=count($rows[0]['metadata']['cells']);
-            $years=[];$roles=[];$amend=false;$performance=false;
+            $years=[];$roles=[];$amend=false;$performance=false;$nom=false;
             foreach(array_slice($rows,0,5) as $r){
                 $cells=$r['metadata']['cells'];$joined=$normalize(implode(' ',$cells));
                 foreach($cells as $i=>$v){
@@ -97,6 +97,7 @@ final class UnifiedPdfEvidence
                 }
                 if(str_contains($joined,'sebelumperubahan')&&str_contains($joined,'setelahperubahan'))$amend=true;
                 if(str_contains($joined,'satuan')&&str_contains($joined,'indikatorkinerja'))$performance=true;
+                if($columns===9&&str_contains($joined,'nomenklatur')&&str_contains($joined,'indikator')&&str_contains($joined,'satuan'))$nom=true;
             }
             $planColumns=[];
             foreach($roles as $i=>$role)if(isset($years[$i]))$planColumns[$i]=[$years[$i],$role];
@@ -120,13 +121,21 @@ final class UnifiedPdfEvidence
                     $fiscal[]=$basis+['kind'=>'AMENDMENT','code'=>$a,'label'=>$label,'before'=>$c[2],
                         'after'=>$c[3],'change'=>$c[4],'percent'=>$c[5],'state'=>'CANDIDATE'];
                 if(preg_match('/\b(\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4})\b/u',implode(' ',$c),$m))$accountContext=$m[1];
-                if($columns>=3&&preg_match('/^\d(?:\.\d+){5}$/D',$a)&&preg_match('/^[\d.(\-]/u',$c[2]??''))
+                if(!$amend&&!$planColumns&&$columns>=3&&preg_match('/^[456](?:\.\d+){5}$/D',$a)&&preg_match('/^[\d.(\-]/u',$c[2]??''))
                     $fiscal[]=$basis+['kind'=>'ACCOUNT','code'=>$a,'label'=>$label,'amount'=>$c[2],'subactivity'=>$accountContext,'state'=>'CANDIDATE'];
+                if($nom&&preg_match('/^\d$/D',$a)&&preg_match('/^\d{2}$/D',$c[1]??'')&&preg_match('/^\d{2}$/D',$c[2]??'')
+                    &&(($c[3]??'')===''||preg_match('/^\d\.\d{2}$/D',$c[3]))
+                    &&(($c[4]??'')===''||preg_match('/^\d{4}$/D',$c[4]))
+                    &&(($c[4]??'')===''||($c[3]??'')!=='')&&trim($c[5]??'')!==''){
+                    $parts=array_values(array_filter(array_slice($c,0,5),static fn($v)=>$v!==''));
+                    $nomenclature[]=$basis+['code'=>implode('.',$parts),'level'=>($c[4]??'')!==''?'SUBACTIVITY':(($c[3]??'')!==''?'ACTIVITY':'PROGRAM'),
+                        'label'=>$c[5],'performance'=>$c[6],'indicator'=>$c[7],'unit'=>$c[8],'state'=>'CANDIDATE'];
+                }
                 if($performance&&$columns===5&&preg_match('/^\d+(?:\.\d+)?$/D',$a)&&preg_match('/^\d+(?:[.,]\d+)?$/D',trim($c[4]??'')))
                     $scan[]=$basis+['code'=>$a,'indicator'=>$c[2],'unit'=>$c[3],'raw'=>$c[4],'state'=>'CANDIDATE'];
             }
             $context[$chain]=compact('planColumns','code','accountContext');
         }
-        return ['planning'=>$planning,'fiscal'=>$fiscal,'performance'=>$scan,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        return ['planning'=>$planning,'fiscal'=>$fiscal,'performance'=>$scan,'nomenclature'=>$nomenclature,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 }
