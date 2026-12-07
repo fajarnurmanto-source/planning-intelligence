@@ -47,6 +47,25 @@ def main():
         assert w["bundle_id"]==b["bundle_id"] and w["table_holds"]==holds and w["structural_coverage"]=="PARTIAL_REVIEW_REQUIRED"
         assert w["numeric_admission"]==0 and w["production_admission"]=="DENIED"
     print("PI_STRUCTURE_HOLD_WORKSPACES=6",flush=True)
+    if os.environ.get("PI_NATIVE_GRID_PYTHON"):
+        # Existing source, same tenant, explicitly selected known held page.
+        original=s.get(doc+"/result",timeout=30);original.raise_for_status()
+        assert hashlib.sha256(original.content).hexdigest().upper()==b["bundle_id"]
+        r=s.get(doc+"/native-grid",params={"page":112},timeout=60);r.raise_for_status()
+        g=r.json();assert g["schema"]=="PI_NATIVE_GRID_SUPPLEMENT_V1" and g["bundle_id"]==b["bundle_id"]
+        assert g["state"]=="CANDIDATE_REVIEW_REQUIRED" and g["source_sha256"]==PIN and g["physical_page"]==112
+        assert g["prior_holds"]==holds and g["replacement_authorized"] is False and g["numeric_admission"]==0 and g["production_admission"]=="DENIED"
+        assert "native-grid-page-112.json" in r.headers["Content-Disposition"]
+        tgrid=g["observation"]["tables"][0]
+        assert (tgrid["rows"],tgrid["columns"],len(tgrid["cells"]),tgrid["assigned_words"],len(tgrid["warnings"]))==(22,50,1041,2185,5)
+        assert s.get(doc+"/native-grid",params={"page":101},timeout=20).status_code==409
+        viewer=requests.Session();viewer.headers.update({"Accept":"application/json","Origin":ORIGIN,"Referer":ORIGIN+"/login.html"})
+        cap=viewer.get(ORIGIN+"/api/auth/setup-status",timeout=15);cap.raise_for_status();viewer.headers["X-CSRF-TOKEN"]=cap.json()["csrf"]
+        login=viewer.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_viewer","password":"R93-CI-Viewer-Password-Not-A-Secret!"},timeout=20);login.raise_for_status()
+        assert viewer.get(doc+"/native-grid",params={"page":112},timeout=20).status_code==403
+        after=s.get(doc+"/result",timeout=30);after.raise_for_status();assert after.content==original.content
+        print("PI_NATIVE_GRID_SUPPLEMENT_ACCEPTANCE="+json.dumps({"state":"PASS","page":112,"words":2185,"boundary_warnings":5,"scope_rejected":True,"viewer_denied":True,"archive_unchanged":True}),flush=True)
+
     print("PI_SHARDED_STRUCTURE_HOLD="+json.dumps({"page":112,"reported_columns":3835,"literal_cells_preserved":40,"domain_excluded":True}),flush=True)
     gold={"2.11.11.2.01.0004":("45",["1.404.846.250","1.433.420.823","1.469.801.043","1.507.998.813","1.556.381.718"]),"2.11.11.2.01.0008":("1",["24.480.000","24.977.923","25.611.863","26.277.474","27.120.565"]),"2.11.11.2.01.0011":("1",["365.211.500","372.639.902","382.097.503","392.027.603","404.605.487"])}
     expected={(code,2026+j,role,val) for code,(target,pagu) in gold.items() for j in range(5) for role,val in [("TARGET",target),("PAGU",pagu[j])]}
