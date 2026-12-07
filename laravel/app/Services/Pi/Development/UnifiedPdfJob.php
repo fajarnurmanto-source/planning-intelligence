@@ -51,10 +51,10 @@ final class UnifiedPdfJob
         }
         return $this->state($root,$job);
     }
-    private function inputs(string $root,string $job):array{
+    private function inputs(string $root,string $job,bool $verifySource=true):array{
         $dir=$this->dir($root,$job);$m=$this->read($dir.'/job.json');
         $source=$dir.'/source.pdf';
-        if(is_link($source)||!is_file($source)||strtoupper(hash_file('sha256',$source))!==$m['source_sha256']
+        if(is_link($source)||!is_file($source)||($verifySource&&strtoupper(hash_file('sha256',$source))!==$m['source_sha256'])
            ||strtoupper(hash('sha256',"PI_PDF_BATCH_V1\0".$m['source_sha256']."\0".$m['document_id']))!==$job
            ||$m['batch_size']!==self::BATCH||!is_int($m['physical_pages'])||$m['physical_pages']<1||$m['physical_pages']>10000)
             throw new RuntimeException('PI_PDF_JOB_SOURCE');
@@ -68,6 +68,34 @@ final class UnifiedPdfJob
         }
         return $done;
     }
+    /** Inventory is a lightweight progress observation, not archive admission.
+     * Original bytes and all observations are verified on actual resume. */
+    public function inventory(string $root):array
+    {
+        $jobs=[];
+        foreach(new \FilesystemIterator($root,\FilesystemIterator::SKIP_DOTS) as $entry){
+            if(!preg_match('/\A\.pdf-job-([A-F0-9]{64})\z/D',$entry->getFilename(),$match))continue;
+            $id=$match[1];
+            try{
+                if($entry->isLink()||!$entry->isDir())throw new RuntimeException('PI_PDF_JOB_PATH');
+                [$dir,$m]=$this->inputs($root,$id,false);
+                $done=$this->completed($dir,$m);
+                $row=['job_id'=>$id,'document_id'=>$m['document_id'],'physical_pages'=>$m['physical_pages'],
+                    'completed_pages'=>$done,'state'=>$done===$m['physical_pages']?'READY_TO_ARCHIVE':'PENDING'];
+                if(is_file($dir.'/complete.json')){
+                    $bundle=$this->read($dir.'/complete.json')['bundle_id']??null;
+                    if(!is_string($bundle)||!preg_match('/\A[A-F0-9]{64}\z/D',$bundle))throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
+                    $row['state']='COMPLETE';$row['bundle_id']=$bundle;
+                }
+                $jobs[]=$row;
+            }catch(\Throwable){
+                $jobs[]=['job_id'=>$id,'document_id'=>null,'state'=>'UNAVAILABLE','completed_pages'=>null,'physical_pages'=>null];
+            }
+        }
+        usort($jobs,static fn($a,$b)=>($a['state']==='COMPLETE')<=>($b['state']==='COMPLETE')?:strcmp($a['document_id']??'',$b['document_id']??'')?:strcmp($a['job_id'],$b['job_id']));
+        return ['schema'=>'PI_PDF_JOB_INVENTORY_V1','jobs'=>$jobs,'basis'=>'LOCAL_CHECKPOINT_INVENTORY_NOT_CONTENT_VERIFICATION'];
+    }
+
     public function state(string $root,string $job):array{
         [$dir,$m]=$this->inputs($root,$job);
         $done=$this->completed($dir,$m);
