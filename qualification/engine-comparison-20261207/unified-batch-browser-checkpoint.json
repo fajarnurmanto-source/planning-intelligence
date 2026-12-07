@@ -1,0 +1,79 @@
+{
+  "schema": "PI_UNIFIED_BATCH_BROWSER_CHECKPOINT_V1",
+  "source": "58944b0a431c3baee6c9173eba03eaffc2ed46d5",
+  "prior": "df864dc10ac45f2682901aa4c1e6ae452db19bec",
+  "batch_acceptance": {
+    "run": 47824600586,
+    "job": 146647534598,
+    "artifact": 16060533506,
+    "conclusion": "success",
+    "tested_source": "8d418fba1231d3775adc5d7f3ad167adad0c33a4",
+    "scope": "Derived 12-page fixture from official Renstra physical94–105, not full source",
+    "completed_pages": [
+      8,
+      12
+    ],
+    "seconds": 43.11,
+    "fragments": 167,
+    "planning_candidates": 190,
+    "chains": [
+      {
+        "fixture_pages": [
+          1,
+          8
+        ],
+        "original_pages": [
+          94,
+          101
+        ],
+        "columns": 15
+      },
+      {
+        "fixture_pages": [
+          9,
+          12
+        ],
+        "original_pages": [
+          102,
+          105
+        ],
+        "columns": 6
+      }
+    ],
+    "artifact_review": "All 190 planning candidates resolve to existing matching catalogue evidence_id/locator; unique evidence_id/year/role/column tuples; two distinct table chains preserved; advisory false positive at change of table type, not an observed missing continuation.",
+    "browser": {
+      "six_views": true,
+      "desktop": true,
+      "mobile": true
+    }
+  },
+  "boundary_correction": {
+    "source": "8fb8c8127198784d5a5a4638701c45cdeb62b030",
+    "run": 47826196851,
+    "job": 146653044291,
+    "tests": 3,
+    "assertions": 8,
+    "conclusion": "success",
+    "basis": "Only adjudicate when next page engine asserts continuation; ignore request-relative inbound flag on overlap, preserve exact literal and geometry comparison"
+  },
+  "resume_test": {
+    "run": 47826559689,
+    "scope": "Derived physical93–101; intentionally interrupt browser after first checkpoint; reload; resume without reupload; actual same-table continuation; check selected target/pagu and retained replay"
+  },
+  "limitations": [
+    "Full 124-page original run still open unless completed receipt present",
+    "Same-table actual boundary correction and interrupted browser resume pending until corresponding receipt available",
+    "No fresh full-document or Windows acceptance claim",
+    "No owner runtime, database, archive, account, launcher or integrated branch changes"
+  ],
+  "full_job": {
+    "id": 146647535103,
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "resume_job": {
+    "id": 146654302497,
+    "status": "in_progress",
+    "conclusion": null
+  }
+}
