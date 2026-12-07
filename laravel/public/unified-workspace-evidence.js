@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(!r.ok)throw Error('read');const b=await r.json();if(g!==generation)return;
    if(b.schema!=='PI_UNIFIED_WORKSPACE_EVIDENCE_V1'||b.bundle_id!==bundle||b.workspace!==view.value)throw Error('schema');
    status.textContent=b.document_id+' · '+b.selected_pages.length+'/'+b.physical_pages+' halaman dibaca. Data sumber, bukan kesimpulan hukum atau evaluasi.';
+   if(b.table_holds?.length){const w=node('p','Struktur tabel pada halaman '+[...new Set(b.table_holds.map(x=>x.page))].join(', ')+' perlu ditelaah; informasi literal disimpan tetapi tabel tersebut tidak digunakan dalam kandidat relasi atau perhitungan.',out);w.setAttribute('role','status');}
    if(b.data.identity){const i=b.data.identity;node('h3','Identitas regulasi',out);if(!i.headings.length)node('p','Identitas regulasi belum ditemukan pada cakupan dokumen ini.',out);else for(const h of i.headings)node('p',h.instrument+' '+h.issuer_text+' Nomor '+h.number+' Tahun '+h.instrument_year+' (halaman '+h.page+')',out);}
    if(b.data.comparison_state)node('p','Belum tersedia hubungan rencana–realisasi atau lintas domain yang terverifikasi. Nilai ditampilkan terpisah, tanpa perhitungan capaian otomatis.',out);
    for(const [key,label] of Object.entries(labels)){
