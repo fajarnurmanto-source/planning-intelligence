@@ -1,0 +1,34 @@
+name: PI PDF job recovery regression
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths: ['.github/workflows/pi-unified-job-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: laravel
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Locked dependencies and recovery regression
+        run: |
+          mkdir -p bootstrap/cache storage/framework/{cache,sessions,views} storage/logs
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          php artisan package:discover --ansi
+          php -l app/Services/Pi/Development/UnifiedPdfJob.php
+          php -l app/Services/Pi/Development/DocumentEvidenceReplay.php
+          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest'
