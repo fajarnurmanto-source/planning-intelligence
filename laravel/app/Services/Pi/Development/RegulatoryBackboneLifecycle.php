@@ -114,6 +114,8 @@ final class RegulatoryBackboneLifecycle
                 ],
             ],
             'result_count' => $matches ? 1 : 0,
+            // National guidance does not depend on an available local case graph.
+            'annual_guidance' => $this->annualGuidance($registry, $asOf, $filters['target_year'] ?? $year),
             'case' => $matches ? [
                 'id' => self::CASE_ID,
                 'jurisdiction_id' => self::JURISDICTION_ID,
@@ -189,6 +191,20 @@ final class RegulatoryBackboneLifecycle
                 throw new RuntimeException('Regulation source hash invalid.');
             }
             $versionIds[$version['id']] = $version;
+            foreach (['issued_on', 'promulgated_on', 'retrieved_on'] as $dateKey) {
+                if (isset($version[$dateKey]) && (! is_string($version[$dateKey]) || ! $this->validDate($version[$dateKey]))) {
+                    throw new RuntimeException('Annual guidance date invalid.');
+                }
+            }
+            foreach ($version['annual_requirements'] ?? [] as $requirement) {
+                if (($version['source_state'] ?? null) !== 'VERIFIED_SOURCE_BYTES' || $hash === null
+                    || ! is_string($requirement['summary'] ?? null) || strlen($requirement['summary']) > 1500
+                    || ! is_string($requirement['locator'] ?? null) || trim($requirement['locator']) === ''
+                    || ! is_int($requirement['physical_page'] ?? null) || $requirement['physical_page'] < 1
+                    || $requirement['physical_page'] > ($version['source_pages'] ?? 0)) {
+                    throw new RuntimeException('Annual guidance evidence invalid.');
+                }
+            }
         }
         if (($versionIds['REG-PBPK1-2026']['source_sha256'] ?? null) !== self::BPK_2026_PDF_SHA256
             || ($versionIds['REG-PBPK1-2026']['effective_from'] ?? null) !== '2028-04-10'
@@ -428,6 +444,70 @@ final class RegulatoryBackboneLifecycle
             'source_url' => $version['source_url'],
             'source_sha256' => $version['source_sha256'],
         ];
+    }
+
+    /** Compose existing version/provision evidence; never substitute an adjacent year. */
+    private function annualGuidance(array $registry, DateTimeImmutable $asOf, int $targetYear): array
+    {
+        $groups = [];
+        foreach (['RKPD' => 'planning_years', 'APBD' => 'budget_years'] as $kind => $yearKey) {
+            $versions = array_values(array_filter($registry['regulation_versions'],
+                static fn (array $v): bool => in_array($targetYear, $v[$yearKey] ?? [], true)));
+            $status = count($versions) === 0 ? 'PENDING_TARGET_YEAR_GUIDANCE'
+                : (count($versions) > 1 ? 'VERSION_SCOPE_REVIEW_REQUIRED' : 'PROVISION_EVIDENCE_PENDING');
+            $requirements = [];
+            $candidates = [];
+            foreach ($versions as $version) {
+                $temporal = $this->projectTemporalStatus($version, $asOf, $targetYear);
+                $candidates[] = $temporal + [
+                    'issued_on' => $version['issued_on'] ?? null,
+                    'promulgated_on' => $version['promulgated_on'] ?? null,
+                    'retrieved_on' => $version['retrieved_on'] ?? null,
+                    'source_state' => $version['source_state'],
+                    'snapshot_scope' => 'CURRENT_RETRIEVAL_NOT_CONTEMPORANEOUS_HISTORICAL_SNAPSHOT',
+                ];
+                if (count($versions) !== 1) continue;
+                if ($temporal['status'] !== 'CURRENTLY_APPLICABLE') {
+                    $status = $temporal['status'];
+                    continue;
+                }
+                if ($version['source_state'] !== 'VERIFIED_SOURCE_BYTES' || empty($version['annual_requirements'])) continue;
+                $status = 'EVIDENCE_AVAILABLE_REVIEW_REQUIRED';
+                foreach ($version['annual_requirements'] as $requirement) {
+                    $requirements[] = $requirement + [
+                        'regulation_version_id' => $version['id'], 'source_sha256' => $version['source_sha256'],
+                        'source_url' => $version['source_url'], 'target_year' => $targetYear,
+                        'status' => 'SELECTED_PROVISION_CANDIDATE_NOT_LEGAL_ADMISSION',
+                    ];
+                }
+            }
+            // Snapshot timestamps are audit metadata, not evidence changes.
+            // The dependency identity changes only when the selected group,
+            // temporal result or provision content changes.
+            $dependencies = array_map(static function (array $candidate): array {
+                unset($candidate['as_of']);
+                return $candidate;
+            }, $candidates);
+            usort($dependencies, static fn (array $a, array $b): int =>
+                strcmp($a['regulation_version_id'], $b['regulation_version_id']));
+            $requirementDependencies = array_map(static fn (array $row): string =>
+                json_encode($row, JSON_THROW_ON_ERROR), $requirements);
+            sort($requirementDependencies, SORT_STRING);
+            $fingerprint = strtoupper(hash('sha256', json_encode(
+                [$kind, $targetYear, $status, $dependencies, $requirementDependencies], JSON_THROW_ON_ERROR)));
+            $groups[] = ['artifact' => $kind, 'status' => $status, 'versions' => $candidates,
+                'requirements' => $requirements, 'previous_year_substitution' => false,
+                'dependency_fingerprint' => $fingerprint];
+        }
+        return ['schema' => 'PI_ANNUAL_GUIDANCE_CONTEXT_V1', 'target_year' => $targetYear,
+            'available_target_years' => array_values(array_unique(array_merge(...array_map(
+                static fn (array $v): array => $v['planning_years'] ?? $v['budget_years'] ?? [], $registry['regulation_versions'])))),
+            'as_of' => $asOf->format('Y-m-d'), 'groups' => $groups, 'preliminary_draft_allowed' => true,
+            'revalidation_token' => strtoupper(hash('sha256', json_encode([$targetYear, $asOf->format('Y-m-d'), $groups], JSON_THROW_ON_ERROR))),
+            'dependency_fingerprint' => strtoupper(hash('sha256', json_encode(
+                [$targetYear, array_column($groups, 'dependency_fingerprint', 'artifact')], JSON_THROW_ON_ERROR))),
+            'coverage' => 'REGISTERED_SELECTED_GUIDANCE_ONLY_NOT_EXHAUSTIVE_DISCOVERY_OR_AMENDMENT_REVIEW',
+            'legal_harmonization' => 'NOT_ASSESSED', 'numeric_comparison' => 'BLOCKED', 'production_admission' => 'DENIED'];
     }
 
     private function validDate(string $value): bool

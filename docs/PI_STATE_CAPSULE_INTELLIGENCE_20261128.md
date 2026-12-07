@@ -1,3 +1,5 @@
+> HISTORICAL CAPSULE — retained for evidence. Current state is docs/PI_STATE_CAPSULE_INTEGRATED_20261128.md (active header). Do not use this document as a competing execution authority.
+
 # PI state capsule — 28 November 2026
 
 Development repository: C:/Users/fajar/.codex/worktrees/pi-r87-lean-runtime/PI_GITHUB_BRIDGE_20261108. Branch codex/pi-single-runtime-windows-app-20261122; PR78 draft. Starting HEAD fed19ebfec6d65d96b0802a01eb5d9a59304a712. Current implementation commit is the Git commit containing this capsule; use git log rather than inferring the original runtime from branch HEAD.

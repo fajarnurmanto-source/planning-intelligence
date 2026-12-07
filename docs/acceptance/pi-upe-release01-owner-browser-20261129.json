@@ -1,0 +1,45 @@
+{
+  "schema": "PI_UPE_RELEASE01_OWNER_BROWSER_ACCEPTANCE_V1",
+  "date": "2026-11-29",
+  "evidence": "owner-provided browser acceptance checklist",
+  "deployment_receipt_commit": "444cc70100b5577671e201c2855fbb38a7ca84fe",
+  "candidate_commit": "e5b5e8e9678842cf9ce521031eeaa23c845ff939",
+  "functional": {
+    "passed": 12,
+    "failed": 0,
+    "scenarios": [
+      "existing account login",
+      "home and search icon",
+      "summary to authority",
+      "authority to program and subactivity",
+      "program and subactivity to budget",
+      "budget to documents",
+      "documents to advanced regulatory review",
+      "regulatory review to reviewer desk",
+      "back forward refresh",
+      "evidence relationship exploration",
+      "PDF examination and elapsed time",
+      "logout and login again"
+    ]
+  },
+  "ux": {
+    "UX-09": "PASS",
+    "UX-10": "PASS",
+    "UX-11": "PASS",
+    "UX-12": "PASS",
+    "UX-06": "PENDING",
+    "UX-05": "PENDING"
+  },
+  "interpretation": {
+    "browser_functional": "OWNER_REPORTED_PASS",
+    "navigation_visual_context_layout": "OWNER_ACCEPTED",
+    "evidence_explorer_functional": "OWNER_REPORTED_PASS",
+    "pdf_progress_functional": "OWNER_REPORTED_PASS",
+    "evidence_explorer_quality": "PENDING",
+    "pdf_examination_quality": "PENDING",
+    "launcher": "NOT_EXPLICITLY_CONFIRMED",
+    "final_product_acceptance": "PENDING",
+    "production_admission": "UNCHANGED_DENIED"
+  },
+  "limitations": "Owner checklist is accepted as reported, not independently observed browser evidence. Functional PASS does not override explicit UX PENDING. No legal or numeric admission inferred."
+}

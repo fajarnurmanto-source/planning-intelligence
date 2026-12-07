@@ -1,0 +1,64 @@
+{
+  "schema": "PI_ANNUAL_GUIDANCE_SELECTED_REFERENCE_V1",
+  "frozen_before_native_catalogue_prediction": true,
+  "kind": "AI_ASSISTED_INDEPENDENT_OFFICIAL_PDF_SELECTED_PROVISION_REFERENCE_NOT_AUTHENTICATED_HUMAN_REVIEW",
+  "reference_basis": "Independent official PDF parsed preview inspected before native catalogue prediction; selected physical pages and metadata only, not authenticated human review or general accuracy",
+  "sources": [
+    {
+      "id": "REG-PMD10-2025",
+      "url": "https://peraturan.bpk.go.id/Download/383215/Permendagri%20Nomor%2010%20Tahun%202025.pdf",
+      "sha256": "31CA28DDFA4CA837E8209A6C72F82159FB88AE7F3E82A2A3C83FD23524660274",
+      "pages": 133,
+      "issued_on": "2025-06-23",
+      "promulgated_on": "2025-06-23",
+      "effective_from": "2025-06-23",
+      "selected": [
+        {
+          "locator": "Pasal 2 ayat (1) dan (3)",
+          "physical_page": 4
+        },
+        {
+          "locator": "Pasal 2 ayat (6)",
+          "physical_page": 5
+        },
+        {
+          "locator": "Pasal 3 ayat (1) dan (2)",
+          "physical_page": 5
+        },
+        {
+          "locator": "Lampiran — identitas pedoman",
+          "physical_page": 11
+        }
+      ]
+    },
+    {
+      "id": "REG-PMD14-2026",
+      "url": "https://peraturan.bpk.go.id/Download/421769/permendagri_no_14_tahun_2026.pdf",
+      "sha256": "6175D5DFDEAFF3BEBBC16D32B1A8B3612624B733459C72647535BF08388778CB",
+      "pages": 116,
+      "issued_on": "2026-06-11",
+      "promulgated_on": "2026-06-17",
+      "effective_from": "2026-06-17",
+      "selected": [
+        {
+          "locator": "Pasal 2 ayat (1)",
+          "physical_page": 4
+        },
+        {
+          "locator": "Pasal 2 ayat (3)",
+          "physical_page": 5
+        },
+        {
+          "locator": "Pasal 2 ayat (4)",
+          "physical_page": 5
+        },
+        {
+          "locator": "Lampiran — identitas pedoman",
+          "physical_page": 15
+        }
+      ]
+    }
+  ],
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

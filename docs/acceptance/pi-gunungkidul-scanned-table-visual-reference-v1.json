@@ -1,0 +1,99 @@
+{
+  "schema": "PI_SCANNED_TABLE_VISUAL_REFERENCE_V1",
+  "document_id": "GUNUNGKIDUL-DISDAG-LKJIP-2025",
+  "source_url": "https://e-gov.gunungkidulkab.go.id/uploads/2026/58_DINAS%20PERDAGANGAN%20DAN%20TENAGA%20KERJA/69b7aad14a8f2Laporan_Kinerja.pdf",
+  "expected_physical_pages": 148,
+  "reference_kind": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE",
+  "reference_method": "Public rendered PDF inspected visually on physical pages 81 and 83 before candidate execution; original bytes not acquired or hashed in this turn. Independent selected reference only, not authenticated or complete gold. Original downloaded by hosted run47457337234 and hash observed; PDF screenshots rechecked on 5 Dec; rendered preview bytes not independently verified.",
+  "samples": [
+    {
+      "physical_page": 81,
+      "table": "top",
+      "structure": "two-level Target header, merged header cells, nested row numbering",
+      "selected_target_rows": [
+        {
+          "ordinal": 1,
+          "unit": "persen",
+          "raw": "100"
+        },
+        {
+          "ordinal": 2,
+          "unit": "indeks",
+          "raw": "4,576"
+        },
+        {
+          "ordinal": 3,
+          "unit": "indeks",
+          "raw": "419,58"
+        },
+        {
+          "ordinal": 4,
+          "unit": "indeks",
+          "raw": "4,5"
+        },
+        {
+          "ordinal": 5,
+          "unit": "indeks",
+          "raw": "53,48"
+        },
+        {
+          "ordinal": 6,
+          "unit": "unit",
+          "raw": "18"
+        },
+        {
+          "ordinal": 7,
+          "unit": "laporan",
+          "raw": "100"
+        },
+        {
+          "ordinal": 8,
+          "unit": "unit",
+          "raw": "675"
+        }
+      ]
+    },
+    {
+      "physical_page": 83,
+      "table": "top",
+      "structure": "two-level Target header, merged header rows, six data rows and separate borderless budget list",
+      "year_context": 2025,
+      "selected_target_rows": [
+        {
+          "ordinal": 1,
+          "unit": "Dokumen",
+          "raw": "4"
+        },
+        {
+          "ordinal": 2,
+          "unit": "Dokumen",
+          "raw": "1"
+        },
+        {
+          "ordinal": 3,
+          "unit": "Dokumen",
+          "raw": "1"
+        },
+        {
+          "ordinal": 4,
+          "unit": "Dokumen",
+          "raw": "2"
+        },
+        {
+          "ordinal": 5,
+          "unit": "Dokumen",
+          "raw": "2"
+        },
+        {
+          "ordinal": 6,
+          "unit": "Laporan",
+          "raw": "17"
+        }
+      ]
+    }
+  ],
+  "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+  "state": "ORIGINAL_HASH_OBSERVED_HOSTED_REFERENCE_RENDITION_NOT_INDEPENDENTLY_BYTE_VERIFIED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

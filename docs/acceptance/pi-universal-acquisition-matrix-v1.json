@@ -1,0 +1,1421 @@
+{
+  "schema": "PI_UNIVERSAL_ACQUISITION_MATRIX_V1",
+  "baseline_commit": "b070103c2336ea9b345025a16da4ea574e261175",
+  "baseline_ci": 46374257887,
+  "real_renja_baseline": {
+    "pages": 141,
+    "lines": 9479,
+    "table_candidates": 251,
+    "unmapped_tokens": 435
+  },
+  "qualification_policy": {
+    "synthetic_ci_not_real_acceptance": true,
+    "require_positive_negative_and_unseen_real_fixture": true,
+    "require_source_provenance": true,
+    "require_attempt_receipt": true,
+    "require_no_silent_loss": true,
+    "require_conflict_hold": true,
+    "production_admission": "DENIED"
+  },
+  "scenarios": [
+    {
+      "id": "A01",
+      "scenario": "PDF native",
+      "method": "FullDocumentInventory; DocumentEvidenceCatalogue",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "A02",
+      "scenario": "PDF layout",
+      "method": "FullDocumentInventory; DocumentLayoutReconstructor",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Hosted real Renja pages 51–55 absolute window exact baseline money tuples and page summaries PASS; full format acceptance OPEN"
+    },
+    {
+      "id": "A03",
+      "scenario": "Scanned PDF",
+      "method": "OCR adapter; page validation",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Official Kutai Kartanegara IKI DP3A 2025, 63-page original, physical p12 zero native words and substantial image object, OCR 2/2 selected phrase matches; public preview not independently byte pinned; full-page accuracy OPEN."
+    },
+    {
+      "id": "A04",
+      "scenario": "Hybrid PDF",
+      "method": "Page-level routing; OCR adapter",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Actual same-page native/raster synthetic fixture routes by substantial image object; separate views, real Bantul explicit native+OCR selected phrase match, real mixed-region qualification OPEN."
+    },
+    {
+      "id": "A05",
+      "scenario": "Rotation",
+      "method": "Orientation detection; coordinate transform",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Actual 90-degree synthetic raster with PSM1 OSD enabled, two selected phrases match; arbitrary rotation correction/real corpus OPEN."
+    },
+    {
+      "id": "A06",
+      "scenario": "Broken encoding",
+      "method": "Native extractor fallback; Unicode integrity",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "6f66b979 regression47472590739 PASS: explicit PDF replacement-character detection, native raw preservation, OCR alternative REVIEW_REQUIRED, invalid JSON UTF8 rejection and tamper guard. Arbitrary font encoding/mojibake not certified. Shared raw line/geometry encoding and reading-order review candidate pending CI. cf2474c5 Renja/raster PASS; integrated regression FAIL due to redundant locator reparse, correction pending qualification. 0aa1733a corrected integration, SEC47479122053 PASS both OS; bounded Unicode/Latin order review controls, no general recovery certification."
+    },
+    {
+      "id": "A07",
+      "scenario": "Overlapping text",
+      "method": "Coordinate extractor; ordering consensus",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "93642b5b exact localized review controls and actual Renja47476825219 PASS, 28 overlaps on 10 pages, 14 identical/14 distinct, 0 direct money candidate overlaps, 346/346 retained. Automatic conflict resolution and generalized reading order not certified; full acceptance OPEN."
+    },
+    {
+      "id": "A08",
+      "scenario": "XLSX",
+      "method": "OfficeDocumentEvidence",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Metro real complex XLSX8954/8954, 13/13 merges, 384 formulas retained; hosted browser actual archive roundtrip PASS47471659555."
+    },
+    {
+      "id": "A09",
+      "scenario": "DOCX",
+      "method": "OfficeDocumentEvidence",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Official Office/HTML acquisition and supported-structure qualification PASS on 3 documents; 21/21 Office exact fragments with independent XML parser, selected HTML row matches. Real complex spans and independent semantic accuracy remain OPEN."
+    },
+    {
+      "id": "A10",
+      "scenario": "CSV TSV",
+      "method": "Delimited parser; dialect validation",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Run47472077349 official distinct CSV49/49 and TSV56/56 raw physical cells exact, zero missing/extra; prior synthetic UTF16/BOM and malformed quote controls retained."
+    },
+    {
+      "id": "A11",
+      "scenario": "HTML tables",
+      "method": "DOM parser; span expansion",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Work independent actual Jateng173/173 Sumedang99/99 structural and Sumedang15/15 selected semantic+3 negative controls; Jateng semantic HOLD."
+    },
+    {
+      "id": "A12",
+      "scenario": "JSON XML",
+      "method": "Structured parser; schema guard",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Run47472077349 World Bank Indonesia JSON26/26 XML26/26 independent tree values/locators exact; existing lexical/DOM route remains distinct, duplicate key/DTD controls retained."
+    },
+    {
+      "id": "A13",
+      "scenario": "Image tables",
+      "method": "OCR; spatial reconstruction",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN.",
+      "latest_candidate_receipt": "qualification/core-completion-20261205/visual-secure-package/receipt.json"
+    },
+    {
+      "id": "A14",
+      "scenario": "External references",
+      "method": "Reference resolution; source rights; pinned acquisition",
+      "status": "REAL_SAMPLE_PASS",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Reused M01 closed representative criteria M01.02/.05/.12: Bantul/Kulonprogo explicit landing PDF links and pinned child originals, distinct official representations and scoped annex identity; source rights and semantic/legal relations remain separate. See pi-m01-closure-matrix-v1.json. No new acquisition. Bounded explicit instrument reference matching candidate added, CI pending; no new legal relations admitted. 0aa1733a SEC47479122053 bounded exact single-line reference positive/negative/ambiguity/tamper controls PASS; independent real semantic linkage still OPEN."
+    },
+    {
+      "id": "A15",
+      "scenario": "Unavailable corrupt source",
+      "method": "Alternative source discovery; integrity verification",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Reused M01.04/.10/.11 actual endpoint fallback and transport/quarantine controls, controlled source hash and malformed input rejection; current external holds retained. No new source substitution or exhaustive corruption recovery claim."
+    },
+    {
+      "id": "T01",
+      "scenario": "Ruled grid",
+      "method": "Coordinate grid extractor",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Actual OpenCV/Tesseract hosted 3x3 regular raster grid, 9/9 exact cells and 4/4 explicit role/year/unit relations PASS; real Kutai pp12–14 HOLD, 472 OCR words retained, merged/partial rules and real table reference open."
+    },
+    {
+      "id": "T02",
+      "scenario": "Borderless",
+      "method": "Whitespace; AdaptivePlanningTableEvidence",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "AdaptivePlanningTableEvidence and numbered geometry candidates; broader borderless tables open"
+    },
+    {
+      "id": "T03",
+      "scenario": "Single header",
+      "method": "PlanningColumnRecovery",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "PlanningColumnRecovery existing"
+    },
+    {
+      "id": "T04",
+      "scenario": "Multi-level header",
+      "method": "Year-role-span reconstruction",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN."
+    },
+    {
+      "id": "T05",
+      "scenario": "Column span",
+      "method": "Explicit span or geometry",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN."
+    },
+    {
+      "id": "T06",
+      "scenario": "Row span",
+      "method": "Explicit span or geometry",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN."
+    },
+    {
+      "id": "T07",
+      "scenario": "Cross-page table",
+      "method": "Table identity and continuity",
+      "status": "OPEN",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Pinned Renja exact 346/346 positions recovered; last 4 position reference PASS, indicator and target semantic hold; generalized cross-page scope OPEN"
+    },
+    {
+      "id": "T08",
+      "scenario": "Repeated header",
+      "method": "Header fingerprint",
+      "status": "OPEN",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Existing repeated-header guard and strict adjacent page continuation integrated; general repeated table segmentation remains open"
+    },
+    {
+      "id": "T09",
+      "scenario": "Missing continuation header",
+      "method": "Validated inheritance",
+      "status": "OPEN",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "No general missing-header inheritance"
+    },
+    {
+      "id": "T10",
+      "scenario": "Multiline cell",
+      "method": "AdaptivePlanningTableEvidence",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Existing vector multiline and adaptive table; generic scope open"
+    },
+    {
+      "id": "T11",
+      "scenario": "Split number",
+      "method": "MultilineFiscalTableReconstructor; locale guards",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Existing multiline fiscal reconstruction and locale token guards"
+    },
+    {
+      "id": "T12",
+      "scenario": "Split account code",
+      "method": "MultilineFiscalTableReconstructor",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Existing split-code vector and multiline fiscal candidates"
+    },
+    {
+      "id": "T13",
+      "scenario": "Shifted columns",
+      "method": "PlanningColumnRecovery",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Existing column recovery synthetic"
+    },
+    {
+      "id": "T14",
+      "scenario": "Alignment variation",
+      "method": "PlanningColumnRecovery",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Existing column recovery synthetic"
+    },
+    {
+      "id": "T15",
+      "scenario": "Blank zero dash",
+      "method": "Explicit missingness classification",
+      "status": "OPEN",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Vector semantic candidate distinguishes explicit empty cell, dash meaning unresolved, and explicit zero lexeme; no imputation"
+    },
+    {
+      "id": "T16",
+      "scenario": "Nested tables",
+      "method": "Container hierarchy",
+      "status": "OPEN",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "DOCX/XLSX/HTML explicit spans and nesting (DOCX/HTML), conflict guards implemented and regression PASS; actual complex merged/nested corpus OPEN."
+    },
+    {
+      "id": "T17",
+      "scenario": "Footnotes",
+      "method": "Footnote scope and references",
+      "status": "OPEN",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Office reader excludes header/footnote; cross-format footnote scope open"
+    },
+    {
+      "id": "T18",
+      "scenario": "Landscape",
+      "method": "Orientation-aware geometry",
+      "status": "OPEN",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Native geometry orientation flag; rotation correction open"
+    },
+    {
+      "id": "T19",
+      "scenario": "Multiple tables",
+      "method": "DocumentStructureProfile; boundaries",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "DocumentStructureProfile existing; vector header ambiguity holds"
+    },
+    {
+      "id": "T20",
+      "scenario": "Scanned tables",
+      "method": "OCR grid and text consensus",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN."
+    },
+    {
+      "id": "T21",
+      "scenario": "Untitled annex",
+      "method": "DocumentStructureProfile; context",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "DocumentStructureProfile existing"
+    },
+    {
+      "id": "T22",
+      "scenario": "Schema transition",
+      "method": "Header fingerprint; reset scope",
+      "status": "OPEN",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Header fingerprint guard in cross-page; schema transition generalization open"
+    },
+    {
+      "id": "T23",
+      "scenario": "Numeric locale",
+      "method": "AdaptivePlanningTableEvidence; PlanningEvidenceSelfReview",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "AdaptivePlanningTableEvidence recognizes locale candidates; semantic admission blocked"
+    },
+    {
+      "id": "T24",
+      "scenario": "Subtotal arithmetic",
+      "method": "FiscalRecordReconstruction; consistency check",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Existing FiscalRecordReconstruction; independent gold/open"
+    },
+    {
+      "id": "T25",
+      "scenario": "Separated metadata",
+      "method": "PlanningHeaderColumnEvidence; unit-year binding",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Named funding group unique explicit target-year and explicit target unit candidate; selected semantic reference PASS_4_PAGU_CONTEXTS_2_TARGET_CONTEXTS; no generalized year inference."
+    },
+    {
+      "id": "S01",
+      "scenario": "Program activity subactivity",
+      "method": "PlanningNarrativeStructure; nomenclature evidence",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S02",
+      "scenario": "Indicator target actual",
+      "method": "Indicator identity; scoped value binding",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "CSV/HTML and DOCX/XLSX synthetic explicit role/year/unit relations PASS; official p83 exact selected target-unit pairs, indicator/year not assessed; numeric conflict controls PASS."
+    },
+    {
+      "id": "S03",
+      "scenario": "Budget actual absorption",
+      "method": "Fiscal reconciliation; role-unit-year check",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S04",
+      "scenario": "Legal annex article references",
+      "method": "DocumentLayoutReconstructor; RegulatoryAnnexBenchmarkProfile",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S05",
+      "scenario": "Cross-document identity",
+      "method": "PlanningFiscalEvidenceCrosswalk",
+      "status": "PARTIAL",
+      "full_acceptance": "OPEN",
+      "latest_source_observation": "Real official RenjaYogyakarta2026→Perda4/2024 via authenticated archive API selected1/1, missing/foreign/tampered controls PASS; broader identity accuracy and protected acceptance OPEN.",
+      "receipt": "qualification/core-completion-20261205/official-crossdoc/http-receipt.json"
+    },
+    {
+      "id": "S06",
+      "scenario": "Conflicting evidence",
+      "method": "PlanningEvidenceSelfReview",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN"
+    },
+    {
+      "id": "S07",
+      "scenario": "Uncertain result",
+      "method": "Explicit HOLD; immutable evidence",
+      "status": "CI_PASS_SYNTHETIC",
+      "full_acceptance": "OPEN"
+    }
+  ],
+  "latest_audit": {
+    "as_of": "2026-12-04",
+    "source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
+    "qualification": "HOSTED_SLICE_PASS_FULL_ACCEPTANCE_OPEN",
+    "no_acceptance_promotion": true,
+    "security_hold": "CLOSED_OWNER_CONFIRMED",
+    "latest_receipt": {
+      "qualified_source": "50df0688e5a70898fcd4782d6d3e88740d57518f",
+      "sec_run": 47435620198,
+      "per_os": {
+        "tests": 249,
+        "assertions": 1720
+      },
+      "windows_frontend": {
+        "passed": 138,
+        "total": 138
+      },
+      "renja_run": 47435620275,
+      "source_sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+      "physical_pages": 141,
+      "word_count": 43571,
+      "baseline_mapped_words": 10753,
+      "baseline_money_candidates": 394,
+      "logical_structures": 119,
+      "logical_slots": 173,
+      "logical_money_candidates": 238,
+      "logical_money_slots": 346,
+      "cross_page_attempts": 70,
+      "cross_page_additional_words": 3629,
+      "cross_page_additional_money_candidates": 104,
+      "supplementary_mapped_words": 14382,
+      "exact_window_51_55_baseline_tuples": "PASS",
+      "actual_local_hybrid_synthetic": "PASS",
+      "semantic_accuracy": "NOT_ASSESSED",
+      "official_scanned_corpus": "OPEN",
+      "production_admission": "DENIED",
+      "numeric_admission": 0
+    },
+    "scope_reconciliation": {
+      "source": "8d4c560449acfaa8cd105f299cc2e1167dcd89df",
+      "sec_run": 47443380586,
+      "real_run": 47443380733,
+      "baseline_positions": 238,
+      "additional_exact_scope_positions": 104,
+      "total_reconciled_positions": 342,
+      "scope_positions": 346,
+      "additional_anchor_count": 52,
+      "reconciled_anchors": 171,
+      "total_anchors": 173,
+      "remaining_positions": 4,
+      "selected_visual_reference": "PASS_4_MONEY_POSITIONS_2_TARGET_CELLS",
+      "reference_kind": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE",
+      "semantic_accuracy": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "semantic_extension": {
+      "source": "467e9a52720e1f4183beac4ea3a559797aeec888",
+      "real_run": 47443630050,
+      "sec_run": 47443629775,
+      "selected_semantic_reference": "PASS_4_PAGU_CONTEXTS_2_TARGET_CONTEXTS",
+      "regression": [
+        {
+          "name": "regression (ubuntu-latest)",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "regression (windows-latest)",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ],
+      "remaining_slots": [
+        {
+          "code": "2.07.05.2.01.0002",
+          "column": 9,
+          "code_page": 64,
+          "code_word_ids": [
+            "DEF4F74F9124178E2651C08E26AE47D9810E3CBF43E3CAC90293B45F3E4FD241"
+          ],
+          "baseline_state": "NO_NONEMPTY_BOUND_CELL",
+          "state": "UNRESOLVED",
+          "supplement": null
+        },
+        {
+          "code": "2.07.05.2.01.0002",
+          "column": 16,
+          "code_page": 64,
+          "code_word_ids": [
+            "DEF4F74F9124178E2651C08E26AE47D9810E3CBF43E3CAC90293B45F3E4FD241"
+          ],
+          "baseline_state": "NO_NONEMPTY_BOUND_CELL",
+          "state": "UNRESOLVED",
+          "supplement": null
+        },
+        {
+          "code": "2.07.05.2.01.0002",
+          "column": 9,
+          "code_page": 127,
+          "code_word_ids": [
+            "9070D284A833680DB6A174274B72C1B8F46F8428D0BB6F546D88A23D916D34DD"
+          ],
+          "baseline_state": "NO_NONEMPTY_BOUND_CELL",
+          "state": "UNRESOLVED",
+          "supplement": null
+        },
+        {
+          "code": "2.07.05.2.01.0002",
+          "column": 16,
+          "code_page": 127,
+          "code_word_ids": [
+            "9070D284A833680DB6A174274B72C1B8F46F8428D0BB6F546D88A23D916D34DD"
+          ],
+          "baseline_state": "NO_NONEMPTY_BOUND_CELL",
+          "state": "UNRESOLVED",
+          "supplement": null
+        }
+      ],
+      "scope": "exact named funding group unique target year, explicit target unit, no generic neighbor inference",
+      "full_semantic_accuracy": "NOT_ASSESSED"
+    },
+    "final_renja_position_scope": {
+      "source": "d321fcba88165bc9bc3897d0e528e8d0863d7472",
+      "real_run": 47444060367,
+      "sec_run": 47444060342,
+      "scope_anchors": 173,
+      "scope_positions": 346,
+      "baseline_positions": 238,
+      "supplemental_positions": 108,
+      "reconciled_positions": 346,
+      "remaining_positions": 0,
+      "visual_reference": "PASS_4_FINAL_POSITIONS",
+      "anomaly": "indicator literal 0, target raw 3 0; meaning unresolved",
+      "baseline_mutation": false,
+      "semantic_accuracy": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "office_structure": {
+      "source": "342782cadd6ad20a504889043b4eda8226d6c717",
+      "sec_run": 47444285085,
+      "regression": [
+        {
+          "name": "regression (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "regression (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "linux": {
+        "tests": 255,
+        "assertions": 1772
+      },
+      "scope": "DOCX explicit grid span and vMerge candidate linkage, nested tables parent-qualified locators; XLSX explicit merge range/anchor/conflict metadata; no value propagation or formula execution",
+      "real_office_qualification": "OPEN"
+    },
+    "official_office_html_receipt": {
+      "source": "1df1093206ab922784311c0acc141c4d40a7fc70",
+      "html_source": "bd8fcea67087084d2e417de6860e1f669b674375",
+      "reference_source": "52151079a192204475b1692c202454bf6e8c1ca6",
+      "regression_run": 47444969886,
+      "per_os": {
+        "tests": 259,
+        "assertions": 1825
+      },
+      "regression": "PASS_WINDOWS_LINUX",
+      "initial_corpus_run": 47445149022,
+      "initial_corpus_hold": "OBSOLETE_PDF_UTILITY_CHECK_BEFORE_ACQUISITION_FIXED",
+      "corpus_run": 47445276087,
+      "corpus_job": "COMPLETED_SUCCESS",
+      "acquired": 3,
+      "parsed": 3,
+      "office_exact_supported_fragments": 21,
+      "office_missing": 0,
+      "office_extra": 0,
+      "html_selected_row_match": "PASS",
+      "documents": [
+        {
+          "id": "BERAU-IPKD",
+          "format": "xlsx",
+          "sha256": "6FED0A6A36D61D5EFBE53A26FE38A1464D409765B95561C7024DB86563ED9EAD",
+          "bytes": 6580,
+          "expected": 16,
+          "actual": 16,
+          "exact": 16,
+          "merged_ranges": 0,
+          "reference": "INDEPENDENT_XML_EXACT_SUPPORTED_SCOPE_MATCH"
+        },
+        {
+          "id": "BENGKULU-PK-2025",
+          "format": "docx",
+          "sha256": "30F4BE77B7CAC0EF64A6264856ED4E930DA32C25E85A874E0530E05B4DAF5AC9",
+          "bytes": 10307,
+          "expected": 5,
+          "actual": 5,
+          "exact": 5,
+          "limitations": "MAIN_BODY_ONLY; COMPLEX_WORD_LAYOUT_OR_FIELDS_REQUIRE_REVIEW",
+          "reference": "INDEPENDENT_XML_EXACT_SUPPORTED_SCOPE_MATCH"
+        },
+        {
+          "id": "KALTIM-BERAU-IPKD-METADATA",
+          "format": "html",
+          "sha256": "FEDD11B0CAF374CFE435F90F72BB2819FA1C78FBD54D58FDB9A9D1CF4BBD0690",
+          "bytes": 28722,
+          "fragments": 52,
+          "selected_reference": "PASS_SOURCE_ROW",
+          "reference": "PUBLIC_RENDERED_ROW_SELECTED_SCOPE_NOT_PREPINNED"
+        }
+      ],
+      "limitations": [
+        "Office originals match independent XML physical-cell/paragraph locator and text hash for supported parts only; not semantic gold",
+        "XLSX sample has no merge ranges, DOCX only five supported fragments, HTML only one independently matched row; real complex merged/nested corpus remains OPEN",
+        "HTML normalized DOM only; no visual CSS, no formula evaluation, no propagation; bounded explicit spans, malformed overlap HOLD",
+        "Official scanned/hybrid, rotation, mixed-region detection and independent unseen PDF/semantic qualification remain OPEN"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "official_visual_receipt": {
+      "source": "cfccd959bcd00c060e8b5737ceea0c312525e372",
+      "regression_run": 47451299174,
+      "regression": "PASS_WINDOWS_LINUX",
+      "per_os": {
+        "tests": 260,
+        "assertions": 1830
+      },
+      "initial_visual_run": 47451299149,
+      "initial_visual_result": "FAIL_SAME_PAGE_FIXTURE_NATIVE_BOUNDS_ASSERTION",
+      "fixture_corrected_source": "c01a7f1f28bed4a35c4b132ceb5a8b57aab15dc1",
+      "visual_run": 47451508761,
+      "visual_result": "SUCCESS",
+      "native_scan_two_page_fixture": "PASS",
+      "same_page_hybrid_fixture": "PASS",
+      "rotation_enabled_fixture_selected_phrases": "PASS",
+      "orientation_engine": "TESSERACT_PSM1_OSD_ENABLED_UNVERIFIED_GENERAL_ACCURACY",
+      "routing": "OPT_IN_BOUNDED_SUBSTANTIAL_IMAGE_OBJECT_SIGNAL_NOT_SPATIAL_COVERAGE",
+      "languages": "IND_ENG_PRESENT_OSD_IF_ENABLED",
+      "official_fallback_source": "72720f157ed2ab2846ceb6f8414000d2903870ed",
+      "official_scan_run": 47451781910,
+      "official_scan_result": "SUCCESS_SELECTED_SCOPE",
+      "official": [
+        {
+          "id": "BANTUL-KEPBUP-175-2025",
+          "sha256": "2624FDF56FD49775F82222F32C0C55E9E0DDBF5BFFC8F916BE3EA2A5D45CF62F",
+          "bytes": 87879,
+          "pages": 10,
+          "page": 1,
+          "native_words": 194,
+          "ocr_phrase_hits": 2,
+          "native_phrase_hits": 2,
+          "phrase_count": 2,
+          "classification": "NATIVE_DUAL_VIEW_EXPLICIT_SELECTION",
+          "reference": "VISUAL_PREVIEW_SELECTED_PHRASES_NOT_PREPINNED"
+        },
+        {
+          "id": "BANTEN-PK-2022",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "curl_exit": 60
+        },
+        {
+          "id": "BADUNG-PK-2025",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "curl_exit": 28
+        },
+        {
+          "id": "TEMANGGUNG-DUKCAPIL-RENJA-2025",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "http": 400
+        },
+        {
+          "id": "TEMANGGUNG-DINKOPDAG-LKJIP-2025",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "http": 400
+        },
+        {
+          "id": "KUKAR-DP3A-PK-2025",
+          "sha256": "55CD057D486FC030F864807C93E35EAA6ACEEE9515160C1D2B2D3C239092B182",
+          "bytes": 20981516,
+          "pages": 63,
+          "page": 12,
+          "native_words": 0,
+          "image_objects": 2,
+          "substantial_image_objects": 1,
+          "ocr_phrase_hits": 2,
+          "native_phrase_hits": 0,
+          "phrase_count": 2,
+          "classification": "IMAGE_BEARING_NO_NATIVE_WORDS",
+          "reference": "PUBLIC_SEARCH_PREVIEW_SELECTED_PHRASES_NOT_BYTE_PINNED"
+        }
+      ],
+      "limitations": [
+        "Selected phrases only; no full-page/document OCR accuracy",
+        "Official scan reference from public search preview; screenshots unavailable, no reference pre-pinned to retrieved bytes",
+        "Rotation fixture proves selected phrase reading on one 90-degree raster, not certified orientation correction for arbitrary documents",
+        "Image-object presence and pixel dimensions only; no text-region localization or coverage claim",
+        "Language models verified present, bytes not pinned",
+        "Real complex scanned table reconstruction and cross-view equivalence remain OPEN"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "raster_table_receipt": {
+      "source": "439379ed39f41361bc47ac3ab400ea0451d4a47e",
+      "initial_grid_source": "f71b763571abe7be633a1edf7f69305228feb94b",
+      "initial_run": 47454446796,
+      "initial_result": "GRID_3X3_CORRECT_OCR_ONLY_2_WORDS_HOLD",
+      "view_identity_source": "66f9dc1bbd21e5daaee21dfc70fabb76fcab029a",
+      "derivative_source": "fabe71879235d90f7e2e81e5ccc48e595f509292",
+      "derivative_run": 47454952669,
+      "derivative_result": "9_EXACT_CELLS_PASS_HEADER_REALISASI_ROLE_HOLD",
+      "regression_run": 47455168445,
+      "regression": "PASS_WINDOWS_LINUX",
+      "per_os": {
+        "tests": 262,
+        "assertions": 1848
+      },
+      "raster_run": 47455168438,
+      "raster_job": "SUCCESS_SYNTHETIC_SCOPE_REAL_GRID_HOLD",
+      "fixture": {
+        "rows": 3,
+        "columns": 3,
+        "exact_cells": 9,
+        "expected_cells": 9,
+        "mapped_words": 15,
+        "held_words": 0,
+        "semantic_relations_exact": 4,
+        "semantic_relations_expected": 4,
+        "zero_with_unit": "PASS",
+        "original_raster_sha256": "C11C7969E57A634247154CFF6ADADE01C6940CB416B405C3F6042526D575F3F0",
+        "ocr_derivative_sha256": "CE6C4D0B61472E78FFC85C63A8617C038DCE14C9B9B395E1954E35BC17D505D5",
+        "removed_rule_pixels": 43604
+      },
+      "oss": {
+        "engine": "OpenCV 4.10.0 observed in hosted Ubuntu",
+        "license": "Apache-2.0 (4.5+)",
+        "license_url": "https://opencv.org/License/",
+        "method_url": "https://docs.opencv.org/4.9.0/dd/dd7/tutorial_morph_lines_detection.html",
+        "scope": "Python OpenCV installed only in disposable hosted Ubuntu; actual Windows runtime binary availability/security/package qualification not performed; no owner installation or paid service"
+      },
+      "real_probe": {
+        "document": "KUKAR-DP3A-PK-2025",
+        "sha256": "55CD057D486FC030F864807C93E35EAA6ACEEE9515160C1D2B2D3C239092B182",
+        "pages": [
+          {
+            "page": 12,
+            "held_words": 196
+          },
+          {
+            "page": 13,
+            "held_words": 190
+          },
+          {
+            "page": 14,
+            "held_words": 86
+          }
+        ],
+        "total_held_words": 472,
+        "state": "GRID_UNIQUE_CLOSED_FRAME_HOLD",
+        "independent_cell_reference": "NOT_AVAILABLE"
+      },
+      "baseline_renja_run": 47454952722,
+      "baseline_renja": "SUCCESS",
+      "limitations": [
+        "One closed regular axis-aligned rectangular grid only; merged, multiple, skewed and broken rules remain HOLD",
+        "Whole-page sparse OCR on separately hash-pinned line-mask derivative, not individual per-cell OCR; text touching rules can be lost",
+        "Exact synthetic cells and relations not real scanned-table accuracy; full page recall not established",
+        "Standard OCR and raster-grid OCR separate locators; model version/bytes not pinned",
+        "Real Kutai pages 12–14 all HOLD; no proof of table structure on those pages",
+        "Gunungkidul visual reference prepared, bytes and machine qualification pending"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "integrated_qualification": {
+      "source": "aff8b035cbf5e22035cca71b398f4c7dc0ac2f4f",
+      "first_merged_source": "a60ec7b0f42ddd88889efb3dca4b12b1adfc8c82",
+      "first_regression_run": 47457337012,
+      "first_raster_run": 47457337234,
+      "first_raster_result": "REGULAR_GRID_REGRESSION_HOLD; isolated text strokes contaminated projection",
+      "corrected_regression_run": 47457806843,
+      "regression": "PASS_WINDOWS_LINUX",
+      "tests_per_os": 264,
+      "assertions_per_os": 1869,
+      "raster_run": 47457806936,
+      "raster_job": "SUCCESS_WITH_REAL_SEMANTIC_HOLD",
+      "regular_fixture": {
+        "exact_cells": 9,
+        "relations": 4,
+        "mapped_words": 15,
+        "held_words": 0
+      },
+      "merged_fixture": {
+        "grid_rows": 4,
+        "grid_columns": 3,
+        "physical_cells": 10,
+        "exact_cells": 10,
+        "relations": 4,
+        "mapped_words": 15,
+        "held_words": 0,
+        "horizontal_span": "PASS",
+        "vertical_span": "PASS",
+        "overlap_negative_control": "PASS"
+      },
+      "official_gunungkidul": {
+        "sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+        "physical_pages": 148,
+        "reference": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE; preview rendition not independently byte verified",
+        "pages": [
+          {
+            "page": 81,
+            "rows": 11,
+            "columns": 6,
+            "mapped_words": 99,
+            "held_words": 162,
+            "word_count": 261,
+            "expected_selected_rows": 8,
+            "reference_status": "HEADER_BINDING_HOLD"
+          },
+          {
+            "page": 83,
+            "rows": 9,
+            "columns": 5,
+            "mapped_words": 99,
+            "held_words": 109,
+            "word_count": 208,
+            "expected_selected_rows": 6,
+            "reference_status": "HEADER_BINDING_HOLD"
+          }
+        ],
+        "total_words": 469,
+        "mapped_words": 198,
+        "held_words": 271,
+        "selected_rows_expected": 14,
+        "selected_rows_verified": 0,
+        "scope": "GEOMETRY_CANDIDATE_ONLY; no certified cell/semantic accuracy"
+      },
+      "official_kukar": {
+        "pages": [
+          12,
+          13,
+          14
+        ],
+        "held_words": 472,
+        "state": "GRID_UNIQUE_CLOSED_FRAME_HOLD"
+      },
+      "structured_semantic": {
+        "routes": [
+          "csv",
+          "tsv",
+          "html",
+          "docx",
+          "xlsx"
+        ],
+        "tested_routes": [
+          "csv",
+          "html"
+        ],
+        "exact_positive_tuples_per_fixture": 4,
+        "negative_controls_per_fixture": 1,
+        "wrong_year_mismatch_control": "PASS",
+        "limitations": [
+          "Only explicit first-cell Indikator and supported header labels",
+          "DOCX vertical merge/nested scope and XLSX merges/hidden/formula/error scope HOLD; Office semantic adapters not yet qualified by focused fixtures",
+          "Synthetic exact tuple match not real semantic gold"
+        ]
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "integrated_closure_manifest": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json",
+    "latest_cell_ocr_qualification": {
+      "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
+      "per_cell_source": "9883f633ed5859a18a8535dfe8369e1cda238631",
+      "office_denominator_source": "47a245b09a0ad1d3be9bd2408d238ecbdea9d703",
+      "office_run": 47463710649,
+      "short_rule_source": "7ec0dac731f7b439ab1dc66ef2cda33eb338e2a1",
+      "short_rule_regression_run": 47463953979,
+      "renja_run": 47463953987,
+      "final_regression_run": 47464262452,
+      "final_raster_run": 47464262465,
+      "regression": "PASS_WINDOWS_LINUX",
+      "tests_per_os": 266,
+      "assertions_per_os": 1911,
+      "office_fixture": {
+        "docx_relations": 4,
+        "xlsx_relations": 4,
+        "exact_header_anchor_provenance": "PASS",
+        "formula_negative_control": "PASS",
+        "scope": "SYNTHETIC_ONLY"
+      },
+      "regular_fixture": "9/9 cells +4/4 relations PASS",
+      "merged_fixture": "10/10 cells +4/4 relations PASS",
+      "renja": "346/346 positions, no baseline mutation",
+      "official_gunungkidul": {
+        "sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+        "physical_pages": 148,
+        "reference": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE; preview rendition not independently byte verified",
+        "pages": [
+          {
+            "page": 81,
+            "rows": 11,
+            "columns": 6,
+            "whole_page_words": 259,
+            "mapped": 99,
+            "held": 160,
+            "cell_ocr_words": 147,
+            "selected_expected": 8,
+            "selected_exact": 2,
+            "state": "SELECTED_SCOPE_MISMATCH_HOLD",
+            "header": "EXACT_HEADER_LEXEMES",
+            "numbering": "STRUCTURAL_NUMBERING_BAND_CANDIDATE"
+          },
+          {
+            "page": 83,
+            "rows": 9,
+            "columns": 5,
+            "whole_page_words": 207,
+            "mapped": 99,
+            "held": 108,
+            "cell_ocr_words": 145,
+            "selected_expected": 6,
+            "selected_exact": 6,
+            "state": "EXACT_SELECTED_SCOPE_PASS",
+            "header": "TARGET/SATUAN exact; JUMLAH bounded I/L OCR confusable JUMIAH",
+            "numbering": "STRUCTURAL_NUMBERING_BAND_CANDIDATE"
+          }
+        ],
+        "selected_scope_exact": 8,
+        "selected_scope_expected": 14,
+        "scope": "Exact ordered unit/value pairs only; indicator binding NOT_ASSESSED, year null, not whole-page accuracy",
+        "independent_reference_authentication": "NOT_PERFORMED"
+      },
+      "controls": [
+        "Distinct whole-page and cell OCR views retained in CLI output, no automatic overwrite",
+        "Known-axis short-rule recovery with raw stroke and coverage guard",
+        "Crop input hash, scale, padding, origin and per-word coordinate transform",
+        "Explicit header vocabulary alias only for JUMIAH/JUMLAH",
+        "Observed numbering-band geometry and three sequential markers",
+        "Conflicting syntactically valid dot/comma numeric strings held; no correction by expected reference"
+      ],
+      "limitations": [
+        "Whole-page original and alternate evidence retained in emitted receipt; durable production persistence/replay remains OPEN",
+        "Numeric disagreement and OCR punctuation on p81 not resolved; no semantic certification",
+        "Real Office complex merges and semantic context qualification remain OPEN; Office tested routes synthetic",
+        "No arbitrary OCR alias, numeric interpretation or indicator/year inference; general accuracy unmeasured",
+        "Protected Windows runtime OpenCV dependencies not qualified; no owner deployment"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "latest_replay_and_unit_semantic_receipt": {
+      "source": "de474368eabf495178b12ccf74c734ceed4de6f4",
+      "regression_run": 47465630188,
+      "regression": "PASS_WINDOWS_LINUX",
+      "tests_per_os": 268,
+      "assertions_per_os": 1926,
+      "raster_regression_run": 47465630096,
+      "raster_regression": "PASS_EXISTING_SCOPE_REGULAR9_MERGED10_GUNUNGKIDUL_P83_6_OF_6_P81_2_OF_8_HOLD",
+      "replay_run": 47465630207,
+      "replay": {
+        "state": "PERSISTED_REPLAY_MATCH",
+        "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+        "page": 83,
+        "bundle_id": "16529F2ED7E2EEE3EF190D0A2D20D0591C565875664D66B410BEC420E7DF1E6B",
+        "bytes": 152184,
+        "derived_sha256": "87A41BD2F91E2CDB612BA6AA1B6D9158A2625782DBA66C3850E75D4BD4E1DAFE",
+        "whole_page_fragments": 207,
+        "held_words": 108,
+        "cell_view_words": 145,
+        "independent_process": "PASS",
+        "tamper_negative": "PASS",
+        "scope": "Disposable hosted local file QA, original must remain accessible; bundle removed at end; no production storage or owner runtime qualification"
+      },
+      "semantic": {
+        "explicit_separate_unit_column": "IMPLEMENTED_SYNTHETIC_PASS",
+        "roles": [
+          "BASELINE",
+          "TARGET",
+          "REALISASI"
+        ],
+        "period": "EXPLICIT_HEADER_ONLY",
+        "synthetic_negative": "Unrelated Capaian column not interpreted",
+        "jember": {
+          "reference": "public rendered selected scope, three indicators, six tuples; live bytes not pinned",
+          "source_url": "https://sippd25.jemberkab.go.id/index.php",
+          "state": "EXTERNAL_SOURCE_HOLD",
+          "http": 403,
+          "curl_exit": 22,
+          "exact": "NOT_MEASURED"
+        }
+      },
+      "complex_office": {
+        "source": "c9e54a7bb130c603300105d69619423bfc8a7590",
+        "run": 47465957607,
+        "state": "EXTERNAL_SOURCE_HOLD",
+        "workflow_conclusion": "failure",
+        "samples": [
+          {
+            "id": "HSS-KOMINFO-RENJA-2021",
+            "http": 403,
+            "curl_exit": 22
+          },
+          {
+            "id": "HSS-KOMINFOSAN-RKPD-2025",
+            "http": 403,
+            "curl_exit": 22
+          }
+        ],
+        "acquired": 0,
+        "parsed": 0,
+        "comparison": "NOT_PERFORMED"
+      },
+      "limitations": [
+        "Replay verifies bundle hash and re-derived output under current code; original bytes must remain accessible; not independent OCR rerun, authenticity certification, tenant storage or production persistence.",
+        "Replay code assumes operator-controlled local root, no arbitrary web input; storage/retention/permissions/backup and Windows engine installation remain deployment gates.",
+        "Real semantic Jember and complex XLSX HSS acquisitions held by HTTP403; no authentication bypass.",
+        "No new independent real complete indicator-period tuple qualification; source rights not assessed."
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "latest_complex_office_semantic_receipt": {
+      "source": "b0938e6efe7de4c84a0fd45304189a68874c18ce",
+      "source_prior": "0cf13f8b5c50f01493d028aa55230d44589f110f",
+      "complex_office_run": 47466506315,
+      "complex_office_job": 145504521121,
+      "complex_office_state": "EXACT_COMPLEX_OFFICE_SCOPE_PASS",
+      "metro": {
+        "source_url": "https://datakesehatan.metrokota.go.id/resources/49/download",
+        "publication_url": "https://datakesehatan.metrokota.go.id/datasets/renja",
+        "source_sha256": "18AF0CA3A8D66F32AB07D5829693157655BFE83A1F4676BEDE27F7B46F25979C",
+        "bytes": 507691,
+        "expected": 8954,
+        "exact": 8954,
+        "missing": 0,
+        "extra": 0,
+        "merged_ranges": 13,
+        "merged_ranges_match": true,
+        "sheet_count": 1,
+        "formula_cells": 384,
+        "reference": "Independent standard library OOXML physical cell hashes and declared merges; raw storage values, not numeric evaluation."
+      },
+      "real_semantic_run": 47466883294,
+      "real_semantic_job": 145505777963,
+      "real_semantic_state": "PASS_SELECTED_INDEPENDENT_XML_HEADER_RELATION_SCOPE",
+      "reference": {
+        "positive_rows": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          19,
+          20
+        ],
+        "exact": 7,
+        "expected": 7,
+        "negative_rows": [
+          11,
+          12
+        ],
+        "negative_correct": 2,
+        "negative_expected": 2,
+        "role": "TARGET",
+        "year": 2026,
+        "header_row": 6,
+        "relations": 137,
+        "explicit_context_candidates": 90,
+        "held": 47,
+        "scope": "Pinned workbook; selected independently parsed OOXML indicator/raw/unit/role/year/state tuples with observed merged header G6:G7 and H6:M6; not independently authenticated semantic gold or full sheet accuracy."
+      },
+      "semantic_route": "Explicit merged planning header scope with per-cell formula/error/merge exclusion; no inferred percentage or currency; legacy whole-sheet exclusion retained.",
+      "html_recovery": "Opt-in isolated table recovery preserving original source hash and hold receipts; strict default remains, synthetic inline percent positive and categorical negative controls passed.",
+      "medan": {
+        "url": "https://www.medanamplas.medan.go.id/menu/Program/lkjip-kecamatan-medan-amplas-tahun-2025.html",
+        "http": 403,
+        "state": "EXTERNAL_SOURCE_HOLD",
+        "run": 47466506315,
+        "job": 145504521466
+      },
+      "klaten": "NOT_NEEDED_AFTER_METRO_PASS",
+      "regression_run": 47466883125,
+      "regression": "PASS_WINDOWS_LINUX",
+      "tests_per_os": 270,
+      "assertions_per_os": 1951,
+      "raster_regression_run": 47466883119,
+      "raster_status": [
+        {
+          "name": "raster-table",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "prior_replay_receipt": "Preserved real Gunungkidul p83 replay qualification run47465630207.",
+      "limitations": [
+        "No whole-workbook semantic accuracy; 90 candidate relations include the seven selected exact reference tuples, 47 held.",
+        "No formula execution or numeric admission; style percentages, unknown units and unrelated columns remain unresolved.",
+        "Public rendered Medan HTML denied access; actual complex HTML semantics still unqualified; alternate source not to be bypassed.",
+        "Owner runtime, storage policy and Windows OCR/OpenCV qualification remain open; no deployment authorized."
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "archive_hardening_receipt": {
+      "work_head": "ceeff2292bb18f6000f93320fd42691d8798e49f",
+      "verified_work_ci": {
+        "regression": 47469810197,
+        "tests": 272,
+        "assertions_per_os": 1977,
+        "raster": 47469810134,
+        "replay": 47469810169,
+        "state": "SUCCESS"
+      },
+      "hardening_source": "d86a738c6d84be052a23f0324443abaa3caebb2c",
+      "regression": 47470943846,
+      "linux": {
+        "tests": 273,
+        "assertions": 1984,
+        "state": "PASS"
+      },
+      "windows": {
+        "tests": 273,
+        "assertions": 1977,
+        "skipped": 1,
+        "state": "PASS_WITH_POSIX_ONLY_SKIP"
+      },
+      "replay": 47470943746,
+      "replay_state": "SUCCESS_REAL_RASTER_TAMPER_CONTROL",
+      "browser": {
+        "initial_invalid_workflow": 47470942431,
+        "initial_browser": 47470996380,
+        "initial_result": "LOGIN_READY_HOLD",
+        "workflow_correction": "7658393c6df533af8ab2410467eaf1821b33d821",
+        "run": 47471167822,
+        "jobs": [
+          {
+            "id": 145519807908,
+            "status": "completed",
+            "conclusion": "failure",
+            "failed": [
+              "Actual browser upload replay and recovery"
+            ]
+          }
+        ],
+        "observed_marker": "HOLD",
+        "detail": "2026-12-05T03:05:12.9465415Z Error: PI_R95_BROWSER_WAIT_FAILED_PXT_LOGIN_READY\n2026-12-05T03:05:12.9666648Z ##[error]Process completed with exit code 1."
+      },
+      "controls": [
+        "Archive namespace and tenant directories cannot resolve through symlinks or into public root; POSIX restrictive mode check",
+        "Original and manifest private POSIX permissions on upload/archive/copy",
+        "Bounded read/replay/download requests",
+        "POSIX symlink and mode negative control"
+      ],
+      "remaining": [
+        "Windows NTFS ACL and private storage operator acceptance",
+        "Real HTML archive roundtrip not executed in this turn",
+        "Storage scanning, rights, quota, staging recovery, off-disk backup and restore under operator policy",
+        "Narrative/cross-document reference semantics",
+        "Protected staging/deployment and owner acceptance"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "browser_and_structured_closure_receipt": {
+      "source": "000a2e76313df01261b23d30745e988c78dc2312",
+      "browser_source": "fca9eb22458db3eea3f00a6bf7f9e89e8a5a73b2",
+      "browser_run": 47471659555,
+      "browser_job": 145521415807,
+      "browser_state": "PASS_HOSTED_REAL_ARCHIVE_BROWSER",
+      "verified_browser": [
+        "HTTP setup preflight needs_setup false",
+        "Authenticated browser upload pinned Metro 8954 fragments",
+        "Original download exact source SHA",
+        "Persisted replay",
+        "Logical backup/restore",
+        "Cross-site tokenless request rejected",
+        "Public-path denial",
+        "Unauthenticated access denied; viewer read allowed and backup forbidden",
+        "Mobile overflow check"
+      ],
+      "browser_boundary": "Hosted Chrome/Linux disposable Laravel/SQLite, not owner runtime. QA router/variables_order and generated QA key; no production auth changes. Logical backup not disaster recovery.",
+      "structured_source": "000a2e76313df01261b23d30745e988c78dc2312",
+      "structured_run": 47472077349,
+      "structured_job": 145522786078,
+      "structured_state": "PASS_ALL_FOUR_SELECTED_ORIGINALS",
+      "formats": [
+        {
+          "format": "csv",
+          "url": "https://data.acehbaratkab.go.id/dataset/19104495-f6a3-4409-8a3b-765e2b6e852a/resource/0d4af186-c106-44d6-a6b2-e214cae4ccee/download/data-dan-informasi-dibagipakaikan.csv",
+          "state": "EXACT_RAW_SCOPE_PASS",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "curl_exit": 0,
+          "sha256": "7E86163041737C760A5F4EA9B2957D150304D7215632D5F2F8A4340EC43E6545",
+          "bytes": 628,
+          "expected": 49,
+          "actual": 49,
+          "exact": 49,
+          "missing": 0,
+          "extra": 0
+        },
+        {
+          "format": "tsv",
+          "url": "https://data.acehbaratkab.go.id/datastore/dump/0d4af186-c106-44d6-a6b2-e214cae4ccee?format=tsv",
+          "state": "EXACT_RAW_SCOPE_PASS",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "curl_exit": 0,
+          "sha256": "72814321DE6505AB745EDE4EDA9EFAD288BD9B601B2D5A88E5C5E8D5109FBDC1",
+          "bytes": 638,
+          "expected": 56,
+          "actual": 56,
+          "exact": 56,
+          "missing": 0,
+          "extra": 0
+        },
+        {
+          "format": "json",
+          "url": "https://api.worldbank.org/v2/country/IDN/indicator/SP.POP.TOTL?date=2023:2024&format=json",
+          "state": "EXACT_RAW_SCOPE_PASS",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "curl_exit": 0,
+          "sha256": "EFA3B36EFF0CECAE71F6BBFAE15E3DBDF70BFFA11446CBBE5CE16DDBA49A0237",
+          "bytes": 488,
+          "expected": 26,
+          "actual": 26,
+          "exact": 26,
+          "missing": 0,
+          "extra": 0
+        },
+        {
+          "format": "xml",
+          "url": "https://api.worldbank.org/v2/country/IDN/indicator/SP.POP.TOTL?date=2023:2024",
+          "state": "EXACT_RAW_SCOPE_PASS",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "curl_exit": 0,
+          "sha256": "AC21D37725DE368BEC199E9E3D5C3105E1FFC70B334B1B827E91E9C031A4C5F4",
+          "bytes": 724,
+          "expected": 26,
+          "actual": 26,
+          "exact": 26,
+          "missing": 0,
+          "extra": 0
+        }
+      ],
+      "structured_boundary": "Python csv/json/DOM independent raw references from same acquired original bytes; JSON/XML tree not entire lexical catalogue, CSV/TSV distinct originals; no semantic certification. Aceh Barat open-data resource Creative Commons Attribution per published resource page; World Bank public API documented, actual licensing/rights per dataset not certified.",
+      "prior_runner_failure": "47471999814 Python string literal syntax failure corrected before acquisition; not an engine failure",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m02_edge_control_receipt": {
+      "source": "6f66b97928b3286813ddf4ddf5128066b8a6b1d7",
+      "regression": {
+        "run": 47472590739,
+        "linux": {
+          "tests": 275,
+          "assertions": 2000,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 275,
+          "assertions": 1993,
+          "skipped": 1,
+          "state": "PASS_POSIX_ONLY_SKIP"
+        }
+      },
+      "renja": {
+        "run": 47472590746,
+        "state": "PASS_346_OF_346",
+        "anchors": 173,
+        "baseline": 238,
+        "supplement": 108,
+        "baseline_mutation": false
+      },
+      "raster": {
+        "run": 47472590664,
+        "state": "SUCCESS",
+        "regular_cells": "9/9",
+        "merged_cells": "10/10",
+        "gunungkidul_p83": "6/6 selected",
+        "gunungkidul_p81": "2/8 selected HOLD",
+        "kukar_held_words": 472
+      },
+      "edge_controls": [
+        "Exact co-located distinct PDF word lexemes: retain both, overlap review and no candidate table mapping",
+        "Explicit Unicode replacement character in native PDF extraction: retain raw, bounded OCR alternative, REVIEW_REQUIRED; no automatic correction",
+        "Invalid UTF-8 JSON rejected without lossy coercion",
+        "Catalogue recomputes review flags, tampered flag rejected; legacy inventory accepted only if new recomputation agrees"
+      ],
+      "limitations": [
+        "Exact co-location guard is not generalized geometric overlap detection or a proof of reading order.",
+        "Unicode replacement detection cannot identify arbitrary mojibake or recover unknown font encodings.",
+        "M01 existing reference resolution and fallback evidence reused, not claimed new legal/reference semantics.",
+        "Required protected Windows worker binding, dependency security/rights and operational acceptance not executed; package M02–M05 still open."
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  },
+  "latest_accelerated_qualification": {
+    "date": "2026-12-05",
+    "html": {
+      "jateng_structure": "173/173_SELECTED_CELLS_AND_SPANS",
+      "sumedang_structure": "99/99_SELECTED",
+      "sumedang_semantics": "15/15_SELECTED_AND_3_NEGATIVES",
+      "reference_chronology": "Structure frozen before prediction; semantic strings/years/locators frozen before prediction; benchmark fields completed from source geometry afterward. NOT fully blind semantic gold.",
+      "jateng_semantics": "HEADER_SCOPE_HOLD",
+      "rights": "NOT_ASSESSED",
+      "checkpoint": "qualification/core-completion-20261205/html/CHECKPOINT.md"
+    },
+    "windows": {
+      "scope": "ISOLATED_QA_ONLY_NOT_PROTECTED_WORKER",
+      "regular": "9/9_CELLS_4_RELATIONS",
+      "merged": "10/10_CELLS_4_RELATIONS",
+      "gunungkidul83": "6/6_SELECTED_PAIRS",
+      "crop_words": 144,
+      "linux_crop_words": 145,
+      "exact_cross_os_derivation": "NOT_CLAIMED",
+      "baseline_raster_run": 47466883119,
+      "baseline_raster_job": 145505777200,
+      "baseline_raster_result": "SUCCESS_RETAIN_EXISTING_HOLDS",
+      "checkpoint": "qualification/core-completion-20261205/windows/README.md"
+    },
+    "closure": "REPRESENTATIVE_SELECTED_GATES_ONLY_M02_M05_STILL_PARTIAL",
+    "m02_localized_overlap_receipt": {
+      "source": "93642b5be511c7e51980d2c876188eb16d384cbf",
+      "regression": {
+        "run": 47476825218,
+        "linux": {
+          "tests": 279,
+          "assertions": 2029,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 279,
+          "assertions": 2022,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "renja": {
+        "run": 47476825219,
+        "state": "PASS",
+        "anchors": 173,
+        "slots": 346,
+        "baseline": 238,
+        "supplement": 108,
+        "baseline_mutation": false,
+        "overlap_pages": 10,
+        "same_text_pairs": 14,
+        "different_text_pairs": 14,
+        "direct_money_candidate_overlap_count": 0,
+        "incomplete_pages": []
+      },
+      "raster": {
+        "run": 47476545957,
+        "state": "PASS_UNCHANGED_SCOPE"
+      },
+      "limit": "No automatic conflict resolution or semantic certification; position candidates remain unadmitted.",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m02_m04_recovery_receipt": {
+      "source": "0aa1733adc8757f20504fd5ec69a96665e672866",
+      "regression": {
+        "run": 47479122053,
+        "linux": {
+          "tests": 282,
+          "assertions": 2050,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 282,
+          "assertions": 2043,
+          "skipped": 1,
+          "state": "PASS"
+        }
+      },
+      "oss": {
+        "run": 47479122162,
+        "state": "SUCCESS"
+      },
+      "renja": {
+        "run": 47477455249,
+        "state": "SUCCESS_UNCHANGED_GEOMETRY"
+      },
+      "raster": {
+        "run": 47477455169,
+        "state": "SUCCESS_UNCHANGED_RASTER"
+      },
+      "external_recheck": {
+        "run": 47479122176,
+        "state": "FAIL_EXTERNAL_HOLDS_RETAINED",
+        "note": "IPKD/OPD and regional selected acquisition successful; Tapteng timeouts, alternate identity HTTP/timeout, Bima robots HOLD, scoped Yogyakarta native identity passed but separate annex acceptance open. Historical M01 closure retained."
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "integrated_completion": {
+      "date": "2026-12-05",
+      "canonical": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json",
+      "visual": "Tesseract5.5.5 candidate actual p83 6/6,216 words103 mapped113 held; Poppler security HOLD",
+      "cross_document": "Official RenjaYogyakarta→Perda4/2024 selected1/1 via real archive HTTP, other relations not scored",
+      "operational": "Read-only Windows preflight completed; no approved worker/ACL/scan/DR or deployment",
+      "ci_receipt": "qualification/core-completion-20261205/operations/ci-receipt.json",
+      "renderer_alternative": "PDFium5.15.2:7candidates,1/6selected exact;notadopted",
+      "current_package": "49_FILE_SOURCE_SCOPE_36_STAGED_WRITES_PASS_47532495773",
+      "mobile": "390PX_PASS_R88_47532499504"
+    },
+    "annual_guidance_20261206": {
+      "receipt": "qualification/annual-guidance-20261206/checkpoint.json",
+      "acquired_pdf_originals": 2,
+      "actual_native_proof": "PENDING",
+      "milestone_promotion": false
+    }
+  }
+}

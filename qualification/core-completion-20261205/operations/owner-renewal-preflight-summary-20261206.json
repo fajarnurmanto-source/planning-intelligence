@@ -1,0 +1,37 @@
+{
+  "schema": "PI_OWNER_RENEWAL_PREFLIGHT_SUMMARY_V1",
+  "date": "2026-12-06",
+  "candidate": "861863cde5cdc7678a7f590197fe5c493e76339c",
+  "state": "OBSERVATION_HOLD",
+  "scope": "READ_ONLY_INVOKING_SHELL_AND_SOURCE_DEFAULT_NAMESPACES",
+  "source_parity": {
+    "state": "RECORDED_SCOPE_OBSERVED",
+    "scope": 50,
+    "counts": {
+      "ADDITION_CANDIDATE": 22,
+      "BASELINE_MATCH_REPLACEMENT_CANDIDATE": 20,
+      "TARGET_MATCH": 6,
+      "SECURITY_TARGET_AND_RECORDED_MATCH": 2
+    },
+    "unknown_drift": 0
+  },
+  "qualified_engine_model_holds": [
+    "pdftoppm:QUALIFIED_HASH_MISMATCH",
+    "pdfinfo:QUALIFIED_HASH_MISMATCH",
+    "pdftotext:QUALIFIED_HASH_MISMATCH",
+    "pdfimages:QUALIFIED_HASH_MISMATCH",
+    "tesseract:PIN_UNAVAILABLE",
+    "MODEL:eng",
+    "MODEL:ind",
+    "MODEL:osd",
+    "TSV_CONFIG_PIN_HOLD",
+    "PYTHON_WHEEL_VERSION_HOLD"
+  ],
+  "actual_worker_identity_isolation_and_effective_acl": "REQUIRES_REVIEW",
+  "scanner_tools_in_invoking_shell": "CLAMSCAN_AND_FRESHCLAM_NOT_FOUND_NOT_PROOF_OF_GLOBAL_ABSENCE",
+  "independent_backup": "NOT_SELECTED_OR_QUALIFIED",
+  "owner_runtime": "LISTENING_8820_PID14052_READ_ONLY",
+  "deployment": "NOT_AUTHORIZED_OR_PERFORMED",
+  "production_admission": "DENIED",
+  "raw_local_receipt": "owner-renewal-preflight-committed-20261206.json"
+}

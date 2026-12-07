@@ -61,9 +61,48 @@
             <label>Kode subkegiatan<input name="code" value="2.11.11.2.01.0004" required maxlength="40"></label>
             <label>Tahun<select name="year"><option>2026</option><option>2027</option></select></label>
             <label>Batas tanggal pengamatan bukti<input name="as_of" type="date" value="2026-11-21" required></label>
+            <label>Tahun tujuan<input name="target_year" type="number" min="2000" max="2100" step="1" placeholder="Tahun berikutnya"></label>
+            <label>Kode tujuan<input name="target_code" maxlength="40" placeholder="Sama dengan kode referensi"></label>
+            <label>Usulan perubahan<select name="draft_action"><option value="CONTINUE">Lanjutkan</option><option value="ADD">Tambahkan</option><option value="CHANGE">Ubah</option><option value="MERGE">Gabungkan (telaah awal)</option><option value="REPLACE">Ganti</option><option value="STOP">Hentikan</option></select></label>
             <button id="r88-run" type="submit" class="primary-btn">Periksa kesesuaian</button>
             <button id="r88-export" type="button" class="secondary-btn" disabled>Ekspor data bukti (lanjutan)</button>
           </form>
+          <section id="r88-working-copy" aria-labelledby="r88-working-copy-title">
+            <h3 id="r88-working-copy-title">Rancangan kerja periode berikutnya</h3>
+            <p>Satu usulan subkegiatan per berkas. Narasi, target dan lokasi merupakan masukan penyusun, belum dinilai atau disahkan. Berkas tersimpan di perangkat Anda, bukan di database PI. Jangan masukkan informasi rahasia atau data pribadi.</p>
+            <div class="r85-filters">
+              <label>Judul usulan<input id="r88-draft-title" maxlength="200"></label>
+              <label>Indikator usulan<input id="r88-draft-indicator" maxlength="300"></label>
+              <label>Target usulan<input id="r88-draft-target" maxlength="80"></label>
+              <label>Satuan<input id="r88-draft-unit" maxlength="80"></label>
+              <label>Lokasi/cakupan<input id="r88-draft-location" maxlength="300"></label>
+              <label>Jenis dokumen tujuan<select id="r88-draft-artifact"><option value="">Belum ditentukan</option><option value="RKPD">RKPD</option><option value="RENJA">Renja perangkat daerah</option></select></label>
+              <label>Periode RPJMD rujukan<input id="r88-draft-rpjmd_period" maxlength="20" placeholder="2025–2029"></label>
+              <label>Tahun evaluasi RKPD rujukan<input id="r88-draft-evaluation_year" maxlength="4" inputmode="numeric"></label>
+              <label>Tahun RKPD rujukan Renja<input id="r88-draft-rkpd_year" maxlength="4" inputmode="numeric"></label>
+            </div>
+            <label for="r88-draft-reason">Alasan dan kebutuhan perubahan</label>
+            <textarea id="r88-draft-reason" rows="4" maxlength="4000"></textarea>
+            <div class="r85-filters">
+              <button id="r88-draft-save" type="button" class="secondary-btn">Simpan berkas rancangan</button>
+              <label>Buka berkas rancangan dan periksa ulang<input id="r88-draft-open" type="file" accept=".json,application/json"></label>
+            </div>
+            <p id="r88-draft-status" role="status" aria-live="polite">Rancangan belum disimpan.</p>
+            <button id="r88-draft-screen" type="button" class="secondary-btn">Telaah isi dan acuan rancangan</button>
+            <div id="r88-draft-screen-results" aria-live="polite"></div>
+            <section aria-labelledby="r88-collection-title">
+              <h4 id="r88-collection-title">Kumpulan usulan satu dokumen</h4>
+              <p>Maksimal 12 usulan dengan jenis dokumen, tahun tujuan dan tanggal acuan yang sama. Simpan berkas sebelum meninggalkan halaman. Pemeriksaan tidak menjumlahkan target atau biaya.</p>
+              <div class="r85-filters">
+                <button id="r88-collection-add" type="button" class="secondary-btn">Tambahkan usulan aktif</button>
+                <button id="r88-collection-check" type="button" class="secondary-btn">Periksa seluruh usulan</button>
+                <button id="r88-collection-save" type="button" class="secondary-btn">Simpan kumpulan rancangan</button>
+                <label>Buka kumpulan rancangan<input id="r88-collection-open" type="file" accept=".json,application/json"></label>
+              </div>
+              <p id="r88-collection-status" role="status" aria-live="polite">Belum ada usulan dalam kumpulan.</p>
+              <div id="r88-collection-results" aria-live="polite"></div>
+            </section>
+          </section>
           <p id="r88-status" role="status" aria-live="polite">Pilih Periksa kesesuaian untuk memuat bukti.</p>
           <p id="r88-context" class="pi-crosswalk-context">Belum ada konteks crosswalk yang diterima. Filter ini terpisah dari kasus contoh di atas.</p>
 
@@ -88,6 +127,7 @@
           <div class="panel-heading"><div><span class="section-number">DASAR KEWENANGAN</span><h2 id="r86-title">Dari kewenangan sampai perbaikan perencanaan</h2><p>Telusuri dasar kewenangan dan tahapan yang terkait. Jika dokumen belum tersedia, kekosongan bukti ditampilkan apa adanya.</p></div><span class="small-tag amber">REVIEW MANUSIA</span></div>
           <form id="r86-controls" class="r86-controls" aria-label="Filter siklus pemerintahan">
             <label>Tanggal acuan<input id="r86-as-of" name="as_of" type="date" value="2026-11-18" min="2000-01-01" max="2100-12-31"></label>
+            <label>Tahun tujuan pedoman<input id="r86-target-year" name="target_year" type="number" min="2000" max="2100" value="2027" required></label>
             <label>Tahap<select id="r86-stage" name="stage"><option value="">Semua tahap</option></select></label>
             <button class="primary-btn" type="submit">Periksa siklus</button>
             <button id="r86-export-json" class="secondary-btn" type="button" disabled>Ekspor data (lanjutan)</button>
@@ -97,6 +137,7 @@
           <div id="r86-status" class="r86-status" role="status" aria-live="polite">Memeriksa hubungan dasar kewenangan…</div>
           <div id="r86-metrics" class="r86-metrics"></div>
           <section class="r86-subsection" aria-labelledby="r86-temporal-title"><h3 id="r86-temporal-title">Aturan waktu dan transisi</h3><div id="r86-temporal" class="r86-temporal"></div></section>
+          <section class="r86-subsection" aria-labelledby="r86-annual-title"><h3 id="r86-annual-title">Pedoman tahunan untuk periode tujuan</h3><p>Rujukan periode tujuan dipisahkan dari kasus 2026. Pasal terpilih bukan pengesahan seluruh kewajiban; pedoman yang belum terverifikasi tidak diganti otomatis dengan aturan tahun lain.</p><div id="r86-annual" class="r86-temporal" aria-live="polite"></div></section>
           <section class="r86-subsection" aria-labelledby="r86-stages-title"><h3 id="r86-stages-title">Tahap, aktor, artefak dan gap</h3><div id="r86-stages" class="r86-stages"></div></section>
           <section class="r86-subsection" aria-labelledby="r86-apps-title"><h3 id="r86-apps-title">PI Superior dan lima aplikasi spesialis</h3><div id="r86-apps" class="r86-apps"></div></section>
           <section class="r86-subsection" aria-labelledby="r86-sources-title"><h3 id="r86-sources-title">Bukti primer dan lokator</h3><div id="r86-sources" class="r86-sources"></div></section>

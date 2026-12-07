@@ -1,0 +1,70 @@
+{
+  "schema": "PI_RENJA_VISUAL_REFERENCE_V1",
+  "source_url": "https://dinsosnakertrans.jogjakota.go.id/assets/instansi/dinsosnakertrans/files/renja-2026-22259.pdf",
+  "source_sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+  "reference_kind": "AI_ASSISTED_INDEPENDENT_VISUAL_SELECTED_SCOPE",
+  "reference_method": "Visually read official PDF physical pages 54–56, independently of machine benchmark output; source digest pinned by hosted download, web rendition bytes not separately hashed.",
+  "samples": [
+    {
+      "code_page": 54,
+      "value_page": 55,
+      "code": "1.06.01.2.01.0006",
+      "values": {
+        "9": "173.765.917,00",
+        "16": "0,00"
+      },
+      "target": "74 Laporan"
+    },
+    {
+      "code_page": 55,
+      "value_page": 56,
+      "code": "1.06.01.2.03.0006",
+      "values": {
+        "9": "49.416.000,00",
+        "16": "0,00"
+      },
+      "target": "2 Laporan"
+    }
+  ],
+  "header_context": {
+    "9": {
+      "role": "PAGU_INDIKATIF",
+      "year": 2026,
+      "unit": "IDR"
+    },
+    "16": {
+      "role": "PAGU_INDIKATIF",
+      "year": 2027,
+      "unit": "IDR"
+    }
+  },
+  "scope": "SELECTED_VISUAL_SAMPLES_ONLY",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "header_context_source": "Explicit pagu labels and Rp, target 2026 under named common funding header, 2027 shared spanning header; candidate year association restricted to exact named group with unique child target year. No general neighbor-year rule.",
+  "placeholder_samples": [
+    {
+      "code": "2.07.05.2.01.0002",
+      "code_page": 64,
+      "value_page": 65,
+      "values": {
+        "9": "13.582.000,00",
+        "16": "0,00"
+      },
+      "indicator": "0",
+      "target": "3 0"
+    },
+    {
+      "code": "2.07.05.2.01.0002",
+      "code_page": 127,
+      "value_page": 127,
+      "values": {
+        "9": "11.982.000,00",
+        "16": "0,00"
+      },
+      "indicator": "0",
+      "target": "3 0"
+    }
+  ],
+  "placeholder_reference_method": "Independent visual inspection of physical pages 64–65 and 127; different print stamps/versions retained. Indicator and target meaning unresolved; amounts are positional only."
+}

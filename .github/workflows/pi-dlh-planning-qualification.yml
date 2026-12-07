@@ -1,0 +1,82 @@
+name: PI DLH planning documents actual qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-dlh-planning-qualification.yml'
+      - 'qualification/dlh-planning-20261206/qualify.php'
+      - 'qualification/dlh-planning-20261206/regions.php'
+      - 'qualification/dlh-planning-20261206/native-frame.php'
+      - 'qualification/dlh-planning-20261206/native-grid.php'
+      - 'qualification/dlh-planning-20261206/archive-native.php'
+      - 'qualification/dlh-planning-20261206/adjacent-visual-reference.json'
+      - 'scripts/pi-raster-grid.py'
+      - 'laravel/app/Services/Pi/Development/NativeRasterPlanningEvidence.php'
+      - 'laravel/app/Services/Pi/Development/VisualDocumentEvidence.php'
+permissions:
+  contents: read
+jobs:
+  official-dlh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PI_DLH_ONLY: DLH-RENSTRA
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies in disposable runner
+        run: composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Focused native-raster composition controls
+        run: (cd laravel && vendor/bin/phpunit tests/Unit/NativeRasterPlanningEvidenceTest.php)
+      - name: Existing secure transport and isolated input
+        run: |
+          set -euo pipefail
+          input="$(mktemp -d "$RUNNER_TEMP/pi-dlh-XXXXXXXX")"
+          chmod 755 "$input"
+          echo "PI_DLH_INPUT=$input" >> "$GITHUB_ENV"
+          PI_DLH_INPUT="$input" php qualification/dlh-planning-20261206/qualify.php acquire
+      - name: Reuse maintained signed renderer after acquisition
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 openeuler/openeuler:24.03-lts-sp4
+          base=$(docker image inspect --format '{{index .RepoDigests 0}}' openeuler/openeuler:24.03-lts-sp4)
+          [[ "$base" =~ ^openeuler/openeuler@sha256:[a-f0-9]{64}$ ]]
+          sed 's|https://repo.openeuler.org|https://repo.huaweicloud.com/openeuler|g' qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile > "$RUNNER_TEMP/pi-dlh.Dockerfile"
+          timeout 420s docker build --platform linux/amd64 --build-arg "BASE=$base" -f "$RUNNER_TEMP/pi-dlh.Dockerfile" -t pi-dlh:qa qualification/core-completion-20261205/renderer-evaluation
+          echo "PI_DLH_IMAGE=$(docker image inspect --format '{{.Id}}' pi-dlh:qa)" >> "$GITHUB_ENV"
+      - name: Existing raster grid and native word composition
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/pi-dlh-bin"
+          mkdir -p "$bin"
+          cat > "$bin/pdftotext" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          [[ "$PI_DLH_IMAGE" =~ ^sha256:[a-f0-9]{64}$ ]]
+          exec docker run --rm --pull=never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 64 --memory 512m --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m --mount "type=bind,src=$PI_DLH_INPUT,dst=$PI_DLH_INPUT,readonly" "$PI_DLH_IMAGE" pdftotext "$@"
+          SH
+          chmod 755 "$bin/pdftotext"
+          export PATH="$bin:$PATH"
+          for tool in pdftocairo pdfinfo pdftoppm; do
+            sed "s/ pdftotext \"\$@\"$/ $tool \"\$@\"/" "$bin/pdftotext" > "$bin/$tool"
+            chmod 755 "$bin/$tool"
+          done
+          if ! /usr/bin/python3 -c 'import cv2,numpy'; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends python3-opencv
+          fi
+          export PI_VISUAL_PYTHON="$(realpath /usr/bin/python3)"
+          test -f "$PI_VISUAL_PYTHON" && test ! -L "$PI_VISUAL_PYTHON" && test -x "$PI_VISUAL_PYTHON"
+          php -d memory_limit=768M qualification/dlh-planning-20261206/archive-native.php
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pi-dlh-planning-receipts
+          path: |
+            qualification/dlh-planning-20261206/acquisition-receipt.json
+            qualification/dlh-planning-20261206/archive-native-receipt.json
+            qualification/dlh-planning-20261206/adjacent-review/
+          retention-days: 7
+          if-no-files-found: warn

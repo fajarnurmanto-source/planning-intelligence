@@ -1,6 +1,56 @@
 <?php
 
 return [
+    'document_evidence'=>[
+        'enabled'=>env('PI_DOCUMENT_EVIDENCE_ENABLED',false),
+        // No implicit production quota; owner must approve the actual policy.
+        'archive_quota_bytes'=>env('PI_DOCUMENT_EVIDENCE_ARCHIVE_QUOTA_BYTES'),
+        // An explicitly configured local disk can target approved independent media.
+        // A different disk name alone is NOT evidence of physical DR or encryption.
+        'backup_disk'=>env('PI_DOCUMENT_EVIDENCE_BACKUP_DISK','local'),
+        'backup_quota_bytes'=>env('PI_DOCUMENT_EVIDENCE_BACKUP_QUOTA_BYTES'),
+        'warning_percent'=>env('PI_DOCUMENT_EVIDENCE_WARNING_PERCENT'),
+        // Explicit owner pilot only. No implicit worker or tenant selection.
+        'sparse_scheduled'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_SCHEDULED',false),
+        'sparse_worker_approved'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_WORKER_APPROVED',false),
+        'sparse_tenant'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_TENANT'),
+        'sparse_anchor'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHOR'),
+        'sparse_anchors'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_ANCHORS'),
+        'sparse_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_AUTO_ADMIT',false),
+        // Same approved sparse tenant/worker; only already retained physical windows.
+        'native_window_visual_enabled'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_VISUAL_ENABLED',false),
+        'native_window_scheduled'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_SCHEDULED',false),
+        'native_window_worker_approved'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_WORKER_APPROVED',false),
+        'native_window_tenant'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_TENANT'),
+        'native_window_prefix'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_PREFIX'),
+        'native_window_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_AUTO_ADMIT',false),
+        // Optional explicit large-document strategy. Null preserves full-read-first.
+        'native_window_first_threshold'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_FIRST_THRESHOLD'),
+        'qualification_scheduled'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_SCHEDULED',false),
+        'qualification_worker_approved'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_WORKER_APPROVED',false),
+        // Reuse the approved qualification scanner and exact tenant; no default activation.
+        'scan_renewal_enabled'=>env('PI_DOCUMENT_EVIDENCE_SCAN_RENEWAL_ENABLED',false),
+        'qualification_tenant'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_TENANT'),
+        // Explicit approved seed scope, disabled by default. Latest verified receipt only.
+        'retention_auto_admit'=>env('PI_DOCUMENT_EVIDENCE_RETENTION_AUTO_ADMIT',false),
+        'retention_seeds'=>env('PI_DOCUMENT_EVIDENCE_RETENTION_SEEDS'),
+        // Derived routing cache: no admission or authoritative evidence.
+        'archive_index_enabled'=>env('PI_DOCUMENT_EVIDENCE_ARCHIVE_INDEX_ENABLED',false),
+        // Bounded hash-linked historical catch-up using the same approved seeds.
+        'retention_history_enabled'=>env('PI_DOCUMENT_EVIDENCE_RETENTION_HISTORY_ENABLED',false),
+        'qualification_workers'=>[
+            'scanner'=>['path'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_SCANNER'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_SCANNER_SHA256')],
+            'pdfinfo'=>['path'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_PDFINFO'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_PDFINFO_SHA256')],
+            'extractor'=>['path'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_EXTRACTOR'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_QUALIFICATION_EXTRACTOR_SHA256')],
+        ],
+        'native_window_extractor'=>['path'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_EXTRACTOR'),
+            'sha256'=>env('PI_DOCUMENT_EVIDENCE_NATIVE_WINDOW_EXTRACTOR_SHA256')],
+        'sparse_budget'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_BUDGET',1),
+        'sparse_workers'=>[
+            'pdftoppm'=>['path'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_RENDERER'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_RENDERER_SHA256')],
+            'tesseract'=>['path'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_TESSERACT'),'sha256'=>env('PI_DOCUMENT_EVIDENCE_SPARSE_TESSERACT_SHA256')],
+        ],
+    ],
     'tenant_id' => env('PI_TENANT_ID', 'ID-DIY-YOG'),
     'legacy_users_path' => env('PI_LEGACY_USERS_PATH'),
     'normative_root' => [

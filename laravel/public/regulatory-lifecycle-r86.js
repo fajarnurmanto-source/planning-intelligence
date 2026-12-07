@@ -1,7 +1,7 @@
 (() => {
   'use strict'
 
-  const state = {data: null}
+  const state = {data: null, request: 0}
   const byId = id => document.getElementById(id)
   const add = (parent, tag, className, text) => {
     const element = document.createElement(tag)
@@ -53,7 +53,7 @@
     const status = byId('r86-status')
     status.className = 'r86-status error'
     status.textContent = `ABSTAIN · ${message}`
-    for (const id of ['r86-metrics', 'r86-temporal', 'r86-stages', 'r86-apps', 'r86-sources', 'r86-brief']) byId(id).replaceChildren()
+    for (const id of ['r86-metrics', 'r86-temporal', 'r86-stages', 'r86-apps', 'r86-sources', 'r86-brief', 'r86-annual']) byId(id).replaceChildren()
     byId('r86-export-json').disabled = true
     byId('r86-export-md').disabled = true
   }
@@ -100,6 +100,37 @@
       add(card, 'p', '', `Efektif: ${item.effective_from || 'belum terverifikasi'} · acuan ${item.as_of}`)
       add(card, 'p', '', statusLabel(item.reason))
     }
+  }
+  const renderAnnual = data => {
+    const container = byId('r86-annual')
+    container.replaceChildren()
+    const annual = data.annual_guidance
+    if (annual?.schema !== 'PI_ANNUAL_GUIDANCE_CONTEXT_V1' || !Array.isArray(annual.groups)
+      || annual.production_admission !== 'DENIED' || annual.numeric_comparison !== 'BLOCKED'
+      || annual.legal_harmonization !== 'NOT_ASSESSED') {
+      add(container, 'p', '', 'Pedoman tahun tujuan belum dapat diperiksa. Hasil siklus lain tetap terpisah.')
+      return
+    }
+    const labels = {EVIDENCE_AVAILABLE_REVIEW_REQUIRED:'Bukti pasal terpilih tersedia; perlu pemeriksaan',
+      PENDING_TARGET_YEAR_GUIDANCE:'Pedoman tahun tujuan belum terverifikasi', PROVISION_EVIDENCE_PENDING:'Metadata tersedia; bukti pasal belum lengkap',
+      VERSION_SCOPE_REVIEW_REQUIRED:'Lebih dari satu versi; perlu pemeriksaan', NOT_YET_EFFECTIVE:'Belum efektif pada tanggal acuan',
+      REVIEW_REQUIRED:'Tanggal berlaku dan bukti pasal masih perlu diperiksa'}
+    for (const group of annual.groups) {
+      const card = add(container, 'article', 'r86-time-card')
+      add(card, 'h4', '', `${group.artifact} ${annual.target_year}`)
+      add(card, 'p', '', labels[group.status] || statusLabel(group.status))
+      for (const version of group.versions) {
+        add(card, 'p', '', version.title)
+        add(card, 'small', '', `Penetapan: ${version.issued_on || 'belum terverifikasi'} · pengundangan: ${version.promulgated_on || 'belum terverifikasi'} · efektif: ${version.effective_from || 'belum terverifikasi'}`)
+        const url = safeUrl(version.source_url)
+        if (url) {const link = add(card, 'a', '', 'Periksa sumber resmi ↗');link.href = url;link.target = '_blank';link.rel = 'noopener noreferrer'}
+      }
+      for (const requirement of group.requirements) {
+        add(card, 'p', '', `${requirement.locator} · halaman fisik ${requirement.physical_page}: ${requirement.summary}`)
+        add(card, 'code', '', `SHA-256 ${requirement.source_sha256}`)
+      }
+    }
+    add(container, 'p', 'r86-temporal-note', 'Pedoman terdaftar dan pasal terpilih saja; bukan pencarian nasional lengkap atau keputusan hukum. Snapshot diperoleh sekarang, bukan arsip historis kontemporer. Rancangan awal boleh disusun; kewajiban yang belum terverifikasi tetap perlu diperiksa sebelum penetapan.')
   }
   const renderStages = data => {
     const container = byId('r86-stages')
@@ -181,6 +212,13 @@
       lines.push('', `## ${title}`)
       for (const value of values) lines.push(`- ${value}`)
     }
+    if (data.annual_guidance) {
+      lines.push('', `## Pedoman tahun tujuan ${data.annual_guidance.target_year}`, `- Token validasi: ${data.annual_guidance.revalidation_token}`)
+      for (const group of data.annual_guidance.groups) {
+        lines.push(`- ${group.artifact}: ${group.status}`)
+        for (const r of group.requirements) lines.push(`  - ${r.locator}, halaman ${r.physical_page}: ${r.summary} [${r.source_sha256}]`)
+      }
+    }
     return `${lines.join('\n')}\n`
   }
   const download = (contents, type, filename) => {
@@ -194,19 +232,28 @@
     URL.revokeObjectURL(url)
   }
   async function load() {
+    const request = ++state.request
+    const context = () => [byId('r86-as-of').value, byId('r86-stage').value, byId('r86-target-year').value].join('|')
+    const requestedContext = context()
+    state.data = null
+    byId('r86-export-json').disabled = true
+    byId('r86-export-md').disabled = true
     try {
       const params = new URLSearchParams({
         case:'YOG-2026-PERSAMPAHAN', jurisdiction:'ID-DIY-YOG', year:'2026',
-        as_of: byId('r86-as-of').value || '2026-11-18'
+        as_of: byId('r86-as-of').value || '2026-11-18', target_year: byId('r86-target-year').value
       })
       if (byId('r86-stage').value) params.set('stage', byId('r86-stage').value)
       const response = await fetch(`/api/qa-superior-r86/regulatory-lifecycle?${params}`, {credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}})
       if (!response.ok) throw new Error(response.status === 401 ? 'Sesi login diperlukan' : `Endpoint R86 menolak permintaan (${response.status})`)
-      const data = assertData(await response.json())
+      const payload = await response.json()
+      if (request !== state.request || context() !== requestedContext) return
+      const data = assertData(payload)
       state.data = data
       fillStages(data.filters.available.stages)
       renderMetrics(data)
       renderTemporal(data)
+      renderAnnual(data)
       renderStages(data)
       renderApps(data)
       renderSources(data)
@@ -217,10 +264,17 @@
       byId('r86-export-json').disabled = false
       byId('r86-export-md').disabled = false
     } catch (error) {
+      if (request !== state.request || context() !== requestedContext) return
       fail(String(error.message || error))
     }
   }
   document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(location.search)
+    const date = params.get('annual_as_of')
+    if (date && /^20\d\d-\d\d-\d\d$|^2100-\d\d-\d\d$/.test(date)) byId('r86-as-of').value = date
+    const target = params.get('annual_target_year')
+    if (target && /^20\d\d$|^2100$/.test(target)) byId('r86-target-year').value = target
+    byId('r86-controls').addEventListener('input', () => {state.request++;fail('Filter berubah. Periksa ulang siklus dan pedoman tahunan.')})
     byId('r86-controls').addEventListener('submit', event => { event.preventDefault(); load() })
     byId('r86-export-json').addEventListener('click', () => {
       if (!state.data) return

@@ -1,0 +1,71 @@
+name: PI maintained renderer backport candidate qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-renderer-backport-qualification.yml'
+      - 'qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-renderer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Resolve official image and signed fixed RPMs in disposable runner
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 openeuler/openeuler:24.03-lts-sp4
+          base=$(docker image inspect --format '{{index .RepoDigests 0}}' openeuler/openeuler:24.03-lts-sp4)
+          [[ "$base" =~ ^openeuler/openeuler@sha256:[a-f0-9]{64}$ ]]
+          echo "PI_RENDERER_BASE_OBSERVED=$base"
+          docker build --platform linux/amd64 --build-arg "BASE=$base" -f qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile -t pi-renderer-backport:qa qualification/core-completion-20261205/renderer-evaluation
+          docker image inspect --format 'PI_RENDERER_IMAGE_OBSERVED={{.Id}}' pi-renderer-backport:qa
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 pi-renderer-backport:qa rpm -qa | sort > "$RUNNER_TEMP/pi-renderer-rpm-inventory.txt"
+          grep -Fx 'poppler-23.12.0-17.oe2403sp4.x86_64' "$RUNNER_TEMP/pi-renderer-rpm-inventory.txt"
+          grep -Fx 'poppler-utils-23.12.0-17.oe2403sp4.x86_64' "$RUNNER_TEMP/pi-renderer-rpm-inventory.txt"
+      - name: Render pinned official page in a restricted no-network container
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/pi-backport"
+          mkdir -m 755 "$work"
+          mkdir -m 777 "$work/output"
+          ref=docs/acceptance/pi-gunungkidul-scanned-table-visual-reference-v1.json
+          url=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["source_url"])' "$ref")
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 75 --max-filesize 83886080 -o "$work/source.pdf" "$url"
+          chmod 444 "$work/source.pdf"
+          echo "ba65a1f5700187720a7f0712c1ad072168ed61dd81fa42b091410416c124c3cf  $work/source.pdf" | sha256sum -c -
+          flags=(--rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 64 --memory 512m --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m --mount "type=bind,src=$work/source.pdf,dst=/source.pdf,readonly" --mount "type=bind,src=$work/output,dst=/out")
+          pages=$(docker run "${flags[@]}" pi-renderer-backport:qa pdfinfo /source.pdf | awk '/^Pages:/ {print $2}')
+          test "$pages" = 148
+          docker run "${flags[@]}" pi-renderer-backport:qa pdftoppm -f 83 -l 83 -scale-to 3200 -singlefile -png /source.pdf /out/page
+          test -f "$work/output/page.png"
+          sha256sum "$work/output/page.png"
+      - name: Existing grid and OCR engine on candidate derivative
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-opencv tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng
+          (cd laravel && composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress)
+          export PATH="/usr/bin:$PATH"
+          work="$RUNNER_TEMP/pi-backport"
+          sha=$(sha256sum "$work/output/page.png" | cut -d' ' -f1)
+          php scripts/pi-raster-table.php "$work/output/page.png" "$sha" --cell-view > "$work/ocr.json"
+          python3 - "$work/ocr.json" docs/acceptance/pi-gunungkidul-scanned-table-visual-reference-v1.json <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]));ref=json.load(open(sys.argv[2]))
+          sample=next(s for s in ref["samples"] if s["physical_page"]==83)
+          expected=[(x["unit"].casefold(),x["raw"]) for x in sample["selected_target_rows"]]
+          pairs=r.get("target_pairs",{}).get("pairs",[])
+          actual=[(x.get("unit_raw","").casefold(),x.get("raw","")) for x in pairs]
+          exact=sum(a==b and p.get("state")=="TARGET_POSITION_CANDIDATE" for a,b,p in zip(actual,expected,pairs))
+          passed=exact==len(expected) and len(actual)==len(expected)
+          assert r["numeric_admission"]==0 and r["production_admission"]=="DENIED"
+          assert r["mapped_words"]+r["held_words"]==r["word_count"]
+          print("PI_RENDERER_BACKPORT_QA="+json.dumps(dict(state="EXACT_SELECTED_SCOPE_PASS" if passed else "SELECTED_SCOPE_HOLD",source_sha256=ref["source_sha256"],physical_page=83,derivative_sha256=r["source_sha256"],expected=len(expected),actual_count=len(actual),exact=exact,scope="HOSTED_LINUX_RENDERED_DERIVATIVE_EXISTING_OCR_ONLY",owner_worker="NOT_ASSESSED",full_security="NOT_ASSESSED",numeric_admission=0,production_admission="DENIED")))
+          if not passed:sys.exit(3)
+          PY

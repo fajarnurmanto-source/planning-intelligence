@@ -1,0 +1,48 @@
+{
+  "schema": "PI_UPE_RELEASE01_OWNER_DEPLOYMENT_RECEIPT_V1",
+  "date": "2026-11-29",
+  "evidence": "owner-provided PowerShell output",
+  "candidate_commit": "e5b5e8e9678842cf9ce521031eeaa23c845ff939",
+  "installer_commit": "a2ac3a26b3de23782c89fc0576b60c2328dd3190",
+  "ci": {
+    "frontend": {
+      "run_id": 46255217331,
+      "passed": 126,
+      "failed": 0
+    },
+    "windows": {
+      "run_id": 46272597194,
+      "rollback_matrix": "3/3_PASS"
+    }
+  },
+  "owner": {
+    "installer_integrity": "PASS",
+    "installer_syntax": "PASS",
+    "local_rollback_matrix": "3/3_PASS",
+    "baseline": "7/7_PASS",
+    "crlf_reconciled": 5,
+    "preflight": "PASS",
+    "live_asset_verification": "7/7_PASS",
+    "assets": [
+      "pi-auth-shell.js",
+      "pi-ia-r69e.js",
+      "pi-ia-r69e.css",
+      "planner-workflow-r108.js",
+      "native-annex-r106.js",
+      "development-case-r85.js",
+      "development-case-r85.css"
+    ],
+    "login_http": 200,
+    "security_lock": "UNCHANGED",
+    "deployment": "PASS",
+    "backup_reference": "PI_UPE_RELEASE01_af748e9785a441a28e0fc8adf5d6994e/backup"
+  },
+  "acceptance": {
+    "browser": "READY_NOT_YET_EXECUTED",
+    "launcher": "NOT_YET_VERIFIED",
+    "authenticated_workflow": "NOT_YET_VERIFIED",
+    "visual_consistency": "NOT_YET_VERIFIED",
+    "production_admission": "UNCHANGED_DENIED"
+  },
+  "limitations": "Owner receipt confirms exact HTTP assets and login HTTP status; it does not establish authenticated behavior or full visual acceptance. Rollback tests cover isolated file replacement and restoration, not crash recovery."
+}

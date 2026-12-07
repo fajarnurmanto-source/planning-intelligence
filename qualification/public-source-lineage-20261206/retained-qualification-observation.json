@@ -1,0 +1,47 @@
+{
+    "schema": "PI_REAL_PUBLIC_LANDING_RETAINED_QUALIFICATION_V1",
+    "seed_id": "kulonprogo-ipkd",
+    "state": "PASS_BOUNDED_TWO_RETAINED_PUBLIC_ORIGINALS",
+    "verified": [
+        {
+            "source_sha256": "52e61b77bd7c1010b197a5257d843be22cafd06bdb7acacfdc988a58584a924f",
+            "bytes": 14704665,
+            "url": "https://kulonprogokab.go.id/ipkd/2025/file/1.%20Rencana%20Pembangunan%20Daerah%20(RPD)%202023-2026.pdf",
+            "classification": "PUBLIC_OFFICIAL_INTERNAL_USE",
+            "document_stage": "UNVERIFIED_PUBLIC_COPY",
+            "basis_kinds": [
+                "OFFICIAL_CATALOGUE_OCCURRENCE",
+                "OFFICIAL_LANDING_CHAIN"
+            ],
+            "prior_observation": "pi/discovery/observations/16d45de990375e80a4728b8b4b2d0283daede195d7cb12684655ae23b15a5250.json",
+            "observation": "pi/discovery/observations/4db17214cfa5c3c24be2ff9f6ac6e6d24a283e36565dce2a45daba4425d79f8b.json",
+            "source_and_prior_receipt_preserved": true,
+            "network_used": false,
+            "extraction_authorized": false
+        },
+        {
+            "source_sha256": "01fc26ae03ab9ef0cfb449bd7ea5220ef5b5246fc68f6d958a2cc4320066c4a0",
+            "bytes": 8159031,
+            "url": "https://kulonprogokab.go.id/ipkd/2025/file/2.%20Rencana%20Kerja%20Pemerintah%20Daerah%20(Perubahan)%202024.pdf",
+            "classification": "PUBLIC_OFFICIAL_INTERNAL_USE",
+            "document_stage": "UNVERIFIED_PUBLIC_COPY",
+            "basis_kinds": [
+                "OFFICIAL_CATALOGUE_OCCURRENCE",
+                "OFFICIAL_LANDING_CHAIN"
+            ],
+            "prior_observation": "pi/discovery/observations/b46b67243df3c7be7c69cda61ef50221d962e090ac9a7b7586fbef399c05a82f.json",
+            "observation": "pi/discovery/observations/6fb888031134a4a0750812c2e0170147767e9e23f4e3f6bdebea9851d1f22832.json",
+            "source_and_prior_receipt_preserved": true,
+            "network_used": false,
+            "extraction_authorized": false
+        }
+    ],
+    "holds": [],
+    "acquisition_note": "Two PDFs retained; third acquisition held TRANSFER_FAILED_CURL_56. No retry or redownload in this verification.",
+    "network_used": false,
+    "pdf_parsing": "NOT_RUN",
+    "malware_scan": "NOT_PERFORMED",
+    "legal_harmonization": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+}

@@ -122,7 +122,8 @@ function initCase(){
   'r85-questions-title':'ringkasan'
  }
  const choose=()=>{
-  const h=decodeURIComponent(location.hash.slice(1))
+  let h=location.hash.slice(1)
+  try{h=decodeURIComponent(h)}catch{return 'ringkasan'}
   const v=h.startsWith('pi-view=')?h.slice(8):shortcuts[h]
   return safeSections.includes(v)?v:'ringkasan'
  }
@@ -145,6 +146,7 @@ function initCase(){
    sub.textContent='Periksa rincian rekening dan sumbernya di bawah. Tekan "Periksa lampiran dari arsip lokal" untuk menjalankan pemeriksaan; hasil tetap kandidat.'
   }
   document.title=definition.short+' · Telaah pembangunan · PI'
+  document.dispatchEvent(new CustomEvent('pi:workspace-view',{detail:{view:selected}}))
   if(focus){shell.scrollIntoView({block:'start',behavior:'auto'})}
  }
  const onHash=()=>show(choose(),true)
@@ -153,7 +155,9 @@ function initCase(){
  // Browser deep links (including existing #r106-annex-review) must select pane
  // before scrolling. No forced navigation or form submission.
  if(location.hash && !location.hash.startsWith('#pi-view=')){
-  const target=byId(decodeURIComponent(location.hash.slice(1)))
+  let anchor=location.hash.slice(1)
+  try{anchor=decodeURIComponent(anchor)}catch{anchor=''}
+  const target=byId(anchor)
   if(target)setTimeout(()=>target.scrollIntoView({block:'start'}),0)
  }
 }

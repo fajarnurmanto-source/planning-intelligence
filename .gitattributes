@@ -7,3 +7,7 @@ laravel/public/development-case-r85.css -text
 
 # Immutable owner-reviewed release manifest digest must survive Windows checkout.
 docs/acceptance/pi-integrated-release-manifest-20261128.json -text
+
+# Retain upstream legal notices byte-for-byte against the package inventory.
+qualification/core-completion-20261205/visual-secure-package/licenses/** -text
+qualification/core-completion-20261205/visual-secure-package/tessdata-LICENSE -text

@@ -1,0 +1,12 @@
+{
+  "schema": "PI_M01_EXECUTION_DIAGNOSTIC_V1",
+  "source_head": "ffe173110841e62672a01f2660946ae4da520493",
+  "run_id": 46898566413,
+  "workflow_conclusion": "success",
+  "actual_acceptance": "NOT_EXECUTED",
+  "reason": "PackageManifest bootstrap/cache missing; no receipt or PASS marker",
+  "dependency_install": "PASS_122_PACKAGES",
+  "m01_closure": "OPEN",
+  "production_admission": "DENIED",
+  "corrective_action": "Provision Laravel runtime dirs in disposable CI; explicit bootstrap failure exit and mandatory receipt and success marker"
+}

@@ -1,0 +1,23 @@
+name: PI real structured format qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - 'scripts/pi-structured-format-qualification.py'
+      - '.github/workflows/pi-structured-format-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Locked dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Exact bounded public original format comparison
+        run: python3 scripts/pi-structured-format-qualification.py "$RUNNER_TEMP"

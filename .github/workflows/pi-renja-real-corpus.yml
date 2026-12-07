@@ -1,0 +1,138 @@
+name: PI Renja real corpus qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-renja-real-corpus.yml'
+      - 'scripts/pi-renja-logical-acceptance.php'
+      - 'scripts/pi-renja-internal-reference-qualification.php'
+      - 'laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php'
+      - 'scripts/pi-coordinate-benchmark.php'
+      - 'laravel/app/Services/Pi/Development/PdfVectorTableGeometry.php'
+      - 'laravel/app/Services/Pi/Development/PdfVectorGridEvidence.php'
+      - 'laravel/app/Services/Pi/Development/PdfCoordinateEvidence.php'
+      - 'laravel/app/Services/Pi/Development/PdfCrossPageContinuation.php'
+      - 'laravel/app/Services/Pi/Development/UniversalNativeDocumentAcquisition.php'
+      - 'laravel/app/Services/Pi/Development/VisualDocumentEvidence.php'
+      - 'scripts/pi-page-acquisition.php'
+      - 'scripts/pi-visual-fixture.py'
+      - 'scripts/pi-official-visual-qualification.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provision missing Poppler from signed Ubuntu package repositories
+        run: |
+          set -eu
+          if ! command -v pdftotext >/dev/null || ! command -v pdftocairo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          pdftotext -v
+          pdftocairo -v
+      - name: Verify native tools and locked dependencies
+        working-directory: laravel
+        run: |
+          set -eu
+          php -v
+          command -v pdftotext
+          command -v pdftocairo
+          php -r 'foreach(["dom","libxml","mbstring"] as $e)if(!extension_loaded($e))exit(2);'
+          composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+          composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Acquire pinned public Renja corpus
+        run: |
+          set -eu
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 15 --max-time 90 --max-filesize 5000000 -o "$RUNNER_TEMP/renja.pdf" 'https://dinsosnakertrans.jogjakota.go.id/assets/instansi/dinsosnakertrans/files/renja-2026-22259.pdf'
+          echo "481d43113d477786304c14e7482e67dfe56ff6c04b2c970e21542e1edbc3d368  $RUNNER_TEMP/renja.pdf" | sha256sum --check --strict
+      - name: Execute real corpus benchmark and exact sample checks
+        run: |
+          set -eu
+          php scripts/pi-coordinate-benchmark.php "$RUNNER_TEMP/renja.pdf" 481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368 141 > "$RUNNER_TEMP/pi-renja-receipt.json"
+          php scripts/pi-renja-logical-acceptance.php "$RUNNER_TEMP/pi-renja-receipt.json"
+      - name: Independent selected internal table reference qualification
+        run: php scripts/pi-renja-internal-reference-qualification.php "$RUNNER_TEMP/renja.pdf"
+      - name: Verify bounded Renja page window against full baseline tuples
+        run: |
+          set -eu
+          php scripts/pi-coordinate-benchmark.php "$RUNNER_TEMP/renja.pdf" 481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368 141 51 55 > "$RUNNER_TEMP/pi-renja-window.json"
+          python3 - <<'PY'
+          import os,json,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])
+          a=json.loads((p/'pi-renja-receipt.json').read_text())
+          b=json.loads((p/'pi-renja-window.json').read_text())
+          assert b['first_page']==51 and b['last_page']==55 and b['document_physical_pages']==141
+          assert b['page_summary']==[x for x in a['page_summary'] if 51<=x['page']<=55]
+          assert b['money_candidates']==[x for x in a['money_candidates'] if 51<=x['page']<=55]
+          assert b['word_count']==b['mapped_words']+b['held_words']
+          print('PI_REAL_WINDOW_EXACT_BASELINE_TUPLES=PASS')
+          print('PI_CROSS_PAGE_SUPPLEMENT_COUNTS='+json.dumps({'attempts':len(a['cross_page_supplement']['attempts']),'additional_words':a['cross_page_supplement']['additional_word_count'],'money_candidates':len(a['cross_page_supplement']['money_candidates'])}))
+          PY
+      - name: Exercise actual local OCR engine on independently authored synthetic hybrid PDF
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng tesseract-ocr-osd python3-pil fonts-dejavu-core
+          tesseract --version
+          tesseract --list-langs
+          command -v pdftoppm
+          /usr/bin/python3 scripts/pi-visual-fixture.py "$RUNNER_TEMP/pi-visual.pdf"
+          sha=$(sha256sum "$RUNNER_TEMP/pi-visual.pdf" | cut -d' ' -f1)
+          php scripts/pi-page-acquisition.php "$RUNNER_TEMP/pi-visual.pdf" "$sha" 2 1 2 1 > "$RUNNER_TEMP/pi-visual.jsonl"
+          python3 - <<'PY'
+          import os,json,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])
+          a,b=[json.loads(x) for x in (p/'pi-visual.jsonl').read_text().splitlines()]
+          assert a['page']==1 and b['page']==2
+          assert a['state']=='NATIVE_CANDIDATE_ONLY' and a['ocr_catalogue'] is None
+          assert [x['text'] for x in a['native_catalogue']['records']]==['NATIVE','001']
+          assert b['native_word_count']==0 and b['state']=='OCR_CANDIDATE_ONLY'
+          words=[x['text'] for x in b['ocr_catalogue']['records']]
+          assert words==['DOKUMEN','ANGGARAN','12345'], words
+          assert b['ocr_catalogue']['coverage']['ocr_accuracy']=='NOT_ASSESSED'
+          assert b['numeric_admission']==0 and b['production_admission']=='DENIED'
+          print('PI_ACTUAL_LOCAL_HYBRID_SYNTHETIC=PASS')
+          PY
+      - name: Qualify actual same-page hybrid and orientation-enabled raster routes
+        run: |
+          set -eu
+          for name in pi-same-page-hybrid pi-rotated-scan; do
+            sha=$(sha256sum "$RUNNER_TEMP/$name.pdf" | cut -d' ' -f1)
+            mode=probe
+            if [ "$name" = pi-rotated-scan ]; then mode=probe-osd; fi
+            php scripts/pi-page-acquisition.php "$RUNNER_TEMP/$name.pdf" "$sha" 1 1 1 1 '' "$mode" > "$RUNNER_TEMP/$name.jsonl"
+          done
+          python3 - <<'PY'
+          import os,json,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])
+          a=json.loads((p/'pi-same-page-hybrid.jsonl').read_text())
+          b=json.loads((p/'pi-rotated-scan.jsonl').read_text())
+          for r in (a,b):
+              print('PI_SYNTHETIC_VISUAL_ROUTE='+json.dumps({k:r[k] for k in ('state','native_route','native_word_count','ocr_route','ocr_reason','image_probe_state','image_probe_page','visual_selection_basis','native_attempts')}),flush=True)
+          assert a['state']=='DUAL_VIEW_RECONCILIATION_REQUIRED' and a['native_word_count']>0
+          assert a['visual_selection_basis']=='SUBSTANTIAL_IMAGE_OBJECT_SIGNAL'
+          assert a['image_probe_page']['substantial_image_objects']>0
+          assert b['native_word_count']==0 and b['state']=='OCR_CANDIDATE_ONLY'
+          assert b['ocr_catalogue']['coverage']['rotation_correction']=='ENGINE_OSD_ENABLED_UNVERIFIED'
+          for r in (a,b):
+              words=' '.join(x['text'] for x in r['ocr_catalogue']['records']).upper()
+              assert 'TARGET KINERJA TAHUN 2026' in words, 'target phrase absent'
+              assert 'PAGU ANGGARAN 12345' in words, 'budget phrase absent'
+              assert r['numeric_admission']==0 and r['production_admission']=='DENIED'
+          print('PI_ACTUAL_SAME_PAGE_HYBRID=PASS')
+          print('PI_ACTUAL_ROTATED_RASTER_SELECTED_PHRASES=PASS')
+          PY
+      - name: Qualify independent official PDF samples with bounded source acquisition
+        if: ${{ always() && !cancelled() }}
+        run: python3 scripts/pi-official-visual-qualification.py "$RUNNER_TEMP"
+      - name: State scope
+        if: always()
+        run: echo 'HOSTED_QA_ONLY; NO_PRODUCTION_ADMISSION; NO_OWNER_RUNTIME_ACCESS'

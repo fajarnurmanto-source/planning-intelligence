@@ -27,7 +27,7 @@ async function startChrome(){
   let stderr=''
   let spawnError=false
   spawned=spawn(chrome,[
-  '--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
+  '--headless=new','--disable-gpu','--disable-dev-shm-usage',
   '--no-first-run','--disable-background-networking','--disable-extensions',
   '--remote-allow-origins=*','--remote-debugging-port=0',
   '--user-data-dir='+profile,'--window-size=1440,900','about:blank',
@@ -178,6 +178,27 @@ try{
   assert.equal(loaded.cloudInitiallyDisabled,true)
   assert.equal(loaded.r88NeedsClick,true)
   console.log('PI_R95_CHROME_R85_R86_AUTHENTICATED_RENDER=PASS')
+  await until("document.querySelector('#r86-annual')?.textContent.includes('RKPD 2027')",'ANNUAL_GUIDANCE_READY')
+  assert.match(await evalPage("document.querySelector('#r86-annual').textContent"),/evaluasi RKPD 2025/)
+  await evalPage("document.querySelector('#r86-target-year').value='2028';document.querySelector('#r86-target-year').dispatchEvent(new Event('input',{bubbles:true}))")
+  assert.equal(await evalPage("document.querySelector('#r86-export-json').disabled && document.querySelector('#r86-export-md').disabled"),true)
+  await evalPage("document.querySelector('#r86-controls').requestSubmit()")
+  await until("document.querySelector('#r86-annual')?.textContent.includes('RKPD 2028')",'ANNUAL_UNKNOWN_YEAR')
+  assert.match(await evalPage("document.querySelector('#r86-annual').textContent"),/Pedoman tahun tujuan belum terverifikasi/)
+  assert.equal(await evalPage("document.querySelectorAll('#r85-questions article').length>0"),true)
+  await evalPage("document.querySelector('#r86-target-year').value='2027';document.querySelector('#r86-controls').requestSubmit()")
+  await until("document.querySelector('#r86-annual')?.textContent.includes('evaluasi RKPD 2025')",'ANNUAL_GUIDANCE_RESTORED')
+  console.log('PI_ANNUAL_GUIDANCE_BROWSER_CONTEXT_INVALIDATION_AND_INDEPENDENT_CASE=PASS')
+  await evalPage("document.querySelector('button[aria-label=\"Cari di PI (Ctrl+K)\"]').click()")
+  await until("document.querySelector('dialog[aria-label=\"Pencarian PI\"]')?.textContent.includes('ringkasan pasal pedoman terdaftar')",'ANNUAL_GLOBAL_INDEX')
+  await evalPage("const i=document.querySelector('dialog[aria-label=\"Pencarian PI\"] input');i.value='Renstra';i.dispatchEvent(new Event('input'))")
+  await until("!!document.querySelector('dialog[aria-label=\"Pencarian PI\"] a[href*=\"annual_target_year=2026\"]')",'ANNUAL_GLOBAL_RESULT')
+  await evalPage("document.querySelector('dialog[aria-label=\"Pencarian PI\"] a[href*=\"annual_target_year=2026\"]').click()")
+  await until("document.querySelector('#r86-target-year')?.value==='2026' && document.querySelector('#r86-annual')?.textContent.includes('RKPD 2026')",'ANNUAL_GLOBAL_DEEP_LINK')
+  assert.ok(await evalPage("document.querySelector('#r86-lifecycle').getBoundingClientRect().width>0"),'ANNUAL_GLOBAL_TARGET_VISIBLE')
+  await evalPage("document.querySelector('#r86-target-year').value='2027';document.querySelector('#r86-controls').requestSubmit()")
+  await until("document.querySelector('#r86-annual')?.textContent.includes('RKPD 2027')",'ANNUAL_GLOBAL_CONTEXT_RESTORED')
+  console.log('PI_ANNUAL_GLOBAL_SEARCH_SELECTED_PROVISION_AND_DEEP_LINK=PASS')
   // PER-A authenticated search; do not navigate to external links.
   await until("!!document.querySelector('button[aria-label=\"Cari di PI (Ctrl+K)\"]')",'PER_SEARCH_READY')
   await evalPage("document.querySelector('button[aria-label=\"Cari di PI (Ctrl+K)\"]').click()")
@@ -191,6 +212,12 @@ try{
   assert.match(await evalPage("document.querySelector('#per01-base-title').textContent"),/Perwal 74\/2025/)
   assert.match(await evalPage("document.querySelector('#per01-change-title').textContent"),/Perwal 12\/2026/)
   console.log('PI_PER01_CHROME_FISCAL_IDENTITIES=PASS')
+
+  // Annual search deliberately navigated into kewenangan. Verify that context,
+  // then explicitly start the independent R108 summary-navigation scenario.
+  assert.equal(await evalPage("document.querySelector('.pi-r108-tab[aria-current=page]')?.dataset.view"),'kewenangan')
+  await evalPage("location.hash='pi-view=ringkasan'")
+  await until("document.querySelector('.pi-r108-tab[aria-current=page]')?.dataset.view==='ringkasan' && document.querySelector('#r86-lifecycle')?.hidden===true",'R108_SUMMARY_AFTER_ANNUAL_DEEP_LINK')
 
   // R108: actual browser navigation confirms progressive disclosure and
   // task labels while all legacy evidence DOM remains mounted for audit.
@@ -325,6 +352,34 @@ try{
   assert.ok(await evalPage("!document.querySelector('#r88-results').children.length && document.querySelector('#r88-export').disabled && document.querySelector('#r89-consent').disabled && document.querySelector('#r89-data').hidden && document.querySelector('#r89-run').disabled"))
   await evalPage("(()=>{const y=document.querySelector('#r88-controls select[name=year]');y.value='2026';y.dispatchEvent(new Event('change',{bubbles:true}))})()")
   console.log('PI_PXT_F3_CONTEXT_INVALIDATION_AND_CONSENT_OFF=PASS')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-12-06';f.elements.target_year.value='2027';f.elements.draft_action.value='STOP';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));f.requestSubmit()})()")
+  await until("!!document.querySelector('#r88-draft-preflight [data-warning=STOP_EXISTING_PLANNED_CONTINUATION]') && document.querySelector('#r88-results').getAttribute('aria-busy')==='false'",'R88_DRAFT_STOP_PREFLIGHT')
+  assert.ok(await evalPage("document.querySelector('#r88-planned-continuity').textContent.includes('2027: 45 Kelompok') && document.querySelector('#r88-target-guidance').textContent.includes('2027') && !document.querySelector('#r88-export').disabled && document.querySelector('#r89-preview').disabled"))
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.target_year.value='';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}))})()")
+  assert.ok(await evalPage("!document.querySelector('#r88-results').children.length && document.querySelector('#r88-export').disabled"))
+  console.log('PI_R88_DRAFT_CHANGE_PREFLIGHT_WITH_REAL_PLANNED_OBSERVATION=PASS')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-12-06';f.elements.draft_action.value='STOP';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));f.requestSubmit()})()")
+  await until("!!document.querySelector('#r88-draft-preflight [data-warning=STOP_EXISTING_PLANNED_CONTINUATION]') && document.querySelector('#r88-results').getAttribute('aria-busy')==='false'",'R88_WORKING_COPY_BASE')
+  await evalPage("(()=>{document.querySelector('#r88-draft-title').value='Usulan QA persampahan';document.querySelector('#r88-draft-reason').value='Kontrol QA penyimpanan rancangan';const make=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;try{URL.createObjectURL=b=>{window.__piDraftQA=b;return make.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};document.querySelector('#r88-draft-save').click()}finally{URL.createObjectURL=make;HTMLAnchorElement.prototype.click=click}return !!window.__piDraftQA})()")
+  await evalPage("(()=>{const input=document.querySelector('#r88-draft-open'),f=document.querySelector('#r88-controls'),dt=new DataTransfer();dt.items.add(new File([window.__piDraftQA],'qa.json',{type:'application/json'}));delete window.__piDraftQA;f.elements.draft_action.value='ADD';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#r88-draft-title').value='Temporary';input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
+  await until("document.querySelector('#r88-draft-status').textContent.includes('snapshot cocok') && !!document.querySelector('#r88-draft-preflight [data-warning=STOP_EXISTING_PLANNED_CONTINUATION]')",'R88_WORKING_COPY_REOPEN')
+  assert.ok(await evalPage("document.querySelector('#r88-draft-title').value==='Usulan QA persampahan' && document.querySelector('#r89-preview').disabled"))
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.draft_action.value='CONTINUE';f.elements.target_year.value='';f.elements.target_code.value='';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
+  console.log('PI_R88_PORTABLE_WORKING_COPY_ROUNDTRIP_REVALIDATION=PASS')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-12-06';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));f.requestSubmit()})()")
+  await until("document.querySelector('#r88-planned-continuity')?.textContent.includes('2027: 45 Kelompok') && document.querySelector('#r88-results').getAttribute('aria-busy')==='false'",'R88_CONTENT_SCREEN_CONTEXT')
+  assert.ok(await evalPage("(()=>{const row=document.querySelector('#r88-cross-document-evidence [data-comparison=TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED]');return !!row&&row.textContent.includes('45 Kelompok')&&row.textContent.includes('27 Kelompok')&&!!document.querySelector('#r88-draft-preflight [data-warning=CROSS_DOCUMENT_TARGET_LITERAL_DIFFERENCE]')})()"))
+  console.log('PI_R88_REAL_RENSTRA_RENJA_STAGE_SCOPED_DIFFERENCE=PASS')
+  await evalPage("(()=>{for(const [k,v] of Object.entries({artifact:'RKPD',rpjmd_period:'2025–2029',evaluation_year:'2026',indicator:'Kelompok masyarakat dan pihak lain yang aktif dalam pengelolaan sampah berbasis masyarakat',unit:'Orang',target:'50',location:'QA'}))document.querySelector('#r88-draft-'+k).value=v;document.querySelector('#r88-draft-screen').click()})()")
+  assert.ok(await evalPage("(()=>{const x=document.querySelector('#r88-draft-screen-results');return x.querySelector('[data-check=RPJMD_REFERENCE]')?.dataset.status==='LITERAL_MATCH_REVIEW_REQUIRED'&&x.querySelector('[data-check=EVALUATION_REFERENCE_YEAR]')?.dataset.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED'&&x.querySelector('[data-check=UNIT_TEXT]')?.dataset.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED'&&x.querySelector('[data-check=TARGET_LITERAL]')?.dataset.status==='LITERAL_DIFFERENCE_REVIEW_REQUIRED'})()"))
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.target_year.value='';f.elements.target_code.value='';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
+  console.log('PI_R88_DECLARED_CONTENT_SCREEN_REAL_REFERENCE=PASS')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-12-06';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#r88-draft-artifact').value='RKPD';document.querySelector('#r88-draft-title').value='QA kelanjutan';document.querySelector('#r88-draft-reason').value='QA multiobjek';document.querySelector('#r88-collection-add').click();f.elements.draft_action.value='STOP';document.querySelector('#r88-collection-add').click();return true})()")
+  assert.ok(await evalPage("document.querySelectorAll('#r88-collection-results [data-collection-index]').length===2 && !!document.querySelector('#r88-collection-results [data-collection-finding=STOP_AND_ACTIVE_OBJECT]')"))
+  await evalPage("document.querySelector('#r88-collection-check').click()")
+  await until("document.querySelector('#r88-collection-status').textContent.includes('2 dari 2 usulan memperoleh telaah awal')",'R88_COLLECTION_REVALIDATION')
+  await evalPage("(()=>{const f=document.querySelector('#r88-controls');f.elements.as_of.value='2026-11-21';f.elements.draft_action.value='CONTINUE';f.elements.draft_action.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
+  console.log('PI_R88_MULTI_PROPOSAL_COLLECTION_REVALIDATION=PASS')
 
   await until("document.querySelector('#r100-count-metadata')?.textContent === '18'",'R100_INDEX_READY')
   const sourceState=await evalPage("({"+
@@ -460,11 +515,11 @@ try{
   for(const mobile of [false,true]){
     await pxtCheck('/regulatory-sources-r70b.html',mobile)
     await until("document.querySelector('#r70b-sources')?.getAttribute('aria-busy')==='false'",'PXT_EVIDENCE_READY')
-    const state=await evalPage("({cards:document.querySelectorAll('.r70b-item').length,state:document.querySelector('#r70b-state').textContent,verified:document.querySelector('#r70b-verified').textContent,pdfs:document.querySelectorAll('.r70b-actions a[href*=\"/api/qa-regulatory-r70b/pdf\"]').length,notice:document.querySelector('.notice').textContent})")
+    const state=await evalPage("({cards:document.querySelectorAll('#r70b-sources .r70b-item').length,state:document.querySelector('#r70b-state').textContent,verified:document.querySelector('#r70b-verified').textContent,pdfs:document.querySelectorAll('#r70b-sources .r70b-actions a[href*=\"/api/qa-regulatory-r70b/pdf\"]').length,notice:document.querySelector('.notice').textContent})")
     if(state.cards===7){
       assert.equal(Number(state.verified),state.pdfs)
       assert.match(state.state,/Pemeriksaan hukum dan angka tetap ditahan/)
-      assert.ok(await evalPage("Array.from(document.querySelectorAll('.r70b-provenance')).every(e=>!e.open)"))
+      assert.ok(await evalPage("Array.from(document.querySelectorAll('#r70b-sources .r70b-provenance')).every(e=>!e.open)"))
     }else{
       assert.equal(state.cards,0);assert.equal(state.verified,'—');assert.equal(state.pdfs,0)
       assert.match(state.state,/belum dapat diperiksa|Akses daftar sumber tidak diberikan/)

@@ -1,0 +1,37 @@
+name: PI SEC-001 locked dependency audit
+on:
+  push:
+    branches: [codex/pi-oss-qualification-20261129]
+    paths:
+      - 'laravel/composer.json'
+      - 'laravel/composer.lock'
+      - '.github/workflows/pi-sec-locked-audit.yml'
+  pull_request:
+    paths:
+      - 'laravel/composer.json'
+      - 'laravel/composer.lock'
+      - '.github/workflows/pi-sec-locked-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  locked-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Validate manifest and lock without installing code
+        run: composer --no-plugins --no-scripts validate --no-check-publish --check-lock
+      - name: Inventory locked production and development dependencies
+        run: composer --no-plugins --no-scripts show --locked --format=json
+      - name: Known vulnerability and abandoned package gate
+        run: composer --no-plugins --no-scripts audit --locked --abandoned=fail --format=json
+      - name: State limits
+        if: always()
+        run: echo 'PI_SEC_AUDIT=KNOWN_ADVISORIES_ONLY; MALWARE_ANALYSIS=NOT_PERFORMED; NO_PACKAGE_INSTALL; NO_PRODUCTION_ADMISSION'

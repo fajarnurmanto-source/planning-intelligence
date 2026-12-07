@@ -1,0 +1,239 @@
+name: PI SEC-001 Windows offline staging acceptance
+on:
+  push:
+    branches: [codex/pi-oss-qualification-20261129, codex/pi-core-w1-document-intelligence]
+    paths: ['.github/workflows/pi-sec-staging-acceptance.yml','scripts/pi-sec-stage-payload.ps1','scripts/pi-sec-ci-offline-composer.ps1','scripts/pi-sec-ci-cutover-transaction.ps1','scripts/pi-sec-framework-staging.ps1','scripts/pi-sec-framework-cutover.ps1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/codex/pi-oss-qualification-20261129'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare synthetic baseline with existing locked dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $php=(Get-Command php.exe).Source
+          $ini=& $php -r 'echo php_ini_loaded_file();'
+          foreach($ext in @('fileinfo','pdo_sqlite','sqlite3','mbstring','curl','openssl','zip','intl','bcmath')){
+            & $php -r "exit(extension_loaded('$ext')?0:1);"
+            if($LASTEXITCODE -ne 0){
+              if(-not (Test-Path (Join-Path (Split-Path $php) "ext\php_$ext.dll"))){throw "EXTENSION_HOLD:$ext"}
+              Add-Content -LiteralPath $ini -Value "`nextension=$ext" -Encoding ascii
+              & $php -r "exit(extension_loaded('$ext')?0:2);"
+              if($LASTEXITCODE -ne 0){throw "EXTENSION_HOLD:$ext"}
+            }
+          }
+          $fixture=Join-Path $env:RUNNER_TEMP 'pi-sec-fixture'
+          $app=Join-Path $fixture 'laravel'
+          New-Item -ItemType Directory -Path $app -Force|Out-Null
+          foreach($n in @('composer.json','app','database','tests')){
+            Copy-Item -LiteralPath (Join-Path 'laravel' $n) -Destination (Join-Path $app $n) -Recurse
+          }
+          # Fetch only the known baseline lock from the same repository.
+          git cat-file -e 'aced1b86cf10b076bc81705038ea2d340561a8ef:laravel/composer.lock'
+          if($LASTEXITCODE -ne 0){throw 'BASELINE_FETCH_HOLD'}
+          git show aced1b86cf10b076bc81705038ea2d340561a8ef:laravel/composer.lock | Set-Content -LiteralPath (Join-Path $app 'composer.lock') -Encoding utf8
+          if($LASTEXITCODE -ne 0){throw 'BASELINE_LOCK_HOLD'}
+          Push-Location $app
+          try{
+            composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+            if($LASTEXITCODE -ne 0){throw 'BASELINE_INSTALL_HOLD'}
+          }finally{Pop-Location}
+          $composer=(Get-Command composer).Source
+          $phar=Join-Path (Split-Path $composer) 'composer.phar'
+          if(-not (Test-Path $phar)){throw 'COMPOSER_PHAR_HOLD'}
+          "PI_SEC_PHP=$php" >> $env:GITHUB_ENV
+          "PI_SEC_COMPOSER_PHAR=$phar" >> $env:GITHUB_ENV
+          "PI_SEC_FIXTURE=$fixture" >> $env:GITHUB_ENV
+      - name: Retrieve exact release archive without repacking
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Join-Path $env:RUNNER_TEMP 'pi-sec-verified-payload.zip'
+          # PowerShell text redirection can corrupt binary output on older hosts.
+          # Use curl directly for the archive bytes, never forward auth on redirects.
+          curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $env:GH_TOKEN" -o $zip "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/15285309664/zip"
+          if($LASTEXITCODE -ne 0){throw 'ARTIFACT_DOWNLOAD_HOLD'}
+          "PI_SEC_PAYLOAD=$zip" >> $env:GITHUB_ENV
+      - name: Verify staging and offline Composer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $lines=@(& ./scripts/pi-sec-stage-payload.ps1 -Payload $env:PI_SEC_PAYLOAD -CiFixtureRoot $env:PI_SEC_FIXTURE)
+          $lines|Write-Host
+          $stage=($lines|Where-Object {$_ -like 'PI_SEC_STAGE=*'}) -replace '^PI_SEC_STAGE=',''
+          if(-not $stage -or $lines -notcontains 'PI_SEC_STAGE_PAYLOAD=PASS'){throw 'STAGE_HOLD'}
+          & ./scripts/pi-sec-ci-offline-composer.ps1 -FixtureRoot $env:PI_SEC_FIXTURE -Stage $stage -Php $env:PI_SEC_PHP -ComposerPhar $env:PI_SEC_COMPOSER_PHAR
+          "PI_SEC_STAGED_APP=$(Join-Path $stage 'app')" >> $env:GITHUB_ENV
+      - name: Failure isolation negative control
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $lines=@(& ./scripts/pi-sec-stage-payload.ps1 -Payload $env:PI_SEC_PAYLOAD -CiFixtureRoot $env:PI_SEC_FIXTURE)
+          $stage=($lines|Where-Object {$_ -like 'PI_SEC_STAGE=*'}) -replace '^PI_SEC_STAGE=',''
+          $caught=$false
+          try{
+            & ./scripts/pi-sec-ci-offline-composer.ps1 -FixtureRoot $env:PI_SEC_FIXTURE -Stage $stage -Php $env:PI_SEC_PHP -ComposerPhar $env:PI_SEC_COMPOSER_PHAR -InjectFailure
+          }catch{
+            if($_.Exception.Message -ne 'PI_SEC_INJECTED_FAILURE'){throw}
+            $caught=$true
+          }
+          if(-not $caught){throw 'NEGATIVE_CONTROL_HOLD'}
+          Write-Host 'PI_SEC_STAGING_FAILURE_ISOLATION=PASS'
+      - name: Verify cutover and rollback at three mutation boundaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach($point in 0..3){
+            $out=@(& ./scripts/pi-sec-ci-cutover-transaction.ps1 -FixtureRoot $env:PI_SEC_FIXTURE -StageApp $env:PI_SEC_STAGED_APP -InjectFailureAfter $point)
+            $out|Write-Host
+            $marker=if($point -eq 0){'PI_SEC_FIXTURE_CUTOVER=PASS'}else{"PI_SEC_FIXTURE_ROLLBACK_$point=PASS"}
+            if($out -notcontains $marker){throw "PI_SEC_TRANSACTION_MARKER_HOLD:$point"}
+          }
+          Write-Host 'PI_SEC_FIXTURE_TRANSACTION_MATRIX=PASS'
+
+  framework-staging:
+    if: github.ref == 'refs/heads/codex/pi-core-w1-document-intelligence'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: current
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7cd8822d99e1a481459b37857e761061711dd253
+          persist-credentials: false
+          path: baseline
+      - name: Stage exact owner framework payload in disposable Windows fixture
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $php=(Get-Command php.exe).Source
+          $ini=& $php -r 'echo php_ini_loaded_file();'
+          foreach($ext in @('fileinfo','pdo_sqlite','sqlite3','mbstring','curl','openssl','zip','intl','bcmath')){
+            & $php -r "exit(extension_loaded('$ext')?0:1);"
+            if($LASTEXITCODE -ne 0){
+              if(-not (Test-Path (Join-Path (Split-Path $php) "ext\php_$ext.dll"))){throw "EXTENSION_HOLD:$ext"}
+              Add-Content -LiteralPath $ini -Value "extension=$ext" -Encoding ascii
+              & $php -r "exit(extension_loaded('$ext')?0:2);"
+              if($LASTEXITCODE -ne 0){throw "EXTENSION_HOLD:$ext"}
+            }
+          }
+          $fixture=Join-Path $env:RUNNER_TEMP 'pi-framework-fixture'
+          $app=Join-Path $fixture 'laravel'
+          New-Item -ItemType Directory -Path $app -Force|Out-Null
+          foreach($n in @('app','database','tests')){
+            Copy-Item -LiteralPath (Join-Path 'baseline/laravel' $n) -Destination (Join-Path $app $n) -Recurse
+          }
+          # Obtain exact Git blob bytes, not Windows checkout text conversion.
+          $pins=@{
+            'composer.json'=@('470a703804ab2c36e06ca5669bc635e66f4e788e','9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98')
+            'composer.lock'=@('640cd09c4d3594083fc4319f6e12c29260b340ba','15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393')
+          }
+          foreach($n in $pins.Keys){
+            $psi=New-Object Diagnostics.ProcessStartInfo
+            $psi.FileName=(Get-Command git.exe).Source
+            $psi.WorkingDirectory=(Resolve-Path baseline).Path
+            $psi.Arguments='cat-file blob '+$pins[$n][0]
+            $psi.UseShellExecute=$false
+            $psi.RedirectStandardOutput=$true
+            $p=[Diagnostics.Process]::Start($psi)
+            $dest=Join-Path $app $n
+            $fs=[IO.File]::Open($dest,[IO.FileMode]::CreateNew)
+            try{$p.StandardOutput.BaseStream.CopyTo($fs)}finally{$fs.Dispose()}
+            $p.WaitForExit()
+            if($p.ExitCode -ne 0){throw 'FIXTURE_GIT_BLOB_HOLD'}
+            $p.Dispose()
+            if((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -ine $pins[$n][1]){throw "FIXTURE_EXACT_BYTES_HOLD:$n"}
+            Write-Host "PI_SEC_FIXTURE_EXACT_BLOB=$n"
+          }
+          Push-Location $app
+          try {
+            composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+            if($LASTEXITCODE -ne 0){throw 'BASELINE_INSTALL_HOLD'}
+          }finally{Pop-Location}
+          $phar=Join-Path (Split-Path (Get-Command composer).Source) 'composer.phar'
+          if(-not (Test-Path $phar)){throw 'COMPOSER_PHAR_HOLD'}
+          $stage=Join-Path $fixture 'staging\framework'
+          $payload=Join-Path $stage 'payload'
+          New-Item -ItemType Directory -Path $payload -Force|Out-Null
+          # Use exact Git blob bytes and verify the published framework commit archive.
+          $targetPins=@{
+            'composer.json'=@('470a703804ab2c36e06ca5669bc635e66f4e788e','9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98')
+            'composer.lock'=@('6a63e13021a0ae46aa70c8356e268cc819618a8f','0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4')
+          }
+          foreach($n in $targetPins.Keys){
+            $psi=New-Object Diagnostics.ProcessStartInfo
+            $psi.FileName=(Get-Command git.exe).Source
+            $psi.WorkingDirectory=(Resolve-Path current).Path
+            $psi.Arguments='cat-file blob '+$targetPins[$n][0]
+            $psi.UseShellExecute=$false
+            $psi.RedirectStandardOutput=$true
+            $p=[Diagnostics.Process]::Start($psi)
+            $dest=Join-Path $payload $n
+            $fs=[IO.File]::Open($dest,[IO.FileMode]::CreateNew)
+            try{$p.StandardOutput.BaseStream.CopyTo($fs)}finally{$fs.Dispose()}
+            $p.WaitForExit()
+            if($p.ExitCode -ne 0){throw 'TARGET_GIT_BLOB_HOLD'}
+            $p.Dispose()
+            if((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -ine $targetPins[$n][1]){throw "TARGET_EXACT_BYTES_HOLD:$n"}
+          }
+          $zip=Join-Path $payload 'framework.zip'
+          curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 120 --max-filesize 25000000 -o $zip 'https://api.github.com/repos/laravel/framework/zipball/8a8c4a84852869e13190d89f9da873cd9a70f14c'
+          if($LASTEXITCODE -ne 0){throw 'FRAMEWORK_ARCHIVE_DOWNLOAD_HOLD'}
+          $archiveSha=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $receipt=@{source_commit='dc8367f37fa0c6a9929d5afa9787248dc9fe5fe3';framework_ref='8a8c4a84852869e13190d89f9da873cd9a70f14c';baseline_lock_sha256='15caf2d606c8caf0f88c1711582976be1fbeb2b0cc8e748ea5b40947741bc393';target_lock_sha256='0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4';composer_json_sha256='9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98';framework_zip_sha256=$archiveSha;owner_mutation='NONE'}
+          [IO.File]::WriteAllText((Join-Path $payload 'receipt.json'),($receipt|ConvertTo-Json -Depth 4),[Text.UTF8Encoding]::new($false))
+          Write-Host "PI_SEC_FRAMEWORK_ARCHIVE_SHA256=$archiveSha"
+          "PI_SEC_FRAMEWORK_ARCHIVE_SHA256=$archiveSha" >> $env:GITHUB_ENV
+          "PI_SEC_FRAMEWORK_PAYLOAD=$payload" >> $env:GITHUB_ENV
+          $out=@(& ./current/scripts/pi-sec-framework-staging.ps1 -FixtureRoot $fixture -Stage $stage -Php $php -ComposerPhar $phar -ArchiveSha256 $archiveSha)
+          $out|Write-Host
+          if($out -notcontains 'PI_SEC_FRAMEWORK_STAGING=PASS' -or $out -notcontains 'PI_SEC_BASELINE_UNCHANGED=PASS'){throw 'FRAMEWORK_STAGING_ACCEPTANCE_HOLD'}
+
+          "PI_SEC_FRAMEWORK_FIXTURE=$fixture" >> $env:GITHUB_ENV
+          "PI_SEC_FRAMEWORK_STAGE=$stage" >> $env:GITHUB_ENV
+      - name: Qualify exact framework cutover and rollback across six mutation boundaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $fixture=$env:PI_SEC_FRAMEWORK_FIXTURE
+          $stage=$env:PI_SEC_FRAMEWORK_STAGE
+          $app=Join-Path $fixture 'laravel'
+          [IO.File]::WriteAllText((Join-Path $fixture 'launcher.fixture'),'SYNTHETIC_LAUNCHER')
+          [IO.File]::WriteAllText((Join-Path $app '.env'),'SYNTHETIC_ONLY')
+          $db=Join-Path $app 'database\database.sqlite'
+          if(Test-Path -LiteralPath $db){throw 'FIXTURE_DATABASE_EXISTS_HOLD'}
+          & php -r '$d=new SQLite3($argv[1]);$d->exec("CREATE TABLE users(id INTEGER PRIMARY KEY)");$d->exec("INSERT INTO users VALUES(1)");$d->close();' $db
+          if($LASTEXITCODE -ne 0){throw 'FIXTURE_DATABASE_HOLD'}
+          # Reuse the exact owner transaction implementation; negative cases restore baseline.
+          foreach($point in 1..6){
+            $r=@(& ./current/scripts/pi-sec-framework-cutover.ps1 -FixtureRoot $fixture -FixtureStage $stage -Stage $stage -ArchiveSha256 $env:PI_SEC_FRAMEWORK_ARCHIVE_SHA256 -Apply -InjectFailureAfter $point)
+            $r|Write-Host
+            if($r -notcontains "PI_SEC_FRAMEWORK_ROLLBACK_$point=PASS"){throw "FRAMEWORK_ROLLBACK_HOLD:$point"}
+          }
+          $r=@(& ./current/scripts/pi-sec-framework-cutover.ps1 -FixtureRoot $fixture -FixtureStage $stage -Stage $stage -ArchiveSha256 $env:PI_SEC_FRAMEWORK_ARCHIVE_SHA256 -Apply)
+          $r|Write-Host
+          if($r -notcontains 'PI_SEC_PROTECTED_CUTOVER=PASS' -or $r -notcontains 'PI_SEC_AUTOLOAD_SMOKE=PASS'){throw 'FRAMEWORK_TRANSACTION_HOLD'}
+          Write-Host 'PI_SEC_FRAMEWORK_TRANSACTION_MATRIX=PASS'
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-owner-framework-13-44-1-qualified-payload
+          path: ${{ env.PI_SEC_FRAMEWORK_PAYLOAD }}/
+          if-no-files-found: error
+          retention-days: 7

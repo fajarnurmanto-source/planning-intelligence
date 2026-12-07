@@ -1,0 +1,1065 @@
+{
+  "schema": "PI_LOGICAL_FULL_SCOPE_DIAGNOSTICS_V1",
+  "commit": "ed4570e98277f510f63fa13b5a95018c14c958a0",
+  "ci_run": 46834479652,
+  "ci_conclusion": "success",
+  "source_sha256": "481D43113D477786304C14E7482E67DFE56FF6C04B2C970E21542E1EDBC3D368",
+  "word_count": 43571,
+  "mapped_words": 8812,
+  "money_candidates": 316,
+  "logical_records": 80,
+  "logical_money_candidates": 160,
+  "budget_slots": 346,
+  "held_records": 93,
+  "held_budget_slots": 186,
+  "hold_reasons": {
+    "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED": 53,
+    "TITLE_SPAN_CONTENT_HOLD": 39,
+    "INDICATOR_NOT_QUALIFIED": 1
+  },
+  "holds": [
+    {
+      "page": 54,
+      "code": "1.06.01.2.01.0006",
+      "code_evidence_id": "4C6D768FB675FA7E50F27A186642066F7DF34B606D23DBDF0A11FAAC06B6FE64",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 55,
+      "code": "1.06.01.2.03.0001",
+      "code_evidence_id": "BA405A4B16D1D6F3E2031BCC8755A075CED62C57BE320700CB40A8CCB288A88E",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        491.816454513198,
+        153.398413616074,
+        511.007857625541
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        511.007857625541,
+        153.398413616074,
+        557.789100445519
+      ]
+    },
+    {
+      "page": 55,
+      "code": "1.06.01.2.03.0005",
+      "code_evidence_id": "9CD9623BE42FB882CF68D24BE9356FE383850231CFDCA241781ADDC1132FDBCD",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        623.765651904901,
+        153.398413616074,
+        642.957055017244
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        642.957055017244,
+        153.398413616074,
+        689.738297837222
+      ]
+    },
+    {
+      "page": 55,
+      "code": "1.06.01.2.03.0006",
+      "code_evidence_id": "1D9D0B3DA6F2977E62CAFDB4E8AEF9F54925F062DC2F951446E14CAC4BB2BA65",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 56,
+      "code": "1.06.01.2.06.0006",
+      "code_evidence_id": "64BA1E7FC9B84C3BD2DBD118F2808E04740639BAA6D82BBCF77DF011AD901710",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        662.1484591292101,
+        153.398413616074,
+        681.343767768614
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        681.343767768614,
+        153.398413616074,
+        728.125010588592
+      ]
+    },
+    {
+      "page": 56,
+      "code": "1.06.01.2.06.0009",
+      "code_evidence_id": "13772D02B6D07CD2114776497799C79DB34F430AB03737B989CECD6634E26EC8",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 57,
+      "code": "1.06.01.2.06.0011",
+      "code_evidence_id": "CDED0FA88EFA1566D81DAEBD9D8706884032615CBBD3A48BBBB33EDFE11035B9",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        238.71102524722005,
+        153.398413616074,
+        257.90242835956303
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        257.90242835956303,
+        153.398413616074,
+        304.683671179541
+      ]
+    },
+    {
+      "page": 58,
+      "code": "1.06.01.2.09.0001",
+      "code_evidence_id": "F08D619029359B3787210947387D6FB8F2631A6BA90CD609AC1FD8F5FE65AA58",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        125.95323096786001,
+        153.398413616074,
+        145.144634080203
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        145.144634080203,
+        153.398413616074,
+        201.12509448718208
+      ]
+    },
+    {
+      "page": 58,
+      "code": "1.06.01.2.09.0002",
+      "code_evidence_id": "5AC0E6A9A280BF20F2B11AD9FBB2B434B6DD3567A28E567A5BD2CEA2516ABAA5",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        201.12509448718208,
+        153.398413616074,
+        220.31649759952495
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        220.31649759952495,
+        153.398413616074,
+        276.29695700688103
+      ]
+    },
+    {
+      "page": 58,
+      "code": "1.06.01.2.09.0010",
+      "code_evidence_id": "26944F881FCBCFC2788EA60744FD3A073609D0A18E85349E5284F849700771BF",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        408.246155398207,
+        153.398413616074,
+        427.43755851055005
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        427.43755851055005,
+        153.398413616074,
+        474.22270685758906
+      ]
+    },
+    {
+      "page": 58,
+      "code": "1.06.02.2.03.0004",
+      "code_evidence_id": "E0C0A95F5A152528CD889176A1EFA95B1CEEBEB857561321248D2DD13526C6D1",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        558.5898814372281,
+        153.398413616074,
+        577.7812845495711
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        577.7812845495711,
+        153.398413616074,
+        633.761743956927
+      ]
+    },
+    {
+      "page": 58,
+      "code": "1.06.02.2.03.0011",
+      "code_evidence_id": "FCC645315F9FA2B62EC5B6E2ACF076C74165FAE71257359F9F5100029A4A8502",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        633.761743956927,
+        153.398413616074,
+        652.953148068893
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        652.953148068893,
+        153.398413616074,
+        727.324229596883
+      ]
+    },
+    {
+      "page": 58,
+      "code": "1.06.02.2.03.0014",
+      "code_evidence_id": "1713F64B1FA980D54D26BCAB9AC55C33834A48A0AEA711E40D73DC9356D44C64",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 59,
+      "code": "1.06.04.2.01.0006",
+      "code_evidence_id": "FD53EF4AC8E321F7C34EC4FB9408FD05590B7B3598FDE7217277032D87F5EC41",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        369.062567182189,
+        153.398413616074,
+        388.253970294532
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        388.253970294532,
+        153.398413616074,
+        471.820363882462
+      ]
+    },
+    {
+      "page": 59,
+      "code": "1.06.04.2.01.0008",
+      "code_evidence_id": "4F5CFD7FBC85A9B30080FDF7B0754EEE8282A562BEAD5E2ACF09D2BCB9278B5C",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        471.820363882462,
+        153.398413616074,
+        491.015673521489
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        491.015673521489,
+        153.398413616074,
+        556.191443989162
+      ]
+    },
+    {
+      "page": 59,
+      "code": "1.06.04.2.01.0012",
+      "code_evidence_id": "65FDC4C79749C65C94BC0165739DDAB26881C7E5F81DF67EF53B9A8D5995C235",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 60,
+      "code": "1.06.04.2.01.0014",
+      "code_evidence_id": "4E0CE69FEE3FFD3221236C59DBA47603014AD756EA056C97E9272BCDE5F6F70D",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        172.73447378783806,
+        153.398413616074,
+        191.92587690018092
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        191.92587690018092,
+        153.398413616074,
+        293.89070466249
+      ]
+    },
+    {
+      "page": 60,
+      "code": "1.06.04.2.02.0010",
+      "code_evidence_id": "68CAE52FB1CEF2DE9B84756E3058F09DAD100BAC6C9E60164876F9FA95A75207",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        491.015673521489,
+        153.398413616074,
+        510.207076633832
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        510.207076633832,
+        153.398413616074,
+        575.382847101505
+      ]
+    },
+    {
+      "page": 60,
+      "code": "1.06.05.2.02.0004",
+      "code_evidence_id": "52C4458F48C36DCE8ABC0B5F52C759BEAB1A91DC567C3C71F6A9B04719F37275",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 61,
+      "code": "1.06.06.2.01.0005",
+      "code_evidence_id": "E600ED850F75A6AF4C9933C15E01054CF411CCC8F851389377112003D6AA0C00",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 62,
+      "code": "1.06.06.2.02.0001",
+      "code_evidence_id": "A14F58027DDCFC5D6D3174E215185C8AD99A8CAD051675C1ACF852C69845DCBD",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        302.285234731098,
+        153.398413616074,
+        321.480543370502
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        321.480543370502,
+        153.398413616074,
+        386.652408311114
+      ]
+    },
+    {
+      "page": 62,
+      "code": "1.06.06.2.02.0002",
+      "code_evidence_id": "2E936DF333538546208FF2F34D3F36BA8FCE1958BE72FC0385DF46F37BE7F1D2",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        386.652408311114,
+        153.398413616074,
+        405.84771795014103
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        405.84771795014103,
+        153.398413616074,
+        471.02348841781406
+      ]
+    },
+    {
+      "page": 63,
+      "code": "2.07.03.2.01.0001",
+      "code_evidence_id": "CF948577FC835B7DCADF0731A7CD2F4F25ED8FB80AD539A669020D5DE9816339",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        210.32040554749904,
+        153.398413616074,
+        229.51180865984202
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        229.51180865984202,
+        153.398413616074,
+        276.29695700688103
+      ]
+    },
+    {
+      "page": 63,
+      "code": "2.07.03.2.04.0001",
+      "code_evidence_id": "4FAF9BB4FFE2BCB6089C1580B5FA4BE8F91A4541EBEBD9CE1ED8A5CF3CBB8DA0",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        417.441466458524,
+        153.398413616074,
+        436.636775097928
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        436.636775097928,
+        153.398413616074,
+        483.418017917906
+      ]
+    },
+    {
+      "page": 63,
+      "code": "2.07.04.2.01.0004",
+      "code_evidence_id": "608483F6ACFA1AD702D15143B47795B6CBF554A3A2B2CE0851837E6572D9A489",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 64,
+      "code": "2.07.05.2.01.0002",
+      "code_evidence_id": "DEF4F74F9124178E2651C08E26AE47D9810E3CBF43E3CAC90293B45F3E4FD241",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 65,
+      "code": "2.07.05.2.01.0003",
+      "code_evidence_id": "23CD245EDD8C7B6B1DEB792E610E7C7660C964BE8EA5213BD2D34BDA838D2D45",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        163.5391627275211,
+        153.398413616074,
+        182.73056583986397
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        182.73056583986397,
+        153.398413616074,
+        257.10164736785407
+      ]
+    },
+    {
+      "page": 65,
+      "code": "2.07.05.2.02.0001",
+      "code_evidence_id": "5FB9F0AAF1959C373AE9B6C7227509BACE93AA960969510B0FEFB254B4C83C96",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        322.27741883515006,
+        153.398413616074,
+        341.472728474177
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        341.472728474177,
+        153.398413616074,
+        388.253970294532
+      ]
+    },
+    {
+      "page": 65,
+      "code": "2.07.05.2.02.0002",
+      "code_evidence_id": "C82D71FFA530D17C3937636FDE2A7F1C3D22F5BEB180BE70D571953F3A3EF2C8",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        388.253970294532,
+        153.398413616074,
+        407.445374406498
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        407.445374406498,
+        153.398413616074,
+        454.230522753537
+      ]
+    },
+    {
+      "page": 65,
+      "code": "2.07.05.2.02.0003",
+      "code_evidence_id": "69B7F83D657ECF766A46CC52703F8D28933E8ABAB9D813EDCAD13A14F0657FC6",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        454.230522753537,
+        153.398413616074,
+        473.42192586588004
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        473.42192586588004,
+        153.398413616074,
+        520.203168685858
+      ]
+    },
+    {
+      "page": 65,
+      "code": "2.07.05.2.02.0004",
+      "code_evidence_id": "ACFCF48EF9C82EEAE9E330331F2A752CC03FE1448D06AA491F3DCB07FC99E808",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        520.203168685858,
+        153.398413616074,
+        539.398478324885
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        539.398478324885,
+        153.398413616074,
+        586.179721144863
+      ]
+    },
+    {
+      "page": 65,
+      "code": "2.07.05.2.02.0005",
+      "code_evidence_id": "0565AB70A0ACB283A6CC831195A4474FA1F07E1A0E580119DD41285D72F411F8",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        586.179721144863,
+        153.398413616074,
+        605.371124257206
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        605.371124257206,
+        153.398413616074,
+        661.351583664562
+      ]
+    },
+    {
+      "page": 66,
+      "code": "3.32.03.2.01.0001",
+      "code_evidence_id": "9C668D0CE3C3340637F00D73F42411AC86761A251D296D431D031266F1834567",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        219.515716607816,
+        153.398413616074,
+        238.71102524722005
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        238.71102524722005,
+        153.398413616074,
+        303.88679671451604
+      ]
+    },
+    {
+      "page": 66,
+      "code": "3.32.03.2.01.0004",
+      "code_evidence_id": "78CB53313C8EB19E2C94CB5600661D148A839B1009CC6C8BE9949351BA8D55BB",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        303.88679671451604,
+        153.398413616074,
+        323.07819982685896
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        323.07819982685896,
+        153.398413616074,
+        369.859442646837
+      ]
+    },
+    {
+      "page": 66,
+      "code": "1.06.04.2.01.0002",
+      "code_evidence_id": "A282218A19B44BB461607EEF12FF1189C51DF518C5369DD95D62E5C2EEDCB348",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 67,
+      "code": "1.06.04.2.01.0005",
+      "code_evidence_id": "C2D13B37BAE9FD282FBA6A716A7AEDE333C415450606406106E11651AA5A3658",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 68,
+      "code": "1.06.04.2.01.0008",
+      "code_evidence_id": "DB6982ABDF27BFDF5B4FE18C058D4CEFEF0BE2B752C05CE57035665C7156A0A2",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.39061464291699,
+        172.73447378783806,
+        153.398413616074,
+        191.92587690018092
+      ],
+      "continuation_box": [
+        68.39061464291699,
+        191.92587690018092,
+        153.398413616074,
+        257.10164736785407
+      ]
+    },
+    {
+      "page": 81,
+      "code": "1.06.01.2.01.0001",
+      "code_evidence_id": "88E84DE913FAFDCAFAD6AD8E56D2D18C5142C23EA37B19D5E73E967A338C6D43",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 82,
+      "code": "1.06.01.2.01.0003",
+      "code_evidence_id": "E15182ADEA79FED05671FD581393FDF758586F86F520E705AB56C92D9AE1D97F",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 83,
+      "code": "1.06.01.2.01.0005",
+      "code_evidence_id": "C6FCC9FE89CDD1E515B79A4DC9AE1450933A091823FCFF0DCFF8BF57CE83FD41",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 84,
+      "code": "1.06.01.2.01.0006",
+      "code_evidence_id": "9852171870F8D6C7EC2F6B04696941AC2F60E621BB254D092A5BCEBA6831257E",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 84,
+      "code": "1.06.01.2.01.0010",
+      "code_evidence_id": "B0EDFDDD582B53DD3B8AD33B36E26B15D894A1B45E2AF1BBF77CA14A8E0A335B",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 85,
+      "code": "1.06.01.2.02.0001",
+      "code_evidence_id": "BBA2D7CC2AE6C93B636BFD5ED2A1821549596FE97FB2312B626C1CE894F82D33",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 86,
+      "code": "1.06.01.2.02.0004",
+      "code_evidence_id": "211BBAD3EAD8C9DCB68B84AE1452581483390C92154403C8688FB041C7C4C8ED",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 87,
+      "code": "1.06.01.2.03.0001",
+      "code_evidence_id": "0F57624342BA9534D96232AAF1365A3066940FB48253D823F1EB5E847BADFDD7",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 88,
+      "code": "1.06.01.2.03.0005",
+      "code_evidence_id": "01DEB01DA81E8770F4A6B590F299E352866B095E83B5A0BD262D781334650A77",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 90,
+      "code": "1.06.01.2.05.0005",
+      "code_evidence_id": "C6FA166DDD21BEC5DBFAF860D0371E2C1308033D1C203B3DB9FE9651FE17BECE",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 91,
+      "code": "1.06.01.2.06.0001",
+      "code_evidence_id": "CCC2A94BCB5194F231B7FB3502361F01B3FC437EA1E32C638D16ACB18E9CA930",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 92,
+      "code": "1.06.01.2.06.0003",
+      "code_evidence_id": "BAFEB5960A973B7C72236D8595BDE45FE30E351D7DBCD054207D80661B76A61E",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 93,
+      "code": "1.06.01.2.06.0006",
+      "code_evidence_id": "D64564720317C0D04C694EF9BB6FF195F4E64CF151561CB2D9B974AC1626EC88",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 94,
+      "code": "1.06.01.2.06.0010",
+      "code_evidence_id": "F54095CFBA24C5DE20998C2D6E8ED0D4D4B8610B03AB3D0F50D930A94342DD84",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 95,
+      "code": "1.06.01.2.06.0011",
+      "code_evidence_id": "92CC8A32C1604CFDBE34BA0807AD2526127F6F4AAD857F1A6461CCCA2712926D",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 96,
+      "code": "1.06.01.2.07.0006",
+      "code_evidence_id": "C3DBC3976A9E32CC5E9CA53E4B8D94E2629A102E5C0E1F48BB663B47FCDF6BC5",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 97,
+      "code": "1.06.01.2.08.0001",
+      "code_evidence_id": "CCC6093538197A70D9DED606F3B28951DCF4E5D6A248EC921F3CB7E029467DBD",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 98,
+      "code": "1.06.01.2.08.0004",
+      "code_evidence_id": "6CC72CA5F19FA3EC35969F2FFE8B78AA1945286C9B97D1D61A90DB2E43473184",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 99,
+      "code": "1.06.01.2.09.0001",
+      "code_evidence_id": "A49EB2B683F13B690C8AD642AD0328103A59F1BF68D008AA4342769F92297E81",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 100,
+      "code": "1.06.01.2.09.0002",
+      "code_evidence_id": "735BA4A234A3A4B3D8625E4B85C18DE1EF273B1E279270A1ED5A13F320C60860",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 100,
+      "code": "1.06.01.2.09.0005",
+      "code_evidence_id": "42AB0E9848D86660C08E1FC179DD2C0CE8F8E4916156517907CA239BF927507F",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 101,
+      "code": "1.06.01.2.09.0010",
+      "code_evidence_id": "F2252FE22950B3B92A19CA3C2BBA3DDBE37EF79D5B40AD0353A57522472EE3F6",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 102,
+      "code": "1.06.02.2.03.0004",
+      "code_evidence_id": "6E6EDE5D2F82ECCA0BD763A61D9A6F5AD883D6FE926311EF5938427780147372",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 103,
+      "code": "1.06.02.2.03.0011",
+      "code_evidence_id": "DA44B5140249B6C64778E66148D26AA2471F891BAF4043C087E443524766AFE8",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 103,
+      "code": "1.06.02.2.03.0014",
+      "code_evidence_id": "AFBA75A25BD4A5D8561DEEA2296B23FBD6ACF961624415CD31250CB5813EC580",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 104,
+      "code": "1.06.04.2.01.0003",
+      "code_evidence_id": "6F97D923289CE6CFFC933CB9867B263FFE6207DC5121A430470A0E7535D05627",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 105,
+      "code": "1.06.04.2.01.0006",
+      "code_evidence_id": "9170002AA1C3070C1D2B5B1F68BCECC7B237E6F9081458EF67F5A9FD79EDA0E6",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 105,
+      "code": "1.06.04.2.01.0008",
+      "code_evidence_id": "C1AF19D445FB52263A882A896612847E1839C28873B4A7A0EC1928423DEE131B",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 106,
+      "code": "1.06.04.2.01.0011",
+      "code_evidence_id": "04BBD702099187F9E766D602641D44955184FBD1F1220F7811B2135EB75782D3",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 107,
+      "code": "1.06.04.2.01.0014",
+      "code_evidence_id": "159E7BC04A5C733F8DC0BEC3C3AACE2042F04E04D7A5D2AC182E7279B8B7FB37",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 108,
+      "code": "1.06.04.2.02.0002",
+      "code_evidence_id": "A17484B5A3F7F1D8D1103EF4C377F5A7799059851FE7D5998F665822BE1C4017",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 109,
+      "code": "1.06.04.2.02.0010",
+      "code_evidence_id": "CC62E1E1C3C81BDDC62607842ACD832B9CD9150BD17CECECC7DE2F915C52B39B",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 110,
+      "code": "1.06.05.2.02.0001",
+      "code_evidence_id": "00EDAC37DF2CB64D358ACFAB0660BF49D33948D6DD94EADBAC9931136E438799",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 111,
+      "code": "1.06.05.2.02.0006",
+      "code_evidence_id": "621C76406A968BA08665A2AE539F38FC745047AD7013EC224825D4F4A76BA4D0",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 113,
+      "code": "1.06.06.2.01.0004",
+      "code_evidence_id": "2903BD9397FCE81A3E01361D5003673476BBE8251015B73C27EE79E2F639BA3B",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 115,
+      "code": "1.06.06.2.02.0001",
+      "code_evidence_id": "330FC34A106CC8DD42D0082DF6FC7D14DA145693865ADA75078B8CD23D852DBF",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 115,
+      "code": "1.06.06.2.02.0002",
+      "code_evidence_id": "C3139D5B4B958B1E3A289F064B97CD64A3CA803F1F7985570838F59A2B566A72",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 118,
+      "code": "2.07.03.2.01.0001",
+      "code_evidence_id": "9B79D394DE759E6F0E4FC71297F861495C30D3B0B97E54DC614CF6974585035E",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 120,
+      "code": "2.07.03.2.04.0001",
+      "code_evidence_id": "2E5D85F48F1CFAD8C03CACCB8ED9F3DDD0E3C5FB65CB3363730D35493CBD80BE",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 122,
+      "code": "2.07.04.2.01.0004",
+      "code_evidence_id": "ADCE6AAA279F03D0A700B48AAF259316367A076ABC25B19095FD7D61A21FAD2F",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 124,
+      "code": "2.07.04.2.03.0003",
+      "code_evidence_id": "E107A76EDB5A5742E648086059BA9F45FB53CA8BF9B3A42F42808D58B15C7F26",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 125,
+      "code": "2.07.04.2.04.0003",
+      "code_evidence_id": "A2780E8BF6C5719865B1102161F4E3AA922CF3A3668B961FB6026252945E5C2E",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 126,
+      "code": "2.07.05.2.01.0001",
+      "code_evidence_id": "572D8A9FBBDC7142E5ECB6A43A8066A1726927701F5BAB19C046ECDEEE72369E",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 127,
+      "code": "2.07.05.2.01.0002",
+      "code_evidence_id": "9070D284A833680DB6A174274B72C1B8F46F8428D0BB6F546D88A23D916D34DD",
+      "reason": "INDICATOR_NOT_QUALIFIED",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 127,
+      "code": "2.07.05.2.01.0003",
+      "code_evidence_id": "6B3DF2F28CB4B7FA818CF8CB24B750CE2E3EB62CCF2D6AF96363F1D95A82DF14",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 128,
+      "code": "2.07.05.2.02.0001",
+      "code_evidence_id": "F3D867F1A692B5D6868F5BD8EA1047EFA4CA970AF943E093C26084E1DB972976",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 129,
+      "code": "2.07.05.2.02.0002",
+      "code_evidence_id": "F0C5AE91F9DB678FFE754D291F7E70D537C8C809E801E4490CD76283A32B8666",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 129,
+      "code": "2.07.05.2.02.0003",
+      "code_evidence_id": "1C3B412BB925FAB3E62F49C0413CC6F3B3EE9C0FC8EDBA67A9AD1971FE01894F",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 130,
+      "code": "2.07.05.2.02.0004",
+      "code_evidence_id": "A96C4FBD948B842BD16872B5C8DB5F29452C9B191FE7ED60AAF0BD609734DCCA",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    },
+    {
+      "page": 130,
+      "code": "2.07.05.2.02.0005",
+      "code_evidence_id": "8160BF25B4C88A6D529EDDA991833596D159505B4A0C8272AA3E00B24DCEA872",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 131,
+      "code": "3.32.03.2.01.0001",
+      "code_evidence_id": "0E23C0B5BE6980E2963B8BBD2D856D9100A422F9ED3CE4588C7B3C01242B1B11",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        598.9726903859499,
+        153.398411108911,
+        618.167999025354
+      ],
+      "continuation_box": [
+        68.390613135377,
+        618.167999025354,
+        153.398411108911,
+        738.523446909051
+      ]
+    },
+    {
+      "page": 132,
+      "code": "3.32.03.2.01.0004",
+      "code_evidence_id": "89DC03F7C9FF74F6627F74CAA4F2B34786946E8E8DD92B375270F7EF8B951085",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        125.953240973515,
+        153.398411108911,
+        145.14464408585786
+      ],
+      "continuation_box": [
+        68.390613135377,
+        145.14464408585786,
+        153.398411108911,
+        265.5000919695549
+      ]
+    },
+    {
+      "page": 133,
+      "code": "1.06.04.2.01.0002",
+      "code_evidence_id": "40754C906F43FD1FE1EE04E0A9C56A39D6969EEF371CC47012248FF34C15190D",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 134,
+      "code": "1.06.04.2.01.0005",
+      "code_evidence_id": "2E590EC840D5D359DB6442C93E088CE96F482827640817A7BFADE166F2F5463F",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 136,
+      "code": "1.06.04.2.01.0005",
+      "code_evidence_id": "41576B5636D5260394924B16A139765BA3871A626677CCAFFA96A1FA86A31C45",
+      "reason": "ADJACENT_CODE_CELL_MISSING_OR_OCCUPIED"
+    },
+    {
+      "page": 137,
+      "code": "1.06.04.2.01.0008",
+      "code_evidence_id": "42CFB288E62E51CDFB72B50270F2AB18AE653FF723ACF282F83930761B8D3698",
+      "reason": "TITLE_SPAN_CONTENT_HOLD",
+      "anchor_box": [
+        68.390613135377,
+        375.058666809517,
+        153.398411108911,
+        394.25006992185996
+      ],
+      "continuation_box": [
+        68.390613135377,
+        394.25006992185996,
+        153.398411108911,
+        643.359401284923
+      ]
+    }
+  ],
+  "full_scope_recovery": "PARTIAL",
+  "semantic_accuracy": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "baseline_tuple_preservation": "NOT_VERIFIED"
+}

@@ -1,0 +1,168 @@
+{
+  "technical_commit": "57a122bf7f2a46410d36c281335b0fbb3fd2b6c5",
+  "run_id": 47605822413,
+  "job_id": 145944055436,
+  "conclusion": "failure",
+  "acquisition": {
+    "schema": "PI_DLH_OFFICIAL_ACQUISITION_V1",
+    "reference_script_sha256": "A31370FC909386E1B67CA211823D0701C1977F7A8CB56525A4B8F0272E44302F",
+    "sources": [
+      {
+        "id": "DLH-RENSTRA",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "pages": 124,
+        "page": 101,
+        "expected_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "target_literal": "45",
+        "unit": "Kelompok",
+        "publisher": "Dinas Lingkungan Hidup Kota Yogyakarta",
+        "catalogue": "https://lingkunganhidup.jogjakota.go.id/download/",
+        "http_status": 200,
+        "final_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "redirect_trail": [
+          {
+            "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+            "status": 200
+          }
+        ],
+        "bytes": 5114487,
+        "response_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "content_type": "application/pdf",
+        "state": "ACQUIRED_QUARANTINED",
+        "sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "prior_visual_copy_byte_equivalence": "NOT_ASSERTED",
+        "extraction_scope": "ISOLATED_SELECTED_QUALIFICATION_ONLY"
+      }
+    ],
+    "acquired_count": 1,
+    "rights": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "legal_harmonization": "NOT_ASSESSED",
+    "production_admission": "DENIED"
+  },
+  "receipt": {
+    "schema": "PI_DLH_SELECTED_COORDINATE_QUALIFICATION_V1",
+    "reference_script_sha256": "D3F3B5EB2E6566AE732C5AF5D646432B1AC9CA71A76282D65556AA9CC9ECB10E",
+    "sources": [
+      {
+        "id": "DLH-RENSTRA",
+        "sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "expected_regions": 5,
+        "exact_regions": 0,
+        "checks": [
+          {
+            "id": "code",
+            "page": 101,
+            "preview_box": [
+              92,
+              390,
+              239,
+              437
+            ],
+            "expected": "2.11.11.2.01.0004",
+            "preview_size": [
+              1522,
+              1024
+            ],
+            "native_size": [
+              935.52,
+              609.6
+            ],
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          },
+          {
+            "id": "indicator",
+            "page": 101,
+            "preview_box": [
+              239,
+              437,
+              386,
+              516
+            ],
+            "expected": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat (Kelompok)",
+            "preview_size": [
+              1522,
+              1024
+            ],
+            "native_size": [
+              935.52,
+              609.6
+            ],
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          },
+          {
+            "id": "target",
+            "page": 101,
+            "preview_box": [
+              456,
+              437,
+              518,
+              516
+            ],
+            "expected": "45",
+            "preview_size": [
+              1522,
+              1024
+            ],
+            "native_size": [
+              935.52,
+              609.6
+            ],
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          },
+          {
+            "id": "year_header",
+            "page": 101,
+            "preview_box": [
+              456,
+              163,
+              601,
+              190
+            ],
+            "expected": "2026",
+            "preview_size": [
+              1522,
+              1024
+            ],
+            "native_size": [
+              935.52,
+              609.6
+            ],
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          },
+          {
+            "id": "role_header",
+            "page": 101,
+            "preview_box": [
+              456,
+              190,
+              518,
+              218
+            ],
+            "expected": "TARGET",
+            "preview_size": [
+              1522,
+              1024
+            ],
+            "native_size": [
+              935.52,
+              609.6
+            ],
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          }
+        ],
+        "state": "SELECTED_REGION_QUALIFICATION_ONLY"
+      }
+    ],
+    "automatic_table_reconstruction": "NOT_PERFORMED",
+    "header_continuation_automatic": "NOT_PERFORMED",
+    "numeric_admission": 0,
+    "legal_harmonization": "NOT_ASSESSED",
+    "production_admission": "DENIED"
+  }
+}

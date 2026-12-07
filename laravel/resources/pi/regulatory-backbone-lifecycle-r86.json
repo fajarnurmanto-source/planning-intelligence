@@ -1,6 +1,6 @@
 {
   "schema": "PI_R86_REGULATORY_BACKBONE_SOURCE_V1",
-  "registry_version": "2026-11-18.1",
+  "registry_version": "2026-12-06.annual1",
   "case_id": "YOG-2026-PERSAMPAHAN",
   "jurisdiction_id": "ID-DIY-YOG",
   "planning_year": 2026,
@@ -68,23 +68,81 @@
       "cluster": "PLAN",
       "jurisdiction": "ID",
       "effective_from": "2025-06-23",
-      "planning_years": [2026],
+      "planning_years": [
+        2026
+      ],
       "temporal_confidence": "VERIFIED",
-      "source_url": "https://peraturan.bpk.go.id/Details/321470/permendagri-no-10-tahun-2025",
-      "source_sha256": null,
-      "source_state": "SOURCE_LOCATED_NOT_HASH_PINNED"
+      "source_url": "https://peraturan.bpk.go.id/Download/383215/Permendagri%20Nomor%2010%20Tahun%202025.pdf",
+      "source_sha256": "31CA28DDFA4CA837E8209A6C72F82159FB88AE7F3E82A2A3C83FD23524660274",
+      "source_state": "VERIFIED_SOURCE_BYTES",
+      "metadata_url": "https://peraturan.bpk.go.id/Details/321470/permendagri-no-10-tahun-2025",
+      "source_pages": 133,
+      "issued_on": "2025-06-23",
+      "promulgated_on": "2025-06-23",
+      "retrieved_on": "2026-12-06",
+      "annual_requirements": [
+        {
+          "locator": "Pasal 2 ayat (1) dan (3)",
+          "physical_page": 4,
+          "summary": "RKPD 2026 merujuk RPJMD 2025–2029; penyusunannya simultan dan terkoordinasi, bukan menunggu urutan dokumen yang selalu linear."
+        },
+        {
+          "locator": "Pasal 2 ayat (6)",
+          "physical_page": 5,
+          "summary": "Pengecualian RPJMD 2022–2027 ditujukan kepada Pemerintah Provinsi DIY; jangan otomatis menerapkannya kepada Pemerintah Kota Yogyakarta."
+        },
+        {
+          "locator": "Pasal 3 ayat (1) dan (2)",
+          "physical_page": 5,
+          "summary": "RKPD menjadi pedoman Renja; Renja satu tahun disusun simultan dengan Renstra."
+        },
+        {
+          "locator": "Lampiran — identitas pedoman",
+          "physical_page": 11,
+          "summary": "Lampiran arah kebijakan RKPD 2026 merupakan bagian pedoman ini; rincian kebijakan belum dinilai seluruhnya."
+        }
+      ]
     },
     {
       "id": "REG-PMD14-2026",
       "title": "Permendagri 14 Tahun 2026 tentang Pedoman RKPD Tahun 2027",
       "cluster": "PLAN",
       "jurisdiction": "ID",
-      "effective_from": "2026-06-11",
-      "planning_years": [2027],
+      "effective_from": "2026-06-17",
+      "planning_years": [
+        2027
+      ],
       "temporal_confidence": "VERIFIED",
-      "source_url": "https://peraturan.bpk.go.id/Details/357698/permendagri-no-14-tahun-2026-pedoman-penyusunan-rencana-kerja-pemerintah-daerah",
-      "source_sha256": null,
-      "source_state": "SOURCE_LOCATED_NOT_HASH_PINNED"
+      "source_url": "https://peraturan.bpk.go.id/Download/421769/permendagri_no_14_tahun_2026.pdf",
+      "source_sha256": "6175D5DFDEAFF3BEBBC16D32B1A8B3612624B733459C72647535BF08388778CB",
+      "source_state": "VERIFIED_SOURCE_BYTES",
+      "metadata_url": "https://peraturan.bpk.go.id/Details/357698/permendagri-no-14-tahun-2026-pedoman-penyusunan-rencana-kerja-pemerintah-daerah",
+      "source_pages": 116,
+      "issued_on": "2026-06-11",
+      "promulgated_on": "2026-06-17",
+      "retrieved_on": "2026-12-06",
+      "annual_requirements": [
+        {
+          "locator": "Pasal 2 ayat (1)",
+          "physical_page": 4,
+          "summary": "RKPD 2027 merujuk RPJMD 2025–2029 dan evaluasi RKPD 2025. Ketentuan ini tidak mensyaratkan menunggu evaluasi final RKPD 2026."
+        },
+        {
+          "locator": "Pasal 2 ayat (3)",
+          "physical_page": 5,
+          "summary": "RKPD 2027 menjadi pedoman penyusunan Renja Perangkat Daerah."
+        },
+        {
+          "locator": "Pasal 2 ayat (4)",
+          "physical_page": 5,
+          "summary": "Pengecualian RPJMD 2022–2027 secara eksplisit untuk Pemerintah Provinsi DIY; bukan otomatis untuk kabupaten/kota di wilayah DIY."
+        },
+        {
+          "locator": "Lampiran — identitas pedoman",
+          "physical_page": 15,
+          "summary": "Lampiran arah kebijakan RKPD 2027 terikat peraturan ini; tidak dianggap seluruh substansinya sudah dikaji."
+        }
+      ]
     },
     {
       "id": "REG-PMD14-2025",

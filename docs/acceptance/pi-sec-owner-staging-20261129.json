@@ -1,0 +1,24 @@
+{
+  "schema": "PI_SEC_OWNER_ACCEPTANCE_V1",
+  "qualification_commit": "f4b7573319d01710e8c428a4ff7c75760478db0c",
+  "qualification_run": 46202250749,
+  "qualification_job": 141156869638,
+  "owner_installer_commit": "85a4455ba5c9422a8102d028a97d40e33c154447",
+  "owner_receipt_date": "2026-11-29",
+  "owner_staging": "PASS_REPORTED_BY_OWNER",
+  "composer": "2.8.12",
+  "php": "8.5.12",
+  "package_operations": {
+    "installs": 0,
+    "updates": 4,
+    "removals": 0
+  },
+  "autoload_classes": 8051,
+  "other_vendor_files": "UNCHANGED",
+  "baseline": "UNCHANGED",
+  "fixture_rollback": "3_OF_3_PASS",
+  "owner_cutover_candidate": "a910bf3bccfd555de2bf3cd3d04cb8ae23ad5010",
+  "owner_cutover_acceptance": "PENDING",
+  "runtime_deployment": "NOT_PERFORMED",
+  "operational_acceptance": "PENDING"
+}

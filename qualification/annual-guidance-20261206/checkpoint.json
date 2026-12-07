@@ -1,0 +1,40 @@
+{
+  "starting_head": "ff83c4c7dcf4820a52d1b282ae0ad981b95994f0",
+  "source_commits": [
+    "45ad611d68ae399d5cfca3ab198c6ed774394d47",
+    "39d90d13827ab50f6813c1fb03df7d9d80fe063d"
+  ],
+  "state": "SOURCE_IMPLEMENTED_PARTIAL_ACCEPTANCE",
+  "scope": "Existing R86 composition, exact target-year guidance, selected official provisions and shared search summaries; no second engine/runtime/database",
+  "local": {
+    "regression_tests": 306,
+    "assertions": 2250,
+    "skipped": 1,
+    "frontend_passed": 138
+  },
+  "official_acquisition": "qualification/annual-guidance-20261206/acquisition.json",
+  "reference": "qualification/annual-guidance-20261206/frozen-reference.json",
+  "renderer": "qualification/annual-guidance-20261206/renderer-observation.json",
+  "native": {
+    "initial_run": 47587851708,
+    "state": "CANCELLED_SLOW_REPOSITORY_METADATA_BEFORE_EXTRACTION",
+    "cause": "DNF reached package download only after567.6s",
+    "retry": 47588882397,
+    "status": "IN_PROGRESS_AT_CHECKPOINT",
+    "mitigation": "Publisher-listed Huawei mirror; identical exact package versions and GPG key/checks;420s build cap; fresh hosted receipt namespace"
+  },
+  "browser": {
+    "annual_slice_run": 47587856693,
+    "state": "PASS",
+    "shared_search": "LATEST_SOURCE_DEEP_LINK_CHECK_PENDING"
+  },
+  "limits": [
+    "Only registered RKPD2026/2027 selected provisions; no automatic annual discovery completion",
+    "APBD2027 date/provisions remain REVIEW_REQUIRED;2028 pending, no prior-year substitution",
+    "Shared search only navigation/metadata and selected guidance summaries; private archive full-content incremental index remains OPEN",
+    "No Windows worker, local runtime, owner ACL/DR or production admission"
+  ],
+  "protected49": "UNCHANGED_PATHS_AND_PINS",
+  "owner_mutation": "NONE",
+  "remaining_quota_at_checkpoint": 10
+}

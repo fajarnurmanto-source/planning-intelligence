@@ -17,11 +17,15 @@ final class RegulatoryLifecycleController extends Controller
             'case' => ['sometimes', 'string', 'max:80', 'regex:/\A[A-Z0-9-]+\z/'],
             'jurisdiction' => ['sometimes', 'string', 'max:32', 'regex:/\A[A-Z0-9-]+\z/'],
             'year' => ['sometimes', 'integer', 'between:2000,2100'],
+            'target_year' => ['sometimes', 'integer', 'between:2000,2100'],
             'as_of' => ['sometimes', 'date_format:Y-m-d'],
             'stage' => ['sometimes', 'string', Rule::in(RegulatoryBackboneLifecycle::STAGE_IDS)],
         ]);
         if (isset($filters['year'])) {
             $filters['year'] = (int) $filters['year'];
+        }
+        if (isset($filters['target_year'])) {
+            $filters['target_year'] = (int) $filters['target_year'];
         }
 
         try {

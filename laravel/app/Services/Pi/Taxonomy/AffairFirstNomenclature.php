@@ -39,24 +39,29 @@ final class AffairFirstNomenclature
             throw new RuntimeException('INVALID_CODE_OR_YEAR');
         }
         $data = $this->load();
-        $exact = null;
-        $prefix = null;
+        // Resolve temporal scope before selecting a record. Registry order is
+        // not evidence of precedence or of a legal amendment.
+        $exactRows=[];$prefixRows=[];
         foreach ($data['nomenclature'] as $item) {
-            if ($item['code'] === $code) {
-                $exact = $item;
-                break;
-            }
-            if (str_starts_with($code, $item['code'].'.')
-                && ($prefix === null || strlen($item['code']) > strlen($prefix['code']))) {
-                $prefix = $item;
-            }
+            if ($item['code'] === $code) $exactRows[]=$item;
+            elseif (str_starts_with($code,$item['code'].'.')) $prefixRows[]=$item;
         }
-        $match = $exact ?? $prefix;
-        $status = $exact !== null
-            ? ($exact['year'] !== $year ? 'YEAR_SCOPE_REVIEW_REQUIRED'
-                : ($exact['status'] === 'PREFIX_DERIVED_REVIEW_REQUIRED'
-                    ? 'PREFIX_DERIVED_REVIEW_REQUIRED' : 'EXACT_LOCAL_OBSERVATION'))
-            : ($prefix !== null ? 'PARENT_PREFIX_CANDIDATE' : 'ABSTAIN_UNMAPPED');
+        $pool=$exactRows ?: $prefixRows;
+        $matchType=$exactRows?'EXACT':($prefixRows?'PREFIX':'NONE');
+        $sameYear=array_values(array_filter($pool,static fn($item)=>$item['year']===$year));
+        if ($matchType==='PREFIX' && $sameYear) {
+            $length=max(array_map(static fn($item)=>strlen($item['code']),$sameYear));
+            $sameYear=array_values(array_filter($sameYear,static fn($item)=>strlen($item['code'])===$length));
+        }
+        $sort=static function(array $a,array $b):int {
+            return [$a['year'],$a['version'],$a['code']] <=> [$b['year'],$b['version'],$b['code']];
+        };
+        usort($sameYear,$sort);usort($pool,$sort);
+        $match=count($sameYear)===1?$sameYear[0]:null;
+        $status= !$pool?'ABSTAIN_UNMAPPED':(!$sameYear?'YEAR_SCOPE_REVIEW_REQUIRED':
+            (count($sameYear)>1?'VERSION_SCOPE_REVIEW_REQUIRED':
+            ($matchType==='PREFIX'?'PARENT_PREFIX_CANDIDATE':
+            ($match['status']==='PREFIX_DERIVED_REVIEW_REQUIRED'?'PREFIX_DERIVED_REVIEW_REQUIRED':'EXACT_LOCAL_OBSERVATION'))));
         $sectoral = [];
         if ($match !== null) {
             foreach ($data['sectoral_triggers'] as $trigger) {
@@ -71,11 +76,257 @@ final class AffairFirstNomenclature
         return [
             'schema' => 'PI_AFFAIR_FIRST_CLASSIFICATION_V1',
             'code' => $code, 'document_year' => $year, 'status' => $status,
-            'match_type' => $exact !== null ? 'EXACT' : ($prefix !== null ? 'PREFIX' : 'NONE'),
+            'match_type' => $matchType,
+            'same_year_candidates' => $sameYear,
+            'other_year_observations' => array_values(array_filter($pool,static fn($item)=>$item['year']!==$year)),
             'match' => $match, 'sectoral_discovery_candidates' => $sectoral,
             'national_master_verified' => false, 'authority' => 'NOT_ASSESSED',
             'legal_applicability' => 'NOT_ASSESSED', 'production_admission' => 'DENIED',
         ];
+    }
+
+    /**
+     * Compare observations in the same local registry scope, not legal identities.
+     * A repeated code or label alone cannot establish a continuing program.
+     * Registry observations are not a national master or indicator evidence.
+     */
+    public function comparePeriods(string $sourceCode, int $sourceYear, string $targetCode, int $targetYear, ?string $asOf = null): array
+    {
+        $source = $this->classify($sourceCode, $sourceYear);
+        $target = $this->classify($targetCode, $targetYear);
+        $status = 'ABSTAIN_MISSING_COMPARISON_VERSION';
+        $reason = 'An exact local observation is required for both requested years; a prefix or historical observation is insufficient.';
+        $signals = [];
+        if ($targetYear <= $sourceYear) {
+            $status = 'ABSTAIN_INVALID_FORWARD_PERIOD';
+            $reason = 'The planning target must follow the reference period.';
+        } elseif (in_array('VERSION_SCOPE_REVIEW_REQUIRED', [$source['status'], $target['status']], true)) {
+            $status = 'ABSTAIN_AMBIGUOUS_COMPARISON_VERSION';
+            $reason = 'Multiple observations in a requested year require an explicit source/version decision.';
+        } elseif ($source['status'] === 'EXACT_LOCAL_OBSERVATION' && $target['status'] === 'EXACT_LOCAL_OBSERVATION') {
+            $a = $source['match'];
+            $b = $target['match'];
+            $normalize = static fn(string $v): string => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $v) ?? ''));
+            $signals = [
+                'same_code' => $sourceCode === $targetCode,
+                'same_normalized_label' => $normalize($a['label']) === $normalize($b['label']),
+                'same_affair' => $a['affair_id'] === $b['affair_id'],
+                'same_level' => $a['level'] === $b['level'],
+                'same_parent_code' => ($a['parent_code'] ?? null) === ($b['parent_code'] ?? null),
+                'source_bytes_pinned' => is_string($a['sha256'] ?? null) && preg_match('/\A[a-fA-F0-9]{64}\z/D', $a['sha256']) === 1,
+                'target_bytes_pinned' => is_string($b['sha256'] ?? null) && preg_match('/\A[a-fA-F0-9]{64}\z/D', $b['sha256']) === 1,
+            ];
+            if (!$signals['same_affair'] || !$signals['same_level']) {
+                $status = 'ABSTAIN_STRUCTURAL_SCOPE_DIFFERENCE';
+                $reason = 'Different affairs or hierarchy levels cannot be assumed to represent the same planning object.';
+            } else {
+                $status = 'CANDIDATE_REVIEW_REQUIRED';
+                $reason = 'Local documentary observations exist in both periods. Check substantive scope, official version lineage, jurisdiction, operational indicator definitions and applicable authority before any continuity or equivalence decision.';
+            }
+        }
+        return [
+            'schema' => 'PI_LOCAL_NOMENCLATURE_CONTINUITY_CANDIDATE_V1',
+            'scope' => 'SAME_LOCAL_REGISTRY_ONLY_NOT_NATIONAL_MASTER',
+            'status' => $status,
+            'reference_year' => $sourceYear,
+            'reference_code' => $sourceCode,
+            'comparison_year' => $targetYear,
+            'comparison_code' => $targetCode,
+            'source' => $source,
+            'target' => $target,
+            'signals' => $signals,
+            'planning_document_evidence' => $this->planningEvidence($sourceCode, $sourceYear, $targetCode, $targetYear, $asOf),
+            'cross_document_evidence' => $this->crossDocumentEvidence($sourceCode, $sourceYear, $targetCode, $targetYear, $asOf),
+            'target_plan_evidence' => $this->targetPlanningEvidence($targetCode, $sourceYear, $targetYear, $asOf),
+            'reason' => $reason,
+            'equivalence_asserted' => false,
+            'continuity_asserted' => false,
+            'national_master_verified' => false,
+            'legal_applicability' => 'NOT_ASSESSED',
+            'numeric_comparison' => 'BLOCKED',
+            'production_admission' => 'DENIED',
+        ];
+    }
+
+    /**
+     * A target object can already be present even when the reference code differs.
+     * Return only exact code/year observations, never an official duplicate verdict.
+     */
+    private function targetPlanningEvidence(string $targetCode, int $sourceYear, int $targetYear, ?string $asOf): array
+    {
+        $result = [
+            'status' => 'ABSTAIN_NO_SCOPED_TARGET_OBSERVATION',
+            'target_code' => $targetCode, 'target_year' => $targetYear,
+            'as_of' => $asOf, 'observations' => [],
+            'duplicate_asserted' => false, 'official_adoption_asserted' => false,
+            'numeric_comparison' => 'BLOCKED', 'production_admission' => 'DENIED',
+        ];
+        if ($asOf === null || !$this->validDate($asOf) || $targetYear <= $sourceYear) {
+            return $result;
+        }
+        foreach ($this->load()['planning_observations'] ?? [] as $row) {
+            if ($row['code'] !== $targetCode || $row['observed_on'] > $asOf) {
+                continue;
+            }
+            $periods = array_column($row['periods'], null, 'year');
+            if (!isset($periods[$targetYear])) {
+                continue;
+            }
+            $row['periods'] = [$periods[$targetYear]];
+            $result['observations'][] = $this->scopeSelectedLiteralEvidence($row, $asOf);
+        }
+        if ($result['observations']) {
+            $result['status'] = 'TARGET_PLAN_OBSERVED_REVIEW_REQUIRED';
+        }
+        return $result;
+    }
+
+    /**
+     * A multi-year planning table is evidence of stated intention only.
+     * Never substitute it for an annual nomenclature observation or a realised result.
+     */
+    private function planningEvidence(string $sourceCode, int $sourceYear, string $targetCode, int $targetYear, ?string $asOf): array
+    {
+        $result = [
+            'status' => 'ABSTAIN_NO_SCOPED_PLANNING_OBSERVATION',
+            'as_of' => $asOf,
+            'observations' => [],
+            'actual_results_asserted' => false,
+            'annual_plan_adoption_asserted' => false,
+            'numeric_comparison' => 'BLOCKED',
+        ];
+        if ($asOf === null || !$this->validDate($asOf) || $targetYear <= $sourceYear || $sourceCode !== $targetCode) {
+            return $result;
+        }
+        foreach ($this->load()['planning_observations'] ?? [] as $row) {
+            if ($row['artifact_type'] !== 'RENSTRA' || $row['code'] !== $sourceCode || $row['observed_on'] > $asOf) {
+                continue;
+            }
+            $periods = array_column($row['periods'], null, 'year');
+            if (!isset($periods[$sourceYear], $periods[$targetYear])) {
+                continue;
+            }
+            $row['periods'] = [$periods[$sourceYear], $periods[$targetYear]];
+            $result['observations'][] = $this->scopeSelectedLiteralEvidence($row, $asOf);
+        }
+        if (count($result['observations']) === 1) {
+            $result['status'] = 'PLANNED_CONTINUATION_OBSERVED_REVIEW_REQUIRED';
+        } elseif (count($result['observations']) > 1) {
+            $result['status'] = 'PLANNING_ARTIFACT_VERSION_REVIEW_REQUIRED';
+        }
+        return $result;
+    }
+
+    /**
+     * Compare the literal targets of distinct planning artifacts in the SAME
+     * year and object scope. Stage/definition/adoption remain independent holds.
+     * Never subtract, divide, aggregate, rank or prefer one document's value.
+     */
+    private function crossDocumentEvidence(string $sourceCode, int $sourceYear, string $targetCode, int $targetYear, ?string $asOf): array
+    {
+        $result = ['status'=>'ABSTAIN_NO_SCOPED_ARTIFACT_PAIR','comparisons'=>[],
+            'as_of'=>$asOf,'numeric_comparison'=>'BLOCKED','legal_harmonization'=>'NOT_ASSESSED',
+            'contradiction_asserted'=>false,'operational_equivalence_asserted'=>false,
+            'final_version_asserted'=>false,'actual_results_asserted'=>false,'production_admission'=>'DENIED'];
+        if ($asOf === null || !$this->validDate($asOf) || $targetYear <= $sourceYear) return $result;
+        $rows = $this->load()['planning_observations'] ?? [];
+        $normalize = static fn(string $v): string => mb_strtolower(trim(preg_replace('/\s+/u',' ',$v) ?? ''));
+        foreach ([['REFERENCE',$sourceCode,$sourceYear],['TARGET',$targetCode,$targetYear]] as [$side,$code,$year]) {
+            $byScope=[];
+            foreach ($rows as $row) {
+                if ($row['code'] !== $code || $row['observed_on'] > $asOf) continue;
+                foreach ($row['periods'] as $period) {
+                    if ($period['year'] !== $year) continue;
+                    // Explicit local organization and jurisdiction, not label-only cross-region matching.
+                    $scope=$row['jurisdiction_id'].'|'.$row['organization_label'].'|'.$row['code'];
+                    $byScope[$scope][$row['artifact_type']][]=$row+['selected_period'=>$period];
+                }
+            }
+            foreach ($byScope as $artifacts) {
+                $a=$artifacts['RENSTRA']??[];$b=$artifacts['RENJA']??[];
+                if (!$a || !$b) continue;
+                $pair=['side'=>$side,'year'=>$year,'code'=>$code,'status'=>'ARTIFACT_VERSION_REVIEW_REQUIRED',
+                    'observations'=>array_merge($a,$b),'same_indicator_text'=>null,'same_unit'=>null,
+                    'same_target_literal'=>null,'numeric_comparison'=>'BLOCKED','stage_review_required'=>true];
+                if(count($a)===1&&count($b)===1){
+                    $x=$a[0];$y=$b[0];
+                    $pair['same_indicator_text']=isset($x['indicator_text'],$y['indicator_text']) && $normalize($x['indicator_text'])===$normalize($y['indicator_text']);
+                    $pair['same_unit']=$normalize($x['unit'])===$normalize($y['unit']);
+                    if($x['source_url']===$y['source_url']||!$pair['same_indicator_text']||!$pair['same_unit']||$x['parent_code']!==$y['parent_code']||$x['level']!==$y['level']){
+                        $pair['status']='ARTIFACT_SCOPE_REVIEW_REQUIRED';
+                    }else{
+                        $pair['same_target_literal']=$x['selected_period']['target_literal']===$y['selected_period']['target_literal'];
+                        $pair['status']=$pair['same_target_literal']?'SAME_TARGET_LITERAL_REVIEW_REQUIRED':'TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED';
+                    }
+                }
+                // Return only the selected period for every document. Do not
+                // accidentally display another year's target as the comparator.
+                foreach($pair['observations'] as &$observation) {
+                    $observation['periods']=[$observation['selected_period']];
+                    $observation=$this->scopeSelectedLiteralEvidence($observation,$asOf);
+                }
+                unset($observation);
+                $result['comparisons'][]=$pair;
+            }
+        }
+        if($result['comparisons'])$result['status']='SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED';
+        return $result;
+    }
+
+    /** Preserve the legacy visual observation; independently qualified literal
+     * evidence is scoped to the requested periods, not the whole document. */
+    private function scopeSelectedLiteralEvidence(array $row,string $asOf):array
+    {
+        $e=$row['selected_literal_evidence']??null;
+        unset($row['selected_literal_evidence']);
+        if($e===null||$e['observed_on']>$asOf)return $row;
+        $years=array_column($row['periods'],'year');
+        $e['periods']=array_values(array_filter($e['periods'],static fn($p)=>in_array($p['year'],$years,true)));
+        if($e['periods'])$row['selected_literal_evidence']=$e;
+        return $row;
+    }
+
+    private function assertSelectedLiteralEvidence(array $row):void
+    {
+        if(!array_key_exists('selected_literal_evidence',$row))return;
+        $e=$row['selected_literal_evidence'];
+        if(!is_array($e)||($e['schema']??null)!=='PI_SELECTED_LITERAL_EVIDENCE_V1'
+            ||($e['state']??null)!=='INDEPENDENT_SELECTED_SCOPE_MATCH'
+            ||!is_string($e['source_sha256']??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$e['source_sha256'])
+            ||($e['source_url']??null)!==$row['source_url']
+            ||($e['code']??null)!==$row['code']||($e['unit']??null)!==$row['unit']
+            ||($e['indicator_text']??null)!==$row['indicator_text']
+            ||($e['document_stage']??null)!==$row['artifact_stage']
+            ||($e['source_policy']??null)!=='PUBLIC_OFFICIAL_INTERNAL_USE'
+            ||!is_string($e['observed_on']??null)||!$this->validDate($e['observed_on'])||$e['observed_on']<$row['observed_on']
+            ||!is_int($e['page']??null)||$e['page']<1||$e['page']>10000
+            ||!is_string($e['archive_bundle_id']??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$e['archive_bundle_id'])
+            ||!is_string($e['qualification_receipt']??null)||!preg_match('~\Aqualification/[a-z0-9-]+/[a-z0-9-]+\.json\z~D',$e['qualification_receipt'])
+            ||($e['numeric_admission']??null)!==0||($e['production_admission']??null)!=='DENIED'
+            ||!is_array($e['periods']??null)||!array_is_list($e['periods'])||!$e['periods'])
+            throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_SCOPE_HOLD');
+        foreach(['fresh_run','replay_run','archive_run'] as $key)
+            if(!is_int($e[$key]??null)||$e[$key]<1)throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_SCOPE_HOLD');
+        $periods=array_column($row['periods'],null,'year');$seen=[];
+        foreach($e['periods'] as $p){
+            $y=$p['year']??null;
+            if(!is_int($y)||isset($seen[$y])||!isset($periods[$y])
+                ||($p['target_literal']??null)!==$periods[$y]['target_literal']
+                ||!is_array($p['value_word_ids']??null)||!array_is_list($p['value_word_ids'])||!$p['value_word_ids']
+                ||count($p['value_word_ids'])>128)
+                throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_PERIOD_HOLD');
+            foreach(['anchor_row','value_row','column'] as $key)
+                if(!is_int($p[$key]??null)||$p[$key]<0)throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_PERIOD_HOLD');
+            foreach($p['value_word_ids'] as $id)
+                if(!is_string($id)||!preg_match('/\A[A-F0-9]{64}\z/D',$id))throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_PERIOD_HOLD');
+            $seen[$y]=true;
+        }
+    }
+
+    private function validDate(string $value): bool
+    {
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        return $date !== false && $date->format('Y-m-d') === $value;
     }
 
     /**
@@ -159,10 +410,60 @@ final class AffairFirstNomenclature
             if (! isset($ids[$item['affair_id'] ?? '']) || isset($seen[$key])
                 || ! is_int($item['year'] ?? null)
                 || ! is_string($item['code'] ?? null)
+                || ! preg_match('/\A\d{1,2}(?:\.\d{1,4}){1,5}\z/D', $item['code'])
+                || ! is_string($item['label'] ?? null) || trim($item['label']) === ''
+                || ! is_string($item['version'] ?? null) || trim($item['version']) === ''
+                || ! is_string($item['level'] ?? null) || trim($item['level']) === ''
+                || ! is_string($item['locator'] ?? null) || trim($item['locator']) === ''
+                || $item['year'] < 2000 || $item['year'] > 2100
                 || ! $this->safeSource($item['source_url'] ?? null)) {
                 throw new RuntimeException('NOMENCLATURE_ENTRY_INVALID');
             }
             $seen[$key] = true;
+        }
+        $observations = $data['planning_observations'] ?? [];
+        if (!is_array($observations) || !array_is_list($observations)) {
+            throw new RuntimeException('PLANNING_OBSERVATION_SCHEMA_INVALID');
+        }
+        $observationIds = [];
+        foreach ($observations as $row) {
+            if (!is_array($row)) throw new RuntimeException('PLANNING_OBSERVATION_INVALID');
+            foreach (['id','organization_label','document_label','document_version','locator','hierarchy_locator','code','parent_code','label','indicator_label_summary','unit','scope_note'] as $field) {
+                if (!is_string($row[$field] ?? null) || trim($row[$field]) === '') {
+                    throw new RuntimeException('PLANNING_OBSERVATION_FIELD_INVALID');
+                }
+            }
+            if (isset($observationIds[$row['id']])
+                || ($row['jurisdiction_id'] ?? null) !== 'ID-DIY-YOG'
+                || !in_array($row['artifact_type'] ?? null,['RENSTRA','RENJA'],true)
+                || !in_array($row['table_stage'] ?? null,['INDICATIVE_TARGET_TABLE_OBSERVED','RANCANGAN_AWAL_LABEL_OBSERVED'],true)
+                || !is_string($row['indicator_text'] ?? null) || trim($row['indicator_text']) === ''
+                || ($row['artifact_type'] === 'RENJA' && $row['table_stage'] !== 'RANCANGAN_AWAL_LABEL_OBSERVED')
+                || ($row['artifact_type'] === 'RENSTRA' && $row['table_stage'] !== 'INDICATIVE_TARGET_TABLE_OBSERVED')
+                || ($row['artifact_stage'] ?? null) !== 'UNVERIFIED_PUBLIC_COPY'
+                || ($row['indicator_role'] ?? null) !== 'PLANNED_OUTPUT'
+                || ($row['level'] ?? null) !== 'SUB_KEGIATAN'
+                || ($row['evidence_state'] ?? null) !== 'OFFICIAL_PUBLIC_PDF_VISUAL_OBSERVATION_UNPINNED'
+                || ($row['rights'] ?? null) !== 'NOT_ASSESSED'
+                || !array_key_exists('source_sha256',$row) || $row['source_sha256'] !== null
+                || !preg_match('/\A\d{1,2}(?:\.\d{1,4}){1,5}\z/D',$row['code'])
+                || !str_starts_with($row['code'],$row['parent_code'].'.')
+                || !is_string($row['observed_on'] ?? null) || !$this->validDate($row['observed_on'])
+                || !$this->safeSource($row['source_url'] ?? null)
+                || !is_array($row['periods'] ?? null) || !array_is_list($row['periods']) || ($row['artifact_type'] === 'RENSTRA' ? count($row['periods']) < 2 : count($row['periods']) !== 1)) {
+                throw new RuntimeException('PLANNING_OBSERVATION_SCOPE_INVALID');
+            }
+            $observationIds[$row['id']] = true;
+            $years = [];
+            foreach ($row['periods'] as $period) {
+                if (!is_array($period) || !is_int($period['year'] ?? null) || $period['year'] < 2000 || $period['year'] > 2100
+                    || isset($years[$period['year']]) || !is_string($period['target_literal'] ?? null)
+                    || !preg_match('/\A\d+(?:[.,]\d+)?\z/D',$period['target_literal'])) {
+                    throw new RuntimeException('PLANNING_OBSERVATION_PERIOD_INVALID');
+                }
+                $years[$period['year']] = true;
+            }
+            $this->assertSelectedLiteralEvidence($row);
         }
         foreach ($data['sectoral_triggers'] as $trigger) {
             if (! isset($ids[$trigger['affair_id'] ?? ''])) {
@@ -190,7 +491,7 @@ final class AffairFirstNomenclature
             && in_array(strtolower((string) ($parts['host'] ?? '')), [
                 'jdih.kemenkeu.go.id', 'jdih.jogjakota.go.id',
                 'peraturan.bpk.go.id', 'peraturan.go.id', 'www.peraturan.go.id',
-                'bkad.kepriprov.go.id',
+                'bkad.kepriprov.go.id', 'lingkunganhidup.jogjakota.go.id',
             ], true);
     }
 }

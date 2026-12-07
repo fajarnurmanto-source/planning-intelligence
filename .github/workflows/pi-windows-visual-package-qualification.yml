@@ -1,0 +1,95 @@
+name: PI Windows visual package candidate qualification
+on:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-windows-visual-package-qualification.yml'
+      - 'scripts/pi-windows-visual-package-qualification.py'
+      - 'scripts/pi-windows-maintained-renderer-qualification.py'
+      - 'qualification/core-completion-20261205/visual-secure-package/maintained-win64-closure.json.gz'
+      - 'qualification/core-completion-20261205/windows/requirements-win-amd64-py314-candidate.lock'
+      - 'scripts/pi-raster-grid.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-visual-package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.14.7'
+          architecture: x64
+      - name: Isolated wheel and existing grid qualification
+        shell: pwsh
+        run: python -I -B scripts/pi-windows-visual-package-qualification.py
+      - name: Retain bounded native inventory and compatibility receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-windows-visual-package-candidate
+          path: ${{ runner.temp }}/pi-visual-package-candidate.json
+          if-no-files-found: error
+          retention-days: 30
+
+  maintained-renderer:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.14.7'
+          architecture: x64
+      - name: Qualify bundled Windows PHP extensions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $php = (Get-Command php.exe -ErrorAction Stop).Source
+          $ini = & $php -r 'echo php_ini_loaded_file();'
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $ini -PathType Leaf)) { throw 'PI_SEC_PHP_INI_HOLD' }
+          $extDir = Join-Path (Split-Path $php) 'ext'
+          foreach ($ext in @('fileinfo','pdo_sqlite','sqlite3','mbstring','curl','openssl','zip','intl','bcmath')) {
+            & $php -r "exit(extension_loaded('$ext')?0:1);"
+            if ($LASTEXITCODE -ne 0) {
+              if (-not (Test-Path -LiteralPath (Join-Path $extDir "php_$ext.dll") -PathType Leaf)) { throw "PI_SEC_BUNDLED_EXTENSION_HOLD:$ext" }
+              Add-Content -LiteralPath $ini -Value "`nextension=$ext" -Encoding ascii
+              & $php -r "exit(extension_loaded('$ext')?0:2);"
+              if ($LASTEXITCODE -ne 0) { throw "PI_SEC_EXTENSION_ENABLE_HOLD:$ext" }
+            }
+          }
+          & $php -r 'exit(in_array("sqlite",PDO::getAvailableDrivers(),true)?0:3);'
+          if ($LASTEXITCODE -ne 0) { throw 'PI_SEC_SQLITE_DRIVER_HOLD' }
+          Write-Host 'PI_SEC_HOSTED_WINDOWS_PHP_PREFLIGHT=PASS'
+      - name: Parse consolidated owner preflight without executing against owner
+        shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $pwd 'scripts/pi-m02-m05-owner-preflight.ps1'),[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+      - name: Install locked PHP dependencies in disposable checkout
+        shell: pwsh
+        run: |
+          php -v
+          composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify durable exact lock and restore without prior artifact or solver
+        shell: pwsh
+        run: |
+          python -I -B scripts/pi-windows-maintained-renderer-qualification.py --verify-committed-lock
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -I -B scripts/pi-windows-maintained-renderer-qualification.py --restore-committed-lock
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pi-maintained-windows-renderer-receipt
+          path: ${{ runner.temp }}/pi-maintained-renderer-receipt/
+          retention-days: 30
+          if-no-files-found: error

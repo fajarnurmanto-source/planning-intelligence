@@ -1,0 +1,69 @@
+name: PI annual guidance actual official evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/pi-core-w1-document-intelligence]
+    paths:
+      - '.github/workflows/pi-annual-guidance-qualification.yml'
+      - 'qualification/annual-guidance-20261206/**'
+      - 'laravel/app/Services/Pi/Development/RegulatoryBackboneLifecycle.php'
+      - 'laravel/resources/pi/regulatory-backbone-lifecycle-r86.json'
+permissions:
+  contents: read
+jobs:
+  actual-guidance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare locked Laravel dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p laravel/bootstrap/cache laravel/storage/framework/{cache,sessions,views} laravel/storage/logs
+          composer --working-dir=laravel --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - name: Existing secure transport verifies exact pinned official inputs
+        run: php qualification/annual-guidance-20261206/acquire.php
+      - name: Reuse maintained renderer only after acquisition admission
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 openeuler/openeuler:24.03-lts-sp4
+          base=$(docker image inspect --format '{{index .RepoDigests 0}}' openeuler/openeuler:24.03-lts-sp4)
+          [[ "$base" =~ ^openeuler/openeuler@sha256:[a-f0-9]{64}$ ]]
+          # Publisher-listed mirror: same exact NEVRA and GPG checks, bounded build.
+          sed 's|https://repo.openeuler.org|https://repo.huaweicloud.com/openeuler|g' qualification/core-completion-20261205/renderer-evaluation/openEuler.Dockerfile > "$RUNNER_TEMP/pi-policy.Dockerfile"
+          timeout 420s docker build --platform linux/amd64 --build-arg "BASE=$base" -f "$RUNNER_TEMP/pi-policy.Dockerfile" -t pi-annual-guidance:qa qualification/core-completion-20261205/renderer-evaluation
+          echo "PI_POLICY_IMAGE=$(docker image inspect --format '{{.Id}}' pi-annual-guidance:qa)" >> "$GITHUB_ENV"
+      - name: Existing native catalogue uses restricted maintained extractor
+        run: |
+          set -euo pipefail
+          export PI_POLICY_INPUT="$GITHUB_WORKSPACE/qualification/annual-guidance-20261206/input"
+          chmod 755 "$PI_POLICY_INPUT"
+          chmod 444 "$PI_POLICY_INPUT/2026.pdf" "$PI_POLICY_INPUT/2027.pdf"
+          bin="$RUNNER_TEMP/pi-policy-bin"
+          mkdir -p "$bin"
+          cat > "$bin/pdftotext" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          [[ "$PI_POLICY_IMAGE" =~ ^sha256:[a-f0-9]{64}$ ]]
+          exec docker run --rm --pull=never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 64 --memory 512m --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m --mount "type=bind,src=$PI_POLICY_INPUT,dst=$PI_POLICY_INPUT,readonly" "$PI_POLICY_IMAGE" pdftotext "$@"
+          SH
+          chmod 755 "$bin/pdftotext"
+          export PATH="$bin:$PATH"
+          php -d memory_limit=768M qualification/annual-guidance-20261206/qualify.php
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pi-annual-guidance-actual-evidence
+          path: |
+            qualification/annual-guidance-20261206/hosted-acquisition.json
+            qualification/annual-guidance-20261206/native-receipt.json

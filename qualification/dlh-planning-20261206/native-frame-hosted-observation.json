@@ -1,0 +1,100 @@
+{
+  "technical_commit": "debfbccbf722b7514a2f4a3f27c4cd51e1a4f418",
+  "run_id": 47606378060,
+  "job_id": 145945798059,
+  "conclusion": "success",
+  "acquisition": {
+    "schema": "PI_DLH_OFFICIAL_ACQUISITION_V1",
+    "reference_script_sha256": "0F18622B424F2E1F0C207983EC92EADA5C8D274F5AAF05073FD86AC22B9E1E1B",
+    "sources": [
+      {
+        "id": "DLH-RENSTRA",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "pages": 124,
+        "page": 101,
+        "expected_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "target_literal": "45",
+        "unit": "Kelompok",
+        "publisher": "Dinas Lingkungan Hidup Kota Yogyakarta",
+        "catalogue": "https://lingkunganhidup.jogjakota.go.id/download/",
+        "http_status": 200,
+        "final_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "redirect_trail": [
+          {
+            "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+            "status": 200
+          }
+        ],
+        "bytes": 5114487,
+        "response_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "content_type": "application/pdf",
+        "state": "ACQUIRED_QUARANTINED",
+        "sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "prior_visual_copy_byte_equivalence": "NOT_ASSERTED",
+        "extraction_scope": "ISOLATED_SELECTED_QUALIFICATION_ONLY",
+        "internal_use_policy": "PUBLIC_OFFICIAL_INTERNAL_USE",
+        "manual_rights_review_required_for_internal_use": false,
+        "policy_scope": "EXACT_OBSERVED_OFFICIAL_DLH_PUBLISHER_DOCUMENT_ONLY"
+      }
+    ],
+    "acquired_count": 1,
+    "rights": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "legal_harmonization": "NOT_ASSESSED",
+    "production_admission": "DENIED"
+  },
+  "receipt": {
+    "schema": "PI_DLH_NATIVE_FRAME_AND_VECTOR_DIAGNOSTIC_V1",
+    "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+    "page": 101,
+    "render": {
+      "size": [
+        1600,
+        1043
+      ],
+      "sha256": "77FB834241951D9DF4750380C750F72D2CF0EEA9AD5EB561197017391C757929",
+      "box_receipt_sha256": "2BA31DAC23D10E2756F17A834072471DCDDCD0FAD658EDD930741C79820C3AB6"
+    },
+    "native": {
+      "size": [
+        935.52,
+        609.6
+      ],
+      "state": "GEOMETRY_CANDIDATE",
+      "word_count": 283,
+      "aspect_delta": 0.0006092359260458924,
+      "frame_state": "NATIVE_RENDER_ASPECT_MATCH"
+    },
+    "vector": {
+      "state": "HOLD",
+      "rectangles": 0,
+      "attempts": [
+        {
+          "method": "NATIVE_PATH_POPPLER",
+          "state": "HOLD"
+        }
+      ]
+    },
+    "existing_table": {
+      "state": "HOLD",
+      "reason": "VECTOR_NOT_QUALIFIED",
+      "mapped_words": 0,
+      "held_words": 283
+    },
+    "internal_use_policy": "PUBLIC_OFFICIAL_INTERNAL_USE",
+    "target_cell_verified": false,
+    "automatic_table_reconstruction": "NOT_PROVEN",
+    "numeric_admission": 0,
+    "legal_harmonization": "NOT_ASSESSED",
+    "production_admission": "DENIED"
+  },
+  "artifacts": [
+    {
+      "id": 15969033331,
+      "name": "pi-dlh-planning-receipts",
+      "expired": false,
+      "expires_at": "2027-03-06T04:04:27Z",
+      "size_in_bytes": 203280
+    }
+  ]
+}

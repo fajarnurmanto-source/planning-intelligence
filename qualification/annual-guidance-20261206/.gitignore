@@ -1,0 +1,4 @@
+input/
+catalogues/
+*.log
+backend-focused.json

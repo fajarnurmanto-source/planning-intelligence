@@ -1,0 +1,132 @@
+{
+  "schema": "PI_RETAINED_SCAN_RENEWAL_AND_RETRY_OBSERVATION_V1",
+  "date": "2026-12-06",
+  "starting_head": "3d2a66d237b67f0bfacfe445be8d011743a3654d",
+  "functional_head": "bcd0800827b7471ffccf60476aaed8b3723eaecc",
+  "renewal": {
+    "run": 47646665980,
+    "head": "1b95bf6ac5f5576ac1a2bccf698cea4a1628849d",
+    "state": "PASS_BOUNDED_REAL_NATIVE_WINDOWS",
+    "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf",
+    "source_sha256": "979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84",
+    "physical_pages": 1586,
+    "qualified_bundle": "D3D74F258AF2D5C6DA03535AFDD6370496D814D4655853BF5D17BAE1ACC3FDCF",
+    "scan": {
+      "state": "REAL_CLAMAV_RENEWAL_PRESERVED_QUALIFICATION",
+      "receipt": {
+        "schema": "PI_RETAINED_SCAN_STATUS_V1",
+        "qualification_anchor": "D3D74F258AF2D5C6DA03535AFDD6370496D814D4655853BF5D17BAE1ACC3FDCF",
+        "source_sha256": "979E6721F21F1DBA7D393B2BA699A3ABC5FE8A434376168B405457C6B5570E84",
+        "predecessor_sha256": "C0700D5058DF69F242A707AD2213D7D44E8F37067772B9C4C62625F4821E697C",
+        "effective_observed_at": "2026-12-06T12:02:24+00:00",
+        "records": [
+          {
+            "file": "00001-C0700D5058DF69F242A707AD2213D7D44E8F37067772B9C4C62625F4821E697C.json",
+            "sha256": "C0700D5058DF69F242A707AD2213D7D44E8F37067772B9C4C62625F4821E697C",
+            "bytes": 918,
+            "observed_at": "2026-12-06T12:02:24+00:00"
+          }
+        ],
+        "original_qualification_preserved": true,
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "recent_scan_action": "RECENT_SCAN_REUSED_NO_EXECUTION",
+      "native_reparsed": false,
+      "original_timestamp_mutated": false,
+      "stale_schedule_simulation": "SEPARATE_POSIX_FEATURE_CONTROL"
+    },
+    "native_windows": [
+      [
+        21,
+        40
+      ],
+      [
+        41,
+        60
+      ]
+    ],
+    "native_window_backup_restore": "MATCH_ALL_RETAINED_WINDOWS_AND_ORIGINAL",
+    "native_window_backup_idempotence": "PASS",
+    "sparse_scope": "NOT_REACHED_NATIVE_PREFIX_ONLY",
+    "full_document_visual_reading": "NOT_QUALIFIED"
+  },
+  "regression": {
+    "run": 47647585607,
+    "state": "SUCCESS",
+    "linux": {
+      "tests": 365,
+      "assertions": 2742,
+      "notices": 2
+    },
+    "windows": {
+      "tests": 365,
+      "assertions": 2702,
+      "notices": 2,
+      "skipped": 2
+    },
+    "frontend": 144
+  },
+  "durable_retry": {
+    "store": "PRIVATE_ARCHIVE_JSON_HASH_ENVELOPE_AND_PROCESS_FLOCK",
+    "legacy_migration": "ONE_WAY_IMPORT_NO_DUAL_WRITE",
+    "controls": "CACHE_EVICTION_SERVICE_OBJECT_RECONSTRUCTION_COOLDOWN_EXHAUSTION_CHECKSUM_AND_STATUS_INJECTION_PASS",
+    "real_worker_run": 47647438761,
+    "limitations": [
+      "Per-document logical copy includes immutable document/native/scan evidence, not all operational retry files; whole-private-namespace independent recovery remains an owner acceptance gate.",
+      "Power-loss recovery, broad multi-document recurrence/fairness and archive scale are not newly qualified."
+    ],
+    "real_worker_state": "SUCCESS_BOUNDED_NATIVE_PREFIX_SCOPE",
+    "independent_process_kill_restart": "NOT_RUN_THIS_SLICE",
+    "power_loss_recovery": "NOT_ASSESSED"
+  },
+  "source_scope": 50,
+  "owner_runtime": "NOT_MUTATED_8820_LAST_OBSERVED_PID14052",
+  "milestones_closed": [],
+  "legal_harmonization": "NOT_ASSESSED",
+  "numeric_comparison": "BLOCKED",
+  "production_admission": "DENIED",
+  "real_durable_retry": {
+    "run": 47647438761,
+    "head": "c3b258712f48c035056a3f61c48e83ce40b33ed0",
+    "state": "PASS_BOUNDED_REAL_NATIVE_WINDOWS",
+    "source_sha256": "979e6721f21f1dba7d393b2ba699a3abc5fe8a434376168b405457c6b5570e84",
+    "durable_retry": "LEGACY_IMPORT_CACHE_EVICTION_PRESERVED_ATTEMPT_BUDGET",
+    "controlled_interruption": "CONTROLLED_INTERRUPTION_COOLDOWN_AND_RESUME_PASS",
+    "actual_worker_attempt": 2,
+    "renewal": {
+      "state": "REAL_CLAMAV_RENEWAL_PRESERVED_QUALIFICATION",
+      "receipt": {
+        "schema": "PI_RETAINED_SCAN_STATUS_V1",
+        "qualification_anchor": "9AA7EF635E9C39D029A2F94DD33FF8538D6756FCB74DDF157FA51A23E7644BDF",
+        "source_sha256": "979E6721F21F1DBA7D393B2BA699A3ABC5FE8A434376168B405457C6B5570E84",
+        "predecessor_sha256": "E5D252B8D31D2DA8D7F650566895F8CB48A40BE633D43BC880537427C2468FEC",
+        "effective_observed_at": "2026-12-06T12:10:35+00:00",
+        "records": [
+          {
+            "file": "00001-E5D252B8D31D2DA8D7F650566895F8CB48A40BE633D43BC880537427C2468FEC.json",
+            "sha256": "E5D252B8D31D2DA8D7F650566895F8CB48A40BE633D43BC880537427C2468FEC",
+            "bytes": 918,
+            "observed_at": "2026-12-06T12:10:35+00:00"
+          }
+        ],
+        "original_qualification_preserved": true,
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "recent_scan_action": "RECENT_SCAN_REUSED_NO_EXECUTION",
+      "native_reparsed": false,
+      "original_timestamp_mutated": false,
+      "stale_schedule_simulation": "SEPARATE_POSIX_FEATURE_CONTROL"
+    },
+    "native_window_backup_restore": "MATCH_ALL_RETAINED_WINDOWS_AND_ORIGINAL",
+    "scope": "NOT_REACHED_NATIVE_PREFIX_ONLY"
+  },
+  "owner_preflight_summary": "owner-renewal-preflight-summary-20261206.json",
+  "prior_observation": "scan-renewal-retry-observation-20261206.json",
+  "documentation_checkpoint": {
+    "head": "950281180ef39b3281597819ca012a3140f552b1",
+    "regression": 47648442860,
+    "state": "SUCCESS"
+  }
+}

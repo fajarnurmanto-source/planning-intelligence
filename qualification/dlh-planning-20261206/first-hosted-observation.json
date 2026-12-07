@@ -1,0 +1,126 @@
+{
+  "schema": "PI_DLH_FIRST_HOSTED_QUALIFICATION_RECEIPT_V1",
+  "technical_commit": "e6db5ec6d264d28d36d1cb46894460cce33f2077",
+  "run_id": 47605238383,
+  "job_id": 145942233157,
+  "conclusion": "failure",
+  "acquisition": {
+    "schema": "PI_DLH_OFFICIAL_ACQUISITION_V1",
+    "reference_script_sha256": "464B218D0FEA14E9D65878D56AE78F0271C874327EB0D45A7435F9AC576D6665",
+    "sources": [
+      {
+        "id": "DLH-RENSTRA",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "pages": 124,
+        "page": 101,
+        "target_literal": "45",
+        "unit": "Kelompok",
+        "publisher": "Dinas Lingkungan Hidup Kota Yogyakarta",
+        "catalogue": "https://lingkunganhidup.jogjakota.go.id/download/",
+        "http_status": 200,
+        "final_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "redirect_trail": [
+          {
+            "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+            "status": 200
+          }
+        ],
+        "bytes": 5114487,
+        "response_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "content_type": "application/pdf",
+        "state": "ACQUIRED_QUARANTINED",
+        "sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "prior_visual_copy_byte_equivalence": "NOT_ASSERTED",
+        "extraction_scope": "ISOLATED_SELECTED_QUALIFICATION_ONLY"
+      },
+      {
+        "id": "DLH-RENJA",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+        "pages": 82,
+        "page": 58,
+        "target_literal": "27",
+        "unit": "Kelompok",
+        "publisher": "Dinas Lingkungan Hidup Kota Yogyakarta",
+        "catalogue": "https://lingkunganhidup.jogjakota.go.id/download/",
+        "http_status": 200,
+        "final_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+        "redirect_trail": [
+          {
+            "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+            "status": 200
+          }
+        ],
+        "bytes": 4243547,
+        "response_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "content_type": "application/pdf",
+        "state": "ACQUIRED_QUARANTINED",
+        "sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "prior_visual_copy_byte_equivalence": "NOT_ASSERTED",
+        "extraction_scope": "ISOLATED_SELECTED_QUALIFICATION_ONLY"
+      }
+    ],
+    "acquired_count": 2,
+    "rights": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "legal_harmonization": "NOT_ASSESSED",
+    "production_admission": "DENIED"
+  },
+  "native_lexical": {
+    "schema": "PI_DLH_SELECTED_NATIVE_LEXICAL_V1",
+    "reference_script_sha256": "464B218D0FEA14E9D65878D56AE78F0271C874327EB0D45A7435F9AC576D6665",
+    "sources": [
+      {
+        "id": "DLH-RENSTRA",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "pages": 124,
+        "page": 101,
+        "target_literal": "45",
+        "unit": "Kelompok",
+        "state": "SELECTED_PAGE_LEXICAL_SIGNALS_FOUND",
+        "sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "fragment_count": 8250,
+        "selected_page_records": 71,
+        "selected_page_text_sha256": "77CA165421B06432DCA0BFEC0CE83E9B37AB92D151FB3B473D22E3847A9EF100",
+        "signals": {
+          "code": true,
+          "unit": true,
+          "target_literal_anywhere_on_page": true,
+          "indicator_phrase": true
+        },
+        "row_column_binding": "NOT_PERFORMED",
+        "target_cell_verified": false,
+        "actual_results_asserted": false
+      },
+      {
+        "id": "DLH-RENJA",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+        "pages": 82,
+        "page": 58,
+        "target_literal": "27",
+        "unit": "Kelompok",
+        "state": "SELECTED_PAGE_LEXICAL_HOLD",
+        "sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "fragment_count": 3125,
+        "selected_page_records": 55,
+        "selected_page_text_sha256": "A15A8671BFB76A27E7A1E7DEBD46C7FDD775FEA5D7287F3E0DB8F05391F4259D",
+        "signals": {
+          "code": false,
+          "unit": true,
+          "target_literal_anywhere_on_page": true,
+          "indicator_phrase": false
+        },
+        "row_column_binding": "NOT_PERFORMED",
+        "target_cell_verified": false,
+        "actual_results_asserted": false
+      }
+    ],
+    "selected_lexical_count": 1,
+    "cell_acceptance": "OPEN",
+    "final_document_stage": "NOT_VERIFIED",
+    "rights": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "legal_harmonization": "NOT_ASSESSED",
+    "production_admission": "DENIED"
+  },
+  "raw_pdf_bytes_retained_in_repository": false
+}

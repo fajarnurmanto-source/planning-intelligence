@@ -1,0 +1,5 @@
+# Public source bytes and full prediction artifacts stay in local QA, outside Git distribution.
+*.html
+*-prediction.json
+*-semantic.json
+__pycache__/

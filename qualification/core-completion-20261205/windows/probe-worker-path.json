@@ -1,0 +1,88 @@
+{
+  "schema": "PI_VISUAL_RUNTIME_PROBE_V1",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": {
+    "version": "3.14.7",
+    "executable": {
+      "state": "OBSERVED_ONLY",
+      "path": "C:\\Users\\fajar\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "sha256": "4942B86A6597E5AEE0128DAA00050ED79BC21F6E709A78EB19CBFEB0C2F39AC9"
+    }
+  },
+  "engines": {
+    "tesseract": {
+      "state": "PATH_UNAVAILABLE_HOLD",
+      "binding": "WORKER_PATH"
+    },
+    "pdftoppm": {
+      "state": "AVAILABLE_UNQUALIFIED",
+      "path": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\dependencies\\native\\poppler\\Library\\bin\\pdftoppm.exe",
+      "sha256": "FA183BEC738000A1D9848E1B2799441E0588B40C1A983B17B610B0439411A441",
+      "binding": "WORKER_PATH",
+      "version": [
+        "pdftoppm version 26.11.0"
+      ]
+    },
+    "pdfimages": {
+      "state": "AVAILABLE_UNQUALIFIED",
+      "path": "C:\\Users\\fajar\\AppData\\Local\\Microsoft\\WinGet\\Packages\\oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe\\poppler-26.09.0\\Library\\bin\\pdfimages.exe",
+      "sha256": "BE80837821A99CBFCBB2F3FCF4F81D575993BFD09EA96DB4837067A204A23088",
+      "binding": "WORKER_PATH",
+      "version": [
+        "pdfimages version 26.09.0"
+      ]
+    }
+  },
+  "models": {},
+  "tsv_config": {
+    "state": "FILE_UNAVAILABLE_HOLD"
+  },
+  "adapter_python_selected_on_path": "C:\\Users\\fajar\\AppData\\Local\\Microsoft\\WindowsApps\\python3.EXE",
+  "packages": {
+    "cv2": {
+      "state": "IMPORT_UNAVAILABLE_HOLD",
+      "distribution_version": null
+    },
+    "numpy": {
+      "state": "IMPORT_UNAVAILABLE_HOLD",
+      "distribution_version": null
+    },
+    "PIL": {
+      "version": "12.3.0",
+      "state": "IMPORTED_UNQUALIFIED",
+      "module_file": {
+        "state": "OBSERVED_ONLY",
+        "path": "C:\\Users\\fajar\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\PIL\\__init__.py",
+        "sha256": "3FFFFF8502F4B59CA61D39CCE713D55FFEF046954262FCE1ABAC3E97F3803734"
+      },
+      "distribution_version": "12.3.0"
+    }
+  },
+  "adapters": {
+    "pi-raster-grid.py": {
+      "state": "OBSERVED_ONLY",
+      "path": "C:\\Users\\fajar\\.codex\\worktrees\\pi-core-document-completion\\PI_GITHUB_BRIDGE_20261108\\scripts\\pi-raster-grid.py",
+      "sha256": "579E57E2EC52E2981C5124072A818446C884835C60133140734C9BE622B772DC"
+    },
+    "pi-raster-cell-ocr.py": {
+      "state": "OBSERVED_ONLY",
+      "path": "C:\\Users\\fajar\\.codex\\worktrees\\pi-core-document-completion\\PI_GITHUB_BRIDGE_20261108\\scripts\\pi-raster-cell-ocr.py",
+      "sha256": "3D39EE458BEFFDB3E430BC129B42B3377E1F8D19B0AC36F64C499E9AB3246737"
+    }
+  },
+  "state": "DEPENDENCY_HOLD",
+  "holds": [
+    "tesseract:PATH_UNAVAILABLE_HOLD",
+    "cv2:IMPORT_UNAVAILABLE_HOLD",
+    "numpy:IMPORT_UNAVAILABLE_HOLD",
+    "model:ind",
+    "model:eng",
+    "model:osd",
+    "tesseract:TSV_CONFIG_UNAVAILABLE_HOLD"
+  ],
+  "model_pin_acceptance": "NOT_VERIFIED",
+  "package_security": "NOT_ASSESSED",
+  "scope": "INVOKING_PROCESS_ONLY; NOT_PROTECTED_WORKER_OR_OCR_QUALIFICATION",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

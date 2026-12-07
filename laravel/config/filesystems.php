@@ -32,7 +32,8 @@ return [
 
         'local' => [
             'driver' => 'local',
-            'root' => storage_path('app/private'),
+            // Optional install-time local data folder; never relocate existing files implicitly.
+            'root' => env('PI_LOCAL_STORAGE_ROOT', storage_path('app/private')),
             'serve' => true,
             'throw' => false,
             'report' => false,

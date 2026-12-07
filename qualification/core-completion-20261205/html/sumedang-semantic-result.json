@@ -1,0 +1,33 @@
+{
+    "schema": "PI_STRUCTURED_RELATION_BENCHMARK_V1",
+    "counts": {
+        "exact": 15,
+        "mismatch": 0,
+        "missing": 0,
+        "negative_correct": 3,
+        "negative_false_positive": 0
+    },
+    "unreferenced_predictions": 5860,
+    "scope": "SELECTED_LOCATORS",
+    "reference_kind": "AI_ASSISTED_INDEPENDENT",
+    "source_sha256": "9CF7B24E421E0B4770FE8A6225409DA5CAD0B70178965F7EC1D5B7B99317B285",
+    "exact_rate_on_positive_reference": 1,
+    "complete_scope_pass": false,
+    "reference_authentication": "NOT_PERFORMED",
+    "semantic_accuracy": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "wrong_year_negative": "PASS",
+    "source_drift_negative": "PASS",
+    "selected_source_lexemes": [
+        "70.39",
+        "75.59",
+        "80.20",
+        "85.10",
+        "90.00"
+    ],
+    "full_candidate_relations": 5875,
+    "full_explicit_candidates": 5750,
+    "full_held_relations": 125,
+    "state": "SELECTED_SCOPE_PASS"
+}

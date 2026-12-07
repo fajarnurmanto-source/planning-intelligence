@@ -1,0 +1,289 @@
+{
+  "run_id": 47605449949,
+  "job_id": 145942891128,
+  "technical_commit": "ad824d2c17a1f7c70bdfc2cc4923e8dac9789214",
+  "conclusion": "failure",
+  "receipt": {
+    "schema": "PI_DLH_SELECTED_COORDINATE_QUALIFICATION_V1",
+    "reference_script_sha256": "8CDC36B644BAC14A0EE1C699271FD15B24AC353902323ABB44A87ECE9D808754",
+    "sources": [
+      {
+        "id": "DLH-RENSTRA",
+        "sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "expected_regions": 5,
+        "exact_regions": 0,
+        "checks": [
+          {
+            "id": "code",
+            "page": 101,
+            "preview_box": [
+              92,
+              390,
+              239,
+              437
+            ],
+            "expected": "2.11.11.2.01.0004",
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          },
+          {
+            "id": "indicator",
+            "page": 101,
+            "preview_box": [
+              239,
+              437,
+              386,
+              516
+            ],
+            "expected": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat (Kelompok)",
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          },
+          {
+            "id": "target",
+            "page": 101,
+            "preview_box": [
+              456,
+              437,
+              518,
+              516
+            ],
+            "expected": "45",
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          },
+          {
+            "id": "year_header",
+            "page": 101,
+            "preview_box": [
+              456,
+              163,
+              601,
+              190
+            ],
+            "expected": "2026",
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          },
+          {
+            "id": "role_header",
+            "page": 101,
+            "preview_box": [
+              456,
+              190,
+              518,
+              218
+            ],
+            "expected": "TARGET",
+            "match": false,
+            "state": "PREVIEW_ASPECT_HOLD"
+          }
+        ],
+        "state": "SELECTED_REGION_QUALIFICATION_ONLY"
+      },
+      {
+        "id": "DLH-RENJA",
+        "sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "expected_regions": 9,
+        "exact_regions": 9,
+        "checks": [
+          {
+            "id": "code_1",
+            "page": 58,
+            "preview_box": [
+              86,
+              551,
+              108,
+              575
+            ],
+            "expected": "2",
+            "state": "SELECTED_REGION_MATCH",
+            "match": true,
+            "actual": "2",
+            "word_ids": [
+              "ECA47B21652099A07E53463592F6A8658CEC819A04ACAE3D9BE20397A92D3117"
+            ],
+            "boundary_word_ids": [],
+            "native_page_state": "GEOMETRY_CANDIDATE"
+          },
+          {
+            "id": "code_2",
+            "page": 58,
+            "preview_box": [
+              108,
+              551,
+              136,
+              575
+            ],
+            "expected": "11",
+            "state": "SELECTED_REGION_MATCH",
+            "match": true,
+            "actual": "11",
+            "word_ids": [
+              "C181B350E73AFD3509FB7ECA5E14DCEC6C3B50AA8D996FDE09FBC239BCC44E8C"
+            ],
+            "boundary_word_ids": [],
+            "native_page_state": "GEOMETRY_CANDIDATE"
+          },
+          {
+            "id": "code_3",
+            "page": 58,
+            "preview_box": [
+              136,
+              551,
+              164,
+              575
+            ],
+            "expected": "11",
+            "state": "SELECTED_REGION_MATCH",
+            "match": true,
+            "actual": "11",
+            "word_ids": [
+              "DA7C828AFB4D8BF934BF91ECE069979A01D4AA856544250EA1D743B6F986ACA4"
+            ],
+            "boundary_word_ids": [],
+            "native_page_state": "GEOMETRY_CANDIDATE"
+          },
+          {
+            "id": "code_4",
+            "page": 58,
+            "preview_box": [
+              164,
+              551,
+              198,
+              575
+            ],
+            "expected": "2.01",
+            "state": "SELECTED_REGION_MATCH",
+            "match": true,
+            "actual": "2.01",
+            "word_ids": [
+              "8940F26426C31AC54CAE71E91981D14B01B469A660EDCDD42DF2462DE0B1D961"
+            ],
+            "boundary_word_ids": [],
+            "native_page_state": "GEOMETRY_CANDIDATE"
+          },
+          {
+            "id": "code_5",
+            "page": 58,
+            "preview_box": [
+              198,
+              551,
+              235,
+              575
+            ],
+            "expected": "0004",
+            "state": "SELECTED_REGION_MATCH",
+            "match": true,
+            "actual": "0004",
+            "word_ids": [
+              "226F340E2A79BB49B3E476C443A21A84DFA919D808E37E9C926EC48600AFC60B"
+            ],
+            "boundary_word_ids": [],
+            "native_page_state": "GEOMETRY_CANDIDATE"
+          },
+          {
+            "id": "indicator",
+            "page": 58,
+            "preview_box": [
+              337,
+              575,
+              493,
+              653
+            ],
+            "expected": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+            "state": "SELECTED_REGION_MATCH",
+            "match": true,
+            "actual": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+            "word_ids": [
+              "163ED9604CC0AC5ED4BAD3E339184F0368C922470CBDFE26D23EABBBAB96EE42",
+              "D093BE2B60F18A0AC78BEAD8E6A0B2AF702150CDE8666C36DC059A2BE25140D1",
+              "5D7B959A727791168BB4EBE1050EDCB627D7EAB956DDA4BE5E9822C4C5815FB2",
+              "681A739052FC62A246A96C36765DEF1E50568A7C14AF56A69A8ADE4EC25A5080",
+              "564523A8A53741730F8C4C0A58C61FC9A5E403FB161B660D83B70D3111C45255",
+              "7DDF8B8907961337751C9458AB946A28455AF3699459FDAD4876A088F0A90550",
+              "B2A4743AC5F4153EF981858E012C6DC08CBEF1260C0DC59A6168616DE50361DF",
+              "79469A4E64E4C85E8B5BCD88EC90A8839EEE39FFC1B92D15C28B02529FC267D7",
+              "64C9356B53A8E3D30184D928724702F6A8D5DE351DC6D469AE2BA3C44932B5D0",
+              "A3C2812C57EFD2465D97AB4FDD31C827948F8FD8757FE71B7CE04FF7A68E4733",
+              "5BAA7D7F2215B9340164DC1796C5ED83F7E5E249CE09B55736A2A650227D858E",
+              "F6FE804AF7500AA4AE478F1748BD6427DFA693A7A491412F8CC8201658C91E04",
+              "B32BC698F2F42B18B26CD6A47C7E9DACEF0A7764609D27901023C00BC6159DA9",
+              "E68B18B5DDD3193B46C374034741CA536A87D0E141376DB3E637DE988F56AA9A",
+              "57331367D430800B82E821AC37253B56A193A62BCC25AB97446F0E113A78484C",
+              "09E9EE57B741BA0E5E6FA2FC95FC73D6ADC6673E59D9339014817DBA59AEAB8D",
+              "B8D859AE48EC94627D8BAF570E5776E13D9082085D0CB2F263B0F3E5AFDF3404"
+            ],
+            "boundary_word_ids": [],
+            "native_page_state": "GEOMETRY_CANDIDATE"
+          },
+          {
+            "id": "target",
+            "page": 58,
+            "preview_box": [
+              681,
+              575,
+              750,
+              653
+            ],
+            "expected": "27 Kelompok",
+            "state": "SELECTED_REGION_MATCH",
+            "match": true,
+            "actual": "27 Kelompok",
+            "word_ids": [
+              "A6936CBB903862CBFE94D62B82ED72902204EF6AC339717D21AC65BB24CF29F3",
+              "F5C4454161292CC25AE359332F86653A3174E65BB979D60D8EDC822ADD3DD4B4"
+            ],
+            "boundary_word_ids": [],
+            "native_page_state": "GEOMETRY_CANDIDATE"
+          },
+          {
+            "id": "year_role_header",
+            "page": 50,
+            "preview_box": [
+              681,
+              229,
+              750,
+              282
+            ],
+            "expected": "Target 2026",
+            "state": "SELECTED_REGION_MATCH",
+            "match": true,
+            "actual": "Target 2026",
+            "word_ids": [
+              "1517E303AAEBB79F9D0E73913B1E54BD9271EC399E4A3F93B8E82AA07FCBB6C3",
+              "3E453A36358D35D92A8CD5015E52112447C6FA96A2E8B71737F4E1DBBC7903D4"
+            ],
+            "boundary_word_ids": [],
+            "native_page_state": "GEOMETRY_CANDIDATE"
+          },
+          {
+            "id": "header_number",
+            "page": 50,
+            "preview_box": [
+              681,
+              282,
+              750,
+              308
+            ],
+            "expected": "8",
+            "state": "SELECTED_REGION_MATCH",
+            "match": true,
+            "actual": "8",
+            "word_ids": [
+              "6F879411F9B28CDC684CC50371924F7EA3547BF48B4C314D9F9AE4BBE5435472"
+            ],
+            "boundary_word_ids": [],
+            "native_page_state": "GEOMETRY_CANDIDATE"
+          }
+        ],
+        "state": "SELECTED_REGION_QUALIFICATION_ONLY"
+      }
+    ],
+    "automatic_table_reconstruction": "NOT_PERFORMED",
+    "header_continuation_automatic": "NOT_PERFORMED",
+    "numeric_admission": 0,
+    "legal_harmonization": "NOT_ASSESSED",
+    "production_admission": "DENIED"
+  }
+}

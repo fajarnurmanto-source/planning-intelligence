@@ -1,0 +1,15 @@
+{
+  "source_sha256": "9DE2E83EBFD8DAB9D13E26C19CC6ABCD6CB20BF6ECBC735ECFE10C6DCB8DC31C",
+  "reference_sha256": "434C8A94CEAB64ADAC309BB1262D64F661712047086CB1905183A0A75438111E",
+  "state": "SELECTED_SCOPE_PASS",
+  "counts": {
+    "expected": 173,
+    "exact": 173,
+    "missing": 0,
+    "mismatch": 0
+  },
+  "acquired_records": 8825,
+  "table_holds": [],
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}

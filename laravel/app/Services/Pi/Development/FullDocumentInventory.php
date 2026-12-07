@@ -13,7 +13,7 @@ use Symfony\Component\Process\Process;
  */
 final class FullDocumentInventory
 {
-    public function read(string $file, string $sha, int $expectedPages, ?string $extractor = null, bool $layout = false, ?bool $multilineAmendment = null): array
+    public function read(string $file, string $sha, int $expectedPages, ?string $extractor = null, bool $layout = false, ?bool $multilineAmendment = null, bool $allLines = false): array
     {
         if (!is_file($file) || is_link($file) || !is_readable($file)
             || filesize($file) < 128 || filesize($file) > 80 * 1024 * 1024
@@ -24,19 +24,27 @@ final class FullDocumentInventory
         $native = new NativePdfAnnexIntelligence;
         foreach ($native->extractorCommands($file, $extractor) as $candidate) {
             // Same established executable discovery, bounded Symfony process.
+            $process=null;
             try {
                 $process = new Process($candidate['argv']);
                 $process->setTimeout(180);
-                $body='';
-                $process->run(static function (string $type, string $chunk) use (&$body): void {
-                    if ($type !== Process::OUT) { return; }
+                $body='';$stderrBytes=0;
+                $process->run(static function (string $type, string $chunk) use (&$body,&$stderrBytes,$process): void {
+                    if ($type !== Process::OUT) {
+                        $stderrBytes+=strlen($chunk);$process->clearErrorOutput();
+                        if($stderrBytes>65536)throw new RuntimeException('PI_RDI_STDERR_SIZE_HOLD');
+                        return;
+                    }
                     if (strlen($body)+strlen($chunk)>60_000_000) {
                         throw new RuntimeException('PI_RDI_TEXT_SIZE_HOLD');
                     }
-                    $body.=$chunk;
+                    $body.=$chunk;$process->clearOutput();
                 });
-                if (!$process->isSuccessful()) { continue; }
-                $result = $this->inventory($body, $expectedPages);
+                if (!$process->isSuccessful()) {
+                    if($extractor!==null)throw new RuntimeException('PI_RDI_EXPLICIT_EXTRACTOR_EXIT_HOLD');
+                    continue;
+                }
+                $result = $this->inventory($body, $expectedPages, $allLines);
                 if ($layout) { $result['layout_candidates'] = (new DocumentLayoutReconstructor)->reconstruct($body, $expectedPages); }
                 if ($multilineAmendment !== null) {
                     $result['multiline_fiscal'] = (new MultilineFiscalTableReconstructor)->reconstruct($body, $expectedPages, $multilineAmendment);
@@ -50,13 +58,18 @@ final class FullDocumentInventory
                 return ['source_sha256'=>$sha,'engine'=>$candidate['label']] + $result;
             } catch (\Exception $e) {
                 if ($e->getMessage() === 'PI_RDI_SOURCE_DRIFT') { throw $e; }
-            }
+                if($extractor!==null){
+                    if($e instanceof \Symfony\Component\Process\Exception\ProcessTimedOutException)
+                        throw new RuntimeException('PI_RDI_EXPLICIT_EXTRACTOR_TIMEOUT_HOLD',0,$e);
+                    if(preg_match('/\API_RDI_[A-Z0-9_]+\z/D',$e->getMessage()))throw $e;
+                }
+            }finally{if($process!==null&&$process->isRunning())$process->stop(0.5);}
         }
         throw new RuntimeException('PI_RDI_EXTRACTOR_OR_PAGE_COUNT_HOLD');
     }
 
     /** expectedPages must be independently observed from PDF metadata, not text. */
-    public function inventory(string $text, int $expectedPages): array
+    public function inventory(string $text, int $expectedPages, bool $allLines = false): array
     {
         if ($expectedPages < 1 || $expectedPages > 10000 || strlen($text)>60_000_000
             || !preg_match('//u',$text) || !str_ends_with($text,"\f")) {
@@ -87,11 +100,20 @@ final class FullDocumentInventory
             'TABLE_LAYOUT_SIGNAL'=>'/\S\h{3,}\S\h{3,}\S/u',
         ];
         $zone='UNRESOLVED';
+        $lineTotal=0; $lineBytes=0;
         foreach ($pages as $i=>$page) {
-            $markers=[]; $pageCounts=[]; $hasText=trim($page)!=='';
+            $markers=[]; $lines=[]; $pageCounts=[]; $hasText=trim($page)!==''; $encodingReviewLines=0;
             if (!$hasText) { $blank++; }
             foreach (preg_split('/\r\n|\n|\r/u',$page) as $lineNo=>$line) {
-                if (trim($line)==='') { continue; }
+                $encodingSignals=PdfCoordinateEvidence::encodingSignals($line);
+                if($encodingSignals)$encodingReviewLines++;
+                if ($allLines) {
+                    if (++$lineTotal>25000 || strlen($line)>65536 || ($lineBytes+=strlen($line))>24000000) {
+                        throw new RuntimeException('PI_RDI_FULL_LINE_LIMIT_HOLD');
+                    }
+                    $lines[]=['line'=>$lineNo+1,'text'=>$line,'line_sha256'=>strtoupper(hash('sha256',$line))];
+                }
+                if (trim($line)===''||$encodingSignals) { continue; }
                 foreach ($patterns as $kind=>$regex) {
                     if (!preg_match($regex,$line)) { continue; }
                     // Zone is only a heading signal; not legal or structural scope.
@@ -114,15 +136,17 @@ final class FullDocumentInventory
             if ($hasText && !$markers) { $unclassified++; }
             $records[]=['pdf_page'=>$i+1,'text_bytes'=>strlen($page),
                 'text_sha256'=>strtoupper(hash('sha256',$page)),
-                'native_text_quality'=>['lexical_words'=>$wordCount,'state'=>$sparse?'SPARSE_OR_FRAGMENTED_REQUIRES_VISUAL':'UNVERIFIED_TEXT_AVAILABLE'],
+                'native_text_quality'=>['lexical_words'=>$wordCount,'encoding_review_lines'=>$encodingReviewLines,
+                    'state'=>$sparse?'SPARSE_OR_FRAGMENTED_REQUIRES_VISUAL':'UNVERIFIED_TEXT_AVAILABLE'],
                 'state'=>!$hasText?'NO_TEXT_OCR_OR_VISUAL_REQUIRED':(!$markers?'TEXT_UNCLASSIFIED':'TEXT_WITH_CANDIDATE_MARKERS'),
-                'marker_counts'=>$pageCounts,'markers'=>$markers];
+                'marker_counts'=>$pageCounts,'markers'=>$markers]+($allLines?['lines'=>$lines]:[]);
         }
         return ['schema'=>'PI_RDI_01A_PAGE_INVENTORY_V2','expected_pages'=>$expectedPages,
             'inventoried_pages'=>count($records),'text_pages'=>count($records)-$blank,
             'no_text_pages'=>$blank,'unclassified_text_pages'=>$unclassified,
             'marker_counts'=>$counts,'pages'=>$records,
             'structure_verification'=>'NOT_PERFORMED','table_reconstruction'=>'NOT_PERFORMED',
-            'legal_harmonization'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'legal_harmonization'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED']
+            +($allLines?['line_scope'=>'ALL_NATIVE_TEXT_LINES','line_count'=>$lineTotal]:[]);
     }
 }

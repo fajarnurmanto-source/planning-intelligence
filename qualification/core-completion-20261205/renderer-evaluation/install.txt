@@ -1,0 +1,10 @@
+Collecting opencv_python_headless==4.14.0.94 (from -r qualification/core-completion-20261205/renderer-evaluation/requirements.lock (line 3))
+  Using cached opencv_python_headless-4.14.0.94-cp37-abi3-win_amd64.whl (41.0 MB)
+Collecting numpy==2.5.5 (from -r qualification/core-completion-20261205/renderer-evaluation/requirements.lock (line 4))
+  Using cached numpy-2.5.5-cp314-cp314-win_amd64.whl (12.7 MB)
+Collecting pypdfium2==5.15.2 (from -r qualification/core-completion-20261205/renderer-evaluation/requirements.lock (line 6))
+  Downloading pypdfium2-5.15.2-py3-none-win_amd64.whl (4.2 MB)
+     ---------------------------------------- 4.2/4.2 MB 4.5 MB/s  0:00:01
+Installing collected packages: pypdfium2, opencv_python_headless, numpy
+
+Successfully installed numpy-2.5.5 opencv_python_headless-4.14.0.94 pypdfium2-5.15.2

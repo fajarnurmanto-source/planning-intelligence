@@ -1,0 +1,25 @@
+{
+  "schema": "PI_MAINTAINED_RENDERER_BACKPORT_OBSERVATION_V1",
+  "run": 47535012576,
+  "source": "e008dee7cfe45d5e9d2d685a8e7db00a9f2a3253",
+  "state": "EXACT_SELECTED_SCOPE_PASS",
+  "base": "openeuler/openeuler@sha256:bad05fac907838b8c7f15e08fd253b9df06b8956f91893f6ddde001832477e16",
+  "image": "sha256:25dccbc7b257c8c8eb1dd8b3aee3cf7798894f4ba23fdc95d897ba27c8ced110",
+  "packages": [
+    "poppler-23.12.0-17.oe2403sp4.x86_64",
+    "poppler-utils-23.12.0-17.oe2403sp4.x86_64"
+  ],
+  "signatures": "DNF_GPGCHECK_REQUIRED_PUBLISHER_IMAGE_KEY",
+  "source_sha256": "BA65A1F5700187720A7F0712C1AD072168ED61DD81FA42B091410416C124C3CF",
+  "physical_page": 83,
+  "selected_exact": 6,
+  "expected": 6,
+  "derivative_sha256": "7B8017D585A796377E1FA3863BC40AF253C441A8C72C711DF2BB65E76390D4A6",
+  "scope": "HOSTED_LINUX_RENDERED_DERIVATIVE_EXISTING_OCR_ONLY",
+  "full_security": "NOT_ASSESSED",
+  "local_docker": "CLI_PRESENT_DAEMON_NOT_RUNNING_NO_START_PERFORMED",
+  "local_8820": "LISTENER_NOT_OBSERVED_NO_START",
+  "owner_worker": "NOT_ASSESSED",
+  "production_mutation": "NONE",
+  "production_admission": "DENIED"
+}

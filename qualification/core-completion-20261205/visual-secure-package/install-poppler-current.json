@@ -1,0 +1,20 @@
+{
+    "log_history": [
+        {
+            "level": "error",
+            "location": "D:\\bld\\micromamba_1793024588601\\work\\mamba\\libmamba\\src\\api\\utils.cpp:721:13 bool __cdecl mamba::handle_unsolvable_with_retry(class std::variant<struct mamba::solver::Solution,class mamba::solver::libsolv::UnSolvable> &,const struct mamba::Palette &,bool,bool,bool,unsigned __int64 &,class mamba::solver::libsolv::Database &,const class std::function<void __cdecl(void)> &,const class std::function<void __cdecl(void)> &)",
+            "message": "Could not solve for environment specs\n    The following package could not be installed\n    └─ poppler >=26.12 * does not exist (perhaps a typo or a missing channel).",
+            "source": "libmamba"
+        },
+        {
+            "level": "critical",
+            "location": "D:\\bld\\micromamba_1793024588601\\work\\mamba\\micromamba\\src\\main.cpp:349:9 int __cdecl main(int,char **)",
+            "message": "Could not solve for environment specs",
+            "source": "libmamba"
+        }
+    ],
+    "solver_problems": [
+        "unsupported request"
+    ],
+    "success": false
+}
