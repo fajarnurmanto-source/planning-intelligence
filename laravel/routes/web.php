@@ -44,6 +44,7 @@ Route::prefix('api')->group(function (): void {
         ->middleware('throttle:5,1')->name('auth.login');
 
     Route::middleware(['auth', 'pi.tenant'])->group(function (): void {
+        Route::get('/document-evidence/resources', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'resources'])->middleware('throttle:12,1,document-resources-')->name('pi.document-evidence.resources');
         Route::get('/document-evidence/capacity', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'capacity'])->middleware('throttle:12,1,document-capacity-')->name('pi.document-evidence.capacity');
         Route::post('/document-evidence/retain-official', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'retainOfficial'])->middleware('throttle:3,1,document-archive-')->name('pi.document-evidence.retain-official');
         Route::post('/document-evidence', [\App\Http\Controllers\Api\DocumentEvidenceArchiveController::class,'store'])->middleware('throttle:3,1,document-archive-')->name('pi.document-evidence.store');
