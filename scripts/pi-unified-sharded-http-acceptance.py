@@ -27,6 +27,21 @@ def main():
     doc=ORIGIN+"/api/document-evidence/"+b["bundle_id"]
     r=s.get(doc+"?replay=1",timeout=180);r.raise_for_status();q=r.json();assert q["state"]=="RETAINED_OBSERVATION_REPLAY_MATCH" and q["unified_pdf"]==v
     r=s.get(doc+"/original",timeout=120);r.raise_for_status();assert hashlib.sha256(r.content).hexdigest().upper()==PIN
+    # Verify the actual pathological source observation, not a fabricated grid.
+    bad=json.loads(next((ROOT/"shards").rglob("observations-105.json")).read_text(encoding="utf8"))
+    table=next(p for p in bad["pages"] if p["page"]==112)["blocks"][0]
+    literal=[x["text"] for x in table["cells"] if x["text"].strip()]
+    holds=c.get("table_holds",[])
+    assert c.get("structural_coverage")=="PARTIAL_REVIEW_REQUIRED" and len(holds)==1,holds
+    h=holds[0]
+    assert h["page"]==112 and h["reason"]=="ENGINE_EXCESS_EMPTY_COLUMNS" and h["reported_columns"]==3835 and h["reported_cells"]==7662
+    assert h["literal_cells"]==len(literal)==40
+    held_records=[x for x in b["catalogue"]["records"] if x["kind"]=="pdf_engine_unverified_cell"]
+    assert [x["text"] for x in held_records]==literal
+    assert all(x["metadata"]["page"]==112 and x["metadata"]["structure_state"]=="STRUCTURE_REVIEW_REQUIRED" for x in held_records)
+    assert all(t["locator"]!=h["locator"] for t in c["tables"])
+    assert all(not x["locator"].startswith(h["locator"]+"/") for group in ("planning","fiscal","performance","nomenclature") for x in v["domain"][group])
+    print("PI_SHARDED_STRUCTURE_HOLD="+json.dumps({"page":112,"reported_columns":3835,"literal_cells_preserved":40,"domain_excluded":True}),flush=True)
     gold={"2.11.11.2.01.0004":("45",["1.404.846.250","1.433.420.823","1.469.801.043","1.507.998.813","1.556.381.718"]),"2.11.11.2.01.0008":("1",["24.480.000","24.977.923","25.611.863","26.277.474","27.120.565"]),"2.11.11.2.01.0011":("1",["365.211.500","372.639.902","382.097.503","392.027.603","404.605.487"])}
     expected={(code,2026+j,role,val) for code,(target,pagu) in gold.items() for j in range(5) for role,val in [("TARGET",target),("PAGU",pagu[j])]}
     observed={(x["code"],x["year"],x["role"],x["raw"].replace(" ","")) for x in v["domain"]["planning"] if x["page"]==101}
@@ -37,7 +52,7 @@ def main():
     out=ROOT/"sharded-receipt";out.mkdir()
     (out/"store.json").write_text(json.dumps(b,ensure_ascii=False),encoding="utf8")
     (out/"replay.json").write_text(json.dumps(q,ensure_ascii=False),encoding="utf8")
-    receipt={"state":"PASS","scope":"124 original pages, independently extracted through identical adapter; CI-only retained checkpoint import; authenticated upload and finalization/replay; not sequential single-machine throughput","physical_pages":124,"source_sha256":PIN,"bundle_id":b["bundle_id"],"fragments":b["fragment_count"],"tables":len(c["tables"]),"engines":c["engines"],"selected_page101_matches":len(expected),"domain_counts":{k:len(v["domain"][k]) for k in ("planning","fiscal","performance","nomenclature")},"finalize_and_verify_seconds":round(time.monotonic()-t,2),"advisories":c["resource_advisories"]}
+    receipt={"state":"PASS_WITH_STRUCTURE_REVIEW_REQUIRED","scope":"124 original pages, independently extracted through identical adapter; CI-only retained checkpoint import; authenticated upload and finalization/replay; not sequential single-machine throughput","physical_pages":124,"source_sha256":PIN,"bundle_id":b["bundle_id"],"fragments":b["fragment_count"],"tables":len(c["tables"]),"engines":c["engines"],"selected_page101_matches":len(expected),"domain_counts":{k:len(v["domain"][k]) for k in ("planning","fiscal","performance","nomenclature")},"finalize_and_verify_seconds":round(time.monotonic()-t,2),"advisories":c["resource_advisories"],"table_holds":holds}
     (out/"summary.json").write_text(json.dumps(receipt,indent=2),encoding="utf8")
     print("PI_SHARDED_FULL_ACCEPTANCE="+json.dumps(receipt),flush=True)
 if __name__=="__main__":main()
