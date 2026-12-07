@@ -36,10 +36,18 @@ final class UnifiedPdfJob
         $dir=$this->dir($root,$job);
         if(!is_dir($dir)){
             $reserve(filesize($source));
-            if(!mkdir($dir,0700))throw new RuntimeException('PI_PDF_JOB_CREATE');
-            if(!copy($source,$dir.'/source.pdf'))throw new RuntimeException('PI_PDF_JOB_COPY');
-            if(DIRECTORY_SEPARATOR!=='\\')chmod($dir.'/source.pdf',0600);
-            $this->write($dir,'job.json',['source_sha256'=>$sha,'document_id'=>$id,'physical_pages'=>$pages,'batch_size'=>self::BATCH],$reserve);
+            $stage=$root.DIRECTORY_SEPARATOR.'.pdf-job-stage-'.bin2hex(random_bytes(16));
+            if(!mkdir($stage,0700))throw new RuntimeException('PI_PDF_JOB_CREATE');
+            try{
+                if(!copy($source,$stage.'/source.pdf'))throw new RuntimeException('PI_PDF_JOB_COPY');
+                if(DIRECTORY_SEPARATOR!=='\\')chmod($stage.'/source.pdf',0600);
+                if(strtoupper(hash_file('sha256',$stage.'/source.pdf'))!==$sha)throw new RuntimeException('PI_PDF_JOB_SOURCE');
+                $this->write($stage,'job.json',['source_sha256'=>$sha,'document_id'=>$id,'physical_pages'=>$pages,'batch_size'=>self::BATCH],$reserve);
+                if(!rename($stage,$dir))throw new RuntimeException('PI_PDF_JOB_COMMIT');
+            }finally{
+                // Remove only our own unpublished staging files, never a job or archive.
+                if(is_dir($stage)){foreach(['source.pdf','job.json'] as $name)if(is_file($stage.'/'.$name))unlink($stage.'/'.$name);rmdir($stage);}
+            }
         }
         return $this->state($root,$job);
     }
@@ -119,7 +127,12 @@ final class UnifiedPdfJob
             array_push($all['pages'],...$b['pages']);array_push($all['resource_advisories'],...$b['resource_advisories']);
         }
         $all['resource_advisories']=array_values(array_unique($all['resource_advisories']));
-        $result=$reader->archiveDocument($root,$source,$m['document_id'],$m['source_sha256'],$n,$reserve,'PDF_UNIFIED',[],$all);
+        // Freeze the publication timestamp before publication so a retry
+        // after the archive rename but before complete.json resolves the same ID.
+        if(!is_file($dir.'/finalize.json'))$this->write($dir,'finalize.json',['created_at'=>gmdate('c')],$reserve);
+        $intent=$this->read($dir.'/finalize.json');
+        if(!is_string($intent['created_at']??null))throw new RuntimeException('PI_PDF_JOB_FINALIZATION_INTENT');
+        $result=$reader->archiveDocument($root,$source,$m['document_id'],$m['source_sha256'],$n,$reserve,'PDF_UNIFIED',[],$all,$intent['created_at']);
         $this->write($dir,'complete.json',['bundle_id'=>$result['bundle_id']],$reserve);
         return $result;
     }
