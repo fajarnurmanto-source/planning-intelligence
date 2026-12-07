@@ -2,7 +2,11 @@ name: PI browser local worker progress
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
-    paths: ['.github/workflows/pi-unified-progress-browser.yml']
+    paths:
+      - '.github/workflows/pi-unified-progress-browser.yml'
+      - 'scripts/pi-unified-progress-browser.mjs'
+      - 'scripts/pi-unified-progress-ci-seed.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfWorker.php'
 permissions:
   contents: read
 jobs:
