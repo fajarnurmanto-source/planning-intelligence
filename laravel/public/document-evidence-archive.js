@@ -1,7 +1,8 @@
 /* Existing Evidence workspace; immutable source+catalogue snapshots, no AI. */
 (()=>{'use strict';document.addEventListener('DOMContentLoaded',()=>{const form=document.getElementById('document-evidence-upload');if(!form)return;let busy=false;const state=document.getElementById('document-evidence-state'),out=document.getElementById('document-evidence-result');const key='pi-unified-pdf-job-v1';let pending=null;try{pending=localStorage.getItem(key)}catch{}
 const resume=document.createElement('button');resume.type='button';resume.textContent='Lanjutkan pembacaan PDF tersimpan';resume.hidden=!/^[A-F0-9]{64}$/.test(pending||'');const list=document.createElement('select');list.setAttribute('aria-label','Pilih pekerjaan pembacaan PDF tersimpan');list.hidden=true;form.after(list,resume);
-let inventoryVersion=0;
+let inventoryVersion=0;const jobStates=new Map();const inventoryWarning=document.createElement('p');inventoryWarning.hidden=true;inventoryWarning.setAttribute('role','status');resume.after(inventoryWarning);
+function labelResume(){resume.textContent=jobStates.get(pending)==='COMPLETE'?'Buka hasil PDF tersimpan':'Lanjutkan pembacaan PDF tersimpan';}
 async function refreshJobs(){
  const generation=++inventoryVersion;
  try{
@@ -10,18 +11,18 @@ async function refreshJobs(){
   const b=await r.json();if(generation!==inventoryVersion||busy||b.schema!=='PI_PDF_JOB_INVENTORY_V1'||!Array.isArray(b.jobs))return;
   const jobs=b.jobs.filter(x=>/^[A-F0-9]{64}$/.test(x.job_id||'')&&['PENDING','READY_TO_ARCHIVE','COMPLETE'].includes(x.state));
   const old=pending;
-  list.replaceChildren();
-  for(const j of jobs){const opt=document.createElement('option');opt.value=j.job_id;opt.textContent=j.document_id+' — '+(j.state==='COMPLETE'?'Selesai':j.completed_pages+'/'+j.physical_pages+' halaman');list.append(opt);}
+  list.replaceChildren();jobStates.clear();
+  for(const j of jobs){jobStates.set(j.job_id,j.state);const opt=document.createElement('option');opt.value=j.job_id;opt.textContent=j.document_id+' — '+(j.state==='COMPLETE'?'Selesai':j.completed_pages+'/'+j.physical_pages+' halaman');list.append(opt);}
   if(jobs.length){
    pending=jobs.some(j=>j.job_id===old)?old:jobs[0].job_id;
-   list.value=pending;list.hidden=false;resume.hidden=false;
+   list.value=pending;list.hidden=false;resume.hidden=false;labelResume();
   }else if(!old){list.hidden=true;resume.hidden=true;}
-  if(b.jobs.some(j=>j.state==='UNAVAILABLE')){const p=document.createElement('p');p.textContent='Sebagian checkpoint tidak dapat dibaca. Periksa log PI; dokumen lain tetap dapat diproses.';p.setAttribute('role','status');list.after(p);}
+  inventoryWarning.hidden=!b.jobs.some(j=>j.state==='UNAVAILABLE');inventoryWarning.textContent='Sebagian checkpoint tidak dapat dibaca. Periksa log PI; dokumen lain tetap dapat diproses.';
  }catch{/* Current browser checkpoint remains usable if inventory unavailable. */}
 }
 list.addEventListener('change',()=>{if(!busy&&list.value)remember(list.value);});
 void refreshJobs();
-function remember(id){if(!/^[A-F0-9]{64}$/.test(id||''))throw Error('HOLD');pending=id;try{localStorage.setItem(key,id)}catch{}resume.hidden=false;if([...list.options].some(x=>x.value===id))list.value=id;}
+function remember(id){if(!/^[A-F0-9]{64}$/.test(id||''))throw Error('HOLD');pending=id;try{localStorage.setItem(key,id)}catch{}resume.hidden=false;if([...list.options].some(x=>x.value===id))list.value=id;labelResume();}
 function forget(){pending=null;try{localStorage.removeItem(key)}catch{}resume.hidden=true;}
 async function advance(id,user,initial=null){let b=initial;for(;;){if(b?.schema==='PI_PDF_JOB_V1')state.textContent='Membaca PDF: '+b.completed_pages+' dari '+b.physical_pages+' halaman tersimpan. Jangan tutup halaman bila ingin melanjutkan otomatis.';const r=await fetch('/api/document-evidence/pdf-jobs/'+id,{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','X-CSRF-TOKEN':user.csrf}});b=await r.json();if(!r.ok)throw Error(b.code||'PDF_JOB_RETRY_REQUIRED');if(b.schema==='PI_DOCUMENT_ARCHIVE_RECEIPT_V1'){forget();return b;}if(b.schema!=='PI_PDF_JOB_V1'||b.job_id!==id)throw Error('HOLD');}}
 resume.addEventListener('click',async()=>{if(busy||!pending)return;busy=true;resume.disabled=true;list.disabled=true;inventoryVersion++;form.querySelector('button').disabled=true;out.replaceChildren();try{const user=await window.PIRegulatoryIdentity.session();const r=await fetch('/api/document-evidence/pdf-jobs/'+pending,{credentials:'same-origin',headers:{Accept:'application/json'}});if(!r.ok)throw Error('PDF_JOB_RETRY_REQUIRED');render(await advance(pending,user,await r.json()));}catch{state.textContent='Pembacaan belum selesai. Tekan Lanjutkan pembacaan PDF tersimpan untuk mencoba kembali.';}finally{busy=false;resume.disabled=false;list.disabled=false;void refreshJobs();form.querySelector('button').disabled=false;}});
