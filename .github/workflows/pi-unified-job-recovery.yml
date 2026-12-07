@@ -1,4 +1,4 @@
-name: PI PDF job recovery regression
+name: PI PDF job inventory and recovery regression
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
@@ -31,4 +31,5 @@ jobs:
           php artisan package:discover --ansi
           php -l app/Services/Pi/Development/UnifiedPdfJob.php
           php -l app/Services/Pi/Development/DocumentEvidenceReplay.php
+          node --check public/document-evidence-archive.js
           php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest'
