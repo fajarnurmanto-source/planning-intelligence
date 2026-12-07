@@ -79,7 +79,7 @@ $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
 $tcp=@(Get-NetTCPConnection -ErrorAction Stop | Where-Object {$_.State -eq 'Listen'})
 $php=@(Get-CimInstance Win32_Process -Filter "Name='php.exe' OR Name='php-cgi.exe'" |
-    Select-Object ProcessId,Name,CommandLine)
+    Select-Object ProcessId,ParentProcessId,Name,CommandLine)
 ConvertTo-Json -InputObject @{listeners=@($tcp | Select-Object LocalPort,OwningProcess);processes=$php} -Depth 4 -Compress
 """
     result=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",code],
@@ -127,7 +127,18 @@ ConvertTo-Json -InputObject @{listeners=@($tcp | Select-Object LocalPort,OwningP
         if re.search(r"\bartisan\b|php-cgi|(?:^|\s)-S(?:\s|$)",cmd,re.I):
             project=external_entry(windows_argv(cmd),owner,resolve_project)
             if project is None:
-                rows.append({"pid":pid,"state":"UNATTRIBUTED_PHP_WORKER_HOLD"})
+                ports=sorted({int(x["LocalPort"]) for x in snap["listeners"] if int(x["OwningProcess"])==pid})
+                argv=windows_argv(cmd)
+                declared=[]
+                for index,arg in enumerate(argv):
+                    match=re.fullmatch(r"--port=([0-9]{1,5})",arg)
+                    if match:
+                        declared.append(int(match.group(1)))
+                    elif arg=="--port" and index+1<len(argv) and re.fullmatch(r"[0-9]{1,5}",argv[index+1]):
+                        declared.append(int(argv[index+1]))
+                rows.append({"pid":pid,"parent_pid":int(proc["ParentProcessId"]),
+                             "state":"UNATTRIBUTED_PHP_WORKER_HOLD",
+                             "listener_ports":ports,"declared_artisan_ports":sorted(set(declared))})
             else:
                 rows.append({"pid":pid,"state":"EXTERNAL_LARAVEL_ENTRY_OBSERVED","project":project})
     return {"state":"RUNTIME_STOPPED" if not any(x["state"].endswith("_HOLD") for x in rows)
