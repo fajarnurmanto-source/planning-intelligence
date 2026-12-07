@@ -1,0 +1,53 @@
+{
+  "schema": "PI_UNIFIED_SIX_WORKSPACE_CHECKPOINT_V1",
+  "source": "3eb21f8ebc4e9a0f9861c579a39411abf41b1378",
+  "prior": "3d612c57bdab13a8af13a0cdeb27fd651cd1a3d1",
+  "run": 47822075611,
+  "job": 146638850733,
+  "conclusion": "success",
+  "tests": 41,
+  "assertions": 559,
+  "skipped": 1,
+  "views": [
+    {
+      "case": "planning",
+      "views": 6,
+      "performance_count": 0,
+      "comparison": "NOT_INFERRED"
+    },
+    {
+      "case": "fiscal",
+      "views": 6,
+      "performance_count": 0,
+      "comparison": "NOT_INFERRED"
+    },
+    {
+      "case": "amendment",
+      "views": 6,
+      "performance_count": 0,
+      "comparison": "NOT_INFERRED"
+    },
+    {
+      "case": "scan",
+      "views": 6,
+      "performance_count": 6,
+      "comparison": "NOT_INFERRED"
+    }
+  ],
+  "full_job": {
+    "id": 146621465443,
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "implemented": [
+    "Shared authenticated archive workspace API with six evidence perspectives",
+    "Existing PI Superior page has document evidence panel, selectable six views; upload receipt links to it",
+    "Original evidence locators retained; no verified cross-domain binding inferred"
+  ],
+  "limitations": [
+    "Actual browser of new evidence panel not yet tested",
+    "Six API perspectives, not six independently integrated specialized application workflows",
+    "Full Renstra job not declared accepted without complete receipt",
+    "No owner Windows changes; M02-M05 acceptance remains open"
+  ]
+}
