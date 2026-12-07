@@ -41,6 +41,12 @@ def main():
     assert all(x["metadata"]["page"]==112 and x["metadata"]["structure_state"]=="STRUCTURE_REVIEW_REQUIRED" for x in held_records)
     assert all(t["locator"]!=h["locator"] for t in c["tables"])
     assert all(not x["locator"].startswith(h["locator"]+"/") for group in ("planning","fiscal","performance","nomenclature") for x in v["domain"][group])
+    for workspace in ("regulatory","planning","fiscal","control","evaluation","superior"):
+        r=s.get(ORIGIN+"/api/document-evidence/workspace",params={"bundle":b["bundle_id"],"workspace":workspace},timeout=60)
+        r.raise_for_status();w=r.json()
+        assert w["bundle_id"]==b["bundle_id"] and w["table_holds"]==holds and w["structural_coverage"]=="PARTIAL_REVIEW_REQUIRED"
+        assert w["numeric_admission"]==0 and w["production_admission"]=="DENIED"
+    print("PI_STRUCTURE_HOLD_WORKSPACES=6",flush=True)
     print("PI_SHARDED_STRUCTURE_HOLD="+json.dumps({"page":112,"reported_columns":3835,"literal_cells_preserved":40,"domain_excluded":True}),flush=True)
     gold={"2.11.11.2.01.0004":("45",["1.404.846.250","1.433.420.823","1.469.801.043","1.507.998.813","1.556.381.718"]),"2.11.11.2.01.0008":("1",["24.480.000","24.977.923","25.611.863","26.277.474","27.120.565"]),"2.11.11.2.01.0011":("1",["365.211.500","372.639.902","382.097.503","392.027.603","404.605.487"])}
     expected={(code,2026+j,role,val) for code,(target,pagu) in gold.items() for j in range(5) for role,val in [("TARGET",target),("PAGU",pagu[j])]}
