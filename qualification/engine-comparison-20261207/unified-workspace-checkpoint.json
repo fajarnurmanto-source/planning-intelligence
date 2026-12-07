@@ -1,0 +1,58 @@
+{
+  "schema": "PI_UNIFIED_WORKSPACE_CHECKPOINT_V1",
+  "source": "855d3d1d7d2d6567429559d32f5de997c7bf1c48",
+  "prior": "56c0cfc480aee5d97eb08ee6a3fc2f64f6704537",
+  "workspace_run": 47820842998,
+  "workspace_job": 146634630227,
+  "tests": 41,
+  "assertions": 423,
+  "skipped": 1,
+  "conclusion": "success",
+  "receipts": [
+    {
+      "case": "planning",
+      "archive_domain_version": 1,
+      "current_interpretation": 2,
+      "bundle_reconstructed_from_actual_receipt": true,
+      "original_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "source_unchanged": true,
+      "candidate_count": 30
+    },
+    {
+      "case": "fiscal",
+      "archive_domain_version": 1,
+      "current_interpretation": 2,
+      "bundle_reconstructed_from_actual_receipt": true,
+      "original_sha256": "32C9CAD02B2AE49DCE72DBF851C59C2E97451410D1731303885F7BE835B064D9",
+      "source_unchanged": true,
+      "candidate_count": 19
+    },
+    {
+      "case": "amendment",
+      "archive_domain_version": 1,
+      "current_interpretation": 2,
+      "bundle_reconstructed_from_actual_receipt": true,
+      "original_sha256": "CCAA8C1B169EA7188DA37D0322E27BA59944F33FC3C2D2068003B23CADE5536E",
+      "source_unchanged": true,
+      "candidate_count": 22
+    }
+  ],
+  "full_job": {
+    "id": 146621465443,
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "decisions": [
+    "Preserve domain interpreter versions 1 and 2; explicit version2 for new archive; legacy version inferred by matching retained derivation hash only",
+    "Planning and Fiscal existing endpoints accept selected verified same-tenant bundle; legacy responses unchanged when no bundle requested",
+    "Workspace reads current domain interpretation without source/model rerun or rewriting archive",
+    "Real test reconstructs disposable manifests from actual earlier HTTP receipts and verifies original source bytes; not owner archive or exact original bundle identity"
+  ],
+  "limits": [
+    "Only API consumers, specialized UI not integrated",
+    "Regulatory/Development Control/Evaluation/PI Superior end-to-end still open",
+    "No actual Windows deployment",
+    "Full document acceptance not inferred from running workflow",
+    "Do not claim legal or numeric admission"
+  ]
+}
