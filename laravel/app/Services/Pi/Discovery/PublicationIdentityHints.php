@@ -13,13 +13,21 @@ final class PublicationIdentityHints
     public function fromCatalogue(array $catalogue,string $expectedSha):array
     {
         $sha=strtoupper($expectedSha);
-        if(!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||($catalogue['source_sha256']??null)!==$sha||($catalogue['format']??null)!=='pdf'||!in_array($catalogue['coverage']['scope']??null,['ALL_NATIVE_TEXT_LINES','NATIVE_PREFIX_PAGE_SAMPLE'],true))throw new \RuntimeException('IDENTITY_CATALOGUE_HOLD');
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||($catalogue['source_sha256']??null)!==$sha||($catalogue['format']??null)!=='pdf'||!in_array($catalogue['coverage']['scope']??null,['ALL_NATIVE_TEXT_LINES','NATIVE_PREFIX_PAGE_SAMPLE','UNIFIED_PDF_ENGINE'],true))throw new \RuntimeException('IDENTITY_CATALOGUE_HOLD');
         // Existing search validates fragment hashes, IDs and locator uniqueness, including nonmatches.
         (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->search($catalogue,'nomor',1);
         $pages=[];$locators=[];
+        $unified=($catalogue['coverage']['scope']??null)==='UNIFIED_PDF_ENGINE';
         foreach($catalogue['records'] as $r){
-            if(($r['kind']??null)!=='pdf_native_text_line'||!preg_match('~\Apdf#page=([1-9]\d*)/line=([1-9]\d*)\z~D',$r['locator'],$m))throw new \RuntimeException('IDENTITY_LOCATOR_HOLD');
-            if(($r['metadata']['page_quality']??null)!=='UNVERIFIED_TEXT_AVAILABLE')continue;
+            if($unified&&($r['kind']??null)==='pdf_engine_table_row')continue;
+            if($unified){
+                if(($r['kind']??null)!=='pdf_engine_text'||!preg_match('~\Apdf#page=([1-9]\d*)/block=([1-9]\d*)\z~D',$r['locator'],$m)
+                    ||($r['metadata']['page']??null)!==(int)$m[1])throw new \RuntimeException('IDENTITY_LOCATOR_HOLD');
+                if(\App\Services\Pi\Development\PdfCoordinateEvidence::encodingSignals($r['text']))continue;
+            }else{
+                if(($r['kind']??null)!=='pdf_native_text_line'||!preg_match('~\Apdf#page=([1-9]\d*)/line=([1-9]\d*)\z~D',$r['locator'],$m))throw new \RuntimeException('IDENTITY_LOCATOR_HOLD');
+                if(($r['metadata']['page_quality']??null)!=='UNVERIFIED_TEXT_AVAILABLE')continue;
+            }
             $p=(int)$m[1];$line=(int)$m[2];
             if($line>60)continue;
             $pages[$p][$line]=$r['text'];$locators[$p][$line]=$r['locator'];
@@ -69,13 +77,18 @@ final class PublicationIdentityHints
     public function explicitReferences(array $source,array $targets):array
     {
         $reader=new \App\Services\Pi\Development\DocumentEvidenceCatalogue;
-        $quality=static fn(array $r):bool=>($r['metadata']['page_quality']??null)==='UNVERIFIED_TEXT_AVAILABLE'
+        $quality=static fn(array $r):bool=>(($r['metadata']['page_quality']??null)==='UNVERIFIED_TEXT_AVAILABLE'||($r['kind']??null)==='pdf_engine_text')
             &&!\App\Services\Pi\Development\PdfCoordinateEvidence::encodingSignals($r['text']);
         $contract=static function(array $c):void{
             if(($c['format']??null)!=='pdf'||!preg_match('/\A[A-F0-9]{64}\z/D',$c['source_sha256']??'')
-                ||($c['coverage']['scope']??null)!=='ALL_NATIVE_TEXT_LINES'
-                ||($c['coverage']['native_line_count']??null)!==($c['fragment_count']??null)
-                ||($c['coverage']['omitted_native_lines']??null)!==0)
+                ||(!(
+                    ($c['coverage']['scope']??null)==='UNIFIED_PDF_ENGINE'
+                    &&($c['coverage']['complete_document_scope']??false)===true
+                )&&(
+                    ($c['coverage']['scope']??null)!=='ALL_NATIVE_TEXT_LINES'
+                    ||($c['coverage']['native_line_count']??null)!==($c['fragment_count']??null)
+                    ||($c['coverage']['omitted_native_lines']??null)!==0
+                )))
                 throw new \RuntimeException('PI_REFERENCE_CATALOGUE_SCOPE_HOLD');
         };
         $contract($source);
@@ -113,7 +126,8 @@ final class PublicationIdentityHints
         $relations=[];$unreviewed=0;
         $pattern='/\b(PERATURAN\h+(?:DAERAH|WALI\h*KOTA|BUPATI|GUBERNUR)|KEPUTUSAN\h+(?:WALI\h*KOTA|BUPATI|GUBERNUR|KEPALA\h+[A-Z ]{2,70}))\h+([A-Z][A-Z .-]{2,80}?)\h+NOMOR\h+([0-9][0-9A-Z.\/-]{0,30})\h+TAHUN\h+(20\d{2})\b/iu';
         foreach($source['records'] as $r){
-            if(($r['kind']??null)!=='pdf_native_text_line')throw new \RuntimeException('PI_REFERENCE_SOURCE_KIND_HOLD');
+            if(($source['coverage']['scope']??null)==='UNIFIED_PDF_ENGINE'&&($r['kind']??null)==='pdf_engine_table_row')continue;
+            if(!in_array($r['kind']??null,['pdf_native_text_line','pdf_engine_text'],true))throw new \RuntimeException('PI_REFERENCE_SOURCE_KIND_HOLD');
             if(!$quality($r)){$unreviewed++;continue;}
             preg_match_all($pattern,$r['text'],$hits,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
             foreach($hits as $m){
