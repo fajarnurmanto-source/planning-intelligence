@@ -166,7 +166,7 @@ try{
   for(const view of ['regulatory','planning','fiscal','control','evaluation','superior']){
     await evalPage("(()=>{const s=document.querySelector('#pi-unified-workspace-view');s.value="+JSON.stringify(view)+";s.dispatchEvent(new Event('change'));})()")
     await until("document.querySelector('#pi-unified-workspace-status')?.textContent.includes('12/12') && document.querySelector('#pi-unified-workspace-result a')?.textContent==='Buka PDF asli'",'VIEW_'+view)
-    if(view==='planning'||view==='superior')assert.match(await evalPage("document.querySelector('#pi-unified-workspace-result').textContent"),/1\.404\.846\.250/)
+    if(view==='planning'||view==='superior'){await evalPage("(()=>{for(const b of document.querySelectorAll('#pi-unified-workspace-result button')){let n=0;while(!b.hidden&&n++<100)b.click()}})()");assert.match(await evalPage("document.querySelector('#pi-unified-workspace-result').textContent"),/1\.404\.846\.250/)}
   }
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
   await until("innerWidth===390",'MOBILE')
