@@ -2,7 +2,7 @@
 One run per consecutive native/scan group. Preserve physical page locators.
 No external inference endpoint, no source edits, no numeric repair.
 """
-import argparse, hashlib, importlib.metadata as md, json, os, re, subprocess, tempfile, zipfile, time
+import argparse, hashlib, importlib.metadata as md, json, os, re, subprocess, tempfile, zipfile, time, sys, shutil
 from pathlib import Path
 from html.parser import HTMLParser
 import fitz
@@ -44,9 +44,20 @@ def parse_table(raw):
     if not cells:raise ValueError("Unrecognized engine table representation")
     return cells
 
+def mineru_command():
+    # A Windows virtual environment selected by PI_UNIFIED_PYTHON may
+    # not be activated in the launcher PATH. Prefer its own entry point.
+    parent=Path(sys.executable).parent
+    name="mineru-kit.exe" if os.name=="nt" else "mineru-kit"
+    for candidate in (parent/name,parent/"Scripts"/name):
+        if candidate.is_file():return str(candidate)
+    found=shutil.which("mineru-kit")
+    if found:return found
+    raise RuntimeError("PI_MINERU_ENTRYPOINT_UNAVAILABLE")
+
 def mineru(path,tmp):
     z=tmp/"result.zip"
-    subprocess.run(["mineru-kit","parse",str(path),"-o",str(z),"--format","zip","--tier","standard"],check=True,timeout=1800)
+    subprocess.run([mineru_command(),"parse",str(path),"-o",str(z),"--format","zip","--tier","standard"],check=True,timeout=1800)
     with zipfile.ZipFile(z) as archive:
         matches=[n for n in archive.namelist() if n.endswith("structured_content.json")]
         if len(matches)!=1:raise ValueError("MinerU structured output missing")
