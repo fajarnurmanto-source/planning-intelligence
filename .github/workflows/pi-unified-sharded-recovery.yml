@@ -2,7 +2,12 @@ name: PI retained original document finalization recovery
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
-    paths: ['.github/workflows/pi-unified-sharded-recovery.yml', 'laravel/app/Services/Pi/Development/UnifiedPdfEvidence.php', 'scripts/pi-unified-sharded-http-acceptance.py']
+    paths:
+      - '.github/workflows/pi-unified-sharded-recovery.yml'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfEvidence.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php'
+      - 'laravel/app/Services/Pi/Discovery/PublicationIdentityHints.php'
+      - 'scripts/pi-unified-sharded-http-acceptance.py'
 permissions:
   contents: read
   actions: read
