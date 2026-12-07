@@ -45,7 +45,7 @@ def main():
     r=s.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_operator","password":"R93-CI-Only-Password-Not-A-User-Secret!"},timeout=20);r.raise_for_status()
     r=s.get(ORIGIN+"/api/auth/setup-status",timeout=15);r.raise_for_status();s.headers["X-CSRF-TOKEN"]=r.json()["csrf"]
     print("PI_UNIFIED_HTTP_LOGIN=PASS",flush=True)
-    for case in {"native":["planning","fiscal","amendment"],"scan":["scan","mixed"],"full":["full"]}[mode]:
+    for case in {"native":["planning","fiscal","amendment"],"scan":["scan","mixed"],"full":["full"],"supplement":["amendment"]}[mode]:
         if case=="mixed":
             f=ROOT/"mixed.pdf";d=fitz.open()
             for k in ["planning","scan","amendment"]:
@@ -75,6 +75,7 @@ def main():
         assert q["state"]=="RETAINED_OBSERVATION_REPLAY_MATCH" and q["unified_pdf"]==v
         original=s.get(url+"/original",timeout=120);original.raise_for_status();assert sha(original.content)==pin
         check_domain(case,v["domain"])
+        if mode=='supplement':assert all(r['kind']=='AMENDMENT' for r in v['domain']['fiscal']), 'AMENDMENT_DUPLICATE_CLASSIFICATION'
         assert all("pdf#page=" in r["locator"] and len(r["evidence_id"])==64 for group in ("planning","fiscal","performance") for r in v["domain"][group])
         receipt={"case":case,"bundle_id":id,"source_sha256":pin,"physical_pages":b["physical_pages"],"selected_pages":cv["selected_pages"],"engines":cv["engines"],"tables":len(cv["tables"]),"fragments":b["fragment_count"],"domain_counts":{k:len(v["domain"][k]) for k in ("planning","fiscal","performance")},"seconds":round(time.monotonic()-t,2),"original_hash":"MATCH","replay":"RETAINED_OBSERVATION_REPLAY_MATCH","domain_check":"PASS","advisories":cv["resource_advisories"],"scope":"isolated real HTTP; mixed is a derived fixture; not fresh model rerun"}
         print("PI_UNIFIED_JOURNEY="+json.dumps(receipt),flush=True)
