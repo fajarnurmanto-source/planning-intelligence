@@ -15,6 +15,10 @@ final class R106NativeAnnexController extends Controller
 {
     public function __invoke(NativePdfAnnexIntelligence $reader, Request $request): JsonResponse|StreamedResponse
     {
+        if($request->has('bundle')){
+            try{return response()->json((new \App\Services\Pi\Development\UnifiedWorkspaceEvidence)->read($request,'fiscal'))->header('Cache-Control','private, no-store');}
+            catch(RuntimeException $e){report($e);return response()->json(['code'=>'UNIFIED_FISCAL_EVIDENCE_UNAVAILABLE'],409);}
+        }
         if ($request->header('Accept') === 'application/x-ndjson') {
             return $this->streamReview($reader);
         }
