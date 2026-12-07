@@ -27,24 +27,117 @@ def sha(data):
 def disjoint(a, b):
     return a != b and a not in b.parents and b not in a.parents
 
-def stopped(root):
-    require(os.name == "nt", "OWNER_WINDOWS_REQUIRED")
-    # No automatic termination. Reject listener or a potentially related
-    # worker. A relative Artisan worker cannot be safely attributed.
-    code = r"""
+def external_entry(argv, root, resolve_project):
+    """Recognize only absolute, identifiable entry points in a separate
+    Laravel project. Never treat a different port or a PID alone as ownership.
+    resolve_project must validate the actual project and path identity."""
+    from pathlib import PureWindowsPath
+    if len(argv)<2 or PureWindowsPath(argv[0]).name.lower()!="php.exe":
+        return None
+    entry=PureWindowsPath(argv[1])
+    if entry.is_absolute() and entry.name.lower()=="artisan" and len(argv)>=3:
+        if argv[2] not in ("serve","queue:work","queue:listen","schedule:work","schedule:run"):
+            return None
+        return resolve_project(str(entry.parent),str(entry))
+    if len(argv)==4 and argv[1]=="-S":
+        import re
+        if not re.fullmatch(r"(?:127\.0\.0\.1|localhost|\[::1\]|0\.0\.0\.0):[0-9]{1,5}",argv[2],re.I):
+            return None
+        entry=PureWindowsPath(argv[3])
+        if not entry.is_absolute():
+            return None
+        suffix=("vendor","laravel","framework","src","illuminate","foundation","resources","server.php")
+        if tuple(x.lower() for x in entry.parts[-len(suffix):])!=suffix:
+            return None
+        project=entry.parents[len(suffix)-1]
+        return resolve_project(str(project),str(entry))
+    return None
+
+def windows_argv(command):
+    import ctypes
+    from ctypes import wintypes
+    shell=ctypes.WinDLL("shell32",use_last_error=True)
+    kernel=ctypes.WinDLL("kernel32",use_last_error=True)
+    parse=shell.CommandLineToArgvW
+    parse.argtypes=[wintypes.LPCWSTR,ctypes.POINTER(ctypes.c_int)]
+    parse.restype=ctypes.POINTER(wintypes.LPWSTR)
+    free=kernel.LocalFree
+    free.argtypes=[ctypes.c_void_p]
+    free.restype=ctypes.c_void_p
+    count=ctypes.c_int()
+    ptr=parse(command,ctypes.byref(count))
+    require(bool(ptr),"PROCESS_ARGUMENT_INSPECTION_HOLD")
+    try:
+        return [ptr[i] for i in range(count.value)]
+    finally:
+        free(ctypes.cast(ptr,ctypes.c_void_p))
+
+def runtime_status(root):
+    require(os.name=="nt","OWNER_WINDOWS_REQUIRED")
+    code=r"""
 $ErrorActionPreference='Stop'
-if (@(Get-NetTCPConnection -State Listen | Where-Object LocalPort -eq 8820).Count) {exit 3}
-foreach($p in @(Get-CimInstance Win32_Process -Filter "Name='php.exe' OR Name='php-cgi.exe'")) {
-    if (!$p.CommandLine) {exit 4}
-    if ($p.CommandLine.IndexOf($env:PI_CUTOVER_ROOT,[StringComparison]::OrdinalIgnoreCase) -ge 0 -or
-        $p.CommandLine -match '(^|\D)8820(\D|$)|\bartisan\b|php-cgi') {exit 5}
-}
-exit 0
+[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+$tcp=@(Get-NetTCPConnection -ErrorAction Stop | Where-Object {$_.State -eq 'Listen'})
+$php=@(Get-CimInstance Win32_Process -Filter "Name='php.exe' OR Name='php-cgi.exe'" |
+    Select-Object ProcessId,Name,CommandLine)
+ConvertTo-Json -InputObject @{listeners=@($tcp | Select-Object LocalPort,OwningProcess);processes=$php} -Depth 4 -Compress
 """
-    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", code],
-                            env=dict(os.environ, PI_CUTOVER_ROOT=str(root)),
-                            capture_output=True, timeout=45)
-    require(result.returncode == 0, "RUNTIME_STOP_OR_PROCESS_INSPECTION_HOLD")
+    result=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",code],
+                          capture_output=True,timeout=45)
+    require(result.returncode==0,"PROCESS_INSPECTION_HOLD")
+    snap=json.loads(result.stdout.decode("utf-8-sig"))
+    listener_pids={int(x["OwningProcess"]) for x in snap["listeners"] if int(x["LocalPort"])==8820}
+    owner=root.resolve(strict=True)
+    base=owner.parent.parent
+    def resolve_project(project,entry):
+        try:
+            p=Path(project)
+            script=Path(entry)
+            if not p.is_absolute() or not script.is_absolute():
+                return None
+            # No reparse points or alternate spelling accepted without path
+            # resolution; external project must be outside PI's installation base.
+            if parity.checked_path(p) is None or parity.checked_path(script) is None:
+                return None
+            p=p.resolve(strict=True)
+            script=script.resolve(strict=True)
+            if not disjoint(p,base) or p not in script.parents or not script.is_file():
+                return None
+            if not (p/"artisan").is_file() or not (p/"bootstrap/app.php").is_file():
+                return None
+            if any(parity.checked_path(p,n) is None for n in ("artisan","bootstrap/app.php")):
+                return None
+            return str(p)
+        except (OSError,ValueError):
+            return None
+    rows=[]
+    for pid in sorted(listener_pids):
+        rows.append({"pid":pid,"state":"PI_PORT_8820_LISTENER_HOLD"})
+    import re
+    for proc in snap["processes"]:
+        pid=int(proc["ProcessId"])
+        cmd=proc["CommandLine"]
+        if not isinstance(cmd,str) or not cmd:
+            rows.append({"pid":pid,"state":"UNINSPECTABLE_PHP_HOLD"})
+            continue
+        normalized=cmd.replace("/","\\").casefold()
+        if str(base).casefold() in normalized or re.search(r"(?<!\d)8820(?!\d)",cmd):
+            rows.append({"pid":pid,"state":"PI_PATH_OR_PORT_HOLD"})
+            continue
+        if re.search(r"\bartisan\b|php-cgi|(?:^|\s)-S(?:\s|$)",cmd,re.I):
+            project=external_entry(windows_argv(cmd),owner,resolve_project)
+            if project is None:
+                rows.append({"pid":pid,"state":"UNATTRIBUTED_PHP_WORKER_HOLD"})
+            else:
+                rows.append({"pid":pid,"state":"EXTERNAL_LARAVEL_ENTRY_OBSERVED","project":project})
+    return {"state":"RUNTIME_STOPPED" if not any(x["state"].endswith("_HOLD") for x in rows)
+            else "RUNTIME_STOP_OR_PROCESS_INSPECTION_HOLD","processes":rows}
+
+def stopped(root):
+    status=runtime_status(root)
+    if status["state"]!="RUNTIME_STOPPED":
+        print(json.dumps(status),flush=True)
+        raise ValueError("RUNTIME_STOP_OR_PROCESS_INSPECTION_HOLD")
 
 def put(root, name, data, expected):
     target = root.joinpath(*name.split("/"))
@@ -189,6 +282,18 @@ def apply(scope, entries, pins, root, recovery, head, stop_check, fault=0):
 def self_test(repo, head):
     require(os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("RUNNER_TEMP"),
             "HOSTED_FIXTURE_ONLY")
+    # Cross-platform pure entrypoint attribution tests; actual Windows
+    # process snapshots remain owner-observed only.
+    project=r"D:\Research\OtherApp\laravel"
+    artisan=project+r"\artisan"
+    router=project+r"\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php"
+    resolve=lambda p,e: p if p==project and e in (artisan,router) else None
+    php=r"C:\tools\php.exe"
+    require(external_entry([php,artisan,"queue:work"],None,resolve)==project,"EXTERNAL_ARTISAN_FIXTURE_HOLD")
+    require(external_entry([php,"-S","127.0.0.1:8810",router],None,resolve)==project,"EXTERNAL_ROUTER_FIXTURE_HOLD")
+    for argv in ([php,"artisan","serve"],[php,artisan,"tinker"],
+                 [php,"-S","127.0.0.1:8810","server.php"],[php,r"D:\Research\PI\laravel\artisan","serve"]):
+        require(external_entry(argv,None,resolve) is None,"AMBIGUOUS_PROCESS_FIXTURE_HOLD")
     scope, entries, pins = parity.inspect_candidate(repo, head)
     baseline = {}
     for e in entries:
@@ -252,6 +357,7 @@ def main():
     parser.add_argument("--expected-head",required=True)
     parser.add_argument("--owner-root",type=Path)
     parser.add_argument("--self-test",action="store_true")
+    parser.add_argument("--runtime-check",action="store_true")
     parser.add_argument("--recovery",type=Path)
     action=parser.add_mutually_exclusive_group()
     action.add_argument("--apply",action="store_true")
@@ -269,6 +375,13 @@ def main():
             and disjoint(root,repo), "OWNER_ROOT_HOLD")
     require(parity.checked_path(root,"laravel/artisan") is not None,"OWNER_LARAVEL_ROOT_HOLD")
     scope,entries,pins=parity.inspect_candidate(repo,args.expected_head)
+    if args.runtime_check:
+        require(not args.apply and not args.rollback,"RUNTIME_CHECK_READ_ONLY")
+        status=runtime_status(root)
+        print(json.dumps(status,indent=2))
+        if status["state"]!="RUNTIME_STOPPED":
+            sys.exit(3)
+        return
     if not args.apply and not args.rollback:
         _,changes=plan(scope,entries,pins,root)
         print(json.dumps({"state":"SOURCE_PLAN_READY_READ_ONLY","source_writes":len(changes),
