@@ -109,8 +109,10 @@ function Enable-DocumentWorkerEnvironment {
 function Test-DocumentWorkerCapability {
     try {
         $r = Invoke-RestMethod -Uri ($Origin + '/api/auth/setup-status') -TimeoutSec 5 -ErrorAction Stop
-        return ($null -ne $r.PSObject.Properties['document_worker_enabled'] -and $r.document_worker_enabled -eq $true)
-    } catch { return $false }
+        $enabled = ($null -ne $r.PSObject.Properties['document_worker_enabled'] -and $r.document_worker_enabled -eq $true)
+        if (-not $enabled) { Write-Warning 'PI_DOCUMENT_WORKER_HTTP_FLAG_FALSE_OR_MISSING' }
+        return $enabled
+    } catch { Write-Warning ('PI_DOCUMENT_WORKER_HTTP_PROBE_FAILED=' + $_.Exception.GetType().Name); return $false }
 }
 function Ensure-DocumentWorker {
     if (-not $EnableDocumentWorker) { return }
@@ -130,7 +132,7 @@ function Ensure-DocumentWorker {
     $token = [guid]::NewGuid().ToString('N')
     $stdout = Join-Path $logDir ('pdf-worker-' + $token + '.out.log')
     $stderr = Join-Path $logDir ('pdf-worker-' + $token + '.err.log')
-    $args = @('-d','memory_limit=512M',$expected,'pi:pdf-worker')
+    $args = @('-d','variables_order=EGPCS','-d','memory_limit=512M',$expected,'pi:pdf-worker')
     $worker = Start-Process -FilePath $PhpExe -ArgumentList $args -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     for ($i=0; $i -lt 40; $i++) {
         Start-Sleep -Milliseconds 250
@@ -200,7 +202,8 @@ try {
     }
     $env:PHP_INI_SCAN_DIR = [string]$env:PHP_INI_SCAN_DIR + ';' + $iniDir
     # Retain the process-scoped INI environment in Laravel's server child.
-    $args = @(('"' + $artisan + '"'),'serve','--no-reload','--host=127.0.0.1',('--port=' + $Port))
+    # Populate PHP $_ENV for Laravel ServeCommand's child environment.
+    $args = @('-d','variables_order=EGPCS',('"' + $artisan + '"'),'serve','--no-reload','--host=127.0.0.1',('--port=' + $Port))
     $process = Start-Process -FilePath $PhpExe -ArgumentList $args -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     for ($i=0; $i -lt 60; $i++) {
         Start-Sleep -Milliseconds 500
