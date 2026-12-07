@@ -48,6 +48,17 @@ final class UnifiedPdfWorker
         if(!isset($s['bundle_id']))$this->control($dir,$desired);
         return $this->status($root,$job);
     }
+    private function activity(string $dir,array $event):void{
+        $path=$dir.'/worker-activity.json';
+        if(is_link($path))throw new RuntimeException('PI_PDF_WORKER_CONTROL');
+        $tmp=$dir.'/.worker-activity-'.bin2hex(random_bytes(8));
+        try{
+            $raw=json_encode($event,JSON_THROW_ON_ERROR);
+            if(file_put_contents($tmp,$raw,LOCK_EX)!==strlen($raw))throw new RuntimeException('PI_PDF_WORKER_WRITE');
+            if(DIRECTORY_SEPARATOR!=='\\')chmod($tmp,0600);
+            if(!rename($tmp,$path))throw new RuntimeException('PI_PDF_WORKER_WRITE');
+        }finally{if(is_file($tmp))unlink($tmp);}
+    }
     public function status(string $root,string $job):array{
         $dir=$this->path($root,$job);
         $s=(new UnifiedPdfJob)->state($root,$job,false);
@@ -55,10 +66,14 @@ final class UnifiedPdfWorker
         $f=$this->lock($dir.'/worker-active.lock');
         try{$active=!flock($f,LOCK_EX|LOCK_NB);}finally{fclose($f);}
         $status=isset($s['bundle_id'])?'COMPLETE':($active?($c['desired']==='PAUSED'?'PAUSE_REQUESTED':'RUNNING'):($c['error']?'RETRY_REQUIRED':($c['desired']==='RUN'?'QUEUED':'PAUSED')));
-        return $s+['worker'=>['state'=>$status,'desired'=>$c['desired'],'started_at'=>$c['started_at'],'error'=>$c['error'],'active'=>$active]];
+        $activity=null;
+        $path=$dir.'/worker-activity.json';
+        if($active&&is_file($path)&&!is_link($path)&&filesize($path)<32768)
+            $activity=json_decode(file_get_contents($path),true,16);
+        return $s+['worker'=>['state'=>$status,'desired'=>$c['desired'],'started_at'=>$c['started_at'],'error'=>$c['error'],'active'=>$active,'activity'=>$activity]];
     }
     public function tick(string $root,int $limit,int $warning):bool{
-        $jobs=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;
+        clearstatcache();$jobs=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;
         foreach($jobs->inventory($root)['jobs'] as $j){
             if(!in_array($j['state'],['PENDING','READY_TO_ARCHIVE'],true))continue;
             $id=$j['job_id'];$dir=$this->path($root,$id);
@@ -68,7 +83,13 @@ final class UnifiedPdfWorker
                 if(!flock($f,LOCK_EX|LOCK_NB))continue;
                 if($this->control($dir)['desired']!=='RUN')continue;
                 try{
-                    $prepared=$jobs->prepare($root,$id);
+                    $this->activity($dir,['phase'=>'PREPARING','observed_at'=>gmdate('c')]);
+                    $prepared=$jobs->prepare($root,$id,function(string $marker,array $data)use($dir):void{
+                        if(!in_array($marker,['PI_PDF_GROUP_START','PI_PDF_GROUP_DONE'],true))return;
+                        $this->activity($dir,['phase'=>$marker==='PI_PDF_GROUP_START'?'EXTRACTING':'GROUP_EXTRACTED',
+                            'engine'=>$data['engine'],'pages'=>$data['pages'],'observed_at'=>gmdate('c')]);
+                    });
+                    $this->activity($dir,['phase'=>$prepared===null?'FINALIZING':'COMMITTING','observed_at'=>gmdate('c')]);
                     // Keep completed inference in memory while a short archive
                     // write by another request finishes; do not restart parsing.
                     for($attempt=0;;$attempt++){
