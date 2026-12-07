@@ -1,0 +1,963 @@
+{
+  "schema": "PI_FULL_DOCUMENT_TIMEOUT_AND_SHARDED_QUALIFICATION_V1",
+  "prior": "239bea8e369539b6f0f8a85de33aeb6c18c9143e",
+  "source": "deb919d89a350f660c9c8484d58cd4c58a3cbe19",
+  "original_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+  "failed_sequential": {
+    "run": 47824600586,
+    "job": 146647535103,
+    "conclusion": "cancelled",
+    "completed_pages": 112,
+    "physical_pages": 124,
+    "timeout_minutes": 80,
+    "artifact": 16068388195,
+    "artifact_contents": [
+      "unified-engine-versions.txt"
+    ],
+    "recoverable_checkpoint": false,
+    "reason": "Runner terminated at workflow time limit; no retained checkpoint artifacts, so rerun needed for full qualification",
+    "batch_seconds": [
+      495.126,
+      20.255,
+      19.327,
+      610.212,
+      602.014,
+      974.29,
+      17.628,
+      17.125,
+      112.48,
+      20.514,
+      25.452,
+      26.407,
+      22.239,
+      1663.286
+    ]
+  },
+  "profile": {
+    "run": 47862513918,
+    "job": 146780069231,
+    "conclusion": "success",
+    "pages": [
+      {
+        "page": 1,
+        "native_chars": 42,
+        "images": 2,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 2,
+        "native_chars": 0,
+        "images": 1,
+        "drawings": 0,
+        "engine": "docling"
+      },
+      {
+        "page": 3,
+        "native_chars": 3132,
+        "images": 1,
+        "drawings": 2,
+        "engine": "mineru"
+      },
+      {
+        "page": 4,
+        "native_chars": 2099,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 5,
+        "native_chars": 753,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 6,
+        "native_chars": 2557,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 7,
+        "native_chars": 3078,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 8,
+        "native_chars": 2423,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 9,
+        "native_chars": 2579,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 10,
+        "native_chars": 1948,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 11,
+        "native_chars": 2101,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 12,
+        "native_chars": 1709,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 13,
+        "native_chars": 2154,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 14,
+        "native_chars": 459,
+        "images": 4,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 15,
+        "native_chars": 1149,
+        "images": 2,
+        "drawings": 169,
+        "engine": "mineru"
+      },
+      {
+        "page": 16,
+        "native_chars": 1303,
+        "images": 1,
+        "drawings": 484,
+        "engine": "mineru"
+      },
+      {
+        "page": 17,
+        "native_chars": 1984,
+        "images": 1,
+        "drawings": 972,
+        "engine": "mineru"
+      },
+      {
+        "page": 18,
+        "native_chars": 1967,
+        "images": 1,
+        "drawings": 1037,
+        "engine": "mineru"
+      },
+      {
+        "page": 19,
+        "native_chars": 2179,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 20,
+        "native_chars": 1358,
+        "images": 1,
+        "drawings": 727,
+        "engine": "mineru"
+      },
+      {
+        "page": 21,
+        "native_chars": 1258,
+        "images": 1,
+        "drawings": 624,
+        "engine": "mineru"
+      },
+      {
+        "page": 22,
+        "native_chars": 1251,
+        "images": 1,
+        "drawings": 736,
+        "engine": "mineru"
+      },
+      {
+        "page": 23,
+        "native_chars": 1252,
+        "images": 1,
+        "drawings": 645,
+        "engine": "mineru"
+      },
+      {
+        "page": 24,
+        "native_chars": 1491,
+        "images": 1,
+        "drawings": 791,
+        "engine": "mineru"
+      },
+      {
+        "page": 25,
+        "native_chars": 1753,
+        "images": 1,
+        "drawings": 319,
+        "engine": "mineru"
+      },
+      {
+        "page": 26,
+        "native_chars": 1952,
+        "images": 1,
+        "drawings": 6,
+        "engine": "mineru"
+      },
+      {
+        "page": 27,
+        "native_chars": 2196,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 28,
+        "native_chars": 2270,
+        "images": 1,
+        "drawings": 14,
+        "engine": "mineru"
+      },
+      {
+        "page": 29,
+        "native_chars": 2584,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 30,
+        "native_chars": 2691,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 31,
+        "native_chars": 2769,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 32,
+        "native_chars": 3582,
+        "images": 1,
+        "drawings": 249,
+        "engine": "mineru"
+      },
+      {
+        "page": 33,
+        "native_chars": 1069,
+        "images": 1,
+        "drawings": 144,
+        "engine": "mineru"
+      },
+      {
+        "page": 34,
+        "native_chars": 1937,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 35,
+        "native_chars": 2478,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 36,
+        "native_chars": 2033,
+        "images": 1,
+        "drawings": 494,
+        "engine": "mineru"
+      },
+      {
+        "page": 37,
+        "native_chars": 2664,
+        "images": 1,
+        "drawings": 125,
+        "engine": "mineru"
+      },
+      {
+        "page": 38,
+        "native_chars": 2889,
+        "images": 1,
+        "drawings": 10,
+        "engine": "mineru"
+      },
+      {
+        "page": 39,
+        "native_chars": 1025,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 40,
+        "native_chars": 1553,
+        "images": 1,
+        "drawings": 151,
+        "engine": "mineru"
+      },
+      {
+        "page": 41,
+        "native_chars": 2276,
+        "images": 1,
+        "drawings": 99,
+        "engine": "mineru"
+      },
+      {
+        "page": 42,
+        "native_chars": 2359,
+        "images": 1,
+        "drawings": 155,
+        "engine": "mineru"
+      },
+      {
+        "page": 43,
+        "native_chars": 2456,
+        "images": 1,
+        "drawings": 144,
+        "engine": "mineru"
+      },
+      {
+        "page": 44,
+        "native_chars": 2222,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 45,
+        "native_chars": 2735,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 46,
+        "native_chars": 2326,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 47,
+        "native_chars": 2464,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 48,
+        "native_chars": 2550,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 49,
+        "native_chars": 315,
+        "images": 2,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 50,
+        "native_chars": 1793,
+        "images": 1,
+        "drawings": 527,
+        "engine": "mineru"
+      },
+      {
+        "page": 51,
+        "native_chars": 1608,
+        "images": 1,
+        "drawings": 521,
+        "engine": "mineru"
+      },
+      {
+        "page": 52,
+        "native_chars": 1852,
+        "images": 1,
+        "drawings": 423,
+        "engine": "mineru"
+      },
+      {
+        "page": 53,
+        "native_chars": 1647,
+        "images": 1,
+        "drawings": 449,
+        "engine": "mineru"
+      },
+      {
+        "page": 54,
+        "native_chars": 1574,
+        "images": 1,
+        "drawings": 338,
+        "engine": "mineru"
+      },
+      {
+        "page": 55,
+        "native_chars": 2140,
+        "images": 1,
+        "drawings": 377,
+        "engine": "mineru"
+      },
+      {
+        "page": 56,
+        "native_chars": 1555,
+        "images": 1,
+        "drawings": 365,
+        "engine": "mineru"
+      },
+      {
+        "page": 57,
+        "native_chars": 1436,
+        "images": 1,
+        "drawings": 393,
+        "engine": "mineru"
+      },
+      {
+        "page": 58,
+        "native_chars": 1349,
+        "images": 1,
+        "drawings": 325,
+        "engine": "mineru"
+      },
+      {
+        "page": 59,
+        "native_chars": 1713,
+        "images": 1,
+        "drawings": 331,
+        "engine": "mineru"
+      },
+      {
+        "page": 60,
+        "native_chars": 1527,
+        "images": 1,
+        "drawings": 449,
+        "engine": "mineru"
+      },
+      {
+        "page": 61,
+        "native_chars": 1636,
+        "images": 1,
+        "drawings": 500,
+        "engine": "mineru"
+      },
+      {
+        "page": 62,
+        "native_chars": 1588,
+        "images": 1,
+        "drawings": 487,
+        "engine": "mineru"
+      },
+      {
+        "page": 63,
+        "native_chars": 1352,
+        "images": 1,
+        "drawings": 472,
+        "engine": "mineru"
+      },
+      {
+        "page": 64,
+        "native_chars": 1705,
+        "images": 1,
+        "drawings": 560,
+        "engine": "mineru"
+      },
+      {
+        "page": 65,
+        "native_chars": 1671,
+        "images": 1,
+        "drawings": 532,
+        "engine": "mineru"
+      },
+      {
+        "page": 66,
+        "native_chars": 1041,
+        "images": 1,
+        "drawings": 307,
+        "engine": "mineru"
+      },
+      {
+        "page": 67,
+        "native_chars": 2680,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 68,
+        "native_chars": 2585,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 69,
+        "native_chars": 2383,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 70,
+        "native_chars": 2489,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 71,
+        "native_chars": 1018,
+        "images": 2,
+        "drawings": 17,
+        "engine": "mineru"
+      },
+      {
+        "page": 72,
+        "native_chars": 2538,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 73,
+        "native_chars": 2512,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 74,
+        "native_chars": 2093,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 75,
+        "native_chars": 1542,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 76,
+        "native_chars": 2462,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 77,
+        "native_chars": 2445,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 78,
+        "native_chars": 2444,
+        "images": 1,
+        "drawings": 8,
+        "engine": "mineru"
+      },
+      {
+        "page": 79,
+        "native_chars": 2364,
+        "images": 1,
+        "drawings": 3,
+        "engine": "mineru"
+      },
+      {
+        "page": 80,
+        "native_chars": 945,
+        "images": 1,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 81,
+        "native_chars": 2681,
+        "images": 1,
+        "drawings": 1168,
+        "engine": "mineru"
+      },
+      {
+        "page": 82,
+        "native_chars": 2317,
+        "images": 1,
+        "drawings": 992,
+        "engine": "mineru"
+      },
+      {
+        "page": 83,
+        "native_chars": 1991,
+        "images": 1,
+        "drawings": 989,
+        "engine": "mineru"
+      },
+      {
+        "page": 84,
+        "native_chars": 2520,
+        "images": 1,
+        "drawings": 1002,
+        "engine": "mineru"
+      },
+      {
+        "page": 85,
+        "native_chars": 2119,
+        "images": 1,
+        "drawings": 1217,
+        "engine": "mineru"
+      },
+      {
+        "page": 86,
+        "native_chars": 2602,
+        "images": 1,
+        "drawings": 1225,
+        "engine": "mineru"
+      },
+      {
+        "page": 87,
+        "native_chars": 2415,
+        "images": 1,
+        "drawings": 1140,
+        "engine": "mineru"
+      },
+      {
+        "page": 88,
+        "native_chars": 2765,
+        "images": 1,
+        "drawings": 1297,
+        "engine": "mineru"
+      },
+      {
+        "page": 89,
+        "native_chars": 2405,
+        "images": 1,
+        "drawings": 1069,
+        "engine": "mineru"
+      },
+      {
+        "page": 90,
+        "native_chars": 2257,
+        "images": 1,
+        "drawings": 903,
+        "engine": "mineru"
+      },
+      {
+        "page": 91,
+        "native_chars": 2406,
+        "images": 1,
+        "drawings": 1299,
+        "engine": "mineru"
+      },
+      {
+        "page": 92,
+        "native_chars": 2452,
+        "images": 1,
+        "drawings": 1070,
+        "engine": "mineru"
+      },
+      {
+        "page": 93,
+        "native_chars": 3241,
+        "images": 1,
+        "drawings": 1236,
+        "engine": "mineru"
+      },
+      {
+        "page": 94,
+        "native_chars": 3336,
+        "images": 1,
+        "drawings": 1240,
+        "engine": "mineru"
+      },
+      {
+        "page": 95,
+        "native_chars": 3027,
+        "images": 1,
+        "drawings": 1014,
+        "engine": "mineru"
+      },
+      {
+        "page": 96,
+        "native_chars": 2301,
+        "images": 1,
+        "drawings": 833,
+        "engine": "mineru"
+      },
+      {
+        "page": 97,
+        "native_chars": 2866,
+        "images": 1,
+        "drawings": 1070,
+        "engine": "mineru"
+      },
+      {
+        "page": 98,
+        "native_chars": 2965,
+        "images": 1,
+        "drawings": 941,
+        "engine": "mineru"
+      },
+      {
+        "page": 99,
+        "native_chars": 2028,
+        "images": 1,
+        "drawings": 756,
+        "engine": "mineru"
+      },
+      {
+        "page": 100,
+        "native_chars": 3145,
+        "images": 1,
+        "drawings": 1017,
+        "engine": "mineru"
+      },
+      {
+        "page": 101,
+        "native_chars": 2508,
+        "images": 1,
+        "drawings": 924,
+        "engine": "mineru"
+      },
+      {
+        "page": 102,
+        "native_chars": 2239,
+        "images": 1,
+        "drawings": 284,
+        "engine": "mineru"
+      },
+      {
+        "page": 103,
+        "native_chars": 2027,
+        "images": 1,
+        "drawings": 265,
+        "engine": "mineru"
+      },
+      {
+        "page": 104,
+        "native_chars": 2126,
+        "images": 1,
+        "drawings": 185,
+        "engine": "mineru"
+      },
+      {
+        "page": 105,
+        "native_chars": 2182,
+        "images": 1,
+        "drawings": 275,
+        "engine": "mineru"
+      },
+      {
+        "page": 106,
+        "native_chars": 2050,
+        "images": 1,
+        "drawings": 420,
+        "engine": "mineru"
+      },
+      {
+        "page": 107,
+        "native_chars": 1872,
+        "images": 1,
+        "drawings": 712,
+        "engine": "mineru"
+      },
+      {
+        "page": 108,
+        "native_chars": 0,
+        "images": 1,
+        "drawings": 0,
+        "engine": "docling"
+      },
+      {
+        "page": 109,
+        "native_chars": 60,
+        "images": 0,
+        "drawings": 1,
+        "engine": "mineru"
+      },
+      {
+        "page": 110,
+        "native_chars": 21748,
+        "images": 114,
+        "drawings": 1276,
+        "engine": "mineru"
+      },
+      {
+        "page": 111,
+        "native_chars": 64,
+        "images": 0,
+        "drawings": 0,
+        "engine": "mineru"
+      },
+      {
+        "page": 112,
+        "native_chars": 16457,
+        "images": 0,
+        "drawings": 192,
+        "engine": "mineru"
+      },
+      {
+        "page": 113,
+        "native_chars": 15580,
+        "images": 0,
+        "drawings": 277,
+        "engine": "mineru"
+      },
+      {
+        "page": 114,
+        "native_chars": 11387,
+        "images": 0,
+        "drawings": 323,
+        "engine": "mineru"
+      },
+      {
+        "page": 115,
+        "native_chars": 7672,
+        "images": 0,
+        "drawings": 279,
+        "engine": "mineru"
+      },
+      {
+        "page": 116,
+        "native_chars": 41,
+        "images": 0,
+        "drawings": 0,
+        "engine": "mineru"
+      },
+      {
+        "page": 117,
+        "native_chars": 2507,
+        "images": 0,
+        "drawings": 40,
+        "engine": "mineru"
+      },
+      {
+        "page": 118,
+        "native_chars": 1882,
+        "images": 0,
+        "drawings": 47,
+        "engine": "mineru"
+      },
+      {
+        "page": 119,
+        "native_chars": 4829,
+        "images": 0,
+        "drawings": 52,
+        "engine": "mineru"
+      },
+      {
+        "page": 120,
+        "native_chars": 5150,
+        "images": 0,
+        "drawings": 82,
+        "engine": "mineru"
+      },
+      {
+        "page": 121,
+        "native_chars": 5178,
+        "images": 0,
+        "drawings": 74,
+        "engine": "mineru"
+      },
+      {
+        "page": 122,
+        "native_chars": 5320,
+        "images": 0,
+        "drawings": 80,
+        "engine": "mineru"
+      },
+      {
+        "page": 123,
+        "native_chars": 5575,
+        "images": 0,
+        "drawings": 76,
+        "engine": "mineru"
+      },
+      {
+        "page": 124,
+        "native_chars": 3268,
+        "images": 0,
+        "drawings": 63,
+        "engine": "mineru"
+      }
+    ],
+    "interpretation": "Page108 scan and page110 114 image objects with high native character count are candidates, not proved causal; other slow groups native too"
+  },
+  "changes": [
+    "Opt-in PI_UNIFIED_DIAGNOSTICS=true logs engine routing and group timing without archive timing changes",
+    "Sharded CI qualification uses same source hash, page windows, engine adapter and overlap; retains per-shard observations even if other shards fail",
+    "CI-only importer checks exact original pages and engine versions, applies existing overlap reconciliation; then authenticated actual upload and archive finalization, page101 gold values, replay and original download checked"
+  ],
+  "sharded": {
+    "run": 47862392902,
+    "source": "cffb41ae968ce8cb2beeb29af7edde16630fd683",
+    "jobs": [
+      {
+        "id": 146779653408,
+        "name": "extract (1, 32)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 146779653879,
+        "name": "extract (105, 124)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 146779654113,
+        "name": "extract (33, 64)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 146779654446,
+        "name": "extract (65, 104)",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ]
+  },
+  "syntax": {
+    "run": 47862922130,
+    "jobs": [
+      {
+        "id": 146781523144,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "limitations": [
+    "This does not yet reduce single-machine inference latency or certify sequential full throughput",
+    "Full sharded extraction/finalization not accepted without actual receipt; CI-only import is not a normal production API",
+    "No new engine or automatic route change on unproved cause",
+    "Owner Windows runtime untouched; M02–M05 open"
+  ]
+}
