@@ -13,8 +13,12 @@ use Throwable;
  */
 final class PlanningProgramCandidateController extends Controller
 {
-    public function __invoke(): JsonResponse
+    public function __invoke(\Illuminate\Http\Request $request): JsonResponse
     {
+        if($request->has('bundle')){
+            try{return response()->json((new \App\Services\Pi\Development\UnifiedWorkspaceEvidence)->read($request,'planning'))->header('Cache-Control','private, no-store');}
+            catch(RuntimeException $e){report($e);return response()->json(['code'=>'UNIFIED_PLANNING_EVIDENCE_UNAVAILABLE'],409);}
+        }
         try {
             $path = (string) config('pi.planning_node.registry_path');
             $raw = is_file($path) ? file_get_contents($path) : false;
