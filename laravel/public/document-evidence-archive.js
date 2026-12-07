@@ -2,8 +2,10 @@
 (()=>{'use strict';document.addEventListener('DOMContentLoaded',()=>{const form=document.getElementById('document-evidence-upload');if(!form)return;let busy=false;const state=document.getElementById('document-evidence-state'),out=document.getElementById('document-evidence-result');const key='pi-unified-pdf-job-v1';let pending=null;try{pending=localStorage.getItem(key)}catch{}
 const resume=document.createElement('button');resume.type='button';resume.textContent='Lanjutkan pembacaan PDF tersimpan';resume.hidden=!/^[A-F0-9]{64}$/.test(pending||'');const list=document.createElement('select');list.setAttribute('aria-label','Pilih pekerjaan pembacaan PDF tersimpan');list.hidden=true;form.after(list,resume);
 let inventoryVersion=0;const jobStates=new Map();const inventoryWarning=document.createElement('p');inventoryWarning.hidden=true;inventoryWarning.setAttribute('role','status');resume.after(inventoryWarning);
+const completedNotice=document.createElement('p');completedNotice.hidden=true;completedNotice.setAttribute('role','status');inventoryWarning.after(completedNotice);
 function labelResume(){resume.textContent=jobStates.get(pending)==='COMPLETE'?'Buka hasil PDF tersimpan':'Lanjutkan pembacaan PDF tersimpan';}
 async function refreshJobs(){
+ if(busy)return;
  const generation=++inventoryVersion;
  try{
   const r=await fetch('/api/document-evidence/pdf-jobs',{credentials:'same-origin',headers:{Accept:'application/json'}});
@@ -11,6 +13,7 @@ async function refreshJobs(){
   const b=await r.json();if(generation!==inventoryVersion||busy||b.schema!=='PI_PDF_JOB_INVENTORY_V1'||!Array.isArray(b.jobs))return;
   const jobs=b.jobs.filter(x=>/^[A-F0-9]{64}$/.test(x.job_id||'')&&['PENDING','READY_TO_ARCHIVE','COMPLETE'].includes(x.state));
   const old=pending;
+  const completed=jobs.filter(j=>j.state==='COMPLETE');completedNotice.hidden=completed.length===0;completedNotice.textContent=completed.length+' pekerjaan selesai. Pilih dokumen untuk membuka hasil tersimpan.';
   list.replaceChildren();jobStates.clear();
   for(const j of jobs){jobStates.set(j.job_id,j.state);const opt=document.createElement('option');opt.value=j.job_id;opt.textContent=j.document_id+' — '+(j.state==='COMPLETE'?'Selesai':j.completed_pages+'/'+j.physical_pages+' halaman');list.append(opt);}
   if(jobs.length){
@@ -21,7 +24,7 @@ async function refreshJobs(){
  }catch{/* Current browser checkpoint remains usable if inventory unavailable. */}
 }
 list.addEventListener('change',()=>{if(!busy&&list.value)remember(list.value);});
-void refreshJobs();
+void refreshJobs();setInterval(()=>{if(!document.hidden&&!busy)void refreshJobs();},15000);
 function remember(id){if(!/^[A-F0-9]{64}$/.test(id||''))throw Error('HOLD');pending=id;try{localStorage.setItem(key,id)}catch{}resume.hidden=false;if([...list.options].some(x=>x.value===id))list.value=id;labelResume();}
 function forget(){pending=null;try{localStorage.removeItem(key)}catch{}resume.hidden=true;}
 const progress=document.createElement('progress');progress.hidden=true;progress.max=100;progress.value=0;progress.style.width='100%';progress.setAttribute('aria-label','Halaman PDF tersimpan');
