@@ -42,7 +42,7 @@ final class UnifiedPdfJob
                 if(!copy($source,$stage.'/source.pdf'))throw new RuntimeException('PI_PDF_JOB_COPY');
                 if(DIRECTORY_SEPARATOR!=='\\')chmod($stage.'/source.pdf',0600);
                 if(strtoupper(hash_file('sha256',$stage.'/source.pdf'))!==$sha)throw new RuntimeException('PI_PDF_JOB_SOURCE');
-                $this->write($stage,'job.json',['source_sha256'=>$sha,'document_id'=>$id,'physical_pages'=>$pages,'batch_size'=>self::BATCH],$reserve);
+                $this->write($stage,'job.json',['source_sha256'=>$sha,'document_id'=>$id,'physical_pages'=>$pages,'batch_size'=>self::BATCH]+(getenv('PI_UNIFIED_ADAPTIVE_BATCH')==='true'?['batch_policy'=>'ADAPTIVE_V1']:[]),$reserve);
                 if(!rename($stage,$dir))throw new RuntimeException('PI_PDF_JOB_COMMIT');
             }finally{
                 // Remove only our own unpublished staging files, never a job or archive.
@@ -60,11 +60,36 @@ final class UnifiedPdfJob
             throw new RuntimeException('PI_PDF_JOB_SOURCE');
         return [$dir,$m,$source];
     }
-    private function completed(string $dir,array $m):int{
+    private function adaptive(array $m):bool{return ($m['batch_policy']??null)==='ADAPTIVE_V1';}
+    private function nextWindow(string $source,array $m,int $done):array
+    {
+        $n=$m['physical_pages'];$start=$done+1;
+        if(!$this->adaptive($m))return range(max(1,$done),min($done+self::BATCH,$n));
+        $p=new \Symfony\Component\Process\Process([getenv('PI_UNIFIED_PYTHON')?:'python',base_path('scripts/pi-pdf-window.py'),$source,(string)$start],base_path(),null,null,30);
+        $p->mustRun();$d=json_decode($p->getOutput(),true,16,JSON_THROW_ON_ERROR);
+        $pages=$d['pages']??[];
+        if(($d['schema']??null)!=='PI_PDF_WINDOW_V1'||($d['physical_pages']??null)!==$n||!is_array($pages)||!$pages
+            ||end($pages)<$start||end($pages)>min($start+15,$n)||$pages!==range(max(1,$done),end($pages)))
+            throw new RuntimeException('PI_PDF_WINDOW_SCOPE');
+        return $pages;
+    }
+    private function batchEnd(array $b,array $m,int $start):int
+    {
+        $pages=$b['selected_pages']??[];$end=is_array($pages)&&$pages?end($pages):null;
+        if(!is_int($end)||$end<$start||$end>min($start+($this->adaptive($m)?15:self::BATCH-1),$m['physical_pages'])
+            ||(!$this->adaptive($m)&&$end!==min($start+self::BATCH-1,$m['physical_pages']))
+            ||($b['schema']??null)!=='PI_UNIFIED_PDF_V1'||($b['source_sha256']??null)!==$m['source_sha256']
+            ||($b['physical_pages']??null)!==$m['physical_pages']||$pages!==range($start,$end)
+            ||array_column($b['pages']??[],'page')!==$pages)
+            throw new RuntimeException('PI_PDF_JOB_BATCH_SCOPE');
+        return $end;
+    }
+    private function completed(string $dir,array $m,?int &$previousStart=null):int{
         $done=0;
-        for($start=1;$start<=$m['physical_pages'];$start+=self::BATCH){
+        for($start=1;$start<=$m['physical_pages'];$start=$done+1){
             if(!is_file($dir.'/batch-'.$start.'.json'))break;
-            $done=min($start+self::BATCH-1,$m['physical_pages']);
+            $done=$this->adaptive($m)?$this->batchEnd($this->read($dir.'/batch-'.$start.'.json'),$m,$start):min($start+self::BATCH-1,$m['physical_pages']);
+            $previousStart=$start;
         }
         return $done;
     }
@@ -132,15 +157,18 @@ final class UnifiedPdfJob
         [$dir,$m,$source]=$this->inputs($root,$job);
         $done=$this->completed($dir,$m);$n=$m['physical_pages'];
         if($done===$n||is_file($dir.'/complete.json'))return null;
-        return (new UnifiedPdfEvidence)->observations($m['document_id'],$source,$m['source_sha256'],$n,range(max(1,$done),min($done+self::BATCH,$n)),$progress);
+        return (new UnifiedPdfEvidence)->observations($m['document_id'],$source,$m['source_sha256'],$n,$this->nextWindow($source,$m,$done),$progress);
     }
     public function advance(string $root,string $job,callable $reserve,?array $prepared=null):array{
         [$dir,$m,$source]=$this->inputs($root,$job);
         $reader=new DocumentEvidenceReplay;
         if(is_file($dir.'/complete.json'))return $reader->inspectDocument($root,$this->read($dir.'/complete.json')['bundle_id']);
-        $done=$this->completed($dir,$m);$n=$m['physical_pages'];$engine=new UnifiedPdfEvidence;
+        $previousStart=null;$done=$this->completed($dir,$m,$previousStart);$n=$m['physical_pages'];$engine=new UnifiedPdfEvidence;
         if($done<$n){
-            $start=$done+1;$end=min($done+self::BATCH,$n);
+            $start=$done+1;
+            $window=$prepared!==null&&$this->adaptive($m)?($prepared['selected_pages']??[]):$this->nextWindow($source,$m,$done);
+            $end=is_array($window)&&$window?end($window):null;
+            if(!is_int($end)||$end<$start||$end>min($start+($this->adaptive($m)?15:self::BATCH-1),$n)||$window!==range(max(1,$done),$end))throw new RuntimeException('PI_PDF_WINDOW_SCOPE');
             // Include one preceding page to preserve engine-native continuity
             // only when its retained observations match the overlap exactly.
             $first=max(1,$start-1);
@@ -148,7 +176,7 @@ final class UnifiedPdfJob
             if(($o['schema']??null)!=='PI_UNIFIED_PDF_V1'||($o['source_sha256']??null)!==$m['source_sha256']||($o['physical_pages']??null)!==$n||($o['selected_pages']??null)!==range($first,$end)||array_column($o['pages'],'page')!==range($first,$end))
                 throw new RuntimeException('PI_PDF_JOB_BATCH_SCOPE');
             if($first<$start){
-                $previous=$this->read($dir.'/batch-'.($start-self::BATCH).'.json');
+                $previous=$this->read($dir.'/batch-'.($previousStart).'.json');
                 $last=end($previous['pages']);$overlap=array_shift($o['pages']);
                 $o['pages'][0]=$this->reconcileBoundary($last,$overlap,$o['pages'][0],$o['resource_advisories']);
             }
@@ -157,8 +185,8 @@ final class UnifiedPdfJob
             return $this->state($root,$job);
         }
         $all=['schema'=>'PI_UNIFIED_PDF_V1','source_sha256'=>$m['source_sha256'],'physical_pages'=>$n,'selected_pages'=>range(1,$n),'pages'=>[],'engines'=>[],'resource_advisories'=>[]];
-        for($start=1;$start<=$n;$start+=self::BATCH){
-            $b=$this->read($dir.'/batch-'.$start.'.json');$expected=range($start,min($start+self::BATCH-1,$n));
+        for($start=1;$start<=$n;$start=$end+1){
+            $b=$this->read($dir.'/batch-'.$start.'.json');$end=$this->batchEnd($b,$m,$start);$expected=range($start,$end);
             if($b['source_sha256']!==$m['source_sha256']||$b['physical_pages']!==$n||$b['selected_pages']!==$expected||array_column($b['pages'],'page')!==$expected)
                 throw new RuntimeException('PI_PDF_JOB_BATCH_SCOPE');
             foreach($b['engines'] as $k=>$v)if(isset($all['engines'][$k])&&$all['engines'][$k]!==$v)throw new RuntimeException('PI_PDF_JOB_ENGINE_VERSION_CHANGED');
