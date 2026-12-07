@@ -2,7 +2,7 @@
 One run per consecutive native/scan group. Preserve physical page locators.
 No external inference endpoint, no source edits, no numeric repair.
 """
-import argparse, hashlib, importlib.metadata as md, json, os, re, subprocess, tempfile, zipfile
+import argparse, hashlib, importlib.metadata as md, json, os, re, subprocess, tempfile, zipfile, time
 from pathlib import Path
 from html.parser import HTMLParser
 import fitz
@@ -84,13 +84,15 @@ def main():
     doc=fitz.open(a.source);n=len(doc)
     selected=a.pages or list(range(1,n+1))
     if selected!=sorted(set(selected)) or min(selected)<1 or max(selected)>n:raise ValueError("Invalid page selection")
-    groups=[]
+    groups=[];profiles=[]
     for i in selected:
         page=doc[i-1];native=len(page.get_text().strip())
         # Blank pages remain on native route; image-only and sparse image pages use OCR.
-        engine="docling" if native<40 and page.get_images() else "mineru"
+        images=len(page.get_images());engine="docling" if native<40 and images else "mineru"
+        profiles.append({"page":i,"native_chars":native,"images":images,"engine":engine})
         if not groups or groups[-1][0]!=engine or groups[-1][1][-1]+1!=i:groups.append((engine,[i]))
         else:groups[-1][1].append(i)
+    print('PI_PDF_ROUTE='+json.dumps(profiles,separators=(',',':')),flush=True)
     available=psutil.virtual_memory().available
     notices=[]
     if available<4*1024**3:notices.append("RAM_LOW_CLOSE_OTHER_APPLICATIONS_IF_PARSING_SLOW")
@@ -101,6 +103,8 @@ def main():
             if nums==list(range(1,n+1)):sample=a.source
             else:
                 part=fitz.open();part.insert_pdf(doc,from_page=nums[0]-1,to_page=nums[-1]-1);part.save(sample);part.close()
+            started=time.monotonic()
+            print('PI_PDF_GROUP_START='+json.dumps({'engine':engine,'pages':nums,'available_ram_bytes':psutil.virtual_memory().available}),flush=True)
             if engine=="mineru":
                 versions[engine]=md.version("mineru");blocks=mineru(sample,tmp)
             else:
@@ -112,6 +116,7 @@ def main():
                     converter=DocumentConverter(format_options={InputFormat.PDF:PdfFormatOption(pipeline_options=opt)})
                 versions[engine]=md.version("docling");blocks=docling(sample,converter)
             if set(blocks)!=set(range(len(nums))):raise ValueError("Engine page coverage mismatch")
+            print('PI_PDF_GROUP_DONE='+json.dumps({'engine':engine,'pages':nums,'seconds':round(time.monotonic()-started,2),'blocks':sum(len(b) for b in blocks.values())}),flush=True)
             for i,physical in enumerate(nums):
                 pages.append({"page":physical,"engine":engine,"blocks":blocks[i]})
     doc.close()
