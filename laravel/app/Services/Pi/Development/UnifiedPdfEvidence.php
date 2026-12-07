@@ -94,9 +94,10 @@ final class UnifiedPdfEvidence
 
     /** Small domain bridge, no reconstruction of table geometry. Header labels
      * establish year/role or amendment columns, never hard-coded document IDs. */
-    public function domain(array $catalogue):array
+    public function domain(array $catalogue,int $version=2):array
     {
         (new DocumentEvidenceCatalogue)->search($catalogue,'integrity-check',1);
+        if(!in_array($version,[1,2],true))throw new RuntimeException('PI_UNIFIED_DOMAIN_VERSION_UNSUPPORTED');
         $byTable=[];$planning=[];$fiscal=[];$scan=[];$nomenclature=[];
         foreach($catalogue['records'] as $r)
             if($r['kind']==='pdf_engine_table_row')$byTable[$r['metadata']['table_locator']][]=$r;
@@ -137,9 +138,9 @@ final class UnifiedPdfEvidence
                     $fiscal[]=$basis+['kind'=>'AMENDMENT','code'=>$a,'label'=>$label,'before'=>$c[2],
                         'after'=>$c[3],'change'=>$c[4],'percent'=>$c[5],'state'=>'CANDIDATE'];
                 if(preg_match('/\b(\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4})\b/u',implode(' ',$c),$m))$accountContext=$m[1];
-                if(!$amend&&!$planColumns&&$columns>=3&&preg_match('/^[456](?:\.\d+){5}$/D',$a)&&preg_match('/^[\d.(\-]/u',$c[2]??''))
+                if($columns>=3&&($version===1?preg_match('/^\d(?:\.\d+){5}$/D',$a):(!$amend&&!$planColumns&&preg_match('/^[456](?:\.\d+){5}$/D',$a)))&&preg_match('/^[\d.(\-]/u',$c[2]??''))
                     $fiscal[]=$basis+['kind'=>'ACCOUNT','code'=>$a,'label'=>$label,'amount'=>$c[2],'subactivity'=>$accountContext,'state'=>'CANDIDATE'];
-                if($nom&&preg_match('/^\d$/D',$a)&&preg_match('/^\d{2}$/D',$c[1]??'')&&preg_match('/^\d{2}$/D',$c[2]??'')
+                if($version===2&&$nom&&preg_match('/^\d$/D',$a)&&preg_match('/^\d{2}$/D',$c[1]??'')&&preg_match('/^\d{2}$/D',$c[2]??'')
                     &&(($c[3]??'')===''||preg_match('/^\d\.\d{2}$/D',$c[3]))
                     &&(($c[4]??'')===''||preg_match('/^\d{4}$/D',$c[4]))
                     &&(($c[4]??'')===''||($c[3]??'')!=='')&&trim($c[5]??'')!==''){
@@ -152,6 +153,8 @@ final class UnifiedPdfEvidence
             }
             $context[$chain]=compact('planColumns','code','accountContext');
         }
-        return ['planning'=>$planning,'fiscal'=>$fiscal,'performance'=>$scan,'nomenclature'=>$nomenclature,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $result=['planning'=>$planning,'fiscal'=>$fiscal,'performance'=>$scan];
+        if($version===2)$result['nomenclature']=$nomenclature;
+        return $result+['numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 }
