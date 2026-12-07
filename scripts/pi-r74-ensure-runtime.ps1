@@ -106,6 +106,12 @@ function Enable-DocumentWorkerEnvironment {
     $env:PI_UNIFIED_ADAPTIVE_BATCH = 'true'
     $env:PI_UNIFIED_PYTHON = $UnifiedPython
 }
+function Test-DocumentWorkerCapability {
+    try {
+        $r = Invoke-RestMethod -Uri ($Origin + '/api/auth/setup-status') -TimeoutSec 5 -ErrorAction Stop
+        return ($null -ne $r.PSObject.Properties['document_worker_enabled'] -and $r.document_worker_enabled -eq $true)
+    } catch { return $false }
+}
 function Ensure-DocumentWorker {
     if (-not $EnableDocumentWorker) { return }
     $artisan = Join-Path $Root 'artisan'
@@ -157,7 +163,15 @@ try {
     if (-not $locked) { throw 'PI_R74_START_LOCK_TIMEOUT' }
     if (Test-OwnedOrigin) {
         Write-Output 'PI_R74_RUNTIME=REUSED'
-        if ($EnableDocumentWorker) { Write-Output 'PI_DOCUMENT_WORKER_EXISTING_HTTP_ENV_UNVERIFIED=RESTART_REQUIRED_FOR_ACTIVATION' }
+        if ($EnableDocumentWorker) {
+            Assert-SourceReady
+            Enable-DocumentWorkerEnvironment
+            if (Test-DocumentWorkerCapability) {
+                Ensure-DocumentWorker
+            } else {
+                Write-Output 'PI_DOCUMENT_WORKER_EXISTING_HTTP_ENV_UNVERIFIED=RESTART_REQUIRED_FOR_ACTIVATION'
+            }
+        }
         return
     }
     Assert-SourceReady
@@ -194,6 +208,7 @@ try {
             if (-not (Test-OwnedOrigin)) { throw 'PI_R74_ORIGIN_OWNERSHIP_FAILED' }
             Write-Output 'PI_R74_RUNTIME=STARTED'
             Write-Output ('PI_R74_START_PID=' + $process.Id)
+            if ($EnableDocumentWorker -and -not (Test-DocumentWorkerCapability)) { throw 'PI_DOCUMENT_WORKER_HTTP_CAPABILITY_MISSING' }
             Ensure-DocumentWorker
             return
         }
