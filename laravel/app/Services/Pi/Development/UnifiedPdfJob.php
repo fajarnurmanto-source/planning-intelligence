@@ -96,8 +96,8 @@ final class UnifiedPdfJob
         return ['schema'=>'PI_PDF_JOB_INVENTORY_V1','jobs'=>$jobs,'basis'=>'LOCAL_CHECKPOINT_INVENTORY_NOT_CONTENT_VERIFICATION'];
     }
 
-    public function state(string $root,string $job):array{
-        [$dir,$m]=$this->inputs($root,$job);
+    public function state(string $root,string $job,bool $verifySource=true):array{
+        [$dir,$m]=$this->inputs($root,$job,$verifySource);
         $done=$this->completed($dir,$m);
         $result=['schema'=>'PI_PDF_JOB_V1','job_id'=>$job,'state'=>$done===$m['physical_pages']?'READY_TO_ARCHIVE':'PENDING',
             'completed_pages'=>$done,'physical_pages'=>$m['physical_pages'],'source_sha256'=>$m['source_sha256']];
@@ -125,7 +125,16 @@ final class UnifiedPdfJob
         }
         return $next;
     }
-    public function advance(string $root,string $job,callable $reserve):array{
+    /** Compute the next observations outside the tenant capacity lock.
+     * Caller holds the per-job worker lock; commit rechecks current scope. */
+    public function prepare(string $root,string $job):?array
+    {
+        [$dir,$m,$source]=$this->inputs($root,$job);
+        $done=$this->completed($dir,$m);$n=$m['physical_pages'];
+        if($done===$n||is_file($dir.'/complete.json'))return null;
+        return (new UnifiedPdfEvidence)->observations($m['document_id'],$source,$m['source_sha256'],$n,range(max(1,$done),min($done+self::BATCH,$n)));
+    }
+    public function advance(string $root,string $job,callable $reserve,?array $prepared=null):array{
         [$dir,$m,$source]=$this->inputs($root,$job);
         $reader=new DocumentEvidenceReplay;
         if(is_file($dir.'/complete.json'))return $reader->inspectDocument($root,$this->read($dir.'/complete.json')['bundle_id']);
@@ -135,7 +144,9 @@ final class UnifiedPdfJob
             // Include one preceding page to preserve engine-native continuity
             // only when its retained observations match the overlap exactly.
             $first=max(1,$start-1);
-            $o=$engine->observations($m['document_id'],$source,$m['source_sha256'],$n,range($first,$end));
+            $o=$prepared??$engine->observations($m['document_id'],$source,$m['source_sha256'],$n,range($first,$end));
+            if(($o['schema']??null)!=='PI_UNIFIED_PDF_V1'||($o['source_sha256']??null)!==$m['source_sha256']||($o['physical_pages']??null)!==$n||($o['selected_pages']??null)!==range($first,$end)||array_column($o['pages'],'page')!==range($first,$end))
+                throw new RuntimeException('PI_PDF_JOB_BATCH_SCOPE');
             if($first<$start){
                 $previous=$this->read($dir.'/batch-'.($start-self::BATCH).'.json');
                 $last=end($previous['pages']);$overlap=array_shift($o['pages']);
