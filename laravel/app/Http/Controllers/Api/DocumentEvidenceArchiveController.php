@@ -153,6 +153,18 @@ final class DocumentEvidenceArchiveController extends Controller
         }
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_ARCHIVE_INTEGRITY_OR_ACCESS_HOLD','numeric_admission'=>0,'production_admission'=>'DENIED'],409);}
     }
+    public function pdfJobs(Request $r)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
+        abort_unless(config('pi.document_evidence.enabled',false)===true,503);
+        try{
+            $root=$this->root($r);
+            return response()->json((new \App\Services\Pi\Development\UnifiedPdfJob)->inventory($root))->header('Cache-Control','private, no-store');
+        }catch(RuntimeException $e){
+            return response()->json(['code'=>'PDF_JOB_INVENTORY_UNAVAILABLE'],409);
+        }
+    }
+
     public function pdfJob(Request $r,DocumentEvidenceReplay $s,string $job)
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
