@@ -1,0 +1,127 @@
+name: PI full original document sharded qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths: ['.github/workflows/pi-unified-sharded-full.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {start: 1, end: 32}
+          - {start: 33, end: 64}
+          - {start: 65, end: 104}
+          - {start: 105, end: 124}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      MINERU_TELEMETRY_DISABLED: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install same qualified local engines
+        run: |
+          python -m pip install pymupdf==2.2 psutil mineru==4.3.0
+          python -m pip install torch==2.15.0+cpu torchvision==0.29.2+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install docling==2.156.0
+          mkdir -p "$RUNNER_TEMP/shard"
+          python -m pip freeze > "$RUNNER_TEMP/shard/versions.txt"
+      - name: Extract exact original-page batches and record diagnostics
+        env:
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+        run: |
+          set -eu
+          curl -fsSL --retry 1 --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/renstra.pdf"
+          python -u scripts/pi-unified-shard-qualification.py "$RUNNER_TEMP/renstra.pdf" "$START" "$END" "$RUNNER_TEMP/shard"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: renstra-shard-${{ matrix.start }}-${{ matrix.end }}
+          path: |
+            ${{ runner.temp }}/shard/observations-*.json
+            ${{ runner.temp }}/shard/versions.txt
+          retention-days: 14
+          if-no-files-found: warn
+  finalize:
+    needs: extract
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
+      APP_URL: http://127.0.0.1:19893
+      DB_CONNECTION: sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      PI_TENANT_ID: ID-DIY-YOG
+      PI_DOCUMENT_EVIDENCE_ENABLED: 'true'
+      PI_DOCUMENT_EVIDENCE_ARCHIVE_QUOTA_BYTES: '536870912'
+      PI_DOCUMENT_EVIDENCE_BACKUP_QUOTA_BYTES: '536870912'
+      PI_DOCUMENT_EVIDENCE_WARNING_PERCENT: '80'
+      PI_UNIFIED_PDF: 'true'
+      PI_R89_CLOUD_ENABLED: 'false'
+      PI_JDIH_BPK_SEARCH_ENABLED: 'false'
+      PI_REGULATORY_AUTO_ANCESTRY_ENABLED: 'false'
+      PI_R93_CI_ORIGIN: http://127.0.0.1:19893
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: renstra-shard-*
+          path: ${{ runner.temp }}/shards
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare original PDF and isolated Laravel (no model inference)
+        run: |
+          python -m pip install requests
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          curl -fsSL --retry 1 --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/renstra.pdf"
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "DB_DATABASE=$RUNNER_TEMP/archive.sqlite" >> "$GITHUB_ENV"
+          echo "LARAVEL_STORAGE_PATH=$RUNNER_TEMP/pi-archive-storage" >> "$GITHUB_ENV"
+          (cd laravel && composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress)
+      - name: Authenticated upload and finalization from retained observations
+        run: |
+          set -eu
+          umask 077
+          mkdir -p "$LARAVEL_STORAGE_PATH"/framework/{cache/data,sessions,views} "$LARAVEL_STORAGE_PATH"/{logs,app/private} laravel/bootstrap/cache
+          touch "$DB_DATABASE"
+          (cd laravel && php artisan package:discover --ansi && php artisan migrate --force --no-interaction)
+          php scripts/pi-r93-ci-seed.php
+          (cd laravel && exec php -d variables_order=EGPCS -d memory_limit=512M -d upload_max_filesize=20M -d post_max_size=32M -d max_execution_time=0 -S 127.0.0.1:19893 -t public "$(realpath ../scripts/pi-archive-http-router.php)") > "$RUNNER_TEMP/pi-sharded-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS --max-time 3 -H 'Accept: application/json' http://127.0.0.1:19893/api/auth/setup-status >/dev/null; then break; fi
+            sleep 0.25
+          done
+          python -u scripts/pi-unified-sharded-http-acceptance.py || { grep -E 'ERROR:|Fatal error|Allowed memory' "$RUNNER_TEMP/pi-sharded-server.log" | cut -c1-450 | tail -n 10 || true; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sharded-full-receipt
+          path: |
+            ${{ runner.temp }}/sharded-receipt/
+            ${{ runner.temp }}/pi-sharded-server.log
+          retention-days: 14
+          if-no-files-found: warn
