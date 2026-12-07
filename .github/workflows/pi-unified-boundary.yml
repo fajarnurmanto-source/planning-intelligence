@@ -1,0 +1,28 @@
+name: PI PDF boundary correction
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths: ['.github/workflows/pi-unified-boundary.yml','laravel/tests/Unit/UnifiedPdfBoundaryTest.php']
+permissions:
+  contents: read
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Locked dependencies and targeted boundary regression
+        run: |
+          mkdir -p bootstrap/cache
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          php -l app/Services/Pi/Development/UnifiedPdfJob.php
+          php -l app/Services/Pi/Development/UnifiedPdfEvidence.php
+          php -l app/Services/Pi/Development/DocumentEvidenceReplay.php
+          php vendor/bin/phpunit --filter UnifiedPdfBoundaryTest
+          node --check public/document-evidence-archive.js
+          node --check public/unified-workspace-evidence.js
