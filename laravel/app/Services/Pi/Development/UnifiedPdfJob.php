@@ -87,9 +87,22 @@ final class UnifiedPdfJob
     private function completed(string $dir,array $m,?int &$previousStart=null):int{
         $done=0;
         for($start=1;$start<=$m['physical_pages'];$start=$done+1){
-            if(!is_file($dir.'/batch-'.$start.'.json'))break;
-            $done=$this->adaptive($m)?$this->batchEnd($this->read($dir.'/batch-'.$start.'.json'),$m,$start):min($start+self::BATCH-1,$m['physical_pages']);
+            $path=$dir.'/batch-'.$start.'.json';
+            if(!is_file($path)){
+                if(is_link($path)||file_exists($path))throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
+                break;
+            }
+            // The fixed policy is legacy, not permission to count arbitrary
+            // files as committed pages. Both policies validate retained scope.
+            $done=$this->batchEnd($this->read($path),$m,$start);
             $previousStart=$start;
+        }
+        // A missing prefix with later committed batches is inconsistent,
+        // not a fresh job. Do not silently repeat work or overwrite evidence.
+        foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
+            if(!preg_match('/\Abatch-([1-9][0-9]*)\.json\z/D',$entry->getFilename(),$match))continue;
+            if($entry->isLink()||!$entry->isFile()||(int)$match[1]>$done)
+                throw new RuntimeException('PI_PDF_JOB_CHECKPOINT_GAP');
         }
         return $done;
     }
