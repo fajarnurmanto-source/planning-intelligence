@@ -432,6 +432,57 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }
     }
 
+    public function test_completed_job_worker_maintains_index_without_changing_archive_or_restarting_extraction():void
+    {
+        [$root,$source,$sha]=$this->fixture();$jobs=new UnifiedPdfJob;$worker=new \App\Services\Pi\Development\UnifiedPdfWorker;
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');$flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=false');putenv('PI_PERSISTENT_CATALOGUE=true');
+            $reserve=static function(int $bytes):void{};
+            $id=$jobs->start($root,$source,'QA-COMPLETE-MAINTENANCE',$sha,9,$reserve)['job_id'];$dir=$root.'/.pdf-job-'.$id;
+            foreach([1,9] as $start){
+                $pages=[];$nums=range($start,min($start+7,9));
+                foreach($nums as $n)$pages[]=['page'=>$n,'engine'=>'mineru','blocks'=>[['kind'=>'text','text'=>'Maintenance fixture '.$n]]];
+                file_put_contents($dir.'/batch-'.$start.'.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                    'source_sha256'=>$sha,'physical_pages'=>9,'selected_pages'=>$nums,'pages'=>$pages,
+                    'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            }
+            // Legacy completed job with no persistent catalogue yet.
+            $bundle=$jobs->advance($root,$id,$reserve)['bundle_id'];
+            $manifest=$root.'/'.$bundle.'/bundle.json';$hash=hash_file('sha256',$manifest);
+            $complete=hash_file('sha256',$dir.'/complete.json');
+            $sourceHashes=[hash_file('sha256',$dir.'/batch-1.json'),hash_file('sha256',$dir.'/batch-9.json')];
+            $quota=536870912;$receipt=$dir.'/catalogue-maintenance.json';
+            $read=static fn()=>json_decode(file_get_contents($receipt),true,16,JSON_THROW_ON_ERROR);
+            $due=static function()use($receipt,$read):void{$r=$read();$r['next_check_at']=0;file_put_contents($receipt,json_encode($r,JSON_THROW_ON_ERROR));};
+            self::assertTrue($worker->tick($root,$quota,80));
+            self::assertSame('PROGRESS',$read()['state']);self::assertSame(8,$read()['indexed_pages']);
+            self::assertTrue((new \App\Services\Pi\Development\UnifiedPdfWorker)->tick($root,$quota,80));
+            self::assertSame(9,$read()['indexed_pages']);
+            self::assertTrue($worker->tick($root,$quota,80));self::assertSame('HEALTHY',$read()['state']);
+            self::assertFalse($worker->tick($root,$quota,80)); // durable cooldown
+            $db=$dir.'/catalogue-v1-9/index.sqlite';$dbHash=hash_file('sha256',$db);
+            file_put_contents($db,' ',FILE_APPEND);$due();
+            self::assertTrue($worker->tick($root,$quota,80));
+            self::assertSame(1,$read()['repaired_segments']);self::assertSame($dbHash,hash_file('sha256',$db));
+            self::assertTrue($worker->tick($root,$quota,80));self::assertSame('HEALTHY',$read()['state']);
+            self::assertSame($sourceHashes,[hash_file('sha256',$dir.'/batch-1.json'),hash_file('sha256',$dir.'/batch-9.json')]);
+            self::assertSame($hash,hash_file('sha256',$manifest));self::assertSame($complete,hash_file('sha256',$dir.'/complete.json'));
+            self::assertSame([$bundle],$this->archiveIds($root));
+            self::assertSame('COMPLETE',$worker->status($root,$id)['worker']['state']);
+            // Changed evidence, not an index error: cannot rebuild from it.
+            $b=json_decode(file_get_contents($dir.'/batch-9.json'),true,96,JSON_THROW_ON_ERROR);
+            $b['pages'][0]['blocks'][0]['text']='Changed evidence';
+            file_put_contents($dir.'/batch-9.json',json_encode($b,JSON_THROW_ON_ERROR));$due();
+            self::assertTrue($worker->tick($root,$quota,80));self::assertSame('HOLD',$read()['state']);
+            self::assertFalse($worker->tick($root,$quota,80));
+            self::assertSame($dbHash,hash_file('sha256',$db));self::assertSame($hash,hash_file('sha256',$manifest));
+        }finally{
+            $prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);
+            $flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);
+        }
+    }
+
     public function test_interrupted_completion_reuses_same_published_archive_without_inference():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
