@@ -7,6 +7,9 @@ on:
       - 'scripts/pi-persistent-catalogue-retained-qa.php'
       - 'scripts/pi-persistent-catalogue-ci-worker.php'
       - 'scripts/pi-persistent-workspace-http-qa.py'
+      - 'scripts/pi-persistent-completed-maintenance-qa.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfWorker.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfJob.php'
       - 'scripts/pi-unified-held-archive-browser.mjs'
       - 'laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php'
       - 'laravel/public/unified-workspace-evidence.js'
@@ -83,6 +86,8 @@ jobs:
           done
           python -u scripts/pi-persistent-workspace-http-qa.py
           PI_PERSISTENT_WORKSPACE_QA=true node scripts/pi-unified-held-archive-browser.mjs
+      - name: Qualify completed-job maintenance and exact repair
+        run: php -d memory_limit=128M scripts/pi-persistent-completed-maintenance-qa.php
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -90,5 +95,6 @@ jobs:
           path: |
             ${{ runner.temp }}/persistent-receipt.json
             ${{ runner.temp }}/persistent-workspace-http.json
+            ${{ runner.temp }}/persistent-completed-maintenance.json
           retention-days: 14
           if-no-files-found: warn
