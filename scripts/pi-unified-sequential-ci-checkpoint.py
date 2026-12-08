@@ -57,8 +57,15 @@ def main():
     meta=json.loads((folder/"job.json").read_text(encoding="utf8"))
     assert meta["batch_policy"]=="ADAPTIVE_V1" and meta["source_sha256"]==PIN and sha(folder/"source.pdf")==PIN
     incoming=ROOT/"prior-checkpoint"
+    expected_prior=os.environ.get("PI_CI_PREDECESSOR_MANIFEST_SHA256","")
+    expected_pages=os.environ.get("PI_CI_PREDECESSOR_PAGES","")
+    if expected_prior:
+        assert re.fullmatch(r"[A-F0-9]{64}",expected_prior)
+        assert incoming.is_dir() and not incoming.is_symlink(),"Pinned predecessor unavailable"
+        assert sha(incoming/"manifest.json")==expected_prior,"Pinned predecessor manifest mismatch"
     if incoming.exists():
         m=json.loads((incoming/"manifest.json").read_text(encoding="utf8"));verify_batches(incoming,job,m)
+        if expected_pages:assert m["completed_pages"]==int(expected_pages),"Predecessor page mismatch"
         assert m["completed_pages"]>0 and not list(folder.glob("batch-*.json"))
         assert set(p.name for p in incoming.iterdir())=={"manifest.json",*(v["file"] for v in m["batches"])}
         for v in m["batches"]:
@@ -68,7 +75,9 @@ def main():
         start=m["completed_pages"]
         assert call("GET",url).json()["completed_pages"]==start
         print("PI_SEQUENTIAL_RESUMED="+json.dumps({"job_id":job,"completed_pages":start,"batches":len(m["batches"])}),flush=True)
-    else:start=0
+    else:
+        assert not expected_prior and not expected_pages,"Refusing to restart pinned predecessor"
+        start=0
     out=ROOT/"sequential-checkpoint";out.mkdir()
     def save():
         m=verify_batches(folder,job)
@@ -105,7 +114,11 @@ def main():
             assert j.sha(call("GET",path+"/result").content)==bundle
             assert call("GET",path+"?replay=1").json()["state"]=="RETAINED_OBSERVATION_REPLAY_MATCH"
             j.check_domain("full",b["unified_pdf"]["domain"])
-            print("PI_SEQUENTIAL_FULL_ACCEPTANCE="+json.dumps({"state":"PASS","bundle_id":bundle,"pages":124,"prior_pages":start,"ticks":ticks,"scope":"adaptive actual sequential checkpoint sessions, not one uninterrupted machine","table_holds":b["unified_pdf"]["coverage"].get("table_holds",[])}),flush=True)
+            receipt={"state":"PASS","bundle_id":bundle,"pages":124,"prior_pages":start,"ticks":ticks,"scope":"adaptive actual sequential checkpoint sessions, not one uninterrupted machine","table_holds":b["unified_pdf"]["coverage"].get("table_holds",[])}
+            final=ROOT/"sequential-final-receipt";final.mkdir()
+            (final/"summary.json").write_text(json.dumps(receipt,indent=2),encoding="utf8")
+            (final/"store.json").write_text(json.dumps(b,ensure_ascii=False),encoding="utf8")
+            print("PI_SEQUENTIAL_FULL_ACCEPTANCE="+json.dumps(receipt),flush=True)
             return
         assert b["completed_pages"]==m["completed_pages"]>previous,(previous,b)
         print("PI_SEQUENTIAL_COMMITTED="+json.dumps({"completed_pages":m["completed_pages"],"prior":previous,"ticks":ticks}),flush=True)
