@@ -38,10 +38,11 @@ const cataloguePanel=document.createElement('details');cataloguePanel.hidden=tru
 const catalogueHeading=document.createElement('summary');catalogueHeading.textContent='Cari kandidat informasi dari halaman tersimpan';
 const catalogueNote=document.createElement('p');catalogueNote.textContent='Pencarian literal atas katalog bertahap. Hasil belum diverifikasi secara semantik; cakupan mengikuti checkpoint saat pencarian.';
 const catalogueLink=document.createElement('a');catalogueLink.rel='noopener';catalogueLink.textContent='Unduh katalog kandidat (JSONL)';
+const workspaceLink=document.createElement('a');workspaceLink.rel='noopener';workspaceLink.textContent='Telaah kandidat terindeks di PI Superior dan Specialized Apps';workspaceLink.hidden=true;
 const catalogueQuery=document.createElement('input');catalogueQuery.type='search';catalogueQuery.maxLength=256;catalogueQuery.setAttribute('aria-label','Cari informasi dari halaman tersimpan');
 const catalogueSearch=document.createElement('button');catalogueSearch.type='button';catalogueSearch.textContent='Cari kandidat';
 const catalogueResult=document.createElement('div');catalogueResult.setAttribute('role','status');
-cataloguePanel.append(catalogueHeading,catalogueNote,catalogueLink,document.createElement('br'),catalogueQuery,catalogueSearch,catalogueResult);structuralExport.after(cataloguePanel);
+cataloguePanel.append(catalogueHeading,catalogueNote,catalogueLink,document.createElement('br'),workspaceLink,document.createElement('br'),catalogueQuery,catalogueSearch,catalogueResult);structuralExport.after(cataloguePanel);
 let catalogueJob=null,catalogueGeneration=0;
 catalogueSearch.addEventListener('click',async()=>{
  const id=catalogueJob,query=catalogueQuery.value.trim();if(!id||!query||query.length>256)return;
@@ -62,7 +63,8 @@ function paintStructural(b){
  const valid=b&&/^[A-F0-9]{64}$/.test(b.job_id||'')&&Number.isInteger(b.completed_pages)&&b.completed_pages>0;
  const id=valid?b.job_id:null;
  if(catalogueJob!==id){catalogueJob=id;catalogueGeneration++;catalogueSearch.disabled=false;catalogueQuery.value='';catalogueResult.replaceChildren();cataloguePanel.open=false;}
- structuralExport.hidden=!valid;cataloguePanel.hidden=!valid;
+ structuralExport.hidden=!valid;cataloguePanel.hidden=!valid;workspaceLink.hidden=!valid||b?.persistent_catalogue_enabled!==true;
+ if(workspaceLink.hidden)workspaceLink.removeAttribute('href');else workspaceLink.href='./development-case-r85.html?job='+id;
  if(!valid){structuralLink.removeAttribute('href');catalogueLink.removeAttribute('href');return;}
  structuralLink.href='/api/document-evidence/pdf-jobs/'+id+'/structural-observations?download=1';
  catalogueLink.href='/api/document-evidence/pdf-jobs/'+id+'/segmented-catalogue?download=1';
@@ -103,7 +105,7 @@ function paint(b){
  progress.max=b.physical_pages;progress.value=b.completed_pages;
  const percent=(100*b.completed_pages/b.physical_pages).toFixed(1);
  const event=b.worker?.activity;
- const phase=b.completed_pages===b.physical_pages?'Konsolidasi dan verifikasi':event?.phase==='EXTRACTING'?('Engine '+event.engine+' · halaman '+event.pages[0]+'–'+event.pages.at(-1)):event?.phase==='COMMITTING'?'Menyimpan checkpoint':event?.phase==='NATIVE_TEXT_INDEXING'?'Membuat indeks teks native awal':'Ekstraksi bertahap';
+ const phase=event?.phase==='CATALOGUE_INDEXING'?'Mengindeks kandidat tersimpan':event?.phase==='CATALOGUE_INDEX_HOLD'?'Indeks kandidat perlu diperiksa':b.completed_pages===b.physical_pages?'Konsolidasi dan verifikasi':event?.phase==='EXTRACTING'?('Engine '+event.engine+' · halaman '+event.pages[0]+'–'+event.pages.at(-1)):event?.phase==='COMMITTING'?'Menyimpan checkpoint':event?.phase==='NATIVE_TEXT_INDEXING'?'Membuat indeks teks native awal':'Ekstraksi bertahap';
  const elapsed=b.worker?.started_at?Math.max(0,Math.floor((Date.now()-Date.parse(b.worker.started_at))/1000)):null;
  detail.textContent=percent+'% · '+b.completed_pages+'/'+b.physical_pages+' halaman tersimpan · '+phase+(elapsed===null?'':' · '+Math.floor(elapsed/60)+' menit '+elapsed%60+' detik sejak dimulai');
  if(event?.phase==='EXTRACTING'&&event.resource_state==='LOW'&&Number.isFinite(event.available_ram_bytes)&&event.available_ram_bytes>=0){detail.textContent+=' · RAM tersedia pada awal batch: '+(event.available_ram_bytes/1073741824).toFixed(1)+' GiB. Tutup aplikasi yang tidak diperlukan bila pembacaan lambat; PI tetap melanjutkan proses.';}
