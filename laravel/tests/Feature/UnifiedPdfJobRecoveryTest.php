@@ -131,6 +131,71 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         $job->state($root,$r['job_id']);
     }
 
+    public function test_structural_stream_pins_prefix_and_rejects_changed_checkpoint():void
+    {
+        [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
+        $reserve=static function(int $bytes):void{};
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=true');
+            $s=$job->start($root,$source,'QA-STREAM',$sha,9,$reserve);
+            $id=$s['job_id'];$dir=$root.'/.pdf-job-'.$id;
+            $write=function(int $start,int $end)use($dir,$sha):void{
+                $pages=[];
+                foreach(range($start,$end) as $n)$pages[]=['page'=>$n,'engine'=>'mineru','blocks'=>[
+                    ['kind'=>'text','text'=>'Fixture '.$n,'bbox'=>[0,0,1,1],'coordinate_space'=>'NORMALIZED_PAGE']]];
+                file_put_contents($dir.'/batch-'.$start.'.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                    'source_sha256'=>$sha,'physical_pages'=>9,'selected_pages'=>range($start,$end),'pages'=>$pages,
+                    'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            };
+            $write(1,4);$snapshot=$job->structuralSnapshot($root,$id);
+            self::assertSame(4,$snapshot['completed_pages']);self::assertFalse($snapshot['complete_document_scope']);
+            $write(5,9); // concurrent publication belongs to next snapshot
+            $lines=iterator_to_array($job->streamStructuralSnapshot($root,$id,$snapshot),false);
+            $footer=json_decode(array_pop($lines),true,16,JSON_THROW_ON_ERROR);
+            self::assertSame(4,$footer['completed_pages']);
+            self::assertSame(strtoupper(hash('sha256',implode('',$lines))),$footer['stream_sha256']);
+            self::assertSame(9,$job->structuralSnapshot($root,$id)['completed_pages']);
+            $snapshot=$job->structuralSnapshot($root,$id);
+            file_put_contents($dir.'/batch-5.json',' ',FILE_APPEND);
+            $this->expectExceptionMessage('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
+            iterator_to_array($job->streamStructuralSnapshot($root,$id,$snapshot),false);
+        }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
+    }
+
+    public function test_structural_stream_exceeds_legacy_archive_byte_limit_without_merging_batches():void
+    {
+        [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=true');
+            $s=$job->start($root,$source,'QA-STREAM-LARGE',$sha,9,static function(int $bytes):void{});
+            $id=$s['job_id'];$dir=$root.'/.pdf-job-'.$id;
+            // Controlled large observations, not extracted PDF text.
+            $text=str_repeat('a',3*1024*1024);
+            foreach([[1,3],[4,6],[7,9]] as [$start,$end]){
+                $pages=[];
+                foreach(range($start,$end) as $n)$pages[]=['page'=>$n,'engine'=>'mineru','blocks'=>[['kind'=>'text','text'=>$text]]];
+                file_put_contents($dir.'/batch-'.$start.'.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                    'source_sha256'=>$sha,'physical_pages'=>9,'selected_pages'=>range($start,$end),'pages'=>$pages,
+                    'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+                unset($pages);
+            }
+            $snapshot=$job->structuralSnapshot($root,$id);
+            self::assertGreaterThan(24*1024*1024,$snapshot['observation_bytes']);
+            self::assertTrue($snapshot['complete_document_scope']);
+            $digest=hash_init('sha256');$pages=0;$footer=null;
+            foreach($job->streamStructuralSnapshot($root,$id,$snapshot) as $line){
+                $row=json_decode($line,true,96,JSON_THROW_ON_ERROR);
+                if(($row['schema']??null)==='PI_STRUCTURAL_OBSERVATION_STREAM_END_V1'){$footer=$row;continue;}
+                if(($row['kind']??null)==='PAGE'){$pages++;self::assertSame($pages,$row['observation']['page']);}
+                hash_update($digest,$line);unset($row,$line);
+            }
+            self::assertSame(9,$pages);self::assertSame(9,$footer['completed_pages']);
+            self::assertSame(strtoupper(hash_final($digest)),$footer['stream_sha256']);
+        }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
+    }
+
     public function test_interrupted_completion_reuses_same_published_archive_without_inference():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
