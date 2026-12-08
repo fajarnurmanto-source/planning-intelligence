@@ -83,6 +83,20 @@ final class UnifiedPdfWorker
                 if(!flock($f,LOCK_EX|LOCK_NB))continue;
                 if($this->control($dir)['desired']!=='RUN')continue;
                 try{
+                    // One inexpensive native-first stage in the same durable queue.
+                    // It neither increments structural progress nor admits text as table semantics.
+                    if(UnifiedPdfNativeTextIndex::enabled()&&$j['completed_pages']===0&&!(new UnifiedPdfNativeTextIndex)->exists($dir)){
+                        $this->activity($dir,['phase'=>'NATIVE_TEXT_INDEXING','observed_at'=>gmdate('c')]);
+                        try{
+                            $jobs->buildNativeTextIndex($root,$id,$limit,$warning);
+                            return true;
+                        }catch(\Throwable $e){
+                            // A preview limitation must not disable the existing deep extraction.
+                            report($e);
+                            $this->activity($dir,['phase'=>'NATIVE_TEXT_INDEX_HOLD','observed_at'=>gmdate('c')]);
+                            if($this->control($dir)['desired']!=='RUN')return true;
+                        }
+                    }
                     $this->activity($dir,['phase'=>'PREPARING','observed_at'=>gmdate('c')]);
                     $prepared=$jobs->prepare($root,$id,function(string $marker,array $data)use($dir):void{
                         if(!in_array($marker,['PI_PDF_GROUP_START','PI_PDF_GROUP_DONE'],true))return;
