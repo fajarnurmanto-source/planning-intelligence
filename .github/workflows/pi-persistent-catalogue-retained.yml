@@ -1,0 +1,70 @@
+name: PI persistent catalogue retained real acceptance
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-persistent-catalogue-retained.yml'
+      - 'scripts/pi-persistent-catalogue-retained-qa.php'
+      - 'scripts/pi-persistent-catalogue-ci-worker.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retained:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      PI_TENANT_ID: ID-DIY-YOG
+      PI_DOCUMENT_EVIDENCE_ENABLED: 'true'
+      PI_DOCUMENT_EVIDENCE_ARCHIVE_QUOTA_BYTES: '536870912'
+      PI_DOCUMENT_EVIDENCE_BACKUP_QUOTA_BYTES: '536870912'
+      PI_DOCUMENT_EVIDENCE_WARNING_PERCENT: '80'
+      PI_UNIFIED_PDF: 'true'
+      PI_UNIFIED_LOCAL_WORKER: 'true'
+      PI_PERSISTENT_CATALOGUE: 'true'
+      PI_R89_CLOUD_ENABLED: 'false'
+      PI_JDIH_BPK_SEARCH_ENABLED: 'false'
+      PI_REGULATORY_AUTO_ANCESTRY_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: renstra-shard-*
+          run-id: 47862392902
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/shards
+      - name: Prepare isolated Laravel and exact original
+        run: |
+          set -eu
+          umask 077
+          curl -fsSL --retry 1 --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/renstra.pdf"
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "DB_DATABASE=$RUNNER_TEMP/archive.sqlite" >> "$GITHUB_ENV"
+          echo "LARAVEL_STORAGE_PATH=$RUNNER_TEMP/pi-archive-storage" >> "$GITHUB_ENV"
+          (cd laravel && composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress)
+      - name: Qualify actual incremental worker and persisted output
+        run: |
+          set -eu
+          umask 077
+          mkdir -p "$LARAVEL_STORAGE_PATH"/framework/{cache/data,sessions,views} "$LARAVEL_STORAGE_PATH"/{logs,app/private} laravel/bootstrap/cache
+          touch "$DB_DATABASE"
+          (cd laravel && php artisan package:discover --ansi && php artisan migrate --force --no-interaction)
+          php -l laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php
+          php -d memory_limit=128M scripts/pi-persistent-catalogue-retained-qa.php
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pi-persistent-retained-receipt
+          path: ${{ runner.temp }}/persistent-receipt.json
+          retention-days: 14
+          if-no-files-found: warn
