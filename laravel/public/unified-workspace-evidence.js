@@ -41,9 +41,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     const scroller=node('div',null,out);scroller.style.overflowX='auto';
     const table=node('table',null,scroller);table.className='pi-table';
     const head=node('tr',null,node('thead',null,table));for(const k of columns)node('th',fields[k],head);
-    const body=node('tbody',null,table);let offset=0;
+    const body=node('tbody',null,table);let rowOffset=0;
     const more=node('button','Tampilkan baris berikutnya',out);more.type='button';
-    function append(){for(const row of rows.slice(offset,offset+50)){const tr=node('tr',null,body);for(const k of columns)node('td',String(row[k]??'—'),tr);}offset+=50;more.hidden=offset>=rows.length;}
+    function append(){for(const row of rows.slice(rowOffset,rowOffset+50)){const tr=node('tr',null,body);for(const k of columns)node('td',String(row[k]??'—'),tr);}rowOffset+=50;more.hidden=rowOffset>=rows.length;}
     more.addEventListener('click',append);append();
    }
    if(persistent){
