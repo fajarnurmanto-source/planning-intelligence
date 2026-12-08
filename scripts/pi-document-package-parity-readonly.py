@@ -143,16 +143,26 @@ def classify(e, actual, candidate, security_expected):
     return "LOCAL_DRIFT_HOLD"
 
 
-def inspect_candidate(repo, expected_head, successor=False):
+def inspect_candidate(repo, expected_head, successor=False, owner_successor=False):
     require(HEX40.fullmatch(expected_head) is not None, "HEAD_PIN_HOLD")
     require(git(repo, "rev-parse", "HEAD").decode().strip() == expected_head, "HEAD_MISMATCH_HOLD")
     raw = read_safe(repo, MATRIX)
     require(raw is not None and variants(raw) & {git(repo, "rev-parse", "HEAD:" + MATRIX).decode().strip()},
             "MATRIX_PIN_HOLD")
     matrix = json.loads(raw)
-    scope = (matrix["latest_unified_pdf_receipts"]["sparse_selected_archive"]["owner_census"]["hosted_rehearsal_scope"]
-             if successor else matrix["owner_package_source_scope"])
-    entries = validate_entries(scope, successor)
+    census = matrix.get("latest_unified_pdf_receipts", {}).get("sparse_selected_archive", {}).get("owner_census", {})
+    require(not (successor and owner_successor), "SUCCESSOR_MODE_HOLD")
+    scope = (census["owner_observed_scope"] if owner_successor else
+             census["hosted_rehearsal_scope"] if successor else matrix["owner_package_source_scope"])
+    entries = validate_entries(scope, successor or owner_successor)
+    if owner_successor:
+        require(scope.get("owner_observation") is True and len(entries) == 27, "OWNER_OBSERVED_SCOPE_HOLD")
+        for e in entries:
+            observed = e["observed_sha256"]
+            require((observed is None and e["baseline_git_blob"] is None and e["observed_bytes"] is None)
+                    or (isinstance(observed,str) and HEX64.fullmatch(observed) is not None
+                        and e["baseline_git_blob"] is not None and type(e["observed_bytes"]) is int
+                        and 0 <= e["observed_bytes"] <= MAX_FILE), "OWNER_OBSERVED_PIN_HOLD")
     pins = {}
     for e in entries:
         name = e["path"]

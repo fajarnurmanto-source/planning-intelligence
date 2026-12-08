@@ -1,0 +1,31 @@
+name: PI reconciled owner successor transaction
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-owner-successor-transaction.yml'
+      - 'scripts/pi-document-owner-cutover.py'
+permissions:
+  contents: read
+jobs:
+  transaction:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Exact owner receipt reconstruction and protected transaction rollback
+        run: |
+          python scripts/pi-document-owner-cutover.py --expected-head "$GITHUB_SHA" --owner-successor --self-test

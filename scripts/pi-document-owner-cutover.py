@@ -288,11 +288,18 @@ def protected(root):
 
 def plan(scope, entries, pins, root):
     before, changes = {}, []
-    require(len(entries) == 50 and len(pins) == 50, "FROZEN_SCOPE_HOLD")
+    observed = scope.get("owner_observation") is True
+    expected_count = 27 if observed else 50
+    require(len(entries) == expected_count and len(pins) == expected_count, "FROZEN_SCOPE_HOLD")
     for e in entries:
         name = e["path"]
         actual = parity.read_safe(root, name)
         state = parity.classify(e, actual, pins[name], scope["security_owner_expected"])
+        if observed:
+            # Exactly observed raw bytes (including CRLF) or exact already
+            # installed target. Normalized equality alone is not a write permit.
+            require((sha(actual)==e["observed_sha256"] and (actual is None or len(actual)==e["observed_bytes"]))
+                    or actual==pins[name], "OWNER_OBSERVATION_DRIFT_HOLD")
         if name in SECURITY:
             require(state == "SECURITY_TARGET_AND_RECORDED_MATCH", "SECURITY_PIN_HOLD")
         else:
@@ -389,7 +396,7 @@ def apply(scope, entries, pins, root, recovery, head, stop_check, fault=0):
             "recovery":str(recovery),"archive_activation":"SEPARATE_EXISTING_CONFIGURATION",
             "runtime_restart":"OWNER_REQUIRED","production_admission":"DENIED"}
 
-def self_test(repo, head):
+def self_test(repo, head, owner_successor=False):
     require(os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("RUNNER_TEMP"),
             "HOSTED_FIXTURE_ONLY")
     # Cross-platform pure entrypoint attribution tests; actual Windows
@@ -418,7 +425,7 @@ def self_test(repo, head):
             finally:
                 child.terminate()
                 child.wait(timeout=10)
-    scope, entries, pins = parity.inspect_candidate(repo, head)
+    scope, entries, pins = parity.inspect_candidate(repo, head, owner_successor=owner_successor)
     baseline = {}
     for e in entries:
         name = e["path"]
@@ -427,6 +434,12 @@ def self_test(repo, head):
         elif e["baseline_git_blob"] is not None:
             baseline[name] = parity.git(repo,"cat-file","blob",e["baseline_git_blob"])
             require(parity.blob_id(baseline[name]) == e["baseline_git_blob"],"FIXTURE_PIN_HOLD")
+        if owner_successor and name in baseline:
+            b=baseline[name]
+            if sha(b)!=e["observed_sha256"]:
+                b=b.replace(b"\r\n",b"\n").replace(b"\n",b"\r\n")
+            require(sha(b)==e["observed_sha256"] and len(b)==e["observed_bytes"],"OWNER_OBSERVED_FIXTURE_HASH_HOLD")
+            baseline[name]=b
     baseline.update({"laravel/.env":b"SYNTHETIC_ONLY\n", "laravel/database/database.sqlite":b"DB_FIXTURE",
                      "laravel/vendor/composer/installed.php":b"VENDOR_FIXTURE","laravel/artisan":b"ARTISAN"})
     tmp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
@@ -443,6 +456,19 @@ def self_test(repo, head):
         stop=lambda:None
         before,changes=plan(scope,entries,pins,root)
         require(bool(changes),"FIXTURE_EMPTY_PLAN")
+        if owner_successor:
+            require(len(changes)==24,"OWNER_OBSERVED_WRITE_COUNT_HOLD")
+            html="laravel/public/development-case-r85.html"
+            exact=before[html];altered=exact.replace(b"\r\n",b"\n")
+            require(exact!=altered,"HISTORICAL_CRLF_FIXTURE_HOLD")
+            put(root,html,altered,exact)
+            try:
+                plan(scope,entries,pins,root)
+                raise AssertionError("RAW_DRIFT_ACCEPTED")
+            except ValueError as exc:
+                require(str(exc)=="OWNER_OBSERVATION_DRIFT_HOLD","WRONG_RAW_DRIFT_HOLD")
+            put(root,html,exact,altered)
+            require(snapshot()==original,"RAW_DRIFT_FIXTURE_RESTORE_HOLD")
         for fault in (1,max(1,len(changes)//2),len(changes)):
             recovery=work/("fault-"+str(fault))
             # The frozen scope has >2 writes, so each boundary is distinct.
@@ -482,6 +508,8 @@ def main():
     parser.add_argument("--owner-root",type=Path)
     parser.add_argument("--self-test",action="store_true")
     parser.add_argument("--runtime-check",action="store_true")
+    parser.add_argument("--owner-successor",action="store_true",
+                        help="Explicitly select reconciled 27-path owner receipt, never launcher helper")
     parser.add_argument("--recovery",type=Path)
     action=parser.add_mutually_exclusive_group()
     action.add_argument("--apply",action="store_true")
@@ -491,14 +519,17 @@ def main():
     repo=Path(__file__).resolve().parent.parent
     if args.self_test:
         require(args.owner_root is None and not args.apply and not args.rollback, "FIXTURE_OWNER_SCOPE_HOLD")
-        self_test(repo,args.expected_head)
+        self_test(repo,args.expected_head,args.owner_successor)
         return
     root=args.owner_root
     require(root is not None,"OWNER_ROOT_REQUIRED")
     require(root.is_absolute() and parity.checked_path(root) is not None and root.is_dir()
             and disjoint(root,repo), "OWNER_ROOT_HOLD")
     require(parity.checked_path(root,"laravel/artisan") is not None,"OWNER_LARAVEL_ROOT_HOLD")
-    scope,entries,pins=parity.inspect_candidate(repo,args.expected_head)
+    scope,entries,pins=parity.inspect_candidate(repo,args.expected_head,owner_successor=args.owner_successor)
+    if args.owner_successor:
+        require(os.name=="nt" and os.path.normcase(str(root))==os.path.normcase(scope["owner_root"]),
+                "OWNER_OBSERVED_ROOT_HOLD")
     if args.runtime_check:
         require(not args.apply and not args.rollback,"RUNTIME_CHECK_READ_ONLY")
         status=runtime_status(root)
@@ -512,7 +543,8 @@ def main():
                           "runtime_mutation":"NONE","archive_activation":"SEPARATE_EXISTING_CONFIGURATION"}))
         return
     recovery=args.recovery
-    require(args.authorize=="PI_DOCUMENT_SOURCE_CUTOVER" and recovery is not None
+    token="PI_DOCUMENT_SUCCESSOR_SOURCE_CUTOVER" if args.owner_successor else "PI_DOCUMENT_SOURCE_CUTOVER"
+    require(args.authorize==token and recovery is not None
             and recovery.is_absolute() and disjoint(recovery,root) and disjoint(recovery,repo)
             and parity.checked_path(recovery.parent) is not None, "EXPLICIT_AUTHORIZATION_OR_RECOVERY_HOLD")
     stopped(root)

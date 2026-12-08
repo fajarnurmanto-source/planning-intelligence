@@ -1,3 +1,9 @@
+# Active continuation — owner source receipt reconciled, exact transaction candidate pending CI
+
+Starting `377980fdd1ec93750485c31557f6a37c55d8b8e0`. Product `bbf418dec028dded5d9f59baf79312fce53b3178` unchanged. Owner-supplied preflight succeeded on actual nested root. 28 observations: 12 replacements,12 additions,1 unchanged product,2 Composer exact SHA256 matches,1 missing launcher helper (separate). Historical HTML normalized blob a239189de1f2bef1df48155e80a919541c8256c9 matches eda7b03b36f6f546877034a7798df409d8339d0e, exact observed CRLF SHA pinned. 27-path owner scope records raw SHA/size or absence; candidate transaction requires exact current raw bytes or exact installed target. Existing 50-path default scope unchanged; explicit owner-successor authorization token and Windows root guard; launcher excluded. Hosted transaction fixture reconstructs observed hashes, checks CRLF drift refusal and existing rollback boundaries. No owner source writes or restart performed. Listener 8820 PID18584 at observation, actual dynamic capability and selected Python interpreter/engines not verified. User volunteered availability, not explicit protected deployment authorization. M01 CLOSED; M02–M05 PARTIAL, page112 material HOLD. PI-MR-20261108-V3 unchanged.
+
+---
+
 # Active continuation checkpoint — successor source rehearsal qualified; independent rule review retains material hold
 
 **Qualification source:** `1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca`; unchanged product source `bbf418dec028dded5d9f59baf79312fce53b3178`. PI-MR-20261108-V3, PI-DD-001, PI-LOCAL-001/002 binding. M01 CLOSED; M02–M05 PARTIAL. No owner deployment, merge, numeric/legal/production admission.
