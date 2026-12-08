@@ -7,6 +7,7 @@ on:
       - 'scripts/pi-persistent-catalogue-retained-qa.php'
       - 'scripts/pi-persistent-catalogue-ci-worker.php'
       - 'scripts/pi-persistent-workspace-http-qa.py'
+      - 'scripts/pi-unified-held-archive-browser.mjs'
       - 'laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php'
       - 'laravel/public/unified-workspace-evidence.js'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php'
@@ -81,6 +82,7 @@ jobs:
             sleep 0.25
           done
           python -u scripts/pi-persistent-workspace-http-qa.py
+          PI_PERSISTENT_WORKSPACE_QA=true node scripts/pi-unified-held-archive-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
