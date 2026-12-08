@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05 owner source reconciliation and exact protected transaction hosted qualification PASS; existing engine/launcher readiness and authorized local cutover/acceptance remain.",
+  "active_priority": "M02–M05 owner source reconciliation/hosted transaction PASS; existing Python and launcher paths discovered, local package versions/entrypoint and authorization still open.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2803,7 +2803,8 @@
         "run": 48171216028,
         "state": "PASS_BOTH_OS",
         "owner": "NOT_OBSERVED"
-      }
+      },
+      "owner_runtime": "OWNER_REPORTED_PYTHON314_PDF_VENV_AND_R74_LAUNCHER_DISCOVERED_ENGINE_VERSIONS_UNVERIFIED"
     }
   },
   "security_current": {

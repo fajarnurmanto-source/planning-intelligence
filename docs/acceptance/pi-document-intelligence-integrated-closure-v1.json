@@ -264,9 +264,9 @@
     "owner_successor_package": "OWNER_RECEIPT_RECONCILED_EXACT_HOSTED_TRANSACTION_PASS_BOTH_OS; OWNER_DEPLOYMENT_NOT_AUTHORIZED"
   },
   "next_critical_path": [
-    "Read-only identify existing local Python interpreter, required PDF engine metadata/entrypoints and actual existing launcher; no dependency reinstall or global changes.",
-    "Explicit protected 24-file source cutover authorization; recheck live source hashes, stopped PI only, recovery and rollback. Use exact qualified owner-successor transaction; preserve Composer and launcher.",
-    "Separate authorized launcher helper activation and actual Windows full/selected functional acceptance; material page112 review remains separate."
+    "Read existing two exact interpreter metadata and import availability, MinerU entrypoint, and original launcher hash/chain. Do not execute inference, install packages, or alter PATH.",
+    "Obtain explicit protected source cutover authorization; exact 24-write transaction remains qualified, revalidate live source and stopped PI only.",
+    "Separately qualify existing engine binding and original launcher activation, actual Windows functional acceptance, retain page112 material review."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -8094,6 +8094,41 @@
           "protected_sentinel_rollback": "PASS",
           "owner_runtime": "NOT_ACCESSED",
           "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED"
+        },
+        "owner_runtime_observation": {
+          "state": "EXISTING_INTERPRETER_AND_LAUNCHER_LOCATED_ENGINE_READINESS_UNVERIFIED",
+          "evidence": "OWNER_SUPPLIED_POWERSHELL_COMMAND_DISCOVERY_RECEIPT",
+          "python_registered": "3.14-64",
+          "base_interpreter_relative": "%LOCALAPPDATA%\\Python\\pythoncore-3.14-64\\python.exe",
+          "existing_pdf_venv": "%LOCALAPPDATA%\\PlanningIntelligence\\Runtimes\\PDF_1_26_6\\Scripts\\python.exe",
+          "poppler_commands": [
+            "pdfinfo.exe",
+            "pdftotext.exe"
+          ],
+          "mineru_on_invoking_path": false,
+          "mineru_installed": "NOT_ASSESSED",
+          "docling_installed": "NOT_ASSESSED",
+          "launcher_root": "PI_UNIFIED_LAUNCHER_R74_20261111",
+          "launcher_entries": [
+            "BUKA-PI-HIDDEN.vbs",
+            "BUKA-PI-LARAVEL-HIDDEN.cmd",
+            "BUKA-PI-LARAVEL.cmd"
+          ],
+          "launcher_helper_binding": "NOT_ASSESSED",
+          "qualified_main_reference": {
+            "python": "3.11",
+            "pymupdf": "2.2",
+            "mineru": "4.3.0",
+            "docling": "2.156.0",
+            "source": ".github/workflows/pi-unified-windows-inference.yml"
+          },
+          "supplement_reference": {
+            "pymupdf": "1.26.7",
+            "separate_optional_engine": true
+          },
+          "scope": "Discovery only; versions, imports, model caches, actual runtime binding and launcher bytes not assessed. Existing product and owner source plan unchanged.",
+          "owner_mutation": "NONE_REPORTED",
+          "deployment_authorization": "NOT_RECEIVED"
         }
       },
       "owner_acceptance": "OPEN",
