@@ -27,7 +27,14 @@ jobs:
           python -m pip install "pymupdf==$GRID_VERSION"
           curl -fsSL --retry 1 --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/renstra.pdf"
           mkdir -p "$RUNNER_TEMP/native-grid"
-          python laravel/scripts/pi-pdf-native-grid-candidate.py "$RUNNER_TEMP/renstra.pdf" 112 836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD "$RUNNER_TEMP/native-grid/candidate.json"
+          # Runtime guards must hold even if the interpreter enables optimization.
+          if python -O laravel/scripts/pi-pdf-native-grid-candidate.py "$RUNNER_TEMP/renstra.pdf" 112 0000000000000000000000000000000000000000000000000000000000000000 "$RUNNER_TEMP/rejected-grid.json" > "$RUNNER_TEMP/grid-negative.log" 2>&1; then
+            echo "PI_GRID_SOURCE_PIN_GUARD_FAILED"; exit 1
+          fi
+          grep -q SOURCE_HASH_MISMATCH "$RUNNER_TEMP/grid-negative.log"
+          test ! -e "$RUNNER_TEMP/rejected-grid.json"
+          echo "PI_GRID_OPTIMIZED_SOURCE_PIN=PASS"
+          python -O laravel/scripts/pi-pdf-native-grid-candidate.py "$RUNNER_TEMP/renstra.pdf" 112 836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD "$RUNNER_TEMP/native-grid/candidate.json"
           python - <<'PY'
           import fitz,json,os
           from pathlib import Path
