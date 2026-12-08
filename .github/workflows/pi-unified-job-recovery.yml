@@ -6,6 +6,9 @@ on:
       - '.github/workflows/pi-unified-job-recovery.yml'
       - 'laravel/tests/Feature/UnifiedPdfJobRecoveryTest.php'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfJob.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php'
+      - 'laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php'
+      - 'laravel/routes/web.php'
       - 'laravel/app/Services/Pi/Development/NativeGridCandidateContract.php'
       - 'laravel/tests/Unit/NativeGridCandidateContractTest.php'
 permissions:
