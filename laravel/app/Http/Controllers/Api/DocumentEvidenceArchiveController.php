@@ -207,6 +207,30 @@ final class DocumentEvidenceArchiveController extends Controller
         }
     }
 
+    /** Derived candidates over an immutable prefix, never a published archive. */
+    public function segmentedCatalogue(Request $r,string $job)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
+        $v=$r->validate(['query'=>['sometimes','required','string','max:256'],'limit'=>['sometimes','integer','min:1','max:100'],
+            'download'=>['sometimes','boolean']]);
+        abort_unless(isset($v['query'])!==$r->boolean('download'),422,'SEGMENTED_CATALOGUE_SCOPE');
+        try{
+            $root=$this->root($r);
+            $service=new \App\Services\Pi\Development\UnifiedPdfJob;
+            $snapshot=$service->structuralSnapshot($root,$job);
+            if(isset($v['query']))
+                return response()->json($service->searchCatalogueSnapshot($root,$job,$snapshot,$v['query'],(int)($v['limit']??25)))
+                    ->header('Cache-Control','private, no-store');
+            return response()->streamDownload(static function()use($service,$root,$job,$snapshot):void{
+                foreach($service->streamCatalogueSnapshot($root,$job,$snapshot) as $line)echo $line;
+            },'segmented-catalogue.jsonl',['Content-Type'=>'application/x-ndjson','X-Content-Type-Options'=>'nosniff',
+                'Cache-Control'=>'private, no-store','X-Accel-Buffering'=>'no']);
+        }catch(Throwable $e){
+            report($e);return response()->json(['code'=>'SEGMENTED_CATALOGUE_UNAVAILABLE_OR_INTEGRITY_HOLD',
+                'numeric_admission'=>0,'production_admission'=>'DENIED'],409)->header('Cache-Control','private, no-store');
+        }
+    }
+
     public function pdfJob(Request $r,DocumentEvidenceReplay $s,string $job)
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
