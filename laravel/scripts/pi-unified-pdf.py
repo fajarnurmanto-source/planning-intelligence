@@ -89,9 +89,13 @@ def docling(path,converter):
             out[p["page_no"]-1].append(b)
     return out
 
+def source_digest(path):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source,"sha256").hexdigest().upper()
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("out",type=Path);p.add_argument("--pages",type=int,nargs="*");a=p.parse_args()
-    sha=hashlib.sha256(a.source.read_bytes()).hexdigest().upper()
+    sha=source_digest(a.source)
     doc=fitz.open(a.source);n=len(doc)
     selected=a.pages or list(range(1,n+1))
     if selected!=sorted(set(selected)) or min(selected)<1 or max(selected)>n:raise ValueError("Invalid page selection")
@@ -131,7 +135,7 @@ def main():
             for i,physical in enumerate(nums):
                 pages.append({"page":physical,"engine":engine,"blocks":blocks[i]})
     doc.close()
-    if hashlib.sha256(a.source.read_bytes()).hexdigest().upper()!=sha:raise ValueError("Source changed")
+    if source_digest(a.source)!=sha:raise ValueError("Source changed")
     result={"schema":"PI_UNIFIED_PDF_V1","source_sha256":sha,"physical_pages":n,"selected_pages":selected,"engines":versions,"pages":pages,"resource_advisories":notices}
     a.out.write_text(json.dumps(result,ensure_ascii=False,separators=(",",":")),encoding="utf8")
 if __name__=="__main__":main()
