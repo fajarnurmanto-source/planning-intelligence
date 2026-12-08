@@ -4,6 +4,7 @@ on:
     branches: [codex/pi-document-engine-comparison-20261207]
     paths:
       - 'scripts/pi-document-engine-provision.py'
+      - 'scripts/pi-document-engine-launcher-bind.py'
       - 'scripts/pi-document-engine-windows-py311-observed.txt'
       - '.github/workflows/pi-document-engine-provision-guards.yml'
 permissions:
@@ -23,3 +24,4 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -I -B scripts/pi-document-engine-provision.py --self-test
+      - run: python -I -B scripts/pi-document-engine-launcher-bind.py --self-test
