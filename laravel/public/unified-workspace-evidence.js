@@ -29,6 +29,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     status.textContent=b.document_id+' · '+b.selected_pages.length+'/'+b.physical_pages+' halaman dibaca. Data sumber, bukan kesimpulan hukum atau evaluasi.';
    }
    if(b.table_holds?.length){const w=node('p','Struktur tabel pada halaman '+[...new Set(b.table_holds.map(x=>x.page))].join(', ')+' perlu ditelaah; informasi literal disimpan tetapi tabel tersebut tidak digunakan dalam kandidat relasi atau perhitungan.',out);w.setAttribute('role','status');}
+   if(persistent&&b.selected_pages){node('p','Halaman yang dipilih: '+b.selected_pages.join(', ')+' dari '+b.physical_pages+' halaman fisik. Tidak ada inferensi untuk halaman di luar cakupan.',out);}
+   if(independent&&b.table_holds?.length){
+    for(const page of [...new Set(b.table_holds.map(h=>h.page))]){
+     if(!Number.isInteger(page)||page<1||page>b.physical_pages)throw Error('hold page');
+     const link=node('a','Unduh kandidat geometri native halaman '+page,out);
+     link.href='/api/document-evidence/'+archive+'/native-grid?page='+page;link.target='_blank';link.rel='noopener';
+    }
+    node('p','Kandidat geometri tidak mengganti struktur arsip dan tidak mengesahkan relasi semantik atau angka.',out);
+   }
    if(persistent&&b.table_holds_truncated)node('p','Total '+b.table_hold_count+' tabel perlu ditelaah; rincian yang ditampilkan dibatasi.',out);
    if(b.data.identity){const i=b.data.identity;node('h3','Identitas regulasi',out);if(!i.headings.length)node('p','Identitas regulasi belum ditemukan pada cakupan dokumen ini.',out);else for(const h of i.headings)node('p',h.instrument+' '+h.issuer_text+' Nomor '+h.number+' Tahun '+h.instrument_year+' (halaman '+h.page+')',out);}
    if(b.data.comparison_state)node('p','Belum tersedia hubungan rencana–realisasi atau lintas domain yang terverifikasi. Nilai ditampilkan terpisah, tanpa perhitungan capaian otomatis.',out);

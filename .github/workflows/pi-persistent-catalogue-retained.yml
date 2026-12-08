@@ -93,7 +93,8 @@ jobs:
           set -eu
           if ! command -v pdfinfo >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils; fi
           command -v pdfinfo
-          (cd laravel && exec env PI_SEGMENTED_FINAL_ARCHIVE=true php -d variables_order=EGPCS -d memory_limit=128M -d upload_max_filesize=64M -d post_max_size=80M -S 127.0.0.1:19893 -t public "$(realpath ../scripts/pi-archive-http-router.php)") > "$RUNNER_TEMP/independent-http-server.log" 2>&1 &
+          python -m pip install 'pymupdf==1.26.7'
+          (cd laravel && exec env PI_NATIVE_GRID_PYTHON="$(command -v python)" PI_SEGMENTED_FINAL_ARCHIVE=true php -d variables_order=EGPCS -d memory_limit=128M -d upload_max_filesize=64M -d post_max_size=80M -S 127.0.0.1:19893 -t public "$(realpath ../scripts/pi-archive-http-router.php)") > "$RUNNER_TEMP/independent-http-server.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 40); do

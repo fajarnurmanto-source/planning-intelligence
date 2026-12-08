@@ -16,13 +16,13 @@ async function refreshJobs(){
   const b=await r.json();if(generation!==inventoryVersion||busy||b.schema!=='PI_PDF_JOB_INVENTORY_V1'||!Array.isArray(b.jobs))return;
   const jobs=b.jobs.filter(x=>/^[A-F0-9]{64}$/.test(x.job_id||'')&&['PENDING','READY_TO_ARCHIVE','COMPLETE'].includes(x.state));
   const oldArchive=archiveList.value;const archives=Array.isArray(b.independent_archives)?b.independent_archives.filter(a=>a.state==='MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED'&&/^[A-F0-9]{64}$/.test(a.archive_id||'')):[];archiveList.replaceChildren();
-  for(const a of archives){const option=document.createElement('option');option.value=a.archive_id;option.textContent=a.document_id+' — '+a.physical_pages+' halaman (arsip segmented)';archiveList.append(option);}
+  for(const a of archives){const option=document.createElement('option');option.value=a.archive_id;option.textContent=a.document_id+' — '+(a.selected_pages?a.selected_pages.length+'/'+a.physical_pages:a.physical_pages)+' halaman (arsip segmented)';archiveList.append(option);}
   if(archives.some(a=>a.archive_id===oldArchive))archiveList.value=oldArchive;
   archiveList.hidden=openArchive.hidden=!archives.length;
   const old=pending;
   const completed=jobs.filter(j=>j.state==='COMPLETE');completedNotice.hidden=completed.length===0;completedNotice.textContent=completed.length+' pekerjaan selesai. Pilih dokumen untuk membuka hasil tersimpan.';
   list.replaceChildren();jobStates.clear();jobRows.clear();
-  for(const j of jobs){jobStates.set(j.job_id,j.state);jobRows.set(j.job_id,j);const opt=document.createElement('option');opt.value=j.job_id;opt.textContent=j.document_id+' — '+(j.state==='COMPLETE'?'Selesai':j.completed_pages+'/'+j.physical_pages+' halaman');list.append(opt);}
+  for(const j of jobs){jobStates.set(j.job_id,j.state);jobRows.set(j.job_id,j);const opt=document.createElement('option');opt.value=j.job_id;opt.textContent=j.document_id+' — '+(j.state==='COMPLETE'?'Selesai':j.completed_pages+'/'+(j.target_pages||j.physical_pages)+' halaman');list.append(opt);}
   if(jobs.length){
    pending=jobs.some(j=>j.job_id===old)?old:jobs[0].job_id;
    list.value=pending;list.hidden=false;resume.hidden=false;labelResume();paintStructural(jobRows.get(pending));
@@ -125,7 +125,7 @@ function paint(b){
  detail.textContent=percent+'% · '+b.completed_pages+'/'+target+' halaman tersimpan · '+phase+(elapsed===null?'':' · '+Math.floor(elapsed/60)+' menit '+elapsed%60+' detik sejak dimulai');
  if(event?.phase==='EXTRACTING'&&event.resource_state==='LOW'&&Number.isFinite(event.available_ram_bytes)&&event.available_ram_bytes>=0){detail.textContent+=' · RAM tersedia pada awal batch: '+(event.available_ram_bytes/1073741824).toFixed(1)+' GiB. Tutup aplikasi yang tidak diperlukan bila pembacaan lambat; PI tetap melanjutkan proses.';}
  const labels={RUNNING:'Worker lokal sedang memproses. Anda dapat membuka menu lain.',QUEUED:'Menunggu worker lokal. Jika tidak berjalan, periksa launcher PI.',PAUSE_REQUESTED:'Jeda diminta; batch berjalan akan disimpan terlebih dahulu.',PAUSED:'Pembacaan dijeda. Hasil tersimpan.',RETRY_REQUIRED:'Pemrosesan terhenti. Lanjutkan dari checkpoint.'};
- state.textContent=b.worker?labels[b.worker.state]||phase:'Membaca PDF: '+b.completed_pages+' dari '+b.physical_pages+' halaman tersimpan. Jangan tutup halaman bila ingin melanjutkan otomatis.';
+ state.textContent=b.worker?labels[b.worker.state]||phase:'Membaca PDF: '+b.completed_pages+' dari '+target+' halaman tersimpan. Jangan tutup halaman bila ingin melanjutkan otomatis.';
  pause.hidden=!b.worker||!['RUNNING','QUEUED'].includes(b.worker.state);
 }
 async function advance(id,user,initial=null){

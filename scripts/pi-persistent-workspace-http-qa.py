@@ -144,6 +144,15 @@ def independent_main():
         viewer=session(True)
         check(viewer.get(url,params={"archive":archive,"workspace":"superior"},timeout=30).status_code==403,"ARCHIVE_VIEWER")
         check(viewer.get(base+"/search",params={"query":"test"},timeout=30).status_code==403,"ARCHIVE_SEARCH_VIEWER")
+        r=s.get(base+"/native-grid",params={"page":112},timeout=60);r.raise_for_status();grid=r.json()
+        check(grid["schema"]=="PI_NATIVE_GRID_SUPPLEMENT_V1" and grid["bundle_id"]==archive and grid["source_sha256"]==PIN
+            and grid["state"]=="CANDIDATE_REVIEW_REQUIRED" and not grid["replacement_authorized"]
+            and grid["numeric_admission"]==0 and grid["production_admission"]=="DENIED","HELD_GRID_SCOPE")
+        g=grid["observation"]["tables"][0]
+        check(g["rows"]==22 and g["columns"]==50 and len(g["cells"])==1041 and g["assigned_words"]==2185,"HELD_GRID_GEOMETRY")
+        check(s.get(base+"/native-grid",params={"page":101},timeout=30).status_code==409,"UNHELD_GRID_REJECTED")
+        print("PI_INDEPENDENT_NATIVE_GRID="+json.dumps({"state":"PASS_CANDIDATE_REVIEW_REQUIRED","page":112,"rows":22,"columns":50,
+            "cells":1041,"native_words":2185,"replacement_authorized":False}),flush=True)
         # Backup and restore through existing admin endpoints; original never
         # deleted. Temporarily rename only isolated, already-verified fixture.
         r=s.post(base+"/backup",timeout=60);r.raise_for_status();check(r.json()["archive_id"]==archive,"HTTP_BACKUP")
@@ -209,6 +218,15 @@ def large_intake_main():
         "scope":"controlled PDF transport, metadata and retained source; no inference"}
     print("PI_LARGE_PDF_HTTP_INTAKE="+json.dumps(out),flush=True)
     (root/"large-pdf-http-intake.json").write_text(json.dumps(out,indent=2),encoding="utf8")
+    real=root/"renstra.pdf"
+    with real.open("rb") as f:
+        r=s.post(ORIGIN+"/api/document-evidence",data={"document_id":"QA-SPARSE-HTTP-INTAKE","extraction_scope":"PDF_UNIFIED_SELECTED","native_table_pages[]":[112,101]},
+            files={"file":(real.name,f,"application/pdf")},timeout=90)
+    check(r.status_code==202,"SPARSE_HTTP_STATUS_"+str(r.status_code))
+    v=r.json();check(v["physical_pages"]==124 and v["selected_pages"]==[101,112] and v["target_pages"]==2
+        and v["completed_pages"]==0 and not v["complete_document_scope"] and v["source_sha256"]==PIN,"SPARSE_HTTP_SCOPE")
+    print("PI_SPARSE_HTTP_INTAKE="+json.dumps({"state":"PASS_ACTUAL_PDF_SELECTED_TRANSPORT","physical_pages":124,
+        "selected_pages":[101,112],"job_id":v["job_id"],"source_sha256":PIN,"scope":"retained source and explicit job scheduling, no inference"}),flush=True)
 
 if __name__=="__main__":
     if os.environ.get("PI_INDEPENDENT_ARCHIVE_HTTP_QA")=="true":independent_main()
