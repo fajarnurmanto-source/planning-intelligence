@@ -224,7 +224,7 @@
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
     "owner_deployment": "ACTUAL_24_SOURCE_SUCCESSOR_APPLIED_HTTP_RESTART_PASS",
-    "owner_operational": "OWNER_HTTP_RESTART_PASS; WORKER_DISABLED_AND_LARGE_INTAKE_NOT_ADVERTISED; ENGINE_BINDING_AND_FUNCTIONAL_ACCEPTANCE_OPEN",
+    "owner_operational": "OWNER_HTTP_RESTART_PASS; ENGINE_PROVISION_AUTHORIZED_SOURCE_PREPARED; LOCAL_EXECUTION_PENDING",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -264,9 +264,9 @@
     "owner_successor_package": "ACTUAL_SOURCE_CUTOVER_AND_HTTP_ASSET_PARITY_PASS; ENGINE_ACTIVATION_AND_AUTHENTICATED_FUNCTIONAL_ACCEPTANCE_OPEN"
   },
   "next_critical_path": [
-    "Obtain separate owner authorization for isolated zero-cost engine provisioning and existing launcher activation. Preserve installed Python3.14.7/PyMuPDF1.26.6, no global PATH/shared PHP ini, billing or dependency downgrade.",
-    "Prepare pinned compatible local environment with qualified Windows engine reference; validate metadata, imports, local model availability and bounded real inference before worker activation. Verify launcher hashes and existing configuration, preserve account/data/APP_KEY and existing recovery.",
-    "Validate actual authenticated owner session, document evidence configuration, worker and effective 64MiB intake, full/selected archive lifecycle and workspace; page112 material review remains HOLD."
+    "Run hosted guard self-test; provision only a new isolated local directory with SHA256-verified Python3.11.18 Windows x64 release and observed dependency versions, pip check and imports. No private inference, no old environment or launcher mutation.",
+    "Qualify actual public-document model inference/cache and local configuration; bind isolated interpreter and existing launcher after exact hash backup and guarded activation. Verify effective 64MiB intake and authenticated actual worker/archive.",
+    "Retain material page112 HOLD and no commercial/production/numeric admission. No paid API or subscription."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -8275,6 +8275,32 @@
           "product_source": "bbf418dec028dded5d9f59baf79312fce53b3178",
           "engine_activation": "HOLD_MISSING_DEPENDENCIES_AND_SEPARATE_AUTHORIZATION",
           "production_admission": "DENIED"
+        },
+        "owner_engine_authorization": {
+          "state": "AUTHORIZED_ISOLATED_ZERO_COST_ENGINE_AND_EXISTING_LAUNCHER_INTEGRATION",
+          "statement": "Saya mengotorisasi penyediaan engine dokumen lokal terisolasi dan integrasinya pada launcher existing PI, tanpa biaya, tanpa mengubah runtime lama, serta dengan mempertahankan database, akun, APP_KEY dan seluruh arsip.",
+          "local_provision": "NOT_EXECUTED",
+          "launcher": "NOT_CHANGED",
+          "scope": "No billing, no global PATH or old runtime changes; new isolated directory only until validated. Existing source cutover remains applied."
+        },
+        "owner_engine_provision_candidate": {
+          "state": "SOURCE_PREPARED_GUARD_CI_PENDING",
+          "python_release": {
+            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.11.18%2B20261201-x86_64-pc-windows-msvc-install_only.tar.gz",
+            "sha256": "d43c7fd5ee3382cc92cdc4f7de18d075f9d8354565a7d47b2ca8d83ae0750e0d",
+            "bytes": 49086960
+          },
+          "observed_version_reference": {
+            "run": 47875650590,
+            "job": 146826475592,
+            "pypi_pins": 172,
+            "cpu_pins": 2,
+            "limitations": "Versions reconstructed from successful pip install lines, not complete hash lock; actual install/import/model/inference not observed."
+          },
+          "old_runtime": "PRESERVE",
+          "main_engine": "PyMuPDF2.2 MinerU4.3.0 Docling2.156.0 CPU PyTorch2.15.0",
+          "license_review": "NO_PAID_FEATURES; LOCAL PILOT ONLY; MODEL RIGHTS AND AGPL/COMMERCIAL DEPLOYMENT REVIEW OPEN",
+          "next": "Qualify guard CI, provision locally, bounded public PDF inference and model cache verification, then existing launcher integration using protected hash/backup/activation; no worker until validated."
         }
       },
       "owner_acceptance": "OPEN",

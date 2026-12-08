@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Actual 24-source cutover and owner HTTP restart/source hash parity PASS. Worker false and advertised large intake 0; isolated engine and existing launcher activation await separate approval; authenticated document acceptance open.",
+  "active_priority": "Owner authorized isolated engine and existing launcher integration. Pinned Windows provisioning candidate prepared; guard CI/local install/import/model/inference and launcher activation pending.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2851,7 +2851,8 @@
         "product_source": "bbf418dec028dded5d9f59baf79312fce53b3178",
         "engine_activation": "HOLD_MISSING_DEPENDENCIES_AND_SEPARATE_AUTHORIZATION",
         "production_admission": "DENIED"
-      }
+      },
+      "owner_engine": "AUTHORIZED_ISOLATED_ZERO_COST_PROVISION_CANDIDATE"
     }
   },
   "security_current": {

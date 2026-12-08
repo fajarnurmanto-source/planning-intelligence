@@ -1,0 +1,25 @@
+name: PI isolated engine provisioning guards
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - 'scripts/pi-document-engine-provision.py'
+      - 'scripts/pi-document-engine-windows-py311-observed.txt'
+      - '.github/workflows/pi-document-engine-provision-guards.yml'
+permissions:
+  contents: read
+jobs:
+  guards:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -I -B scripts/pi-document-engine-provision.py --self-test
