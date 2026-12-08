@@ -164,6 +164,20 @@ try{
   await navigate('/regulatory-sources-r70b.html')
   const selector="document.querySelector('[aria-label=\"Pilih pekerjaan pembacaan PDF tersimpan\"]')"
   await until(selector+"?.options.length===1",'REAL_ARCHIVE_INVENTORY')
+  // Search retained candidates through actual browser controls before opening the final archive.
+  const panel="Array.from(document.querySelectorAll('details')).find(d=>d.querySelector('summary')?.textContent==='Cari kandidat informasi dari halaman tersimpan')"
+  await until(panel+"?.hidden===false",'SEGMENTED_CATALOGUE_PANEL')
+  await evalPage(panel+".open=true")
+  const query="document.querySelector('[aria-label=\"Cari informasi dari halaman tersimpan\"]')"
+  await evalPage(query+".value='lingkungan hidup'")
+  await evalPage(panel+".querySelector('button').click()")
+  await until(panel+".innerText.includes('432 kandidat cocok · 12 ditampilkan · cakupan 124/124 halaman')",'SEGMENTED_SEARCH_RESULTS')
+  assert.match(await evalPage(panel+".innerText"),/pdf#page=\d+\/block=\d+/)
+  const catalogueLink=await evalPage(panel+".querySelector('a').href")
+  assert.ok(catalogueLink.endsWith('/segmented-catalogue?download=1'))
+  const structuralLink=await evalPage("Array.from(document.querySelectorAll('a')).find(a=>a.textContent.startsWith('Unduh observasi struktural tersimpan'))?.href")
+  assert.ok(structuralLink?.endsWith('/structural-observations?download=1'))
+  console.log('PI_SEGMENTED_CATALOGUE_BROWSER=PASS')
   const button="Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Buka hasil PDF tersimpan'&&!b.hidden)"
   await until("!!"+button,'REAL_ARCHIVE_OPEN')
   await evalPage(button+".click()")
