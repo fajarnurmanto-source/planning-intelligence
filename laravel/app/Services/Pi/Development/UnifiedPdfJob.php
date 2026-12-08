@@ -306,6 +306,7 @@ final class UnifiedPdfJob
     /** Bounded digest of an internally generated catalogue stream. */
     private function publicationStreamReceipt(string $root,string $job,array $snapshot,bool $persistent):array
     {
+        if($persistent&&!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
         $hash=hash_init('sha256');$bytes=0;$lines=0;$footer=null;
         foreach($this->streamCatalogueSnapshot($root,$job,$snapshot,$persistent) as $line){
             hash_update($hash,$line);$bytes+=strlen($line);$lines++;
