@@ -6805,7 +6805,19 @@
       "legacy_archive_drift_negative": {
         "commit": "1704d817328f0f72215a9f42122a01a60a90e7d3",
         "run": 48059080666,
-        "state": "PENDING_OBSERVED"
+        "state": "PASS",
+        "linux": {
+          "job": 147452134046,
+          "tests": 47,
+          "assertions": 468,
+          "skipped": 1
+        },
+        "windows": {
+          "job": 147452134438,
+          "tests": 47,
+          "assertions": 461,
+          "skipped": 2
+        }
       }
     }
   }
