@@ -6,6 +6,8 @@ on:
       - '.github/workflows/pi-unified-job-recovery.yml'
       - 'laravel/tests/Feature/UnifiedPdfJobRecoveryTest.php'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfJob.php'
+      - 'laravel/app/Services/Pi/Development/NativeGridCandidateContract.php'
+      - 'laravel/tests/Unit/NativeGridCandidateContractTest.php'
 permissions:
   contents: read
 jobs:
@@ -35,5 +37,6 @@ jobs:
           php artisan package:discover --ansi
           php -l app/Services/Pi/Development/UnifiedPdfJob.php
           php -l app/Services/Pi/Development/DocumentEvidenceReplay.php
+          php -l app/Services/Pi/Development/NativeGridCandidateContract.php
           node --check public/document-evidence-archive.js
-          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest'
+          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest|NativeGridCandidateContractTest'
