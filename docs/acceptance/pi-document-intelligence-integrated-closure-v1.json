@@ -261,12 +261,12 @@
     "segmented_archive_lifecycle": "HOSTED_ACTUAL_HTTP_BROWSER_BACKUP_RESTORE_AND_CONTROLLED_LARGE_INTAKE_PASS",
     "sparse_selected_archive": "PASS_ACTUAL_RETAINED_TWO_PAGES_AND_ACTUAL_HTTP_SCOPE_TRANSPORT; NO_FRESH_INFERENCE_CLAIM",
     "material_table_112": "INDEPENDENT_RULE_REVIEW_COMPLETE_101_CELLS_REVIEW_REQUIRED_NO_REPLACEMENT",
-    "owner_successor_package": "AUTHORIZED_EXACT_STAGE_AND_24_WRITE_PLAN_PASS; RUNTIME_OWNERSHIP_HOLD_BEFORE_APPLY"
+    "owner_successor_package": "AUTHORIZED_EXACT_STAGE_AND_24_WRITE_PLAN_PASS; PI_PAIR_ATTRIBUTED_IN_OWNER_SNAPSHOT; FRESH_STOP_AND_APPLY_PENDING"
   },
   "next_critical_path": [
-    "Reuse existing qualified staging checkout c24cb729; observe current PI parent/child and transient unattributed PHP process identity (no command-line secrets in receipt); refuse unresolved processes and preserve II runtime.",
-    "Resume exact authorized 24-source-file transaction only after verified PI runtime stop and fresh stopped guard; single scriptblock checks JSON result and exit code; no unconditional success marker.",
-    "Restart existing launcher after verified successful source commit; isolated PDF engine readiness remains separate."
+    "Reuse exact c24cb729 staging and original authorization. Freshly confirm artisan serve and HTTP listener ownership using exact argv, cwd and creation identity; stop only verified PI parent then listener; run existing stopped-runtime guard. Any unknown process or replacement holds.",
+    "Execute qualified owner-successor apply with reserved recovery path only if fresh exact plan still 24 writes, and parse transaction JSON before success. No source mutation observed yet.",
+    "Restart ordinary existing launcher only after successful source commit; isolated PDF engines and material semantic review remain separate."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -8201,7 +8201,33 @@
           "apply": "CUTOVER_HOLD_BEFORE_APPLY",
           "trailing_pass_marker": "INVALID_UNCONDITIONAL_POWERSHELL_WRITE_HOST_AFTER_EXCEPTION",
           "receipt_scope": "Owner pasted actual terminal transcript; no remote machine access; recovery existence and current process state still require local recheck.",
-          "next": "Reuse staged exact checkout; bounded current process attribution and exact identity; never stop external/unknown process. Single guarded scriptblock must parse actual transaction JSON/exit code, never unconditional PASS."
+          "next": "Reuse staged exact checkout; bounded current process attribution and exact identity; never stop external/unknown process. Single guarded scriptblock must parse actual transaction JSON/exit code, never unconditional PASS.",
+          "ownership_followup": {
+            "state": "OWNER_SNAPSHOT_PI_PAIR_ATTRIBUTED_NO_UNATTRIBUTED_PHP_IN_SNAPSHOT",
+            "observed_pi": [
+              {
+                "pid": 15520,
+                "role": "ARTISAN_SERVE",
+                "cwd": "laravel",
+                "entry": "laravel/artisan",
+                "port_8820": true
+              },
+              {
+                "pid": 18584,
+                "role": "PHP_HTTP_LISTENER",
+                "cwd": "laravel/public",
+                "entry": "laravel/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php",
+                "port_8820": true
+              }
+            ],
+            "external_ii_pids": [
+              18920,
+              23376
+            ],
+            "unattributed_processes": "NONE_IN_THIS_SNAPSHOT_ONLY",
+            "source_mutation": "NONE",
+            "limits": "Owner-provided observation only. Refresh identity and exact runtime guard before stop; no termination or source apply observed."
+          }
         }
       },
       "owner_acceptance": "OPEN",

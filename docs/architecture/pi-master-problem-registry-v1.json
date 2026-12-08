@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Exact 24-file owner staging and plan PASS; runtime ownership HOLD before apply. Preserve stage, II and unknown workers; diagnose current process identity and resume guarded transaction.",
+  "active_priority": "Owner PI artisan and HTTP listener attributed; exact qualified source cutover authorized, fresh stop/guard/apply pending. II processes excluded.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2796,7 +2796,7 @@
       "actual_run": 48166499249,
       "state": "HOSTED_SCOPED_QUALIFIED",
       "material_hold": "PAGE112_940_OF_1041_FOUR_RULE_SUPPORT_101_REVIEW_REQUIRED",
-      "owner_census": "OWNER_AUTHORIZED_STAGE_AND_24_WRITE_PLAN_PASS_RUNTIME_HOLD_NO_SOURCE_APPLY",
+      "owner_census": "PI_PAIR_ATTRIBUTED_OWNER_SNAPSHOT_FRESH_STOP_AND_APPLY_PENDING",
       "milestone_closure": "NONE",
       "successor_rehearsal": {
         "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
