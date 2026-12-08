@@ -483,6 +483,42 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }
     }
 
+    public function test_completed_legacy_job_cannot_index_changed_checkpoint_against_final_archive():void
+    {
+        [$root,$source,$sha]=$this->fixture();$jobs=new UnifiedPdfJob;$worker=new \App\Services\Pi\Development\UnifiedPdfWorker;
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');$flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=false');putenv('PI_PERSISTENT_CATALOGUE=true');
+            $reserve=static function(int $bytes):void{};
+            $id=$jobs->start($root,$source,'QA-COMPLETE-DRIFT',$sha,9,$reserve)['job_id'];$dir=$root.'/.pdf-job-'.$id;
+            foreach([1,9] as $start){
+                $nums=range($start,min($start+7,9));$pages=[];
+                foreach($nums as $n)$pages[]=['page'=>$n,'engine'=>'mineru','blocks'=>[['kind'=>'text','text'=>'Original evidence '.$n]]];
+                file_put_contents($dir.'/batch-'.$start.'.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                    'source_sha256'=>$sha,'physical_pages'=>9,'selected_pages'=>$nums,'pages'=>$pages,
+                    'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            }
+            $bundle=$jobs->advance($root,$id,$reserve)['bundle_id'];
+            $manifest=$root.'/'.$bundle.'/bundle.json';$hash=hash_file('sha256',$manifest);
+            $b=json_decode(file_get_contents($dir.'/batch-9.json'),true,96,JSON_THROW_ON_ERROR);
+            $b['pages'][0]['blocks'][0]['text']='Changed after archive publication';
+            file_put_contents($dir.'/batch-9.json',json_encode($b,JSON_THROW_ON_ERROR));
+            try{
+                $jobs->advancePersistentCatalogue($root,$id,$reserve);
+                self::fail('Changed evidence accepted for legacy completed job');
+            }catch(RuntimeException $e){self::assertSame('PI_COMPLETED_CATALOGUE_ARCHIVE_DRIFT',$e->getMessage());}
+            self::assertTrue($worker->tick($root,536870912,80));
+            $r=json_decode(file_get_contents($dir.'/catalogue-maintenance.json'),true,16,JSON_THROW_ON_ERROR);
+            self::assertSame('HOLD',$r['state']);
+            self::assertSame([],glob($dir.'/catalogue-v1-*'));
+            self::assertSame($hash,hash_file('sha256',$manifest));
+            self::assertFalse($worker->tick($root,536870912,80));
+        }finally{
+            $prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);
+            $flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);
+        }
+    }
+
     public function test_interrupted_completion_reuses_same_published_archive_without_inference():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
