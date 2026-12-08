@@ -6,6 +6,9 @@ on:
       - '.github/workflows/pi-persistent-catalogue-retained.yml'
       - 'scripts/pi-persistent-catalogue-retained-qa.php'
       - 'scripts/pi-persistent-catalogue-ci-worker.php'
+      - 'scripts/pi-persistent-workspace-http-qa.py'
+      - 'laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php'
+      - 'laravel/public/unified-workspace-evidence.js'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php'
 permissions:
   contents: read
@@ -16,6 +19,8 @@ jobs:
     timeout-minutes: 10
     env:
       APP_ENV: testing
+      APP_URL: http://127.0.0.1:19893
+      PI_R93_CI_ORIGIN: http://127.0.0.1:19893
       APP_DEBUG: 'false'
       LOG_CHANNEL: stderr
       DB_CONNECTION: sqlite
@@ -61,10 +66,27 @@ jobs:
           (cd laravel && php artisan package:discover --ansi && php artisan migrate --force --no-interaction)
           php -l laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php
           php -d memory_limit=128M scripts/pi-persistent-catalogue-retained-qa.php
+      - name: Qualify authenticated workspace HTTP on indexed actual observations
+        run: |
+          set -eu
+          python -m pip install requests
+          php scripts/pi-r93-ci-seed.php
+          node --check laravel/public/unified-workspace-evidence.js
+          node --check laravel/public/document-evidence-archive.js
+          (cd laravel && exec php -d variables_order=EGPCS -d memory_limit=128M -S 127.0.0.1:19893 -t public "$(realpath ../scripts/pi-archive-http-router.php)") > "$RUNNER_TEMP/persistent-workspace-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS --max-time 3 -H 'Accept: application/json' http://127.0.0.1:19893/api/auth/setup-status >/dev/null; then break; fi
+            sleep 0.25
+          done
+          python -u scripts/pi-persistent-workspace-http-qa.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pi-persistent-retained-receipt
-          path: ${{ runner.temp }}/persistent-receipt.json
+          path: |
+            ${{ runner.temp }}/persistent-receipt.json
+            ${{ runner.temp }}/persistent-workspace-http.json
           retention-days: 14
           if-no-files-found: warn
