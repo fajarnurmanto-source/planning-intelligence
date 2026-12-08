@@ -251,7 +251,10 @@ final class UnifiedPdfJob
             'domain_version'=>2,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'])."\n";
         $digest=hash_init('sha256');hash_update($digest,$header);yield $header;
         $counts=['fragments'=>0,'tables'=>0,'table_holds'=>0,'planning'=>0,'fiscal'=>0,'performance'=>0,'nomenclature'=>0];
-        foreach($this->catalogueSegments($root,$job,$snapshot) as $part){
+        $index=new UnifiedPdfPersistentCatalogue;
+        $parts=UnifiedPdfPersistentCatalogue::enabled()&&$index->canExport($root,$job,$snapshot)
+            ?$index->exportSegments($root,$job,$snapshot):$this->catalogueSegments($root,$job,$snapshot);
+        foreach($parts as $part){
             $segment=$part['segment'];$c=$part['catalogue'];$d=$part['domain'];
             $rows=(function()use($segment,$c,$d,&$counts):\Generator{
                 yield ['kind'=>'SEGMENT','segment'=>$segment,'coverage'=>array_diff_key($c['coverage'],array_flip(['tables','table_holds']))];
