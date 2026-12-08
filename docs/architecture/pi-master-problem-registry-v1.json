@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-09",
-  "audit_head": "94e0144841b4ce6710cea53ba965418981cc618c",
+  "audit_head": "8127c0b6390b984236d63c6b6dddd79ab6ca5c38",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -2710,39 +2710,38 @@
       }
     },
     "independent_archive_lifecycle_20261209": {
-      "source": "94e0144841b4ce6710cea53ba965418981cc618c",
+      "source": "8127c0b6390b984236d63c6b6dddd79ab6ca5c38",
       "receipt": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json#latest_unified_pdf_receipts.independent_archive_lifecycle",
       "large_controlled_worker_restore": "PASS",
       "integrated_http_regression": "PASS",
       "windows_hosted_launcher": "PASS",
       "latest_http": {
-        "run": 48163846499,
-        "job": 147823270217,
-        "state": "FAILURE",
-        "http": {
-          "state": "PASS",
-          "archive_id": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
-          "views": [
-            "planning",
-            "fiscal",
-            "regulatory",
-            "control",
-            "evaluation",
-            "superior"
-          ],
-          "pages": 124,
-          "planning_candidates": 580,
-          "search_matches": 432,
-          "original_hash_exact": true,
-          "export_hash_exact": true,
-          "backup_restore": true,
-          "live_job_absent_during_http": true,
-          "snapshot_sha256": "5BC68E87C6D1834D9D6E5774788D58DFF35D2A84F4983730323D85620F6CA958"
-        },
-        "failure": []
+        "run": 48164318105,
+        "job": 147824931159,
+        "state": "IN_PROGRESS_AT_OBSERVATION"
       },
       "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
-      "milestone_closure": "NONE"
+      "milestone_closure": "NONE",
+      "confirmed_real_http": {
+        "state": "PASS",
+        "archive_id": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
+        "views": [
+          "planning",
+          "fiscal",
+          "regulatory",
+          "control",
+          "evaluation",
+          "superior"
+        ],
+        "pages": 124,
+        "planning_candidates": 580,
+        "search_matches": 432,
+        "original_hash_exact": true,
+        "export_hash_exact": true,
+        "backup_restore": true,
+        "live_job_absent_during_http": true,
+        "snapshot_sha256": "5BC68E87C6D1834D9D6E5774788D58DFF35D2A84F4983730323D85620F6CA958"
+      }
     }
   },
   "security_current": {

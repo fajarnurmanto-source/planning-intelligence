@@ -1,7 +1,7 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
   "date": "2026-12-09",
-  "source": "94e0144841b4ce6710cea53ba965418981cc618c",
+  "source": "8127c0b6390b984236d63c6b6dddd79ab6ca5c38",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
   "state": "SEGMENTED_ARCHIVE_SOURCE_INTEGRATED; M02_M05_LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN",
   "groups": [
@@ -258,7 +258,7 @@
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED",
-    "segmented_archive_lifecycle": "HOSTED_CONTROLLED_CAPACITY_WORKER_RESTORE_AND_HTTP_REGRESSION_PASS; OWNER_OPEN"
+    "segmented_archive_lifecycle": "ACTUAL_RETAINED_HTTP_INDEPENDENT_BACKUP_RESTORE_SIX_VIEWS_PASS; BROWSER_LARGE_INTAKE_AND_OWNER_SUBJECT_TO_RECORDED_SCOPE"
   },
   "next_critical_path": [
     "Confirm current HTTP/browser/large transport run and fix evidenced failures if any",
@@ -6711,7 +6711,7 @@
     "runtime": "Previous upload failed due to 2 MiB PHP limit; PI-local launcher profile remains pending actual application"
   },
   "latest_unified_pdf_receipts": {
-    "source": "94e0144841b4ce6710cea53ba965418981cc618c",
+    "source": "8127c0b6390b984236d63c6b6dddd79ab6ca5c38",
     "scope": "actual sequential full original, separate actual retained persistent workspace acceptance; M02–M05 remain PARTIAL",
     "sequential": {
       "run": 48055690643,
@@ -6975,7 +6975,7 @@
       "production_admission": "DENIED"
     },
     "independent_archive_lifecycle": {
-      "source": "94e0144841b4ce6710cea53ba965418981cc618c",
+      "source": "8127c0b6390b984236d63c6b6dddd79ab6ca5c38",
       "product_source": "7f73cec9b23d6252e9b8d0c7f3f11b0277e7bd76",
       "date": "2026-12-09",
       "state": "SOURCE_INTEGRATED; SCOPED_QUALIFICATION; OWNER_ACCEPTANCE_OPEN",
@@ -7067,33 +7067,18 @@
           "state": "FAIL_HTTP419_BACKUP",
           "cause": "QA client retained pre-login CSRF token",
           "mitigation": "Refresh authenticated session CSRF; no production auth relaxation."
+        },
+        {
+          "run": 48163846499,
+          "state": "REAL_HTTP_PASS_BROWSER_LOGIN_429",
+          "cause": "Global application login rate limit 5/min across isolated QA sessions; new independent archive actual HTTP, original hash, 580 planning candidates, six workspace views, backup/restore all passed.",
+          "mitigation": "8127c0b6 honors bounded Retry-After in QA only; no application throttle change."
         }
       ],
       "latest_http": {
-        "run": 48163846499,
-        "job": 147823270217,
-        "state": "FAILURE",
-        "http": {
-          "state": "PASS",
-          "archive_id": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
-          "views": [
-            "planning",
-            "fiscal",
-            "regulatory",
-            "control",
-            "evaluation",
-            "superior"
-          ],
-          "pages": 124,
-          "planning_candidates": 580,
-          "search_matches": 432,
-          "original_hash_exact": true,
-          "export_hash_exact": true,
-          "backup_restore": true,
-          "live_job_absent_during_http": true,
-          "snapshot_sha256": "5BC68E87C6D1834D9D6E5774788D58DFF35D2A84F4983730323D85620F6CA958"
-        },
-        "failure": []
+        "run": 48164318105,
+        "job": 147824931159,
+        "state": "IN_PROGRESS_AT_OBSERVATION"
       },
       "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
       "milestone_closure": "M02-M05_PARTIAL",
@@ -7104,7 +7089,27 @@
         "Independent archive sparse selected-page production indexing and bounded review of retained structural/semantic holds",
         "Exact consolidated owner source parity, protected staging/cutover authorization, real Windows runtime and product acceptance",
         "Preserve legacy identities, no repeated inference of qualified Renstra, no mandatory enterprise recovery options"
-      ]
+      ],
+      "confirmed_real_http": {
+        "state": "PASS",
+        "archive_id": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
+        "views": [
+          "planning",
+          "fiscal",
+          "regulatory",
+          "control",
+          "evaluation",
+          "superior"
+        ],
+        "pages": 124,
+        "planning_candidates": 580,
+        "search_matches": 432,
+        "original_hash_exact": true,
+        "export_hash_exact": true,
+        "backup_restore": true,
+        "live_job_absent_during_http": true,
+        "snapshot_sha256": "5BC68E87C6D1834D9D6E5774788D58DFF35D2A84F4983730323D85620F6CA958"
+      }
     }
   }
 }

@@ -1,3 +1,9 @@
+# Continuation checkpoint — actual independent archive HTTP accepted; QA login throttle addressed
+
+Source `8127c0b6390b984236d63c6b6dddd79ab6ca5c38`; product source `7f73cec9b23d6252e9b8d0c7f3f11b0277e7bd76`. Run48163846499 job147823270217 emitted PI_REAL_INDEPENDENT_ARCHIVE_HTTP PASS: exact original/export hashes, independent discovery without live job, six views,580 planning candidates,432 search matches, actual authenticated backup and restore. Overall run failed on sixth browser login with HTTP429 due existing 5/min IP route throttle; browser and large upload had not been executed to completion. 8127c0b6 QA-only bounded Retry-After (one retry, <=65 seconds); no product throttle changes. Follow-up run48164318105: {"run":48164318105,"job":147824931159,"state":"IN_PROGRESS_AT_OBSERVATION"}. M02–M05 PARTIAL. Owner runtime/deployment unchanged and not authorized. No additional inference or gate promotion. Canonical registry and integrated closure reconciled.
+
+---
+
 # Active continuation checkpoint — large independent archive, canonical lifecycle, workspace and intake integration
 
 **Source checkpoint:** `94e0144841b4ce6710cea53ba965418981cc618c` on `codex/pi-document-engine-comparison-20261207`; product source `7f73cec9b23d6252e9b8d0c7f3f11b0277e7bd76`. PI-MR-20261108-V3, PI-DD-001, PI-LOCAL-001/002 binding. M01 CLOSED; M02–M05 PARTIAL. No protected owner deployment, merge, legal/numeric/production admission.
