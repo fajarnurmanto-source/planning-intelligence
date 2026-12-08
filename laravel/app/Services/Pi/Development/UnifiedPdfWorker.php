@@ -48,8 +48,9 @@ final class UnifiedPdfWorker
         if(!isset($s['bundle_id']))$this->control($dir,$desired);
         return $this->status($root,$job);
     }
-    private function activity(string $dir,array $event):void{
-        $path=$dir.'/worker-activity.json';
+    private function activity(string $dir,array $event,string $filename='worker-activity.json'):void{
+        if(!in_array($filename,['worker-activity.json','catalogue-maintenance.json'],true))throw new RuntimeException('PI_PDF_WORKER_CONTROL');
+        $path=$dir.'/'.$filename;
         if(is_link($path))throw new RuntimeException('PI_PDF_WORKER_CONTROL');
         $tmp=$dir.'/.worker-activity-'.bin2hex(random_bytes(8));
         try{
@@ -72,9 +73,58 @@ final class UnifiedPdfWorker
             $activity=json_decode(file_get_contents($path),true,16);
         return $s+['worker'=>['state'=>$status,'desired'=>$c['desired'],'started_at'=>$c['started_at'],'error'=>$c['error'],'active'=>$active,'activity'=>$activity]];
     }
+    /** Durable scheduling hint only; never used to authorize search or skip
+     * source/index validation in a read. Invalid metadata does not grant access. */
+    private function maintenanceReceipt(string $dir):?array{
+        $path=$dir.'/catalogue-maintenance.json';
+        if(!file_exists($path)&&!is_link($path))return null;
+        if(is_link($path)||!is_file($path)||filesize($path)>4096)throw new RuntimeException('PI_CATALOGUE_MAINTENANCE_CONTROL');
+        $r=json_decode(file_get_contents($path),true,16,JSON_THROW_ON_ERROR);
+        if(($r['schema']??null)!=='PI_CATALOGUE_MAINTENANCE_V1'||!in_array($r['state']??null,['PROGRESS','HEALTHY','HOLD'],true)
+            ||!is_int($r['next_check_at']??null)||$r['next_check_at']<0||$r['next_check_at']>time()+300)
+            throw new RuntimeException('PI_CATALOGUE_MAINTENANCE_CONTROL');
+        return $r;
+    }
+    /** Lower priority than user-requested extraction. At most one completed
+     * job checked per tick, one derived segment written, no inference. */
+    private function maintainCompleted(string $root,array $inventory,int $limit,int $warning):bool{
+        if(!UnifiedPdfPersistentCatalogue::enabled())return false;
+        $jobs=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;
+        foreach($inventory as $j){
+            if($j['state']!=='COMPLETE')continue;
+            $id=$j['job_id'];$dir=$this->path($root,$id);
+            $f=$this->lock($dir.'/worker-active.lock');
+            try{
+                if(!flock($f,LOCK_EX|LOCK_NB))continue;
+                try{
+                    $receipt=$this->maintenanceReceipt($dir);
+                    if($receipt!==null&&$receipt['next_check_at']>time())continue;
+                }catch(\Throwable $e){report($e);continue;}
+                $state='HOLD';$indexed=null;$repaired=0;
+                try{
+                    $s=$jobs->state($root,$id);
+                    if(($s['bundle_id']??null)!==$j['bundle_id']||$s['completed_pages']!==$s['physical_pages'])
+                        throw new RuntimeException('PI_COMPLETED_CATALOGUE_ARCHIVE_DRIFT');
+                    $this->activity($dir,['phase'=>'CATALOGUE_INDEXING','observed_at'=>gmdate('c')]);
+                    $r=$reader->withArchiveCapacity($root,$limit,$warning,0,
+                        fn(callable $reserve)=>$jobs->advancePersistentCatalogue($root,$id,$reserve));
+                    $indexed=$r['indexed_pages'];$repaired=$r['repaired_segments']??0;
+                    $state=$r['new_segments']>0?'PROGRESS':'HEALTHY';
+                }catch(\Throwable $e){report($e);}
+                $now=time();
+                $this->activity($dir,['schema'=>'PI_CATALOGUE_MAINTENANCE_V1','state'=>$state,
+                    'bundle_id'=>$j['bundle_id'],'indexed_pages'=>$indexed,'repaired_segments'=>$repaired,
+                    'checked_at'=>gmdate('c',$now),'next_check_at'=>$state==='PROGRESS'?$now:$now+300,
+                    'basis'=>'SCHEDULING_RECEIPT_NOT_READ_AUTHORIZATION'],'catalogue-maintenance.json');
+                return true;
+            }finally{fclose($f);}
+        }
+        return false;
+    }
     public function tick(string $root,int $limit,int $warning):bool{
         clearstatcache();$jobs=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;
-        foreach($jobs->inventory($root)['jobs'] as $j){
+        $inventory=$jobs->inventory($root)['jobs'];
+        foreach($inventory as $j){
             if(!in_array($j['state'],['PENDING','READY_TO_ARCHIVE'],true))continue;
             $id=$j['job_id'];$dir=$this->path($root,$id);
             if(!is_file($dir.'/worker-control.json'))continue;
@@ -143,6 +193,6 @@ final class UnifiedPdfWorker
                 return true;
             }finally{fclose($f);}
         }
-        return false;
+        return $this->maintainCompleted($root,$inventory,$limit,$warning);
     }
 }
