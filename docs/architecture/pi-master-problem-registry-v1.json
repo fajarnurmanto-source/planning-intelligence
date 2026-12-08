@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Owner PI artisan and HTTP listener attributed; exact qualified source cutover authorized, fresh stop/guard/apply pending. II processes excluded.",
+  "active_priority": "Actual owner 24-source successor applied PASS; restart existing launcher and verify HTTP/auth, then separately authorized isolated engine activation and document acceptance.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2796,7 +2796,7 @@
       "actual_run": 48166499249,
       "state": "HOSTED_SCOPED_QUALIFIED",
       "material_hold": "PAGE112_940_OF_1041_FOUR_RULE_SUPPORT_101_REVIEW_REQUIRED",
-      "owner_census": "PI_PAIR_ATTRIBUTED_OWNER_SNAPSHOT_FRESH_STOP_AND_APPLY_PENDING",
+      "owner_census": "ACTUAL_OWNER_SOURCE_CUTOVER_PASS_24_WRITES_RESTART_REQUIRED",
       "milestone_closure": "NONE",
       "successor_rehearsal": {
         "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
@@ -2804,7 +2804,41 @@
         "state": "PASS_BOTH_OS",
         "owner": "NOT_OBSERVED"
       },
-      "owner_runtime": "OWNER_METADATA_PASS_ENGINE_DEPENDENCIES_MISSING_EXISTING_PYMUPDF1266_PRESERVED"
+      "owner_runtime": "OWNER_METADATA_PASS_ENGINE_DEPENDENCIES_MISSING_EXISTING_PYMUPDF1266_PRESERVED",
+      "owner_actual_cutover": {
+        "state": "SOURCE_APPLIED_PENDING_FUNCTIONAL_ACCEPTANCE",
+        "evidence": "OWNER_SUPPLIED_ACTUAL_STRUCTURED_TRANSACTION_RECEIPT",
+        "qualified_transaction_commit": "c24cb729a57d100b25408dc7adacfcd8c7dfd756",
+        "product_source": "bbf418dec028dded5d9f59baf79312fce53b3178",
+        "source_writes": 24,
+        "scope_count": 27,
+        "recovery": "PI_SUCCESSOR_RECOVERY_1c71dcc37b4a4a07a37eb67767052833",
+        "stage": "PI_SUCCESSOR_STAGE_1c71dcc37b4a4a07a37eb67767052833",
+        "fresh_plan": "SOURCE_PLAN_READY_READ_ONLY",
+        "runtime_identity": "PI_PAIR_VERIFIED",
+        "stopped_pi": [
+          {
+            "pid": 15520,
+            "role": "ARTISAN_SERVE"
+          },
+          {
+            "pid": 18584,
+            "role": "HTTP_LISTENER"
+          }
+        ],
+        "stopped_runtime_guard": "RUNTIME_STOPPED",
+        "external_ii_preserved_at_guard": [
+          18920,
+          23376
+        ],
+        "protected_source_transaction": "PASS",
+        "archive_activation": "SEPARATE_EXISTING_CONFIGURATION",
+        "runtime_restart": "OWNER_REQUIRED",
+        "local_http": "NOT_OBSERVED",
+        "engine_activation": "HOLD_MISSING_LOCAL_DEPENDENCIES_SEPARATE_AUTHORIZATION",
+        "production_admission": "DENIED",
+        "limits": "Structured receipt from owner; no direct machine access. Existing transaction checks protected sentinels; no claim of post-restart functionality or complete independent data backup."
+      }
     }
   },
   "security_current": {

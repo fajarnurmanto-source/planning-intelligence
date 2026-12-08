@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
-  "state": "HOSTED_SCOPED_QUALIFICATION_AND_OWNER_SOURCE_RECONCILIATION_PASS; LOCAL_ACTIVATION_AND_MATERIAL_REVIEW_OPEN",
+  "state": "ACTUAL_OWNER_SOURCE_SUCCESSOR_APPLIED_PENDING_LOCAL_FUNCTIONAL_ACCEPTANCE_AND_MATERIAL_REVIEW",
   "groups": [
     {
       "id": "M02",
@@ -223,8 +223,8 @@
     "source_qualification": "REPRESENTATIVE_HOSTED_QUALIFIED; LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
-    "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
-    "owner_operational": "LOCAL_CLI_DEPENDENCIES_AND_STORAGE_OBSERVED; PROTECTED_LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN; ENTERPRISE_OPTIONS_NON_BLOCKING",
+    "owner_deployment": "AUTHORIZED_ACTUAL_24_SOURCE_SUCCESSOR_APPLIED_PENDING_FUNCTIONAL_ACCEPTANCE",
+    "owner_operational": "LOCAL_SOURCE_APPLIED; RESTART_AND_ACTUAL_FUNCTIONAL_ACCEPTANCE_OPEN; ENGINE_BINDING_SEPARATE_HOLD",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -261,12 +261,12 @@
     "segmented_archive_lifecycle": "HOSTED_ACTUAL_HTTP_BROWSER_BACKUP_RESTORE_AND_CONTROLLED_LARGE_INTAKE_PASS",
     "sparse_selected_archive": "PASS_ACTUAL_RETAINED_TWO_PAGES_AND_ACTUAL_HTTP_SCOPE_TRANSPORT; NO_FRESH_INFERENCE_CLAIM",
     "material_table_112": "INDEPENDENT_RULE_REVIEW_COMPLETE_101_CELLS_REVIEW_REQUIRED_NO_REPLACEMENT",
-    "owner_successor_package": "AUTHORIZED_EXACT_STAGE_AND_24_WRITE_PLAN_PASS; PI_PAIR_ATTRIBUTED_IN_OWNER_SNAPSHOT; FRESH_STOP_AND_APPLY_PENDING"
+    "owner_successor_package": "ACTUAL_OWNER_SOURCE_CUTOVER_PASS_24_WRITES; EXISTING_LAUNCHER_RESTART_AND_HTTP_ACCEPTANCE_OPEN"
   },
   "next_critical_path": [
-    "Reuse exact c24cb729 staging and original authorization. Freshly confirm artisan serve and HTTP listener ownership using exact argv, cwd and creation identity; stop only verified PI parent then listener; run existing stopped-runtime guard. Any unknown process or replacement holds.",
-    "Execute qualified owner-successor apply with reserved recovery path only if fresh exact plan still 24 writes, and parse transaction JSON before success. No source mutation observed yet.",
-    "Restart ordinary existing launcher only after successful source commit; isolated PDF engines and material semantic review remain separate."
+    "Restart ordinary existing launcher without changing launcher or enabling missing document engine. Check port8820, exact delivered new asset hash, setup-status nonsecret fields, normal owner login/dashboard; no credential/CSRF collection.",
+    "Separate explicit owner permission for isolated zero-cost qualified local PDF engine provisioning and existing launcher/helper activation; retain Python3.14.7 and PyMuPDF1.26.6, no global PATH/shared PHP changes, no paid/billing actions. Qualify real imports/model availability before activation.",
+    "Actual local selected/full document worker, archive/replay/search and six workspace acceptance. Page112 material review remains HOLD; numeric/legal/production admission not granted."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -7542,7 +7542,7 @@
         ],
         "observation_script_sha256": "a4602327536c07081778532e1c7cd5ffde0e5e975ecc758cc7ab196a96f3c9bd",
         "owner_root": "D:\\Research\\PlanningIntelligence",
-        "owner_actual_parity": "OWNER_REPORTED_RECONCILED_27_PATHS_REVALIDATE_BEFORE_WRITE",
+        "owner_actual_parity": "OWNER_TRANSACTION_FINAL_SOURCE_PINS_PASS_AT_CUTOVER",
         "deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
         "limits": "Census from full Git trees against recorded cutover, not a deployment allowlist or claim of current owner files. Candidate source files and launcher helper separately reviewed; no .env, DB, account, storage, launcher entrypoint or Composer mutation. Historical blob matches are observations, not approval.",
         "hosted_rehearsal_scope": {
@@ -8047,7 +8047,7 @@
           },
           "scope": "Owner-supplied exact hashes, normalized historical Git HTML predecessor, 27 source/Composer paths; no launcher helper; recheck exact live bytes before write.",
           "deployment": "NOT_AUTHORIZED",
-          "state": "RECONCILED_OWNER_SCOPE_HOSTED_TRANSACTION_QUALIFIED",
+          "state": "APPLIED_24_SOURCE_WRITES_OWNER_RECEIPT",
           "owner_observation": true,
           "owner_root": "D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0"
         },
@@ -8165,7 +8165,7 @@
           "owner_statement": "Saya mengotorisasi protected deployment 24 file source PI.",
           "qualified_transaction_commit": "c24cb729a57d100b25408dc7adacfcd8c7dfd756",
           "qualification_run": 48173955044,
-          "actual_execution": "ATTEMPTED_HOLD_BEFORE_WRITE",
+          "actual_execution": "APPLIED_24_PENDING_FUNCTIONAL_ACCEPTANCE",
           "scope": "24 writes; 27 observed paths including two Composer verify-only and one matching product; no launcher mutation, package install, billing, data migration or worker activation",
           "engine_activation": "SEPARATE_HOLD"
         },
@@ -8228,6 +8228,40 @@
             "source_mutation": "NONE",
             "limits": "Owner-provided observation only. Refresh identity and exact runtime guard before stop; no termination or source apply observed."
           }
+        },
+        "owner_actual_cutover": {
+          "state": "SOURCE_APPLIED_PENDING_FUNCTIONAL_ACCEPTANCE",
+          "evidence": "OWNER_SUPPLIED_ACTUAL_STRUCTURED_TRANSACTION_RECEIPT",
+          "qualified_transaction_commit": "c24cb729a57d100b25408dc7adacfcd8c7dfd756",
+          "product_source": "bbf418dec028dded5d9f59baf79312fce53b3178",
+          "source_writes": 24,
+          "scope_count": 27,
+          "recovery": "PI_SUCCESSOR_RECOVERY_1c71dcc37b4a4a07a37eb67767052833",
+          "stage": "PI_SUCCESSOR_STAGE_1c71dcc37b4a4a07a37eb67767052833",
+          "fresh_plan": "SOURCE_PLAN_READY_READ_ONLY",
+          "runtime_identity": "PI_PAIR_VERIFIED",
+          "stopped_pi": [
+            {
+              "pid": 15520,
+              "role": "ARTISAN_SERVE"
+            },
+            {
+              "pid": 18584,
+              "role": "HTTP_LISTENER"
+            }
+          ],
+          "stopped_runtime_guard": "RUNTIME_STOPPED",
+          "external_ii_preserved_at_guard": [
+            18920,
+            23376
+          ],
+          "protected_source_transaction": "PASS",
+          "archive_activation": "SEPARATE_EXISTING_CONFIGURATION",
+          "runtime_restart": "OWNER_REQUIRED",
+          "local_http": "NOT_OBSERVED",
+          "engine_activation": "HOLD_MISSING_LOCAL_DEPENDENCIES_SEPARATE_AUTHORIZATION",
+          "production_admission": "DENIED",
+          "limits": "Structured receipt from owner; no direct machine access. Existing transaction checks protected sentinels; no claim of post-restart functionality or complete independent data backup."
         }
       },
       "owner_acceptance": "OPEN",
