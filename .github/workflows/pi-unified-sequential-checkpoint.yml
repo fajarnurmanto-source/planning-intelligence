@@ -32,8 +32,8 @@ jobs:
       PI_UNIFIED_DIAGNOSTICS: 'true'
       PI_CI_SESSION_SECONDS: '1200'
       PI_CI_MAX_TICKS: '3'
-      PI_CI_PREDECESSOR_MANIFEST_SHA256: 'CEE235C052437E825AB9CDCD76C87D976F74C0403569B30BE4D92A7EEA23F1C9'
-      PI_CI_PREDECESSOR_PAGES: '22'
+      PI_CI_PREDECESSOR_MANIFEST_SHA256: '36F92389B92D05E158808942EE116BE7F8D2311006576D282F78005DABAE8372'
+      PI_CI_PREDECESSOR_PAGES: '46'
       PI_R89_CLOUD_ENABLED: 'false'
       PI_JDIH_BPK_SEARCH_ENABLED: 'false'
       PI_REGULATORY_AUTO_ANCESTRY_ENABLED: 'false'
@@ -51,8 +51,8 @@ jobs:
       # Exact verified predecessor; fail closed rather than restarting at page 1.
       - uses: actions/download-artifact@v4
         with:
-          name: pi-sequential-checkpoint-47949047367
-          run-id: 47949047367
+          name: pi-sequential-checkpoint-48038271310
+          run-id: 48038271310
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/prior-checkpoint
       - uses: actions/setup-python@v5
