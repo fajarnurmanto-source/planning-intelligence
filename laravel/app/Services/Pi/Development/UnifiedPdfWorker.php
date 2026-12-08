@@ -97,6 +97,19 @@ final class UnifiedPdfWorker
                             if($this->control($dir)['desired']!=='RUN')return true;
                         }
                     }
+                    if(UnifiedPdfPersistentCatalogue::enabled()&&$j['completed_pages']>0){
+                        $this->activity($dir,['phase'=>'CATALOGUE_INDEXING','observed_at'=>gmdate('c')]);
+                        try{
+                            $indexed=$reader->withArchiveCapacity($root,$limit,$warning,0,
+                                fn(callable $reserve)=>$jobs->advancePersistentCatalogue($root,$id,$reserve));
+                            if($indexed['new_segments']>0)return true;
+                        }catch(\Throwable $e){
+                            // Derived index failure cannot discard extracted pages.
+                            report($e);
+                            $this->activity($dir,['phase'=>'CATALOGUE_INDEX_HOLD','observed_at'=>gmdate('c')]);
+                            if($this->control($dir)['desired']!=='RUN')return true;
+                        }
+                    }
                     $this->activity($dir,['phase'=>'PREPARING','observed_at'=>gmdate('c')]);
                     $prepared=$jobs->prepare($root,$id,function(string $marker,array $data)use($dir):void{
                         if(!in_array($marker,['PI_PDF_GROUP_START','PI_PDF_GROUP_DONE'],true))return;
