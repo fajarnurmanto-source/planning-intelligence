@@ -78,5 +78,33 @@ $out['segmented_publication']=['state'=>'PASS_CANDIDATE','publication_sha256'=>$
     'stream_bytes'=>$replayed['catalogue_receipt']['stream_bytes'],'manifest_bytes'=>filesize($dir.'/segmented-publication-v1.json'),
     'replay'=>$replayed['replay_state'],'legacy_archive_unchanged'=>true];
 echo 'PI_REAL_SEGMENTED_PUBLICATION='.json_encode($out['segmented_publication'],JSON_THROW_ON_ERROR).PHP_EOL;
+// Independent archive acceptance reuses actual retained observations; no new inference.
+$independent=$reader->withArchiveCapacity($root,$quota,80,0,fn(callable $reserve)=>$jobs->publishIndependentArchive($root,$job,$reserve));
+$id=$independent['archive_id'];
+check($independent['catalogue_receipt']===$replayed['catalogue_receipt'],'INDEPENDENT_PUBLICATION_PARITY');
+$backup=$temp.'/independent-segmented-backup';$restore=$temp.'/independent-segmented-restore';
+check(mkdir($backup,0700)&&mkdir($restore,0700),'INDEPENDENT_COPY_ROOTS');
+$hidden=$root.'/.retained-job-for-independent-qa';
+check(rename($dir,$hidden),'INDEPENDENT_HIDE_LIVE_JOB');
+try{
+    $opened=$jobs->inspectIndependentArchive($root,$id,true);
+    check($opened['catalogue_receipt']===$replayed['catalogue_receipt'],'INDEPENDENT_REOPEN');
+    $b=$reader->withArchiveCapacity($backup,$quota,80,0,fn(callable $reserve)=>$jobs->copyIndependentArchive($root,$backup,$id,$reserve));
+    $restored=$reader->withArchiveCapacity($restore,$quota,80,0,fn(callable $reserve)=>$jobs->copyIndependentArchive($backup,$restore,$id,$reserve));
+    check($b['archive_id']===$id&&$restored['archive_id']===$id,'INDEPENDENT_COPY_ID');
+    $result=$jobs->searchIndependentArchive($restore,$id,'lingkungan hidup',12);
+    check($result['match_count']===432&&$result['records']===$search['records'],'INDEPENDENT_SEARCH_PARITY');
+    $digest=hash_init('sha256');$bytes=0;
+    foreach($jobs->streamIndependentArchive($restore,$id) as $line){hash_update($digest,$line);$bytes+=strlen($line);}
+    check(strtoupper(hash_final($digest))===$replayed['catalogue_receipt']['export_sha256']
+        &&$bytes===$replayed['catalogue_receipt']['stream_bytes'],'INDEPENDENT_STREAM_PARITY');
+}finally{check(rename($hidden,$dir),'INDEPENDENT_RESTORE_FIXTURE_JOB');}
+foreach($before as $name=>$sha)check(hash_file('sha256',$dir.'/'.$name)===$sha,'INDEPENDENT_BACKING_CHANGED');
+check(hash_file('sha256',$manifest)===$archiveHash&&hash_file('sha256',$dir.'/complete.json')===$completeHash,'INDEPENDENT_LEGACY_CHANGED');
+$out['independent_archive']=['state'=>'PASS_ACTUAL_RETAINED_CANDIDATE','archive_id'=>$id,'backing_files'=>count($opened['files']),
+    'backing_bytes'=>array_sum(array_column($opened['files'],'bytes')),'search_matches'=>$result['match_count'],
+    'stream_bytes'=>$bytes,'replay'=>$opened['replay_state'],'backup_restore_exact'=>true,'live_job_absent_during_test'=>true,
+    'legacy_unchanged'=>true,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+echo 'PI_REAL_INDEPENDENT_SEGMENTED_ARCHIVE='.json_encode($out['independent_archive'],JSON_THROW_ON_ERROR).PHP_EOL;
 echo 'PI_COMPLETED_INDEX_MAINTENANCE='.json_encode($out,JSON_THROW_ON_ERROR).PHP_EOL;
 file_put_contents($temp.'/persistent-completed-maintenance.json',json_encode($out,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT));

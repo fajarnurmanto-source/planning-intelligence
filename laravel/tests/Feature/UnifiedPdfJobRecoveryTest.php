@@ -442,6 +442,17 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             $copy=$reader->withArchiveCapacity($restore,100*1024*1024,80,0,fn($reserve)=>$job->copyIndependentArchive($backup,$restore,$archive,$reserve));
             self::assertSame($archive,$copy['archive_id']);
             self::assertSame($reopened,$job->inspectIndependentArchive($restore,$archive,true));
+            $search=$job->searchIndependentArchive($restore,$archive,'Independent archive proof',1);
+            self::assertSame(1,$search['match_count']);
+            self::assertSame('VERIFIED_PERSISTENT_SEGMENTS',$search['index_basis']);
+            $hash=hash_init('sha256');
+            foreach($job->streamIndependentArchive($restore,$archive) as $line)hash_update($hash,$line);
+            self::assertSame($publication['catalogue_receipt']['export_sha256'],strtoupper(hash_final($hash)));
+            $extra=$restore.'/.segmented-archive-'.$archive.'/.pdf-job-'.$id.'/catalogue-v1-1/index.sqlite-wal';
+            file_put_contents($extra,'unexpected');
+            try{$job->searchIndependentArchive($restore,$archive,'proof');self::fail('Unexpected sidecar accepted');}
+            catch(RuntimeException $e){self::assertSame('PI_SEGMENTED_ARCHIVE_PIN_HOLD',$e->getMessage());}
+            unlink($extra);
             $backing=$restore.'/.segmented-archive-'.$archive.'/.pdf-job-'.$id.'/batch-1.json';
             file_put_contents($backing,' ',FILE_APPEND);
             try{$job->inspectIndependentArchive($restore,$archive,true);self::fail('Changed checkpoint accepted');}

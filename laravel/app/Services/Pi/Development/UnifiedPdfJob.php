@@ -276,15 +276,16 @@ final class UnifiedPdfJob
         return (new UnifiedPdfPersistentCatalogue)->advance($root,$job,$snapshot,$derive,$reserve);
     }
 
-    public function streamCatalogueSnapshot(string $root,string $job,array $snapshot,bool $preferPersistent=true):\Generator
+    public function streamCatalogueSnapshot(string $root,string $job,array $snapshot,bool $preferPersistent=true,bool $requirePersistent=false):\Generator
     {
         $header=$this->encode(['schema'=>'PI_SEGMENTED_CATALOGUE_STREAM_V1','snapshot'=>$snapshot,
             'domain_version'=>2,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'])."\n";
         $digest=hash_init('sha256');hash_update($digest,$header);yield $header;
         $counts=['fragments'=>0,'tables'=>0,'table_holds'=>0,'planning'=>0,'fiscal'=>0,'performance'=>0,'nomenclature'=>0];
         $index=new UnifiedPdfPersistentCatalogue;
-        $parts=$preferPersistent&&UnifiedPdfPersistentCatalogue::enabled()&&$index->canExport($root,$job,$snapshot)
-            ?$index->exportSegments($root,$job,$snapshot):$this->catalogueSegments($root,$job,$snapshot);
+        $available=$preferPersistent&&UnifiedPdfPersistentCatalogue::enabled()&&$index->canExport($root,$job,$snapshot);
+        if($requirePersistent&&!$available)throw new RuntimeException('PI_SEGMENTED_ARCHIVE_INDEX_HOLD');
+        $parts=$available?$index->exportSegments($root,$job,$snapshot):$this->catalogueSegments($root,$job,$snapshot);
         foreach($parts as $part){
             $segment=$part['segment'];$c=$part['catalogue'];$d=$part['domain'];
             $rows=(function()use($segment,$c,$d,&$counts):\Generator{
@@ -424,6 +425,36 @@ final class UnifiedPdfJob
         $job=$b['job_id']??'';
         if(!is_string($job)||!preg_match('/\A[A-F0-9]{64}\z/D',$job))
             throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PATH_HOLD');
+        // Reject all unpinned files (including SQLite WAL/journal sidecars)
+        // and unexpected directories before any SQLite connection is opened.
+        $expected=['bundle.json'=>true];
+        if(!is_array($b['files']??null)||count($b['files'])>30003)
+            throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+        $jobName='.pdf-job-'.$job;
+        $dirs=[$jobName=>true];
+        foreach($b['files'] as $name=>$pin){
+            if(!is_string($name)||!preg_match('/\A(?:job\.json|source\.pdf|segmented-publication-v1\.json|batch-[1-9][0-9]*\.json|catalogue-v1-[1-9][0-9]*\/(?:manifest\.json|index\.sqlite))\z/D',$name))
+                throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+            $expected[$jobName.'/'.$name]=true;
+            if(str_contains($name,'/'))$dirs[$jobName.'/'.dirname($name)]=true;
+        }
+        $walk=function(string $path,string $prefix='')use(&$walk,&$expected,&$dirs):void{
+            foreach(new \FilesystemIterator($path,\FilesystemIterator::SKIP_DOTS) as $e){
+                $name=$prefix.$e->getFilename();
+                if($e->isLink())throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+                $actual=realpath($e->getPathname());
+                $base=realpath($path);
+                $normalize=static fn(string $x):string=>DIRECTORY_SEPARATOR==='\\'?strtolower(str_replace('\\','/',$x)):$x;
+                if($actual===false||$base===false||$normalize($actual)!==$normalize($base.DIRECTORY_SEPARATOR.$e->getFilename()))
+                    throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+                if($e->isDir()&&isset($dirs[$name])){
+                    unset($dirs[$name]);$walk($e->getPathname(),$name.'/');
+                }elseif($e->isFile()&&isset($expected[$name]))unset($expected[$name]);
+                else throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+            }
+        };
+        $walk($dir);
+        if($expected||$dirs)throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
         $p=$this->inspectSegmentedCandidate($dir,$job,$replay);
         if($b!==$this->independentArchiveManifest($dir,$job,$p))
             throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
@@ -495,6 +526,39 @@ final class UnifiedPdfJob
         $b=$this->inspectIndependentDirectory($src,$id,true);
         unset($b['archive_id'],$b['replay_state']);
         return $this->stageIndependentArchive($src,$destinationRoot,$b,$reserve);
+    }
+
+
+    /** Independent reads never fall back to on-demand catalogue derivation. */
+    public function searchIndependentArchive(string $root,string $id,string $query,int $limit=25):array
+    {
+        $dir=$this->independentArchivePath($root,$id);
+        $b=$this->inspectIndependentDirectory($dir,$id,false);
+        $snapshot=$this->structuralSnapshot($dir,$b['job_id']);
+        $r=(new UnifiedPdfPersistentCatalogue)->search($dir,$b['job_id'],$snapshot,$query,$limit);
+        if($r===null||$this->inspectIndependentDirectory($dir,$id,false)!==$b)
+            throw new RuntimeException('PI_SEGMENTED_ARCHIVE_INDEX_HOLD');
+        return $r+['archive_id'=>$id,'archive_basis'=>'INDEPENDENT_SEGMENTED_CANDIDATE'];
+    }
+
+    /** Withhold the terminal receipt until the complete stored stream has
+     * matched its publication hash. No full catalogue array is assembled. */
+    public function streamIndependentArchive(string $root,string $id):\Generator
+    {
+        $dir=$this->independentArchivePath($root,$id);
+        $b=$this->inspectIndependentDirectory($dir,$id,false);
+        $snapshot=$this->structuralSnapshot($dir,$b['job_id']);
+        $digest=hash_init('sha256');$bytes=0;$lines=0;$last=null;
+        foreach($this->streamCatalogueSnapshot($dir,$b['job_id'],$snapshot,true,true) as $line){
+            if($last!==null)yield $last;
+            hash_update($digest,$line);$bytes+=strlen($line);$lines++;$last=$line;
+        }
+        $receipt=$b['catalogue_receipt'];
+        if($last===null||$bytes!==$receipt['stream_bytes']||$lines!==$receipt['line_count']
+            ||!hash_equals($receipt['export_sha256'],strtoupper(hash_final($digest)))
+            ||$this->inspectIndependentDirectory($dir,$id,false)!==$b)
+            throw new RuntimeException('PI_SEGMENTED_ARCHIVE_STREAM_HOLD');
+        yield $last;
     }
 
     /** Literal search on verified prefix, no entire-document catalogue in RAM. */
