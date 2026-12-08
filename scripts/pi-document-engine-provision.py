@@ -154,8 +154,85 @@ mineru_entrypoint=(Path(sys.executable).parent/'mineru-kit.exe').is_file())))
              "pip_check":"PASS","launcher":"NOT_CHANGED","existing_runtime":"NOT_CHANGED",
              "database_env_archives":"NOT_ACCESSED","model_inference":"NOT_PERFORMED",
              "production_admission":"DENIED","scope":"HOSTED_DISPOSABLE_WINDOWS" if hosted else "OWNER_ISOLATED_CANDIDATE"}
+    receipt["python_sha256"]=file_sha(v)
     record(root/"provision-receipt.json",receipt)
     print(json.dumps(receipt,indent=2),flush=True)
+
+# Public, hash-pinned model warmup using the existing PI adapter.
+PUBLIC_SAMPLES = (
+    ("native", "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+     "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",101,"mineru"),
+    ("scan", "https://e-gov.gunungkidulkab.go.id/uploads/2026/137_kecamatan%20rongkop/69cb7e50bc0d7Laporan_Kinerja.pdf",
+     "3EE20D0F794E0D6FB496580C0CB33EEE57BBE7868555C2684B1963BF083566A3",63,"docling"),
+)
+
+def qualify(value):
+    require(os.name=="nt","WINDOWS_REQUIRED")
+    root=Path(value).absolute()
+    safe_path(root)
+    root=root.resolve(strict=True)
+    base=BASE.resolve()
+    if os.environ.get("GITHUB_ACTIONS")=="true":
+        require(os.environ.get("RUNNER_OS")=="Windows" and os.environ.get("RUNNER_TEMP"),"HOSTED_FIXTURE_ONLY_HOLD")
+        base=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    require(root.parent==base and re.fullmatch(r"PI_DOCUMENT_ENGINE_20261209_[a-f0-9]{32}",root.name),"ENGINE_ROOT_SCOPE_HOLD")
+    v=root/"venv"/"Scripts"/"python.exe"
+    receipt_path=root/"provision-receipt.json"
+    for part in (v,receipt_path,root/"cache",root/"temp"):
+        safe_path(part)
+    receipt=json.loads(receipt_path.read_text(encoding="utf8"))
+    require(receipt["state"]=="ISOLATED_ENGINE_IMPORT_PASS_PENDING_MODEL_AND_INFERENCE_ACCEPTANCE"
+            and Path(receipt["root"])==root and Path(receipt["python"])==v
+            and receipt["pip_check"]=="PASS" and receipt["python_release_sha256"]==ASSET["sha256"]
+            and receipt.get("python_sha256")==file_sha(v),"ENGINE_PROVISION_RECEIPT_HOLD")
+    prior=root/"model-qualification-receipt.json"
+    require(not prior.exists(),"QUALIFICATION_ALREADY_RECORDED")
+    evidence=root/("public-qualification-"+uuid.uuid4().hex)
+    evidence.mkdir()
+    env=child_env(root)
+    env.update(MINERU_MODEL_SMALL_BACKEND="onnx",MINERU_MODEL_VLM_ENGINE="llama-cpp")
+    cli=v.parent/"mineru-kit.exe"
+    require(cli.is_file(),"MINERU_ENTRYPOINT_HOLD")
+    run([cli,"models","download","--tier","standard","--small-backend","onnx","--vlm-engine","llama-cpp","--source","huggingface"],root,env,1800)
+    env["MINERU_MODEL_SOURCE"]="local"
+    run([cli,"models","verify","--tier","standard","--small-backend","onnx","--vlm-engine","llama-cpp"],root,env,180)
+    adapter=Path(__file__).resolve().parent.parent/"laravel"/"scripts"/"pi-unified-pdf.py"
+    require(adapter.is_file(),"EXISTING_ADAPTER_MISSING")
+    results=[]
+    for case,url,pin,page,engine in PUBLIC_SAMPLES:
+        pdf=evidence/(case+".pdf")
+        with urllib.request.urlopen(url,timeout=120) as r,pdf.open("xb") as f:
+            total=0
+            while True:
+                b=r.read(1024*1024)
+                if not b:break
+                total+=len(b)
+                require(total<=64*1024**2,"PUBLIC_PDF_SIZE_HOLD")
+                f.write(b)
+        require(file_sha(pdf).upper()==pin,"PUBLIC_PDF_HASH_HOLD")
+        out=evidence/(case+".json")
+        run([v,"-I","-B",adapter,pdf,out,"--pages",page],root,env,900)
+        def inspect(result):
+            data=json.loads(result.read_text(encoding="utf8"))
+            require(data["schema"]=="PI_UNIFIED_PDF_V1" and data["source_sha256"]==pin
+                    and data["selected_pages"]==[page] and len(data["pages"])==1
+                    and data["pages"][0]["page"]==page and data["pages"][0]["engine"]==engine
+                    and bool(data["pages"][0]["blocks"]),"PUBLIC_INFERENCE_HOLD")
+            return data
+        data=inspect(out)
+        if engine=="docling":
+            offline=dict(env,HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1")
+            replay=evidence/(case+"-offline.json")
+            run([v,"-I","-B",adapter,pdf,replay,"--pages",page],root,offline,900)
+            inspect(replay)
+        results.append({"case":case,"source_sha256":pin,"page":page,"engine":engine,"blocks":len(data["pages"][0]["blocks"]),"output_sha256":file_sha(out)})
+    record(prior,{"state":"LOCAL_PUBLIC_MODEL_QUALIFICATION_PASS","root":str(root),"python":str(v),
+             "python_sha256":file_sha(v),"provision_receipt_sha256":file_sha(receipt_path),
+             "adapter_sha256":file_sha(adapter),"results":results,
+             "mineru_model_source":"local","small_backend":"onnx","vlm_engine":"llama-cpp",
+             "docling_hf_offline_replay":"PASS","network_isolation":"MODEL_OFFLINE_SETTINGS_NOT_FIREWALL",
+             "launcher":"NOT_CHANGED","existing_runtime":"NOT_CHANGED","production_admission":"DENIED"})
+    print(prior.read_text(encoding="utf8"),flush=True)
 
 def self_test():
     pins=lock_lines()
@@ -186,8 +263,10 @@ def main():
     action.add_argument("--self-test",action="store_true")
     action.add_argument("--provision",action="store_true")
     action.add_argument("--hosted-provision",action="store_true")
+    action.add_argument("--qualify",metavar="ENGINE_ROOT")
     a=parser.parse_args()
     if a.self_test:self_test()
+    elif a.qualify:qualify(a.qualify)
     else:provision(hosted=a.hosted_provision)
 
 if __name__=="__main__":

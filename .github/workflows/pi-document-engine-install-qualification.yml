@@ -9,7 +9,7 @@ permissions:
 jobs:
   provision:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,6 +19,14 @@ jobs:
           python-version: '3.14'
       - name: Exact standalone release and version-pinned CPU install
         run: python -I -B scripts/pi-document-engine-provision.py --hosted-provision
+      - name: Qualify public native and scan pages in the exact isolated environment
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $roots=@(Get-ChildItem -LiteralPath $env:RUNNER_TEMP -Directory -Filter 'PI_DOCUMENT_ENGINE_20261209_*')
+          if ($roots.Count -ne 1) { throw 'ENGINE_ROOT_COUNT_HOLD' }
+          python -I -B scripts/pi-document-engine-provision.py --qualify $roots[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -26,6 +34,7 @@ jobs:
           path: |
             ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/provision-receipt.json
             ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/installed-freeze.txt
+            ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/model-qualification-receipt.json
             ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/*install-report.json
           retention-days: 7
           if-no-files-found: warn
