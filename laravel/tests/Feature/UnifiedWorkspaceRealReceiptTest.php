@@ -74,6 +74,39 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
             'complete_document_scope'=>false,'fts_trigram'=>$built['fts_trigram'],'numeric_admission'=>0,'production_admission'=>'DENIED']).PHP_EOL;
     }
 
+    public function test_actual_nomenclature_selected_receipt_persistent_storage():void
+    {
+        $fixtures=getenv('PI_REAL_NOMENCLATURE_RECEIPT');
+        if(!$fixtures)$this->markTestSkipped('Requires actual pinned nomenclature receipt and original');
+        $r=json_decode(file_get_contents($fixtures.'/nomenclature-store.json'),true,96,JSON_THROW_ON_ERROR);
+        $pin='3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65';
+        self::assertSame($pin,strtoupper(hash_file('sha256',$fixtures.'/nomenclature.pdf')));
+        self::assertSame($pin,$r['source_sha256']);self::assertSame(2748,$r['physical_pages']);
+        self::assertSame('PDF_UNIFIED',$r['extraction_scope']);
+        self::assertSame([112],$r['unified_pdf']['coverage']['selected_pages']);
+        self::assertFalse($r['unified_pdf']['coverage']['complete_document_scope']);
+        $domain=(new UnifiedPdfEvidence)->domain($r['catalogue'],2);
+        self::assertSame($r['unified_pdf']['domain'],$domain);
+        $expected=[
+            ['1.01.06.1.01.0005','Penyediaan dan Pendistribusian Buku Cerita Rakyat Daerah Penunjang Literasi Kewenangan Provinsi','Buku'],
+            ['1.01.06.1.01.0006','Peningkatan Apresiasi Siswa Terhadap Bahasa dan Sastra Daerah Kewenangan Provinsi','Peserta Didik'],
+            ['1.01.06.1.01.0007','Penyusunan Modul dan Bahan Ajar Bahasa Daerah Kewenangan Provinsi','Dokumen'],
+            ['1.01.07','PROGRAM PENDIDIKAN DAYAH',''],
+            ['1.01.07.7.01','Pengelolaan Pendidikan Dayah',''],
+            ['1.01.07.7.01.0001','Pembangunan Sarana dan Prasarana Dayah','Unit'],
+            ['1.01.07.7.01.0002','Rehabilitasi Sarana dan Prasarana Dayah','Unit'],
+        ];
+        $actual=array_map(static fn($x)=>[$x['code'],$x['label'],$x['unit']],$domain['nomenclature']);
+        foreach($expected as $row)self::assertContains($row,$actual);
+        Storage::fake('local');
+        config(['filesystems.disks.local.root'=>Storage::disk('local')->path(''),'pi.document_evidence.enabled'=>true]);
+        $root=(new DocumentEvidenceReplay)->tenantArchiveRoot('ID-DIY-YOG',false,true);
+        $this->qualifyPersistentSelectedReceipt($root,$r,$domain);
+        echo 'PI_REAL_NOMENCLATURE_INDEX='.json_encode(['state'=>'PASS_SELECTED_STORAGE_CONTRACT','reference_matches'=>7,
+            'candidates'=>count($actual),'selected_pages'=>[112],'physical_pages'=>2748,
+            'source_sha256'=>$pin,'numeric_admission'=>0,'production_admission'=>'DENIED']).PHP_EOL;
+    }
+
     public function test_actual_retained_engine_receipts_feed_existing_workspaces():void {
         $fixtures=getenv('PI_REAL_RECEIPTS');
         if(!$fixtures)$this->markTestSkipped('Requires actual benchmark receipts and pinned source PDFs');
