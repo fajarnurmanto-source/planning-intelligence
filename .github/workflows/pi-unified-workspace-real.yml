@@ -2,7 +2,10 @@ name: PI retained real receipts workspace integration
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
-    paths: ['.github/workflows/pi-unified-workspace-real.yml']
+    paths:
+      - '.github/workflows/pi-unified-workspace-real.yml'
+      - 'laravel/tests/Feature/UnifiedWorkspaceRealReceiptTest.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php'
 permissions:
   contents: read
   actions: read
