@@ -95,9 +95,9 @@ final class UnifiedPdfJob
             throw new RuntimeException('PI_PDF_JOB_BATCH_SCOPE');
         return $end;
     }
-    private function completed(string $dir,array $m,?int &$previousStart=null):int{
-        // Snapshot committed names once. A worker may publish another batch
-        // during a progress poll; it belongs to the next snapshot, not a gap.
+    private function batchPaths(string $dir,array $m):array
+    {
+        // One snapshot of committed names; new batches belong to next read.
         $files=[];
         foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
             if(!preg_match('/\Abatch-([1-9][0-9]*)\.json\z/D',$entry->getFilename(),$match))continue;
@@ -105,16 +105,95 @@ final class UnifiedPdfJob
                 throw new RuntimeException('PI_PDF_JOB_CHECKPOINT_GAP');
             $files[(int)$match[1]]=$entry->getPathname();
         }
-        $done=0;
         ksort($files,SORT_NUMERIC);
-        foreach($files as $start=>$path){
-            // Missing prefix or overlapping start is inconsistent, not
-            // fresh work. Do not silently repeat or overwrite observations.
+        return $files;
+    }
+    private function completed(string $dir,array $m,?int &$previousStart=null):int
+    {
+        $done=0;
+        foreach($this->batchPaths($dir,$m) as $start=>$path){
             if($start!==$done+1)throw new RuntimeException('PI_PDF_JOB_CHECKPOINT_GAP');
             $done=$this->batchEnd($this->read($path),$m,$start);
             $previousStart=$start;
         }
         return $done;
+    }
+
+    /** Compact, verified prefix manifest. Never loads all pages in RAM,
+     * never changes committed files or the existing archive identity. */
+    public function structuralSnapshot(string $root,string $job):array
+    {
+        [$dir,$m,$source]=$this->inputs($root,$job);
+        $done=0;$segments=[];$versions=[];$bytes=0;
+        foreach($this->batchPaths($dir,$m) as $start=>$path){
+            if($start!==$done+1)throw new RuntimeException('PI_PDF_JOB_CHECKPOINT_GAP');
+            $raw=$this->checkpointBytes($path);
+            $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+            $done=$this->batchEnd($b,$m,$start);
+            if(!is_array($b['engines']??null)||!is_array($b['resource_advisories']??null))
+                throw new RuntimeException('PI_PDF_JOB_BATCH_SCOPE');
+            foreach($b['engines'] as $k=>$v){
+                if(!is_string($k)||!is_string($v)||$k===''||$v===''||(isset($versions[$k])&&$versions[$k]!==$v))
+                    throw new RuntimeException('PI_PDF_JOB_ENGINE_VERSION_CHANGED');
+                $versions[$k]=$v;
+            }
+            $size=strlen($raw);
+            $bytes+=$size;
+            $segments[]=['start'=>$start,'end'=>$done,'bytes'=>$size,'sha256'=>strtoupper(hash('sha256',$raw))];
+            unset($b,$raw);
+        }
+        if(!$segments)throw new RuntimeException('PI_PDF_STRUCTURAL_PREFIX_EMPTY');
+        if(strtoupper(hash_file('sha256',$source))!==$m['source_sha256'])
+            throw new RuntimeException('PI_PDF_JOB_SOURCE');
+        return ['schema'=>'PI_STRUCTURAL_OBSERVATION_STREAM_V1','job_id'=>$job,'document_id'=>$m['document_id'],
+            'source_sha256'=>$m['source_sha256'],'physical_pages'=>$m['physical_pages'],'completed_pages'=>$done,
+            'complete_document_scope'=>$done===$m['physical_pages'],'engine_versions'=>$versions,'segments'=>$segments,
+            'observation_bytes'=>$bytes,'scope'=>'RETAINED_ENGINE_OBSERVATIONS_NOT_SEMANTIC_ARCHIVE',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+    private function checkpointBytes(string $path):string
+    {
+        clearstatcache(true,$path);
+        if(is_link($path)||!is_file($path)||filesize($path)>24*1024*1024)
+            throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
+        $raw=file_get_contents($path,false,null,0,24*1024*1024+1);
+        if(!is_string($raw)||strlen($raw)>24*1024*1024)throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
+        return $raw;
+    }
+
+    /** Stream a server-created snapshot; a missing terminal receipt means
+     * incomplete export. Existing observation bytes are not rewritten. */
+    public function streamStructuralSnapshot(string $root,string $job,array $snapshot):\Generator
+    {
+        [$dir,$m,$source]=$this->inputs($root,$job);
+        if(($snapshot['job_id']??null)!==$job||($snapshot['source_sha256']??null)!==$m['source_sha256'])
+            throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_SCOPE');
+        $header=$this->encode($snapshot)."\n";
+        $digest=hash_init('sha256');hash_update($digest,$header);yield $header;
+        $done=0;
+        foreach($snapshot['segments'] as $segment){
+            $start=$segment['start'];
+            if($start!==$done+1)throw new RuntimeException('PI_PDF_JOB_CHECKPOINT_GAP');
+            $raw=$this->checkpointBytes($dir.'/batch-'.$start.'.json');
+            if(strlen($raw)!==$segment['bytes']||!hash_equals($segment['sha256'],strtoupper(hash('sha256',$raw))))
+                throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
+            $batch=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+            $done=$this->batchEnd($batch,$m,$start);
+            if($done!==$segment['end'])throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
+            foreach($batch['pages'] as $page){
+                $line=$this->encode(['kind'=>'PAGE','observation'=>$page])."\n";
+                hash_update($digest,$line);yield $line;
+            }
+            $line=$this->encode(['kind'=>'SEGMENT_END','start'=>$start,'end'=>$done,
+                'checkpoint_sha256'=>$segment['sha256'],'engine_versions'=>$batch['engines'],
+                'resource_advisories'=>$batch['resource_advisories']])."\n";
+            hash_update($digest,$line);yield $line;
+            unset($batch,$raw);
+        }
+        if($done!==$snapshot['completed_pages']||strtoupper(hash_file('sha256',$source))!==$m['source_sha256'])
+            throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
+        yield $this->encode(['schema'=>'PI_STRUCTURAL_OBSERVATION_STREAM_END_V1','completed_pages'=>$done,
+            'stream_sha256'=>strtoupper(hash_final($digest)),'hash_basis'=>'ALL_PRECEDING_UTF8_LINES_INCLUDING_LF'])."\n";
     }
     /** Inventory is a lightweight progress observation, not archive admission.
      * Original bytes and all observations are verified on actual resume. */
