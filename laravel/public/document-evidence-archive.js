@@ -34,10 +34,38 @@ state.after(progress,detail,pause);
 const structuralExport=document.createElement('p');structuralExport.hidden=true;
 const structuralLink=document.createElement('a');structuralLink.rel='noopener';
 structuralExport.append(structuralLink,document.createTextNode(' — hasil observasi engine, bukan arsip semantik terverifikasi.'));detail.after(structuralExport);
+const cataloguePanel=document.createElement('details');cataloguePanel.hidden=true;
+const catalogueHeading=document.createElement('summary');catalogueHeading.textContent='Cari kandidat informasi dari halaman tersimpan';
+const catalogueNote=document.createElement('p');catalogueNote.textContent='Pencarian literal atas katalog bertahap. Hasil belum diverifikasi secara semantik; cakupan mengikuti checkpoint saat pencarian.';
+const catalogueLink=document.createElement('a');catalogueLink.rel='noopener';catalogueLink.textContent='Unduh katalog kandidat (JSONL)';
+const catalogueQuery=document.createElement('input');catalogueQuery.type='search';catalogueQuery.maxLength=256;catalogueQuery.setAttribute('aria-label','Cari informasi dari halaman tersimpan');
+const catalogueSearch=document.createElement('button');catalogueSearch.type='button';catalogueSearch.textContent='Cari kandidat';
+const catalogueResult=document.createElement('div');catalogueResult.setAttribute('role','status');
+cataloguePanel.append(catalogueHeading,catalogueNote,catalogueLink,document.createElement('br'),catalogueQuery,catalogueSearch,catalogueResult);structuralExport.after(cataloguePanel);
+let catalogueJob=null,catalogueGeneration=0;
+catalogueSearch.addEventListener('click',async()=>{
+ const id=catalogueJob,query=catalogueQuery.value.trim();if(!id||!query||query.length>256)return;
+ const generation=++catalogueGeneration;catalogueSearch.disabled=true;catalogueResult.textContent='Memeriksa kandidat dari checkpoint…';
+ try{
+  const r=await fetch('/api/document-evidence/pdf-jobs/'+id+'/segmented-catalogue?'+new URLSearchParams({query,limit:'12'}),{credentials:'same-origin',headers:{Accept:'application/json'}});
+  const v=await r.json();if(generation!==catalogueGeneration)return;
+  if(!r.ok||v.schema!=='PI_SEGMENTED_CATALOGUE_SEARCH_V1'||v.job_id!==id||v.numeric_admission!==0||v.production_admission!=='DENIED'||!Array.isArray(v.records)||v.records.length>12)throw Error('HOLD');
+  catalogueResult.textContent=v.match_count+' kandidat cocok · '+v.returned_count+' ditampilkan · cakupan '+v.completed_pages+'/'+v.physical_pages+' halaman. Belum diverifikasi secara semantik.';
+  for(const record of v.records){
+   const p=document.createElement('p'),loc=document.createElement('strong');
+   loc.textContent=record.locator+' — ';p.append(loc,document.createTextNode(String(record.text).slice(0,1600)));catalogueResult.append(p);
+  }
+ }catch{if(generation===catalogueGeneration)catalogueResult.textContent='Katalog belum tersedia atau pemeriksaan checkpoint gagal.';}
+ finally{if(generation===catalogueGeneration)catalogueSearch.disabled=false;}
+});
 function paintStructural(b){
  const valid=b&&/^[A-F0-9]{64}$/.test(b.job_id||'')&&Number.isInteger(b.completed_pages)&&b.completed_pages>0;
- structuralExport.hidden=!valid;if(!valid){structuralLink.removeAttribute('href');return;}
- structuralLink.href='/api/document-evidence/pdf-jobs/'+b.job_id+'/structural-observations?download=1';
+ const id=valid?b.job_id:null;
+ if(catalogueJob!==id){catalogueJob=id;catalogueGeneration++;catalogueSearch.disabled=false;catalogueQuery.value='';catalogueResult.replaceChildren();cataloguePanel.open=false;}
+ structuralExport.hidden=!valid;cataloguePanel.hidden=!valid;
+ if(!valid){structuralLink.removeAttribute('href');catalogueLink.removeAttribute('href');return;}
+ structuralLink.href='/api/document-evidence/pdf-jobs/'+id+'/structural-observations?download=1';
+ catalogueLink.href='/api/document-evidence/pdf-jobs/'+id+'/segmented-catalogue?download=1';
  structuralLink.textContent='Unduh observasi struktural tersimpan ('+b.completed_pages+'/'+b.physical_pages+' halaman, JSONL)';
 }
 const nativePanel=document.createElement('details');nativePanel.hidden=true;
