@@ -47,6 +47,8 @@ final class UnifiedPdfPersistentCatalogue
             ||($v['db_sha256']??null)!==$this->digest($db)
             ||!is_int($v['fragments']??null)||$v['fragments']<0
             ||!is_array($v['context']??null)||!array_key_exists('last_table',$v)
+            ||($v['numeric_admission']??null)!==0||($v['production_admission']??null)!=='DENIED'
+            ||($v['semantic_verification']??null)!=='NOT_PERFORMED'
             ||!is_bool($v['fts_trigram']??null))$this->hold();
         return [$v,$this->digest($m),$db];
     }
@@ -73,8 +75,9 @@ final class UnifiedPdfPersistentCatalogue
                 $db->exec('PRAGMA max_page_count=16384');
                 $db->exec('CREATE TABLE fragments (seq INTEGER PRIMARY KEY, locator TEXT NOT NULL UNIQUE, folded TEXT NOT NULL, payload TEXT NOT NULL)');
                 $db->exec('CREATE TABLE candidates (seq INTEGER PRIMARY KEY, kind TEXT NOT NULL, payload TEXT NOT NULL)');
-                $fts=false;
-                try{$db->exec("CREATE VIRTUAL TABLE fragment_fts USING fts5(folded, tokenize='trigram case_sensitive 1')");$fts=true;}catch(\PDOException){}
+                $fts=false;$safe=true;
+                foreach($c['records'] as $r)if(str_contains($r['text'],"\0")){$safe=false;break;}
+                try{if($safe){$db->exec("CREATE VIRTUAL TABLE fragment_fts USING fts5(folded, tokenize='trigram case_sensitive 1')");$fts=true;}}catch(\PDOException){}
                 $db->beginTransaction();
                 $insert=$db->prepare('INSERT INTO fragments(seq,locator,folded,payload) VALUES(?,?,?,?)');
                 $fi=$fts?$db->prepare('INSERT INTO fragment_fts(rowid,folded) VALUES(?,?)'):null;
