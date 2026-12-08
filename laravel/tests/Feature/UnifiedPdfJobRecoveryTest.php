@@ -265,12 +265,38 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 ->assertJsonPath('records.0',$domain['planning'][3])->assertJsonPath('next_offset',null);
             $this->getJson($url.'&snapshot_sha256='.str_repeat('0',64))->assertStatus(409);
             $this->getJson('/api/document-evidence/pdf-jobs/'.$id.'/persistent-domain?domain=invalid')->assertUnprocessable();
+            $views=['planning'=>['targets_and_pagu','nomenclature'],'fiscal'=>['accounts_and_amendments'],
+                'regulatory'=>['nomenclature'],'control'=>['planned_targets','budget_candidates','reported_performance'],
+                'evaluation'=>['reported_performance','planned_targets'],
+                'superior'=>['targets_and_pagu','accounts_and_amendments','reported_performance','nomenclature']];
+            $workspace='/api/document-evidence/workspace?job='.$id.'&limit=3&workspace=';
+            foreach($views as $name=>$keys){
+                $w=$this->getJson($workspace.$name)->assertOk()
+                    ->assertJsonPath('schema','PI_PERSISTENT_WORKSPACE_EVIDENCE_V1')
+                    ->assertJsonPath('state','INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE')
+                    ->assertJsonPath('completed_pages',3)->assertJsonPath('physical_pages',9)
+                    ->assertJsonPath('complete_document_scope',false)->assertJsonPath('numeric_admission',0)
+                    ->assertJsonPath('production_admission','DENIED')->json();
+                self::assertSame($keys,array_keys($w['pagination']));
+                self::assertSame($first['snapshot_sha256'],$w['snapshot_sha256']);
+                foreach($keys as $key){
+                    $expected=in_array($key,['planned_targets','targets_and_pagu'],true)?array_slice($domain['planning'],0,3):[];
+                    self::assertSame($expected,$w['data'][$key]);
+                }
+            }
+            $this->getJson($workspace.'planning&offset=3&snapshot_sha256='.$first['snapshot_sha256'])->assertOk()
+                ->assertJsonPath('data.targets_and_pagu.0',$domain['planning'][3])->assertJsonPath('pagination.targets_and_pagu.next_offset',null);
+            $this->getJson($workspace.'superior&snapshot_sha256='.str_repeat('0',64))->assertStatus(409);
+            $this->getJson($workspace.'superior&bundle='.str_repeat('A',64))->assertUnprocessable();
+
             $this->getJson('/api/document-evidence/pdf-jobs/'.str_repeat('A',64).'/persistent-domain?domain=planning')->assertStatus(409);
             $this->actingAs(User::factory()->create(['tenant_id'=>'QA-OTHER','role'=>'institution_admin']));
             // Existing tenant middleware denies foreign institution before controller.
             $this->getJson($url)->assertForbidden();
+            $this->getJson($workspace.'superior')->assertForbidden();
             $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
             $this->getJson($url)->assertForbidden();
+            $this->getJson($workspace.'superior')->assertForbidden();
 
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
     }
