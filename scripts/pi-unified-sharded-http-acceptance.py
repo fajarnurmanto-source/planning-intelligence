@@ -58,6 +58,10 @@ def main():
         assert "native-grid-page-112.json" in r.headers["Content-Disposition"]
         tgrid=g["observation"]["tables"][0]
         assert (tgrid["rows"],tgrid["columns"],len(tgrid["cells"]),tgrid["assigned_words"],len(tgrid["warnings"]))==(22,50,1041,2185,5)
+        assert g["geometry_checks"]==[{"logical_positions":1100,"covered_positions":1100,"uncovered_positions":0,
+            "assigned_words":2185,"outside_words":0,"ambiguous_words":0,"boundary_crossing_words":5,
+            "state":"GEOMETRY_CONTRACT_VERIFIED_NOT_SEMANTIC_ADMISSION"}]
+        print("PI_NATIVE_GRID_CONTRACT_REAL="+json.dumps(g["geometry_checks"][0]),flush=True)
         assert s.get(doc+"/native-grid",params={"page":101},timeout=20).status_code==409
         viewer=requests.Session();viewer.headers.update({"Accept":"application/json","Origin":ORIGIN,"Referer":ORIGIN+"/login.html"})
         cap=viewer.get(ORIGIN+"/api/auth/setup-status",timeout=15);cap.raise_for_status();viewer.headers["X-CSRF-TOKEN"]=cap.json()["csrf"]
