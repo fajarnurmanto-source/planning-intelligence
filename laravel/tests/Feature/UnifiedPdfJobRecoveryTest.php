@@ -356,9 +356,31 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             try{$probe->exec("CREATE VIRTUAL TABLE probe USING fts5(text,tokenize='trigram case_sensitive 1')");$trigram=true;}
             catch(\PDOException){$trigram=false;}
             if($trigram)self::assertSame(2,$job->searchCatalogueSnapshot($root,$id,$snapshot,'hidup',5)['fts_segments']);
-            file_put_contents($dir.'/catalogue-v1-2/index.sqlite',' ',FILE_APPEND);
+            $second=$dir.'/catalogue-v1-2/index.sqlite';
+            $secondHash=hash_file('sha256',$second);
+            $secondManifest=hash_file('sha256',$dir.'/catalogue-v1-2/manifest.json');
+            file_put_contents($second,' ',FILE_APPEND);
+            $damaged=hash_file('sha256',$second);
+            try{
+                $job->searchCatalogueSnapshot($root,$id,$snapshot,'hidup',5);
+                self::fail('Corrupt index was accepted');
+            }catch(RuntimeException $e){self::assertSame('PI_PERSISTENT_CATALOGUE_HOLD',$e->getMessage());}
+            $repair=$job->advancePersistentCatalogue($root,$id,$reserve);
+            self::assertSame(1,$repair['repaired_segments']);
+            self::assertSame($secondHash,hash_file('sha256',$second));
+            self::assertSame($secondManifest,hash_file('sha256',$dir.'/catalogue-v1-2/manifest.json'));
+            self::assertSame($original,hash_file('sha256',$dir.'/catalogue-v1-1/index.sqlite'));
+            $retained=glob($dir.'/.catalogue-damaged-2-*.sqlite');
+            self::assertCount(1,$retained);self::assertSame($damaged,hash_file('sha256',$retained[0]));
+            self::assertSame(2,$job->searchCatalogueSnapshot($root,$id,$snapshot,'hidup',5)['match_count']);
+            unlink($second); // missing derived DB only, manifest remains intact
+            self::assertSame(1,$job->advancePersistentCatalogue($root,$id,$reserve)['repaired_segments']);
+            self::assertSame($secondHash,hash_file('sha256',$second));
+            self::assertSame(0,$job->advancePersistentCatalogue($root,$id,$reserve)['new_segments']);
+            // A changed checkpoint is NOT a derived index failure.
+            file_put_contents($dir.'/batch-2.json',' ',FILE_APPEND);
             $this->expectExceptionMessage('PI_PERSISTENT_CATALOGUE_HOLD');
-            $job->searchCatalogueSnapshot($root,$id,$snapshot,'hidup',5);
+            $job->advancePersistentCatalogue($root,$id,$reserve);
         }finally{
             $prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);
             $flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);
