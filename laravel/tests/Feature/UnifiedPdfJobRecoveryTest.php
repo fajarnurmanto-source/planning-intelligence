@@ -396,6 +396,45 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 'pages'=>100,'segments'=>13,'fragments'=>30000,'stream_bytes'=>$r['catalogue_receipt']['stream_bytes'],
                 'manifest_bytes'=>filesize($dir.'/segmented-publication-v1.json'),
                 'peak_php_allocated_bytes'=>memory_get_peak_usage(true)],JSON_THROW_ON_ERROR)."\n");
+            // Exercise real worker finalization with the existing oversized
+            // fixture; no monolithic archive is permitted on this path.
+            $finalFlag=getenv('PI_SEGMENTED_FINAL_ARCHIVE');
+            try{
+                putenv('PI_SEGMENTED_FINAL_ARCHIVE=true');
+                $worker=new \App\Services\Pi\Development\UnifiedPdfWorker;
+                $worker->request($root,$id,'RUN');
+                self::assertTrue($worker->tick($root,1024*1024*1024,80));
+                $state=$worker->status($root,$id);
+                self::assertSame('COMPLETE',$state['worker']['state']);
+                self::assertSame('INDEPENDENT_SEGMENTED_V1',$state['archive_kind']);
+                $archive=$state['bundle_id'];
+                self::assertFileDoesNotExist($dir.'/finalize.json');
+                self::assertSame([],$this->archiveIds($root));
+                $receipt=$job->completedReceipt($root,$id);
+                self::assertSame(30000,$receipt['fragment_count']);
+                self::assertSame($r['catalogue_receipt'],$receipt['catalogue_receipt']);
+                $backup=dirname($root).'/large-segmented-test-backup';$restore=dirname($root).'/large-segmented-test-restore';
+                self::assertTrue(mkdir($backup,0700));self::assertTrue(mkdir($restore,0700));
+                $reader=new DocumentEvidenceReplay;
+                self::assertTrue(rename($dir,$root.'/.retained-large-test-job'));
+                try{
+                    $copy=$reader->withArchiveCapacity($backup,1024*1024*1024,80,0,fn($reserve)=>$job->copyIndependentArchive($root,$backup,$archive,$reserve));
+                    self::assertSame($archive,$copy['archive_id']);
+                    $restored=$reader->withArchiveCapacity($restore,1024*1024*1024,80,0,fn($reserve)=>$job->copyIndependentArchive($backup,$restore,$archive,$reserve));
+                    self::assertSame($archive,$restored['archive_id']);
+                    self::assertSame(30000,$job->searchIndependentArchive($restore,$archive,'Publication fixture',1)['match_count']);
+                    $digest=hash_init('sha256');$bytes=0;
+                    foreach($job->streamIndependentArchive($restore,$archive) as $line){hash_update($digest,$line);$bytes+=strlen($line);}
+                    self::assertSame($r['catalogue_receipt']['export_sha256'],strtoupper(hash_final($digest)));
+                    self::assertSame($r['catalogue_receipt']['stream_bytes'],$bytes);
+                    fwrite(STDOUT,"\nPI_LARGE_INDEPENDENT_ARCHIVE=".json_encode(['state'=>'PASS_CONTROLLED_WORKER_RESTORE',
+                        'archive_id'=>$archive,'fragments'=>30000,'backing_files'=>count($restored['files']),
+                        'backing_bytes'=>array_sum(array_column($restored['files'],'bytes')),'stream_bytes'=>$bytes,
+                        'peak_php_allocated_bytes'=>memory_get_peak_usage(true)],JSON_THROW_ON_ERROR)."\n");
+                }finally{self::assertTrue(rename($root.'/.retained-large-test-job',$dir));}
+                putenv('PI_SEGMENTED_FINAL_ARCHIVE=false');
+                self::assertSame($archive,$job->advance($root,$id,$reserve)['bundle_id']);
+            }finally{$finalFlag===false?putenv('PI_SEGMENTED_FINAL_ARCHIVE'):putenv('PI_SEGMENTED_FINAL_ARCHIVE='.$finalFlag);}
             file_put_contents($dir.'/catalogue-v1-97/index.sqlite',' ',FILE_APPEND);
             $this->expectExceptionMessage('PI_PERSISTENT_CATALOGUE_HOLD');
             $job->inspectSegmentedCandidate($root,$id,true);

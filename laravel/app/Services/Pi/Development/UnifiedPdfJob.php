@@ -283,7 +283,7 @@ final class UnifiedPdfJob
         $digest=hash_init('sha256');hash_update($digest,$header);yield $header;
         $counts=['fragments'=>0,'tables'=>0,'table_holds'=>0,'planning'=>0,'fiscal'=>0,'performance'=>0,'nomenclature'=>0];
         $index=new UnifiedPdfPersistentCatalogue;
-        $available=$preferPersistent&&UnifiedPdfPersistentCatalogue::enabled()&&$index->canExport($root,$job,$snapshot);
+        $available=$preferPersistent&&($requirePersistent||UnifiedPdfPersistentCatalogue::enabled())&&$index->canExport($root,$job,$snapshot);
         if($requirePersistent&&!$available)throw new RuntimeException('PI_SEGMENTED_ARCHIVE_INDEX_HOLD');
         $parts=$available?$index->exportSegments($root,$job,$snapshot):$this->catalogueSegments($root,$job,$snapshot);
         foreach($parts as $part){
@@ -307,9 +307,8 @@ final class UnifiedPdfJob
     /** Bounded digest of an internally generated catalogue stream. */
     private function publicationStreamReceipt(string $root,string $job,array $snapshot,bool $persistent):array
     {
-        if($persistent&&!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
         $hash=hash_init('sha256');$bytes=0;$lines=0;$footer=null;
-        foreach($this->streamCatalogueSnapshot($root,$job,$snapshot,$persistent) as $line){
+        foreach($this->streamCatalogueSnapshot($root,$job,$snapshot,$persistent,$persistent) as $line){
             hash_update($hash,$line);$bytes+=strlen($line);$lines++;
             $footer=$line;
         }
@@ -529,6 +528,59 @@ final class UnifiedPdfJob
     }
 
 
+
+    /** Existing archives remain readable if the creation flag is later disabled. */
+    public function isIndependentArchive(string $root,string $id):bool
+    {
+        $path=$this->independentArchivePath($root,$id);
+        if(!is_dir($path))return false;
+        if(file_exists($root.'/'.$id)||is_link($root.'/'.$id))
+            throw new RuntimeException('PI_SEGMENTED_ARCHIVE_ID_CONFLICT');
+        return true;
+    }
+
+    public function independentReceipt(string $root,string $id,bool $replay=false):array
+    {
+        if(!$this->isIndependentArchive($root,$id))throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PATH_HOLD');
+        $b=$this->inspectIndependentArchive($root,$id,$replay);
+        return ['schema'=>'PI_INDEPENDENT_SEGMENTED_ARCHIVE_RECEIPT_V1','bundle_id'=>$id,
+            'job_id'=>$b['job_id'],'document_id'=>$b['document_id'],'source_sha256'=>$b['source_sha256'],
+            'physical_pages'=>$b['physical_pages'],'completed_pages'=>$b['physical_pages'],'complete_document_scope'=>true,
+            'format'=>'pdf','extraction_scope'=>'PDF_UNIFIED_SEGMENTED','fragment_count'=>$b['catalogue_receipt']['counts']['fragments'],
+            'counts'=>$b['catalogue_receipt']['counts'],'catalogue_receipt'=>$b['catalogue_receipt'],
+            'minimum_retention_days'=>$b['minimum_retention_days'],'replay_state'=>$b['replay_state'],
+            'state'=>'INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES','semantic_verification'=>'NOT_PERFORMED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    /** Server-generated paths only; never expose paths to the caller over HTTP. */
+    public function independentContext(string $root,string $id):array
+    {
+        $b=$this->independentReceipt($root,$id);$dir=$this->independentArchivePath($root,$id);
+        return [$dir,$b['job_id'],$this->structuralSnapshot($dir,$b['job_id']),$b];
+    }
+
+    public function independentOriginal(string $root,string $id):string
+    {
+        [$dir,$job]=$this->independentContext($root,$id);
+        return $this->dir($dir,$job).'/source.pdf';
+    }
+
+    public function completedReceipt(string $root,string $job):array
+    {
+        [$dir,$m]=$this->inputs($root,$job);
+        $marker=$this->read($dir.'/complete.json');$id=$marker['bundle_id']??'';
+        if(($marker['archive_kind']??null)==='INDEPENDENT_SEGMENTED_V1'){
+            $r=$this->independentReceipt($root,$id);
+            if($r['job_id']!==$job||$r['source_sha256']!==$m['source_sha256']||$r['document_id']!==$m['document_id']
+                ||$r['physical_pages']!==$m['physical_pages'])
+                throw new RuntimeException('PI_SEGMENTED_COMPLETION_DRIFT');
+            return $r;
+        }
+        if(array_key_exists('archive_kind',$marker))throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
+        return (new DocumentEvidenceReplay)->inspectDocument($root,$id);
+    }
+
     /** Independent reads never fall back to on-demand catalogue derivation. */
     public function searchIndependentArchive(string $root,string $id,string $query,int $limit=25):array
     {
@@ -601,6 +653,11 @@ final class UnifiedPdfJob
                     $bundle=$this->read($dir.'/complete.json')['bundle_id']??null;
                     if(!is_string($bundle)||!preg_match('/\A[A-F0-9]{64}\z/D',$bundle))throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
                     $row['state']='COMPLETE';$row['bundle_id']=$bundle;
+                    $kind=$this->read($dir.'/complete.json')['archive_kind']??null;
+                    if($kind!==null){
+                        if($kind!=='INDEPENDENT_SEGMENTED_V1')throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
+                        $row['archive_kind']=$kind;
+                    }
                 }
                 $jobs[]=$row;
             }catch(\Throwable){
@@ -620,7 +677,10 @@ final class UnifiedPdfJob
         if((new UnifiedPdfNativeTextIndex)->exists($dir))
             $result['native_text_index_state']='AVAILABLE_UNVERIFIED';
         elseif(UnifiedPdfNativeTextIndex::enabled())$result['native_text_index_state']=$done===0?'PENDING':'NOT_AVAILABLE';
-        if(is_file($dir.'/complete.json'))return $result+['bundle_id'=>$this->read($dir.'/complete.json')['bundle_id']];
+        if(is_file($dir.'/complete.json')){
+            $marker=$this->read($dir.'/complete.json');
+            return $result+array_intersect_key($marker,array_flip(['bundle_id','archive_kind']));
+        }
         return $result;
     }
     /** An overlap page loses its inbound continuation flag when it becomes
@@ -656,7 +716,7 @@ final class UnifiedPdfJob
     public function advance(string $root,string $job,callable $reserve,?array $prepared=null):array{
         [$dir,$m,$source]=$this->inputs($root,$job);
         $reader=new DocumentEvidenceReplay;
-        if(is_file($dir.'/complete.json'))return $reader->inspectDocument($root,$this->read($dir.'/complete.json')['bundle_id']);
+        if(is_file($dir.'/complete.json'))return $this->completedReceipt($root,$job);
         $previousStart=null;$done=$this->completed($dir,$m,$previousStart);$n=$m['physical_pages'];$engine=new UnifiedPdfEvidence;
         if($done<$n){
             $start=$done+1;
@@ -677,6 +737,25 @@ final class UnifiedPdfJob
             $o['selected_pages']=range($start,$end);
             $this->write($dir,'batch-'.$start.'.json',$o,$reserve);
             return $this->state($root,$job);
+        }
+        // Persist the chosen finalization mode before publication. A retry
+        // cannot switch to a monolithic archive, including after flag changes.
+        $segmentedIntent=$dir.'/segmented-finalize.json';
+        $legacyIntent=$dir.'/finalize.json';
+        if((file_exists($segmentedIntent)||is_link($segmentedIntent))&&(file_exists($legacyIntent)||is_link($legacyIntent)))
+            throw new RuntimeException('PI_PDF_JOB_FINALIZATION_INTENT');
+        if(file_exists($segmentedIntent)||is_link($segmentedIntent)||
+            (getenv('PI_SEGMENTED_FINAL_ARCHIVE')==='true'&&!file_exists($legacyIntent)&&!is_link($legacyIntent))){
+            if(!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
+            if(!file_exists($segmentedIntent)&&!is_link($segmentedIntent))
+                $this->write($dir,'segmented-finalize.json',['schema'=>'PI_SEGMENTED_FINALIZATION_V1','job_id'=>$job],$reserve);
+            if($this->read($segmentedIntent)!==['schema'=>'PI_SEGMENTED_FINALIZATION_V1','job_id'=>$job])
+                throw new RuntimeException('PI_PDF_JOB_FINALIZATION_INTENT');
+            $this->publishSegmentedCandidate($root,$job,$reserve);
+            $archive=$this->publishIndependentArchive($root,$job,$reserve);
+            $result=$this->independentReceipt($root,$archive['archive_id']);
+            $this->write($dir,'complete.json',['bundle_id'=>$result['bundle_id'],'archive_kind'=>'INDEPENDENT_SEGMENTED_V1'],$reserve);
+            return $result;
         }
         $all=['schema'=>'PI_UNIFIED_PDF_V1','source_sha256'=>$m['source_sha256'],'physical_pages'=>$n,'selected_pages'=>range(1,$n),'pages'=>[],'engines'=>[],'resource_advisories'=>[]];
         for($start=1;$start<=$n;$start=$end+1){

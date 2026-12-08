@@ -91,7 +91,7 @@ final class UnifiedPdfWorker
         if(!UnifiedPdfPersistentCatalogue::enabled())return false;
         $jobs=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;
         foreach($inventory as $j){
-            if($j['state']!=='COMPLETE')continue;
+            if($j['state']!=='COMPLETE'||($j['archive_kind']??null)==='INDEPENDENT_SEGMENTED_V1')continue;
             $id=$j['job_id'];$dir=$this->path($root,$id);
             $f=$this->lock($dir.'/worker-active.lock');
             try{
