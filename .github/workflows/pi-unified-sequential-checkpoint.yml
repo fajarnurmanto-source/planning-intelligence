@@ -4,15 +4,6 @@ on:
     branches: [codex/pi-document-engine-comparison-20261207]
     paths: ['.github/workflows/pi-unified-sequential-checkpoint.yml']
   workflow_dispatch:
-    inputs:
-      predecessor_run:
-        description: 'Exact trusted earlier qualification run ID (optional)'
-        required: false
-        type: string
-      predecessor_artifact:
-        description: 'Exact predecessor artifact name (required with run ID)'
-        required: false
-        type: string
 permissions:
   contents: read
   actions: read
@@ -41,6 +32,8 @@ jobs:
       PI_UNIFIED_DIAGNOSTICS: 'true'
       PI_CI_SESSION_SECONDS: '1200'
       PI_CI_MAX_TICKS: '3'
+      PI_CI_PREDECESSOR_MANIFEST_SHA256: 'CEE235C052437E825AB9CDCD76C87D976F74C0403569B30BE4D92A7EEA23F1C9'
+      PI_CI_PREDECESSOR_PAGES: '22'
       PI_R89_CLOUD_ENABLED: 'false'
       PI_JDIH_BPK_SEARCH_ENABLED: 'false'
       PI_REGULATORY_AUTO_ANCESTRY_ENABLED: 'false'
@@ -55,19 +48,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Validate explicit predecessor selection
-        env:
-          PREDECESSOR_RUN: ${{ inputs.predecessor_run }}
-          PREDECESSOR_ARTIFACT: ${{ inputs.predecessor_artifact }}
-        run: |
-          if [[ -n "$PREDECESSOR_RUN" || -n "$PREDECESSOR_ARTIFACT" ]]; then
-            [[ "$PREDECESSOR_RUN" =~ ^[0-9]+$ && "$PREDECESSOR_ARTIFACT" =~ ^pi-sequential-checkpoint-[0-9]+$ ]]
-          fi
+      # Exact verified predecessor; fail closed rather than restarting at page 1.
       - uses: actions/download-artifact@v4
-        if: inputs.predecessor_run != ''
         with:
-          name: ${{ inputs.predecessor_artifact }}
-          run-id: ${{ inputs.predecessor_run }}
+          name: pi-sequential-checkpoint-47949047367
+          run-id: 47949047367
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/prior-checkpoint
       - uses: actions/setup-python@v5
@@ -111,6 +96,13 @@ jobs:
           path: ${{ runner.temp }}/sequential-checkpoint/
           retention-days: 14
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pi-sequential-final-${{ github.run_id }}
+          path: ${{ runner.temp }}/sequential-final-receipt/
+          retention-days: 14
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:
