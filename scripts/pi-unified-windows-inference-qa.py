@@ -14,7 +14,19 @@ def main():
     pin=j.sha(f.read_bytes());s=requests.Session()
     s.headers.update({"Accept":"application/json","Origin":j.ORIGIN,"Referer":j.ORIGIN+"/regulatory-sources-r70b.html"})
     def request(method,path,**kw):
-        r=s.request(method,j.ORIGIN+path,timeout=20,**kw);r.raise_for_status();return r
+        r=s.request(method,j.ORIGIN+path,timeout=20,**kw)
+        if not r.ok:
+            # Only emit controlled machine-readable classification, never the
+            # response body, document bytes, session token or credentials.
+            try: payload=r.json()
+            except ValueError: payload={}
+            code=payload.get("code") if isinstance(payload,dict) else None
+            allowed={"PDF_METADATA_INVALID","PDF_METADATA_ENGINE_UNAVAILABLE","DOCUMENT_STORAGE_FULL",
+                     "DOCUMENT_STORAGE_BUSY","DOCUMENT_STORAGE_NOT_CONFIGURED","DOCUMENT_ARCHIVE_UNAVAILABLE",
+                     "PDF_JOB_RETRY_REQUIRED"}
+            print("PI_CI_HTTP_FAILURE="+json.dumps({"method":method,"status":r.status_code,
+                  "code":code if isinstance(code,str) and code in allowed else "UNCLASSIFIED"}),flush=True)
+        r.raise_for_status();return r
     cap=request("GET","/api/auth/setup-status").json()
     assert cap["document_worker_enabled"] and not cap["needs_setup"]
     s.headers["X-CSRF-TOKEN"]=cap["csrf"]

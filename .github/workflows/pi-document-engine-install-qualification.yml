@@ -45,6 +45,24 @@ jobs:
           php-version: '8.5'
           extensions: pdo_sqlite, sqlite3, mbstring, curl, fileinfo, dom
           coverage: none
+      - name: Restore existing PDF metadata prerequisite
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          if (-not (Get-Command pdfinfo.exe -ErrorAction SilentlyContinue)) {
+            choco install poppler -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'CI_POPPLER_INSTALL_FAILED' }
+          }
+          $info=(Get-Command pdfinfo.exe -ErrorAction Stop).Source
+          $dir=Split-Path -Parent $info
+          $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $sample=Get-ChildItem -LiteralPath $env:RUNNER_TEMP -Directory -Filter 'PI_DOCUMENT_ENGINE_20261209_*' | ForEach-Object {
+            Get-ChildItem -LiteralPath $_.FullName -Directory -Filter 'public-qualification-*' | ForEach-Object { Join-Path $_.FullName 'native.pdf' }
+          }
+          if (@($sample).Count -ne 1) { throw 'CI_METADATA_SAMPLE_COUNT_HOLD' }
+          $metadata=& $info $sample
+          if ($LASTEXITCODE -ne 0 -or ($metadata -join "`n") -notmatch '(?m)^Pages:\s+124\s*$') { throw 'CI_PDF_METADATA_PAGE_COUNT_HOLD' }
+          Write-Output 'PI_CI_PDFINFO_PUBLIC_METADATA=PASS'
       - name: Prepare isolated runtime
         shell: powershell
         run: |
