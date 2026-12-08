@@ -265,8 +265,10 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 ->assertJsonPath('records.0',$domain['planning'][3])->assertJsonPath('next_offset',null);
             $this->getJson($url.'&snapshot_sha256='.str_repeat('0',64))->assertStatus(409);
             $this->getJson('/api/document-evidence/pdf-jobs/'.$id.'/persistent-domain?domain=invalid')->assertUnprocessable();
+            $this->getJson('/api/document-evidence/pdf-jobs/'.str_repeat('A',64).'/persistent-domain?domain=planning')->assertStatus(409);
             $this->actingAs(User::factory()->create(['tenant_id'=>'QA-OTHER','role'=>'institution_admin']));
-            $this->getJson($url)->assertStatus(409);
+            // Existing tenant middleware denies foreign institution before controller.
+            $this->getJson($url)->assertForbidden();
             $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
             $this->getJson($url)->assertForbidden();
 
