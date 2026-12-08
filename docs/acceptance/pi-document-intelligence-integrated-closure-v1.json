@@ -73,7 +73,8 @@
         "Actual native-table evidence retained with original and complete lexical catalogue; selected 15/15 semantic relations restored from immutable manifest,47609618335.",
         "Actual DLH selected literal targets15/15 on p100 and15/15 on p101; V2 explicitly bound Ton unit profile preserves historical V1 replay; p102 semantic relations empty. Positive cross-page reference remains NOT_ESTABLISHED.",
         "Independent actual cross-page selected visual reference: four pagu contexts and two target contexts PASS, run47621657144. Scope limited; other relations not certified.",
-        "Actual full sequential Renstra124:580 planning candidates, selected p101 target/pagu30/30 exact; domain evidence IDs and locators match retained catalogue. p112 held values excluded; no general semantic accuracy or numeric admission."
+        "Actual full sequential Renstra124:580 planning candidates, selected p101 target/pagu30/30 exact; domain evidence IDs and locators match retained catalogue. p112 held values excluded; no general semantic accuracy or numeric admission.",
+        "Selected-page persistent storage contract actual four domains: 84 candidates, including nomenclature7/7 on original2748-page PDF selected112 run48061081896; production sparse job integration and independent semantics open."
       ],
       "blockers": [
         "Representative actual cross-document positive endpoint proof PASS. Protected owner runtime integration/acceptance remains OPEN; broader semantic accuracy not certified.",
@@ -105,7 +106,8 @@
         "Full sequential original/result hashes and replay PASS run48055690643. Actual retained persistent catalogue/search/export/worker exact parity48050529522; authenticated six-view indexed prefix workspace/search/export HTTP PASS48056768534, all580 planning candidates ordered, hold112 preserved. Actual owner deployment and completed-job maintenance still open.",
         "Real retained persistent workspace actual browser run48057360940 PASS all six projections, job navigation, next/previous pagination, mobile and p112 held warning; owner deployment remains open.",
         "Autonomous completed-job derived SQLite maintenance actual retained Renstra124 archive run48058657405 PASS, exact repair0.263s and48 retained files unchanged, archive replay/search parity; hosted Linux/Windows regression48058923092 PASS. Owner native-first/persistent runtime acceptance and larger semantic publication remain open.",
-        "Actual selected-page persistent storage parity for planning30, fiscal19, amendment22, performance6 and orphan candidate rejection run48060496185 PASS; original physical page scope preserved. Not full-prefix worker acceptance for selected pages. Nomenclature targeted qualification pending."
+        "Actual selected-page persistent storage parity for planning30, fiscal19, amendment22, performance6 and orphan candidate rejection run48060496185 PASS; original physical page scope preserved. Not full-prefix worker acceptance for selected pages. Nomenclature targeted qualification pending.",
+        "Complete-scope segmented publication candidate replay actual retained Renstra124 run48062298333, controlled 30000 fragments/46.66MB stream on Linux/Windows run48062248183. Compact manifest pins existing job files; final bundle publication and independent restore remain open."
       ],
       "blockers": [
         "Actual local source cutover and owner functional acceptance of archive/replay/hash and preservation of existing data OPEN. Optional Restic/escrow/independent media/enterprise ACL and scanning policy are not local product gates. Existing selected HTML archive roundtrip remains hosted PASS."
@@ -6872,12 +6874,20 @@
       "nomenclature": {
         "source": "5380e99b9f16ecea76f72ecb940b4af1c564e4f5",
         "run": 48061081896,
-        "state": "PENDING_OBSERVED",
+        "state": "PASS_SELECTED_STORAGE_CONTRACT",
         "physical_pages": 2748,
         "selected_pages": [
           112
         ],
-        "expected_reference_rows": 7
+        "expected_reference_rows": 7,
+        "job": 147459011084,
+        "candidates": 7,
+        "reference_matches": 7,
+        "source_sha256": "3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65",
+        "replay": "RETAINED_OBSERVATION_REPLAY_MATCH",
+        "phantom_reference_rejected": true,
+        "exact_payload_parity": true,
+        "complete_document_scope": false
       },
       "cross_os": {
         "run": 48060372521,
@@ -6898,7 +6908,69 @@
         "run": 48060372589,
         "job": 147456594562,
         "state": "PASS"
-      }
+      },
+      "total_candidates": 84,
+      "domains_qualified": [
+        "planning",
+        "fiscal",
+        "performance",
+        "nomenclature"
+      ]
+    },
+    "segmented_publication": {
+      "source": "8b7dda7633b0a3e651d4bd1a1ab13c6a6d1afc9d",
+      "state": "PASS_CANDIDATE_NOT_FINAL_ARCHIVE",
+      "actual": {
+        "run": 48062298333,
+        "job": 147463229908,
+        "pages": 124,
+        "segments": 16,
+        "publication_sha256": "309B1009EA5703F28517C696F7658238908A938C606E08AEFE2E2E90FA392D45",
+        "counts": {
+          "fragments": 1790,
+          "tables": 78,
+          "table_holds": 1,
+          "planning": 580,
+          "fiscal": 0,
+          "performance": 0,
+          "nomenclature": 0
+        },
+        "stream_bytes": 2622333,
+        "manifest_bytes": 6476,
+        "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+        "legacy_archive_unchanged": true
+      },
+      "controlled_capacity": {
+        "run": 48062248183,
+        "pages": 100,
+        "segments": 13,
+        "fragments": 30000,
+        "stream_bytes": 46658074,
+        "manifest_bytes": 5517,
+        "linux": {
+          "job": 147463048889,
+          "tests": 48,
+          "assertions": 494,
+          "skipped": 1,
+          "peak_php_allocated_bytes": 95911936,
+          "state": "PASS"
+        },
+        "windows": {
+          "job": 147463049274,
+          "tests": 48,
+          "assertions": 487,
+          "skipped": 2,
+          "peak_php_allocated_bytes": 98566144,
+          "state": "PASS"
+        }
+      },
+      "limits": [
+        "Not a published legacy bundle or portable backup",
+        "Existing job backing required",
+        "Final archive controller/worker and restore integration open"
+      ],
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   }
 }
