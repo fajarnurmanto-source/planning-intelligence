@@ -16,7 +16,13 @@ def session(viewer=False):
     archive_mode=any(os.environ.get(k)=="true" for k in ("PI_INDEPENDENT_ARCHIVE_HTTP_QA","PI_LARGE_PDF_INTAKE_QA"))
     r=s.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_viewer" if viewer else ("r93_ci_archive_operator" if archive_mode else "r93_ci_operator"),
         "password":"R93-CI-Viewer-Password-Not-A-Secret!" if viewer else "R93-CI-Only-Password-Not-A-User-Secret!"},timeout=20)
-    r.raise_for_status();return s
+    r.raise_for_status()
+    # Login regenerates Laravel's session and CSRF token. Reacquire the
+    # authenticated token before exercising existing mutating endpoints.
+    r=s.get(ORIGIN+"/api/auth/session",timeout=15);r.raise_for_status()
+    check(r.json()["status"]=="AUTHENTICATED","AUTHENTICATED_SESSION")
+    s.headers["X-CSRF-TOKEN"]=r.json()["csrf"]
+    return s
 def main():
     check(os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("APP_ENV")=="testing"
         and os.environ.get("PI_R93_CI_ORIGIN")==ORIGIN,"CI_SCOPE")
