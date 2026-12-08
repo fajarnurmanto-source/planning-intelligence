@@ -167,6 +167,24 @@ final class DocumentEvidenceArchiveController extends Controller
         }
     }
 
+    public function nativeTextIndex(Request $r,string $job)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
+        $v=$r->validate(['page'=>['sometimes','integer','min:1','max:10000'],'download'=>['sometimes','boolean']]);
+        abort_if(isset($v['page'])&&$r->boolean('download'),422,'NATIVE_TEXT_INDEX_SCOPE');
+        try{
+            $root=$this->root($r);
+            $result=(new \App\Services\Pi\Development\UnifiedPdfJob)->nativeTextIndex($root,$job,isset($v['page'])?(int)$v['page']:null);
+            if($r->boolean('download'))
+                return response()->download($root.DIRECTORY_SEPARATOR.'.pdf-job-'.$job.DIRECTORY_SEPARATOR.'native-text-index'.DIRECTORY_SEPARATOR.'pages.jsonl',
+                    'native-text-candidate.jsonl',['Content-Type'=>'application/x-ndjson','X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
+            return response()->json($result)->header('Cache-Control','private, no-store');
+        }catch(Throwable $e){
+            report($e);return response()->json(['code'=>'NATIVE_TEXT_INDEX_UNAVAILABLE_OR_INTEGRITY_HOLD','numeric_admission'=>0,'production_admission'=>'DENIED'],409)
+                ->header('Cache-Control','private, no-store');
+        }
+    }
+
     public function pdfJob(Request $r,DocumentEvidenceReplay $s,string $job)
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
