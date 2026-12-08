@@ -55,6 +55,22 @@ final class UnifiedPdfPersistentCatalogue
         if(!$healthy&&!$allowRecovery)$this->hold();
         return [$v,$this->digest($m),$db,$healthy];
     }
+    /** Candidate identity alone is insufficient: the referenced retained
+     * table row must exist in the same derived segment. */
+    private function assertCandidateReference(array $r,array $snapshot,array $segment,\PDOStatement $lookup):void
+    {
+        if(($r['state']??null)!=='CANDIDATE'||!is_string($r['locator']??null)
+            ||!is_int($r['page']??null)||$r['page']<$segment['start']||$r['page']>$segment['end']
+            ||($r['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$r['locator'])))$this->hold();
+        $lookup->execute([$r['locator']]);
+        $raw=$lookup->fetchColumn();$lookup->closeCursor();
+        if(!is_string($raw))$this->hold();
+        $fragment=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+        if(($fragment['evidence_id']??null)!==$r['evidence_id']||($fragment['locator']??null)!==$r['locator']
+            ||($fragment['kind']??null)!=='pdf_engine_table_row'||($fragment['metadata']['page']??null)!==$r['page'])
+            $this->hold();
+    }
+
     /** Caller holds existing per-job worker lock and tenant capacity lock.
      * At most one missing segment is derived and atomically published. */
     public function advance(string $root,string $job,array $snapshot,callable $derive,callable $reserve):array
@@ -93,8 +109,13 @@ final class UnifiedPdfPersistentCatalogue
                 $ci=$db->prepare('INSERT INTO candidates(kind,payload) VALUES(?,?)');
                 foreach($c['coverage']['tables'] as $r)$ci->execute(['TABLE',$this->encode($r)]);
                 foreach($c['coverage']['table_holds']??[] as $r)$ci->execute(['TABLE_HOLD',$this->encode($r)]);
+                $lookup=$db->prepare('SELECT payload FROM fragments WHERE locator=?');
                 foreach(['planning','fiscal','performance','nomenclature'] as $k)
-                    foreach($d[$k] as $r)$ci->execute([$k,$this->encode($r)]);
+                    foreach($d[$k] as $r){
+                        $this->assertCandidateReference($r,$snapshot,$segment,$lookup);
+                        $ci->execute([$k,$this->encode($r)]);
+                    }
+                unset($lookup);
                 $db->commit();
                 if($db->query('PRAGMA integrity_check')->fetchColumn()!=='ok')$this->hold();
                 unset($insert,$fi,$ci,$db);
@@ -238,15 +259,14 @@ final class UnifiedPdfPersistentCatalogue
             if($remaining>0){
                 $q=$db->prepare('SELECT payload FROM candidates WHERE kind=? ORDER BY seq LIMIT '.(int)$remaining.' OFFSET '.(int)$skip);
                 $q->execute([$domain]);
+                $lookup=$db->prepare('SELECT payload FROM fragments WHERE locator=?');
                 while(($raw=$q->fetchColumn())!==false){
                     $r=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
-                    if(($r['state']??null)!=='CANDIDATE'||!is_string($r['locator']??null)
-                        ||!is_int($r['page']??null)||$r['page']<$segment['start']||$r['page']>$segment['end']
-                        ||($r['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$r['locator'])))$this->hold();
+                    $this->assertCandidateReference($r,$snapshot,$segment,$lookup);
                     $records[]=$r;
                 }
             }
-            $skip=0;unset($q,$db);
+            $skip=0;unset($lookup,$q,$db);
         }
         return ['schema'=>'PI_PERSISTENT_DOMAIN_CANDIDATES_V1','job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
             'snapshot_sha256'=>strtoupper(hash('sha256',$this->encode($snapshot))),
