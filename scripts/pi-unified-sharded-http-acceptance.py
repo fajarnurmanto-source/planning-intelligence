@@ -53,6 +53,39 @@ def main():
     t=time.monotonic();r=s.post(url,timeout=180);r.raise_for_status();b=r.json()
     assert b["schema"]=="PI_DOCUMENT_ARCHIVE_RECEIPT_V1" and b["source_sha256"]==PIN
     v=b["unified_pdf"];c=v["coverage"];assert c["selected_pages"]==list(range(1,125)) and c["complete_document_scope"] is True
+    # Stream derived candidates and compare each ordered category against the
+    # existing whole-document derivation on the same actual observations.
+    catalogue_url=url+"/segmented-catalogue"
+    digest=hashlib.sha256();observed={"FRAGMENT":[],"TABLE":[],"TABLE_HOLD":[]}
+    domains={k:[] for k in ("planning","fiscal","performance","nomenclature")}
+    segments=0
+    with s.get(catalogue_url,params={"download":1},stream=True,timeout=180) as response:
+        response.raise_for_status();assert "segmented-catalogue.jsonl" in response.headers["Content-Disposition"]
+        lines=response.iter_lines();line=next(lines);header=json.loads(line);digest.update(line+b"\n")
+        assert header["schema"]=="PI_SEGMENTED_CATALOGUE_STREAM_V1" and header["snapshot"]==manifest
+        assert header["semantic_verification"]=="NOT_PERFORMED" and header["numeric_admission"]==0
+        footer=None
+        for line in lines:
+            row=json.loads(line)
+            if row.get("schema")=="PI_SEGMENTED_CATALOGUE_STREAM_END_V1":
+                footer=row;assert next(lines,None) is None;break
+            digest.update(line+b"\n");kind=row["kind"]
+            if kind=="SEGMENT":segments+=1
+            elif kind=="DOMAIN_CANDIDATE":domains[row["domain"]].append(row["record"])
+            else:observed[kind].append(row[{"FRAGMENT":"record","TABLE":"table","TABLE_HOLD":"hold"}[kind]])
+    assert footer and footer["stream_sha256"]==digest.hexdigest().upper() and footer["completed_pages"]==124
+    assert segments==len(manifest["segments"])
+    assert observed["FRAGMENT"]==b["catalogue"]["records"]
+    assert observed["TABLE"]==c["tables"] and observed["TABLE_HOLD"]==c.get("table_holds",[])
+    assert all(domains[k]==v["domain"][k] for k in domains)
+    assert footer["counts"]=={"fragments":len(observed["FRAGMENT"]),"tables":len(observed["TABLE"]),
+        "table_holds":len(observed["TABLE_HOLD"]),**{k:len(rows) for k,rows in domains.items()}}
+    term="lingkungan hidup";expected=[x for x in observed["FRAGMENT"] if all(w in x["text"].lower() for w in term.split())]
+    r=s.get(catalogue_url,params={"query":term,"limit":12},timeout=120);r.raise_for_status();search=r.json()
+    assert expected and search["match_count"]==len(expected) and search["records"]==expected[:12] and search["complete_document_scope"]
+    print("PI_SEGMENTED_CATALOGUE_REAL="+json.dumps({"state":"PASS_EXACT_LEGACY_PARITY","pages":124,"segments":segments,
+        "counts":footer["counts"],"search_matches":len(expected),"stream_sha256":footer["stream_sha256"],"semantic_verification":"NOT_PERFORMED"}),flush=True)
+
     doc=ORIGIN+"/api/document-evidence/"+b["bundle_id"]
     r=s.get(doc+"?replay=1",timeout=180);r.raise_for_status();q=r.json();assert q["state"]=="RETAINED_OBSERVATION_REPLAY_MATCH" and q["unified_pdf"]==v
     r=s.get(doc+"/original",timeout=120);r.raise_for_status();assert hashlib.sha256(r.content).hexdigest().upper()==PIN
