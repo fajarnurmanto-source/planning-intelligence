@@ -1,0 +1,89 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Services\Pi\Development\NativeGridCandidateContract;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+final class NativeGridCandidateContractTest extends TestCase
+{
+    private function table():array
+    {
+        return [
+            'locator'=>'pdf#page=112/native-grid=1',
+            'structure_state'=>'NATIVE_GEOMETRY_CANDIDATE_REVIEW_REQUIRED',
+            'rows'=>2,'columns'=>2,'bbox'=>[0,0,20,20],
+            'native_words_total'=>4,'assigned_words'=>2,
+            'outside_word_indices'=>[2],
+            'warnings'=>[
+                ['word_index'=>1,'reason'=>'WORD_BBOX_CROSSES_CELL'],
+                ['word_index'=>3,'reason'=>'AMBIGUOUS_WORD_CELL','matches'=>2],
+            ],
+            'cells'=>[
+                ['r'=>0,'c'=>0,'rs'=>1,'cs'=>2,'bbox'=>[0,0,20,10],'words'=>[
+                    ['source_word_index'=>0,'text'=>'Header','bbox'=>[1,1,9,4],'block'=>0,'line'=>0,'word'=>0,'fully_contained'=>true],
+                ]],
+                ['r'=>1,'c'=>0,'rs'=>1,'cs'=>1,'bbox'=>[0,10,10,20],'words'=>[
+                    ['source_word_index'=>1,'text'=>'Formula','bbox'=>[7,12,11,16],'block'=>1,'line'=>0,'word'=>0,'fully_contained'=>false],
+                ]],
+                ['r'=>1,'c'=>1,'rs'=>1,'cs'=>1,'bbox'=>[10,10,20,20],'words'=>[]],
+            ],
+        ];
+    }
+
+    public function test_valid_candidate_reports_geometry_only():void
+    {
+        $r=NativeGridCandidateContract::validate($this->table(),112,1);
+        self::assertSame(4,$r['covered_positions']);
+        self::assertSame(0,$r['uncovered_positions']);
+        self::assertSame(1,$r['boundary_crossing_words']);
+        self::assertSame(1,$r['ambiguous_words']);
+        self::assertSame(1,$r['outside_words']);
+        self::assertSame('GEOMETRY_CONTRACT_VERIFIED_NOT_SEMANTIC_ADMISSION',$r['state']);
+    }
+
+    public function test_overlap_is_rejected():void
+    {
+        $t=$this->table();$t['cells'][]=$t['cells'][2];
+        $this->expectExceptionMessage('PI_NATIVE_GRID_OUTPUT_HOLD');
+        NativeGridCandidateContract::validate($t,112,1);
+    }
+
+    public function test_inconsistent_column_edge_is_rejected():void
+    {
+        $t=$this->table();$t['cells'][2]['bbox'][0]=11;
+        $this->expectExceptionMessage('PI_NATIVE_GRID_OUTPUT_HOLD');
+        NativeGridCandidateContract::validate($t,112,1);
+    }
+
+    public function test_unreported_crossing_is_rejected():void
+    {
+        $t=$this->table();array_shift($t['warnings']);
+        $this->expectExceptionMessage('PI_NATIVE_GRID_OUTPUT_HOLD');
+        NativeGridCandidateContract::validate($t,112,1);
+    }
+
+    public function test_word_partition_cannot_drop_unassigned_word():void
+    {
+        $t=$this->table();$t['outside_word_indices']=[];
+        $this->expectExceptionMessage('PI_NATIVE_GRID_OUTPUT_HOLD');
+        NativeGridCandidateContract::validate($t,112,1);
+    }
+
+    public function test_word_containment_flag_is_independently_checked():void
+    {
+        $t=$this->table();$t['cells'][1]['words'][0]['fully_contained']=true;
+        $this->expectExceptionMessage('PI_NATIVE_GRID_OUTPUT_HOLD');
+        NativeGridCandidateContract::validate($t,112,1);
+    }
+
+    public function test_partial_geometry_keeps_uncovered_positions_visible():void
+    {
+        $t=$this->table();array_pop($t['cells']);
+        $r=NativeGridCandidateContract::validate($t,112,1);
+        self::assertSame(3,$r['covered_positions']);
+        self::assertSame(1,$r['uncovered_positions']);
+    }
+}
