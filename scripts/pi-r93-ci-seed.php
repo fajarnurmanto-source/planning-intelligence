@@ -57,5 +57,15 @@ if (\App\Models\User::query()->exists()) {
     'role' => 'viewer',
 ]);
 
-echo "PI_R93_CI_USERS_CREATED=2\n";
+if (getenv('PI_INDEPENDENT_ARCHIVE_QA_ACCOUNT') === 'true') {
+    \App\Models\User::query()->create([
+        'name' => 'R93 Disposable Archive Admin',
+        'username' => 'r93_ci_archive_operator',
+        'email' => 'r93-ci-archive-admin@example.invalid',
+        'password' => 'R93-CI-Only-Password-Not-A-User-Secret!',
+        'tenant_id' => 'ID-DIY-YOG',
+        'role' => 'institution_admin',
+    ]);
+    echo "PI_R93_CI_USERS_CREATED=3\n";
+} else echo "PI_R93_CI_USERS_CREATED=2\n";
 echo "PI_R93_CI_DB=ISOLATED_RUNNER_TEMP_ONLY\n";

@@ -148,12 +148,13 @@ try{
   await pxtCheck('/login.html',true)
   await pxtCheck('/login.html',false)
   await until("document.querySelector('#submit')?.disabled===false",'PXT_LOGIN_DESKTOP_READY')
+  const ciUsername=process.env.PI_INDEPENDENT_ARCHIVE_BROWSER_QA==='true'?'r93_ci_archive_operator':'r93_ci_operator';
   const logged=await evalPage("(async function(){"+
     "const s=await fetch('/api/auth/setup-status',{credentials:'same-origin'});"+
     "const d=await s.json();"+
     "const r=await fetch('/api/auth/login',{method:'POST',credentials:'same-origin',"+
     "headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':d.csrf},"+
-    "body:JSON.stringify({username:'r93_ci_operator',password:'R93-CI-Only-Password-Not-A-User-Secret!'})});"+
+    "body:JSON.stringify({username:"+JSON.stringify(ciUsername)+",password:'R93-CI-Only-Password-Not-A-User-Secret!'})});"+
     "return {status:r.status,setup:s.status,needs_setup:d.needs_setup};})()")
   assert.equal(logged.setup,200)
   assert.equal(logged.needs_setup,false)

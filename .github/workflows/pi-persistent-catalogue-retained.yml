@@ -74,7 +74,7 @@ jobs:
         run: |
           set -eu
           python -m pip install requests
-          php scripts/pi-r93-ci-seed.php
+          PI_INDEPENDENT_ARCHIVE_QA_ACCOUNT=true php scripts/pi-r93-ci-seed.php
           node --check laravel/public/unified-workspace-evidence.js
           node --check laravel/public/document-evidence-archive.js
           (cd laravel && exec php -d variables_order=EGPCS -d memory_limit=128M -S 127.0.0.1:19893 -t public "$(realpath ../scripts/pi-archive-http-router.php)") > "$RUNNER_TEMP/persistent-workspace-server.log" 2>&1 &
@@ -91,6 +91,7 @@ jobs:
       - name: Qualify independent archive HTTP/browser and controlled large PDF intake
         run: |
           set -eu
+          if ! command -v pdfinfo >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils; fi
           command -v pdfinfo
           (cd laravel && exec env PI_SEGMENTED_FINAL_ARCHIVE=true php -d variables_order=EGPCS -d memory_limit=128M -d upload_max_filesize=64M -d post_max_size=80M -S 127.0.0.1:19893 -t public "$(realpath ../scripts/pi-archive-http-router.php)") > "$RUNNER_TEMP/independent-http-server.log" 2>&1 &
           pid=$!

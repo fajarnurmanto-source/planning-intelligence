@@ -13,7 +13,8 @@ def session(viewer=False):
     s.headers.update({"Accept":"application/json","Origin":ORIGIN,"Referer":ORIGIN+"/login.html"})
     r=s.get(ORIGIN+"/api/auth/setup-status",timeout=15);r.raise_for_status()
     s.headers["X-CSRF-TOKEN"]=r.json()["csrf"]
-    r=s.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_viewer" if viewer else "r93_ci_operator",
+    archive_mode=any(os.environ.get(k)=="true" for k in ("PI_INDEPENDENT_ARCHIVE_HTTP_QA","PI_LARGE_PDF_INTAKE_QA"))
+    r=s.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_viewer" if viewer else ("r93_ci_archive_operator" if archive_mode else "r93_ci_operator"),
         "password":"R93-CI-Viewer-Password-Not-A-Secret!" if viewer else "R93-CI-Only-Password-Not-A-User-Secret!"},timeout=20)
     r.raise_for_status();return s
 def main():
