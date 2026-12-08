@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-09",
-  "audit_head": "bbf418dec028dded5d9f59baf79312fce53b3178",
+  "audit_head": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05 hosted archive/sparse qualification complete at defined scope; material review and exact owner parity/protected local functional acceptance remain. M01 CLOSED. No M06+ promotion.",
+  "active_priority": "M02–M05 hosted archive/sparse qualification and exact successor package rehearsal PASS; owner preflight is critical external dependency, independent material rule review retains page112 HOLD. No M06+ promotion.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2795,9 +2795,15 @@
       "receipt": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json#latest_unified_pdf_receipts.sparse_selected_archive",
       "actual_run": 48166499249,
       "state": "HOSTED_SCOPED_QUALIFIED",
-      "material_hold": "PAGE112_REVIEW_REQUIRED",
-      "owner_census": "28_PATHS_PINNED_OWNER_NOT_OBSERVED",
-      "milestone_closure": "NONE"
+      "material_hold": "PAGE112_940_OF_1041_FOUR_RULE_SUPPORT_101_REVIEW_REQUIRED",
+      "owner_census": "28_PATHS_PINNED_HOSTED_REHEARSAL_PASS_OWNER_UNOBSERVED",
+      "milestone_closure": "NONE",
+      "successor_rehearsal": {
+        "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
+        "run": 48171216028,
+        "state": "PASS_BOTH_OS",
+        "owner": "NOT_OBSERVED"
+      }
     }
   },
   "security_current": {

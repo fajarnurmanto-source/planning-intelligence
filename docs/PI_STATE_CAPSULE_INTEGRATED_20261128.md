@@ -1,3 +1,13 @@
+# Active continuation checkpoint — successor source rehearsal qualified; independent rule review retains material hold
+
+**Qualification source:** `1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca`; unchanged product source `bbf418dec028dded5d9f59baf79312fce53b3178`. PI-MR-20261108-V3, PI-DD-001, PI-LOCAL-001/002 binding. M01 CLOSED; M02–M05 PARTIAL. No owner deployment, merge, numeric/legal/production admission.
+
+- Run48171216028 all three jobs SUCCESS. Existing parity tool explicit hosted successor mode only, canonical census embedded rehearsal scope against documented applied intake predecessor21b794454cb7959aff4cc77267fe6153be02ca41. 27 paths (25 product source +2 Composer verify only), 24 changes,499025 staged bytes,7 protected sentinels, exact rollback after writes1/12/24 and disposable child exit before replace/after replace/after applied. Linux job147849404312 artifact16223111314; Windows job147849404283 artifact16223131502. Both exact exports25 payload files147429 bytes, common manifest SHA e6d9849e348fdb0b0785441532080cace03c67c0a85c373b0286a1e39b8c77a1; distinct ZIP hashes retained in integrated matrix. Launcher helper separate, existing owner cutover scope untouched. No current owner parity inferred.
+- Independent QA job147849403949 artifact16221557991 actual pinned original Renstra page112 with pdfplumber0.11.8 (QA only):384 horizontal/384 vertical rules; 940/1041 candidate cells have all four boundaries >=90% support at1pt tolerance,101 require review; independent21rows50cols1040cells vs PyMuPDF22rows50cols1041cells. Five original word boundary warnings retained. Separate title band visible in public source; cause of row disagreement not proven. Rule support not semantic accuracy, no automatic replacement or numeric admission. Per-cell report retained in hosted artifact.
+- Owner preflight still missing. Existing unchanged read-only script SHA256 a4602327536c07081778532e1c7cd5ffde0e5e975ecc758cc7ab196a96f3c9bd verified in session, 28 paths, pinned unchanged product source, port8820 and invoking-shell executables. Request output once; no restart, admin, install, secrets or source writes. Exact owner minimum plan/authorization then protected deployment and actual local acceptance. No additional repeated inference or redundant hosted regression; owner runtime and data unchanged.
+
+---
+
 # Active continuation checkpoint — sparse selected archive, browser and large intake qualified; owner read-only observation required
 
 **Product source:** `bbf418dec028dded5d9f59baf79312fce53b3178` on `codex/pi-document-engine-comparison-20261207`; PI-MR-20261108-V3, PI-DD-001, PI-LOCAL-001/002 binding. M01 CLOSED; M02–M05 PARTIAL. No protected deployment, merge, legal/numeric/production admission.

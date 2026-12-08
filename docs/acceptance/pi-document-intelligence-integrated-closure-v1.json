@@ -1,9 +1,9 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
   "date": "2026-12-09",
-  "source": "bbf418dec028dded5d9f59baf79312fce53b3178",
+  "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
-  "state": "HOSTED_SEGMENTED_AND_SPARSE_SCOPE_QUALIFIED; MATERIAL_REVIEW_AND_LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN",
+  "state": "HOSTED_SUCCESSOR_PACKAGE_REHEARSAL_AND_SCOPED_DOCUMENT_QUALIFICATION_PASS; OWNER_AND_MATERIAL_REVIEW_OPEN",
   "groups": [
     {
       "id": "M02",
@@ -260,12 +260,13 @@
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED",
     "segmented_archive_lifecycle": "HOSTED_ACTUAL_HTTP_BROWSER_BACKUP_RESTORE_AND_CONTROLLED_LARGE_INTAKE_PASS",
     "sparse_selected_archive": "PASS_ACTUAL_RETAINED_TWO_PAGES_AND_ACTUAL_HTTP_SCOPE_TRANSPORT; NO_FRESH_INFERENCE_CLAIM",
-    "material_table_112": "NATIVE_GRID_CANDIDATE_QUALIFIED_REPLACEMENT_NOT_AUTHORIZED"
+    "material_table_112": "INDEPENDENT_RULE_REVIEW_COMPLETE_101_CELLS_REVIEW_REQUIRED_NO_REPLACEMENT",
+    "owner_successor_package": "HOSTED_REHEARSAL_PASS_LINUX_WINDOWS; EXACT_OWNER_SOURCE_OBSERVATION_REQUIRED"
   },
   "next_critical_path": [
-    "Obtain exact read-only owner source census for 28 paths and port8820/CLI observations; reconcile drift before staging, no write approval assumed.",
-    "Review material semantic and structural holds using independent references; do not promote native grid candidate without verified geometry and semantic admission.",
-    "Consolidate exact owner source delta, separate launcher helper activation, protected rollback rehearsal and explicit cutover; then actual local Windows full/selected functional acceptance. No repeat of unaffected hosted tests or mandatory enterprise gates."
+    "Owner sends read-only 28-path preflight JSON; reconcile actual file hashes and executable/port observation against pinned census and exact recorded applied intake source. Do not assume owner matches fixture.",
+    "Review page112 101 unsupported boundary cells and independent table row difference against visual source; preserve held evidence and admit no inferred numeric relation.",
+    "Generate exact minimum source write plan against observed owner, separate launcher helper activation, explicit protected cutover approval; actual Windows acceptance. No additional redundant hosted regression, no new enterprise prerequisite."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -6712,7 +6713,7 @@
     "runtime": "Previous upload failed due to 2 MiB PHP limit; PI-local launcher profile remains pending actual application"
   },
   "latest_unified_pdf_receipts": {
-    "source": "bbf418dec028dded5d9f59baf79312fce53b3178",
+    "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
     "scope": "actual sequential full original, separate actual retained persistent workspace acceptance; M02–M05 remain PARTIAL",
     "sequential": {
       "run": 48055690643,
@@ -7749,11 +7750,80 @@
           },
           "scope": "Recorded intake predecessor for isolated simulation only; current owner files unobserved; launcher helper explicitly excluded. Existing owner cutover scope untouched.",
           "deployment": "NOT_AUTHORIZED"
+        },
+        "hosted_rehearsal": {
+          "state": "PASS_LINUX_WINDOWS_EXACT_RECORDED_BASELINE_ONLY",
+          "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
+          "run": 48171216028,
+          "baseline": "21b794454cb7959aff4cc77267fe6153be02ca41",
+          "scope_count": 27,
+          "staged_files": 24,
+          "staged_bytes": 499025,
+          "verification_only": 2,
+          "protected_sentinels": 7,
+          "rollback_after_writes": [
+            1,
+            12,
+            24
+          ],
+          "interruption": "PASS_CHILD_EXIT_ONLY",
+          "composer_recorded_hashes": "MATCH",
+          "launcher_helper": "EXCLUDED_SEPARATE_REVIEW",
+          "owner_current": "NOT_OBSERVED",
+          "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
+          "exports": {
+            "payload_files": 25,
+            "bytes": 147429,
+            "manifest_sha256": "e6d9849e348fdb0b0785441532080cace03c67c0a85c373b0286a1e39b8c77a1",
+            "linux": {
+              "job": 147849404312,
+              "artifact": 16223111314,
+              "zip_sha256": "77d26a535c0ab7f34ed07d9ea6c2a53c0504951ce3cc9ae36b186ef8bf1714e6"
+            },
+            "windows": {
+              "job": 147849404283,
+              "artifact": 16223131502,
+              "zip_sha256": "75c9139a878cb466795fffd150cad063d2f7170e89270744051fd5086056a192"
+            },
+            "scope": "Exact Git payload and common manifest verified; ZIP hashes differ across platforms; not owner-ready write authorization."
+          }
         }
       },
       "owner_acceptance": "OPEN",
       "numeric_admission": 0,
-      "production_admission": "DENIED"
+      "production_admission": "DENIED",
+      "independent_rule_review": {
+        "state": "INDEPENDENT_RULE_COMPARISON_COMPLETE_REVIEW_REQUIRED",
+        "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
+        "run": 48171216028,
+        "job": 147849403949,
+        "artifact": 16221557991,
+        "page": 112,
+        "original_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "candidate_sha256": "17FDD5446E3CEBE2AD4423B4EEB724073CF5623195214FE2CBB40DB2FFC354FF",
+        "comparison_engine": "pdfplumber 0.11.8 QA only",
+        "candidate": {
+          "rows": 22,
+          "columns": 50,
+          "cells": 1041
+        },
+        "independent": {
+          "rows": 21,
+          "columns": 50,
+          "cells": 1040
+        },
+        "horizontal_rules": 384,
+        "vertical_rules": 384,
+        "four_boundaries_supported": 940,
+        "boundary_review_required": 101,
+        "candidate_word_boundary_warnings": 5,
+        "coordinate_tolerance_points": 1,
+        "minimum_boundary_coverage": 0.9,
+        "limits": "Rule support not gold or semantic accuracy. Visual public source page shows a separate title band; cause of one-row difference not proven. Per-cell review retained in QA artifact. No automatic geometry replacement or numeric admission.",
+        "replacement_authorized": false,
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      }
     }
   }
 }
