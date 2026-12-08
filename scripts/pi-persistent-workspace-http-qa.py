@@ -74,4 +74,132 @@ def main():
         "snapshot_sha256":snapshot,"export_digest":footer["stream_sha256"],"viewer_denied":True,"snapshot_drift_rejected":True}
     print("PI_PERSISTENT_WORKSPACE_HTTP="+json.dumps(out),flush=True)
     (root/"persistent-workspace-http.json").write_text(json.dumps(out,indent=2),encoding="utf8")
-if __name__=="__main__":main()
+
+def independent_main():
+    check(os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("APP_ENV")=="testing"
+        and os.environ.get("PI_R93_CI_ORIGIN")==ORIGIN,"CI_SCOPE")
+    root=Path(os.environ["RUNNER_TEMP"]).resolve()
+    storage=Path(os.environ["LARAVEL_STORAGE_PATH"]).resolve()
+    check(storage.is_relative_to(root),"ISOLATED_STORAGE")
+    p=json.loads((root/"persistent-completed-maintenance.json").read_text())
+    a=p["independent_archive"]
+    check(a["state"]=="PASS_ACTUAL_RETAINED_CANDIDATE","INDEPENDENT_RECEIPT")
+    archive=a["archive_id"]
+    check(re.fullmatch(r"[A-F0-9]{64}",archive) is not None,"ARCHIVE_ID")
+    base=ORIGIN+"/api/document-evidence/"+archive
+    s=session()
+    r=s.get(base,timeout=30);r.raise_for_status();meta=r.json()
+    check(meta["schema"]=="PI_INDEPENDENT_SEGMENTED_ARCHIVE_RECEIPT_V1" and meta["bundle_id"]==archive
+        and meta["source_sha256"]==PIN and meta["physical_pages"]==124 and meta["counts"]["planning"]==580
+        and meta["numeric_admission"]==0 and meta["production_admission"]=="DENIED","ARCHIVE_SCOPE")
+    tenant=storage/"app"/"private"/"document-evidence"/hashlib.sha256(b"ID-DIY-YOG").hexdigest()
+    job=tenant/(".pdf-job-"+meta["job_id"]);hidden=tenant/".retained-http-independent-job"
+    check(job.is_dir() and not job.is_symlink() and not hidden.exists() and job.resolve().is_relative_to(storage),"FIXTURE_JOB")
+    job.rename(hidden)
+    try:
+        r=s.get(ORIGIN+"/api/document-evidence/pdf-jobs",timeout=30);r.raise_for_status();inventory=r.json()
+        check(not inventory["jobs"] and any(x["archive_id"]==archive for x in inventory["independent_archives"]),"INDEPENDENT_DISCOVERY")
+        digest=hashlib.sha256()
+        with s.get(base+"/original",stream=True,timeout=30) as r:
+            r.raise_for_status()
+            for part in r.iter_content(1024*1024):digest.update(part)
+        check(digest.hexdigest().upper()==PIN,"ORIGINAL_HASH")
+        digest=hashlib.sha256();planning=[];held=[];footer=None
+        with s.get(base+"/result",stream=True,timeout=60) as r:
+            r.raise_for_status()
+            for raw in r.iter_lines():
+                row=json.loads(raw);digest.update(raw+b"\n")
+                if row.get("schema")=="PI_SEGMENTED_CATALOGUE_STREAM_END_V1":footer=row
+                elif row.get("kind")=="DOMAIN_CANDIDATE" and row.get("domain")=="planning":planning.append(row["record"])
+                elif row.get("kind")=="TABLE_HOLD":held.append(row["hold"])
+        check(footer and digest.hexdigest().upper()==meta["catalogue_receipt"]["export_sha256"]
+            and len(planning)==580 and len(held)==1 and held[0]["page"]==112,"ARCHIVE_EXPORT")
+        r=s.get(base+"/search",params={"query":"lingkungan hidup","limit":12},timeout=30);r.raise_for_status()
+        check(r.json()["match_count"]==432,"ARCHIVE_SEARCH")
+        views=["planning","fiscal","regulatory","control","evaluation","superior"]
+        url=ORIGIN+"/api/document-evidence/workspace";snapshot=None
+        for view in views:
+            r=s.get(url,params={"archive":archive,"workspace":view,"limit":50},timeout=30);r.raise_for_status();v=r.json()
+            check(v["archive_id"]==archive and v["state"]=="INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES"
+                and v["table_holds"]==held and v["numeric_admission"]==0,"ARCHIVE_VIEW")
+            if snapshot is None:snapshot=v["snapshot_sha256"]
+            check(v["snapshot_sha256"]==snapshot,"ARCHIVE_SNAPSHOT")
+        rows=[]
+        for offset in range(0,580,100):
+            r=s.get(url,params={"archive":archive,"workspace":"planning","offset":offset,"limit":100,"snapshot_sha256":snapshot},timeout=30);r.raise_for_status()
+            rows.extend(r.json()["data"]["targets_and_pagu"])
+        check(rows==planning,"ARCHIVE_PAGED_PARITY")
+        viewer=session(True)
+        check(viewer.get(url,params={"archive":archive,"workspace":"superior"},timeout=30).status_code==403,"ARCHIVE_VIEWER")
+        check(viewer.get(base+"/search",params={"query":"test"},timeout=30).status_code==403,"ARCHIVE_SEARCH_VIEWER")
+        # Backup and restore through existing admin endpoints; original never
+        # deleted. Temporarily rename only isolated, already-verified fixture.
+        r=s.post(base+"/backup",timeout=60);r.raise_for_status();check(r.json()["archive_id"]==archive,"HTTP_BACKUP")
+        src=tenant/(".segmented-archive-"+archive);saved=tenant/".retained-http-independent-archive"
+        check(src.is_dir() and not src.is_symlink() and not saved.exists(),"HTTP_RESTORE_SCOPE")
+        src.rename(saved)
+        try:
+            r=s.post(base+"/restore",timeout=60);r.raise_for_status();check(r.json()["archive_id"]==archive,"HTTP_RESTORE")
+            r=s.get(base,params={"replay":1},timeout=60);r.raise_for_status()
+            check(r.json()["replay_state"]=="EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH","HTTP_RESTORE_REPLAY")
+        finally:
+            if not src.exists():saved.rename(src)
+        out={"state":"PASS","archive_id":archive,"views":views,"pages":124,"planning_candidates":580,
+            "search_matches":432,"original_hash_exact":True,"export_hash_exact":True,"backup_restore":True,
+            "live_job_absent_during_http":True,"snapshot_sha256":snapshot}
+        print("PI_REAL_INDEPENDENT_ARCHIVE_HTTP="+json.dumps(out),flush=True)
+        (root/"independent-archive-http.json").write_text(json.dumps(out,indent=2),encoding="utf8")
+    finally:
+        check(not job.exists(),"UNEXPECTED_LIVE_JOB_RECREATED")
+        hidden.rename(job)
+
+def large_intake_main():
+    check(os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("APP_ENV")=="testing"
+        and os.environ.get("PI_R93_CI_ORIGIN")==ORIGIN,"CI_SCOPE")
+    root=Path(os.environ["RUNNER_TEMP"]).resolve();storage=Path(os.environ["LARAVEL_STORAGE_PATH"]).resolve()
+    check(storage.is_relative_to(root),"ISOLATED_STORAGE")
+    s=session();r=s.get(ORIGIN+"/api/document-evidence/resources",timeout=30);r.raise_for_status()
+    check(r.json()["large_pdf_upload_limit_bytes"]==64*1024*1024,"ACTUAL_HTTP_LIMIT")
+    # Controlled valid PDF with one blank physical page and a large comment
+    # stream; no real-document semantic or inference claim.
+    pdf=root/"pi-large-controlled-upload.pdf";length=24*1024*1024
+    offsets=[0]
+    with pdf.open("wb") as f:
+        f.write(b"%PDF-1.4\n")
+        for i,obj in enumerate([b"<< /Type /Catalog /Pages 2 0 R >>",
+                b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << >> /Contents 4 0 R >>"],1):
+            offsets.append(f.tell());f.write(f"{i} 0 obj\n".encode()+obj+b"\nendobj\n")
+        offsets.append(f.tell());f.write(f"4 0 obj\n<< /Length {length} >>\nstream\n".encode())
+        block=b"%"+b" "*1022+b"\n"
+        for _ in range(length//len(block)):f.write(block)
+        f.write(b"\nendstream\nendobj\n");xref=f.tell()
+        f.write(b"xref\n0 5\n0000000000 65535 f \n")
+        for off in offsets[1:]:f.write(f"{off:010d} 00000 n \n".encode())
+        f.write(f"trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode())
+    with pdf.open("rb") as f:sha=hashlib.file_digest(f,"sha256").hexdigest().upper()
+    with pdf.open("rb") as f:
+        r=s.post(ORIGIN+"/api/document-evidence",data={"document_id":"QA-LARGE-HTTP-INTAKE","extraction_scope":"NATIVE_DEFAULT"},
+            files={"file":(pdf.name,f,"application/pdf")},timeout=90)
+    check(r.status_code==202,"LARGE_HTTP_STATUS_"+str(r.status_code))
+    v=r.json();check(v["physical_pages"]==1 and v["completed_pages"]==0 and v["source_sha256"]==sha,"LARGE_METADATA")
+    jid=v["job_id"];check(re.fullmatch(r"[A-F0-9]{64}",jid) is not None,"LARGE_JOB_ID")
+    folder=storage/"app"/"private"/"document-evidence"/hashlib.sha256(b"ID-DIY-YOG").hexdigest()/(".pdf-job-"+jid)
+    meta=json.loads((folder/"job.json").read_text())
+    with (folder/"source.pdf").open("rb") as f:stored=hashlib.file_digest(f,"sha256").hexdigest().upper()
+    check(meta["segmented_finalization_required"] is True and stored==sha and not (folder/"finalize.json").exists(),"LARGE_DURABLE_INTENT")
+    with pdf.open("rb") as f:
+        rejected=s.post(ORIGIN+"/api/document-evidence",data={"document_id":"QA-LARGE-SELECTED","extraction_scope":"PDF_NATIVE_TABLES","native_table_pages[]":1},
+            files={"file":(pdf.name,f,"application/pdf")},timeout=90)
+    check(rejected.status_code==422,"LARGE_SELECTED_SCOPE_REJECTION")
+    out={"state":"PASS_CONTROLLED_HTTP_INTAKE","bytes":pdf.stat().st_size,"physical_pages":1,"job_id":jid,
+        "actual_http_limit":64*1024*1024,"stored_hash_exact":True,"segmented_required":True,"selected_scope_rejected":True,
+        "scope":"controlled PDF transport, metadata and retained source; no inference"}
+    print("PI_LARGE_PDF_HTTP_INTAKE="+json.dumps(out),flush=True)
+    (root/"large-pdf-http-intake.json").write_text(json.dumps(out,indent=2),encoding="utf8")
+
+if __name__=="__main__":
+    if os.environ.get("PI_INDEPENDENT_ARCHIVE_HTTP_QA")=="true":independent_main()
+    elif os.environ.get("PI_LARGE_PDF_INTAKE_QA")=="true":large_intake_main()
+    else:main()
+

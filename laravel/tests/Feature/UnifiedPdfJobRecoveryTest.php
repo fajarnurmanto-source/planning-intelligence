@@ -494,6 +494,9 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             unlink($extra);
             config(['pi.document_evidence.enabled'=>true]);
             $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
+            $inventory=$this->getJson('/api/document-evidence/pdf-jobs')->assertOk()->json();
+            self::assertSame([],$inventory['jobs']);
+            self::assertSame($archive,$inventory['independent_archives'][0]['archive_id']);
             $url='/api/document-evidence/'.$archive;
             $this->getJson($url)->assertOk()->assertJsonPath('schema','PI_INDEPENDENT_SEGMENTED_ARCHIVE_RECEIPT_V1')
                 ->assertJsonPath('bundle_id',$archive)->assertJsonPath('numeric_admission',0);

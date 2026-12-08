@@ -159,10 +159,22 @@ try{
   assert.equal(logged.needs_setup,false)
   assert.equal(logged.status,200)
 
-  if(process.env.PI_PERSISTENT_WORKSPACE_QA==='true'){
-    const p=JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'persistent-workspace-http.json'),'utf8'))
+  if(process.env.PI_INDEPENDENT_ARCHIVE_BROWSER_QA==='true'||process.env.PI_PERSISTENT_WORKSPACE_QA==='true'){
+    const independent=process.env.PI_INDEPENDENT_ARCHIVE_BROWSER_QA==='true';
+    const p=JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,independent?'independent-archive-http.json':'persistent-workspace-http.json'),'utf8'))
     assert.equal(p.state,'PASS');assert.equal(p.pages,124)
     await navigate('/regulatory-sources-r70b.html')
+    if(independent){
+      const selector="document.querySelector('[aria-label=\"Pilih arsip segmented tersimpan\"]')";
+      await until(selector+"?.hidden===false",'INDEPENDENT_ARCHIVE_INVENTORY');
+      await evalPage(selector+".value="+JSON.stringify(p.archive_id));
+      const open="Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Buka arsip segmented tersimpan')";
+      await evalPage(open+".click()");
+      await until("document.querySelector('#document-evidence-state').textContent.includes('1790 fragmen')",'INDEPENDENT_ARCHIVE_RENDER');
+      const review="Array.from(document.querySelectorAll('#document-evidence-result a')).find(a=>a.textContent==='Telaah di PI Superior')";
+      await until('!!'+review,'INDEPENDENT_ARCHIVE_LINK');
+      assert.ok((await evalPage(review+'.href')).endsWith('?archive='+p.archive_id));await evalPage(review+'.click()');
+    }else{
     const panel="Array.from(document.querySelectorAll('details')).find(d=>d.querySelector('summary')?.textContent==='Cari kandidat informasi dari halaman tersimpan')"
     await until(panel+"?.hidden===false",'PERSISTENT_WORKSPACE_JOB')
     await evalPage(panel+".open=true")
@@ -170,6 +182,7 @@ try{
     await until("!!"+link,'PERSISTENT_WORKSPACE_LINK')
     assert.ok((await evalPage(link+".href")).endsWith('?job='+p.job_id))
     await evalPage(link+".click()")
+    }
     const result="document.querySelector('#pi-unified-workspace-result')"
     const status="document.querySelector('#pi-unified-workspace-status')"
     const view="document.querySelector('#pi-unified-workspace-view')"
@@ -189,11 +202,11 @@ try{
     await evalPage(prev+".click()")
     await until(result+".querySelector('tbody tr')?.innerText==="+JSON.stringify(first),'PERSISTENT_PREVIOUS_PAGE')
     await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
-    await navigate('/development-case-r85.html?job='+p.job_id+'&workspace=planning')
+    await navigate('/development-case-r85.html?'+(independent?'archive='+p.archive_id:'job='+p.job_id)+'&workspace=planning')
     await until(result+"?.innerText.includes('Target dan pagu (580)')",'PERSISTENT_MOBILE')
     const mobile=await evalPage("({width:innerWidth,doc:document.documentElement.scrollWidth})")
     assert.ok(mobile.doc<=mobile.width+3,'PERSISTENT_MOBILE_OVERFLOW_'+JSON.stringify(mobile))
-    console.log('PI_PERSISTENT_WORKSPACE_BROWSER='+JSON.stringify({state:'PASS',views:p.views,job_link:true,next_previous:true,mobile:true,table_hold:112}))
+    console.log((independent?'PI_INDEPENDENT_ARCHIVE_BROWSER=':'PI_PERSISTENT_WORKSPACE_BROWSER=')+JSON.stringify({state:'PASS',views:p.views,job_link:true,next_previous:true,mobile:true,table_hold:112}))
   }else{
   const receipt=JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'sharded-receipt','summary.json'),'utf8'))
   assert.equal(receipt.state,'PASS_WITH_STRUCTURE_REVIEW_REQUIRED')

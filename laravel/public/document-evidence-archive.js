@@ -2,6 +2,9 @@
 (()=>{'use strict';document.addEventListener('DOMContentLoaded',()=>{const form=document.getElementById('document-evidence-upload');if(!form)return;let busy=false;const state=document.getElementById('document-evidence-state'),out=document.getElementById('document-evidence-result');const key='pi-unified-pdf-job-v1';let pending=null;try{pending=localStorage.getItem(key)}catch{}
 const resume=document.createElement('button');resume.type='button';resume.textContent='Lanjutkan pembacaan PDF tersimpan';resume.hidden=!/^[A-F0-9]{64}$/.test(pending||'');const list=document.createElement('select');list.setAttribute('aria-label','Pilih pekerjaan pembacaan PDF tersimpan');list.hidden=true;form.after(list,resume);
 let inventoryVersion=0;const jobStates=new Map(),jobRows=new Map();const inventoryWarning=document.createElement('p');inventoryWarning.hidden=true;inventoryWarning.setAttribute('role','status');resume.after(inventoryWarning);
+const archiveList=document.createElement('select');archiveList.setAttribute('aria-label','Pilih arsip segmented tersimpan');archiveList.hidden=true;
+const openArchive=document.createElement('button');openArchive.type='button';openArchive.textContent='Buka arsip segmented tersimpan';openArchive.hidden=true;
+inventoryWarning.after(archiveList,openArchive);
 const completedNotice=document.createElement('p');completedNotice.hidden=true;completedNotice.setAttribute('role','status');inventoryWarning.after(completedNotice);
 function labelResume(){resume.textContent=jobStates.get(pending)==='COMPLETE'?'Buka hasil PDF tersimpan':'Lanjutkan pembacaan PDF tersimpan';}
 async function refreshJobs(){
@@ -12,6 +15,10 @@ async function refreshJobs(){
   if(!r.ok)return;
   const b=await r.json();if(generation!==inventoryVersion||busy||b.schema!=='PI_PDF_JOB_INVENTORY_V1'||!Array.isArray(b.jobs))return;
   const jobs=b.jobs.filter(x=>/^[A-F0-9]{64}$/.test(x.job_id||'')&&['PENDING','READY_TO_ARCHIVE','COMPLETE'].includes(x.state));
+  const oldArchive=archiveList.value;const archives=Array.isArray(b.independent_archives)?b.independent_archives.filter(a=>a.state==='MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED'&&/^[A-F0-9]{64}$/.test(a.archive_id||'')):[];archiveList.replaceChildren();
+  for(const a of archives){const option=document.createElement('option');option.value=a.archive_id;option.textContent=a.document_id+' — '+a.physical_pages+' halaman (arsip segmented)';archiveList.append(option);}
+  if(archives.some(a=>a.archive_id===oldArchive))archiveList.value=oldArchive;
+  archiveList.hidden=openArchive.hidden=!archives.length;
   const old=pending;
   const completed=jobs.filter(j=>j.state==='COMPLETE');completedNotice.hidden=completed.length===0;completedNotice.textContent=completed.length+' pekerjaan selesai. Pilih dokumen untuk membuka hasil tersimpan.';
   list.replaceChildren();jobStates.clear();jobRows.clear();
@@ -20,9 +27,17 @@ async function refreshJobs(){
    pending=jobs.some(j=>j.job_id===old)?old:jobs[0].job_id;
    list.value=pending;list.hidden=false;resume.hidden=false;labelResume();paintStructural(jobRows.get(pending));
   }else if(!old){list.hidden=true;resume.hidden=true;paintStructural(null);}
-  inventoryWarning.hidden=!b.jobs.some(j=>j.state==='UNAVAILABLE');inventoryWarning.textContent='Sebagian checkpoint tidak dapat dibaca. Periksa log PI; dokumen lain tetap dapat diproses.';
+  inventoryWarning.hidden=!b.jobs.some(j=>j.state==='UNAVAILABLE')&&!b.independent_archives?.some(a=>a.state==='UNAVAILABLE')&&!b.independent_archives_truncated;inventoryWarning.textContent='Sebagian checkpoint tidak dapat dibaca. Periksa log PI; dokumen lain tetap dapat diproses.';
  }catch{/* Current browser checkpoint remains usable if inventory unavailable. */}
 }
+openArchive.addEventListener('click',async()=>{
+ if(busy||!/^[A-F0-9]{64}$/.test(archiveList.value))return;
+ const id=archiveList.value;busy=true;inventoryVersion++;openArchive.disabled=true;out.replaceChildren();paintStructural(null);paintNative({});
+ try{await window.PIRegulatoryIdentity.session();const r=await fetch('/api/document-evidence/'+id,{credentials:'same-origin',headers:{Accept:'application/json'}});
+ const v=await r.json();if(!r.ok||v.bundle_id!==id||v.schema!=='PI_INDEPENDENT_SEGMENTED_ARCHIVE_RECEIPT_V1')throw Error('HOLD');render(v);}
+ catch{out.replaceChildren();state.textContent='Arsip segmented tidak dapat dibuka. Periksa integritas arsip dan sesi Anda.';}
+ finally{busy=false;openArchive.disabled=false;void refreshJobs();}
+});
 list.addEventListener('change',()=>{if(!busy&&list.value)remember(list.value);});
 void refreshJobs();setInterval(()=>{if(!document.hidden&&!busy)void refreshJobs();},15000);
 function remember(id){if(!/^[A-F0-9]{64}$/.test(id||''))throw Error('HOLD');pending=id;try{localStorage.setItem(key,id)}catch{}resume.hidden=false;if([...list.options].some(x=>x.value===id))list.value=id;labelResume();paintStructural(jobRows.get(id));}

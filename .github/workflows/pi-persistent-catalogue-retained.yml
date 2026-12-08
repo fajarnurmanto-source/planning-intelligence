@@ -88,6 +88,20 @@ jobs:
           PI_PERSISTENT_WORKSPACE_QA=true node scripts/pi-unified-held-archive-browser.mjs
       - name: Qualify completed-job maintenance and exact repair
         run: php -d memory_limit=128M scripts/pi-persistent-completed-maintenance-qa.php
+      - name: Qualify independent archive HTTP/browser and controlled large PDF intake
+        run: |
+          set -eu
+          command -v pdfinfo
+          (cd laravel && exec env PI_SEGMENTED_FINAL_ARCHIVE=true php -d variables_order=EGPCS -d memory_limit=128M -d upload_max_filesize=64M -d post_max_size=80M -S 127.0.0.1:19893 -t public "$(realpath ../scripts/pi-archive-http-router.php)") > "$RUNNER_TEMP/independent-http-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS --max-time 3 -H 'Accept: application/json' http://127.0.0.1:19893/api/auth/setup-status >/dev/null; then break; fi
+            sleep 0.25
+          done
+          PI_INDEPENDENT_ARCHIVE_HTTP_QA=true python -u scripts/pi-persistent-workspace-http-qa.py
+          PI_INDEPENDENT_ARCHIVE_BROWSER_QA=true node scripts/pi-unified-held-archive-browser.mjs
+          PI_LARGE_PDF_INTAKE_QA=true python -u scripts/pi-persistent-workspace-http-qa.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -96,5 +110,7 @@ jobs:
             ${{ runner.temp }}/persistent-receipt.json
             ${{ runner.temp }}/persistent-workspace-http.json
             ${{ runner.temp }}/persistent-completed-maintenance.json
+            ${{ runner.temp }}/independent-archive-http.json
+            ${{ runner.temp }}/large-pdf-http-intake.json
           retention-days: 14
           if-no-files-found: warn

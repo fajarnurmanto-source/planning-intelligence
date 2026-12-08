@@ -657,6 +657,35 @@ final class UnifiedPdfJob
 
     /** Inventory is a lightweight progress observation, not archive admission.
      * Original bytes and all observations are verified on actual resume. */
+
+    /** Bounded, same-tenant discovery from pinned compact manifests. Full
+     * backing verification happens when an archive is opened, not on polling. */
+    public function independentInventory(string $root):array
+    {
+        $rows=[];$observed=0;$truncated=false;
+        foreach(new \FilesystemIterator($root,\FilesystemIterator::SKIP_DOTS) as $e){
+            if(!preg_match('/\A\.segmented-archive-([A-F0-9]{64})\z/D',$e->getFilename(),$m))continue;
+            if(++$observed>1000){$truncated=true;break;}
+            try{
+                if($e->isLink()||!$e->isDir()||!$this->isIndependentArchive($root,$m[1]))
+                    throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PATH_HOLD');
+                $raw=$this->checkpointBytes($e->getPathname().'/bundle.json');
+                if(!hash_equals($m[1],strtoupper(hash('sha256',$raw))))
+                    throw new RuntimeException('PI_SEGMENTED_ARCHIVE_HASH_HOLD');
+                $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+                if(($b['schema']??null)!=='PI_INDEPENDENT_SEGMENTED_ARCHIVE_CANDIDATE_V1'
+                    ||!is_string($b['document_id']??null)||strlen($b['document_id'])>128
+                    ||!is_int($b['physical_pages']??null)||$b['physical_pages']<1||$b['physical_pages']>10000
+                    ||($b['numeric_admission']??null)!==0||($b['production_admission']??null)!=='DENIED')
+                    throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+                $rows[]=['archive_id'=>$m[1],'document_id'=>$b['document_id'],'physical_pages'=>$b['physical_pages'],
+                    'state'=>'MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED'];
+            }catch(\Throwable){$rows[]=['archive_id'=>$m[1],'state'=>'UNAVAILABLE'];}
+        }
+        usort($rows,static fn($a,$b)=>strcmp($a['document_id']??'',$b['document_id']??'')?:strcmp($a['archive_id'],$b['archive_id']));
+        return ['archives'=>$rows,'truncated'=>$truncated];
+    }
+
     public function inventory(string $root):array
     {
         $jobs=[];
@@ -686,7 +715,9 @@ final class UnifiedPdfJob
             }
         }
         usort($jobs,static fn($a,$b)=>($a['state']==='COMPLETE')<=>($b['state']==='COMPLETE')?:strcmp($a['document_id']??'',$b['document_id']??'')?:strcmp($a['job_id'],$b['job_id']));
-        return ['schema'=>'PI_PDF_JOB_INVENTORY_V1','jobs'=>$jobs,'basis'=>'LOCAL_CHECKPOINT_INVENTORY_NOT_CONTENT_VERIFICATION'];
+        $independent=$this->independentInventory($root);
+        return ['schema'=>'PI_PDF_JOB_INVENTORY_V1','jobs'=>$jobs,'basis'=>'LOCAL_CHECKPOINT_INVENTORY_NOT_CONTENT_VERIFICATION',
+            'independent_archives'=>$independent['archives'],'independent_archives_truncated'=>$independent['truncated']];
     }
 
     public function state(string $root,string $job,bool $verifySource=true):array{
