@@ -222,6 +222,29 @@ final class UnifiedPdfJob
         }
     }
 
+    /** Index only the next missing committed batch. Prior derived context
+     * is restored from the verified immutable manifest chain. */
+    public function advancePersistentCatalogue(string $root,string $job,callable $reserve):array
+    {
+        $snapshot=$this->structuralSnapshot($root,$job);
+        [$dir,$meta,$source]=$this->inputs($root,$job);
+        $derive=function(array $segment,?array &$last,array &$context)use($dir,$meta,$snapshot):array{
+            $raw=$this->checkpointBytes($dir.'/batch-'.$segment['start'].'.json');
+            if(strlen($raw)!==$segment['bytes']||strtoupper(hash('sha256',$raw))!==$segment['sha256'])
+                throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
+            $batch=json_decode($raw,true,96,JSON_THROW_ON_ERROR);unset($raw);
+            if($this->batchEnd($batch,$meta,$segment['start'])!==$segment['end'])
+                throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
+            $engine=new UnifiedPdfEvidence;
+            $catalogue=$engine->catalogueSegment($snapshot['document_id'],$batch,$last);
+            $domain=$engine->domainSegment($catalogue,$context,2);
+            $chain=$last['chain']??null;
+            $context=$chain!==null&&isset($context[$chain])?[$chain=>$context[$chain]]:[];
+            return ['catalogue'=>$catalogue,'domain'=>$domain];
+        };
+        return (new UnifiedPdfPersistentCatalogue)->advance($root,$job,$snapshot,$derive,$reserve);
+    }
+
     public function streamCatalogueSnapshot(string $root,string $job,array $snapshot):\Generator
     {
         $header=$this->encode(['schema'=>'PI_SEGMENTED_CATALOGUE_STREAM_V1','snapshot'=>$snapshot,
@@ -249,6 +272,10 @@ final class UnifiedPdfJob
     /** Literal search on verified prefix, no entire-document catalogue in RAM. */
     public function searchCatalogueSnapshot(string $root,string $job,array $snapshot,string $query,int $limit=25):array
     {
+        if(UnifiedPdfPersistentCatalogue::enabled()){
+            $cached=(new UnifiedPdfPersistentCatalogue)->search($root,$job,$snapshot,$query,$limit);
+            if($cached!==null)return $cached;
+        }
         $matches=[];$count=0;$fragments=0;$search=new DocumentEvidenceCatalogue;
         foreach($this->catalogueSegments($root,$job,$snapshot) as $part){
             $c=$part['catalogue'];$r=$search->search($c,$query,$limit);
