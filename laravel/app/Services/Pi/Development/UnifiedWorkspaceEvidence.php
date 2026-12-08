@@ -12,15 +12,19 @@ final class UnifiedWorkspaceEvidence
      * archive publication. A bounded page of candidates is not a final case. */
     public function readPersistent(Request $request,string $workspace):array
     {
-        $v=$request->validate(['job'=>['required','regex:/\A[A-F0-9]{64}\z/D'],
+        $independent=$request->has('archive');
+        $v=$request->validate(['archive'=>[$independent?'required':'prohibited','regex:/\A[A-F0-9]{64}\z/D'],
+            'job'=>[$independent?'prohibited':'required','regex:/\A[A-F0-9]{64}\z/D'],
             'bundle'=>['prohibited'],'offset'=>['sometimes','integer','min:0','max:10000000'],
             'limit'=>['sometimes','integer','min:1','max:100'],
             'snapshot_sha256'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D']]);
         abort_unless(config('pi.document_evidence.enabled',false)===true,503);
         abort_unless(in_array($request->user()->role,['analyst','institution_admin'],true),403);
-        if(!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
+        if(!$independent&&!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
         $root=(new DocumentEvidenceReplay)->tenantArchiveRoot((string)$request->user()->tenant_id);
-        $job=$v['job'];$snapshot=(new UnifiedPdfJob)->structuralSnapshot($root,$job);
+        $service=new UnifiedPdfJob;$archiveRoot=$root;
+        if($independent)[$root,$job,$snapshot]=$service->independentContext($root,$v['archive']);
+        else{$job=$v['job'];$snapshot=$service->structuralSnapshot($root,$job);}
         $index=new UnifiedPdfPersistentCatalogue;
         $coverage=$index->workspaceCoverage($root,$job,$snapshot);
         if($coverage===null||isset($v['snapshot_sha256'])&&$v['snapshot_sha256']!==$coverage['snapshot_sha256'])
@@ -45,11 +49,12 @@ final class UnifiedWorkspaceEvidence
         }
         if(in_array($workspace,['control','evaluation'],true))$data['comparison_state']='NO_VERIFIED_PLAN_REALIZATION_BINDING';
         if($workspace==='superior')$data['comparison_state']='NO_VERIFIED_CROSS_DOMAIN_BINDING';
-        return ['schema'=>'PI_PERSISTENT_WORKSPACE_EVIDENCE_V1','workspace'=>$workspace,
+        if($independent)$service->independentReceipt($archiveRoot,$v['archive']);
+        return ($independent?['archive_id'=>$v['archive']]:[])+['schema'=>'PI_PERSISTENT_WORKSPACE_EVIDENCE_V1','workspace'=>$workspace,
             'job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],'document_id'=>$snapshot['document_id'],
             'physical_pages'=>$snapshot['physical_pages'],'completed_pages'=>$snapshot['completed_pages'],
             'complete_document_scope'=>$snapshot['complete_document_scope'],
-            'state'=>'INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE','interpretation_version'=>2,
+            'state'=>$independent?'INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES':'INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE','interpretation_version'=>2,
             'identity_state'=>in_array($workspace,['regulatory','superior'],true)?'DEFERRED_TO_ARCHIVED_IDENTITY_REVIEW':'NOT_REQUESTED',
             'data'=>$data,'pagination'=>$pagination,'semantic_verification'=>'NOT_PERFORMED',
             'numeric_admission'=>0,'production_admission'=>'DENIED']+$coverage;
@@ -57,7 +62,7 @@ final class UnifiedWorkspaceEvidence
 
     public function read(Request $request,string $workspace):array
     {
-        if($request->has('job'))return $this->readPersistent($request,$workspace);
+        if($request->has('job')||$request->has('archive'))return $this->readPersistent($request,$workspace);
         $v=$request->validate(['bundle'=>['required','string','regex:/\A[A-F0-9]{64}\z/D']]);
         abort_unless(config('pi.document_evidence.enabled',false)===true,503);
         abort_unless(in_array($request->user()->role,['viewer','analyst','reviewer','institution_admin'],true),403);

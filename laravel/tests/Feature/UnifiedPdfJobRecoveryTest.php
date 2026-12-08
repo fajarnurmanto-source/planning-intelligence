@@ -492,6 +492,23 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             try{$job->searchIndependentArchive($restore,$archive,'proof');self::fail('Unexpected sidecar accepted');}
             catch(RuntimeException $e){self::assertSame('PI_SEGMENTED_ARCHIVE_PIN_HOLD',$e->getMessage());}
             unlink($extra);
+            config(['pi.document_evidence.enabled'=>true]);
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
+            $url='/api/document-evidence/'.$archive;
+            $this->getJson($url)->assertOk()->assertJsonPath('schema','PI_INDEPENDENT_SEGMENTED_ARCHIVE_RECEIPT_V1')
+                ->assertJsonPath('bundle_id',$archive)->assertJsonPath('numeric_admission',0);
+            $this->getJson($url.'?references=1')->assertStatus(409);
+            $this->get($url.'/original')->assertOk();
+            $this->getJson($url.'/search?query=proof')->assertOk()->assertJsonPath('match_count',1);
+            $this->get($url.'/result')->assertOk()->assertHeader('Content-Type','application/x-ndjson');
+            foreach(['planning','fiscal','regulatory','control','evaluation','superior'] as $view)
+                $this->getJson('/api/document-evidence/workspace?archive='.$archive.'&workspace='.$view)->assertOk()
+                    ->assertJsonPath('archive_id',$archive)->assertJsonPath('state','INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES');
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
+            $this->getJson($url.'/search?query=proof')->assertForbidden();
+            $this->getJson('/api/document-evidence/workspace?archive='.$archive.'&workspace=superior')->assertForbidden();
+            $this->actingAs(User::factory()->create(['tenant_id'=>'QA-OTHER','role'=>'institution_admin']));
+            $this->getJson($url)->assertForbidden();
             $backing=$restore.'/.segmented-archive-'.$archive.'/.pdf-job-'.$id.'/batch-1.json';
             file_put_contents($backing,' ',FILE_APPEND);
             try{$job->inspectIndependentArchive($restore,$archive,true);self::fail('Changed checkpoint accepted');}

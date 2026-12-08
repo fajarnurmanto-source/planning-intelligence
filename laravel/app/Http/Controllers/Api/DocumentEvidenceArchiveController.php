@@ -107,6 +107,11 @@ final class DocumentEvidenceArchiveController extends Controller
         if(!array_is_list($ids)||in_array($id,$ids,true))return response()->json(['code'=>'REFERENCE_TARGET_SELECTION_HOLD'],422);
         try{
             $root=$this->root($r);
+            $jobs=new \App\Services\Pi\Development\UnifiedPdfJob;
+            if($jobs->isIndependentArchive($root,$id)){
+                if($ids||$r->boolean('references'))return response()->json(['code'=>'SEGMENTED_REFERENCE_SCOPE_HOLD'],409);
+                return response()->json($jobs->independentReceipt($root,$id,$r->boolean('replay')))->header('Cache-Control','private, no-store');
+            }
             $result=$s->inspectDocument($root,$id,$r->boolean('replay'));
             if(($result['state']??null)==='QUARANTINED_ORIGINAL_VERIFIED'){
                 if($ids||$r->boolean('references'))return response()->json(['code'=>'DOCUMENT_QUARANTINE_ANALYSIS_HOLD'],409);
@@ -265,7 +270,7 @@ final class DocumentEvidenceArchiveController extends Controller
                     $v=$r->validate(['action'=>['nullable','in:resume,pause']]);
                     $result=$worker->request($root,$job,($v['action']??'resume')==='pause'?'PAUSED':'RUN');
                 }
-                if(isset($result['bundle_id']))$result=$s->inspectDocument($root,$result['bundle_id']);
+                if(isset($result['bundle_id']))$result=$service->completedReceipt($root,$job);
                 return response()->json($result,($result['schema']??null)==='PI_PDF_JOB_V1'?202:200)->header('Cache-Control','private, no-store');
             }
             if($r->isMethod('get'))return response()->json($service->state($root,$job))->header('Cache-Control','private, no-store');
@@ -283,7 +288,7 @@ final class DocumentEvidenceArchiveController extends Controller
         $v=$r->validate(['workspace'=>['required','in:regulatory,planning,fiscal,control,evaluation,superior']]);
         // Authorization is not an integrity error. Keep HTTP 403 outside
         // the legacy RuntimeException-to-409 archive read handler.
-        if($r->has('job'))abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
+        if($r->has('job')||$r->has('archive'))abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
         try{
             return response()->json((new \App\Services\Pi\Development\UnifiedWorkspaceEvidence)->read($r,$v['workspace']))
                 ->header('Cache-Control','private, no-store');
@@ -299,6 +304,13 @@ final class DocumentEvidenceArchiveController extends Controller
             [$limit,$warning]=$this->capacityPolicy(true);$source=$this->root($r);
             // Verify before creating destination namespaces. copyDocument
             // independently rechecks integrity before copying staged bytes.
+            $jobs=new \App\Services\Pi\Development\UnifiedPdfJob;
+            if($jobs->isIndependentArchive($source,$id)){
+                $jobs->independentReceipt($source,$id);
+                $destination=$this->root($r,true,true);
+                return response()->json($s->withArchiveCapacity($destination,$limit,$warning,0,
+                    fn(callable $reserve)=>$jobs->copyIndependentArchive($source,$destination,$id,$reserve)))->header('Cache-Control','private, no-store');
+            }
             $s->inspectDocument($source,$id);$destination=$this->root($r,true,true);
             return response()->json($s->withArchiveCapacity($destination,$limit,$warning,0,
                 fn(callable $reserve)=>$s->copyDocument($source,$destination,$id,$reserve)))->header('Cache-Control','private, no-store');
@@ -311,12 +323,33 @@ final class DocumentEvidenceArchiveController extends Controller
         abort_unless($r->user()->role==='institution_admin',403);
         try{
             [$limit,$warning]=$this->capacityPolicy();$source=$this->root($r,true);
+            $jobs=new \App\Services\Pi\Development\UnifiedPdfJob;
+            if($jobs->isIndependentArchive($source,$id)){
+                $jobs->independentReceipt($source,$id);
+                $destination=$this->root($r,false,true);
+                return response()->json($s->withArchiveCapacity($destination,$limit,$warning,0,
+                    fn(callable $reserve)=>$jobs->copyIndependentArchive($source,$destination,$id,$reserve)))->header('Cache-Control','private, no-store');
+            }
             $s->inspectDocument($source,$id);$destination=$this->root($r,false,true);
             return response()->json($s->withArchiveCapacity($destination,$limit,$warning,0,
                 fn(callable $reserve)=>$s->copyDocument($source,$destination,$id,$reserve)))->header('Cache-Control','private, no-store');
         }
         catch(Throwable $e){report($e);return response()->json(['status'=>'HOLD','code'=>'DOCUMENT_RESTORE_HOLD'],409);}
     }
+
+    /** Explicit bounded read of a verified, tenant-scoped independent archive. */
+    public function independentSearch(Request $r,string $id)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
+        $v=$r->validate(['query'=>['required','string','max:256'],'limit'=>['sometimes','integer','min:1','max:100']]);
+        try{
+            $jobs=new \App\Services\Pi\Development\UnifiedPdfJob;$root=$this->root($r);
+            if(!$jobs->isIndependentArchive($root,$id))throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PATH_HOLD');
+            return response()->json($jobs->searchIndependentArchive($root,$id,$v['query'],(int)($v['limit']??25)))
+                ->header('Cache-Control','private, no-store');
+        }catch(Throwable $e){report($e);return response()->json(['code'=>'SEGMENTED_ARCHIVE_SEARCH_HOLD'],409);}
+    }
+
     public function nativeGrid(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         abort_unless(in_array($r->user()->role,['analyst','reviewer','institution_admin'],true),403);
@@ -337,7 +370,17 @@ final class DocumentEvidenceArchiveController extends Controller
     public function consolidated(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         try{
-            $root=$this->root($r);$b=$s->inspectDocument($root,$id);
+            $root=$this->root($r);
+            $jobs=new \App\Services\Pi\Development\UnifiedPdfJob;
+            if($jobs->isIndependentArchive($root,$id)){
+                if(!in_array($r->user()->role,['analyst','institution_admin'],true))return response()->json(['code'=>'ACCESS_REQUIRED'],403);
+                $jobs->independentReceipt($root,$id);
+                return response()->streamDownload(static function()use($jobs,$root,$id):void{
+                    foreach($jobs->streamIndependentArchive($root,$id) as $line)echo $line;
+                },'segmented-catalogue.jsonl',['Content-Type'=>'application/x-ndjson','X-Content-Type-Options'=>'nosniff',
+                    'Cache-Control'=>'private, no-store','X-Accel-Buffering'=>'no']);
+            }
+            $b=$s->inspectDocument($root,$id);
             if(($b['extraction_scope']??null)!=='PDF_UNIFIED'||($b['download_authorized']??true)===false)
                 return response()->json(['code'=>'DOCUMENT_RESULT_UNAVAILABLE'],409);
             return response()->download($root.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR.'bundle.json','document.json',
@@ -346,7 +389,12 @@ final class DocumentEvidenceArchiveController extends Controller
     }
     public function original(Request $r,DocumentEvidenceReplay $s,string $id)
     {
-        try{$root=$this->root($r);$b=$s->inspectDocument($root,$id);
+        try{$root=$this->root($r);
+        $jobs=new \App\Services\Pi\Development\UnifiedPdfJob;
+        if($jobs->isIndependentArchive($root,$id))
+            return response()->download($jobs->independentOriginal($root,$id),'source.pdf',
+                ['Content-Type'=>'application/octet-stream','X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
+        $b=$s->inspectDocument($root,$id);
         if(($b['download_authorized']??true)===false)return response()->json(['code'=>'DOCUMENT_QUARANTINE_DOWNLOAD_HOLD'],409);
         return response()->download($root.DIRECTORY_SEPARATOR.$id.DIRECTORY_SEPARATOR.'source.'.$b['format'],'source.'.$b['format'],
             ['Content-Type'=>'application/octet-stream','X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);}
