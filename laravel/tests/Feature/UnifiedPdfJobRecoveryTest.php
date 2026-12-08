@@ -15,24 +15,24 @@ use Tests\TestCase;
 final class UnifiedPdfJobRecoveryTest extends TestCase
 {
     use LazilyRefreshDatabase;
-    private function fixture():array
+    private function fixture(int $pageCount=9):array
     {
         Storage::fake('local');
         config(['filesystems.disks.local.root'=>Storage::disk('local')->path('')]);
         $root=(new DocumentEvidenceReplay)->tenantArchiveRoot('ID-DIY-YOG',false,true);
         $source=Storage::disk('local')->path('fixture.pdf');
-        // A minimal nine-page PDF with explicit xref and no content streams.
+        // A minimal PDF with explicit xref and no content streams.
         $kids=[];$objects=[1=>'<< /Type /Catalog /Pages 2 0 R >>'];
-        for($i=3;$i<=11;$i++){
+        for($i=3;$i<=2+$pageCount;$i++){
             $kids[]=$i.' 0 R';
             $objects[$i]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << >> >>';
         }
-        $objects[2]='<< /Type /Pages /Kids ['.implode(' ',$kids).'] /Count 9 >>';ksort($objects);
+        $objects[2]='<< /Type /Pages /Kids ['.implode(' ',$kids).'] /Count '.$pageCount.' >>';ksort($objects);
         $pdf="%PDF-1.4\n";$offsets=[];
         foreach($objects as $i=>$obj){$offsets[$i]=strlen($pdf);$pdf.="$i 0 obj\n$obj\nendobj\n";}
-        $xref=strlen($pdf);$pdf.="xref\n0 12\n0000000000 65535 f \n";
+        $xref=strlen($pdf);$pdf.="xref\n0 ".($pageCount+3)."\n0000000000 65535 f \n";
         foreach($offsets as $offset)$pdf.=sprintf("%010d 00000 n \n",$offset);
-        $pdf.="trailer\n<< /Size 12 /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n";
+        $pdf.="trailer\n<< /Size ".($pageCount+3)." /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n";
         file_put_contents($source,$pdf);
         return [$root,$source,strtoupper(hash('sha256',$pdf))];
     }
@@ -253,6 +253,56 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             }
             self::assertSame(4,$footer['counts']['planning']);
             self::assertSame(strtoupper(hash_final($digest)),$footer['stream_sha256']);
+        }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
+    }
+
+    public function test_segmented_catalogue_scales_beyond_legacy_record_and_byte_caps():void
+    {
+        // Synthetic capacity qualification, not extracted text or semantic accuracy.
+        [$root,$source,$sha]=$this->fixture(1000);$job=new UnifiedPdfJob;
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=true');
+            $s=$job->start($root,$source,'QA-LARGE-CATALOGUE',$sha,1000,static function(int $bytes):void{});
+            $id=$s['job_id'];$dir=$root.'/.pdf-job-'.$id;
+            for($start=1;$start<=1000;$start+=8){
+                $pages=[];$end=min($start+7,1000);
+                foreach(range($start,$end) as $n){
+                    $blocks=[];
+                    for($i=1;$i<=30;$i++)$blocks[]=['kind'=>'text','text'=>'Capacity fixture '.$n.'/'.$i.' '.str_repeat('x',1000)];
+                    $pages[]=['page'=>$n,'engine'=>'mineru','blocks'=>$blocks];
+                }
+                file_put_contents($dir.'/batch-'.$start.'.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                    'source_sha256'=>$sha,'physical_pages'=>1000,'selected_pages'=>range($start,$end),'pages'=>$pages,
+                    'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+                unset($pages,$blocks);
+            }
+            $snapshot=$job->structuralSnapshot($root,$id);
+            self::assertSame(1000,$snapshot['completed_pages']);
+            self::assertTrue($snapshot['complete_document_scope']);
+            self::assertCount(125,$snapshot['segments']);
+            self::assertGreaterThan(24*1024*1024,$snapshot['observation_bytes']);
+            $search=$job->searchCatalogueSnapshot($root,$id,$snapshot,'capacity fixture',5);
+            self::assertSame(30000,$search['fragment_count']);
+            self::assertSame(30000,$search['match_count']);
+            self::assertSame(5,$search['returned_count']);
+            $digest=hash_init('sha256');$count=0;$bytes=0;$footer=null;
+            foreach($job->streamCatalogueSnapshot($root,$id,$snapshot) as $line){
+                $row=json_decode($line,true,96,JSON_THROW_ON_ERROR);
+                if(($row['schema']??null)==='PI_SEGMENTED_CATALOGUE_STREAM_END_V1'){$footer=$row;continue;}
+                if(($row['kind']??null)==='FRAGMENT')$count++;
+                $bytes+=strlen($line);hash_update($digest,$line);
+                unset($row,$line);
+            }
+            self::assertSame(30000,$count);
+            self::assertSame(30000,$footer['counts']['fragments']);
+            self::assertSame(1000,$footer['completed_pages']);
+            self::assertSame(strtoupper(hash_final($digest)),$footer['stream_sha256']);
+            self::assertGreaterThan(24*1024*1024,$bytes);
+            fwrite(STDOUT,"\nPI_SEGMENTED_CATALOGUE_CAPACITY=".json_encode(['state'=>'PASS_CONTROLLED_FIXTURE',
+                'pages'=>1000,'fragments'=>$count,'segments'=>125,'observation_bytes'=>$snapshot['observation_bytes'],
+                'stream_bytes_before_footer'=>$bytes,'php_memory_limit'=>ini_get('memory_limit'),
+                'php_peak_allocated_bytes'=>memory_get_peak_usage(true)],JSON_THROW_ON_ERROR)."\n");
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
     }
 
