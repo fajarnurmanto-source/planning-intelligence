@@ -63,5 +63,20 @@ $out=['state'=>'PASS','scope'=>'actual retained 124-page observations, published
     'bundle_id'=>$bundle,'pages'=>124,'segments'=>count($snapshot['segments']),'repaired_start'=>$start,'repair_seconds'=>round($seconds,3),
     'retained_files_exact'=>count($before),'archive_unchanged'=>true,'complete_marker_unchanged'=>true,
     'damaged_bytes_retained'=>true,'durable_cooldown'=>true,'replay'=>'PASS','search_matches'=>432,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+// Candidate publication binds existing files without replacing the archive.
+$publication=$reader->withArchiveCapacity($root,$quota,80,0,fn(callable $reserve)=>$jobs->publishSegmentedCandidate($root,$job,$reserve));
+$replayed=(new \App\Services\Pi\Development\UnifiedPdfJob)->inspectSegmentedCandidate($root,$job,true);
+check($publication['publication_sha256']===$replayed['publication_sha256']
+    &&$replayed['replay_state']==='EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH','PUBLICATION_REPLAY');
+check($replayed['catalogue_receipt']['stream_sha256']===$receipt['export_digest']
+    &&$replayed['catalogue_receipt']['counts']['planning']===580
+    &&$replayed['catalogue_receipt']['counts']['table_holds']===1,'PUBLICATION_PARITY');
+check(hash_file('sha256',$manifest)===$archiveHash&&hash_file('sha256',$dir.'/complete.json')===$completeHash,'PUBLICATION_ARCHIVE_CHANGED');
+foreach($before as $name=>$sha)check(hash_file('sha256',$dir.'/'.$name)===$sha,'PUBLICATION_BACKING_CHANGED');
+$out['segmented_publication']=['state'=>'PASS_CANDIDATE','publication_sha256'=>$replayed['publication_sha256'],
+    'pages'=>124,'segments'=>count($replayed['index_pins']),'counts'=>$replayed['catalogue_receipt']['counts'],
+    'stream_bytes'=>$replayed['catalogue_receipt']['stream_bytes'],'manifest_bytes'=>filesize($dir.'/segmented-publication-v1.json'),
+    'replay'=>$replayed['replay_state'],'legacy_archive_unchanged'=>true];
+echo 'PI_REAL_SEGMENTED_PUBLICATION='.json_encode($out['segmented_publication'],JSON_THROW_ON_ERROR).PHP_EOL;
 echo 'PI_COMPLETED_INDEX_MAINTENANCE='.json_encode($out,JSON_THROW_ON_ERROR).PHP_EOL;
 file_put_contents($temp.'/persistent-completed-maintenance.json',json_encode($out,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT));
