@@ -185,6 +185,28 @@ final class DocumentEvidenceArchiveController extends Controller
         }
     }
 
+    /** Authenticated export of the committed structural prefix, not a semantic receipt. */
+    public function structuralObservations(Request $r,string $job)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
+        $v=$r->validate(['download'=>['sometimes','boolean']]);
+        try{
+            $root=$this->root($r);
+            $service=new \App\Services\Pi\Development\UnifiedPdfJob;
+            $snapshot=$service->structuralSnapshot($root,$job);
+            if(!$r->boolean('download'))return response()->json($snapshot)->header('Cache-Control','private, no-store');
+            return response()->streamDownload(static function()use($service,$root,$job,$snapshot):void{
+                // A complete stream has an independently checkable footer.
+                // Do not append a success marker if a retained file changes.
+                foreach($service->streamStructuralSnapshot($root,$job,$snapshot) as $line)echo $line;
+            },'structural-observations.jsonl',['Content-Type'=>'application/x-ndjson',
+                'X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store','X-Accel-Buffering'=>'no']);
+        }catch(Throwable $e){
+            report($e);return response()->json(['code'=>'STRUCTURAL_OBSERVATIONS_UNAVAILABLE_OR_INTEGRITY_HOLD',
+                'numeric_admission'=>0,'production_admission'=>'DENIED'],409)->header('Cache-Control','private, no-store');
+        }
+    }
+
     public function pdfJob(Request $r,DocumentEvidenceReplay $s,string $job)
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
