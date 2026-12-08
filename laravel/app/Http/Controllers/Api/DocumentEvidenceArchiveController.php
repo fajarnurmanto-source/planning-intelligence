@@ -28,7 +28,14 @@ final class DocumentEvidenceArchiveController extends Controller
     public function store(Request $r,DocumentEvidenceReplay $s)
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
-        $v=$r->validate(['file'=>['required','file','max:20480'],'document_id'=>['required','regex:/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/D'],
+        $candidate=$r->file('file');
+        $largeLimit=$candidate instanceof \Illuminate\Http\UploadedFile
+            &&strtolower($candidate->getClientOriginalExtension())==='pdf'
+            &&in_array($r->input('extraction_scope'),[null,'NATIVE_DEFAULT'],true)
+            &&!$r->has('native_table_pages')
+            ?\App\Services\Pi\Development\UnifiedPdfJob::largeIntakeLimit():0;
+        $maxKb=max(20480,intdiv($largeLimit,1024));
+        $v=$r->validate(['file'=>['required','file','max:'.$maxKb],'document_id'=>['required','regex:/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/D'],
             'extraction_scope'=>['nullable','in:NATIVE_DEFAULT,HTML_TABLES,PDF_NATIVE_TABLES'],
             'native_table_pages'=>['sometimes','array','min:1','max:4'],'native_table_pages.*'=>['required','integer','min:1','max:10000','distinct']]);
         $ext=strtolower($r->file('file')->getClientOriginalExtension());
@@ -38,6 +45,8 @@ final class DocumentEvidenceArchiveController extends Controller
         $selection=array_map('intval',$v['native_table_pages']??[]);
         abort_unless(array_is_list($selection)&&($scope==='PDF_NATIVE_TABLES'
             ?($ext==='pdf'&&count($selection)>0):!$selection),422,'DOCUMENT_SCOPE_INVALID');
+        $largeIntake=$r->file('file')->getSize()>20*1024*1024;
+        abort_if($largeIntake&&($largeLimit===0||$r->file('file')->getSize()>$largeLimit||$selection),422,'DOCUMENT_SIZE_OR_SCOPE_UNSUPPORTED');
         $uploadSha=strtoupper((string)hash_file('sha256',$r->file('file')->getRealPath()));
         $official=$ext==='pdf'?(new \App\Services\Pi\Discovery\OfficialSourceRegistry)->publicInternalUseDocument($uploadSha):null;
         // Existing account authorization permits ordinary local analysis.
@@ -60,13 +69,13 @@ final class DocumentEvidenceArchiveController extends Controller
             $root=$this->root($r,false,true);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
             $size=$r->file('file')->getSize();
             if(!is_int($size)||$size<0)throw new RuntimeException('PI_ARCHIVE_CAPACITY_SIZE_HOLD');
-            $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s,$scope,$selection,$uploadSha,$pages):array{
+            $result=$s->withArchiveCapacity($root,$limit,$warning,$size,function(callable $reserve)use($r,$root,$tmp,$v,$s,$scope,$selection,$uploadSha,$pages,$largeIntake):array{
                 try{
             $r->file('file')->move($root,basename($tmp));
             if(DIRECTORY_SEPARATOR!=='\\'&&!chmod($tmp,0600))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
             if(strtoupper(hash_file('sha256',$tmp))!==$uploadSha)throw new RuntimeException('PI_ARCHIVE_UPLOAD_DRIFT_HOLD');
-            if($scope==='PDF_UNIFIED'&&!$selection&&$pages>8)
-                return (new \App\Services\Pi\Development\UnifiedPdfJob)->start($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve);
+            if($scope==='PDF_UNIFIED'&&!$selection&&($pages>8||$largeIntake))
+                return (new \App\Services\Pi\Development\UnifiedPdfJob)->start($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve,$largeIntake);
             return $s->archiveDocument($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve,$scope,$selection);
                 }finally{if(is_file($tmp)&&!is_link($tmp))unlink($tmp);}
             });
@@ -407,6 +416,7 @@ final class DocumentEvidenceArchiveController extends Controller
         $result=getenv('PI_UNIFIED_PDF')==='true'
             ?(new \App\Services\Pi\Development\UnifiedPdfEvidence)->resourceStatus()
             :['state'=>'NOT_ENABLED','available_bytes'=>null,'advisory_only'=>true];
+        $result['large_pdf_upload_limit_bytes']=\App\Services\Pi\Development\UnifiedPdfJob::largeIntakeLimit();
         return response()->json($result)->header('Cache-Control','private, no-store');
     }
 

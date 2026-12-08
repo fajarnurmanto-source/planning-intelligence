@@ -12,7 +12,7 @@ $helper=Join-Path $PSScriptRoot 'pi-r74-ensure-runtime.ps1'
 $php=(Get-Command php.exe -ErrorAction Stop).Source
 $owned=@()
 function Invoke-Launcher {
-    $out=@(& $helper -AppRoot $root -Port $port -Mode Ensure -PhpExe $php -EnableDocumentWorker -UnifiedPython $Python)
+    $out=@(& $helper -AppRoot $root -Port $port -Mode Ensure -PhpExe $php -EnableDocumentWorker -EnableSegmentedArchive -UnifiedPython $Python)
     $out | ForEach-Object { Write-Host $_ }
     return $out
 }
@@ -40,6 +40,7 @@ try {
     Assert-OwnPhp $listenerId 'server\.php'
     $headers=@{Accept='application/json';Origin="http://127.0.0.1:$port";Referer="http://127.0.0.1:$port/login.html"}
     $cap=Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/auth/setup-status" -Headers $headers -SessionVariable session -TimeoutSec 10
+    if ($cap.large_pdf_upload_limit_bytes -ne 67108864) { throw 'LARGE_PDF_HTTP_CAPABILITY_MISSING' }
     if ($cap.document_worker_enabled -ne $true -or $cap.needs_setup -ne $false) { throw 'WORKER_CAPABILITY_OR_DB_NOT_ACTIVE' }
     $headers['X-CSRF-TOKEN']=$cap.csrf
     $login=Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/auth/login" -Method Post -WebSession $session -Headers $headers -ContentType 'application/json' -Body (@{username='r93_ci_operator';password='R93-CI-Only-Password-Not-A-User-Secret!'}|ConvertTo-Json -Compress) -TimeoutSec 10

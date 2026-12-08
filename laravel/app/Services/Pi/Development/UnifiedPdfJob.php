@@ -31,7 +31,23 @@ final class UnifiedPdfJob
         if(is_link($path)||!is_file($path)||filesize($path)>24*1024*1024)throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
         return json_decode(file_get_contents($path),true,96,JSON_THROW_ON_ERROR);
     }
-    public function start(string $root,string $source,string $id,string $sha,int $pages,callable $reserve):array{
+
+    /** Advertise only the intersection of the supported source bound,
+     * enabled segmented worker and effective PHP request settings. */
+    public static function largeIntakeLimit():int
+    {
+        if(getenv('PI_SEGMENTED_FINAL_ARCHIVE')!=='true'||!UnifiedPdfPersistentCatalogue::enabled()
+            ||!UnifiedPdfWorker::enabled())return 0;
+        $upload=ini_parse_quantity((string)ini_get('upload_max_filesize'));
+        $post=ini_parse_quantity((string)ini_get('post_max_size'));
+        if($upload<=0||$post<0)return 0;
+        $limit=min(64*1024*1024,$upload,$post===0?PHP_INT_MAX:max(0,$post-1024*1024));
+        return $limit>20*1024*1024?intdiv($limit,1024)*1024:0;
+    }
+
+    public function start(string $root,string $source,string $id,string $sha,int $pages,callable $reserve,bool $segmentedRequired=false):array{
+        if($segmentedRequired&&(!is_file($source)||is_link($source)||filesize($source)>64*1024*1024))
+            throw new RuntimeException('PI_PDF_JOB_SOURCE');
         $job=strtoupper(hash('sha256',"PI_PDF_BATCH_V1\0".$sha."\0".$id));
         $dir=$this->dir($root,$job);
         if(!is_dir($dir)){
@@ -42,12 +58,17 @@ final class UnifiedPdfJob
                 if(!copy($source,$stage.'/source.pdf'))throw new RuntimeException('PI_PDF_JOB_COPY');
                 if(DIRECTORY_SEPARATOR!=='\\')chmod($stage.'/source.pdf',0600);
                 if(strtoupper(hash_file('sha256',$stage.'/source.pdf'))!==$sha)throw new RuntimeException('PI_PDF_JOB_SOURCE');
-                $this->write($stage,'job.json',['source_sha256'=>$sha,'document_id'=>$id,'physical_pages'=>$pages,'batch_size'=>self::BATCH]+(getenv('PI_UNIFIED_ADAPTIVE_BATCH')==='true'?['batch_policy'=>'ADAPTIVE_V1']:[]),$reserve);
+                $this->write($stage,'job.json',['source_sha256'=>$sha,'document_id'=>$id,'physical_pages'=>$pages,'batch_size'=>self::BATCH]+(getenv('PI_UNIFIED_ADAPTIVE_BATCH')==='true'?['batch_policy'=>'ADAPTIVE_V1']:[])+($segmentedRequired?['segmented_finalization_required'=>true]:[]),$reserve);
                 if(!rename($stage,$dir))throw new RuntimeException('PI_PDF_JOB_COMMIT');
             }finally{
                 // Remove only our own unpublished staging files, never a job or archive.
                 if(is_dir($stage)){foreach(['source.pdf','job.json'] as $name)if(is_file($stage.'/'.$name))unlink($stage.'/'.$name);rmdir($stage);}
             }
+        }
+        if($segmentedRequired){
+            [$existingDir,$meta]=$this->inputs($root,$job);
+            if(($meta['segmented_finalization_required']??false)!==true||file_exists($existingDir.'/finalize.json')||is_link($existingDir.'/finalize.json'))
+                throw new RuntimeException('PI_SEGMENTED_INTAKE_MODE_HOLD');
         }
         return $this->state($root,$job);
     }
@@ -742,9 +763,9 @@ final class UnifiedPdfJob
         // cannot switch to a monolithic archive, including after flag changes.
         $segmentedIntent=$dir.'/segmented-finalize.json';
         $legacyIntent=$dir.'/finalize.json';
-        if((file_exists($segmentedIntent)||is_link($segmentedIntent))&&(file_exists($legacyIntent)||is_link($legacyIntent)))
+        if((($m['segmented_finalization_required']??false)===true||file_exists($segmentedIntent)||is_link($segmentedIntent))&&(file_exists($legacyIntent)||is_link($legacyIntent)))
             throw new RuntimeException('PI_PDF_JOB_FINALIZATION_INTENT');
-        if(file_exists($segmentedIntent)||is_link($segmentedIntent)||
+        if(($m['segmented_finalization_required']??false)===true||file_exists($segmentedIntent)||is_link($segmentedIntent)||
             (getenv('PI_SEGMENTED_FINAL_ARCHIVE')==='true'&&!file_exists($legacyIntent)&&!is_link($legacyIntent))){
             if(!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
             if(!file_exists($segmentedIntent)&&!is_link($segmentedIntent))

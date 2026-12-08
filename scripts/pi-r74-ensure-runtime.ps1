@@ -14,6 +14,7 @@ param(
     [ValidateSet('Audit','Ensure')][string] $Mode = 'Audit',
     [string] $PhpExe,
     [switch] $EnableDocumentWorker,
+    [switch] $EnableSegmentedArchive,
     [string] $UnifiedPython,
     [string] $ProbeRelativePath = 'regulatory-genealogy-r74.js'
 )
@@ -105,6 +106,11 @@ function Enable-DocumentWorkerEnvironment {
     $env:PI_UNIFIED_LOCAL_WORKER = 'true'
     $env:PI_UNIFIED_ADAPTIVE_BATCH = 'true'
     $env:PI_UNIFIED_PYTHON = $UnifiedPython
+    if ($EnableSegmentedArchive) {
+        $env:PI_UNIFIED_NATIVE_TEXT_INDEX = 'true'
+        $env:PI_PERSISTENT_CATALOGUE = 'true'
+        $env:PI_SEGMENTED_FINAL_ARCHIVE = 'true'
+    }
 }
 function Test-DocumentWorkerCapability {
     # An exact static asset establishes origin identity, not dynamic Laravel readiness.
@@ -113,6 +119,7 @@ function Test-DocumentWorkerCapability {
         try {
             $r = Invoke-RestMethod -Uri ($Origin + '/api/auth/setup-status') -Headers @{Accept='application/json'} -TimeoutSec 5 -ErrorAction Stop
             $enabled = ($null -ne $r -and $null -ne $r.PSObject.Properties['document_worker_enabled'] -and $r.document_worker_enabled -eq $true)
+            if ($EnableSegmentedArchive) { $enabled = $enabled -and $null -ne $r.PSObject.Properties['large_pdf_upload_limit_bytes'] -and $r.large_pdf_upload_limit_bytes -eq 67108864 }
             if (-not $enabled) { Write-Warning 'PI_DOCUMENT_WORKER_HTTP_FLAG_FALSE_OR_MISSING' }
             return $enabled
         } catch {
@@ -146,13 +153,16 @@ function Ensure-DocumentWorker {
         $_.CommandLine -match '(?i)\s+pi:pdf-worker(?:\s|$)' -and $_.CommandLine -notmatch '(?i)\s--once(?:\s|$)'
     })
     if ($workers.Count -gt 1) { throw 'PI_DOCUMENT_WORKER_MULTIPLE_OWNED_PROCESSES' }
+    if ($workers.Count -eq 1 -and $EnableSegmentedArchive -and $workers[0].CommandLine -notmatch '(?i)upload_max_filesize=64M') { throw 'PI_SEGMENTED_EXISTING_WORKER_RESTART_REQUIRED' }
     if ($workers.Count -eq 1) { Write-Output ('PI_DOCUMENT_WORKER=REUSED PID=' + $workers[0].ProcessId); return }
     $logDir = Join-Path $env:LOCALAPPDATA 'PlanningIntelligence\Runtime'
     New-Item -ItemType Directory -Path $logDir -Force | Out-Null
     $token = [guid]::NewGuid().ToString('N')
     $stdout = Join-Path $logDir ('pdf-worker-' + $token + '.out.log')
     $stderr = Join-Path $logDir ('pdf-worker-' + $token + '.err.log')
-    $args = @('-d','variables_order=EGPCS','-d','memory_limit=512M',$expected,'pi:pdf-worker')
+    $args = @('-d','variables_order=EGPCS','-d','memory_limit=512M')
+    if ($EnableSegmentedArchive) { $args += @('-d','upload_max_filesize=64M','-d','post_max_size=80M') }
+    $args += @($expected,'pi:pdf-worker')
     $worker = Start-Process -FilePath $PhpExe -ArgumentList $args -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     for ($i=0; $i -lt 40; $i++) {
         Start-Sleep -Milliseconds 250
@@ -178,11 +188,12 @@ if ($Mode -eq 'Audit') {
     Write-Output 'PI_R74_AUDIT_MUTATION=NONE'
     return
 }
+if ($EnableSegmentedArchive -and -not $EnableDocumentWorker) { throw 'PI_SEGMENTED_REQUIRES_DOCUMENT_WORKER' }
 $mutex = [System.Threading.Mutex]::new($false,('Local\PI_R74_ORIGIN_' + $Port))
 $locked = $false
 # Restore only variables this helper sets; children retain their own snapshot.
 $originalProcessEnv = @{}
-foreach ($name in @('PI_UNIFIED_PDF','PI_UNIFIED_LOCAL_WORKER','PI_UNIFIED_ADAPTIVE_BATCH','PI_UNIFIED_PYTHON','PHP_INI_SCAN_DIR')) {
+foreach ($name in @('PI_UNIFIED_PDF','PI_UNIFIED_LOCAL_WORKER','PI_UNIFIED_ADAPTIVE_BATCH','PI_UNIFIED_PYTHON','PI_UNIFIED_NATIVE_TEXT_INDEX','PI_PERSISTENT_CATALOGUE','PI_SEGMENTED_FINAL_ARCHIVE','PHP_INI_SCAN_DIR')) {
     $originalProcessEnv[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
 }
 try {
@@ -238,7 +249,9 @@ try {
             $router = Join-Path $Root 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php'
         }
         if (-not (Test-Path -LiteralPath $router -PathType Leaf)) { throw 'PI_DOCUMENT_WORKER_LARAVEL_ROUTER_MISSING' }
-        $args = @('-d','variables_order=EGPCS','-d','upload_max_filesize=20M','-d','post_max_size=32M','-S',('127.0.0.1:' + $Port),'-t',('"' + $public + '"'),('"' + $router + '"'))
+        $uploadSize = if ($EnableSegmentedArchive) { '64M' } else { '20M' }
+        $postSize = if ($EnableSegmentedArchive) { '80M' } else { '32M' }
+        $args = @('-d','variables_order=EGPCS','-d',('upload_max_filesize='+$uploadSize),'-d',('post_max_size='+$postSize),'-S',('127.0.0.1:' + $Port),'-t',('"' + $public + '"'),('"' + $router + '"'))
         $workingDirectory = $public
     } else {
         $args = @('-d','variables_order=EGPCS',('"' + $artisan + '"'),'serve','--no-reload','--host=127.0.0.1',('--port=' + $Port))
