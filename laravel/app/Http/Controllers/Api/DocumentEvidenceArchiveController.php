@@ -281,6 +281,9 @@ final class DocumentEvidenceArchiveController extends Controller
     public function workspace(Request $r)
     {
         $v=$r->validate(['workspace'=>['required','in:regulatory,planning,fiscal,control,evaluation,superior']]);
+        // Authorization is not an integrity error. Keep HTTP 403 outside
+        // the legacy RuntimeException-to-409 archive read handler.
+        if($r->has('job'))abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
         try{
             return response()->json((new \App\Services\Pi\Development\UnifiedWorkspaceEvidence)->read($r,$v['workspace']))
                 ->header('Cache-Control','private, no-store');
