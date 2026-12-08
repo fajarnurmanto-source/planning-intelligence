@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Owner authorized isolated engine and existing launcher integration. Pinned Windows provisioning candidate prepared; guard CI/local install/import/model/inference and launcher activation pending.",
+  "active_priority": "Owner-authorized isolated provisioning guards PASS Windows/Linux; new disposable hosted exact standalone install and import qualification requested; actual owner engine not yet installed.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",

@@ -88,13 +88,19 @@ def record(path,data):
     with path.open("x",encoding="utf-8") as f:
         json.dump(data,f,indent=2,sort_keys=True); f.write("\n")
 
-def provision():
+def provision(hosted=False):
     require(os.name=="nt" and platform.machine().lower() in ("amd64","x86_64"),"WINDOWS_X64_REQUIRED")
-    safe_path(BASE)
-    require(BASE.is_dir(),"BASE_NOT_FOUND")
-    require(shutil.disk_usage(BASE).free>=MIN_FREE,"DISK_HEADROOM_HOLD")
+    base=BASE
+    if hosted:
+        require(os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("RUNNER_OS")=="Windows"
+                and os.environ.get("RUNNER_TEMP"),"HOSTED_FIXTURE_ONLY_HOLD")
+        base=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+        require(not (base==BASE or BASE in base.parents or base in BASE.parents),"HOSTED_OWNER_SCOPE_HOLD")
+    safe_path(base)
+    require(base.is_dir(),"BASE_NOT_FOUND")
+    require(shutil.disk_usage(base).free>=MIN_FREE,"DISK_HEADROOM_HOLD")
     pins=lock_lines()
-    root=BASE/("PI_DOCUMENT_ENGINE_20261209_"+uuid.uuid4().hex)
+    root=base/("PI_DOCUMENT_ENGINE_20261209_"+uuid.uuid4().hex)
     root.mkdir()
     print("PI_ENGINE_ROOT="+str(root),flush=True)
     env=child_env(root)
@@ -142,7 +148,7 @@ mineru_entrypoint=(Path(sys.executable).parent/'mineru-kit.exe').is_file())))
              "observed_version_lock_sha256":file_sha(local_lock),"metadata":metadata,
              "pip_check":"PASS","launcher":"NOT_CHANGED","existing_runtime":"NOT_CHANGED",
              "database_env_archives":"NOT_ACCESSED","model_inference":"NOT_PERFORMED",
-             "production_admission":"DENIED"}
+             "production_admission":"DENIED","scope":"HOSTED_DISPOSABLE_WINDOWS" if hosted else "OWNER_ISOLATED_CANDIDATE"}
     record(root/"provision-receipt.json",receipt)
     print(json.dumps(receipt,indent=2),flush=True)
 
@@ -173,9 +179,10 @@ def main():
     action=parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--self-test",action="store_true")
     action.add_argument("--provision",action="store_true")
+    action.add_argument("--hosted-provision",action="store_true")
     a=parser.parse_args()
     if a.self_test:self_test()
-    else:provision()
+    else:provision(hosted=a.hosted_provision)
 
 if __name__=="__main__":
     try:main()

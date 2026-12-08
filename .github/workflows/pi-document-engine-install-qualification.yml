@@ -1,0 +1,31 @@
+name: PI exact isolated Windows engine install qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-document-engine-install-qualification.yml'
+permissions:
+  contents: read
+jobs:
+  provision:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Exact standalone release and version-pinned CPU install
+        run: python -I -B scripts/pi-document-engine-provision.py --hosted-provision
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-engine-provision-receipt
+          path: |
+            ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/provision-receipt.json
+            ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/installed-freeze.txt
+            ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/*install-report.json
+          retention-days: 7
+          if-no-files-found: warn
