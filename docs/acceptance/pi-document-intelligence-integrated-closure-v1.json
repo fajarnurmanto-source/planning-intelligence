@@ -102,7 +102,8 @@
         "Exact official dynamic/landing receipts and original retention, real scan/native/OCR resumed and logical restore; native window continuation1–60 with stale/gap/tamper controls PASS47629090397. New sidecar backup/restore pending.",
         "Real native window logical backup/restore and idempotence, isolated next native scheduled tick61–80 PASS47632214703; same original retained. Not independent physical DR.",
         "Append-only hash-linked scan receipts replay/copy/restore with existing archive quota. Durable private retry intent and process flock survive Laravel cache eviction/service reconstruction; budget exhaustion and corrupted/injected status controls PASS both-OS regression47647585607,365 tests. Actual durable worker47647438761 pending; owner/independent DR and operational-state backup gates remain open.",
-        "Full sequential original/result hashes and replay PASS run48055690643. Actual retained persistent catalogue/search/export/worker exact parity48050529522; authenticated six-view indexed prefix workspace/search/export HTTP PASS48056768534, all580 planning candidates ordered, hold112 preserved. Actual owner deployment and completed-job maintenance still open."
+        "Full sequential original/result hashes and replay PASS run48055690643. Actual retained persistent catalogue/search/export/worker exact parity48050529522; authenticated six-view indexed prefix workspace/search/export HTTP PASS48056768534, all580 planning candidates ordered, hold112 preserved. Actual owner deployment and completed-job maintenance still open.",
+        "Real retained persistent workspace actual browser run48057360940 PASS all six projections, job navigation, next/previous pagination, mobile and p112 held warning; owner deployment remains open."
       ],
       "blockers": [
         "Actual local source cutover and owner functional acceptance of archive/replay/hash and preservation of existing data OPEN. Optional Restic/escrow/independent media/enterprise ACL and scanning policy are not local product gates. Existing selected HTML archive roundtrip remains hosted PASS."
@@ -6754,7 +6755,13 @@
       "initial_state": "FAIL_OFFSET_SHADOWING",
       "fix": "907d5bf721b84cc87aa2825ddb904e8576e9076c",
       "rerun": 48057360940,
-      "state": "PENDING_OBSERVED"
+      "state": "PASS",
+      "job": 147446226089,
+      "views": 6,
+      "job_link": true,
+      "next_previous": true,
+      "mobile": true,
+      "table_hold": 112
     },
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
     "numeric_admission": 0,
