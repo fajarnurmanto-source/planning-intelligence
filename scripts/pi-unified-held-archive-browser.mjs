@@ -149,13 +149,20 @@ try{
   await pxtCheck('/login.html',false)
   await until("document.querySelector('#submit')?.disabled===false",'PXT_LOGIN_DESKTOP_READY')
   const ciUsername=process.env.PI_INDEPENDENT_ARCHIVE_BROWSER_QA==='true'?'r93_ci_archive_operator':'r93_ci_operator';
-  const logged=await evalPage("(async function(){"+
+  const loginProbe="(async function(){"+
     "const s=await fetch('/api/auth/setup-status',{credentials:'same-origin'});"+
     "const d=await s.json();"+
     "const r=await fetch('/api/auth/login',{method:'POST',credentials:'same-origin',"+
     "headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':d.csrf},"+
     "body:JSON.stringify({username:"+JSON.stringify(ciUsername)+",password:'R93-CI-Only-Password-Not-A-User-Secret!'})});"+
-    "return {status:r.status,setup:s.status,needs_setup:d.needs_setup};})()")
+    "return {status:r.status,setup:s.status,needs_setup:d.needs_setup,retryAfter:r.headers.get('Retry-After')};})()";
+  let logged=await evalPage(loginProbe);
+  if(logged.status===429){
+    assert.match(logged.retryAfter||'',/^[0-9]{1,2}$/,'QA_LOGIN_RETRY_HEADER');
+    const seconds=Number(logged.retryAfter);assert.ok(seconds>=0&&seconds<=65,'QA_LOGIN_RETRY_BOUND');
+    await delay((seconds+1)*1000);
+    logged=await evalPage(loginProbe);
+  }
   assert.equal(logged.setup,200)
   assert.equal(logged.needs_setup,false)
   assert.equal(logged.status,200)

@@ -1,6 +1,6 @@
 """Actual authenticated workspace projection on retained real Renstra.
 Only isolated GitHub Actions Laravel runtime, never owner storage."""
-import hashlib,json,os,re
+import hashlib,json,os,re,time
 from pathlib import Path
 import requests
 
@@ -14,8 +14,13 @@ def session(viewer=False):
     r=s.get(ORIGIN+"/api/auth/setup-status",timeout=15);r.raise_for_status()
     s.headers["X-CSRF-TOKEN"]=r.json()["csrf"]
     archive_mode=any(os.environ.get(k)=="true" for k in ("PI_INDEPENDENT_ARCHIVE_HTTP_QA","PI_LARGE_PDF_INTAKE_QA"))
-    r=s.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_viewer" if viewer else ("r93_ci_archive_operator" if archive_mode else "r93_ci_operator"),
-        "password":"R93-CI-Viewer-Password-Not-A-Secret!" if viewer else "R93-CI-Only-Password-Not-A-User-Secret!"},timeout=20)
+    for attempt in range(2):
+        r=s.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_viewer" if viewer else ("r93_ci_archive_operator" if archive_mode else "r93_ci_operator"),
+            "password":"R93-CI-Viewer-Password-Not-A-Secret!" if viewer else "R93-CI-Only-Password-Not-A-User-Secret!"},timeout=20)
+        if r.status_code!=429 or attempt==1:break
+        retry=r.headers.get("Retry-After","")
+        check(re.fullmatch(r"[0-9]{1,2}",retry) is not None and 0<=int(retry)<=65,"QA_LOGIN_RETRY_BOUND")
+        time.sleep(int(retry)+1)
     r.raise_for_status()
     # Login regenerates Laravel's session and CSRF token. Reacquire the
     # authenticated token before exercising existing mutating endpoints.
