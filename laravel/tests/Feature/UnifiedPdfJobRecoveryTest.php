@@ -306,6 +306,55 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
     }
 
+    public function test_persistent_catalogue_indexes_only_new_segments_and_rejects_drift():void
+    {
+        [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');$flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=true');putenv('PI_PERSISTENT_CATALOGUE=true');
+            $reserve=static function(int $bytes):void{};
+            $state=$job->start($root,$source,'QA-PERSISTENT-INDEX',$sha,9,$reserve);
+            $id=$state['job_id'];$dir=$root.'/.pdf-job-'.$id;
+            $write=static function(int $n,string $text)use($dir,$sha):void{
+                file_put_contents($dir.'/batch-'.$n.'.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                    'source_sha256'=>$sha,'physical_pages'=>9,'selected_pages'=>[$n],
+                    'pages'=>[['page'=>$n,'engine'=>'mineru','blocks'=>[['kind'=>'text','text'=>$text]]]],
+                    'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            };
+            $write(1,'Dinas Lingkungan Hidup PU 2.11.11.2.01.0004 Café');
+            try{
+                $job->advancePersistentCatalogue($root,$id,static function(int $n):void{throw new RuntimeException('TEST_CAPACITY_HOLD');});
+                self::fail('Expected capacity refusal');
+            }catch(RuntimeException $e){self::assertSame('TEST_CAPACITY_HOLD',$e->getMessage());}
+            self::assertFalse(is_dir($dir.'/catalogue-v1-1'));
+            self::assertSame(1,$job->advancePersistentCatalogue($root,$id,$reserve)['new_segments']);
+            $original=hash_file('sha256',$dir.'/catalogue-v1-1/index.sqlite');
+            $manifest=hash_file('sha256',$dir.'/catalogue-v1-1/manifest.json');
+            self::assertSame(0,$job->advancePersistentCatalogue($root,$id,$reserve)['new_segments']);
+            $write(2,'LINGKUNGAN Hidup DA 2.11.11.2.01.0004 CAFÉ');
+            $snapshot=$job->structuralSnapshot($root,$id);
+            self::assertArrayNotHasKey('index_basis',$job->searchCatalogueSnapshot($root,$id,$snapshot,'hidup',5));
+            self::assertSame(2,$job->advancePersistentCatalogue($root,$id,$reserve)['indexed_pages']);
+            self::assertSame($original,hash_file('sha256',$dir.'/catalogue-v1-1/index.sqlite'));
+            self::assertSame($manifest,hash_file('sha256',$dir.'/catalogue-v1-1/manifest.json'));
+            foreach(['lingkungan hidup','PU','DA','2.11.11.2.01.0004','CAFÉ','ngku','absent'] as $term){
+                putenv('PI_PERSISTENT_CATALOGUE=false');
+                $legacy=$job->searchCatalogueSnapshot($root,$id,$snapshot,$term,5);
+                putenv('PI_PERSISTENT_CATALOGUE=true');
+                $indexed=(new UnifiedPdfJob)->searchCatalogueSnapshot($root,$id,$snapshot,$term,5);
+                self::assertSame('VERIFIED_PERSISTENT_SEGMENTS',$indexed['index_basis']);
+                self::assertSame($legacy['records'],$indexed['records']);
+                self::assertSame($legacy['match_count'],$indexed['match_count']);
+            }
+            file_put_contents($dir.'/catalogue-v1-2/index.sqlite',' ',FILE_APPEND);
+            $this->expectExceptionMessage('PI_PERSISTENT_CATALOGUE_HOLD');
+            $job->searchCatalogueSnapshot($root,$id,$snapshot,'hidup',5);
+        }finally{
+            $prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);
+            $flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);
+        }
+    }
+
     public function test_interrupted_completion_reuses_same_published_archive_without_inference():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
