@@ -1,0 +1,67 @@
+<?php
+declare(strict_types=1);
+// CI-only maintenance acceptance on actual retained, already-indexed public PDF.
+// Deliberately damage only one rebuildable index inside isolated runner storage.
+if(PHP_SAPI!=='cli'||getenv('GITHUB_ACTIONS')!=='true'||getenv('APP_ENV')!=='testing'||getenv('DB_CONNECTION')!=='sqlite'||getenv('PI_PERSISTENT_CATALOGUE')!=='true')exit(2);
+$temp=realpath((string)getenv('RUNNER_TEMP'));$db=realpath((string)getenv('DB_DATABASE'));
+if(!$temp||!$db||!str_starts_with($db,$temp.DIRECTORY_SEPARATOR))exit(2);
+require dirname(__DIR__).'/laravel/vendor/autoload.php';
+$app=require dirname(__DIR__).'/laravel/bootstrap/app.php';
+$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$storage=realpath((string)config('filesystems.disks.local.root'));
+if(!$app->environment('testing')||!$storage||!str_starts_with($storage,$temp.DIRECTORY_SEPARATOR)
+    ||realpath((string)config('database.connections.sqlite.database'))!==$db)exit(2);
+function check(bool $ok,string $why):void{if(!$ok)throw new RuntimeException($why);}
+$receipt=json_decode(file_get_contents($temp.'/persistent-workspace-http.json'),true,32,JSON_THROW_ON_ERROR);
+check($receipt['state']==='PASS'&&$receipt['pages']===124,'HTTP_RECEIPT');
+$reader=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+$jobs=new \App\Services\Pi\Development\UnifiedPdfJob;
+$worker=new \App\Services\Pi\Development\UnifiedPdfWorker;
+$root=$reader->tenantArchiveRoot('ID-DIY-YOG');$job=$receipt['job_id'];$dir=$root.'/.pdf-job-'.$job;
+$snapshot=$jobs->structuralSnapshot($root,$job);
+check($snapshot['source_sha256']==='836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD'
+    &&$snapshot['document_id']==='QA-RENSTRA-FULL-SHARDED'&&$snapshot['completed_pages']===124,'SOURCE_SCOPE');
+$quota=536870912;
+$archive=$reader->withArchiveCapacity($root,$quota,80,0,fn(callable $reserve)=>$jobs->advance($root,$job,$reserve));
+$bundle=$archive['bundle_id'];unset($archive);
+$manifest=$root.'/'.$bundle.'/bundle.json';$archiveHash=hash_file('sha256',$manifest);
+$completeHash=hash_file('sha256',$dir.'/complete.json');
+$before=[];
+foreach($snapshot['segments'] as $segment){
+    $start=$segment['start'];
+    foreach(['batch-'.$start.'.json','catalogue-v1-'.$start.'/manifest.json','catalogue-v1-'.$start.'/index.sqlite'] as $name)
+        $before[$name]=hash_file('sha256',$dir.'/'.$name);
+}
+$path=$dir.'/catalogue-maintenance.json';
+$read=static fn()=>json_decode(file_get_contents($path),true,16,JSON_THROW_ON_ERROR);
+check($worker->tick($root,$quota,80)&&$read()['state']==='HEALTHY','INITIAL_HEALTH');
+check(!(new \App\Services\Pi\Development\UnifiedPdfWorker)->tick($root,$quota,80),'DURABLE_COOLDOWN');
+$start=end($snapshot['segments'])['start'];
+$relative='catalogue-v1-'.$start.'/index.sqlite';$index=$dir.'/'.$relative;
+check(!is_link($index)&&is_file($index)&&str_starts_with(realpath($index),$storage.DIRECTORY_SEPARATOR),'DERIVED_FILE_SCOPE');
+file_put_contents($index,' ',FILE_APPEND);
+$damaged=hash_file('sha256',$index);
+try{$jobs->searchCatalogueSnapshot($root,$job,$snapshot,'lingkungan hidup',12);throw new RuntimeException('CORRUPTION_ACCEPTED');}
+catch(RuntimeException $e){check($e->getMessage()==='PI_PERSISTENT_CATALOGUE_HOLD','CORRUPTION_HOLD');}
+// Advance only the scheduler hint in this fixture; no evidence or identity change.
+$r=$read();$r['next_check_at']=0;file_put_contents($path,json_encode($r,JSON_THROW_ON_ERROR));
+$t=microtime(true);
+check((new \App\Services\Pi\Development\UnifiedPdfWorker)->tick($root,$quota,80),'REPAIR_TICK');
+$seconds=microtime(true)-$t;
+check($read()['state']==='PROGRESS'&&$read()['repaired_segments']===1,'REPAIR_RECEIPT');
+$copies=glob($dir.'/.catalogue-damaged-'.$start.'-*.sqlite');
+check(count($copies)===1&&hash_file('sha256',$copies[0])===$damaged,'DAMAGED_BYTES');
+check($worker->tick($root,$quota,80)&&$read()['state']==='HEALTHY','POST_REPAIR_HEALTH');
+check(!$worker->tick($root,$quota,80),'POST_REPAIR_COOLDOWN');
+foreach($before as $name=>$sha)check(hash_file('sha256',$dir.'/'.$name)===$sha,'RETAINED_BYTES_CHANGED');
+check(hash_file('sha256',$manifest)===$archiveHash&&hash_file('sha256',$dir.'/complete.json')===$completeHash,'ARCHIVE_CHANGED');
+check($reader->inspectDocument($root,$bundle,true)['state']==='RETAINED_OBSERVATION_REPLAY_MATCH','REPLAY');
+$search=$jobs->searchCatalogueSnapshot($root,$job,$snapshot,'lingkungan hidup',12);
+check($search['index_basis']==='VERIFIED_PERSISTENT_SEGMENTS'&&$search['match_count']===432,'POST_REPAIR_SEARCH');
+check($worker->status($root,$job)['worker']['state']==='COMPLETE','COMPLETED_STATE');
+$out=['state'=>'PASS','scope'=>'actual retained 124-page observations, published archive, completed worker repair, no fresh inference',
+    'bundle_id'=>$bundle,'pages'=>124,'segments'=>count($snapshot['segments']),'repaired_start'=>$start,'repair_seconds'=>round($seconds,3),
+    'retained_files_exact'=>count($before),'archive_unchanged'=>true,'complete_marker_unchanged'=>true,
+    'damaged_bytes_retained'=>true,'durable_cooldown'=>true,'replay'=>'PASS','search_matches'=>432,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+echo 'PI_COMPLETED_INDEX_MAINTENANCE='.json_encode($out,JSON_THROW_ON_ERROR).PHP_EOL;
+file_put_contents($temp.'/persistent-completed-maintenance.json',json_encode($out,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT));
