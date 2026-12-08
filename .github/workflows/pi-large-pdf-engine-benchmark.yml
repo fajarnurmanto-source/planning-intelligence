@@ -1,0 +1,53 @@
+name: PI large PDF actual engine benchmark
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths: ['.github/workflows/pi-large-pdf-engine-benchmark.yml', 'scripts/pi-large-pdf-engine-benchmark.py']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: perda-1586
+            url: https://jdih.jogjakota.go.id/asset/naskah/2024pd3405010.pdf
+            sha: 979E6721F21F1DBA7D393B2BA699A3ABC5FE8A434376168B405457C6B5570E84
+            pages: 1586
+          - name: renstra-124
+            url: https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf
+            sha: 836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD
+            pages: 124
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install isolated comparator engines
+        run: |
+          python -m pip install pymupdf==2.2 pypdfium2==5.15.2 psutil pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+      - name: Obtain exact official original and measure engines
+        env:
+          SOURCE_URL: ${{ matrix.url }}
+          SOURCE_SHA: ${{ matrix.sha }}
+          SOURCE_PAGES: ${{ matrix.pages }}
+        run: |
+          set -eu
+          curl -fsSL --retry 1 --max-time 180 --max-filesize 83886080 "$SOURCE_URL" -o "$RUNNER_TEMP/source.pdf"
+          python -u scripts/pi-large-pdf-engine-benchmark.py "$RUNNER_TEMP/source.pdf" "$SOURCE_SHA" "$SOURCE_PAGES" "$RUNNER_TEMP/benchmark"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pi-large-benchmark-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/benchmark/summary.json
+            ${{ runner.temp }}/benchmark/**/receipt.json
+          retention-days: 14
+          if-no-files-found: warn
