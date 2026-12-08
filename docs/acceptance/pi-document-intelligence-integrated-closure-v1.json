@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
-  "state": "ACTUAL_OWNER_SOURCE_SUCCESSOR_APPLIED_PENDING_LOCAL_FUNCTIONAL_ACCEPTANCE_AND_MATERIAL_REVIEW",
+  "state": "ACTUAL_OWNER_SOURCE_APPLIED_AND_HTTP_RESTART_PASS; ENGINE_ACTIVATION_AND_MATERIAL_REVIEW_OPEN",
   "groups": [
     {
       "id": "M02",
@@ -223,8 +223,8 @@
     "source_qualification": "REPRESENTATIVE_HOSTED_QUALIFIED; LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
-    "owner_deployment": "AUTHORIZED_ACTUAL_24_SOURCE_SUCCESSOR_APPLIED_PENDING_FUNCTIONAL_ACCEPTANCE",
-    "owner_operational": "LOCAL_SOURCE_APPLIED; RESTART_AND_ACTUAL_FUNCTIONAL_ACCEPTANCE_OPEN; ENGINE_BINDING_SEPARATE_HOLD",
+    "owner_deployment": "ACTUAL_24_SOURCE_SUCCESSOR_APPLIED_HTTP_RESTART_PASS",
+    "owner_operational": "OWNER_HTTP_RESTART_PASS; WORKER_DISABLED_AND_LARGE_INTAKE_NOT_ADVERTISED; ENGINE_BINDING_AND_FUNCTIONAL_ACCEPTANCE_OPEN",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -261,12 +261,12 @@
     "segmented_archive_lifecycle": "HOSTED_ACTUAL_HTTP_BROWSER_BACKUP_RESTORE_AND_CONTROLLED_LARGE_INTAKE_PASS",
     "sparse_selected_archive": "PASS_ACTUAL_RETAINED_TWO_PAGES_AND_ACTUAL_HTTP_SCOPE_TRANSPORT; NO_FRESH_INFERENCE_CLAIM",
     "material_table_112": "INDEPENDENT_RULE_REVIEW_COMPLETE_101_CELLS_REVIEW_REQUIRED_NO_REPLACEMENT",
-    "owner_successor_package": "ACTUAL_OWNER_SOURCE_CUTOVER_PASS_24_WRITES; EXISTING_LAUNCHER_RESTART_AND_HTTP_ACCEPTANCE_OPEN"
+    "owner_successor_package": "ACTUAL_SOURCE_CUTOVER_AND_HTTP_ASSET_PARITY_PASS; ENGINE_ACTIVATION_AND_AUTHENTICATED_FUNCTIONAL_ACCEPTANCE_OPEN"
   },
   "next_critical_path": [
-    "Restart ordinary existing launcher without changing launcher or enabling missing document engine. Check port8820, exact delivered new asset hash, setup-status nonsecret fields, normal owner login/dashboard; no credential/CSRF collection.",
-    "Separate explicit owner permission for isolated zero-cost qualified local PDF engine provisioning and existing launcher/helper activation; retain Python3.14.7 and PyMuPDF1.26.6, no global PATH/shared PHP changes, no paid/billing actions. Qualify real imports/model availability before activation.",
-    "Actual local selected/full document worker, archive/replay/search and six workspace acceptance. Page112 material review remains HOLD; numeric/legal/production admission not granted."
+    "Obtain separate owner authorization for isolated zero-cost engine provisioning and existing launcher activation. Preserve installed Python3.14.7/PyMuPDF1.26.6, no global PATH/shared PHP ini, billing or dependency downgrade.",
+    "Prepare pinned compatible local environment with qualified Windows engine reference; validate metadata, imports, local model availability and bounded real inference before worker activation. Verify launcher hashes and existing configuration, preserve account/data/APP_KEY and existing recovery.",
+    "Validate actual authenticated owner session, document evidence configuration, worker and effective 64MiB intake, full/selected archive lifecycle and workspace; page112 material review remains HOLD."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -8257,11 +8257,24 @@
           ],
           "protected_source_transaction": "PASS",
           "archive_activation": "SEPARATE_EXISTING_CONFIGURATION",
-          "runtime_restart": "OWNER_REQUIRED",
-          "local_http": "NOT_OBSERVED",
+          "runtime_restart": "OWNER_HTTP_RESTART_OBSERVED",
+          "local_http": "PASS_NEW_ASSET_HASH_MATCH_SETUP_STATUS",
           "engine_activation": "HOLD_MISSING_LOCAL_DEPENDENCIES_SEPARATE_AUTHORIZATION",
           "production_admission": "DENIED",
           "limits": "Structured receipt from owner; no direct machine access. Existing transaction checks protected sentinels; no claim of post-restart functionality or complete independent data backup."
+        },
+        "owner_runtime_restart": {
+          "state": "OWNER_HTTP_RESTART_AND_NEW_ASSET_PARITY_PASS",
+          "evidence": "OWNER_SUPPLIED_HTTP_RECEIPT",
+          "http_status": 200,
+          "new_source_hash_match": true,
+          "needs_setup": false,
+          "document_worker_enabled": false,
+          "large_pdf_upload_limit_bytes": 0,
+          "scope": "HTTP static asset identity and setup-status only. Existing account presence indicated; authenticated login/dashboard and document processing not tested. Runtime worker/evidence flags and PHP effective upload limits not individually observed. No implication that PHP cannot accept ordinary uploads.",
+          "product_source": "bbf418dec028dded5d9f59baf79312fce53b3178",
+          "engine_activation": "HOLD_MISSING_DEPENDENCIES_AND_SEPARATE_AUTHORIZATION",
+          "production_admission": "DENIED"
         }
       },
       "owner_acceptance": "OPEN",

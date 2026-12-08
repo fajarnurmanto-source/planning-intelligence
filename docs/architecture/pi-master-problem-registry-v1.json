@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Actual owner 24-source successor applied PASS; restart existing launcher and verify HTTP/auth, then separately authorized isolated engine activation and document acceptance.",
+  "active_priority": "Actual 24-source cutover and owner HTTP restart/source hash parity PASS. Worker false and advertised large intake 0; isolated engine and existing launcher activation await separate approval; authenticated document acceptance open.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2796,7 +2796,7 @@
       "actual_run": 48166499249,
       "state": "HOSTED_SCOPED_QUALIFIED",
       "material_hold": "PAGE112_940_OF_1041_FOUR_RULE_SUPPORT_101_REVIEW_REQUIRED",
-      "owner_census": "ACTUAL_OWNER_SOURCE_CUTOVER_PASS_24_WRITES_RESTART_REQUIRED",
+      "owner_census": "ACTUAL_SOURCE_CUTOVER_AND_HTTP_RESTART_PASS_ENGINE_HOLD",
       "milestone_closure": "NONE",
       "successor_rehearsal": {
         "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
@@ -2838,6 +2838,19 @@
         "engine_activation": "HOLD_MISSING_LOCAL_DEPENDENCIES_SEPARATE_AUTHORIZATION",
         "production_admission": "DENIED",
         "limits": "Structured receipt from owner; no direct machine access. Existing transaction checks protected sentinels; no claim of post-restart functionality or complete independent data backup."
+      },
+      "owner_runtime_restart": {
+        "state": "OWNER_HTTP_RESTART_AND_NEW_ASSET_PARITY_PASS",
+        "evidence": "OWNER_SUPPLIED_HTTP_RECEIPT",
+        "http_status": 200,
+        "new_source_hash_match": true,
+        "needs_setup": false,
+        "document_worker_enabled": false,
+        "large_pdf_upload_limit_bytes": 0,
+        "scope": "HTTP static asset identity and setup-status only. Existing account presence indicated; authenticated login/dashboard and document processing not tested. Runtime worker/evidence flags and PHP effective upload limits not individually observed. No implication that PHP cannot accept ordinary uploads.",
+        "product_source": "bbf418dec028dded5d9f59baf79312fce53b3178",
+        "engine_activation": "HOLD_MISSING_DEPENDENCIES_AND_SEPARATE_AUTHORIZATION",
+        "production_admission": "DENIED"
       }
     }
   },
