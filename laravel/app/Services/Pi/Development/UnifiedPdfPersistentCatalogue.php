@@ -193,6 +193,34 @@ final class UnifiedPdfPersistentCatalogue
         }
     }
 
+    /** Report coverage without rebuilding or assembling the catalogue.
+     * Bound the returned hold details, never suppress the total hold count. */
+    public function workspaceCoverage(string $root,string $job,array $snapshot):?array
+    {
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$holds=[];$count=0;
+        foreach($snapshot['segments'] as $segment){
+            $cached=$this->verify($dir,$snapshot,$segment,$prior);
+            if($cached===null)return null;
+            [$v,$prior,$file]=$cached;
+            $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
+            $count+=(int)$db->query("SELECT count(*) FROM candidates WHERE kind='TABLE_HOLD'")->fetchColumn();
+            $remaining=100-count($holds);
+            if($remaining>0){
+                $q=$db->query("SELECT payload FROM candidates WHERE kind='TABLE_HOLD' ORDER BY seq LIMIT ".$remaining);
+                while(($raw=$q->fetchColumn())!==false){
+                    $h=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+                    if(!is_int($h['page']??null)||$h['page']<$segment['start']||$h['page']>$segment['end'])$this->hold();
+                    $holds[]=$h;
+                }
+                unset($q);
+            }
+            unset($db);
+        }
+        return ['snapshot_sha256'=>strtoupper(hash('sha256',$this->encode($snapshot))),
+            'table_holds'=>$holds,'table_hold_count'=>$count,'table_holds_truncated'=>$count>count($holds),
+            'structural_coverage'=>$count>0?'PARTIAL_REVIEW_REQUIRED':'NOT_INDEPENDENTLY_VERIFIED'];
+    }
+
     /** Bounded candidate-domain feed for existing workspaces. No full
      * catalogue assembly and no admission of values. */
     public function domainCandidates(string $root,string $job,array $snapshot,string $domain,int $offset=0,int $limit=25):?array
