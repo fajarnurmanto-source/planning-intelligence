@@ -9,7 +9,20 @@ permissions:
 jobs:
   provision:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:19893
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      DB_CONNECTION: sqlite
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      PI_TENANT_ID: ID-DIY-YOG
+      PI_DOCUMENT_EVIDENCE_ENABLED: 'true'
+      PI_DOCUMENT_EVIDENCE_ARCHIVE_QUOTA_BYTES: '536870912'
+      PI_DOCUMENT_EVIDENCE_WARNING_PERCENT: '80'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,6 +40,76 @@ jobs:
           if ($roots.Count -ne 1) { throw 'ENGINE_ROOT_COUNT_HOLD' }
           python -I -B scripts/pi-document-engine-provision.py --qualify $roots[0].FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, sqlite3, mbstring, curl, fileinfo, dom
+          coverage: none
+      - name: Prepare isolated runtime
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $db=Join-Path $env:RUNNER_TEMP 'worker-lifecycle.sqlite'
+          $storage=Join-Path $env:RUNNER_TEMP 'pi-worker-storage'
+          New-Item -ItemType File -Path $db -ErrorAction Stop | Out-Null
+          New-Item -ItemType Directory -Force -Path $storage | Out-Null
+          "DB_DATABASE=$db" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LARAVEL_STORAGE_PATH=$storage" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Set-Location laravel
+          "APP_KEY=$env:APP_KEY`r`nAPP_URL=$env:APP_URL`r`n" | Set-Content -LiteralPath .env -Encoding ascii
+          New-Item -ItemType Directory -Force -Path bootstrap/cache | Out-Null
+          composer install --prefer-dist --no-interaction --no-progress --no-plugins --no-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test launcher with real Laravel and local worker
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach ($p in @('framework/cache/data','framework/sessions','framework/views','logs','app/private')) {
+            New-Item -ItemType Directory -Force -Path (Join-Path $env:LARAVEL_STORAGE_PATH $p) | Out-Null
+          }
+          Push-Location laravel
+          php artisan package:discover --ansi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          php artisan migrate --force --no-interaction
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          php scripts/pi-r93-ci-seed.php
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          try {
+            $roots=@(Get-ChildItem -LiteralPath $env:RUNNER_TEMP -Directory -Filter 'PI_DOCUMENT_ENGINE_20261209_*')
+            if ($roots.Count -ne 1) { throw 'ENGINE_ROOT_COUNT_HOLD' }
+            $python=Join-Path $roots[0].FullName 'venv\Scripts\python.exe'
+            & scripts/pi-unified-windows-launcher-qa.ps1 -AppRoot (Resolve-Path laravel).Path -Python $python -IsolatedEngineRoot $roots[0].FullName -RealInference
+          } catch {
+            # Disposable CI only. Emit classification, not request bodies,
+            # stack traces, environment values, credentials or CSRF tokens.
+            $dirs=@((Join-Path $env:LARAVEL_STORAGE_PATH 'logs'), (Join-Path (Resolve-Path laravel).Path 'storage/logs'), (Join-Path $env:LOCALAPPDATA 'PlanningIntelligence/Runtime'))
+            $patterns=@('SQLSTATE\[[A-Z0-9]+\]','[A-Za-z0-9_]+(?:Exception|Error)\b','Database file at path','No application encryption key','Permission denied','could not find driver','No such file or directory','Failed opening required','Undefined variable','Class .* not found')
+            foreach ($dir in ($dirs | Select-Object -Unique)) {
+              if (!(Test-Path -LiteralPath $dir -PathType Container)) { continue }
+              foreach ($log in (Get-ChildItem -LiteralPath $dir -File -Filter '*.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 6)) {
+                $tail=(Get-Content -LiteralPath $log.FullName -Tail 200 -ErrorAction SilentlyContinue) -join "`n"
+                $classes=@(foreach ($pattern in $patterns) { if ($tail -match $pattern) {
+                  if ($pattern -eq 'Class .* not found') { 'CLASS_NOT_FOUND' } else { $Matches[0] }
+                } })
+                if ($classes.Count) { Write-Host ('PI_CI_LOG_CLASSIFICATION=' + (($classes | Select-Object -Unique) -join ',')) }
+                foreach ($line in (($tail -split "`n") | Where-Object { $_ -match 'No such file or directory' } | Select-Object -First 3)) {
+                  $norm=($line.Replace('\','/') -replace '/+','/').ToLowerInvariant()
+                  $isolated=($env:LARAVEL_STORAGE_PATH.Replace('\','/') -replace '/+','/').ToLowerInvariant()
+                  $default=((Join-Path (Resolve-Path laravel).Path 'storage').Replace('\','/') -replace '/+','/').ToLowerInvariant()
+                  $labels=@(
+                    if ($norm.Contains($isolated)) { 'ISOLATED_STORAGE' }
+                    if ($norm.Contains($default)) { 'DEFAULT_APP_STORAGE' }
+                    foreach ($token in @('file_put_contents','file_get_contents','fopen','include','require','framework/sessions','framework/views','framework/cache','bootstrap/cache','vendor','server.php','public/index.php')) {
+                      if ($norm.Contains($token)) { $token }
+                    }
+                  )
+                  Write-Host ('PI_CI_MISSING_PATH_CONTEXT=' + ($labels -join ','))
+                }
+              }
+            }
+            throw
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -36,5 +119,6 @@ jobs:
             ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/installed-freeze.txt
             ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/model-qualification-receipt.json
             ${{ runner.temp }}/PI_DOCUMENT_ENGINE_20261209_*/*install-report.json
+            ${{ runner.temp }}/windows-inference-receipt/
           retention-days: 7
           if-no-files-found: warn

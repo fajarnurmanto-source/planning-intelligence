@@ -25,6 +25,7 @@ $Root = [IO.Path]::GetFullPath($AppRoot).TrimEnd('\','/')
 $Origin = 'http://127.0.0.1:' + $Port
 $ProbeFile = Join-Path (Join-Path $Root 'public') $ProbeRelativePath
 $ProbeUri = $Origin + '/' + $ProbeRelativePath
+$script:EngineBinding = ''
 
 function Get-Listeners {
     return @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
@@ -119,6 +120,7 @@ function Enable-DocumentWorkerEnvironment {
             $receipt.small_backend -ne 'onnx' -or $receipt.vlm_engine -ne 'llama-cpp') { throw 'PI_ENGINE_QUALIFICATION_RECEIPT_HOLD' }
         if ($UnifiedPython -and [IO.Path]::GetFullPath($UnifiedPython) -ne $python) { throw 'PI_ENGINE_PYTHON_BINDING_HOLD' }
         $script:UnifiedPython = $python
+        $script:EngineBinding = (Get-FileHash -LiteralPath $receiptPath -Algorithm SHA256).Hash.ToLowerInvariant()
         # Process-scoped cache and offline settings; no machine or user-wide writes.
         $env:MINERU_HOME = Join-Path $engine 'cache\mineru'
         $env:HF_HOME = Join-Path $engine 'cache\huggingface'
@@ -158,6 +160,11 @@ function Enable-DocumentWorkerEnvironment {
         $env:PI_UNIFIED_NATIVE_TEXT_INDEX = 'true'
         $env:PI_PERSISTENT_CATALOGUE = 'true'
         $env:PI_SEGMENTED_FINAL_ARCHIVE = 'true'
+    }
+}
+function Assert-EngineBinding([string]$CommandLine) {
+    if ($script:EngineBinding -and $CommandLine -notmatch ('(?i)(?:^|\s)pi_engine_binding=' + [regex]::Escape($script:EngineBinding) + '(?:\s|$)')) {
+        throw 'PI_ISOLATED_ENGINE_RESTART_REQUIRED_BINDING_MISMATCH'
     }
 }
 function Test-DocumentWorkerCapability {
@@ -202,7 +209,7 @@ function Ensure-DocumentWorker {
     })
     if ($workers.Count -gt 1) { throw 'PI_DOCUMENT_WORKER_MULTIPLE_OWNED_PROCESSES' }
     if ($workers.Count -eq 1 -and $EnableSegmentedArchive -and $workers[0].CommandLine -notmatch '(?i)upload_max_filesize=64M') { throw 'PI_SEGMENTED_EXISTING_WORKER_RESTART_REQUIRED' }
-    if ($workers.Count -eq 1) { Write-Output ('PI_DOCUMENT_WORKER=REUSED PID=' + $workers[0].ProcessId); return }
+    if ($workers.Count -eq 1) { Assert-EngineBinding ([string]$workers[0].CommandLine); Write-Output ('PI_DOCUMENT_WORKER=REUSED PID=' + $workers[0].ProcessId); return }
     $logDir = Join-Path $env:LOCALAPPDATA 'PlanningIntelligence\Runtime'
     New-Item -ItemType Directory -Path $logDir -Force | Out-Null
     $token = [guid]::NewGuid().ToString('N')
@@ -210,6 +217,7 @@ function Ensure-DocumentWorker {
     $stderr = Join-Path $logDir ('pdf-worker-' + $token + '.err.log')
     $args = @('-d','variables_order=EGPCS','-d','memory_limit=512M')
     if ($EnableSegmentedArchive) { $args += @('-d','upload_max_filesize=64M','-d','post_max_size=80M') }
+    if ($script:EngineBinding) { $args += @('-d',('pi_engine_binding='+$script:EngineBinding)) }
     $args += @($expected,'pi:pdf-worker')
     $worker = Start-Process -FilePath $PhpExe -ArgumentList $args -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     for ($i=0; $i -lt 40; $i++) {
@@ -253,6 +261,12 @@ try {
         if ($EnableDocumentWorker) {
             Assert-SourceReady
             Enable-DocumentWorkerEnvironment
+            if ($script:EngineBinding) {
+                foreach ($listener in @(Get-Listeners)) {
+                    $owner = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $listener.OwningProcess) -ErrorAction Stop
+                    Assert-EngineBinding ([string]$owner.CommandLine)
+                }
+            }
             if (Test-DocumentWorkerCapability) {
                 Ensure-DocumentWorker
             } else {
@@ -300,7 +314,9 @@ try {
         if (-not (Test-Path -LiteralPath $router -PathType Leaf)) { throw 'PI_DOCUMENT_WORKER_LARAVEL_ROUTER_MISSING' }
         $uploadSize = if ($EnableSegmentedArchive) { '64M' } else { '20M' }
         $postSize = if ($EnableSegmentedArchive) { '80M' } else { '32M' }
-        $args = @('-d','variables_order=EGPCS','-d',('upload_max_filesize='+$uploadSize),'-d',('post_max_size='+$postSize),'-S',('127.0.0.1:' + $Port),'-t',('"' + $public + '"'),('"' + $router + '"'))
+        $args = @('-d','variables_order=EGPCS','-d',('upload_max_filesize='+$uploadSize),'-d',('post_max_size='+$postSize))
+        if ($script:EngineBinding) { $args += @('-d',('pi_engine_binding='+$script:EngineBinding)) }
+        $args += @('-S',('127.0.0.1:' + $Port),'-t',('"' + $public + '"'),('"' + $router + '"'))
         $workingDirectory = $public
     } else {
         $args = @('-d','variables_order=EGPCS',('"' + $artisan + '"'),'serve','--no-reload','--host=127.0.0.1',('--port=' + $Port))

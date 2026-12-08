@@ -1,5 +1,5 @@
 #requires -Version 5.1
-param([Parameter(Mandatory=$true)][string]$AppRoot,[Parameter(Mandatory=$true)][string]$Python,[switch]$RealInference)
+param([Parameter(Mandatory=$true)][string]$AppRoot,[Parameter(Mandatory=$true)][string]$Python,[switch]$RealInference,[string]$IsolatedEngineRoot)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 2
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows' -or $env:APP_ENV -ne 'testing') { throw 'CI_ONLY' }
@@ -12,7 +12,10 @@ $helper=Join-Path $PSScriptRoot 'pi-r74-ensure-runtime.ps1'
 $php=(Get-Command php.exe -ErrorAction Stop).Source
 $owned=@()
 function Invoke-Launcher {
-    $out=@(& $helper -AppRoot $root -Port $port -Mode Ensure -PhpExe $php -EnableDocumentWorker -EnableSegmentedArchive -UnifiedPython $Python)
+    $opts=@{}
+    if ($IsolatedEngineRoot) { $opts.IsolatedEngineRoot=$IsolatedEngineRoot }
+    $out=@(& $helper -AppRoot $root -Port $port -Mode Ensure -PhpExe $php -EnableDocumentWorker -EnableSegmentedArchive -UnifiedPython $Python @opts)
+    if ($IsolatedEngineRoot -and $out -notcontains 'PI_ISOLATED_ENGINE_BINDING=QUALIFIED_RECEIPT_MATCH') { throw 'CI_ISOLATED_BINDING_MARKER_MISSING' }
     $out | ForEach-Object { Write-Host $_ }
     return $out
 }
@@ -38,6 +41,11 @@ try {
     Assert-OwnPhp $server ' -S .*server\.php'
     Assert-OwnPhp $worker 'artisan.*pi:pdf-worker'
     Assert-OwnPhp $listenerId 'server\.php'
+    if ($IsolatedEngineRoot) {
+        $binding=(Get-FileHash -LiteralPath (Join-Path $IsolatedEngineRoot 'model-qualification-receipt.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+        foreach ($pidValue in @($server,$worker)) { Assert-OwnPhp $pidValue ('pi_engine_binding='+$binding+'\s') }
+        Write-Output 'PI_CI_ISOLATED_PROCESS_BINDING=PASS'
+    }
     $headers=@{Accept='application/json';Origin="http://127.0.0.1:$port";Referer="http://127.0.0.1:$port/login.html"}
     $cap=Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/auth/setup-status" -Headers $headers -SessionVariable session -TimeoutSec 10
     if ($cap.large_pdf_upload_limit_bytes -ne 67108864) { throw 'LARGE_PDF_HTTP_CAPABILITY_MISSING' }
@@ -62,6 +70,7 @@ try {
     $recovered=Read-Pid $third 'PI_DOCUMENT_WORKER=STARTED PID=';$owned+=$recovered
     if ($recovered -eq $worker) { throw 'WORKER_NOT_RECOVERED' }
     Assert-OwnPhp $recovered 'artisan.*pi:pdf-worker'
+    if ($IsolatedEngineRoot) { Assert-OwnPhp $recovered ('pi_engine_binding='+$binding+'\s') }
     $current=@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop)
     if ($current.Count -ne 1 -or $current[0].OwningProcess -ne $listenerId) { throw 'HTTP_RESTARTED_UNEXPECTEDLY' }
     if ($RealInference) {
@@ -73,7 +82,7 @@ try {
     }
     $audit=@(& $helper -AppRoot $root -Port $port -Mode Audit -PhpExe $php)
     if ($audit -notcontains 'PI_R74_AUDIT_MUTATION=NONE') { throw 'AUDIT_MISSING' }
-    Write-Output ('PI_WINDOWS_WORKER_LIFECYCLE='+(@{state='PASS';http_preserved=$true;http_storage_verified=$true;authenticated_session_verified=$true;worker_reused=$true;worker_recovered=$true;original_worker_pid=$worker;recovered_worker_pid=$recovered;listener_pid=$listenerId;scope='isolated Windows runner; no inference'} | ConvertTo-Json -Compress))
+    Write-Output ('PI_WINDOWS_WORKER_LIFECYCLE='+(@{state='PASS';http_preserved=$true;http_storage_verified=$true;authenticated_session_verified=$true;worker_reused=$true;worker_recovered=$true;original_worker_pid=$worker;recovered_worker_pid=$recovered;listener_pid=$listenerId;scope= $(if ($RealInference) {'isolated Windows runner; actual daemon inference'} else {'isolated Windows runner; no inference'})} | ConvertTo-Json -Compress))
 } finally {
     foreach ($id in ($owned | Select-Object -Unique)) {
         $p=Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -ErrorAction SilentlyContinue
