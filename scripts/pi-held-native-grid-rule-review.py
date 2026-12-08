@@ -1,0 +1,69 @@
+"""Independent PDF line geometry review. QA only, no replacement or numeric admission."""
+import argparse, hashlib, json, math
+from pathlib import Path
+import pdfplumber
+
+PIN = "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD"
+def check(ok, code):
+    if not ok: raise RuntimeError(code)
+def sha(p):
+    with p.open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest().upper()
+def coverage(rules, pos, start, end, tolerance=1.0):
+    intervals = sorted((max(start,a),min(end,b)) for x,a,b in rules if abs(x-pos)<=tolerance and b>start and a<end)
+    total=0.; cursor=start
+    for a,b in intervals:
+        if b>cursor:
+            total+=b-max(a,cursor);cursor=b
+    return total/(end-start)
+def main():
+    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("candidate",type=Path);p.add_argument("out",type=Path);a=p.parse_args()
+    check(a.source.is_file() and sha(a.source)==PIN,"SOURCE_PIN")
+    check(a.candidate.stat().st_size<=12*1024*1024,"CANDIDATE_LIMIT")
+    c=json.loads(a.candidate.read_text(encoding="utf8"))
+    check(c["source_sha256"]==PIN and c["physical_page"]==112 and c["physical_pages"]==124
+          and c["engine_version"]=="1.26.7" and not c["replacement_authorized"] and len(c["tables"])==1,"CANDIDATE_SCOPE")
+    t=c["tables"][0];check((t["rows"],t["columns"],len(t["cells"]))==(22,50,1041),"KNOWN_CANDIDATE")
+    with pdfplumber.open(a.source) as doc:
+        check(len(doc.pages)==124,"PAGE_COUNT")
+        page=doc.pages[111];edges=page.edges
+        check(len(edges)<=100000,"EDGE_LIMIT")
+        # Native PDF rules from pdfminer/pdfplumber, not fitz table inference.
+        horizontal=[];vertical=[]
+        for e in edges:
+            if e["orientation"]=="h" and e["x1"]>e["x0"]:
+                horizontal.append((float(e["top"]),float(e["x0"]),float(e["x1"])))
+            elif e["orientation"]=="v" and e["bottom"]>e["top"]:
+                vertical.append((float(e["x0"]),float(e["top"]),float(e["bottom"])))
+        check(horizontal and vertical,"NO_INDEPENDENT_RULES")
+        check(all(math.isfinite(v) for r in horizontal+vertical for v in r),"RULE_FINITE")
+        rows=[]
+        for cell in t["cells"]:
+            x0,y0,x1,y1=cell["bbox"]
+            ratios=[coverage(horizontal,y0,x0,x1),coverage(horizontal,y1,x0,x1),
+                    coverage(vertical,x0,y0,y1),coverage(vertical,x1,y0,y1)]
+            rows.append({"row":cell["r"]+1,"column":cell["c"]+1,"rowspan":cell["rs"],"colspan":cell["cs"],
+                         "boundary_coverage":[round(x,5) for x in ratios],
+                         "state":"BOUNDARIES_SUPPORTED" if min(ratios)>=.90 else "BOUNDARY_REVIEW_REQUIRED"})
+        # Compare independent table shapes and cell rectangles; tolerance is
+        # explicit and never authorizes an interpretation of text or values.
+        tables=page.find_tables()
+        independent=[]
+        for it in tables:
+            rects=it.cells
+            independent.append({"bbox":list(it.bbox),"rows":len(it.rows),
+                "columns":len(it.columns),"cells":len(rects)})
+        supported=sum(r["state"]=="BOUNDARIES_SUPPORTED" for r in rows)
+        out={"schema":"PI_HELD_NATIVE_GRID_INDEPENDENT_RULE_REVIEW_V1","source_sha256":PIN,
+            "page":112,"candidate_sha256":sha(a.candidate),"engine":"pdfplumber "+pdfplumber.__version__,
+            "horizontal_rules":len(horizontal),"vertical_rules":len(vertical),
+            "candidate_cells":len(rows),"four_boundaries_supported":supported,
+            "boundary_review_required":len(rows)-supported,"independent_tables":independent,
+            "candidate_boundary_warning_count":len(t["warnings"]),
+            "threshold":{"coordinate_tolerance_points":1.0,"minimum_boundary_coverage":0.90},
+            "state":"INDEPENDENT_RULE_COMPARISON_COMPLETE_REVIEW_REQUIRED",
+            "limits":"Vector-rule agreement does not prove merged-cell identity, text assignment, header semantics or numeric accuracy.",
+            "replacement_authorized":False,"numeric_admission":0,"production_admission":"DENIED","cells":rows}
+    check(sha(a.source)==PIN,"SOURCE_CHANGED")
+    with a.out.open("x",encoding="utf8") as f:json.dump(out,f,ensure_ascii=False,indent=2)
+    print("PI_HELD_GRID_RULE_REVIEW="+json.dumps({k:v for k,v in out.items() if k!="cells"}),flush=True)
+if __name__=="__main__":main()

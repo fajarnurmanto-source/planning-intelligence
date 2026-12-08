@@ -24,6 +24,9 @@ HEX40 = re.compile(r"[a-f0-9]{40}\Z")
 HEX64 = re.compile(r"[a-f0-9]{64}\Z")
 ALLOWED = re.compile(r"(?:laravel/(?:app|config|public|routes|resources/pi)/[A-Za-z0-9_./-]+|laravel/bootstrap/app\.php|laravel/composer\.(?:json|lock)|scripts/pi-raster-(?:grid|cell-ocr)\.py)\Z")
 MAX_FILE = 4 * 1024 * 1024
+SUCCESSOR_ADAPTERS = frozenset("laravel/scripts/" + x for x in (
+    "pi-pdf-native-grid-candidate.py", "pi-pdf-native-text-index.py",
+    "pi-pdf-window.py", "pi-unified-pdf.py"))
 
 
 def require(condition, code):
@@ -95,14 +98,14 @@ def git(root, *args):
                                    env=env, timeout=20, stderr=subprocess.DEVNULL)
 
 
-def validate_entries(scope):
+def validate_entries(scope, successor=False):
     entries = scope["entries"]
     require(isinstance(entries, list) and 1 <= len(entries) <= 200, "SCOPE_LIMIT_HOLD")
     require(scope["counts"]["total"] == len(entries), "SCOPE_COUNT_HOLD")
     names = set()
     for e in entries:
         p = e["path"]
-        require(valid_relative(p) and p.lower() not in names, "SCOPE_PATH_HOLD")
+        require((valid_relative(p) or (successor and p in SUCCESSOR_ADAPTERS)) and p.lower() not in names, "SCOPE_PATH_HOLD")
         names.add(p.lower())
         require(HEX40.fullmatch(e["target_git_blob"]) is not None
                 and (e["baseline_git_blob"] is None or HEX40.fullmatch(e["baseline_git_blob"]) is not None)
@@ -140,14 +143,16 @@ def classify(e, actual, candidate, security_expected):
     return "LOCAL_DRIFT_HOLD"
 
 
-def inspect_candidate(repo, expected_head):
+def inspect_candidate(repo, expected_head, successor=False):
     require(HEX40.fullmatch(expected_head) is not None, "HEAD_PIN_HOLD")
     require(git(repo, "rev-parse", "HEAD").decode().strip() == expected_head, "HEAD_MISMATCH_HOLD")
     raw = read_safe(repo, MATRIX)
     require(raw is not None and variants(raw) & {git(repo, "rev-parse", "HEAD:" + MATRIX).decode().strip()},
             "MATRIX_PIN_HOLD")
-    scope = json.loads(raw)["owner_package_source_scope"]
-    entries = validate_entries(scope)
+    matrix = json.loads(raw)
+    scope = (matrix["latest_unified_pdf_receipts"]["sparse_selected_archive"]["owner_census"]["hosted_rehearsal_scope"]
+             if successor else matrix["owner_package_source_scope"])
+    entries = validate_entries(scope, successor)
     pins = {}
     for e in entries:
         name = e["path"]
@@ -200,14 +205,14 @@ def observe(repo, head, root=None):
                    "worker_binding_acl_rights_dr": "NOT_ASSESSED"}, 3 if hold else 0
 
 
-def rehearsal(repo, head):
+def rehearsal(repo, head, successor=False):
     require(os.environ.get("GITHUB_ACTIONS") == "true"
             and os.environ.get("RUNNER_TEMP"), "HOSTED_REHEARSAL_ONLY_HOLD")
     tmp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     require(tmp.is_dir() and tmp != repo and tmp not in repo.parents and repo not in tmp.parents,
             "HOSTED_REHEARSAL_ROOT_HOLD")
     require(checked_path(tmp) is not None, "HOSTED_REHEARSAL_ROOT_HOLD")
-    scope, entries, pins = inspect_candidate(repo, head)
+    scope, entries, pins = inspect_candidate(repo, head, successor)
     security = {"laravel/composer.json", "laravel/composer.lock"}
     # Resolve exact Git baseline bytes; never synthesize missing historical source.
     # Composer security entries are observed only, not part of the write plan.
@@ -466,12 +471,12 @@ raise RuntimeError('INJECTED_EXIT_NOT_REACHED')
     }
 
 
-def export_package(repo, head, destination):
+def export_package(repo, head, destination, successor=False):
     """Export exact source bytes, no owner access. Composer entries are
     verification-only. The manifest is a derived transport receipt, not
     deployment authorization or a second canonical scope.
     """
-    scope, entries, pins = inspect_candidate(repo, head)
+    scope, entries, pins = inspect_candidate(repo, head, successor)
     dest = Path(destination)
     require(dest.is_absolute() and dest.suffix.lower() == ".zip"
             and checked_path(dest.parent) is not None and dest.parent.is_dir()
@@ -561,6 +566,8 @@ def main():
     p.add_argument("--owner-root", type=Path, help="Absolute existing directory containing laravel and scripts")
     p.add_argument("--self-test", action="store_true")
     p.add_argument("--export-package", type=Path, help="Explicit new ZIP outside candidate checkout; no owner access")
+    p.add_argument("--successor-hosted", action="store_true",
+                   help="Use pinned successor scope only for disposable hosted rehearsal/export")
     p.add_argument("--hosted-rehearsal", action="store_true",
                    help="Exact source staging and rollback in disposable hosted CI only")
     args = p.parse_args()
@@ -570,12 +577,15 @@ def main():
     try:
         require(args.expected_head is not None, "HEAD_PIN_REQUIRED")
         repo = Path(__file__).resolve().parent.parent
+        if args.successor_hosted:
+            require(os.environ.get("GITHUB_ACTIONS") == "true" and args.owner_root is None
+                    and (args.hosted_rehearsal or args.export_package), "SUCCESSOR_HOSTED_ONLY_HOLD")
         if args.export_package:
             require(args.owner_root is None and not args.hosted_rehearsal, "EXPORT_OWNER_SCOPE_FORBIDDEN")
-            result, code = export_package(repo, args.expected_head, args.export_package), 0
+            result, code = export_package(repo, args.expected_head, args.export_package, args.successor_hosted), 0
         elif args.hosted_rehearsal:
             require(args.owner_root is None, "REHEARSAL_OWNER_ROOT_FORBIDDEN")
-            result, code = rehearsal(repo, args.expected_head), 0
+            result, code = rehearsal(repo, args.expected_head, args.successor_hosted), 0
         else:
             result, code = observe(repo, args.expected_head, args.owner_root)
         print(json.dumps(result, indent=2))

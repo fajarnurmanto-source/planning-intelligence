@@ -7543,7 +7543,213 @@
         "owner_root": "D:\\Research\\PlanningIntelligence",
         "owner_actual_parity": "NOT_OBSERVED",
         "deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
-        "limits": "Census from full Git trees against recorded cutover, not a deployment allowlist or claim of current owner files. Candidate source files and launcher helper separately reviewed; no .env, DB, account, storage, launcher entrypoint or Composer mutation. Historical blob matches are observations, not approval."
+        "limits": "Census from full Git trees against recorded cutover, not a deployment allowlist or claim of current owner files. Candidate source files and launcher helper separately reviewed; no .env, DB, account, storage, launcher entrypoint or Composer mutation. Historical blob matches are observations, not approval.",
+        "hosted_rehearsal_scope": {
+          "source_candidate": "bbf418dec028dded5d9f59baf79312fce53b3178",
+          "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+          "counts": {
+            "total": 27
+          },
+          "entries": [
+            {
+              "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "2bc4b6c5942a2d232cbf92c15266f93901263a56",
+              "target_git_blob": "4370753069024ce8628503bb392f018cbd0efa2c",
+              "target_bytes": 30834
+            },
+            {
+              "path": "laravel/app/Http/Controllers/Api/PlanningProgramCandidateController.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "0dee029e5ebe36a34f5d3831059d6b7009906503",
+              "target_git_blob": "d8a2e0a0d7ceb072908a818e724c07d41e21f9a7",
+              "target_bytes": 7393
+            },
+            {
+              "path": "laravel/app/Http/Controllers/Api/R106NativeAnnexController.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "11c2067cadf9e6116f130d8919b31f19a73e80f3",
+              "target_git_blob": "cffcddff95a948a75b4d123267cbbc53060e4fa3",
+              "target_bytes": 4923
+            },
+            {
+              "path": "laravel/app/Http/Controllers/Auth/SessionController.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "9fe55d8d1a4c683e287f929ec4eb39e41aea66d7",
+              "target_git_blob": "fe46cacffcb11138b8b9531c1ecd44b714fc68e7",
+              "target_bytes": 3203
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "6ff07f7bacf0b6035484dd47f8d987885ea0aaef",
+              "target_git_blob": "aa3ffb4eb484afba152e34b8865e4a4618dfd8a9",
+              "target_bytes": 164587
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "ca8ea868c93c97239392b2ad17172d38707c2703",
+              "target_git_blob": "d5ab06d9206984df956f161076b8cb2049bc0c18",
+              "target_bytes": 15551
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "616686bad49047d5abbd2dc987f045be8a34fe50",
+              "target_git_blob": "616686bad49047d5abbd2dc987f045be8a34fe50",
+              "target_bytes": 35426
+            },
+            {
+              "path": "laravel/app/Services/Pi/Discovery/PublicationIdentityHints.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "9cb1593e02674d8ec17f66ba8ac0b9d5904ad6c0",
+              "target_git_blob": "9c09f548539ff98db5ca01f4cfcba9a0ba04564d",
+              "target_bytes": 19462
+            },
+            {
+              "path": "laravel/composer.json",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+              "target_git_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+              "target_bytes": 2941
+            },
+            {
+              "path": "laravel/composer.lock",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "6a63e13021a0ae46aa70c8356e268cc819618a8f",
+              "target_git_blob": "6a63e13021a0ae46aa70c8356e268cc819618a8f",
+              "target_bytes": 349682
+            },
+            {
+              "path": "laravel/public/development-case-r85.html",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "c5b916a30e48c1f94c60747cae7bbdf88ffcb3aa",
+              "target_git_blob": "51b510178b5b9370774dff46132d18f02ec927d2",
+              "target_bytes": 23914
+            },
+            {
+              "path": "laravel/public/document-evidence-archive.js",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "555f2c32de4dfdc7d62b098c0c64f587c9fcb6c9",
+              "target_git_blob": "43858d4bbd72a03700307cd9f88e9aa2d113ef77",
+              "target_bytes": 31865
+            },
+            {
+              "path": "laravel/public/regulatory-sources-r70b.html",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "3006b88a77ec735686f012c4ea408997b663cae8",
+              "target_git_blob": "fcf5a356412b8ab13afc16dcb2ca185e93af4d35",
+              "target_bytes": 8434
+            },
+            {
+              "path": "laravel/routes/console.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "286c59e4e83d5f7e68d6c8e5ffbf1b1c86901290",
+              "target_git_blob": "3ecdc294c332152c4735a3390615eb763a759397",
+              "target_bytes": 21910
+            },
+            {
+              "path": "laravel/routes/web.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": "d3288d5ab79401516f4939120aaa1abf1ea61a46",
+              "target_git_blob": "c360e98749328e498979349e8780f33ef7dd131c",
+              "target_bytes": 14447
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/NativeGridCandidateContract.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "574980794a7da20a51959b5560767a1bd16172ad",
+              "target_bytes": 5882
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/UnifiedPdfEvidence.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "810dfa75ecdb1ed9bbde29a2245ff7d55aa4b4e7",
+              "target_bytes": 16921
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/UnifiedPdfJob.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "1a45f52cb51bfc160f7a2a9dfe19237040f52526",
+              "target_bytes": 56960
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/UnifiedPdfNativeTextIndex.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "1af2d39a4b900522e3d7dba6f996373d3564f179",
+              "target_bytes": 6717
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "d7bdbb58ea77d64dab8ae518fe0f1dbe63298038",
+              "target_bytes": 21222
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/UnifiedPdfWorker.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "afd5fb07e5fb1bd083a5a0d7bbd964ee8a0490bd",
+              "target_bytes": 12497
+            },
+            {
+              "path": "laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "a1c6e4b336efc80f432c5117717b00da35ff4dd6",
+              "target_bytes": 7627
+            },
+            {
+              "path": "laravel/public/unified-workspace-evidence.js",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "758d1711e50ede9e6e3a0059e61d9fa6af048f14",
+              "target_bytes": 7980
+            },
+            {
+              "path": "laravel/scripts/pi-pdf-native-grid-candidate.py",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "71cda4c808e41bd1233231f3b84b121e906599bd",
+              "target_bytes": 4654
+            },
+            {
+              "path": "laravel/scripts/pi-pdf-native-text-index.py",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "fbafef777eaafe1dbe7a1d05a249504d6c82cd3c",
+              "target_bytes": 2250
+            },
+            {
+              "path": "laravel/scripts/pi-pdf-window.py",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "301ddb1874d3791c1057757a06958c59771ec612",
+              "target_bytes": 1755
+            },
+            {
+              "path": "laravel/scripts/pi-unified-pdf.py",
+              "baseline_reference": "21b794454cb7959aff4cc77267fe6153be02ca41",
+              "baseline_git_blob": null,
+              "target_git_blob": "c84e6bff030516724b80c21e80dcbf4fdadc1915",
+              "target_bytes": 8037
+            }
+          ],
+          "security_owner_expected": {
+            "composer_json_sha256": "9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98",
+            "composer_lock_sha256": "0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4",
+            "framework": "13.44.1",
+            "state": "OWNER_REPORTED_PREVIOUS_ACCEPTANCE_RECHECK_REQUIRED"
+          },
+          "scope": "Recorded intake predecessor for isolated simulation only; current owner files unobserved; launcher helper explicitly excluded. Existing owner cutover scope untouched.",
+          "deployment": "NOT_AUTHORIZED"
+        }
       },
       "owner_acceptance": "OPEN",
       "numeric_admission": 0,

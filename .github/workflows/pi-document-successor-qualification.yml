@@ -1,0 +1,66 @@
+name: PI document successor and independent held-grid review
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-document-successor-qualification.yml'
+      - 'scripts/pi-held-native-grid-rule-review.py'
+      - 'scripts/pi-document-package-parity-readonly.py'
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rehearse exact successor against recorded predecessor, not owner
+        run: |
+          python scripts/pi-document-package-parity-readonly.py --self-test
+          python scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --successor-hosted --hosted-rehearsal > "$RUNNER_TEMP/successor-rehearsal.json"
+          cat "$RUNNER_TEMP/successor-rehearsal.json"
+          python scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --successor-hosted --export-package "$RUNNER_TEMP/pi-document-successor-candidate.zip" > "$RUNNER_TEMP/successor-export.json"
+          cat "$RUNNER_TEMP/successor-export.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pi-successor-candidate-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/successor-rehearsal.json
+            ${{ runner.temp }}/successor-export.json
+            ${{ runner.temp }}/pi-document-successor-candidate.zip
+          retention-days: 14
+  held-grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compare independent native PDF rules on exact public original
+        run: |
+          set -eu
+          python -m pip install 'pymupdf==1.26.7' 'pdfplumber==0.11.8'
+          curl -fsSL --retry 1 --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/renstra.pdf"
+          python laravel/scripts/pi-pdf-native-grid-candidate.py "$RUNNER_TEMP/renstra.pdf" 112 836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD "$RUNNER_TEMP/candidate.json"
+          python scripts/pi-held-native-grid-rule-review.py "$RUNNER_TEMP/renstra.pdf" "$RUNNER_TEMP/candidate.json" "$RUNNER_TEMP/rule-review.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pi-held-grid-independent-rule-review
+          path: ${{ runner.temp }}/rule-review.json
+          retention-days: 14
