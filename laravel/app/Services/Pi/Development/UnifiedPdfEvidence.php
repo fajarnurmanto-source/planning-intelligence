@@ -91,8 +91,16 @@ final class UnifiedPdfEvidence
 
     public function catalogue(string $id,array $d):array
     {
+        $lastTable=null;
+        return $this->catalogueSegment($id,$d,$lastTable);
+    }
+
+    /** Same derivation as the legacy catalogue, retaining only the prior table
+     * across a server-verified contiguous observation boundary. */
+    public function catalogueSegment(string $id,array $d,?array &$lastTable):array
+    {
         $sha=$d['source_sha256'];$physicalPages=$d['physical_pages'];
-            $records=[];$tables=[];$tableHolds=[];$lastTable=null;
+            $records=[];$tables=[];$tableHolds=[];
             $add=function(string $locator,string $text,string $kind,array $metadata)use(&$records,$id,$sha):void{
                 $records[]=['document_id'=>$id,'source_sha256'=>$sha,'locator'=>$locator,'text'=>$text,'kind'=>$kind,
                     'text_sha256'=>strtoupper(hash('sha256',$text)),'evidence_id'=>strtoupper(hash('sha256',$sha."\0".$locator)),
@@ -176,12 +184,18 @@ final class UnifiedPdfEvidence
      * establish year/role or amendment columns, never hard-coded document IDs. */
     public function domain(array $catalogue,int $version=2):array
     {
+        $context=[];
+        return $this->domainSegment($catalogue,$context,$version);
+    }
+
+    /** Context is derived from prior segments only; no client-supplied state. */
+    public function domainSegment(array $catalogue,array &$context,int $version=2):array
+    {
         (new DocumentEvidenceCatalogue)->search($catalogue,'integrity-check',1);
         if(!in_array($version,[1,2],true))throw new RuntimeException('PI_UNIFIED_DOMAIN_VERSION_UNSUPPORTED');
         $byTable=[];$planning=[];$fiscal=[];$scan=[];$nomenclature=[];
         foreach($catalogue['records'] as $r)
             if($r['kind']==='pdf_engine_table_row')$byTable[$r['metadata']['table_locator']][]=$r;
-        $context=[];
         $normalize=static fn($s)=>mb_strtolower(preg_replace('/\s+/u','',trim((string)$s)),'UTF-8');
         foreach($byTable as $rows){
             $chain=$rows[0]['metadata']['chain'];$columns=count($rows[0]['metadata']['cells']);
