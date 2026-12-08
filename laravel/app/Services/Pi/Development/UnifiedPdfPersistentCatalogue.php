@@ -99,6 +99,7 @@ final class UnifiedPdfPersistentCatalogue
                 $v=['schema'=>self::VERSION,'job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
                     'segment'=>$segment,'prior_manifest_sha256'=>$prior,'last_table'=>$last,'context'=>$context,
                     'fragments'=>$n,'fts_trigram'=>$fts,'db_bytes'=>filesize($file),'db_sha256'=>$this->digest($file),
+                    'coverage'=>array_diff_key($c['coverage'],array_flip(['tables','table_holds'])),
                     'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
                 $raw=$this->encode($v);
                 if(strlen($raw)>131072||file_put_contents($tmp.'/manifest.json',$raw,LOCK_EX)!==strlen($raw))$this->hold();
@@ -114,6 +115,60 @@ final class UnifiedPdfPersistentCatalogue
         }
         return ['indexed_pages'=>$done,'new_segments'=>0];
     }
+    /** A legacy index without stored coverage remains usable for search,
+     * but export must use the existing on-demand path until rebuilt. */
+    public function canExport(string $root,string $job,array $snapshot):bool
+    {
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);
+        foreach($snapshot['segments'] as $segment){
+            $cached=$this->verify($dir,$snapshot,$segment,$prior);
+            if($cached===null)return false;
+            [$v,$prior]=$cached;
+            if(!is_array($v['coverage']??null))return false;
+        }
+        return true;
+    }
+
+    /** Read immutable stored fragments/candidates, preserving their order. */
+    public function exportSegments(string $root,string $job,array $snapshot):\Generator
+    {
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);
+        foreach($snapshot['segments'] as $segment){
+            $cached=$this->verify($dir,$snapshot,$segment,$prior);
+            if($cached===null)$this->hold();
+            [$v,$prior,$file]=$cached;
+            if(!is_array($v['coverage']??null))$this->hold();
+            $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
+            $records=[];$tables=[];$holds=[];
+            $domain=['planning'=>[],'fiscal'=>[],'performance'=>[],'nomenclature'=>[]];
+            $q=$db->query('SELECT payload FROM fragments ORDER BY seq');
+            while(($raw=$q->fetchColumn())!==false){
+                if(count($records)>=25000)$this->hold();
+                $records[]=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+            }
+            if(count($records)!==$v['fragments'])$this->hold();
+            $q=$db->query('SELECT kind,payload FROM candidates ORDER BY seq');
+            while($row=$q->fetch(PDO::FETCH_ASSOC)){
+                $r=json_decode($row['payload'],true,96,JSON_THROW_ON_ERROR);
+                if($row['kind']==='TABLE')$tables[]=$r;
+                elseif($row['kind']==='TABLE_HOLD')$holds[]=$r;
+                elseif(isset($domain[$row['kind']]))$domain[$row['kind']][]=$r;
+                else $this->hold();
+            }
+            unset($q,$db);
+            $coverage=$v['coverage']+['tables'=>$tables];
+            if($holds)$coverage['table_holds']=$holds;
+            $catalogue=['schema'=>'PI_DOCUMENT_EVIDENCE_CATALOGUE_V1','document_id'=>$snapshot['document_id'],
+                'source_sha256'=>$snapshot['source_sha256'],'format'=>'pdf','fragment_count'=>count($records),
+                'coverage'=>$coverage,'source_rights'=>'NOT_ASSESSED','semantic_verification'=>'NOT_PERFORMED',
+                'numeric_admission'=>0,'production_admission'=>'DENIED','records'=>$records];
+            (new DocumentEvidenceCatalogue)->search($catalogue,'integrity-check',1);
+            yield ['segment'=>$segment,'catalogue'=>$catalogue,
+                'domain'=>$domain+['numeric_admission'=>0,'production_admission'=>'DENIED']];
+            unset($records,$tables,$holds,$domain,$catalogue);
+        }
+    }
+
     /** Read a complete pinned prefix only. A missing index falls back to
      * existing derivation; inconsistent retained bytes must fail closed. */
     public function search(string $root,string $job,array $snapshot,string $query,int $limit):?array
