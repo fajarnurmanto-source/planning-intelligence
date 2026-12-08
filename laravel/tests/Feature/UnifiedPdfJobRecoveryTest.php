@@ -346,6 +346,16 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 self::assertSame($legacy['records'],$indexed['records']);
                 self::assertSame($legacy['match_count'],$indexed['match_count']);
             }
+            $cache=new \App\Services\Pi\Development\UnifiedPdfPersistentCatalogue;
+            self::assertTrue($cache->canExport($root,$id,$snapshot));
+            putenv('PI_PERSISTENT_CATALOGUE=false');
+            $legacy=iterator_to_array($job->streamCatalogueSnapshot($root,$id,$snapshot),false);
+            putenv('PI_PERSISTENT_CATALOGUE=true');
+            self::assertSame($legacy,iterator_to_array($job->streamCatalogueSnapshot($root,$id,$snapshot),false));
+            $probe=new \PDO('sqlite::memory:');
+            try{$probe->exec("CREATE VIRTUAL TABLE probe USING fts5(text,tokenize='trigram case_sensitive 1')");$trigram=true;}
+            catch(\PDOException){$trigram=false;}
+            if($trigram)self::assertSame(2,$job->searchCatalogueSnapshot($root,$id,$snapshot,'hidup',5)['fts_segments']);
             file_put_contents($dir.'/catalogue-v1-2/index.sqlite',' ',FILE_APPEND);
             $this->expectExceptionMessage('PI_PERSISTENT_CATALOGUE_HOLD');
             $job->searchCatalogueSnapshot($root,$id,$snapshot,'hidup',5);
