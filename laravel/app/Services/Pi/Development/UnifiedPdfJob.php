@@ -161,15 +161,12 @@ final class UnifiedPdfJob
         return $raw;
     }
 
-    /** Stream a server-created snapshot; a missing terminal receipt means
-     * incomplete export. Existing observation bytes are not rewritten. */
-    public function streamStructuralSnapshot(string $root,string $job,array $snapshot):\Generator
+    /** Read one pinned batch at a time; all consumers share the same guard. */
+    private function pinnedStructuralBatches(string $root,string $job,array $snapshot):\Generator
     {
         [$dir,$m,$source]=$this->inputs($root,$job);
         if(($snapshot['job_id']??null)!==$job||($snapshot['source_sha256']??null)!==$m['source_sha256'])
             throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_SCOPE');
-        $header=$this->encode($snapshot)."\n";
-        $digest=hash_init('sha256');hash_update($digest,$header);yield $header;
         $done=0;
         foreach($snapshot['segments'] as $segment){
             $start=$segment['start'];
@@ -177,24 +174,95 @@ final class UnifiedPdfJob
             $raw=$this->checkpointBytes($dir.'/batch-'.$start.'.json');
             if(strlen($raw)!==$segment['bytes']||!hash_equals($segment['sha256'],strtoupper(hash('sha256',$raw))))
                 throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
-            $batch=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+            $batch=json_decode($raw,true,96,JSON_THROW_ON_ERROR);unset($raw);
             $done=$this->batchEnd($batch,$m,$start);
             if($done!==$segment['end'])throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
+            yield [$segment,$batch];
+            unset($batch);
+        }
+        if($done!==$snapshot['completed_pages']||strtoupper(hash_file('sha256',$source))!==$m['source_sha256'])
+            throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
+    }
+
+    /** Stream a server-created snapshot; a missing terminal receipt means
+     * incomplete export. Existing observation bytes are not rewritten. */
+    public function streamStructuralSnapshot(string $root,string $job,array $snapshot):\Generator
+    {
+        $header=$this->encode($snapshot)."\n";
+        $digest=hash_init('sha256');hash_update($digest,$header);yield $header;
+        foreach($this->pinnedStructuralBatches($root,$job,$snapshot) as [$segment,$batch]){
             foreach($batch['pages'] as $page){
                 $line=$this->encode(['kind'=>'PAGE','observation'=>$page])."\n";
                 hash_update($digest,$line);yield $line;
             }
-            $line=$this->encode(['kind'=>'SEGMENT_END','start'=>$start,'end'=>$done,
+            $line=$this->encode(['kind'=>'SEGMENT_END','start'=>$segment['start'],'end'=>$segment['end'],
                 'checkpoint_sha256'=>$segment['sha256'],'engine_versions'=>$batch['engines'],
                 'resource_advisories'=>$batch['resource_advisories']])."\n";
             hash_update($digest,$line);yield $line;
-            unset($batch,$raw);
+            unset($batch);
         }
-        if($done!==$snapshot['completed_pages']||strtoupper(hash_file('sha256',$source))!==$m['source_sha256'])
-            throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
-        yield $this->encode(['schema'=>'PI_STRUCTURAL_OBSERVATION_STREAM_END_V1','completed_pages'=>$done,
+        yield $this->encode(['schema'=>'PI_STRUCTURAL_OBSERVATION_STREAM_END_V1','completed_pages'=>$snapshot['completed_pages'],
             'stream_sha256'=>strtoupper(hash_final($digest)),'hash_basis'=>'ALL_PRECEDING_UTF8_LINES_INCLUDING_LF'])."\n";
     }
+
+    /** Derive catalogue fragments and domain candidates on demand, using
+     * the identical legacy rules and bounded prior-table state. */
+    public function catalogueSegments(string $root,string $job,array $snapshot):\Generator
+    {
+        $engine=new UnifiedPdfEvidence;$lastTable=null;$context=[];
+        foreach($this->pinnedStructuralBatches($root,$job,$snapshot) as [$segment,$batch]){
+            $catalogue=$engine->catalogueSegment($snapshot['document_id'],$batch,$lastTable);
+            $domain=$engine->domainSegment($catalogue,$context,2);
+            // A chain can continue only from the last observed table on the
+            // preceding page. No earlier chain can become active again.
+            $chain=$lastTable['chain']??null;
+            $context=$chain!==null&&isset($context[$chain])?[$chain=>$context[$chain]]:[];
+            yield ['segment'=>$segment,'catalogue'=>$catalogue,'domain'=>$domain];
+            unset($batch,$catalogue,$domain);
+        }
+    }
+
+    public function streamCatalogueSnapshot(string $root,string $job,array $snapshot):\Generator
+    {
+        $header=$this->encode(['schema'=>'PI_SEGMENTED_CATALOGUE_STREAM_V1','snapshot'=>$snapshot,
+            'domain_version'=>2,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'])."\n";
+        $digest=hash_init('sha256');hash_update($digest,$header);yield $header;
+        $counts=['fragments'=>0,'tables'=>0,'table_holds'=>0,'planning'=>0,'fiscal'=>0,'performance'=>0,'nomenclature'=>0];
+        foreach($this->catalogueSegments($root,$job,$snapshot) as $part){
+            $segment=$part['segment'];$c=$part['catalogue'];$d=$part['domain'];
+            $rows=(function()use($segment,$c,$d,&$counts):\Generator{
+                yield ['kind'=>'SEGMENT','segment'=>$segment,'coverage'=>array_diff_key($c['coverage'],array_flip(['tables','table_holds']))];
+                foreach($c['records'] as $r){$counts['fragments']++;yield ['kind'=>'FRAGMENT','record'=>$r];}
+                foreach($c['coverage']['tables'] as $t){$counts['tables']++;yield ['kind'=>'TABLE','table'=>$t];}
+                foreach($c['coverage']['table_holds']??[] as $h){$counts['table_holds']++;yield ['kind'=>'TABLE_HOLD','hold'=>$h];}
+                foreach(['planning','fiscal','performance','nomenclature'] as $k)
+                    foreach($d[$k] as $r){$counts[$k]++;yield ['kind'=>'DOMAIN_CANDIDATE','domain'=>$k,'record'=>$r];}
+            })();
+            foreach($rows as $row){$line=$this->encode($row)."\n";hash_update($digest,$line);yield $line;}
+            unset($rows,$part,$c,$d);
+        }
+        yield $this->encode(['schema'=>'PI_SEGMENTED_CATALOGUE_STREAM_END_V1','completed_pages'=>$snapshot['completed_pages'],
+            'counts'=>$counts,'stream_sha256'=>strtoupper(hash_final($digest)),
+            'hash_basis'=>'ALL_PRECEDING_UTF8_LINES_INCLUDING_LF','numeric_admission'=>0,'production_admission'=>'DENIED'])."\n";
+    }
+
+    /** Literal search on verified prefix, no entire-document catalogue in RAM. */
+    public function searchCatalogueSnapshot(string $root,string $job,array $snapshot,string $query,int $limit=25):array
+    {
+        $matches=[];$count=0;$fragments=0;$search=new DocumentEvidenceCatalogue;
+        foreach($this->catalogueSegments($root,$job,$snapshot) as $part){
+            $c=$part['catalogue'];$r=$search->search($c,$query,$limit);
+            $count+=$r['match_count'];$fragments+=$c['fragment_count'];
+            foreach($r['records'] as $record)if(count($matches)<$limit)$matches[]=$record;
+            unset($part,$c,$r);
+        }
+        return ['schema'=>'PI_SEGMENTED_CATALOGUE_SEARCH_V1','job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
+            'completed_pages'=>$snapshot['completed_pages'],'physical_pages'=>$snapshot['physical_pages'],
+            'complete_document_scope'=>$snapshot['complete_document_scope'],'fragment_count'=>$fragments,
+            'match_count'=>$count,'returned_count'=>count($matches),'records'=>$matches,
+            'method'=>'LITERAL_ALL_TERMS','coverage'=>'COMMITTED_PREFIX_CANDIDATES_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     /** Inventory is a lightweight progress observation, not archive admission.
      * Original bytes and all observations are verified on actual resume. */
     public function inventory(string $root):array
