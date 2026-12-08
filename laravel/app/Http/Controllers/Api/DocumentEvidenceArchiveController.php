@@ -231,6 +231,28 @@ final class DocumentEvidenceArchiveController extends Controller
         }
     }
 
+    public function persistentDomainCandidates(Request $r,string $job)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
+        $v=$r->validate(['domain'=>['required','in:planning,fiscal,performance,nomenclature'],
+            'offset'=>['sometimes','integer','min:0','max:10000000'],'limit'=>['sometimes','integer','min:1','max:100'],
+            'snapshot_sha256'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D/']]);
+        try{
+            if(!\App\Services\Pi\Development\UnifiedPdfPersistentCatalogue::enabled())
+                throw new \RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
+            $root=$this->root($r);$service=new \App\Services\Pi\Development\UnifiedPdfJob;
+            $snapshot=$service->structuralSnapshot($root,$job);
+            $result=(new \App\Services\Pi\Development\UnifiedPdfPersistentCatalogue)->domainCandidates(
+                $root,$job,$snapshot,$v['domain'],(int)($v['offset']??0),(int)($v['limit']??25));
+            if($result===null||isset($v['snapshot_sha256'])&&$v['snapshot_sha256']!==$result['snapshot_sha256'])
+                return response()->json(['code'=>'PERSISTENT_DOMAIN_PREFIX_NOT_READY_OR_CHANGED'],409)->header('Cache-Control','private, no-store');
+            return response()->json($result)->header('Cache-Control','private, no-store');
+        }catch(Throwable $e){
+            report($e);return response()->json(['code'=>'PERSISTENT_DOMAIN_UNAVAILABLE_OR_INTEGRITY_HOLD',
+                'numeric_admission'=>0,'production_admission'=>'DENIED'],409)->header('Cache-Control','private, no-store');
+        }
+    }
+
     public function pdfJob(Request $r,DocumentEvidenceReplay $s,string $job)
     {
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
