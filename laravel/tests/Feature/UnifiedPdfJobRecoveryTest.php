@@ -405,6 +405,54 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }
     }
 
+
+    public function test_independent_segmented_archive_reopens_and_restores_without_live_job():void
+    {
+        [$root,$source,$sha]=$this->fixture(1);$job=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;
+        $flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_PERSISTENT_CATALOGUE=true');
+            $reserve=static function(int $bytes):void{};
+            $id=$job->start($root,$source,'QA-INDEPENDENT-ARCHIVE',$sha,1,$reserve)['job_id'];
+            $dir=$root.'/.pdf-job-'.$id;
+            file_put_contents($dir.'/batch-1.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                'source_sha256'=>$sha,'physical_pages'=>1,'selected_pages'=>[1],
+                'pages'=>[['page'=>1,'engine'=>'mineru','blocks'=>[['kind'=>'text','text'=>'Independent archive proof']]]],
+                'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            $job->advancePersistentCatalogue($root,$id,$reserve);
+            $publication=$job->publishSegmentedCandidate($root,$id,$reserve);
+            try{$job->publishIndependentArchive($root,$id,static function(int $bytes):void{throw new RuntimeException('TEST_INDEPENDENT_QUOTA');});self::fail('Quota refusal ignored');}
+            catch(RuntimeException $e){self::assertSame('TEST_INDEPENDENT_QUOTA',$e->getMessage());}
+            self::assertSame([],glob($root.'/.segmented-archive-*'));
+            self::assertSame([],glob($root.'/.segmented-stage-*'));
+            $r=$reader->withArchiveCapacity($root,100*1024*1024,80,0,fn($reserve)=>$job->publishIndependentArchive($root,$id,$reserve));
+            $archive=$r['archive_id'];
+            self::assertSame($publication['catalogue_receipt'],$r['catalogue_receipt']);
+            self::assertSame('EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH',$r['replay_state']);
+            self::assertSame($archive,$job->publishIndependentArchive($root,$id,$reserve)['archive_id']);
+            self::assertFileDoesNotExist($dir.'/complete.json');
+            self::assertTrue(rename($dir,$root.'/.retained-test-job'));
+            $reopened=$job->inspectIndependentArchive($root,$archive,true);
+            self::assertSame($r['catalogue_receipt'],$reopened['catalogue_receipt']);
+            $backup=dirname($root).'/independent-test-backup';
+            $restore=dirname($root).'/independent-test-restore';
+            self::assertTrue(mkdir($backup,0700));self::assertTrue(mkdir($restore,0700));
+            $b=$reader->withArchiveCapacity($backup,100*1024*1024,80,0,fn($reserve)=>$job->copyIndependentArchive($root,$backup,$archive,$reserve));
+            self::assertSame($archive,$b['archive_id']);
+            $copy=$reader->withArchiveCapacity($restore,100*1024*1024,80,0,fn($reserve)=>$job->copyIndependentArchive($backup,$restore,$archive,$reserve));
+            self::assertSame($archive,$copy['archive_id']);
+            self::assertSame($reopened,$job->inspectIndependentArchive($restore,$archive,true));
+            $backing=$restore.'/.segmented-archive-'.$archive.'/.pdf-job-'.$id.'/batch-1.json';
+            file_put_contents($backing,' ',FILE_APPEND);
+            try{$job->inspectIndependentArchive($restore,$archive,true);self::fail('Changed checkpoint accepted');}
+            catch(RuntimeException $e){self::assertStringStartsWith('PI_',$e->getMessage());}
+            self::assertSame($reopened,$job->inspectIndependentArchive($root,$archive,true));
+            self::assertSame($reopened,$job->inspectIndependentArchive($backup,$archive,true));
+        }finally{
+            $flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);
+        }
+    }
+
     public function test_persistent_catalogue_indexes_only_new_segments_and_rejects_drift():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;

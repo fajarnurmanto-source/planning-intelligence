@@ -369,6 +369,134 @@ final class UnifiedPdfJob
             'replay_state'=>$replay?'EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH':'BACKING_PINS_VERIFIED'];
     }
 
+
+    /** Independent, private archive candidate. Existing bundle IDs and job
+     * completion semantics are deliberately unchanged until route integration. */
+    private function independentArchivePath(string $root,string $id):string
+    {
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$id)||is_link($root)||!is_dir($root)||($real=realpath($root))===false)
+            throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PATH_HOLD');
+        $path=$real.'/.segmented-archive-'.$id;
+        if(is_link($path)||(file_exists($path)&&!is_dir($path)))
+            throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PATH_HOLD');
+        return $path;
+    }
+
+    /** The allowlist is derived from verified scope, never an external path list. */
+    private function independentArchiveManifest(string $root,string $job,array $publication):array
+    {
+        [$dir,$m,$source]=$this->inputs($root,$job);
+        $files=[];
+        $pin=function(string $name,string $sha,?int $bytes=null)use($dir,&$files):void{
+            $p=$dir.'/'.$name;
+            clearstatcache(true,$p);
+            $size=is_file($p)&&!is_link($p)?filesize($p):false;
+            if(!is_int($size)||$size<1||($bytes!==null&&$size!==$bytes)
+                ||!hash_equals($sha,strtoupper((string)hash_file('sha256',$p))))
+                throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+            $files[$name]=['bytes'=>$size,'sha256'=>$sha];
+        };
+        $pin('job.json',strtoupper(hash('sha256',$this->checkpointBytes($dir.'/job.json'))));
+        $pin('source.pdf',$m['source_sha256']);
+        $pin('segmented-publication-v1.json',$publication['publication_sha256']);
+        foreach($publication['snapshot']['segments'] as $s)
+            $pin('batch-'.$s['start'].'.json',$s['sha256'],$s['bytes']);
+        foreach($publication['index_pins'] as $s){
+            $prefix='catalogue-v1-'.$s['start'];
+            if(is_link($dir.'/'.$prefix)||!is_dir($dir.'/'.$prefix))
+                throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+            $pin($prefix.'/manifest.json',$s['manifest_sha256']);
+            $pin($prefix.'/index.sqlite',$s['db_sha256'],$s['db_bytes']);
+        }
+        return ['schema'=>'PI_INDEPENDENT_SEGMENTED_ARCHIVE_CANDIDATE_V1','job_id'=>$job,
+            'document_id'=>$m['document_id'],'source_sha256'=>$m['source_sha256'],'physical_pages'=>$m['physical_pages'],
+            'publication_sha256'=>$publication['publication_sha256'],'catalogue_receipt'=>$publication['catalogue_receipt'],
+            'files'=>$files,'state'=>'INDEPENDENT_CANDIDATE_NOT_LEGACY_BUNDLE','minimum_retention_days'=>365,
+            'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    private function inspectIndependentDirectory(string $dir,string $id,bool $replay):array
+    {
+        if(is_link($dir)||!is_dir($dir))throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PATH_HOLD');
+        $raw=$this->checkpointBytes($dir.'/bundle.json');
+        if(!hash_equals($id,strtoupper(hash('sha256',$raw))))throw new RuntimeException('PI_SEGMENTED_ARCHIVE_HASH_HOLD');
+        $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+        $job=$b['job_id']??'';
+        if(!is_string($job)||!preg_match('/\A[A-F0-9]{64}\z/D',$job))
+            throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PATH_HOLD');
+        $p=$this->inspectSegmentedCandidate($dir,$job,$replay);
+        if($b!==$this->independentArchiveManifest($dir,$job,$p))
+            throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+        return $b+['archive_id'=>$id,'replay_state'=>$p['replay_state']];
+    }
+
+    public function inspectIndependentArchive(string $root,string $id,bool $replay=false):array
+    {
+        return $this->inspectIndependentDirectory($this->independentArchivePath($root,$id),$id,$replay);
+    }
+
+    /** Caller holds destination capacity lock (and source job lock for initial
+     * publication). Copy only pinned backing objects, then verify independently
+     * before atomic visibility. No legacy completion marker or original rewrite. */
+    private function stageIndependentArchive(string $sourceRoot,string $destinationRoot,array $b,callable $reserve):array
+    {
+        $raw=$this->encode($b);$id=strtoupper(hash('sha256',$raw));
+        $target=$this->independentArchivePath($destinationRoot,$id);
+        if(is_dir($target))return $this->inspectIndependentDirectory($target,$id,true);
+        $source=$this->dir($sourceRoot,$b['job_id']);
+        $reserve(strlen($raw)+array_sum(array_column($b['files'],'bytes')));
+        $stage=dirname($target).'/.segmented-stage-'.bin2hex(random_bytes(16));
+        if(!mkdir($stage,0700))throw new RuntimeException('PI_SEGMENTED_ARCHIVE_STAGE_HOLD');
+        $jobDir=$this->dir($stage,$b['job_id']);
+        try{
+            if(!mkdir($jobDir,0700))throw new RuntimeException('PI_SEGMENTED_ARCHIVE_STAGE_HOLD');
+            foreach($b['files'] as $name=>$pin){
+                $src=$source.'/'.$name;$dst=$jobDir.'/'.$name;
+                if(is_link(dirname($src))||is_link($src)||!is_file($src))
+                    throw new RuntimeException('PI_SEGMENTED_ARCHIVE_COPY_HOLD');
+                if(!is_dir(dirname($dst))&&!mkdir(dirname($dst),0700))
+                    throw new RuntimeException('PI_SEGMENTED_ARCHIVE_STAGE_HOLD');
+                $in=fopen($src,'rb');$out=fopen($dst,'xb');
+                try{
+                    if(!$in||!$out||stream_copy_to_stream($in,$out,$pin['bytes']+1)!==$pin['bytes']
+                        ||!fflush($out)||(function_exists('fsync')&&!fsync($out)))
+                        throw new RuntimeException('PI_SEGMENTED_ARCHIVE_COPY_HOLD');
+                }finally{if(is_resource($in))fclose($in);if(is_resource($out))fclose($out);}
+                if(DIRECTORY_SEPARATOR!=='\\')chmod($dst,0600);
+                if(!hash_equals($pin['sha256'],strtoupper((string)hash_file('sha256',$dst))))
+                    throw new RuntimeException('PI_SEGMENTED_ARCHIVE_COPY_HOLD');
+            }
+            $this->write($stage,'bundle.json',$b,static function(int $bytes):void{});
+            $result=$this->inspectIndependentDirectory($stage,$id,true);
+            if(!rename($stage,$target))throw new RuntimeException('PI_SEGMENTED_ARCHIVE_COMMIT_HOLD');
+            return $result;
+        }finally{
+            // Only remove our own unpublished stage; never remove source or a
+            // previously published archive. Failed cleanup remains capacity-visible.
+            if(is_dir($stage)&&!is_link($stage)){
+                foreach(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($stage,\FilesystemIterator::SKIP_DOTS),\RecursiveIteratorIterator::CHILD_FIRST) as $e){
+                    if($e->isDir()&&!$e->isLink())rmdir($e->getPathname());else unlink($e->getPathname());
+                }
+                rmdir($stage);
+            }
+        }
+    }
+
+    public function publishIndependentArchive(string $root,string $job,callable $reserve):array
+    {
+        $p=$this->inspectSegmentedCandidate($root,$job,true);
+        return $this->stageIndependentArchive($root,$root,$this->independentArchiveManifest($root,$job,$p),$reserve);
+    }
+
+    /** Restore or backup a verified independent candidate without live job files. */
+    public function copyIndependentArchive(string $sourceRoot,string $destinationRoot,string $id,callable $reserve):array
+    {
+        $src=$this->independentArchivePath($sourceRoot,$id);
+        $b=$this->inspectIndependentDirectory($src,$id,true);
+        unset($b['archive_id'],$b['replay_state']);
+        return $this->stageIndependentArchive($src,$destinationRoot,$b,$reserve);
+    }
+
     /** Literal search on verified prefix, no entire-document catalogue in RAM. */
     public function searchCatalogueSnapshot(string $root,string $job,array $snapshot,string $query,int $limit=25):array
     {
