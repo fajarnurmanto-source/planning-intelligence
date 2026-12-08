@@ -1,0 +1,152 @@
+<?php
+declare(strict_types=1);
+namespace App\Services\Pi\Development;
+
+use PDO;
+use RuntimeException;
+
+/** Rebuildable, immutable SQLite segment indexes inside the existing private
+ * PDF job. Original checkpoint bytes remain the evidence authority.
+ * No server, WAL, new application database or semantic admission. */
+final class UnifiedPdfPersistentCatalogue
+{
+    private const VERSION='PI_PERSISTENT_CATALOGUE_V1';
+    private const MAX_DB=64*1024*1024;
+    public static function enabled():bool{return getenv('PI_PERSISTENT_CATALOGUE')==='true';}
+    private function hold():never{throw new RuntimeException('PI_PERSISTENT_CATALOGUE_HOLD');}
+    private function encode(array $a):string{return json_encode($a,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION);}
+    private function digest(string $path):string{return strtoupper(hash_file('sha256',$path));}
+    private function directory(string $root,string $job):string
+    {
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$job))$this->hold();
+        $dir=$root.'/.pdf-job-'.$job;
+        if(!is_dir($dir)||is_link($dir))$this->hold();
+        return $dir;
+    }
+    private function connect(string $file):PDO
+    {
+        $db=new PDO('sqlite:'.$file,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+        $db->exec('PRAGMA trusted_schema=OFF');
+        return $db;
+    }
+    private function segmentPath(string $dir,array $segment):string
+    {
+        return $dir.'/catalogue-v1-'.$segment['start'];
+    }
+    private function verify(string $dir,array $snapshot,array $segment,string $prior):?array
+    {
+        $p=$this->segmentPath($dir,$segment);
+        if(!file_exists($p)&&!is_link($p))return null;
+        if(is_link($p)||!is_dir($p))$this->hold();
+        $m=$p.'/manifest.json';$db=$p.'/index.sqlite';
+        if(is_link($m)||is_link($db)||!is_file($m)||!is_file($db)||filesize($m)>131072||filesize($db)>self::MAX_DB)$this->hold();
+        $v=json_decode(file_get_contents($m),true,64,JSON_THROW_ON_ERROR);
+        if(($v['schema']??null)!==self::VERSION||($v['job_id']??null)!==$snapshot['job_id']
+            ||($v['source_sha256']??null)!==$snapshot['source_sha256']||($v['segment']??null)!==$segment
+            ||($v['prior_manifest_sha256']??null)!==$prior||($v['db_bytes']??null)!==filesize($db)
+            ||($v['db_sha256']??null)!==$this->digest($db)
+            ||!is_int($v['fragments']??null)||$v['fragments']<0
+            ||!is_array($v['context']??null)||!array_key_exists('last_table',$v)
+            ||!is_bool($v['fts_trigram']??null))$this->hold();
+        return [$v,$this->digest($m),$db];
+    }
+    /** Caller holds existing per-job worker lock and tenant capacity lock.
+     * At most one missing segment is derived and atomically published. */
+    public function advance(string $root,string $job,array $snapshot,callable $derive,callable $reserve):array
+    {
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$last=null;$context=[];$done=0;
+        foreach($snapshot['segments'] as $segment){
+            $cached=$this->verify($dir,$snapshot,$segment,$prior);
+            if($cached!==null){
+                [$v,$prior]=$cached;$last=$v['last_table'];$context=$v['context'];$done=$segment['end'];continue;
+            }
+            $part=$derive($segment,$last,$context);
+            $c=$part['catalogue'];$d=$part['domain'];
+            $tmp=$dir.'/.catalogue-stage-'.bin2hex(random_bytes(12));
+            // Reserve a bounded SQLite file plus its rollback journal before writes.
+            $reserve(2*self::MAX_DB+131072);
+            if(!mkdir($tmp,0700))$this->hold();
+            try{
+                $file=$tmp.'/index.sqlite';$db=$this->connect($file);
+                $db->exec('PRAGMA journal_mode=DELETE');
+                $db->exec('PRAGMA page_size=4096');
+                $db->exec('PRAGMA max_page_count=16384');
+                $db->exec('CREATE TABLE fragments (seq INTEGER PRIMARY KEY, locator TEXT NOT NULL UNIQUE, folded TEXT NOT NULL, payload TEXT NOT NULL)');
+                $db->exec('CREATE TABLE candidates (seq INTEGER PRIMARY KEY, kind TEXT NOT NULL, payload TEXT NOT NULL)');
+                $fts=false;
+                try{$db->exec("CREATE VIRTUAL TABLE fragment_fts USING fts5(folded, tokenize='trigram case_sensitive 1')");$fts=true;}catch(\PDOException){}
+                $db->beginTransaction();
+                $insert=$db->prepare('INSERT INTO fragments(seq,locator,folded,payload) VALUES(?,?,?,?)');
+                $fi=$fts?$db->prepare('INSERT INTO fragment_fts(rowid,folded) VALUES(?,?)'):null;
+                $n=0;
+                foreach($c['records'] as $r){
+                    $fold=mb_strtolower($r['text'],'UTF-8');$insert->execute([++$n,$r['locator'],$fold,$this->encode($r)]);
+                    if($fi)$fi->execute([$n,$fold]);
+                }
+                $ci=$db->prepare('INSERT INTO candidates(kind,payload) VALUES(?,?)');
+                foreach($c['coverage']['tables'] as $r)$ci->execute(['TABLE',$this->encode($r)]);
+                foreach($c['coverage']['table_holds']??[] as $r)$ci->execute(['TABLE_HOLD',$this->encode($r)]);
+                foreach(['planning','fiscal','performance','nomenclature'] as $k)
+                    foreach($d[$k] as $r)$ci->execute([$k,$this->encode($r)]);
+                $db->commit();
+                if($db->query('PRAGMA integrity_check')->fetchColumn()!=='ok')$this->hold();
+                unset($insert,$fi,$ci,$db);
+                clearstatcache(true,$file);
+                if(filesize($file)>self::MAX_DB)$this->hold();
+                $v=['schema'=>self::VERSION,'job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
+                    'segment'=>$segment,'prior_manifest_sha256'=>$prior,'last_table'=>$last,'context'=>$context,
+                    'fragments'=>$n,'fts_trigram'=>$fts,'db_bytes'=>filesize($file),'db_sha256'=>$this->digest($file),
+                    'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+                $raw=$this->encode($v);
+                if(strlen($raw)>131072||file_put_contents($tmp.'/manifest.json',$raw,LOCK_EX)!==strlen($raw))$this->hold();
+                if(DIRECTORY_SEPARATOR!=='\\'){chmod($file,0600);chmod($tmp.'/manifest.json',0600);}
+                $target=$this->segmentPath($dir,$segment);
+                if(file_exists($target)||is_link($target)||!rename($tmp,$target))$this->hold();
+                return ['indexed_pages'=>$segment['end'],'new_segments'=>1,'fts_trigram'=>$fts];
+            }finally{
+                unset($insert,$fi,$ci,$db);
+                if(is_dir($tmp)){foreach(['index.sqlite','index.sqlite-journal','manifest.json'] as $name)
+                    if(is_file($tmp.'/'.$name)&&!is_link($tmp.'/'.$name))unlink($tmp.'/'.$name);rmdir($tmp);}
+            }
+        }
+        return ['indexed_pages'=>$done,'new_segments'=>0];
+    }
+    /** Read a complete pinned prefix only. A missing index falls back to
+     * existing derivation; inconsistent retained bytes must fail closed. */
+    public function search(string $root,string $job,array $snapshot,string $query,int $limit):?array
+    {
+        $terms=preg_split('/\s+/u',trim(mb_strtolower($query,'UTF-8')),-1,PREG_SPLIT_NO_EMPTY);
+        if(strlen($query)>256||!$terms||count($terms)>12||$limit<1||$limit>100)$this->hold();
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$count=0;$fragments=0;$matches=[];$ftsSegments=0;
+        foreach($snapshot['segments'] as $segment){
+            $cached=$this->verify($dir,$snapshot,$segment,$prior);
+            if($cached===null)return null;
+            [$v,$prior,$file]=$cached;$fragments+=$v['fragments'];
+            $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
+            // Trigram only for ASCII alphanumeric terms >=3. All terms are
+            // then verified by exact literal instr on PHP-folded text.
+            $eligible=array_values(array_filter($terms,static fn($t)=>preg_match('/\A[a-z0-9]{3,}\z/D',$t)));
+            $where=implode(' AND ',array_fill(0,count($terms),'instr(f.folded, ?) > 0'));
+            $params=$terms;$from='fragments f';
+            if($v['fts_trigram']&&$eligible){
+                $from.=' JOIN fragment_fts ON fragment_fts.rowid=f.seq';
+                $where.=' AND fragment_fts MATCH ?';
+                $params[]=implode(' AND ',array_map(static fn($t)=>'"'.$t.'"',$eligible));$ftsSegments++;
+            }
+            $q=$db->prepare('SELECT count(*) FROM '.$from.' WHERE '.$where);$q->execute($params);$count+=(int)$q->fetchColumn();
+            $remaining=$limit-count($matches);
+            if($remaining>0){
+                $q=$db->prepare('SELECT f.payload FROM '.$from.' WHERE '.$where.' ORDER BY f.seq LIMIT '.(int)$remaining);
+                $q->execute($params);
+                while(($raw=$q->fetchColumn())!==false)$matches[]=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+            }
+            unset($q,$db);
+        }
+        return ['schema'=>'PI_SEGMENTED_CATALOGUE_SEARCH_V1','job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
+            'completed_pages'=>$snapshot['completed_pages'],'physical_pages'=>$snapshot['physical_pages'],
+            'complete_document_scope'=>$snapshot['complete_document_scope'],'fragment_count'=>$fragments,'match_count'=>$count,
+            'returned_count'=>count($matches),'records'=>$matches,'method'=>'LITERAL_ALL_TERMS',
+            'index_basis'=>'VERIFIED_PERSISTENT_SEGMENTS','fts_segments'=>$ftsSegments,
+            'coverage'=>'COMMITTED_PREFIX_CANDIDATES_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+}
