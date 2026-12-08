@@ -307,6 +307,7 @@ final class UnifiedPdfJob
                 $done=$this->completed($dir,$m);
                 $row=['job_id'=>$id,'document_id'=>$m['document_id'],'physical_pages'=>$m['physical_pages'],
                     'completed_pages'=>$done,'state'=>$done===$m['physical_pages']?'READY_TO_ARCHIVE':'PENDING'];
+                $row['persistent_catalogue_enabled']=UnifiedPdfPersistentCatalogue::enabled();
                 if(is_file($dir.'/complete.json')){
                     $bundle=$this->read($dir.'/complete.json')['bundle_id']??null;
                     if(!is_string($bundle)||!preg_match('/\A[A-F0-9]{64}\z/D',$bundle))throw new RuntimeException('PI_PDF_JOB_CHECKPOINT');
@@ -326,6 +327,7 @@ final class UnifiedPdfJob
         $done=$this->completed($dir,$m);
         $result=['schema'=>'PI_PDF_JOB_V1','job_id'=>$job,'state'=>$done===$m['physical_pages']?'READY_TO_ARCHIVE':'PENDING',
             'completed_pages'=>$done,'physical_pages'=>$m['physical_pages'],'source_sha256'=>$m['source_sha256']];
+        $result['persistent_catalogue_enabled']=UnifiedPdfPersistentCatalogue::enabled();
         if((new UnifiedPdfNativeTextIndex)->exists($dir))
             $result['native_text_index_state']='AVAILABLE_UNVERIFIED';
         elseif(UnifiedPdfNativeTextIndex::enabled())$result['native_text_index_state']=$done===0?'PENDING':'NOT_AVAILABLE';
