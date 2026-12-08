@@ -236,7 +236,7 @@ final class DocumentEvidenceArchiveController extends Controller
         abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
         $v=$r->validate(['domain'=>['required','in:planning,fiscal,performance,nomenclature'],
             'offset'=>['sometimes','integer','min:0','max:10000000'],'limit'=>['sometimes','integer','min:1','max:100'],
-            'snapshot_sha256'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D/']]);
+            'snapshot_sha256'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D']]);
         try{
             if(!\App\Services\Pi\Development\UnifiedPdfPersistentCatalogue::enabled())
                 throw new \RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
