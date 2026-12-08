@@ -153,7 +153,7 @@ final class UnifiedPdfPersistentCatalogue
                 if(file_exists($target)||is_link($target)||!rename($tmp,$target))$this->hold();
                 return ['indexed_pages'=>$segment['end'],'new_segments'=>1,'fts_trigram'=>$fts];
             }finally{
-                unset($insert,$fi,$ci,$db);
+                unset($lookup,$insert,$fi,$ci,$db);
                 if(is_dir($tmp)){foreach(['index.sqlite','index.sqlite-journal','manifest.json'] as $name)
                     if(is_file($tmp.'/'.$name)&&!is_link($tmp.'/'.$name))unlink($tmp.'/'.$name);rmdir($tmp);}
             }
