@@ -196,6 +196,66 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
     }
 
+    public function test_segmented_catalogue_preserves_table_chain_domain_context_and_search_order():void
+    {
+        [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=true');
+            $state=$job->start($root,$source,'QA-SEGMENT-CONTEXT',$sha,9,static function(int $bytes):void{});
+            $id=$state['job_id'];$dir=$root.'/.pdf-job-'.$id;
+            $table=static function(array $rows,bool $continues):array{
+                $cells=[];
+                foreach($rows as $r=>$row)foreach($row as $c=>$text)$cells[]=['r'=>$r,'c'=>$c,'rs'=>1,'cs'=>1,'text'=>$text];
+                return ['kind'=>'table','bbox'=>[0,0,1,1],'coordinate_space'=>'NORMALIZED_PAGE','continues_prev'=>$continues,'cells'=>$cells];
+            };
+            $pages=[
+                ['page'=>1,'engine'=>'mineru','blocks'=>[$table([
+                    ['Kode','Indikator','2027','2027'],['','','Target','Pagu'],
+                    ['2.11.11.2.01.0004','Pekerjaan (Dokumen)','1','1000']
+                ],false)]],
+                ['page'=>2,'engine'=>'mineru','blocks'=>[$table([['','Lanjutan (Dokumen)','2','2000']],true)]],
+                ['page'=>3,'engine'=>'mineru','blocks'=>[$table([['','Putus (Dokumen)','3','3000']],false)]],
+            ];
+            foreach($pages as $p){
+                $n=$p['page'];
+                file_put_contents($dir.'/batch-'.$n.'.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                    'source_sha256'=>$sha,'physical_pages'=>9,'selected_pages'=>[$n],'pages'=>[$p],
+                    'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            }
+            $snapshot=$job->structuralSnapshot($root,$id);
+            $engine=new \App\Services\Pi\Development\UnifiedPdfEvidence;
+            $legacy=$engine->catalogue('QA-SEGMENT-CONTEXT',['source_sha256'=>$sha,'physical_pages'=>9,'selected_pages'=>[1,2,3],
+                'pages'=>$pages,'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]]);
+            $domain=$engine->domain($legacy);
+            self::assertCount(4,$domain['planning']);
+            self::assertSame([1,1,2,2],array_column($domain['planning'],'page'));
+            $records=[];$tables=[];$candidates=[];
+            foreach($job->catalogueSegments($root,$id,$snapshot) as $part){
+                array_push($records,...$part['catalogue']['records']);
+                array_push($tables,...$part['catalogue']['coverage']['tables']);
+                array_push($candidates,...$part['domain']['planning']);
+            }
+            self::assertSame($legacy['records'],$records);
+            self::assertSame($legacy['coverage']['tables'],$tables);
+            self::assertSame($domain['planning'],$candidates);
+            self::assertSame('pdf#page=1/block=1',$tables[1]['chain']);
+            self::assertSame('pdf#page=3/block=1',$tables[2]['chain']);
+            $search=$job->searchCatalogueSnapshot($root,$id,$snapshot,'Dokumen',2);
+            self::assertSame(3,$search['match_count']);
+            self::assertSame(2,$search['returned_count']);
+            self::assertFalse($search['complete_document_scope']);
+            $digest=hash_init('sha256');$footer=null;
+            foreach($job->streamCatalogueSnapshot($root,$id,$snapshot) as $line){
+                $row=json_decode($line,true,96,JSON_THROW_ON_ERROR);
+                if(($row['schema']??null)==='PI_SEGMENTED_CATALOGUE_STREAM_END_V1'){$footer=$row;continue;}
+                hash_update($digest,$line);
+            }
+            self::assertSame(4,$footer['counts']['planning']);
+            self::assertSame(strtoupper(hash_final($digest)),$footer['stream_sha256']);
+        }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
+    }
+
     public function test_interrupted_completion_reuses_same_published_archive_without_inference():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
