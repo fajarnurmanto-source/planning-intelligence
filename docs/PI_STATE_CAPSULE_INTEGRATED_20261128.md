@@ -1,3 +1,9 @@
+# Active continuation — isolated engine installation qualification in progress; cache isolation strengthened
+
+Actual Windows standalone install run48180690229 job147882516532 at `16d11db7c400b1c446826efe2e6f98b4b9917ddb` in progress at observation; not PASS yet. Existing guard run48180456449 PASS Windows/Linux. New candidate scopes PIP_CACHE_DIR, TEMP/TMP/TMPDIR and MINERU_HOME to newly created engine directory; adds cache-scope self-test, no changes to version list or Python pin. Hosted install prior commit does not exercise new cache layout; guard retest pending. Owner authorization retained, 24-source and HTTP restart PASS retained. No owner installation, private inference, launcher modification or source cutover repeated. Next inspect actual install receipt and correction guard; local install and imports, public model warmup/qualification, exact original launcher integration, actual authenticated worker/64MiB/archive acceptance. No paid services or production/numeric admission; license conditions (MinerU model and PyMuPDF AGPL/commercial) remain for production. M01 CLOSED M02–M05 PARTIAL, page112 HOLD.
+
+---
+
 # Active continuation — provisioning guard checks pass; exact standalone install qualification requested
 
 At `1f847127c782d231b1ab3e2f76f679fadee9ffc6` run48180456449 Linux147881704316 and Windows147881705099 SUCCESS, 172 PyPI +2 CPU version pins; archive path/type and environment/lock guard self-test only, no download or owner mutation. Add explicit hosted-only provisioning mode constrained to disposable RUNNER_TEMP, reuse identical standalone SHA256 release and pip version pins for actual install/import validation. Actual install receipt not yet observed. No owner provisioning, launcher change, old-runtime change or source redeployment. No private documents, paid inference or billing. Owner authorization recorded. M01 CLOSED M02–M05 PARTIAL; page112 HOLD.

@@ -8308,7 +8308,16 @@
             "linux_job": 147881704316,
             "windows_job": 147881705099,
             "scope": "archive path/type, lock/env and no-download self-test only"
-          }
+          },
+          "install_ci": {
+            "state": "IN_PROGRESS_AT_OBSERVATION",
+            "source": "16d11db7c400b1c446826efe2e6f98b4b9917ddb",
+            "run": 48180690229,
+            "job": 147882516532,
+            "scope": "actual standalone release extraction, pinned dependency install and imports; not inference",
+            "limits": "No owner environment accessed; not final PASS."
+          },
+          "cache_isolation": "NEW_CANDIDATE_SCOPES_PIP_CACHE_TEMP_MINERU_HOME_TO_NEW_ROOT_GUARD_RETEST_PENDING"
         }
       },
       "owner_acceptance": "OPEN",

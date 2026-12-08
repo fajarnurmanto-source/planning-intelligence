@@ -71,6 +71,9 @@ def child_env(root):
     e={k:v for k,v in os.environ.items() if not (k.upper().startswith(("PIP_","PYTHON","UV_","HF_","HUGGINGFACE","MODELSCOPE","MINERU","DOCLING","OPENAI","ANTHROPIC","GOOGLE_API","AZURE_OPENAI")) or any(t in k.upper() for t in ("TOKEN","PASSWORD","SECRET","API_KEY")))}
     e.update(PIP_CONFIG_FILE=os.devnull,PIP_DISABLE_PIP_VERSION_CHECK="1",
              PIP_NO_INPUT="1",PYTHONDONTWRITEBYTECODE="1",
+             PIP_CACHE_DIR=str(root/"cache"/"pip"),
+             TEMP=str(root/"temp"),TMP=str(root/"temp"),TMPDIR=str(root/"temp"),
+             MINERU_HOME=str(root/"cache"/"mineru"),
              HF_HOME=str(root/"cache"/"huggingface"),MODELSCOPE_CACHE=str(root/"cache"/"modelscope"),
              XDG_CACHE_HOME=str(root/"cache"),TORCH_HOME=str(root/"cache"/"torch"),
              HF_HUB_DISABLE_TELEMETRY="1",MINERU_TELEMETRY_DISABLED="1",
@@ -102,6 +105,8 @@ def provision(hosted=False):
     pins=lock_lines()
     root=base/("PI_DOCUMENT_ENGINE_20261209_"+uuid.uuid4().hex)
     root.mkdir()
+    (root/"cache").mkdir()
+    (root/"temp").mkdir()
     print("PI_ENGINE_ROOT="+str(root),flush=True)
     env=child_env(root)
     download(root/"python-release.tar.gz")
@@ -172,6 +177,7 @@ def self_test():
         require((out/"python/test.txt").read_bytes()==b"x" and not (p/"escape.txt").exists(),"ARCHIVE_FIXTURE_CONTENT_HOLD")
         e=child_env(p)
         require(e["PIP_CONFIG_FILE"]==os.devnull and e["CUDA_VISIBLE_DEVICES"]=="","ENV_FIXTURE_HOLD")
+        require(all(p in Path(e[name]).parents for name in ("PIP_CACHE_DIR","TEMP","TMP","MINERU_HOME","HF_HOME","TORCH_HOME")),"CACHE_SCOPE_FIXTURE_HOLD")
     print(json.dumps({"state":"PROVISION_GUARD_SELF_TEST_PASS","pypi_pins":len(pins),"cpu_pins":len(CPU),"downloads":False,"owner_mutation":False}))
 
 def main():
