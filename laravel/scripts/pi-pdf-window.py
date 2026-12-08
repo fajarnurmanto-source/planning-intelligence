@@ -19,6 +19,7 @@ def choose(profiles,start,n):
         # Never pull an exceptionally complex page into a prior group.
         if i>start and (new==1 or i-start>=new):break
         cap=min(cap,new);end=i
+        if i+1>=start+cap:break
     return list(range(max(1,start-1),max(start,end)+1))
 
 def main():
@@ -26,9 +27,12 @@ def main():
     with fitz.open(a.source) as doc:
         n=len(doc)
         if not 1<=a.start<=n:raise ValueError("Invalid start")
-        profiles=[]
-        for i in range(a.start,min(n,a.start+15)+1):
-            page=doc[i-1]
-            profiles.append(dict(native_chars=len(page.get_text().strip()),images=len(page.get_images()),drawings=len(page.get_drawings())))
-        print(json.dumps({"schema":"PI_PDF_WINDOW_V1","physical_pages":n,"pages":choose(profiles,a.start,n)},separators=(",",":")))
+        def profiles():
+            for i in range(a.start,min(n,a.start+15)+1):
+                page=doc[i-1]
+                native=len(page.get_text().strip());images=len(page.get_images())
+                # Drawing count cannot change the limit for these routes.
+                drawings=0 if native>=12000 or images>=30 or (native<40 and images) or images>=6 else len(page.get_drawings())
+                yield dict(native_chars=native,images=images,drawings=drawings)
+        print(json.dumps({"schema":"PI_PDF_WINDOW_V1","physical_pages":n,"pages":choose(profiles(),a.start,n)},separators=(",",":")))
 if __name__=="__main__":main()
