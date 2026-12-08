@@ -60,6 +60,17 @@ final class UnifiedPdfJob
             throw new RuntimeException('PI_PDF_JOB_SOURCE');
         return [$dir,$m,$source];
     }
+    /** Use the same retained original, job identity, and tenant scope. */
+    public function buildNativeTextIndex(string $root,string $job,int $limit,int $warning):array
+    {
+        [$dir,$m,$source]=$this->inputs($root,$job);
+        return (new UnifiedPdfNativeTextIndex)->build($root,$dir,$m,$source,$limit,$warning);
+    }
+    public function nativeTextIndex(string $root,string $job,?int $page=null):array
+    {
+        [$dir,$m]=$this->inputs($root,$job);
+        return (new UnifiedPdfNativeTextIndex)->inspect($dir,$m,$page);
+    }
     private function adaptive(array $m):bool{return ($m['batch_policy']??null)==='ADAPTIVE_V1';}
     private function nextWindow(string $source,array $m,int $done):array
     {
@@ -138,6 +149,9 @@ final class UnifiedPdfJob
         $done=$this->completed($dir,$m);
         $result=['schema'=>'PI_PDF_JOB_V1','job_id'=>$job,'state'=>$done===$m['physical_pages']?'READY_TO_ARCHIVE':'PENDING',
             'completed_pages'=>$done,'physical_pages'=>$m['physical_pages'],'source_sha256'=>$m['source_sha256']];
+        if((new UnifiedPdfNativeTextIndex)->exists($dir))
+            $result['native_text_index_state']='AVAILABLE_UNVERIFIED';
+        elseif(UnifiedPdfNativeTextIndex::enabled())$result['native_text_index_state']=$done===0?'PENDING':'NOT_AVAILABLE';
         if(is_file($dir.'/complete.json'))return $result+['bundle_id'=>$this->read($dir.'/complete.json')['bundle_id']];
         return $result;
     }
