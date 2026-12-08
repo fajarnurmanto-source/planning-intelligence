@@ -6,6 +6,8 @@ on:
       - '.github/workflows/pi-unified-job-recovery.yml'
       - 'laravel/tests/Feature/UnifiedPdfJobRecoveryTest.php'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfJob.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfWorker.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php'
       - 'laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php'
       - 'laravel/routes/web.php'
@@ -15,7 +17,11 @@ permissions:
   contents: read
 jobs:
   recovery:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults:
       run:
@@ -33,12 +39,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, sqlite3, mbstring, curl, fileinfo, dom
+          coverage: none
       - name: Locked dependencies and recovery regression
+        shell: bash
         run: |
           mkdir -p bootstrap/cache storage/framework/{cache,sessions,views} storage/logs
           composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
           php artisan package:discover --ansi
           php -l app/Services/Pi/Development/UnifiedPdfJob.php
+          php -l app/Services/Pi/Development/UnifiedPdfWorker.php
+          php -l app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php
+          node --check public/unified-workspace-evidence.js
           php -l app/Services/Pi/Development/DocumentEvidenceReplay.php
           php -l app/Services/Pi/Development/NativeGridCandidateContract.php
           node --check public/document-evidence-archive.js
