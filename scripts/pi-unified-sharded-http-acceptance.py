@@ -21,6 +21,35 @@ def main():
     subprocess.run(["php","scripts/pi-unified-shard-ci-import.php",job["job_id"]],check=True,timeout=180)
     url=ORIGIN+"/api/document-evidence/pdf-jobs/"+job["job_id"]
     r=s.get(url,timeout=60);r.raise_for_status();assert r.json()["completed_pages"]==124
+    # Full real retained observations, independent of monolithic archive finalization.
+    stream=url+"/structural-observations"
+    r=s.get(stream,timeout=60);r.raise_for_status();manifest=r.json()
+    assert manifest["source_sha256"]==PIN and manifest["completed_pages"]==124 and manifest["complete_document_scope"]
+    assert manifest["numeric_admission"]==0 and manifest["production_admission"]=="DENIED"
+    folder=next(Path(os.environ["LARAVEL_STORAGE_PATH"]).rglob(".pdf-job-"+job["job_id"]))
+    digest=hashlib.sha256();pages=0
+    with s.get(stream,params={"download":1},stream=True,timeout=120) as response:
+        response.raise_for_status()
+        assert "structural-observations.jsonl" in response.headers["Content-Disposition"]
+        lines=response.iter_lines()
+        line=next(lines);assert json.loads(line)==manifest;digest.update(line+b"\n")
+        for segment in manifest["segments"]:
+            raw=(folder/("batch-"+str(segment["start"])+".json")).read_bytes()
+            assert len(raw)==segment["bytes"] and hashlib.sha256(raw).hexdigest().upper()==segment["sha256"]
+            retained=json.loads(raw)
+            for expected in retained["pages"]:
+                line=next(lines);digest.update(line+b"\n")
+                assert json.loads(line)=={"kind":"PAGE","observation":expected}
+                pages+=1
+            line=next(lines);digest.update(line+b"\n");end=json.loads(line)
+            assert end=={"kind":"SEGMENT_END","start":segment["start"],"end":segment["end"],
+                "checkpoint_sha256":segment["sha256"],"engine_versions":retained["engines"],
+                "resource_advisories":retained["resource_advisories"]}
+        footer=json.loads(next(lines))
+        assert footer["schema"]=="PI_STRUCTURAL_OBSERVATION_STREAM_END_V1" and footer["completed_pages"]==pages==124
+        assert footer["stream_sha256"]==digest.hexdigest().upper() and next(lines,None) is None
+    print("PI_REAL_STRUCTURAL_STREAM="+json.dumps({"state":"PASS","pages":pages,"segments":len(manifest["segments"]),
+        "observation_bytes":manifest["observation_bytes"],"stream_sha256":footer["stream_sha256"],"exact_retained_observations":True}),flush=True)
     t=time.monotonic();r=s.post(url,timeout=180);r.raise_for_status();b=r.json()
     assert b["schema"]=="PI_DOCUMENT_ARCHIVE_RECEIPT_V1" and b["source_sha256"]==PIN
     v=b["unified_pdf"];c=v["coverage"];assert c["selected_pages"]==list(range(1,125)) and c["complete_document_scope"] is True
@@ -67,6 +96,7 @@ def main():
         cap=viewer.get(ORIGIN+"/api/auth/setup-status",timeout=15);cap.raise_for_status();viewer.headers["X-CSRF-TOKEN"]=cap.json()["csrf"]
         login=viewer.post(ORIGIN+"/api/auth/login",json={"username":"r93_ci_viewer","password":"R93-CI-Viewer-Password-Not-A-Secret!"},timeout=20);login.raise_for_status()
         assert viewer.get(doc+"/native-grid",params={"page":112},timeout=20).status_code==403
+        assert viewer.get(stream,timeout=20).status_code==403
         after=s.get(doc+"/result",timeout=30);after.raise_for_status();assert after.content==original.content
         print("PI_NATIVE_GRID_SUPPLEMENT_ACCEPTANCE="+json.dumps({"state":"PASS","page":112,"words":2185,"boundary_warnings":5,"scope_rejected":True,"viewer_denied":True,"archive_unchanged":True}),flush=True)
 
