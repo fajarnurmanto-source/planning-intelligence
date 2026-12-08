@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05 owner source reconciliation/hosted transaction PASS; existing Python and launcher paths discovered, local package versions/entrypoint and authorization still open.",
+  "active_priority": "Authorized exact 24-file PI source transaction ready for local execution; Python engine dependencies missing, separate isolated activation HOLD.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2796,7 +2796,7 @@
       "actual_run": 48166499249,
       "state": "HOSTED_SCOPED_QUALIFIED",
       "material_hold": "PAGE112_940_OF_1041_FOUR_RULE_SUPPORT_101_REVIEW_REQUIRED",
-      "owner_census": "OWNER_RECEIPT_RECONCILED_24_SOURCE_WRITES_EXACT_TRANSACTION_PASS_BOTH_OS",
+      "owner_census": "OWNER_AUTHORIZED_24_WRITES_QUALIFIED_TRANSACTION_PENDING_LOCAL_EXECUTION",
       "milestone_closure": "NONE",
       "successor_rehearsal": {
         "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
@@ -2804,7 +2804,7 @@
         "state": "PASS_BOTH_OS",
         "owner": "NOT_OBSERVED"
       },
-      "owner_runtime": "OWNER_REPORTED_PYTHON314_PDF_VENV_AND_R74_LAUNCHER_DISCOVERED_ENGINE_VERSIONS_UNVERIFIED"
+      "owner_runtime": "OWNER_METADATA_PASS_ENGINE_DEPENDENCIES_MISSING_EXISTING_PYMUPDF1266_PRESERVED"
     }
   },
   "security_current": {

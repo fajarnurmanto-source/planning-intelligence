@@ -261,12 +261,12 @@
     "segmented_archive_lifecycle": "HOSTED_ACTUAL_HTTP_BROWSER_BACKUP_RESTORE_AND_CONTROLLED_LARGE_INTAKE_PASS",
     "sparse_selected_archive": "PASS_ACTUAL_RETAINED_TWO_PAGES_AND_ACTUAL_HTTP_SCOPE_TRANSPORT; NO_FRESH_INFERENCE_CLAIM",
     "material_table_112": "INDEPENDENT_RULE_REVIEW_COMPLETE_101_CELLS_REVIEW_REQUIRED_NO_REPLACEMENT",
-    "owner_successor_package": "OWNER_RECEIPT_RECONCILED_EXACT_HOSTED_TRANSACTION_PASS_BOTH_OS; OWNER_DEPLOYMENT_NOT_AUTHORIZED"
+    "owner_successor_package": "EXPLICIT_OWNER_AUTHORIZATION_RECEIVED; QUALIFIED_SOURCE_TRANSACTION_READY_PENDING_LOCAL_EXECUTION"
   },
   "next_critical_path": [
-    "Read existing two exact interpreter metadata and import availability, MinerU entrypoint, and original launcher hash/chain. Do not execute inference, install packages, or alter PATH.",
-    "Obtain explicit protected source cutover authorization; exact 24-write transaction remains qualified, revalidate live source and stopped PI only.",
-    "Separately qualify existing engine binding and original launcher activation, actual Windows functional acceptance, retain page112 material review."
+    "Owner executes exact c24cb729a57d100b25408dc7adacfcd8c7dfd756 guarded transaction: stage and validate 24-write plan before stopping only verified PI runtime; separate recovery, preserve Composer/database/.env/launcher; restart ordinary existing launcher after successful source apply.",
+    "Qualify isolated zero-cost local Python 3.11 engine environment separately without modifying existing Python3.14.7/PyMuPDF1.26.6 or activating billing; check actual local dependency/model availability and obtain any needed install/launcher authorization.",
+    "Actual local HTTP/auth/document/archive/workspace acceptance; page112 material review remains separate."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -8096,7 +8096,7 @@
           "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED"
         },
         "owner_runtime_observation": {
-          "state": "EXISTING_INTERPRETER_AND_LAUNCHER_LOCATED_ENGINE_READINESS_UNVERIFIED",
+          "state": "OWNER_REPORTED_METADATA_ENGINE_DEPENDENCIES_INCOMPLETE",
           "evidence": "OWNER_SUPPLIED_POWERSHELL_COMMAND_DISCOVERY_RECEIPT",
           "python_registered": "3.14-64",
           "base_interpreter_relative": "%LOCALAPPDATA%\\Python\\pythoncore-3.14-64\\python.exe",
@@ -8114,7 +8114,7 @@
             "BUKA-PI-LARAVEL-HIDDEN.cmd",
             "BUKA-PI-LARAVEL.cmd"
           ],
-          "launcher_helper_binding": "NOT_ASSESSED",
+          "launcher_helper_binding": "FINGERPRINT_OBSERVED_NOT_COMPATIBILITY_QUALIFIED",
           "qualified_main_reference": {
             "python": "3.11",
             "pymupdf": "2.2",
@@ -8128,7 +8128,46 @@
           },
           "scope": "Discovery only; versions, imports, model caches, actual runtime binding and launcher bytes not assessed. Existing product and owner source plan unchanged.",
           "owner_mutation": "NONE_REPORTED",
-          "deployment_authorization": "NOT_RECEIVED"
+          "deployment_authorization": "EXPLICIT_24_SOURCE_FILE_ONLY",
+          "metadata_probes": {
+            "state": "EXIT_0_BOTH_INTERPRETERS",
+            "python": "3.14.7",
+            "base": {
+              "PyMuPDF": "NOT_INSTALLED",
+              "mineru": "NOT_INSTALLED",
+              "docling": "NOT_INSTALLED",
+              "psutil": "NOT_INSTALLED",
+              "torch": "NOT_INSTALLED",
+              "torchvision": "NOT_INSTALLED",
+              "mineru_entrypoint": false
+            },
+            "existing_pdf_venv": {
+              "PyMuPDF": "1.26.6",
+              "fitz_module_found": true,
+              "mineru": "NOT_INSTALLED",
+              "docling": "NOT_INSTALLED",
+              "psutil": "NOT_INSTALLED",
+              "torch": "NOT_INSTALLED",
+              "torchvision": "NOT_INSTALLED",
+              "mineru_entrypoint": false
+            },
+            "scope": "Metadata and module discovery only; imports, inference, model cache and runtime binding not qualified."
+          },
+          "launcher_hashes": {
+            "BUKA-PI-HIDDEN.vbs": "9fc0bf471e184d51d074d41661a27d54df077ad783b8616ce05bee55946186f2",
+            "BUKA-PI-LARAVEL-HIDDEN.cmd": "4dabaac3f060185771fcc64e5bc92363bd34aef4af5a0cb52d8183b472cb93b1",
+            "BUKA-PI-LARAVEL.cmd": "5fa8292f071daa8b0a43ded7172b3b4efb5edfab34066016a43feeae8e0a7a56",
+            "PI-R74-RUNTIME.ps1": "8b97d42b84bfe759c63ba8ce707572516529b9fd614e3b2c4ac9faca5015c7f9"
+          }
+        },
+        "owner_authorization": {
+          "state": "AUTHORIZED_EXACT_24_SOURCE_WRITES_ONLY",
+          "owner_statement": "Saya mengotorisasi protected deployment 24 file source PI.",
+          "qualified_transaction_commit": "c24cb729a57d100b25408dc7adacfcd8c7dfd756",
+          "qualification_run": 48173955044,
+          "actual_execution": "PENDING_LOCAL_OPERATOR",
+          "scope": "24 writes; 27 observed paths including two Composer verify-only and one matching product; no launcher mutation, package install, billing, data migration or worker activation",
+          "engine_activation": "SEPARATE_HOLD"
         }
       },
       "owner_acceptance": "OPEN",
