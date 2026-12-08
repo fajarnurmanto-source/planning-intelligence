@@ -51,6 +51,24 @@ $search=[];foreach($terms as $term){
     check($a['records']===$b['records']&&$a['match_count']===$b['match_count'],'SEARCH_PARITY');
     $search[]=['query'=>$term,'matches'=>$b['match_count'],'legacy_ms'=>round($legacyMs,2),'index_ms'=>round($indexMs,2),'fts_segments'=>$b['fts_segments']];
 }
+$expected=['planning'=>[],'fiscal'=>[],'performance'=>[],'nomenclature'=>[]];
+foreach($jobs->catalogueSegments($root,$job,$snapshot) as $part)
+    foreach($expected as $kind=>$unused)array_push($expected[$kind],...$part['domain'][$kind]);
+$domainCounts=[];
+foreach($expected as $kind=>$rows){
+    $offset=0;$actualRows=[];$snapshotHash=null;
+    do{
+        $r=$index->domainCandidates($root,$job,$snapshot,$kind,$offset,73);
+        check($r!==null&&$r['match_count']===count($rows)&&$r['numeric_admission']===0,'DOMAIN_SCOPE');
+        check($snapshotHash===null||$snapshotHash===$r['snapshot_sha256'],'DOMAIN_SNAPSHOT');
+        $snapshotHash=$r['snapshot_sha256'];
+        array_push($actualRows,...$r['records']);
+        $offset=$r['next_offset'];
+    }while($offset!==null);
+    check($actualRows===$rows,'DOMAIN_PAGINATION_PARITY');
+    $domainCounts[$kind]=count($actualRows);
+}
+echo 'PI_PERSISTENT_DOMAIN_PARITY='.json_encode($domainCounts,JSON_THROW_ON_ERROR).PHP_EOL;
 $dir=$root.'/.pdf-job-'.$job;$bytes=0;$fts=0;
 foreach($snapshot['segments'] as $seg){
     $p=$dir.'/catalogue-v1-'.$seg['start'];
