@@ -351,6 +351,60 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
     }
 
+    public function test_segmented_publication_candidate_beyond_legacy_limits_replays_without_monolithic_archive():void
+    {
+        // Controlled observations: 100 physical pages, 30,000 fragments,
+        // more than 24 MiB. Capacity qualification, not actual extraction.
+        [$root,$source,$sha]=$this->fixture(100);$job=new UnifiedPdfJob;
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');$flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=true');putenv('PI_PERSISTENT_CATALOGUE=true');
+            $reserve=static function(int $bytes):void{};
+            $id=$job->start($root,$source,'QA-SEGMENTED-PUBLICATION',$sha,100,$reserve)['job_id'];
+            $dir=$root.'/.pdf-job-'.$id;
+            $write=static function(int $start)use($dir,$sha):void{
+                $pages=[];$nums=range($start,min($start+7,100));
+                foreach($nums as $n){
+                    $blocks=[];
+                    for($i=1;$i<=300;$i++)$blocks[]=['kind'=>'text','text'=>'Publication fixture '.$n.'/'.$i.' '.str_repeat('abcde ',170)];
+                    $pages[]=['page'=>$n,'engine'=>'mineru','blocks'=>$blocks];
+                }
+                file_put_contents($dir.'/batch-'.$start.'.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                    'source_sha256'=>$sha,'physical_pages'=>100,'selected_pages'=>$nums,'pages'=>$pages,
+                    'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            };
+            $write(1);
+            try{$job->publishSegmentedCandidate($root,$id,$reserve);self::fail('Incomplete publication accepted');}
+            catch(RuntimeException $e){self::assertSame('PI_SEGMENTED_PUBLICATION_INCOMPLETE',$e->getMessage());}
+            for($start=9;$start<=100;$start+=8)$write($start);
+            for($n=1;$n<=13;$n++)self::assertSame(1,$job->advancePersistentCatalogue($root,$id,$reserve)['new_segments']);
+            try{$job->publishSegmentedCandidate($root,$id,static function(int $n):void{throw new RuntimeException('TEST_PUBLICATION_QUOTA');});self::fail('Quota refusal ignored');}
+            catch(RuntimeException $e){self::assertSame('TEST_PUBLICATION_QUOTA',$e->getMessage());}
+            self::assertFileDoesNotExist($dir.'/segmented-publication-v1.json');
+            $r=$job->publishSegmentedCandidate($root,$id,$reserve);
+            self::assertSame('COMPLETE_SCOPE_CANDIDATE_NOT_FINAL_ARCHIVE',$r['state']);
+            self::assertSame(30000,$r['catalogue_receipt']['counts']['fragments']);
+            self::assertGreaterThan(24*1024*1024,$r['catalogue_receipt']['stream_bytes']);
+            self::assertCount(13,$r['index_pins']);
+            self::assertSame(0,$r['numeric_admission']);
+            self::assertFileDoesNotExist($dir.'/complete.json');
+            $replay=(new UnifiedPdfJob)->inspectSegmentedCandidate($root,$id,true);
+            self::assertSame('EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH',$replay['replay_state']);
+            self::assertSame($r['publication_sha256'],$replay['publication_sha256']);
+            self::assertSame($replay,$job->publishSegmentedCandidate($root,$id,$reserve));
+            fwrite(STDOUT,"\nPI_LARGE_SEGMENTED_PUBLICATION=".json_encode(['state'=>'PASS_CONTROLLED_CANDIDATE',
+                'pages'=>100,'segments'=>13,'fragments'=>30000,'stream_bytes'=>$r['catalogue_receipt']['stream_bytes'],
+                'manifest_bytes'=>filesize($dir.'/segmented-publication-v1.json'),
+                'peak_php_allocated_bytes'=>memory_get_peak_usage(true)],JSON_THROW_ON_ERROR)."\n");
+            file_put_contents($dir.'/catalogue-v1-97/index.sqlite',' ',FILE_APPEND);
+            $this->expectExceptionMessage('PI_PERSISTENT_CATALOGUE_HOLD');
+            $job->inspectSegmentedCandidate($root,$id,true);
+        }finally{
+            $prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);
+            $flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);
+        }
+    }
+
     public function test_persistent_catalogue_indexes_only_new_segments_and_rejects_drift():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
