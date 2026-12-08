@@ -103,7 +103,8 @@
         "Real native window logical backup/restore and idempotence, isolated next native scheduled tick61–80 PASS47632214703; same original retained. Not independent physical DR.",
         "Append-only hash-linked scan receipts replay/copy/restore with existing archive quota. Durable private retry intent and process flock survive Laravel cache eviction/service reconstruction; budget exhaustion and corrupted/injected status controls PASS both-OS regression47647585607,365 tests. Actual durable worker47647438761 pending; owner/independent DR and operational-state backup gates remain open.",
         "Full sequential original/result hashes and replay PASS run48055690643. Actual retained persistent catalogue/search/export/worker exact parity48050529522; authenticated six-view indexed prefix workspace/search/export HTTP PASS48056768534, all580 planning candidates ordered, hold112 preserved. Actual owner deployment and completed-job maintenance still open.",
-        "Real retained persistent workspace actual browser run48057360940 PASS all six projections, job navigation, next/previous pagination, mobile and p112 held warning; owner deployment remains open."
+        "Real retained persistent workspace actual browser run48057360940 PASS all six projections, job navigation, next/previous pagination, mobile and p112 held warning; owner deployment remains open.",
+        "Autonomous completed-job derived SQLite maintenance actual retained Renstra124 archive run48058657405 PASS, exact repair0.263s and48 retained files unchanged, archive replay/search parity; hosted Linux/Windows regression48058923092 PASS. Owner native-first/persistent runtime acceptance and larger semantic publication remain open."
       ],
       "blockers": [
         "Actual local source cutover and owner functional acceptance of archive/replay/hash and preservation of existing data OPEN. Optional Restic/escrow/independent media/enterprise ACL and scanning policy are not local product gates. Existing selected HTML archive roundtrip remains hosted PASS."
@@ -6765,6 +6766,47 @@
     },
     "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
     "numeric_admission": 0,
-    "production_admission": "DENIED"
+    "production_admission": "DENIED",
+    "completed_maintenance": {
+      "source": "3ac5fa27a1b97704e82dc808dc55e3841d87df54",
+      "run": 48058657405,
+      "job": 147450675536,
+      "state": "PASS",
+      "scope": "actual retained observations, completed archive, exact derived-index repair; no inference",
+      "pages": 124,
+      "segments": 16,
+      "repaired_start": 121,
+      "repair_seconds": 0.263,
+      "retained_files_exact": 48,
+      "bundle_id": "2C1E44440B4344FC2750E09DF3E2069DE80CC464C6005BC366551230867BBE8B",
+      "archive_unchanged": true,
+      "complete_marker_unchanged": true,
+      "damaged_bytes_retained": true,
+      "durable_cooldown": true,
+      "replay": "PASS",
+      "search_matches": 432,
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "cross_os_regression": {
+        "run": 48058923092,
+        "linux": {
+          "tests": 46,
+          "assertions": 462,
+          "skipped": 1,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 46,
+          "assertions": 455,
+          "skipped": 2,
+          "state": "PASS"
+        }
+      },
+      "legacy_archive_drift_negative": {
+        "commit": "1704d817328f0f72215a9f42122a01a60a90e7d3",
+        "run": 48059080666,
+        "state": "PENDING_OBSERVED"
+      }
+    }
   }
 }
