@@ -1,9 +1,9 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
-  "date": "2026-12-06",
-  "source": "6f66b97928b3286813ddf4ddf5128066b8a6b1d7",
+  "date": "2026-12-09",
+  "source": "94e0144841b4ce6710cea53ba965418981cc618c",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
-  "state": "LOCAL_FUNCTIONAL_CUTOVER_PREPARATION; OPTIONAL_ENTERPRISE_GATES_NOT_REQUIRED",
+  "state": "SEGMENTED_ARCHIVE_SOURCE_INTEGRATED; M02_M05_LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN",
   "groups": [
     {
       "id": "M02",
@@ -257,12 +257,14 @@
     "m04_supported_cross_page": "PASS_47621657144_4_PAGU_2_TARGET_SELECTED",
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
-    "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED"
+    "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED",
+    "segmented_archive_lifecycle": "HOSTED_CONTROLLED_CAPACITY_WORKER_RESTORE_AND_HTTP_REGRESSION_PASS; OWNER_OPEN"
   },
   "next_critical_path": [
-    "Apply only five changed successor source paths using previous owner-applied exact target baseline; align PI-scoped upload profile with existing 20 MiB bound, restart original runtime, verify real Renstra upload without declaration or manual page count, selected table page101 and replay. No redeployment of unchanged 45 entries.",
-    "Fresh installation uses separate scripts/pi-local-install.ps1 and laravel/scripts/pi-prepare-local-env.php; preserve existing Composer pin; actual Windows GUI/full setup acceptance remains open, independent of current owner's upgrade.",
-    "Continue M06–M08 source-only; qualify target-year object observation independently of reference-code continuity using existing real Renstra evidence, preserve cutoff and legal/numeric holds."
+    "Confirm current HTTP/browser/large transport run and fix evidenced failures if any",
+    "Independent archive sparse selected-page production indexing and bounded review of retained structural/semantic holds",
+    "Exact consolidated owner source parity, protected staging/cutover authorization, real Windows runtime and product acceptance",
+    "Preserve legacy identities, no repeated inference of qualified Renstra, no mandatory enterprise recovery options"
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -6709,7 +6711,7 @@
     "runtime": "Previous upload failed due to 2 MiB PHP limit; PI-local launcher profile remains pending actual application"
   },
   "latest_unified_pdf_receipts": {
-    "source": "907d5bf721b84cc87aa2825ddb904e8576e9076c",
+    "source": "94e0144841b4ce6710cea53ba965418981cc618c",
     "scope": "actual sequential full original, separate actual retained persistent workspace acceptance; M02–M05 remain PARTIAL",
     "sequential": {
       "run": 48055690643,
@@ -6971,6 +6973,138 @@
       ],
       "numeric_admission": 0,
       "production_admission": "DENIED"
+    },
+    "independent_archive_lifecycle": {
+      "source": "94e0144841b4ce6710cea53ba965418981cc618c",
+      "product_source": "7f73cec9b23d6252e9b8d0c7f3f11b0277e7bd76",
+      "date": "2026-12-09",
+      "state": "SOURCE_INTEGRATED; SCOPED_QUALIFICATION; OWNER_ACCEPTANCE_OPEN",
+      "prior_actual": {
+        "source": "6b59cbd3a9ed8c698300f39536971554052bd42a",
+        "run": 48160516295,
+        "archive_id": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
+        "files": 51,
+        "backing_bytes": 12105319,
+        "pages": 124,
+        "search_matches": 432,
+        "stream_bytes": 2622333,
+        "exact_restore": true,
+        "live_job_absent": true
+      },
+      "large_capacity": {
+        "source": "07af92151f4f85ed479b18b1bcee46535db49416",
+        "run": 48161631459,
+        "state": "PASS_CONTROLLED_WORKER_RESTORE",
+        "pages": 100,
+        "fragments": 30000,
+        "files": 42,
+        "backing_bytes": 232348749,
+        "stream_bytes": 46658074,
+        "linux": {
+          "tests": 49,
+          "assertions": 532,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 49,
+          "assertions": 525,
+          "skipped": 2
+        },
+        "scope": "Synthetic structural observations, not model inference; no monolithic archive."
+      },
+      "lifecycle_workspace": {
+        "source": "1556c9c1722b18cde639c564ce41b91b0f20d936",
+        "run": 48161841252,
+        "state": "PASS_HOSTED_HTTP_REGRESSION",
+        "views": [
+          "planning",
+          "fiscal",
+          "regulatory",
+          "control",
+          "evaluation",
+          "superior"
+        ],
+        "linux": {
+          "tests": 49,
+          "assertions": 564
+        },
+        "windows": {
+          "tests": 49,
+          "assertions": 557
+        }
+      },
+      "latest_regression": {
+        "source": "7f73cec9b23d6252e9b8d0c7f3f11b0277e7bd76",
+        "run": 48163091474,
+        "legacy_run": 48163091441,
+        "state": "PASS",
+        "linux": {
+          "tests": 49,
+          "assertions": 567,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 49,
+          "assertions": 560,
+          "skipped": 2
+        }
+      },
+      "large_intake": {
+        "source": "b2119e6b3401c45e415b2ba2c20466cccc84d70f",
+        "policy": "Conditional maximum 64MiB PDF standard unified scope only; 20MiB legacy; actual HTTP upload/post cap, capacity check and durable segmented intent. Scoped PHP64M/80M launcher opt-in, no global ini change.",
+        "launcher_run": 48162648465,
+        "state": "HOSTED_WINDOWS_LIFECYCLE_PASS; LARGE_HTTP_TRANSPORT_SUBJECT_TO_REAL_QA"
+      },
+      "qualification_attempts": [
+        {
+          "run": 48163091558,
+          "state": "FAIL_BEFORE_HTTP",
+          "cause": "pdfinfo unavailable on isolated runner",
+          "mitigation": "Install distro poppler-utils only in isolated hosted QA."
+        },
+        {
+          "run": 48163453495,
+          "state": "FAIL_HTTP419_BACKUP",
+          "cause": "QA client retained pre-login CSRF token",
+          "mitigation": "Refresh authenticated session CSRF; no production auth relaxation."
+        }
+      ],
+      "latest_http": {
+        "run": 48163846499,
+        "job": 147823270217,
+        "state": "FAILURE",
+        "http": {
+          "state": "PASS",
+          "archive_id": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
+          "views": [
+            "planning",
+            "fiscal",
+            "regulatory",
+            "control",
+            "evaluation",
+            "superior"
+          ],
+          "pages": 124,
+          "planning_candidates": 580,
+          "search_matches": 432,
+          "original_hash_exact": true,
+          "export_hash_exact": true,
+          "backup_restore": true,
+          "live_job_absent_during_http": true,
+          "snapshot_sha256": "5BC68E87C6D1834D9D6E5774788D58DFF35D2A84F4983730323D85620F6CA958"
+        },
+        "failure": []
+      },
+      "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
+      "milestone_closure": "M02-M05_PARTIAL",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "remaining": [
+        "Confirm current HTTP/browser/large transport run and fix evidenced failures if any",
+        "Independent archive sparse selected-page production indexing and bounded review of retained structural/semantic holds",
+        "Exact consolidated owner source parity, protected staging/cutover authorization, real Windows runtime and product acceptance",
+        "Preserve legacy identities, no repeated inference of qualified Renstra, no mandatory enterprise recovery options"
+      ]
     }
   }
 }

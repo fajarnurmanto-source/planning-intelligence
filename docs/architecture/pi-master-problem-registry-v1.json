@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
-  "as_of": "2026-12-06",
-  "audit_head": "7f91d875a8bbdad7c663b82a1b44ea4cc39708e2",
+  "as_of": "2026-12-09",
+  "audit_head": "94e0144841b4ce6710cea53ba965418981cc618c",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Renewal and durable retry bounded qualification PASS. Next: native-window-to-visual bridge, historical source receipt backlog/fairness and archive traversal/index scalability. Preserve full operational-state backup/owner approval gates; invoking-shell Windows preflight OBSERVATION_HOLD is not actual worker acceptance.",
+  "active_priority": "M02–M05 only: independent segmented archive and large PDF intake source integrated; reconcile latest actual HTTP/browser receipt, selected-page indexing and remaining functional holds; then protected owner acceptance. Do not promote production or M06+.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2708,6 +2708,41 @@
         "planned_writes": 41,
         "mutation": "NONE"
       }
+    },
+    "independent_archive_lifecycle_20261209": {
+      "source": "94e0144841b4ce6710cea53ba965418981cc618c",
+      "receipt": "docs/acceptance/pi-document-intelligence-integrated-closure-v1.json#latest_unified_pdf_receipts.independent_archive_lifecycle",
+      "large_controlled_worker_restore": "PASS",
+      "integrated_http_regression": "PASS",
+      "windows_hosted_launcher": "PASS",
+      "latest_http": {
+        "run": 48163846499,
+        "job": 147823270217,
+        "state": "FAILURE",
+        "http": {
+          "state": "PASS",
+          "archive_id": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
+          "views": [
+            "planning",
+            "fiscal",
+            "regulatory",
+            "control",
+            "evaluation",
+            "superior"
+          ],
+          "pages": 124,
+          "planning_candidates": 580,
+          "search_matches": 432,
+          "original_hash_exact": true,
+          "export_hash_exact": true,
+          "backup_restore": true,
+          "live_job_absent_during_http": true,
+          "snapshot_sha256": "5BC68E87C6D1834D9D6E5774788D58DFF35D2A84F4983730323D85620F6CA958"
+        },
+        "failure": []
+      },
+      "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
+      "milestone_closure": "NONE"
     }
   },
   "security_current": {
