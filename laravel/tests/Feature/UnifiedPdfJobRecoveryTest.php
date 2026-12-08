@@ -199,7 +199,7 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
     public function test_segmented_catalogue_preserves_table_chain_domain_context_and_search_order():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
-        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');$flag=getenv('PI_PERSISTENT_CATALOGUE');
         try{
             putenv('PI_UNIFIED_ADAPTIVE_BATCH=true');
             $state=$job->start($root,$source,'QA-SEGMENT-CONTEXT',$sha,9,static function(int $bytes):void{});
@@ -253,7 +253,24 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             }
             self::assertSame(4,$footer['counts']['planning']);
             self::assertSame(strtoupper(hash_final($digest)),$footer['stream_sha256']);
-        }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
+            putenv('PI_PERSISTENT_CATALOGUE=true');
+            for($n=1;$n<=3;$n++)self::assertSame($n,$job->advancePersistentCatalogue($root,$id,static function(int $bytes):void{})['indexed_pages']);
+            config(['pi.document_evidence.enabled'=>true]);
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
+            $url='/api/document-evidence/pdf-jobs/'.$id.'/persistent-domain?domain=planning&limit=3';
+            $first=$this->getJson($url)->assertOk()->assertJsonPath('match_count',4)->assertJsonPath('next_offset',3)
+                ->assertJsonPath('numeric_admission',0)->assertJsonPath('production_admission','DENIED')->json();
+            $this->assertSame(array_slice($domain['planning'],0,3),$first['records']);
+            $this->getJson($url.'&offset=3&snapshot_sha256='.$first['snapshot_sha256'])->assertOk()
+                ->assertJsonPath('records.0',$domain['planning'][3])->assertJsonPath('next_offset',null);
+            $this->getJson($url.'&snapshot_sha256='.str_repeat('0',64))->assertStatus(409);
+            $this->getJson('/api/document-evidence/pdf-jobs/'.$id.'/persistent-domain?domain=invalid')->assertUnprocessable();
+            $this->actingAs(User::factory()->create(['tenant_id'=>'QA-OTHER','role'=>'institution_admin']));
+            $this->getJson($url)->assertStatus(409);
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
+            $this->getJson($url)->assertForbidden();
+
+        }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
     }
 
     public function test_segmented_catalogue_scales_beyond_legacy_record_and_byte_caps():void
