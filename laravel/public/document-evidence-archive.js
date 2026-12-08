@@ -100,14 +100,19 @@ function nativeGridReview(bundle,page,host){
     const paintRow=()=>{
      result.replaceChildren();const n=Number(sel.value);
      if(!Number.isInteger(n)||n<1||n>t.rows)return;
-     const row=t.cells.filter(c=>c.r===n-1).sort((a,b)=>a.c-b.c);
+     const row=t.cells.filter(c=>c.r<=n-1&&n-1<c.r+c.rs).sort((a,b)=>a.c-b.c);
      if(row.length>200)throw Error('HOLD');
      for(const c of row){
-      const p=document.createElement('p');const words=Array.isArray(c.words)?c.words:[];
+      const p=document.createElement('p');
+      if(c.r<n-1){
+       p.textContent='Kolom '+(c.c+1)+(c.cs>1?'–'+(c.c+c.cs):'')+' · sel gabungan berasal dari baris '+(c.r+1)+'; teks hanya ditampilkan pada baris asal.';
+       result.append(p);continue;
+      }
+      const words=Array.isArray(c.words)?c.words:[];
       const raw=words.map(w=>w.text).join(' ');const warnings=words.filter(w=>w.fully_contained===false).length;
       const heading=document.createElement('strong');heading.textContent='Kolom '+(c.c+1)+(c.cs>1?'–'+(c.c+c.cs):'')+(c.rs>1?' · rentang '+c.rs+' baris':'')+' · ';
       p.append(heading,document.createTextNode(raw?(raw.length>2000?raw.slice(0,2000)+'… (lengkap pada JSON)':raw):'Kosong (tidak diisi dari baris sebelumnya)'));
-      if(warnings){const warn=document.createElement('span');warn.textContent=' · '+warnings+' kata melintasi batas sel — perlu telaah.';p.append(warn);}
+      if(warnings){const warn=document.createElement('span');warn.textContent=' · '+warnings+' kata melintasi batas sel — perlu telaah. '+words.filter(w=>w.fully_contained===false).map(w=>'['+w.source_word_index+'] '+w.text).join('; ').slice(0,1000);p.append(warn);}
       result.append(p);
      }
     };
