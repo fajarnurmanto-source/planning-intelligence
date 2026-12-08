@@ -81,6 +81,58 @@ def raster(engine,source,count,out,samples):
             ppm.unlink()
     return results
 
+def full_raster(engine,source,count,out):
+    """All physical pages, common RGB24 materialization, no accumulated bitmaps.
+    Rolling pixel digest proves the bytes were consumed, not cross-engine pixel equality."""
+    dpi=150;limit=50_000_000;rolling=hashlib.sha256();pixels=0;largest=0
+    dims=out/"dimensions.jsonl"
+    def record(n,w,h,raw,log):
+        nonlocal pixels,largest
+        require(0<w*h<=limit and len(raw)==w*h*3,"RGB_SCOPE")
+        rolling.update(f"{n}:{w}:{h}:".encode("ascii"));rolling.update(raw)
+        pixels+=w*h;largest=max(largest,len(raw))
+        log.write(json.dumps({"page":n,"width":w,"height":h},separators=(",",":"))+"\n")
+    with dims.open("w",encoding="utf8",newline="\n") as log:
+        if engine=="mupdf":
+            import fitz
+            with fitz.open(source) as doc:
+                require(len(doc)==count,"PAGE_COUNT")
+                for n,p in enumerate(doc,1):
+                    r=p.rect
+                    require(math.ceil(r.width*dpi/72)*math.ceil(r.height*dpi/72)<=limit,"PIXEL_SCOPE")
+                    pix=p.get_pixmap(dpi=dpi,colorspace=fitz.csRGB,alpha=False)
+                    raw=pix.samples
+                    record(n,pix.width,pix.height,raw,log)
+                    del raw,pix,p
+        elif engine=="pdfium":
+            import pypdfium2 as pdf
+            doc=pdf.PdfDocument(str(source))
+            try:
+                require(len(doc)==count,"PAGE_COUNT")
+                for i in range(count):
+                    p=doc[i]
+                    try:
+                        w,h=p.get_size()
+                        require(math.ceil(w*dpi/72)*math.ceil(h*dpi/72)<=limit,"PIXEL_SCOPE")
+                        bitmap=p.render(scale=dpi/72,force_bitmap_format=pdf.raw.FPDFBitmap_BGR,rev_byteorder=True)
+                        try:
+                            image=bitmap.to_pil()
+                            rgb=image.convert("RGB")
+                            try:
+                                raw=rgb.tobytes()
+                                record(i+1,rgb.width,rgb.height,raw,log)
+                                del raw
+                            finally:
+                                rgb.close();image.close()
+                        finally:bitmap.close()
+                    finally:p.close()
+            finally:doc.close()
+        else:raise RuntimeError("FULL_RASTER_ENGINE_SCOPE")
+    require(sum(1 for _ in lines(dims))==count,"FULL_RASTER_COVERAGE")
+    return {"pages":count,"dpi":dpi,"format":"RGB24","pixels":pixels,"rgb_bytes_processed":pixels*3,
+        "largest_page_rgb_bytes":largest,"pixel_stream_sha256":rolling.hexdigest().upper(),
+        "retained_bitmaps":0,"scope":"render plus RGB byte materialization and rolling SHA256; no OCR or semantic admission"}
+
 def worker(engine,source,count,out,mode):
     out.mkdir(parents=True,exist_ok=True)
     start=time.perf_counter()
@@ -93,6 +145,8 @@ def worker(engine,source,count,out,mode):
                 f.write(json.dumps({"page":n,"text":text},ensure_ascii=False,separators=(",",":"))+"\n")
         require(n==count,"INCOMPLETE_PAGE_COVERAGE")
         data={"pages":n,"nonempty_pages":nonempty,"characters":total,"output_bytes":(out/"pages.jsonl").stat().st_size}
+    elif mode=="full-raster":
+        data=full_raster(engine,source,count,out)
     else:
         samples=sorted(set([1,2,count//4,count//2,3*count//4,count-1,count]+([101,112] if count==124 else [])))
         data={"dpi":150,"samples":raster(engine,source,count,out,samples)}
@@ -114,7 +168,7 @@ def measure(engine,source,count,out,mode):
                     except (psutil.NoSuchProcess,psutil.AccessDenied):pass
                 peak=max(peak,rss)
             except psutil.NoSuchProcess:pass
-            if time.monotonic()-start>300:raise RuntimeError("ENGINE_TIMEOUT")
+            if time.monotonic()-start>(480 if mode=="full-raster" else 300):raise RuntimeError("ENGINE_TIMEOUT")
             time.sleep(.05)
         require(p.returncode==0,"ENGINE_EXIT")
     finally:
@@ -147,16 +201,25 @@ def main():
     engines=["mupdf","pdfium","poppler"];results={}
     for engine in engines:
         results[engine]={}
-        for mode in ["native","raster"]:
+        for mode in (["native","raster","full-raster"] if engine in ("mupdf","pdfium") and a.pages>=1000 else ["native","raster"]):
             result=measure(engine,a.source,a.pages,a.out/engine/mode,mode)
             results[engine][mode]=result
             print("PI_LARGE_PDF_MEASURE="+json.dumps({"engine":engine,"mode":mode,"physical_pages":a.pages,**result}),flush=True)
     comparisons={}
     for engine in ["mupdf","pdfium"]:
         comparisons[engine+"_vs_poppler"]=compare(a.out/engine/"native/pages.jsonl",a.out/"poppler/native/pages.jsonl",a.pages)
+    if a.pages>=1000:
+        differences=0;max_delta=0;n=0
+        for x,y in zip(lines(a.out/"mupdf/full-raster/dimensions.jsonl"),lines(a.out/"pdfium/full-raster/dimensions.jsonl"),strict=True):
+            n+=1;require(x["page"]==y["page"]==n,"RASTER_COMPARE_SCOPE")
+            delta=max(abs(x["width"]-y["width"]),abs(x["height"]-y["height"]))
+            differences+=delta!=0;max_delta=max(max_delta,delta)
+        require(n==a.pages,"RASTER_COMPARE_COVERAGE")
+        comparisons["full_raster_dimensions"]={"pages":n,"different_dimensions_pages":differences,"max_dimension_delta_pixels":max_delta,
+            "basis":"dimension agreement only, no OCR or visual correctness admission"}
     require(sha(a.source)==a.sha,"SOURCE_CHANGED")
     import fitz,importlib.metadata as md
-    receipt={"state":"MEASURED_NOT_SEMANTIC_ADMISSION","source_sha256":a.sha,"source_bytes":a.source.stat().st_size,"physical_pages":a.pages,"versions":{"mupdf":fitz.VersionBind,"pdfium":md.version("pypdfium2"),"poppler":subprocess.run(["pdftotext","-v"],capture_output=True,text=True).stderr.splitlines()[0]},"results":results,"comparisons":comparisons,"scope":"full native text extraction, sampled raster only; no OCR, model or table accuracy claims"}
+    receipt={"state":"MEASURED_NOT_SEMANTIC_ADMISSION","source_sha256":a.sha,"source_bytes":a.source.stat().st_size,"physical_pages":a.pages,"versions":{"mupdf":fitz.VersionBind,"pdfium":md.version("pypdfium2"),"poppler":subprocess.run(["pdftotext","-v"],capture_output=True,text=True).stderr.splitlines()[0]},"results":results,"comparisons":comparisons,"scope":"full native text extraction; sampled raster plus full RGB raster for MuPDF/PDFium on 1000+ page sources; no OCR, model or table accuracy claims"}
     (a.out/"summary.json").write_text(json.dumps(receipt,indent=2),encoding="utf8")
     print("PI_LARGE_PDF_BENCHMARK="+json.dumps(receipt),flush=True)
 if __name__=="__main__":
