@@ -1,28 +1,42 @@
 /* Present selected document evidence, not a new case or an official comparison. */
 document.addEventListener('DOMContentLoaded',()=>{
- const bundle=new URLSearchParams(location.search).get('bundle');
- const panel=document.getElementById('pi-unified-workspace');if(!panel||!/^[A-F0-9]{64}$/.test(bundle||''))return;
+ const params=new URLSearchParams(location.search),bundle=params.get('bundle'),job=params.get('job');
+ const persistent=/^[A-F0-9]{64}$/.test(job||'')&&!bundle;
+ const panel=document.getElementById('pi-unified-workspace');if(!panel||(!persistent&&(!/^[A-F0-9]{64}$/.test(bundle||'')||job)))return;
  panel.hidden=false;
  const status=document.getElementById('pi-unified-workspace-status'),view=document.getElementById('pi-unified-workspace-view'),out=document.getElementById('pi-unified-workspace-result');
  const selected=new URLSearchParams(location.search).get('workspace');if([...view.options].some(o=>o.value===selected))view.value=selected;
  const labels={targets_and_pagu:'Target dan pagu',nomenclature:'Nomenklatur',accounts_and_amendments:'Rekening dan perubahan anggaran',planned_targets:'Target rencana',budget_candidates:'Anggaran',reported_performance:'Indikator kinerja dalam dokumen'};
  const fields={code:'Kode',year:'Tahun',role:'Jenis',indicator:'Indikator',label:'Uraian',unit:'Satuan',raw:'Nilai asli',amount:'Anggaran',subactivity:'Subkegiatan',before:'Sebelum',after:'Sesudah',change:'Perubahan',percent:'Persentase',page:'Halaman',locator:'Lokasi bukti'};
  const node=(tag,txt,parent)=>{const n=document.createElement(tag);if(txt!==null)n.textContent=txt;parent.append(n);return n;};
- let generation=0;
- async function load(){
+ let generation=0,offset=0,pinned=null;
+ async function load(reset=true){
+  if(reset){offset=0;pinned=null;}
   const g=++generation;out.replaceChildren();status.textContent='Memuat hasil pembacaan tersimpan…';
   try{
-   const r=await fetch('/api/document-evidence/workspace?'+new URLSearchParams({bundle,workspace:view.value}),{credentials:'same-origin',headers:{Accept:'application/json'}});
+   const query=persistent?{job,workspace:view.value,offset:String(offset),limit:'50',...(pinned?{snapshot_sha256:pinned}:{})}:{bundle,workspace:view.value};
+   const r=await fetch('/api/document-evidence/workspace?'+new URLSearchParams(query),{credentials:'same-origin',headers:{Accept:'application/json'}});
    if(!r.ok)throw Error('read');const b=await r.json();if(g!==generation)return;
-   if(b.schema!=='PI_UNIFIED_WORKSPACE_EVIDENCE_V1'||b.bundle_id!==bundle||b.workspace!==view.value)throw Error('schema');
-   status.textContent=b.document_id+' · '+b.selected_pages.length+'/'+b.physical_pages+' halaman dibaca. Data sumber, bukan kesimpulan hukum atau evaluasi.';
+   if(b.workspace!==view.value||b.numeric_admission!==0||b.production_admission!=='DENIED')throw Error('schema');
+   if(persistent){
+    if(b.schema!=='PI_PERSISTENT_WORKSPACE_EVIDENCE_V1'||b.job_id!==job||!/^[A-F0-9]{64}$/.test(b.snapshot_sha256||'')||!b.pagination||b.state!=='INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE'||(pinned&&pinned!==b.snapshot_sha256))throw Error('schema');
+    pinned=b.snapshot_sha256;
+    status.textContent=b.document_id+' · '+b.completed_pages+'/'+b.physical_pages+' halaman terindeks. Kandidat dari checkpoint; bukan arsip final atau nilai resmi.';
+    if(b.identity_state==='DEFERRED_TO_ARCHIVED_IDENTITY_REVIEW')node('p','Telaah identitas regulasi dilakukan melalui arsip final. Identitas belum disimpulkan dari indeks ini.',out);
+   }else{
+    if(b.schema!=='PI_UNIFIED_WORKSPACE_EVIDENCE_V1'||b.bundle_id!==bundle)throw Error('schema');
+    status.textContent=b.document_id+' · '+b.selected_pages.length+'/'+b.physical_pages+' halaman dibaca. Data sumber, bukan kesimpulan hukum atau evaluasi.';
+   }
    if(b.table_holds?.length){const w=node('p','Struktur tabel pada halaman '+[...new Set(b.table_holds.map(x=>x.page))].join(', ')+' perlu ditelaah; informasi literal disimpan tetapi tabel tersebut tidak digunakan dalam kandidat relasi atau perhitungan.',out);w.setAttribute('role','status');}
+   if(persistent&&b.table_holds_truncated)node('p','Total '+b.table_hold_count+' tabel perlu ditelaah; rincian yang ditampilkan dibatasi.',out);
    if(b.data.identity){const i=b.data.identity;node('h3','Identitas regulasi',out);if(!i.headings.length)node('p','Identitas regulasi belum ditemukan pada cakupan dokumen ini.',out);else for(const h of i.headings)node('p',h.instrument+' '+h.issuer_text+' Nomor '+h.number+' Tahun '+h.instrument_year+' (halaman '+h.page+')',out);}
    if(b.data.comparison_state)node('p','Belum tersedia hubungan rencana–realisasi atau lintas domain yang terverifikasi. Nilai ditampilkan terpisah, tanpa perhitungan capaian otomatis.',out);
    for(const [key,label] of Object.entries(labels)){
     const rows=b.data[key];if(!Array.isArray(rows))continue;
-    const h=node('h3',label+' ('+rows.length+')',out);
-    if(!rows.length){node('p','Tidak ditemukan pada cakupan yang dibaca.',out);continue;}
+    const meta=persistent?b.pagination[key]:null;
+    if(persistent&&(!meta||!Number.isInteger(meta.match_count)||meta.offset!==offset||meta.returned_count!==rows.length||rows.length>50))throw Error('pagination');
+    const h=node('h3',label+' ('+(meta?meta.match_count:rows.length)+')',out);
+    if(!rows.length){node('p',meta&&meta.match_count>0?'Tidak ada baris pada halaman hasil ini.':'Tidak ditemukan pada cakupan yang dibaca.',out);continue;}
     const columns=Object.keys(fields).filter(k=>rows.some(row=>row[k]!==undefined));
     const scroller=node('div',null,out);scroller.style.overflowX='auto';
     const table=node('table',null,scroller);table.className='pi-table';
@@ -32,8 +46,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     function append(){for(const row of rows.slice(offset,offset+50)){const tr=node('tr',null,body);for(const k of columns)node('td',String(row[k]??'—'),tr);}offset+=50;more.hidden=offset>=rows.length;}
     more.addEventListener('click',append);append();
    }
-   const a=node('a','Buka PDF asli',out);a.href='/api/document-evidence/'+bundle+'/original';a.target='_blank';a.rel='noopener';
-  }catch{if(g===generation)status.textContent='Bukti dokumen belum tersedia. Periksa sesi atau arsip yang dipilih.';}
+   if(persistent){
+    const nav=node('div',null,out);const prev=node('button','Hasil sebelumnya',nav);prev.type='button';prev.disabled=offset===0;
+    prev.addEventListener('click',()=>{offset=Math.max(0,offset-50);void load(false);});
+    const next=node('button','Hasil berikutnya',nav);next.type='button';next.disabled=!Object.values(b.pagination).some(x=>Number.isInteger(x.next_offset));
+    next.addEventListener('click',()=>{offset+=50;void load(false);});
+    const refresh=node('button','Muat checkpoint terbaru',nav);refresh.type='button';refresh.addEventListener('click',()=>void load(true));
+    const a=node('a','Unduh katalog kandidat tersimpan',out);a.href='/api/document-evidence/pdf-jobs/'+job+'/segmented-catalogue?download=1';
+   }else{const a=node('a','Buka PDF asli',out);a.href='/api/document-evidence/'+bundle+'/original';a.target='_blank';a.rel='noopener';}
+  }catch{if(g===generation){out.replaceChildren();status.textContent=persistent?'Indeks belum lengkap, snapshot berubah, atau pemeriksaan integritas gagal. Muat checkpoint terbaru setelah indeks siap.':'Bukti dokumen belum tersedia. Periksa sesi atau arsip yang dipilih.';if(persistent){const retry=node('button','Muat checkpoint terbaru',out);retry.type='button';retry.addEventListener('click',()=>void load(true));}}}
  }
- view.addEventListener('change',load);load();
+ view.addEventListener('change',()=>void load(true));void load();
 });
