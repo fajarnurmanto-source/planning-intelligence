@@ -2002,29 +2002,10 @@ final class DocumentEvidenceReplay
             ||($d['replacement_authorized']??null)!==false||!is_array($d['tables']??null)
             ||!array_is_list($d['tables'])||count($d['tables'])>20)
             throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+        $geometry=[];
         foreach($d['tables'] as $i=>$table){
-            if(($table['locator']??null)!=='pdf#page='.$page.'/native-grid='.($i+1)
-                ||($table['structure_state']??null)!=='NATIVE_GEOMETRY_CANDIDATE_REVIEW_REQUIRED'
-                ||!is_int($table['rows']??null)||$table['rows']<1||$table['rows']>10000
-                ||!is_int($table['columns']??null)||$table['columns']<1||$table['columns']>200
-                ||!is_array($table['cells']??null)||!array_is_list($table['cells'])||count($table['cells'])>10000
-                ||!is_int($table['native_words_total']??null)||$table['native_words_total']<0||$table['native_words_total']>50000
-                ||!is_int($table['assigned_words']??null)||$table['assigned_words']<0||$table['assigned_words']>$table['native_words_total']
-                ||!is_array($table['warnings']??null)||!is_array($table['outside_word_indices']??null))
-                throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
-            $seen=[];
-            foreach($table['cells'] as $cell){
-                if(!is_array($cell['words']??null))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
-                foreach($cell['words'] as $word){
-                    $n=$word['source_word_index']??null;
-                    if(!is_int($n)||$n<0||$n>=$table['native_words_total']||isset($seen[$n])
-                        ||!is_string($word['text']??null)||!is_bool($word['fully_contained']??null)
-                        ||!is_array($word['bbox']??null)||count($word['bbox'])!==4)
-                        throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
-                    $seen[$n]=true;
-                }
-            }
-            if(count($seen)!==$table['assigned_words'])throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+            if(!is_array($table))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+            $geometry[]=NativeGridCandidateContract::validate($table,$page,$i+1);
         }
         $this->source($source,$b['source_sha256']);
         // The original receipt and its derivation must remain unchanged.
@@ -2033,7 +2014,7 @@ final class DocumentEvidenceReplay
             'source_sha256'=>$b['source_sha256'],'physical_page'=>$page,
             'state'=>$d['tables']?'CANDIDATE_REVIEW_REQUIRED':'NO_NATIVE_GRID',
             'prior_holds'=>$holds,'observation_sha256'=>strtoupper(hash('sha256',$raw)),
-            'observation'=>$d,'persistence'=>'DOWNLOADABLE_SUPPLEMENT_NOT_ARCHIVE_MUTATION',
+            'observation'=>$d,'geometry_checks'=>$geometry,'persistence'=>'DOWNLOADABLE_SUPPLEMENT_NOT_ARCHIVE_MUTATION',
             'replacement_authorized'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
