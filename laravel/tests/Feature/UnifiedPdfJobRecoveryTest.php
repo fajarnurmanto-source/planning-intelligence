@@ -445,6 +445,43 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
     }
 
 
+
+    public function test_sparse_selected_archive_keeps_physical_locators_and_never_claims_full_coverage():void
+    {
+        [$root,$source,$sha]=$this->fixture(9);$jobs=new UnifiedPdfJob;$flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_PERSISTENT_CATALOGUE=true');$reserve=static function(int $n):void{};
+            $full=$jobs->start($root,$source,'QA-SPARSE',$sha,9,$reserve)['job_id'];
+            $s=$jobs->start($root,$source,'QA-SPARSE',$sha,9,$reserve,true,[8,2]);$id=$s['job_id'];
+            self::assertNotSame($full,$id);self::assertSame([2,8],$s['selected_pages']);
+            self::assertSame($id,$jobs->start($root,$source,'QA-SPARSE',$sha,9,$reserve,true,[2,8])['job_id']);
+            $obs=static fn(int $page)=>['schema'=>'PI_UNIFIED_PDF_V1','source_sha256'=>$sha,'physical_pages'=>9,
+                'selected_pages'=>[$page],'pages'=>[['page'=>$page,'engine'=>'mineru','blocks'=>[['kind'=>'text','text'=>'Sparse proof '.$page]]]],
+                'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]];
+            try{$jobs->advance($root,$id,$reserve,$obs(3));self::fail('Unselected page accepted');}catch(RuntimeException $e){self::assertSame('PI_PDF_JOB_BATCH_SCOPE',$e->getMessage());}
+            $s=$jobs->advance($root,$id,$reserve,$obs(2));self::assertSame(1,$s['completed_pages']);self::assertFalse($s['complete_selected_scope']);
+            self::assertSame(1,$jobs->advancePersistentCatalogue($root,$id,$reserve)['indexed_pages']);
+            try{$jobs->publishSegmentedCandidate($root,$id,$reserve);self::fail('Incomplete selected scope accepted');}catch(RuntimeException $e){self::assertSame('PI_SEGMENTED_PUBLICATION_INCOMPLETE',$e->getMessage());}
+            $s=$jobs->advance($root,$id,$reserve,$obs(8));self::assertSame(2,$s['completed_pages']);self::assertTrue($s['complete_selected_scope']);
+            self::assertFalse($s['complete_document_scope']);self::assertSame(2,$jobs->advancePersistentCatalogue($root,$id,$reserve)['indexed_pages']);
+            $worker=new \App\Services\Pi\Development\UnifiedPdfWorker;$worker->request($root,$id,'RUN');
+            self::assertTrue($worker->tick($root,1024*1024*1024,80));
+            $r=$jobs->completedReceipt($root,$id);$archive=$r['bundle_id'];
+            self::assertSame([2,8],$r['selected_pages']);self::assertSame(2,$r['completed_pages']);self::assertFalse($r['complete_document_scope']);
+            self::assertTrue($r['complete_selected_scope']);self::assertSame(9,$r['physical_pages']);
+            self::assertSame('EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH',$jobs->inspectIndependentArchive($root,$archive,true)['replay_state']);
+            $results=$jobs->searchIndependentArchive($root,$archive,'Sparse proof',10);
+            self::assertSame(['pdf#page=2/block=1','pdf#page=8/block=1'],array_column($results['records'],'locator'));
+            self::assertFalse($results['complete_document_scope']);self::assertSame([2,8],$results['observed_pages']);
+            self::assertSame($r,$jobs->advance($root,$id,$reserve));
+            config(['pi.document_evidence.enabled'=>true]);
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
+            $this->getJson('/api/document-evidence/'.$archive)->assertOk()->assertJsonPath('complete_document_scope',false);
+            $this->getJson('/api/document-evidence/workspace?archive='.$archive.'&workspace=superior')->assertOk()
+                ->assertJsonPath('complete_document_scope',false)->assertJsonPath('complete_selected_scope',true)->assertJsonPath('observed_pages',[2,8]);
+        }finally{$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
+    }
+
     public function test_independent_segmented_archive_reopens_and_restores_without_live_job():void
     {
         [$root,$source,$sha]=$this->fixture(1);$job=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;

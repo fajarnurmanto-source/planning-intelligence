@@ -80,7 +80,7 @@ final class UnifiedPdfPersistentCatalogue
             $cached=$this->verify($dir,$snapshot,$segment,$prior,true);
             $repair=$cached!==null&&!$cached[3];
             if($cached!==null&&!$repair){
-                [$v,$prior]=$cached;$last=$v['last_table'];$context=$v['context'];$done=$segment['end'];continue;
+                [$v,$prior]=$cached;$last=$v['last_table'];$context=$v['context'];$done+=$segment['end']-$segment['start']+1;continue;
             }
             $part=$derive($segment,$last,$context);
             $c=$part['catalogue'];$d=$part['domain'];
@@ -148,10 +148,10 @@ final class UnifiedPdfPersistentCatalogue
                     if(!rename($file,$old))$this->hold();
                     clearstatcache(true,$old);
                     if($this->digest($old)!==$expected['db_sha256'])$this->hold();
-                    return ['indexed_pages'=>$segment['end'],'new_segments'=>1,'repaired_segments'=>1,'fts_trigram'=>$fts];
+                    return ['indexed_pages'=>$done+$segment['end']-$segment['start']+1,'new_segments'=>1,'repaired_segments'=>1,'fts_trigram'=>$fts];
                 }
                 if(file_exists($target)||is_link($target)||!rename($tmp,$target))$this->hold();
-                return ['indexed_pages'=>$segment['end'],'new_segments'=>1,'fts_trigram'=>$fts];
+                return ['indexed_pages'=>$done+$segment['end']-$segment['start']+1,'new_segments'=>1,'fts_trigram'=>$fts];
             }finally{
                 unset($lookup,$insert,$fi,$ci,$db);
                 if(is_dir($tmp)){foreach(['index.sqlite','index.sqlite-journal','manifest.json'] as $name)
@@ -290,7 +290,7 @@ final class UnifiedPdfPersistentCatalogue
             'domain'=>$domain,'completed_pages'=>$snapshot['completed_pages'],'physical_pages'=>$snapshot['physical_pages'],
             'complete_document_scope'=>$snapshot['complete_document_scope'],'match_count'=>$count,'offset'=>$offset,
             'returned_count'=>count($records),'next_offset'=>$offset+count($records)<$count?$offset+count($records):null,
-            'records'=>$records,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'records'=>$records,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED']+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
     }
 
     /** Read a complete pinned prefix only. A missing index falls back to
@@ -329,6 +329,6 @@ final class UnifiedPdfPersistentCatalogue
             'complete_document_scope'=>$snapshot['complete_document_scope'],'fragment_count'=>$fragments,'match_count'=>$count,
             'returned_count'=>count($matches),'records'=>$matches,'method'=>'LITERAL_ALL_TERMS',
             'index_basis'=>'VERIFIED_PERSISTENT_SEGMENTS','fts_segments'=>$ftsSegments,
-            'coverage'=>'COMMITTED_PREFIX_CANDIDATES_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'coverage'=>'COMMITTED_PREFIX_CANDIDATES_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED']+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
     }
 }

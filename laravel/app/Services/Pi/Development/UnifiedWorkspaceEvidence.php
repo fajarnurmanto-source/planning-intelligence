@@ -57,7 +57,7 @@ final class UnifiedWorkspaceEvidence
             'state'=>$independent?'INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES':'INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE','interpretation_version'=>2,
             'identity_state'=>in_array($workspace,['regulatory','superior'],true)?'DEFERRED_TO_ARCHIVED_IDENTITY_REVIEW':'NOT_REQUESTED',
             'data'=>$data,'pagination'=>$pagination,'semantic_verification'=>'NOT_PERFORMED',
-            'numeric_admission'=>0,'production_admission'=>'DENIED']+$coverage;
+            'numeric_admission'=>0,'production_admission'=>'DENIED']+$coverage+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
     }
 
     public function read(Request $request,string $workspace):array

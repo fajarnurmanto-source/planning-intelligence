@@ -36,15 +36,16 @@ final class DocumentEvidenceArchiveController extends Controller
             ?\App\Services\Pi\Development\UnifiedPdfJob::largeIntakeLimit():0;
         $maxKb=max(20480,intdiv($largeLimit,1024));
         $v=$r->validate(['file'=>['required','file','max:'.$maxKb],'document_id'=>['required','regex:/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/D'],
-            'extraction_scope'=>['nullable','in:NATIVE_DEFAULT,HTML_TABLES,PDF_NATIVE_TABLES'],
+            'extraction_scope'=>['nullable','in:NATIVE_DEFAULT,HTML_TABLES,PDF_NATIVE_TABLES,PDF_UNIFIED_SELECTED'],
             'native_table_pages'=>['sometimes','array','min:1','max:4'],'native_table_pages.*'=>['required','integer','min:1','max:10000','distinct']]);
         $ext=strtolower($r->file('file')->getClientOriginalExtension());
         abort_unless(in_array($ext,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true),422,'DOCUMENT_FORMAT_UNSUPPORTED');
         $scope=$v['extraction_scope']??'NATIVE_DEFAULT';
         abort_if($scope==='HTML_TABLES'&&!in_array($ext,['html','htm'],true),422,'DOCUMENT_SCOPE_INVALID');
         $selection=array_map('intval',$v['native_table_pages']??[]);
-        abort_unless(array_is_list($selection)&&($scope==='PDF_NATIVE_TABLES'
+        abort_unless(array_is_list($selection)&&(in_array($scope,['PDF_NATIVE_TABLES','PDF_UNIFIED_SELECTED'],true)
             ?($ext==='pdf'&&count($selection)>0):!$selection),422,'DOCUMENT_SCOPE_INVALID');
+        abort_if($scope==='PDF_UNIFIED_SELECTED'&&(!\App\Services\Pi\Development\UnifiedPdfWorker::enabled()||!\App\Services\Pi\Development\UnifiedPdfPersistentCatalogue::enabled()),503,'SELECTED_INDEX_WORKER_NOT_ENABLED');
         $largeIntake=$r->file('file')->getSize()>20*1024*1024;
         abort_if($largeIntake&&($largeLimit===0||$r->file('file')->getSize()>$largeLimit||$selection),422,'DOCUMENT_SIZE_OR_SCOPE_UNSUPPORTED');
         $uploadSha=strtoupper((string)hash_file('sha256',$r->file('file')->getRealPath()));
@@ -64,7 +65,7 @@ final class DocumentEvidenceArchiveController extends Controller
         }
         try{
             // Explicit experiment flag; legacy archives remain readable unchanged.
-            if($ext==='pdf'&&getenv('PI_UNIFIED_PDF')==='true')$scope='PDF_UNIFIED';
+            if($ext==='pdf'&&$scope==='NATIVE_DEFAULT'&&getenv('PI_UNIFIED_PDF')==='true')$scope='PDF_UNIFIED';
             [$limit,$warning]=$this->capacityPolicy();
             $root=$this->root($r,false,true);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
             $size=$r->file('file')->getSize();
@@ -74,6 +75,8 @@ final class DocumentEvidenceArchiveController extends Controller
             $r->file('file')->move($root,basename($tmp));
             if(DIRECTORY_SEPARATOR!=='\\'&&!chmod($tmp,0600))throw new RuntimeException('PI_ARCHIVE_FILE_MODE_HOLD');
             if(strtoupper(hash_file('sha256',$tmp))!==$uploadSha)throw new RuntimeException('PI_ARCHIVE_UPLOAD_DRIFT_HOLD');
+            if($scope==='PDF_UNIFIED_SELECTED')
+                return (new \App\Services\Pi\Development\UnifiedPdfJob)->start($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve,true,$selection);
             if($scope==='PDF_UNIFIED'&&!$selection&&($pages>8||$largeIntake))
                 return (new \App\Services\Pi\Development\UnifiedPdfJob)->start($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve,$largeIntake);
             return $s->archiveDocument($root,$tmp,$v['document_id'],$uploadSha,$pages,$reserve,$scope,$selection);
