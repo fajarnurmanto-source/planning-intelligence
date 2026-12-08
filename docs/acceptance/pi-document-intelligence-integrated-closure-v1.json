@@ -104,7 +104,8 @@
         "Append-only hash-linked scan receipts replay/copy/restore with existing archive quota. Durable private retry intent and process flock survive Laravel cache eviction/service reconstruction; budget exhaustion and corrupted/injected status controls PASS both-OS regression47647585607,365 tests. Actual durable worker47647438761 pending; owner/independent DR and operational-state backup gates remain open.",
         "Full sequential original/result hashes and replay PASS run48055690643. Actual retained persistent catalogue/search/export/worker exact parity48050529522; authenticated six-view indexed prefix workspace/search/export HTTP PASS48056768534, all580 planning candidates ordered, hold112 preserved. Actual owner deployment and completed-job maintenance still open.",
         "Real retained persistent workspace actual browser run48057360940 PASS all six projections, job navigation, next/previous pagination, mobile and p112 held warning; owner deployment remains open.",
-        "Autonomous completed-job derived SQLite maintenance actual retained Renstra124 archive run48058657405 PASS, exact repair0.263s and48 retained files unchanged, archive replay/search parity; hosted Linux/Windows regression48058923092 PASS. Owner native-first/persistent runtime acceptance and larger semantic publication remain open."
+        "Autonomous completed-job derived SQLite maintenance actual retained Renstra124 archive run48058657405 PASS, exact repair0.263s and48 retained files unchanged, archive replay/search parity; hosted Linux/Windows regression48058923092 PASS. Owner native-first/persistent runtime acceptance and larger semantic publication remain open.",
+        "Actual selected-page persistent storage parity for planning30, fiscal19, amendment22, performance6 and orphan candidate rejection run48060496185 PASS; original physical page scope preserved. Not full-prefix worker acceptance for selected pages. Nomenclature targeted qualification pending."
       ],
       "blockers": [
         "Actual local source cutover and owner functional acceptance of archive/replay/hash and preservation of existing data OPEN. Optional Restic/escrow/independent media/enterprise ACL and scanning policy are not local product gates. Existing selected HTML archive roundtrip remains hosted PASS."
@@ -6818,6 +6819,85 @@
           "assertions": 461,
           "skipped": 2
         }
+      }
+    },
+    "multidomain_selected_storage": {
+      "source": "a1e11c1ff296008788ac4db7d51d1771d790d1c2",
+      "run": 48060496185,
+      "job": 147456998035,
+      "state": "PASS_SELECTED_STORAGE_CONTRACT",
+      "scope": "actual historical selected-page catalogues with pinned originals; isolated low-level persistent storage tests, not full-prefix production job acceptance",
+      "tests": 44,
+      "assertions": 823,
+      "skipped": 1,
+      "cases": [
+        {
+          "document": "QA-planning",
+          "physical_pages": 124,
+          "selected_pages": [
+            101
+          ],
+          "planning": 30
+        },
+        {
+          "document": "QA-fiscal",
+          "physical_pages": 1302,
+          "selected_pages": [
+            311,
+            312
+          ],
+          "fiscal": 19
+        },
+        {
+          "document": "QA-amendment",
+          "physical_pages": 102,
+          "selected_pages": [
+            45
+          ],
+          "fiscal": 22
+        },
+        {
+          "document": "QA-scan",
+          "physical_pages": 130,
+          "selected_pages": [
+            63
+          ],
+          "performance": 6
+        }
+      ],
+      "phantom_reference_rejected": true,
+      "exact_payload_parity": true,
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "nomenclature": {
+        "source": "5380e99b9f16ecea76f72ecb940b4af1c564e4f5",
+        "run": 48061081896,
+        "state": "PENDING_OBSERVED",
+        "physical_pages": 2748,
+        "selected_pages": [
+          112
+        ],
+        "expected_reference_rows": 7
+      },
+      "cross_os": {
+        "run": 48060372521,
+        "linux": {
+          "tests": 47,
+          "assertions": 468,
+          "skipped": 1,
+          "state": "PASS"
+        },
+        "windows": {
+          "tests": 47,
+          "assertions": 461,
+          "skipped": 2,
+          "state": "PASS"
+        }
+      },
+      "retained_regression": {
+        "run": 48060372589,
+        "job": 147456594562,
+        "state": "PASS"
       }
     }
   }
