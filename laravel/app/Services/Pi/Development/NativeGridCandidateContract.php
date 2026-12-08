@@ -1,0 +1,117 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services\Pi\Development;
+
+use RuntimeException;
+
+/** Validate supplemental geometry, never infer table semantics or admit values. */
+final class NativeGridCandidateContract
+{
+    private static function require(bool $condition):void
+    {
+        if(!$condition)throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+    }
+
+    private static function rect(mixed $value):array
+    {
+        self::require(is_array($value)&&array_is_list($value)&&count($value)===4);
+        foreach($value as $n)self::require((is_int($n)||is_float($n))&&is_finite((float)$n));
+        self::require($value[0]<$value[2]&&$value[1]<$value[3]);
+        return $value;
+    }
+
+    private static function contains(array $outer,array $inner):bool
+    {
+        return $outer[0]<=$inner[0]&&$outer[1]<=$inner[1]&&$outer[2]>=$inner[2]&&$outer[3]>=$inner[3];
+    }
+
+    private static function edge(array &$edges,int $i,float $v):void
+    {
+        if(isset($edges[$i]))self::require(abs($edges[$i]-$v)<0.000001);
+        else $edges[$i]=$v;
+    }
+
+    private static function ordered(array $edges,int $count):void
+    {
+        ksort($edges,SORT_NUMERIC);
+        self::require(array_keys($edges)===range(0,$count));
+        $previous=null;
+        foreach($edges as $v){
+            self::require($previous===null||$v>$previous);
+            $previous=$v;
+        }
+    }
+
+    public static function validate(array $table,int $page,int $index):array
+    {
+        $rows=$table['rows']??null;$cols=$table['columns']??null;
+        $words=$table['native_words_total']??null;$assigned=$table['assigned_words']??null;
+        self::require(($table['locator']??null)==='pdf#page='.$page.'/native-grid='.$index
+            &&($table['structure_state']??null)==='NATIVE_GEOMETRY_CANDIDATE_REVIEW_REQUIRED'
+            &&is_int($rows)&&$rows>=1&&$rows<=10000&&is_int($cols)&&$cols>=1&&$cols<=200
+            &&$rows*$cols<=200000
+            &&is_int($words)&&$words>=0&&$words<=50000
+            &&is_int($assigned)&&$assigned>=0&&$assigned<=$words);
+        foreach(['cells','warnings','outside_word_indices'] as $k)
+            self::require(is_array($table[$k]??null)&&array_is_list($table[$k]));
+        self::require(count($table['cells'])>0&&count($table['cells'])<=10000
+            &&count($table['warnings'])<=$words&&count($table['outside_word_indices'])<=$words);
+        $bounds=self::rect($table['bbox']??null);
+        $covered=[];$seen=[];$crossing=[];$xs=[];$ys=[];
+        foreach($table['cells'] as $cell){
+            self::require(is_array($cell));
+            foreach(['r','c','rs','cs'] as $k)self::require(is_int($cell[$k]??null));
+            [$r,$c,$rs,$cs]=[$cell['r'],$cell['c'],$cell['rs'],$cell['cs']];
+            self::require($r>=0&&$r<$rows&&$c>=0&&$c<$cols&&$rs>=1&&$rs<=$rows-$r&&$cs>=1&&$cs<=$cols-$c);
+            $box=self::rect($cell['bbox']??null);
+            self::require(self::contains($bounds,$box));
+            self::edge($xs,$c,(float)$box[0]);self::edge($xs,$c+$cs,(float)$box[2]);
+            self::edge($ys,$r,(float)$box[1]);self::edge($ys,$r+$rs,(float)$box[3]);
+            for($y=$r;$y<$r+$rs;$y++)for($x=$c;$x<$c+$cs;$x++){
+                $slot=$y*$cols+$x;
+                self::require(!isset($covered[$slot]));
+                $covered[$slot]=true;
+            }
+            self::require(is_array($cell['words']??null)&&array_is_list($cell['words']));
+            $previous=-1;
+            foreach($cell['words'] as $word){
+                self::require(is_array($word));
+                $n=$word['source_word_index']??null;
+                self::require(is_int($n)&&$n>=0&&$n<$words&&$n>$previous&&!isset($seen[$n])
+                    &&is_string($word['text']??null)&&is_bool($word['fully_contained']??null));
+                foreach(['block','line','word'] as $k)self::require(is_int($word[$k]??null)&&$word[$k]>=0);
+                $wb=self::rect($word['bbox']??null);
+                $mx=($wb[0]+$wb[2])/2;$my=($wb[1]+$wb[3])/2;
+                self::require($mx>=$box[0]&&$mx<=$box[2]&&$my>=$box[1]&&$my<=$box[3]);
+                self::require($word['fully_contained']===self::contains($box,$wb));
+                if(!$word['fully_contained'])$crossing[$n]=true;
+                $seen[$n]=true;$previous=$n;
+            }
+        }
+        self::ordered($xs,$cols);self::ordered($ys,$rows);
+        self::require(count($seen)===$assigned);
+        $outside=[];$ambiguous=[];$warned=[];
+        foreach($table['outside_word_indices'] as $n){
+            self::require(is_int($n)&&$n>=0&&$n<$words&&!isset($seen[$n],$outside[$n])&&!isset($seen[$n])&&!isset($outside[$n]));
+            $outside[$n]=true;
+        }
+        foreach($table['warnings'] as $warning){
+            self::require(is_array($warning));
+            $n=$warning['word_index']??null;
+            self::require(is_int($n)&&$n>=0&&$n<$words&&!isset($warned[$n])&&!isset($outside[$n]));
+            $reason=$warning['reason']??null;
+            if($reason==='WORD_BBOX_CROSSES_CELL')self::require(isset($crossing[$n]));
+            elseif($reason==='AMBIGUOUS_WORD_CELL'){
+                self::require(!isset($seen[$n])&&is_int($warning['matches']??null)&&$warning['matches']>=0&&$warning['matches']!==1);
+                $ambiguous[$n]=true;
+            }else self::require(false);
+            $warned[$n]=true;
+        }
+        self::require(!array_diff_key($crossing,$warned)&&count($seen)+count($outside)+count($ambiguous)===$words);
+        return ['logical_positions'=>$rows*$cols,'covered_positions'=>count($covered),
+            'uncovered_positions'=>$rows*$cols-count($covered),'assigned_words'=>$assigned,
+            'outside_words'=>count($outside),'ambiguous_words'=>count($ambiguous),
+            'boundary_crossing_words'=>count($crossing),'state'=>'GEOMETRY_CONTRACT_VERIFIED_NOT_SEMANTIC_ADMISSION'];
+    }
+}
