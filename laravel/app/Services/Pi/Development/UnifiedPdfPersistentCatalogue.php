@@ -193,6 +193,41 @@ final class UnifiedPdfPersistentCatalogue
         }
     }
 
+    /** Bounded candidate-domain feed for existing workspaces. No full
+     * catalogue assembly and no admission of values. */
+    public function domainCandidates(string $root,string $job,array $snapshot,string $domain,int $offset=0,int $limit=25):?array
+    {
+        if(!in_array($domain,['planning','fiscal','performance','nomenclature'],true)||$offset<0||$offset>10000000||$limit<1||$limit>100)$this->hold();
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$count=0;$records=[];$skip=$offset;
+        foreach($snapshot['segments'] as $segment){
+            $cached=$this->verify($dir,$snapshot,$segment,$prior);
+            if($cached===null)return null;
+            [$v,$prior,$file]=$cached;
+            $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
+            $q=$db->prepare('SELECT count(*) FROM candidates WHERE kind=?');$q->execute([$domain]);$n=(int)$q->fetchColumn();$count+=$n;
+            if($skip>=$n){$skip-=$n;unset($q,$db);continue;}
+            $remaining=$limit-count($records);
+            if($remaining>0){
+                $q=$db->prepare('SELECT payload FROM candidates WHERE kind=? ORDER BY seq LIMIT '.(int)$remaining.' OFFSET '.(int)$skip);
+                $q->execute([$domain]);
+                while(($raw=$q->fetchColumn())!==false){
+                    $r=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+                    if(($r['state']??null)!=='CANDIDATE'||!is_string($r['locator']??null)
+                        ||!is_int($r['page']??null)||$r['page']<$segment['start']||$r['page']>$segment['end']
+                        ||($r['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$r['locator'])))$this->hold();
+                    $records[]=$r;
+                }
+            }
+            $skip=0;unset($q,$db);
+        }
+        return ['schema'=>'PI_PERSISTENT_DOMAIN_CANDIDATES_V1','job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
+            'snapshot_sha256'=>strtoupper(hash('sha256',$this->encode($snapshot))),
+            'domain'=>$domain,'completed_pages'=>$snapshot['completed_pages'],'physical_pages'=>$snapshot['physical_pages'],
+            'complete_document_scope'=>$snapshot['complete_document_scope'],'match_count'=>$count,'offset'=>$offset,
+            'returned_count'=>count($records),'next_offset'=>$offset+count($records)<$count?$offset+count($records):null,
+            'records'=>$records,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     /** Read a complete pinned prefix only. A missing index falls back to
      * existing derivation; inconsistent retained bytes must fail closed. */
     public function search(string $root,string $job,array $snapshot,string $query,int $limit):?array
