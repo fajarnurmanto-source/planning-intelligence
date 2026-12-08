@@ -33,24 +33,27 @@ final class UnifiedPdfPersistentCatalogue
     {
         return $dir.'/catalogue-v1-'.$segment['start'];
     }
-    private function verify(string $dir,array $snapshot,array $segment,string $prior):?array
+    private function verify(string $dir,array $snapshot,array $segment,string $prior,bool $allowRecovery=false):?array
     {
         $p=$this->segmentPath($dir,$segment);
         if(!file_exists($p)&&!is_link($p))return null;
         if(is_link($p)||!is_dir($p))$this->hold();
         $m=$p.'/manifest.json';$db=$p.'/index.sqlite';
-        if(is_link($m)||is_link($db)||!is_file($m)||!is_file($db)||filesize($m)>131072||filesize($db)>self::MAX_DB)$this->hold();
+        if(is_link($m)||is_link($db)||!is_file($m)||filesize($m)>131072||(file_exists($db)&&(!is_file($db)||filesize($db)>self::MAX_DB)))$this->hold();
         $v=json_decode(file_get_contents($m),true,64,JSON_THROW_ON_ERROR);
         if(($v['schema']??null)!==self::VERSION||($v['job_id']??null)!==$snapshot['job_id']
             ||($v['source_sha256']??null)!==$snapshot['source_sha256']||($v['segment']??null)!==$segment
-            ||($v['prior_manifest_sha256']??null)!==$prior||($v['db_bytes']??null)!==filesize($db)
-            ||($v['db_sha256']??null)!==$this->digest($db)
+            ||($v['prior_manifest_sha256']??null)!==$prior||!is_int($v['db_bytes']??null)||$v['db_bytes']<1||$v['db_bytes']>self::MAX_DB
+            ||!is_string($v['db_sha256']??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$v['db_sha256'])
             ||!is_int($v['fragments']??null)||$v['fragments']<0
             ||!is_array($v['context']??null)||!array_key_exists('last_table',$v)
             ||($v['numeric_admission']??null)!==0||($v['production_admission']??null)!=='DENIED'
             ||($v['semantic_verification']??null)!=='NOT_PERFORMED'
             ||!is_bool($v['fts_trigram']??null))$this->hold();
-        return [$v,$this->digest($m),$db];
+        clearstatcache(true,$db);
+        $healthy=is_file($db)&&filesize($db)===$v['db_bytes']&&$this->digest($db)===$v['db_sha256'];
+        if(!$healthy&&!$allowRecovery)$this->hold();
+        return [$v,$this->digest($m),$db,$healthy];
     }
     /** Caller holds existing per-job worker lock and tenant capacity lock.
      * At most one missing segment is derived and atomically published. */
@@ -58,15 +61,16 @@ final class UnifiedPdfPersistentCatalogue
     {
         $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$last=null;$context=[];$done=0;
         foreach($snapshot['segments'] as $segment){
-            $cached=$this->verify($dir,$snapshot,$segment,$prior);
-            if($cached!==null){
+            $cached=$this->verify($dir,$snapshot,$segment,$prior,true);
+            $repair=$cached!==null&&!$cached[3];
+            if($cached!==null&&!$repair){
                 [$v,$prior]=$cached;$last=$v['last_table'];$context=$v['context'];$done=$segment['end'];continue;
             }
             $part=$derive($segment,$last,$context);
             $c=$part['catalogue'];$d=$part['domain'];
             $tmp=$dir.'/.catalogue-stage-'.bin2hex(random_bytes(12));
             // Reserve a bounded SQLite file plus its rollback journal before writes.
-            $reserve(2*self::MAX_DB+131072);
+            $reserve(($repair?3:2)*self::MAX_DB+131072);
             if(!mkdir($tmp,0700))$this->hold();
             try{
                 $file=$tmp.'/index.sqlite';$db=$this->connect($file);
@@ -105,6 +109,26 @@ final class UnifiedPdfPersistentCatalogue
                 if(strlen($raw)>131072||file_put_contents($tmp.'/manifest.json',$raw,LOCK_EX)!==strlen($raw))$this->hold();
                 if(DIRECTORY_SEPARATOR!=='\\'){chmod($file,0600);chmod($tmp.'/manifest.json',0600);}
                 $target=$this->segmentPath($dir,$segment);
+                if($repair){
+                    // Recover only when the exact original committed manifest
+                    // and database digest can be reproduced. Source/manifest
+                    // drift is not a repairable derived-file error.
+                    $expected=$cached[0];
+                    $comparison=$v;
+                    if(!array_key_exists('coverage',$expected))unset($comparison['coverage']);
+                    if($comparison!==$expected)$this->hold();
+                    $old=$cached[2];
+                    if(is_link($old)||$this->digest($target.'/manifest.json')!==$cached[1])$this->hold();
+                    if(is_file($old)){
+                        $quarantine=$dir.'/.catalogue-damaged-'.$segment['start'].'-'.bin2hex(random_bytes(8)).'.sqlite';
+                        if(!copy($old,$quarantine)||$this->digest($old)!==$this->digest($quarantine))$this->hold();
+                        if(DIRECTORY_SEPARATOR!=='\\')chmod($quarantine,0600);
+                    }
+                    if(!rename($file,$old))$this->hold();
+                    clearstatcache(true,$old);
+                    if($this->digest($old)!==$expected['db_sha256'])$this->hold();
+                    return ['indexed_pages'=>$segment['end'],'new_segments'=>1,'repaired_segments'=>1,'fts_trigram'=>$fts];
+                }
                 if(file_exists($target)||is_link($target)||!rename($tmp,$target))$this->hold();
                 return ['indexed_pages'=>$segment['end'],'new_segments'=>1,'fts_trigram'=>$fts];
             }finally{
