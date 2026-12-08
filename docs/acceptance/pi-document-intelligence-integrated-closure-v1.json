@@ -1,9 +1,9 @@
 {
   "schema": "PI_DOCUMENT_INTELLIGENCE_INTEGRATED_CLOSURE_V1",
   "date": "2026-12-09",
-  "source": "8127c0b6390b984236d63c6b6dddd79ab6ca5c38",
+  "source": "bbf418dec028dded5d9f59baf79312fce53b3178",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
-  "state": "SEGMENTED_ARCHIVE_SOURCE_INTEGRATED; M02_M05_LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN",
+  "state": "HOSTED_SEGMENTED_AND_SPARSE_SCOPE_QUALIFIED; MATERIAL_REVIEW_AND_LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN",
   "groups": [
     {
       "id": "M02",
@@ -258,13 +258,14 @@
     "native_window_continuation": "PASS_47629090397_REAL_60_OF_1586_PHYSICAL_PAGES",
     "native_window_backup_scheduler": "PASS_47632214703_REAL_LOGICAL_RESTORE_AND_ISOLATED_TICK_TO80",
     "autonomous_recovery": "REAL_TWO_DOCUMENT_CONTROLLED_EXHAUSTION_AND_CAPACITY_REGRESSION_PASS_SCOPED",
-    "segmented_archive_lifecycle": "ACTUAL_RETAINED_HTTP_INDEPENDENT_BACKUP_RESTORE_SIX_VIEWS_PASS; BROWSER_LARGE_INTAKE_AND_OWNER_SUBJECT_TO_RECORDED_SCOPE"
+    "segmented_archive_lifecycle": "HOSTED_ACTUAL_HTTP_BROWSER_BACKUP_RESTORE_AND_CONTROLLED_LARGE_INTAKE_PASS",
+    "sparse_selected_archive": "PASS_ACTUAL_RETAINED_TWO_PAGES_AND_ACTUAL_HTTP_SCOPE_TRANSPORT; NO_FRESH_INFERENCE_CLAIM",
+    "material_table_112": "NATIVE_GRID_CANDIDATE_QUALIFIED_REPLACEMENT_NOT_AUTHORIZED"
   },
   "next_critical_path": [
-    "Confirm current HTTP/browser/large transport run and fix evidenced failures if any",
-    "Independent archive sparse selected-page production indexing and bounded review of retained structural/semantic holds",
-    "Exact consolidated owner source parity, protected staging/cutover authorization, real Windows runtime and product acceptance",
-    "Preserve legacy identities, no repeated inference of qualified Renstra, no mandatory enterprise recovery options"
+    "Obtain exact read-only owner source census for 28 paths and port8820/CLI observations; reconcile drift before staging, no write approval assumed.",
+    "Review material semantic and structural holds using independent references; do not promote native grid candidate without verified geometry and semantic admission.",
+    "Consolidate exact owner source delta, separate launcher helper activation, protected rollback rehearsal and explicit cutover; then actual local Windows full/selected functional acceptance. No repeat of unaffected hosted tests or mandatory enterprise gates."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -6711,7 +6712,7 @@
     "runtime": "Previous upload failed due to 2 MiB PHP limit; PI-local launcher profile remains pending actual application"
   },
   "latest_unified_pdf_receipts": {
-    "source": "8127c0b6390b984236d63c6b6dddd79ab6ca5c38",
+    "source": "bbf418dec028dded5d9f59baf79312fce53b3178",
     "scope": "actual sequential full original, separate actual retained persistent workspace acceptance; M02–M05 remain PARTIAL",
     "sequential": {
       "run": 48055690643,
@@ -6978,7 +6979,7 @@
       "source": "8127c0b6390b984236d63c6b6dddd79ab6ca5c38",
       "product_source": "7f73cec9b23d6252e9b8d0c7f3f11b0277e7bd76",
       "date": "2026-12-09",
-      "state": "SOURCE_INTEGRATED; SCOPED_QUALIFICATION; OWNER_ACCEPTANCE_OPEN",
+      "state": "HOSTED_HTTP_BROWSER_AND_LARGE_INTAKE_QUALIFIED; OWNER_ACCEPTANCE_OPEN",
       "prior_actual": {
         "source": "6b59cbd3a9ed8c698300f39536971554052bd42a",
         "run": 48160516295,
@@ -7078,7 +7079,54 @@
       "latest_http": {
         "run": 48164318105,
         "job": 147824931159,
-        "state": "IN_PROGRESS_AT_OBSERVATION"
+        "state": "SUCCESS",
+        "http": {
+          "state": "PASS",
+          "archive_id": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
+          "views": [
+            "planning",
+            "fiscal",
+            "regulatory",
+            "control",
+            "evaluation",
+            "superior"
+          ],
+          "pages": 124,
+          "planning_candidates": 580,
+          "search_matches": 432,
+          "original_hash_exact": true,
+          "export_hash_exact": true,
+          "backup_restore": true,
+          "live_job_absent_during_http": true,
+          "snapshot_sha256": "5BC68E87C6D1834D9D6E5774788D58DFF35D2A84F4983730323D85620F6CA958"
+        },
+        "browser": {
+          "state": "PASS",
+          "views": [
+            "planning",
+            "fiscal",
+            "regulatory",
+            "control",
+            "evaluation",
+            "superior"
+          ],
+          "job_link": true,
+          "next_previous": true,
+          "mobile": true,
+          "table_hold": 112
+        },
+        "large_intake": {
+          "state": "PASS_CONTROLLED_HTTP_INTAKE",
+          "bytes": 25166267,
+          "physical_pages": 1,
+          "job_id": "FEDAA6FF671E1DF9486068BDB8CC1ADA0369105E109DAF6A13AECEDFD54D11CC",
+          "actual_http_limit": 67108864,
+          "stored_hash_exact": true,
+          "segmented_required": true,
+          "selected_scope_rejected": true,
+          "scope": "controlled PDF transport, metadata and retained source; no inference"
+        },
+        "scope": "Previously verified matching receipt; latest regression also reconfirms these results."
       },
       "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
       "milestone_closure": "M02-M05_PARTIAL",
@@ -7110,6 +7158,396 @@
         "live_job_absent_during_http": true,
         "snapshot_sha256": "5BC68E87C6D1834D9D6E5774788D58DFF35D2A84F4983730323D85620F6CA958"
       }
+    },
+    "sparse_selected_archive": {
+      "source": "bbf418dec028dded5d9f59baf79312fce53b3178",
+      "date": "2026-12-09",
+      "state": "SPARSE_SELECTED_ARCHIVE_AND_HTTP_QUALIFIED; NATIVE_GRID_CANDIDATE_REVIEW_REQUIRED; OWNER_OPEN",
+      "regression": {
+        "source": "03fdd46a24b777c89de9b013bc967eb2e97cbbde",
+        "run": 48165900458,
+        "state": "SUCCESS_BOTH_OS",
+        "job_ids": [
+          147830616130,
+          147830616742
+        ],
+        "scope": "controlled sparse scope, worker, physical locators, integrity and legacy regression"
+      },
+      "actual_run": 48166499249,
+      "actual_job": 147832692173,
+      "actual": {
+        "sparse": {
+          "state": "PASS_ACTUAL_RETAINED_SELECTED",
+          "archive_id": "DE77B996932A368CDD6C33D4B389B54B1D08CC36A23AF757785FC615A7145AA9",
+          "physical_pages": 124,
+          "selected_pages": [
+            101,
+            112
+          ],
+          "counts": {
+            "fragments": 54,
+            "tables": 1,
+            "table_holds": 1,
+            "planning": 30,
+            "fiscal": 0,
+            "performance": 0,
+            "nomenclature": 0
+          },
+          "search_matches": 0,
+          "table_hold_pages": [
+            112
+          ],
+          "live_job_absent": true,
+          "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+          "numeric_admission": 0,
+          "production_admission": "DENIED"
+        },
+        "native_grid": {
+          "state": "PASS_CANDIDATE_REVIEW_REQUIRED",
+          "page": 112,
+          "rows": 22,
+          "columns": 50,
+          "cells": 1041,
+          "native_words": 2185,
+          "replacement_authorized": false
+        },
+        "http": {
+          "state": "PASS",
+          "archive_id": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
+          "views": [
+            "planning",
+            "fiscal",
+            "regulatory",
+            "control",
+            "evaluation",
+            "superior"
+          ],
+          "pages": 124,
+          "planning_candidates": 580,
+          "search_matches": 432,
+          "original_hash_exact": true,
+          "export_hash_exact": true,
+          "backup_restore": true,
+          "live_job_absent_during_http": true,
+          "snapshot_sha256": "5BC68E87C6D1834D9D6E5774788D58DFF35D2A84F4983730323D85620F6CA958"
+        },
+        "browser": {
+          "state": "PASS",
+          "views": [
+            "planning",
+            "fiscal",
+            "regulatory",
+            "control",
+            "evaluation",
+            "superior"
+          ],
+          "job_link": true,
+          "next_previous": true,
+          "mobile": true,
+          "table_hold": 112
+        },
+        "intake": {
+          "state": "PASS_CONTROLLED_HTTP_INTAKE",
+          "bytes": 25166267,
+          "physical_pages": 1,
+          "job_id": "FEDAA6FF671E1DF9486068BDB8CC1ADA0369105E109DAF6A13AECEDFD54D11CC",
+          "actual_http_limit": 67108864,
+          "stored_hash_exact": true,
+          "segmented_required": true,
+          "selected_scope_rejected": true,
+          "scope": "controlled PDF transport, metadata and retained source; no inference"
+        },
+        "sparse_intake": {
+          "state": "PASS_ACTUAL_PDF_SELECTED_TRANSPORT",
+          "physical_pages": 124,
+          "selected_pages": [
+            101,
+            112
+          ],
+          "job_id": "90470F7B92BBE5BB604196B398093C2788C87CCB6BD67AF8333A3B2F3DB15441",
+          "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+          "scope": "retained source and explicit job scheduling, no inference"
+        }
+      },
+      "legacy_recovery_run": 48166499259,
+      "legacy_recovery": "SUCCESS",
+      "sparse_policy": "Explicit PDF_UNIFIED_SELECTED, max four pages, distinct scope-bound ID, one page per checkpoint, no cross-page semantic carry, selected scope complete != physical full scope.",
+      "material_hold": "Page112 original ENGINE_EXCESS_EMPTY_COLUMNS remains; pinned PyMuPDF1.26.7 supplemental geometry (22x50,1041 cells,2185 assigned words) qualifies candidate access, not independent gold or semantic replacement. No automatic admission.",
+      "owner_census": {
+        "state": "PINNED_CANDIDATE_SCOPE_OWNER_OBSERVATION_REQUIRED",
+        "candidate_source": "bbf418dec028dded5d9f59baf79312fce53b3178",
+        "reference_commits": {
+          "recorded_owner_cutover": "5b426dd33b25b7b061454bd099b1f07449b8557a",
+          "recorded_intake_candidate": "ae46caa192eb745db8f7e4e370aac3973425216d",
+          "historical_development": "b9d248a7e40cd68360d9d6656930936c9812b6b7"
+        },
+        "scope_count": 28,
+        "source_candidates": 25,
+        "launcher_helper_review": 1,
+        "composer_verification_only": 2,
+        "entries": [
+          {
+            "path": "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+            "recorded_cutover_blob": "095f4fe325d7021cb9e76c28f3fbe586bcfc687d",
+            "recorded_intake_candidate_blob": "2bc4b6c5942a2d232cbf92c15266f93901263a56",
+            "historical_development_blob": "4fad984668f0d3d2c7ce7205edfa62c84d583579",
+            "target_git_blob": "4370753069024ce8628503bb392f018cbd0efa2c",
+            "target_bytes": 30834,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Http/Controllers/Api/PlanningProgramCandidateController.php",
+            "recorded_cutover_blob": "0dee029e5ebe36a34f5d3831059d6b7009906503",
+            "recorded_intake_candidate_blob": "0dee029e5ebe36a34f5d3831059d6b7009906503",
+            "historical_development_blob": "d8a2e0a0d7ceb072908a818e724c07d41e21f9a7",
+            "target_git_blob": "d8a2e0a0d7ceb072908a818e724c07d41e21f9a7",
+            "target_bytes": 7393,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Http/Controllers/Api/R106NativeAnnexController.php",
+            "recorded_cutover_blob": "11c2067cadf9e6116f130d8919b31f19a73e80f3",
+            "recorded_intake_candidate_blob": "11c2067cadf9e6116f130d8919b31f19a73e80f3",
+            "historical_development_blob": "cffcddff95a948a75b4d123267cbbc53060e4fa3",
+            "target_git_blob": "cffcddff95a948a75b4d123267cbbc53060e4fa3",
+            "target_bytes": 4923,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Http/Controllers/Auth/SessionController.php",
+            "recorded_cutover_blob": "9fe55d8d1a4c683e287f929ec4eb39e41aea66d7",
+            "recorded_intake_candidate_blob": "9fe55d8d1a4c683e287f929ec4eb39e41aea66d7",
+            "historical_development_blob": "9e287ea52008a35cfee4df4fb30e44da7af616ec",
+            "target_git_blob": "fe46cacffcb11138b8b9531c1ecd44b714fc68e7",
+            "target_bytes": 3203,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php",
+            "recorded_cutover_blob": "f4856b87c93a3bcfed9053699c05b320f477e874",
+            "recorded_intake_candidate_blob": "6ff07f7bacf0b6035484dd47f8d987885ea0aaef",
+            "historical_development_blob": "fdf3e6d5d2633cffca29efb7f07a96dbd203707f",
+            "target_git_blob": "aa3ffb4eb484afba152e34b8865e4a4618dfd8a9",
+            "target_bytes": 164587,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/PlanningNarrativeStructure.php",
+            "recorded_cutover_blob": "ca8ea868c93c97239392b2ad17172d38707c2703",
+            "recorded_intake_candidate_blob": "ca8ea868c93c97239392b2ad17172d38707c2703",
+            "historical_development_blob": "d5ab06d9206984df956f161076b8cb2049bc0c18",
+            "target_git_blob": "d5ab06d9206984df956f161076b8cb2049bc0c18",
+            "target_bytes": 15551,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/VisualDocumentEvidence.php",
+            "recorded_cutover_blob": "11d1b1c47012ea94409e4d5e1eb1fcb0fb5460d2",
+            "recorded_intake_candidate_blob": "616686bad49047d5abbd2dc987f045be8a34fe50",
+            "historical_development_blob": "616686bad49047d5abbd2dc987f045be8a34fe50",
+            "target_git_blob": "616686bad49047d5abbd2dc987f045be8a34fe50",
+            "target_bytes": 35426,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Discovery/PublicationIdentityHints.php",
+            "recorded_cutover_blob": "9cb1593e02674d8ec17f66ba8ac0b9d5904ad6c0",
+            "recorded_intake_candidate_blob": "9cb1593e02674d8ec17f66ba8ac0b9d5904ad6c0",
+            "historical_development_blob": "9c09f548539ff98db5ca01f4cfcba9a0ba04564d",
+            "target_git_blob": "9c09f548539ff98db5ca01f4cfcba9a0ba04564d",
+            "target_bytes": 19462,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/composer.json",
+            "recorded_cutover_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+            "recorded_intake_candidate_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+            "historical_development_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+            "target_git_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+            "target_bytes": 2941,
+            "mode": "VERIFY_ONLY"
+          },
+          {
+            "path": "laravel/composer.lock",
+            "recorded_cutover_blob": "6a63e13021a0ae46aa70c8356e268cc819618a8f",
+            "recorded_intake_candidate_blob": "6a63e13021a0ae46aa70c8356e268cc819618a8f",
+            "historical_development_blob": "6a63e13021a0ae46aa70c8356e268cc819618a8f",
+            "target_git_blob": "6a63e13021a0ae46aa70c8356e268cc819618a8f",
+            "target_bytes": 349682,
+            "mode": "VERIFY_ONLY"
+          },
+          {
+            "path": "laravel/public/development-case-r85.html",
+            "recorded_cutover_blob": "c5b916a30e48c1f94c60747cae7bbdf88ffcb3aa",
+            "recorded_intake_candidate_blob": "c5b916a30e48c1f94c60747cae7bbdf88ffcb3aa",
+            "historical_development_blob": "51b510178b5b9370774dff46132d18f02ec927d2",
+            "target_git_blob": "51b510178b5b9370774dff46132d18f02ec927d2",
+            "target_bytes": 23914,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/public/document-evidence-archive.js",
+            "recorded_cutover_blob": "ee79494450f2cec50cf49809ef30aa547aa1ea2c",
+            "recorded_intake_candidate_blob": "555f2c32de4dfdc7d62b098c0c64f587c9fcb6c9",
+            "historical_development_blob": "0c7fe31b0b0585461bb5ca7020039514973d8049",
+            "target_git_blob": "43858d4bbd72a03700307cd9f88e9aa2d113ef77",
+            "target_bytes": 31865,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/public/regulatory-sources-r70b.html",
+            "recorded_cutover_blob": "ca113ceca6b924fff19ee808eddc7aa6b536ba0c",
+            "recorded_intake_candidate_blob": "3006b88a77ec735686f012c4ea408997b663cae8",
+            "historical_development_blob": "3006b88a77ec735686f012c4ea408997b663cae8",
+            "target_git_blob": "fcf5a356412b8ab13afc16dcb2ca185e93af4d35",
+            "target_bytes": 8434,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/routes/console.php",
+            "recorded_cutover_blob": "286c59e4e83d5f7e68d6c8e5ffbf1b1c86901290",
+            "recorded_intake_candidate_blob": "286c59e4e83d5f7e68d6c8e5ffbf1b1c86901290",
+            "historical_development_blob": "3ecdc294c332152c4735a3390615eb763a759397",
+            "target_git_blob": "3ecdc294c332152c4735a3390615eb763a759397",
+            "target_bytes": 21910,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/routes/web.php",
+            "recorded_cutover_blob": "d3288d5ab79401516f4939120aaa1abf1ea61a46",
+            "recorded_intake_candidate_blob": "d3288d5ab79401516f4939120aaa1abf1ea61a46",
+            "historical_development_blob": "f6c2cd59af8e8cdbfcb5e9b96881eef72e204f63",
+            "target_git_blob": "c360e98749328e498979349e8780f33ef7dd131c",
+            "target_bytes": 14447,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "scripts/pi-r74-ensure-runtime.ps1",
+            "recorded_cutover_blob": "5bbe0c45f4915d8463b18dd82d227f976e2bf94a",
+            "recorded_intake_candidate_blob": "ec6e46de99e2c68cc4680bc4749d2955fb3f08ee",
+            "historical_development_blob": "7c85af334b850f837721201a062290e4cdd3fe71",
+            "target_git_blob": "12fead2d87af92de79fe069cbcb21038c1cb1c29",
+            "target_bytes": 14551,
+            "mode": "SEPARATE_LAUNCHER_HELPER_REVIEW"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/NativeGridCandidateContract.php",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": null,
+            "target_git_blob": "574980794a7da20a51959b5560767a1bd16172ad",
+            "target_bytes": 5882,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/UnifiedPdfEvidence.php",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": "af9403fef075df4c0e5b390641824355bdd88601",
+            "target_git_blob": "810dfa75ecdb1ed9bbde29a2245ff7d55aa4b4e7",
+            "target_bytes": 16921,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/UnifiedPdfJob.php",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": "5fdf719cb706ac92cd4e7b7b3659b2fa0d514e79",
+            "target_git_blob": "1a45f52cb51bfc160f7a2a9dfe19237040f52526",
+            "target_bytes": 56960,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/UnifiedPdfNativeTextIndex.php",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": null,
+            "target_git_blob": "1af2d39a4b900522e3d7dba6f996373d3564f179",
+            "target_bytes": 6717,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": null,
+            "target_git_blob": "d7bdbb58ea77d64dab8ae518fe0f1dbe63298038",
+            "target_bytes": 21222,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/UnifiedPdfWorker.php",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": "37c08add4547e784b5a533ff354fc768f808f8c5",
+            "target_git_blob": "afd5fb07e5fb1bd083a5a0d7bbd964ee8a0490bd",
+            "target_bytes": 12497,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": "f6eb801e02cb9ad52a6e84d05ba69eac57e1e0e9",
+            "target_git_blob": "a1c6e4b336efc80f432c5117717b00da35ff4dd6",
+            "target_bytes": 7627,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/public/unified-workspace-evidence.js",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": "b6447e6275dd753e9f0b6f46235e724d06e35ca1",
+            "target_git_blob": "758d1711e50ede9e6e3a0059e61d9fa6af048f14",
+            "target_bytes": 7980,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/scripts/pi-pdf-native-grid-candidate.py",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": null,
+            "target_git_blob": "71cda4c808e41bd1233231f3b84b121e906599bd",
+            "target_bytes": 4654,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/scripts/pi-pdf-native-text-index.py",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": null,
+            "target_git_blob": "fbafef777eaafe1dbe7a1d05a249504d6c82cd3c",
+            "target_bytes": 2250,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/scripts/pi-pdf-window.py",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": "a84b3e8af9846c00fb63554e1ea668d75b47644f",
+            "target_git_blob": "301ddb1874d3791c1057757a06958c59771ec612",
+            "target_bytes": 1755,
+            "mode": "SOURCE_CANDIDATE"
+          },
+          {
+            "path": "laravel/scripts/pi-unified-pdf.py",
+            "recorded_cutover_blob": null,
+            "recorded_intake_candidate_blob": null,
+            "historical_development_blob": "7faef9faf386399939f0a90c15e8adb3909532cd",
+            "target_git_blob": "c84e6bff030516724b80c21e80dcbf4fdadc1915",
+            "target_bytes": 8037,
+            "mode": "SOURCE_CANDIDATE"
+          }
+        ],
+        "observation_script_sha256": "a4602327536c07081778532e1c7cd5ffde0e5e975ecc758cc7ab196a96f3c9bd",
+        "owner_root": "D:\\Research\\PlanningIntelligence",
+        "owner_actual_parity": "NOT_OBSERVED",
+        "deployment": "NOT_AUTHORIZED_NOT_EXECUTED",
+        "limits": "Census from full Git trees against recorded cutover, not a deployment allowlist or claim of current owner files. Candidate source files and launcher helper separately reviewed; no .env, DB, account, storage, launcher entrypoint or Composer mutation. Historical blob matches are observations, not approval."
+      },
+      "owner_acceptance": "OPEN",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   }
 }
