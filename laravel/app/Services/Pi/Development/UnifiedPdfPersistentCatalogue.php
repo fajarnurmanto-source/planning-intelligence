@@ -160,6 +160,23 @@ final class UnifiedPdfPersistentCatalogue
         }
         return ['indexed_pages'=>$done,'new_segments'=>0];
     }
+    /** Compact publication pins for an already complete index. No payload
+     * copy; the immutable job files remain the backing objects. */
+    public function publicationPins(string $root,string $job,array $snapshot):array
+    {
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$pins=[];
+        foreach($snapshot['segments'] as $segment){
+            $verified=$this->verify($dir,$snapshot,$segment,$prior);
+            if($verified===null)$this->hold();
+            [$v,$prior]=$verified;
+            if(!is_array($v['coverage']??null))$this->hold();
+            $pins[]=['start'=>$segment['start'],'end'=>$segment['end'],
+                'manifest_sha256'=>$prior,'db_sha256'=>$v['db_sha256'],'db_bytes'=>$v['db_bytes'],
+                'fragments'=>$v['fragments']];
+        }
+        return $pins;
+    }
+
     /** A legacy index without stored coverage remains usable for search,
      * but export must use the existing on-demand path until rebuilt. */
     public function canExport(string $root,string $job,array $snapshot):bool
