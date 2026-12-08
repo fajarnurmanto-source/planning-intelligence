@@ -1964,18 +1964,32 @@ final class DocumentEvidenceReplay
      * or an authoritative replacement. No client-selected executable or path. */
     public function nativeGridCandidate(string $root,string $id,int $page):array
     {
-        $b=$this->inspectDocument($root,$id);
-        if(($b['extraction_scope']??null)!=='PDF_UNIFIED'||($b['format']??null)!=='pdf'
-            ||!in_array($page,$b['unified_pdf']['coverage']['selected_pages']??[],true))
-            throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
-        $holds=array_values(array_filter($b['unified_pdf']['coverage']['table_holds']??[],
-            static fn($h)=>($h['page']??null)===$page&&($h['state']??null)==='STRUCTURE_REVIEW_REQUIRED'));
+        $jobs=new UnifiedPdfJob;$independent=$jobs->isIndependentArchive($root,$id);
+        if($independent){
+            [$archiveRoot,$job,$snapshot,$b]=$jobs->independentContext($root,$id);
+            if($page<1||$page>$b['physical_pages']||isset($b['selected_pages'])&&!in_array($page,$b['selected_pages'],true))
+                throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
+            $holds=[];
+            foreach((new UnifiedPdfPersistentCatalogue)->exportSegments($archiveRoot,$job,$snapshot) as $part){
+                if($page<$part['segment']['start']||$page>$part['segment']['end'])continue;
+                $holds=array_values(array_filter($part['catalogue']['coverage']['table_holds']??[],
+                    static fn($h)=>($h['page']??null)===$page&&($h['state']??null)==='STRUCTURE_REVIEW_REQUIRED'));
+                break;
+            }
+        }else{
+            $b=$this->inspectDocument($root,$id);
+            if(($b['extraction_scope']??null)!=='PDF_UNIFIED'||($b['format']??null)!=='pdf'
+                ||!in_array($page,$b['unified_pdf']['coverage']['selected_pages']??[],true))
+                throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
+            $holds=array_values(array_filter($b['unified_pdf']['coverage']['table_holds']??[],
+                static fn($h)=>($h['page']??null)===$page&&($h['state']??null)==='STRUCTURE_REVIEW_REQUIRED'));
+        }
         if(!$holds)throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
         $python=getenv('PI_NATIVE_GRID_PYTHON');
         if(!$python||!is_file($python)||!is_readable($python)||realpath($python)===false
             ||!(DIRECTORY_SEPARATOR==='\\'?preg_match('~\A[A-Za-z]:[\\\\/]~D',$python):str_starts_with($python,'/')))
             throw new RuntimeException('PI_NATIVE_GRID_ENGINE_UNAVAILABLE');
-        $source=$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'source.pdf';
+        $source=$independent?$jobs->independentOriginal($root,$id):$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'source.pdf';
         $script=base_path('scripts/pi-pdf-native-grid-candidate.py');
         if(!is_file($script)||is_link($script))throw new RuntimeException('PI_NATIVE_GRID_ENGINE_UNAVAILABLE');
         // Native PDF libraries can emit diagnostics on stdout. Use a private
@@ -2009,7 +2023,7 @@ final class DocumentEvidenceReplay
         }
         $this->source($source,$b['source_sha256']);
         // The original receipt and its derivation must remain unchanged.
-        $this->inspectDocument($root,$id);
+        if($independent)$jobs->independentReceipt($root,$id);else $this->inspectDocument($root,$id);
         return ['schema'=>'PI_NATIVE_GRID_SUPPLEMENT_V1','bundle_id'=>$id,
             'source_sha256'=>$b['source_sha256'],'physical_page'=>$page,
             'state'=>$d['tables']?'CANDIDATE_REVIEW_REQUIRED':'NO_NATIVE_GRID',

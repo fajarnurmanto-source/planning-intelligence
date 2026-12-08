@@ -106,5 +106,47 @@ $out['independent_archive']=['state'=>'PASS_ACTUAL_RETAINED_CANDIDATE','archive_
     'stream_bytes'=>$bytes,'replay'=>$opened['replay_state'],'backup_restore_exact'=>true,'live_job_absent_during_test'=>true,
     'legacy_unchanged'=>true,'numeric_admission'=>0,'production_admission'=>'DENIED'];
 echo 'PI_REAL_INDEPENDENT_SEGMENTED_ARCHIVE='.json_encode($out['independent_archive'],JSON_THROW_ON_ERROR).PHP_EOL;
+// Independent sparse production path over actual retained engine observations.
+$sparseRoot=$temp.'/actual-sparse-selected';check(mkdir($sparseRoot,0700),'SPARSE_ROOT');
+$selected=[101,112];$sha=$snapshot['source_sha256'];$source=$dir.'/source.pdf';
+$sparseJob=$reader->withArchiveCapacity($sparseRoot,$quota,80,0,fn($reserve)=>$jobs->start($sparseRoot,$source,'QA-RENSTRA-SPARSE',$sha,124,$reserve,true,$selected))['job_id'];
+$observations=[];
+foreach($snapshot['segments'] as $segment){
+    if(!array_filter($selected,static fn($p)=>$p>=$segment['start']&&$p<=$segment['end']))continue;
+    $batch=json_decode(file_get_contents($dir.'/batch-'.$segment['start'].'.json'),true,96,JSON_THROW_ON_ERROR);
+    foreach($batch['pages'] as $p)if(in_array($p['page'],$selected,true)){
+        $o=$batch;$o['selected_pages']=[$p['page']];$o['pages']=[$p];$observations[$p['page']]=$o;
+    }
+}
+check(array_keys($observations)===$selected,'SPARSE_RETAINED_SCOPE');
+$expectedCounts=['fragments'=>0,'tables'=>0,'table_holds'=>0,'planning'=>0,'fiscal'=>0,'performance'=>0,'nomenclature'=>0];
+foreach($observations as $page=>$o){
+    $engine=new \App\Services\Pi\Development\UnifiedPdfEvidence;
+    $catalogue=$engine->catalogue('QA-RENSTRA-SPARSE',$o);$domain=$engine->domain($catalogue,2);
+    $expectedCounts['fragments']+=$catalogue['fragment_count'];$expectedCounts['tables']+=count($catalogue['coverage']['tables']);
+    $expectedCounts['table_holds']+=count($catalogue['coverage']['table_holds']??[]);
+    foreach(['planning','fiscal','performance','nomenclature'] as $k)$expectedCounts[$k]+=count($domain[$k]);
+    $reader->withArchiveCapacity($sparseRoot,$quota,80,0,fn($reserve)=>$jobs->advance($sparseRoot,$sparseJob,$reserve,$o));
+    $reader->withArchiveCapacity($sparseRoot,$quota,80,0,fn($reserve)=>$jobs->advancePersistentCatalogue($sparseRoot,$sparseJob,$reserve));
+}
+$worker->request($sparseRoot,$sparseJob,'RUN');check($worker->tick($sparseRoot,$quota,80),'SPARSE_WORKER');
+$sr=$jobs->completedReceipt($sparseRoot,$sparseJob);
+check($sr['selected_pages']===$selected&&$sr['completed_pages']===2&&$sr['physical_pages']===124
+    &&$sr['complete_selected_scope']&&!$sr['complete_document_scope']&&$sr['counts']===$expectedCounts,'SPARSE_RECEIPT');
+check($expectedCounts['table_holds']===1&&$expectedCounts['planning']>0,'SPARSE_REAL_COUNTS');
+$sa=$sr['bundle_id'];$sp=$sparseRoot.'/.pdf-job-'.$sparseJob;
+check(rename($sp,$sparseRoot.'/.retained-sparse-job'),'SPARSE_HIDE');
+$rr=$jobs->independentReceipt($sparseRoot,$sa,true);
+check($rr['replay_state']==='EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH','SPARSE_REPLAY');
+[$ar,$aj,$ss]=$jobs->independentContext($sparseRoot,$sa);
+$coverage=(new \App\Services\Pi\Development\UnifiedPdfPersistentCatalogue)->workspaceCoverage($ar,$aj,$ss);
+check($coverage['table_hold_count']===1&&$coverage['table_holds'][0]['page']===112,'SPARSE_HOLD');
+$searchSparse=$jobs->searchIndependentArchive($sparseRoot,$sa,'lingkungan hidup',100);
+foreach($searchSparse['records'] as $record)check(in_array($record['metadata']['page'],$selected,true),'SPARSE_LOCATOR');
+check($searchSparse['complete_document_scope']===false,'SPARSE_NO_FULL_CLAIM');
+$out['sparse_archive']=['state'=>'PASS_ACTUAL_RETAINED_SELECTED','archive_id'=>$sa,'physical_pages'=>124,'selected_pages'=>$selected,
+    'counts'=>$expectedCounts,'search_matches'=>$searchSparse['match_count'],'table_hold_pages'=>[112],
+    'live_job_absent'=>true,'replay'=>$rr['replay_state'],'numeric_admission'=>0,'production_admission'=>'DENIED'];
+echo 'PI_REAL_SPARSE_ARCHIVE='.json_encode($out['sparse_archive'],JSON_THROW_ON_ERROR).PHP_EOL;
 echo 'PI_COMPLETED_INDEX_MAINTENANCE='.json_encode($out,JSON_THROW_ON_ERROR).PHP_EOL;
 file_put_contents($temp.'/persistent-completed-maintenance.json',json_encode($out,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT));

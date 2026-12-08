@@ -65,7 +65,7 @@ final class DocumentEvidenceArchiveController extends Controller
         }
         try{
             // Explicit experiment flag; legacy archives remain readable unchanged.
-            if($ext==='pdf'&&$scope==='NATIVE_DEFAULT'&&getenv('PI_UNIFIED_PDF')==='true')$scope='PDF_UNIFIED';
+            if($ext==='pdf'&&$scope!=='PDF_UNIFIED_SELECTED'&&getenv('PI_UNIFIED_PDF')==='true')$scope='PDF_UNIFIED';
             [$limit,$warning]=$this->capacityPolicy();
             $root=$this->root($r,false,true);$tmp=$root.DIRECTORY_SEPARATOR.'.upload-'.bin2hex(random_bytes(16)).'.'.$ext;
             $size=$r->file('file')->getSize();
