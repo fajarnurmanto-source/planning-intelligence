@@ -276,14 +276,14 @@ final class UnifiedPdfJob
         return (new UnifiedPdfPersistentCatalogue)->advance($root,$job,$snapshot,$derive,$reserve);
     }
 
-    public function streamCatalogueSnapshot(string $root,string $job,array $snapshot):\Generator
+    public function streamCatalogueSnapshot(string $root,string $job,array $snapshot,bool $preferPersistent=true):\Generator
     {
         $header=$this->encode(['schema'=>'PI_SEGMENTED_CATALOGUE_STREAM_V1','snapshot'=>$snapshot,
             'domain_version'=>2,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'])."\n";
         $digest=hash_init('sha256');hash_update($digest,$header);yield $header;
         $counts=['fragments'=>0,'tables'=>0,'table_holds'=>0,'planning'=>0,'fiscal'=>0,'performance'=>0,'nomenclature'=>0];
         $index=new UnifiedPdfPersistentCatalogue;
-        $parts=UnifiedPdfPersistentCatalogue::enabled()&&$index->canExport($root,$job,$snapshot)
+        $parts=$preferPersistent&&UnifiedPdfPersistentCatalogue::enabled()&&$index->canExport($root,$job,$snapshot)
             ?$index->exportSegments($root,$job,$snapshot):$this->catalogueSegments($root,$job,$snapshot);
         foreach($parts as $part){
             $segment=$part['segment'];$c=$part['catalogue'];$d=$part['domain'];
@@ -301,6 +301,71 @@ final class UnifiedPdfJob
         yield $this->encode(['schema'=>'PI_SEGMENTED_CATALOGUE_STREAM_END_V1','completed_pages'=>$snapshot['completed_pages'],
             'counts'=>$counts,'stream_sha256'=>strtoupper(hash_final($digest)),
             'hash_basis'=>'ALL_PRECEDING_UTF8_LINES_INCLUDING_LF','numeric_admission'=>0,'production_admission'=>'DENIED'])."\n";
+    }
+
+    /** Bounded digest of an internally generated catalogue stream. */
+    private function publicationStreamReceipt(string $root,string $job,array $snapshot,bool $persistent):array
+    {
+        $hash=hash_init('sha256');$bytes=0;$lines=0;$footer=null;
+        foreach($this->streamCatalogueSnapshot($root,$job,$snapshot,$persistent) as $line){
+            hash_update($hash,$line);$bytes+=strlen($line);$lines++;
+            $footer=$line;
+        }
+        $end=json_decode($footer??'',true,96,JSON_THROW_ON_ERROR);
+        if(($end['schema']??null)!=='PI_SEGMENTED_CATALOGUE_STREAM_END_V1'||$end['completed_pages']!==$snapshot['physical_pages'])
+            throw new RuntimeException('PI_SEGMENTED_PUBLICATION_HOLD');
+        return ['stream_bytes'=>$bytes,'line_count'=>$lines,'export_sha256'=>strtoupper(hash_final($hash)),
+            'stream_sha256'=>$end['stream_sha256'],'counts'=>$end['counts']];
+    }
+
+    /** Caller holds existing job/capacity locks. A complete, pinned candidate
+     * publication in the original job, not a legacy bundle or admission. */
+    public function publishSegmentedCandidate(string $root,string $job,callable $reserve):array
+    {
+        if(!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
+        [$dir]=$this->inputs($root,$job);
+        $path=$dir.'/segmented-publication-v1.json';
+        if(file_exists($path)||is_link($path))return $this->inspectSegmentedCandidate($root,$job,true);
+        $snapshot=$this->structuralSnapshot($root,$job);
+        if(!$snapshot['complete_document_scope'])throw new RuntimeException('PI_SEGMENTED_PUBLICATION_INCOMPLETE');
+        $index=new UnifiedPdfPersistentCatalogue;
+        $pins=$index->publicationPins($root,$job,$snapshot);
+        $stored=$this->publicationStreamReceipt($root,$job,$snapshot,true);
+        $derived=$this->publicationStreamReceipt($root,$job,$snapshot,false);
+        if($stored!==$derived||array_sum(array_column($pins,'fragments'))!==$stored['counts']['fragments']
+            ||$this->structuralSnapshot($root,$job)!==$snapshot||$index->publicationPins($root,$job,$snapshot)!==$pins)
+            throw new RuntimeException('PI_SEGMENTED_PUBLICATION_DRIFT');
+        $data=['schema'=>'PI_SEGMENTED_PUBLICATION_CANDIDATE_V1','snapshot'=>$snapshot,'index_pins'=>$pins,
+            'catalogue_receipt'=>$stored,'domain_version'=>2,'backing'=>'EXISTING_PRIVATE_JOB_FILES',
+            'state'=>'COMPLETE_SCOPE_CANDIDATE_NOT_FINAL_ARCHIVE','semantic_verification'=>'NOT_PERFORMED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $this->write($dir,'segmented-publication-v1.json',$data,$reserve);
+        return $this->inspectSegmentedCandidate($root,$job);
+    }
+
+    public function inspectSegmentedCandidate(string $root,string $job,bool $replay=false):array
+    {
+        [$dir]=$this->inputs($root,$job);
+        $raw=$this->checkpointBytes($dir.'/segmented-publication-v1.json');
+        $data=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+        $snapshot=$this->structuralSnapshot($root,$job);
+        $index=new UnifiedPdfPersistentCatalogue;
+        if(($data['schema']??null)!=='PI_SEGMENTED_PUBLICATION_CANDIDATE_V1'||($data['snapshot']??null)!==$snapshot
+            ||!$snapshot['complete_document_scope']||($data['index_pins']??null)!==$index->publicationPins($root,$job,$snapshot)
+            ||($data['domain_version']??null)!==2||($data['backing']??null)!=='EXISTING_PRIVATE_JOB_FILES'
+            ||($data['state']??null)!=='COMPLETE_SCOPE_CANDIDATE_NOT_FINAL_ARCHIVE'
+            ||($data['semantic_verification']??null)!=='NOT_PERFORMED'||($data['numeric_admission']??null)!==0
+            ||($data['production_admission']??null)!=='DENIED'||!is_array($data['catalogue_receipt']??null))
+            throw new RuntimeException('PI_SEGMENTED_PUBLICATION_DRIFT');
+        if($replay){
+            $stored=$this->publicationStreamReceipt($root,$job,$snapshot,true);
+            $derived=$this->publicationStreamReceipt($root,$job,$snapshot,false);
+            if($stored!==$derived||$stored!==$data['catalogue_receipt']
+                ||$this->structuralSnapshot($root,$job)!==$snapshot||$index->publicationPins($root,$job,$snapshot)!==$data['index_pins'])
+                throw new RuntimeException('PI_SEGMENTED_PUBLICATION_DRIFT');
+        }
+        return $data+['publication_sha256'=>strtoupper(hash('sha256',$raw)),
+            'replay_state'=>$replay?'EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH':'BACKING_PINS_VERIFIED'];
     }
 
     /** Literal search on verified prefix, no entire-document catalogue in RAM. */
