@@ -16,6 +16,7 @@ param(
     [switch] $EnableDocumentWorker,
     [switch] $EnableSegmentedArchive,
     [string] $UnifiedPython,
+    [string] $IsolatedEngineRoot,
     [string] $ProbeRelativePath = 'regulatory-genealogy-r74.js'
 )
 Set-StrictMode -Version 2
@@ -95,6 +96,53 @@ function Assert-SourceReady {
 }
 function Enable-DocumentWorkerEnvironment {
     if (-not $EnableDocumentWorker) { return }
+    if ($IsolatedEngineRoot) {
+        $engine = [IO.Path]::GetFullPath($IsolatedEngineRoot).TrimEnd('\','/')
+        if ((Split-Path -Leaf $engine) -notmatch '^PI_DOCUMENT_ENGINE_20261209_[a-f0-9]{32}$') { throw 'PI_ENGINE_ROOT_SCOPE_HOLD' }
+        $python = Join-Path $engine 'venv\Scripts\python.exe'
+        $receiptPath = Join-Path $engine 'model-qualification-receipt.json'
+        $provisionPath = Join-Path $engine 'provision-receipt.json'
+        $adapter = Join-Path $Root 'scripts\pi-unified-pdf.py'
+        foreach ($path in @($engine,$python,$receiptPath,$provisionPath,$adapter,(Join-Path $engine 'cache'),(Join-Path $engine 'temp'))) {
+            $item = Get-Item -LiteralPath $path -ErrorAction Stop
+            while ($null -ne $item) {
+                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'PI_ENGINE_REPARSE_HOLD' }
+                $item = if ($item -is [IO.FileInfo]) { $item.Directory } else { $item.Parent }
+            }
+        }
+        $receipt = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
+        if ($receipt.state -ne 'LOCAL_PUBLIC_MODEL_QUALIFICATION_PASS' -or $receipt.root -ne $engine -or
+            $receipt.python -ne $python -or $receipt.python_sha256 -ne (Get-FileHash -LiteralPath $python -Algorithm SHA256).Hash -or
+            $receipt.provision_receipt_sha256 -ne (Get-FileHash -LiteralPath $provisionPath -Algorithm SHA256).Hash -or
+            $receipt.adapter_sha256 -ne (Get-FileHash -LiteralPath $adapter -Algorithm SHA256).Hash -or
+            $receipt.mineru_model_source -ne 'local' -or $receipt.docling_hf_offline_replay -ne 'PASS' -or
+            $receipt.small_backend -ne 'onnx' -or $receipt.vlm_engine -ne 'llama-cpp') { throw 'PI_ENGINE_QUALIFICATION_RECEIPT_HOLD' }
+        if ($UnifiedPython -and [IO.Path]::GetFullPath($UnifiedPython) -ne $python) { throw 'PI_ENGINE_PYTHON_BINDING_HOLD' }
+        $script:UnifiedPython = $python
+        # Process-scoped cache and offline settings; no machine or user-wide writes.
+        $env:MINERU_HOME = Join-Path $engine 'cache\mineru'
+        $env:HF_HOME = Join-Path $engine 'cache\huggingface'
+        $env:MODELSCOPE_CACHE = Join-Path $engine 'cache\modelscope'
+        $env:XDG_CACHE_HOME = Join-Path $engine 'cache'
+        $env:TORCH_HOME = Join-Path $engine 'cache\torch'
+        $env:MINERU_MODEL_SOURCE = 'local'
+        $env:MINERU_MODEL_SMALL_BACKEND = 'onnx'
+        $env:MINERU_MODEL_VLM_ENGINE = 'llama-cpp'
+        $env:HF_HUB_OFFLINE = '1'
+        $env:TRANSFORMERS_OFFLINE = '1'
+        $env:HF_HUB_DISABLE_TELEMETRY = '1'
+        $env:MINERU_TELEMETRY_DISABLED = '1'
+        $env:CUDA_VISIBLE_DEVICES = ''
+        $env:OMP_NUM_THREADS = '4'
+        $env:MKL_NUM_THREADS = '4'
+        foreach ($name in @('MINERU_CONFIG','MINERU_MODEL_VLM_SERVER_URL','MINERU_MODEL_VLM_API_KEY','MINERU_LLM_API_KEY','MINERU_API_URL','MINERU_API_KEY','DOCLING_ARTIFACTS_PATH','HF_TOKEN','HUGGING_FACE_HUB_TOKEN')) {
+            [Environment]::SetEnvironmentVariable($name,$null,'Process')
+        }
+        $env:TEMP = Join-Path $engine 'temp'
+        $env:TMP = $env:TEMP
+        $env:TMPDIR = $env:TEMP
+        Write-Output 'PI_ISOLATED_ENGINE_BINDING=QUALIFIED_RECEIPT_MATCH'
+    }
     if (-not $UnifiedPython -or -not (Test-Path -LiteralPath $UnifiedPython -PathType Leaf)) {
         throw 'PI_DOCUMENT_WORKER_PYTHON_REQUIRED'
     }
@@ -189,11 +237,12 @@ if ($Mode -eq 'Audit') {
     return
 }
 if ($EnableSegmentedArchive -and -not $EnableDocumentWorker) { throw 'PI_SEGMENTED_REQUIRES_DOCUMENT_WORKER' }
+if ($IsolatedEngineRoot -and -not $EnableDocumentWorker) { throw 'PI_ISOLATED_ENGINE_REQUIRES_DOCUMENT_WORKER' }
 $mutex = [System.Threading.Mutex]::new($false,('Local\PI_R74_ORIGIN_' + $Port))
 $locked = $false
 # Restore only variables this helper sets; children retain their own snapshot.
 $originalProcessEnv = @{}
-foreach ($name in @('PI_UNIFIED_PDF','PI_UNIFIED_LOCAL_WORKER','PI_UNIFIED_ADAPTIVE_BATCH','PI_UNIFIED_PYTHON','PI_UNIFIED_NATIVE_TEXT_INDEX','PI_PERSISTENT_CATALOGUE','PI_SEGMENTED_FINAL_ARCHIVE','PHP_INI_SCAN_DIR')) {
+foreach ($name in @('PI_UNIFIED_PDF','PI_UNIFIED_LOCAL_WORKER','PI_UNIFIED_ADAPTIVE_BATCH','PI_UNIFIED_PYTHON','PI_UNIFIED_NATIVE_TEXT_INDEX','PI_PERSISTENT_CATALOGUE','PI_SEGMENTED_FINAL_ARCHIVE','PHP_INI_SCAN_DIR','MINERU_HOME','HF_HOME','MODELSCOPE_CACHE','XDG_CACHE_HOME','TORCH_HOME','MINERU_MODEL_SOURCE','MINERU_MODEL_SMALL_BACKEND','MINERU_MODEL_VLM_ENGINE','HF_HUB_OFFLINE','TRANSFORMERS_OFFLINE','HF_HUB_DISABLE_TELEMETRY','MINERU_TELEMETRY_DISABLED','CUDA_VISIBLE_DEVICES','OMP_NUM_THREADS','MKL_NUM_THREADS','MINERU_CONFIG','MINERU_MODEL_VLM_SERVER_URL','MINERU_MODEL_VLM_API_KEY','MINERU_LLM_API_KEY','MINERU_API_URL','MINERU_API_KEY','DOCLING_ARTIFACTS_PATH','HF_TOKEN','HUGGING_FACE_HUB_TOKEN','TEMP','TMP','TMPDIR')) {
     $originalProcessEnv[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
 }
 try {
