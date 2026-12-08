@@ -222,13 +222,44 @@ final class UnifiedPdfJob
         }
     }
 
+    /** A completed job can repair a derived index only when the retained
+     * checkpoints still reproduce its immutable final archive. This costly
+     * comparison runs before a completed-job write, not on a healthy check. */
+    private function assertCompletedCatalogueParity(string $root,string $job,array $snapshot,string $bundle):void
+    {
+        $archive=(new DocumentEvidenceReplay)->inspectDocument($root,$bundle);
+        if(($archive['extraction_scope']??null)!=='PDF_UNIFIED'||$archive['source_sha256']!==$snapshot['source_sha256']
+            ||$archive['document_id']!==$snapshot['document_id']||$archive['physical_pages']!==$snapshot['physical_pages']
+            ||!$snapshot['complete_document_scope']||($archive['unified_pdf']['coverage']['complete_document_scope']??false)!==true
+            ||($archive['unified_pdf']['domain_version']??null)!==2)
+            throw new RuntimeException('PI_COMPLETED_CATALOGUE_ARCHIVE_DRIFT');
+        $expected=['fragments'=>$archive['catalogue']['records'],'tables'=>$archive['unified_pdf']['coverage']['tables'],
+            'table_holds'=>$archive['unified_pdf']['coverage']['table_holds']??[]];
+        foreach(['planning','fiscal','performance','nomenclature'] as $k)$expected[$k]=$archive['unified_pdf']['domain'][$k];
+        $offset=array_fill_keys(array_keys($expected),0);
+        foreach($this->catalogueSegments($root,$job,$snapshot) as $part){
+            $c=$part['catalogue'];$rows=['fragments'=>$c['records'],'tables'=>$c['coverage']['tables'],
+                'table_holds'=>$c['coverage']['table_holds']??[]];
+            foreach(['planning','fiscal','performance','nomenclature'] as $k)$rows[$k]=$part['domain'][$k];
+            foreach($rows as $k=>$items){
+                if(array_slice($expected[$k],$offset[$k],count($items))!==$items)
+                    throw new RuntimeException('PI_COMPLETED_CATALOGUE_ARCHIVE_DRIFT');
+                $offset[$k]+=count($items);
+            }
+        }
+        foreach($expected as $k=>$items)if($offset[$k]!==count($items))
+            throw new RuntimeException('PI_COMPLETED_CATALOGUE_ARCHIVE_DRIFT');
+    }
+
     /** Index only the next missing committed batch. Prior derived context
      * is restored from the verified immutable manifest chain. */
     public function advancePersistentCatalogue(string $root,string $job,callable $reserve):array
     {
         $snapshot=$this->structuralSnapshot($root,$job);
         [$dir,$meta,$source]=$this->inputs($root,$job);
-        $derive=function(array $segment,?array &$last,array &$context)use($dir,$meta,$snapshot):array{
+        $bundle=is_file($dir.'/complete.json')?$this->read($dir.'/complete.json')['bundle_id']:null;
+        $derive=function(array $segment,?array &$last,array &$context)use($dir,$meta,$snapshot,$root,$job,$bundle):array{
+            if($bundle!==null)$this->assertCompletedCatalogueParity($root,$job,$snapshot,$bundle);
             $raw=$this->checkpointBytes($dir.'/batch-'.$segment['start'].'.json');
             if(strlen($raw)!==$segment['bytes']||strtoupper(hash('sha256',$raw))!==$segment['sha256'])
                 throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
