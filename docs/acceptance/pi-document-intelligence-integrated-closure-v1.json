@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
-  "state": "HOSTED_SUCCESSOR_PACKAGE_REHEARSAL_AND_SCOPED_DOCUMENT_QUALIFICATION_PASS; OWNER_AND_MATERIAL_REVIEW_OPEN",
+  "state": "HOSTED_SCOPED_QUALIFICATION_AND_OWNER_SOURCE_RECONCILIATION_PASS; LOCAL_ACTIVATION_AND_MATERIAL_REVIEW_OPEN",
   "groups": [
     {
       "id": "M02",
@@ -261,12 +261,12 @@
     "segmented_archive_lifecycle": "HOSTED_ACTUAL_HTTP_BROWSER_BACKUP_RESTORE_AND_CONTROLLED_LARGE_INTAKE_PASS",
     "sparse_selected_archive": "PASS_ACTUAL_RETAINED_TWO_PAGES_AND_ACTUAL_HTTP_SCOPE_TRANSPORT; NO_FRESH_INFERENCE_CLAIM",
     "material_table_112": "INDEPENDENT_RULE_REVIEW_COMPLETE_101_CELLS_REVIEW_REQUIRED_NO_REPLACEMENT",
-    "owner_successor_package": "OWNER_HASH_RECEIPT_RECONCILED; EXACT_TRANSACTION_QUALIFICATION_PENDING"
+    "owner_successor_package": "OWNER_RECEIPT_RECONCILED_EXACT_HOSTED_TRANSACTION_PASS_BOTH_OS; OWNER_DEPLOYMENT_NOT_AUTHORIZED"
   },
   "next_critical_path": [
-    "Verify exact observed successor transaction on both hosted OS, including historical CRLF HTML and refusal of changed raw hashes.",
-    "Verify owner runtime Python/local engine readiness; separate launcher helper approval and activation.",
-    "Explicit protected source cutover approval, current stopped-runtime check, local functional acceptance; page112 semantic review remains separate."
+    "Read-only identify existing local Python interpreter, required PDF engine metadata/entrypoints and actual existing launcher; no dependency reinstall or global changes.",
+    "Explicit protected 24-file source cutover authorization; recheck live source hashes, stopped PI only, recovery and rollback. Use exact qualified owner-successor transaction; preserve Composer and launcher.",
+    "Separate authorized launcher helper activation and actual Windows full/selected functional acceptance; material page112 review remains separate."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -8047,7 +8047,7 @@
           },
           "scope": "Owner-supplied exact hashes, normalized historical Git HTML predecessor, 27 source/Composer paths; no launcher helper; recheck exact live bytes before write.",
           "deployment": "NOT_AUTHORIZED",
-          "state": "OWNER_OBSERVED_SUCCESSOR_PENDING_PROTECTED_QUALIFICATION",
+          "state": "RECONCILED_OWNER_SCOPE_HOSTED_TRANSACTION_QUALIFIED",
           "owner_observation": true,
           "owner_root": "D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0"
         },
@@ -8072,6 +8072,28 @@
             "python": "WINDOWSAPPS_ALIAS_NOT_ENGINE_QUALIFICATION"
           },
           "deployment": "NOT_PERFORMED"
+        },
+        "owner_observed_transaction": {
+          "state": "HOSTED_CUTOVER_TRANSACTION_PASS_BOTH_OS",
+          "source": "c24cb729a57d100b25408dc7adacfcd8c7dfd756",
+          "run": 48173955044,
+          "jobs": {
+            "linux": 147858896869,
+            "windows": 147858897263
+          },
+          "scope": 27,
+          "writes": 24,
+          "rollback_boundaries": [
+            1,
+            12,
+            24
+          ],
+          "historical_raw_crlf_fixture": "EXACT_HASH_AND_SIZE_RECONSTRUCTED",
+          "raw_hash_drift_refused": true,
+          "unknown_drift_refused": true,
+          "protected_sentinel_rollback": "PASS",
+          "owner_runtime": "NOT_ACCESSED",
+          "owner_deployment": "NOT_AUTHORIZED_NOT_EXECUTED"
         }
       },
       "owner_acceptance": "OPEN",

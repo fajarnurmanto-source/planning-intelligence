@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-09",
-  "audit_head": "377980fdd1ec93750485c31557f6a37c55d8b8e0",
+  "audit_head": "c24cb729a57d100b25408dc7adacfcd8c7dfd756",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M02–M05 owner source receipt reconciled; exact owner-pinned cutover transaction qualification and local engine/launcher readiness next; no source applied.",
+  "active_priority": "M02–M05 owner source reconciliation and exact protected transaction hosted qualification PASS; existing engine/launcher readiness and authorized local cutover/acceptance remain.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2796,7 +2796,7 @@
       "actual_run": 48166499249,
       "state": "HOSTED_SCOPED_QUALIFIED",
       "material_hold": "PAGE112_940_OF_1041_FOUR_RULE_SUPPORT_101_REVIEW_REQUIRED",
-      "owner_census": "OWNER_RECEIPT_27_PATHS_RECONCILED_24_WRITES_1_LAUNCHER_SEPARATE",
+      "owner_census": "OWNER_RECEIPT_RECONCILED_24_SOURCE_WRITES_EXACT_TRANSACTION_PASS_BOTH_OS",
       "milestone_closure": "NONE",
       "successor_rehearsal": {
         "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
