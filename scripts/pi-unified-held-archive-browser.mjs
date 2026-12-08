@@ -159,6 +159,42 @@ try{
   assert.equal(logged.needs_setup,false)
   assert.equal(logged.status,200)
 
+  if(process.env.PI_PERSISTENT_WORKSPACE_QA==='true'){
+    const p=JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'persistent-workspace-http.json'),'utf8'))
+    assert.equal(p.state,'PASS');assert.equal(p.pages,124)
+    await navigate('/regulatory-sources-r70b.html')
+    const panel="Array.from(document.querySelectorAll('details')).find(d=>d.querySelector('summary')?.textContent==='Cari kandidat informasi dari halaman tersimpan')"
+    await until(panel+"?.hidden===false",'PERSISTENT_WORKSPACE_JOB')
+    await evalPage(panel+".open=true")
+    const link="Array.from(document.querySelectorAll('a')).find(a=>!a.hidden&&a.textContent==='Telaah kandidat terindeks di PI Superior dan Specialized Apps')"
+    await until("!!"+link,'PERSISTENT_WORKSPACE_LINK')
+    assert.ok((await evalPage(link+".href")).endsWith('?job='+p.job_id))
+    await evalPage(link+".click()")
+    const result="document.querySelector('#pi-unified-workspace-result')"
+    const status="document.querySelector('#pi-unified-workspace-status')"
+    const view="document.querySelector('#pi-unified-workspace-view')"
+    await until(status+"?.textContent.includes('124/124 halaman terindeks')",'PERSISTENT_WORKSPACE_READY')
+    async function select(name){
+      await evalPage(view+".value="+JSON.stringify(name)+";"+view+".dispatchEvent(new Event('change'))")
+      await until(status+"?.textContent.includes('124/124 halaman terindeks') && "+result+".innerText.includes('halaman 112 perlu ditelaah')",'PERSISTENT_VIEW_'+name)
+    }
+    for(const name of p.views)await select(name)
+    await select('planning')
+    await until(result+".innerText.includes('Target dan pagu (580)') && "+result+".querySelectorAll('tbody tr').length===50",'PERSISTENT_FIRST_PAGE')
+    const first=await evalPage(result+".querySelector('tbody tr').innerText")
+    const next="Array.from("+result+".querySelectorAll('button')).find(b=>b.textContent==='Hasil berikutnya')"
+    const prev="Array.from("+result+".querySelectorAll('button')).find(b=>b.textContent==='Hasil sebelumnya')"
+    await evalPage(next+".click()")
+    await until(result+".querySelectorAll('tbody tr').length===50 && "+result+".querySelector('tbody tr').innerText!=="+JSON.stringify(first),'PERSISTENT_NEXT_PAGE')
+    await evalPage(prev+".click()")
+    await until(result+".querySelector('tbody tr')?.innerText==="+JSON.stringify(first),'PERSISTENT_PREVIOUS_PAGE')
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+    await navigate('/development-case-r85.html?job='+p.job_id+'&workspace=planning')
+    await until(result+"?.innerText.includes('Target dan pagu (580)')",'PERSISTENT_MOBILE')
+    const mobile=await evalPage("({width:innerWidth,doc:document.documentElement.scrollWidth})")
+    assert.ok(mobile.doc<=mobile.width+3,'PERSISTENT_MOBILE_OVERFLOW_'+JSON.stringify(mobile))
+    console.log('PI_PERSISTENT_WORKSPACE_BROWSER='+JSON.stringify({state:'PASS',views:p.views,job_link:true,next_previous:true,mobile:true,table_hold:112}))
+  }else{
   const receipt=JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'sharded-receipt','summary.json'),'utf8'))
   assert.equal(receipt.state,'PASS_WITH_STRUCTURE_REVIEW_REQUIRED')
   await navigate('/regulatory-sources-r70b.html')
@@ -214,6 +250,7 @@ try{
   const mobile=await evalPage("({width:innerWidth,doc:document.documentElement.scrollWidth})")
   assert.ok(mobile.doc<=mobile.width+3,'MOBILE_OVERFLOW_'+JSON.stringify(mobile))
   console.log('PI_REAL_HELD_ARCHIVE_BROWSER='+JSON.stringify({state:'PASS',page:112,archive_warning:true,progress_complete:true,export:true,references:true,desktop_workspace_warning:true,mobile_workspace_warning:true}))
+  }
 } finally {
   try{ws?.close()}catch{}
   try{spawned?.kill('SIGTERM')}catch{}
