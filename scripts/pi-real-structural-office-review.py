@@ -1,0 +1,81 @@
+"""Actual official DOCX scope benchmark: independent XML tree and explicit note IDs.
+No source redistribution. Absence of the requested feature is a scope gap."""
+import hashlib,json,pathlib,re,subprocess,sys,zipfile
+import xml.etree.ElementTree as ET
+root=pathlib.Path(sys.argv[1]);p=root/'bengkulu-actual.docx'
+url='https://disperindag.bengkuluprov.go.id/storage/documents/3f5WGVvjf2sMEU4YHUdqEMkWftjvbjQM9tGVptgt.docx'
+out={'source_id':'BENGKULU-PK-2025','url':url,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED','rights':'PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED'}
+W='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+def sha(t):return hashlib.sha256(t.encode()).hexdigest().upper()
+try:
+    r=subprocess.run(['curl','--fail','--silent','--show-error','--proto','=https','--connect-timeout','10','--max-time','45','--max-filesize','16777216','-o',str(p),'--write-out','%{http_code}',url],capture_output=True,timeout=55)
+    out['http']=r.stdout.decode(errors='replace')
+    if r.returncode or not p.is_file():raise ValueError('EXTERNAL_SOURCE_HOLD')
+    pin=hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()
+    out.update(source_sha256=pin,bytes=p.stat().st_size,source_pin='OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED')
+    ref={};notes={};nested=[];used=0
+    with zipfile.ZipFile(p) as z:
+        if len(z.infolist())>4096 or len(set(z.namelist()))!=len(z.namelist()):raise ValueError('ZIP_SCOPE_HOLD')
+        def read(name):
+            global used
+            size=z.getinfo(name).file_size;used+=size
+            if not 0<size<=16000000 or used>48000000:raise ValueError('XML_LIMIT_HOLD')
+            raw=z.read(name)
+            if re.search(rb'<!\s*(DOCTYPE|ENTITY)\b',raw,re.I):raise ValueError('XML_UNSAFE_HOLD')
+            return ET.fromstring(raw)
+        def walk(p):
+            txt=[];ids=[]
+            def visit(e):
+                if e.tag in (W+'del',W+'txbxContent'):return
+                if e.tag==W+'t':txt.append(e.text or '')
+                if e.tag==W+'footnoteReference':ids.append(e.attrib[W+'id'])
+                for child in e:visit(child)
+            visit(p)
+            return ''.join(txt),ids
+        def put(loc,paras):
+            if len(ref)>=25000 or loc in ref:raise ValueError('RECORD_SCOPE_HOLD')
+            parts=[walk(p) for p in paras]
+            ref[loc]={'sha':sha('\n'.join(x[0] for x in parts)),'ids':[i for x in parts for i in x[1]]}
+        def table(t,loc,depth=1):
+            if depth>12:raise ValueError('NESTING_SCOPE_HOLD')
+            for r,row in enumerate(t.findall(W+'tr'),1):
+                for c,cell in enumerate(row.findall(W+'tc'),1):
+                    cl=f'{loc}/row={r}/cell={c}'
+                    put(cl,cell.findall(W+'p'))
+                    if depth>1:nested.append(cl)
+                    for i,sub in enumerate(cell.findall(W+'tbl'),1):table(sub,f'{cl}/table={i}',depth+1)
+        body=read('word/document.xml').find(W+'body');np=nt=0
+        for el in body:
+            if el.tag==W+'p':
+                np+=1;put(f'word/document.xml#paragraph={np}',[el])
+            elif el.tag==W+'tbl':
+                nt+=1;table(el,f'word/document.xml#table={nt}')
+        for loc,v in ref.items():
+            for id in v['ids']:notes.setdefault(id,{'refs':[],'sha':None})['refs'].append(loc)
+        if notes and 'word/footnotes.xml' in z.namelist():
+            seen=set()
+            for n in read('word/footnotes.xml').findall(W+'footnote'):
+                id=n.attrib.get(W+'id')
+                if id not in notes:continue
+                if id in seen:raise ValueError('DUPLICATE_NOTE_HOLD')
+                seen.add(id);notes[id]['sha']=sha('\n'.join(walk(x)[0] for x in n.findall(W+'p')))
+    code='require "laravel/vendor/autoload.php"; $r=(new App\\Services\\Pi\\Development\\DocumentEvidenceCatalogue)->read("REAL-NOTES",$argv[1],$argv[2],null,true);echo json_encode($r,JSON_THROW_ON_ERROR);'
+    q=subprocess.run(['php','-r',code,str(p),pin],capture_output=True,timeout=45)
+    if q.returncode or len(q.stdout)>24000000:raise ValueError('PI_ENGINE_HOLD')
+    d=json.loads(q.stdout)
+    got={x['locator']:{'sha':x['text_sha256'],'ids':x['metadata'].get('footnote_reference_ids',[])} for x in d['records']}
+    n=d['coverage']['footnote_review']['notes']
+    actual={x['id']:{'refs':x['reference_locators'],'sha':x.get('text_sha256')} for x in n}
+    out.update(physical_fragments=len(ref),exact_fragments=sum(got.get(k)==v for k,v in ref.items()),nested_cells=len(nested),
+        exact_nested_cells=sum(got.get(k)==ref[k] for k in nested),explicit_note_ids=len(notes),exact_note_ids=sum(actual.get(k)==v for k,v in notes.items()),
+        table_note_references=sum('/cell=' in x for v in notes.values() for x in v['refs']))
+    assert d['source_sha256']==pin and d['numeric_admission']==0 and d['production_admission']=='DENIED'
+    assert hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()==pin
+    if got!=ref or actual!=notes:out['state']='INDEPENDENT_XML_MISMATCH_HOLD'
+    elif nested and out['table_note_references']:out['state']='EXACT_NESTED_AND_TABLE_NOTE_SCOPE'
+    else:out['state']='EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL'
+except (OSError,ValueError,KeyError,AssertionError,subprocess.TimeoutExpired,zipfile.BadZipFile,ET.ParseError) as e:
+    out['state']='SCOPE_OR_ACQUISITION_HOLD';out['reason']=str(e)[:160]
+finally:
+    p.unlink(missing_ok=True)
+    print('PI_REAL_NESTED_FOOTNOTE_REVIEW='+json.dumps(out,ensure_ascii=False),flush=True)
