@@ -8359,51 +8359,57 @@
     "autonomous_daemon_acceptance_20261213": {
       "date": "2026-12-13",
       "source": "c0a4c9af211d3b874f27040aba35d7e2d625b08b",
-      "mandate_source": "9bfe65aaccc82a3f95b3c0866c4b59e56cde41ed",
-      "state": "ACCEPTANCE_CONTRACT_CORRECTED_RETEST_PENDING",
-      "prior_integrated": {
-        "run": 48189285177,
-        "job": 147912548852,
-        "conclusion": "FAILURE",
-        "pdfinfo_public_metadata_124_pages": "PASS",
-        "isolated_process_binding": "PASS",
-        "actual_upload": "PASS_TO_JOB",
-        "real_checkpoint_pages": 11,
-        "terminal_error": "KeyError: worker",
-        "terminal_payload": "NOT_CAPTURED"
-      },
-      "prior_legacy_daemon": {
-        "run": 48189285228,
-        "job": 147912548729,
-        "conclusion": "FAILURE",
-        "terminal_error": "KeyError: worker"
-      },
-      "root_cause": "Stale acceptance reader recognizes only legacy archive schema; current completedReceipt emits independent segmented archive schema when enabled. Consistent with observed log; actual terminal payload unavailable.",
-      "checks_preserved": [
-        "real 15-page public PDF derived from original",
-        "worker active and pause/resume checkpoint",
-        "exact source hash",
-        "legacy result hash and replay",
-        "segmented stream exact bytes/lines/hash/footer/counts, page coverage, evidence locator joins and persisted-derived replay"
-      ],
-      "integrated_retest": {
+      "state": "HOSTED_EXACT_INTEGRATED_ACCEPTANCE_PASS_OWNER_ENGINE_RECOVERY_REQUIRED",
+      "integrated": {
         "run": 49044816516,
         "job": 150859513755,
-        "state": "IN_PROGRESS"
+        "head": "9bfe65aaccc82a3f95b3c0866c4b59e56cde41ed",
+        "conclusion": "SUCCESS",
+        "pages": 15,
+        "planning_candidates": 100,
+        "checkpoints": [
+          11
+        ],
+        "seconds": 138.34,
+        "archive_schema": "PI_INDEPENDENT_SEGMENTED_ARCHIVE_RECEIPT_V1",
+        "pause_resume": true,
+        "http_responsive": true,
+        "original_export_hashes": true,
+        "replay_state": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+        "process_binding": "PASS"
       },
-      "owner_local": {
-        "stage": "INITIALIZED_UNBORN_HEAD_REPORTED",
-        "corrected_bootstrap_receipt": "NOT_RECEIVED",
-        "provision": "NOT_VERIFIED",
-        "launcher_apply": "NOT_VERIFIED",
-        "last_http_worker_enabled": false,
-        "last_large_pdf_upload_limit_bytes": 0
+      "legacy_daemon": {
+        "run": 49044715675,
+        "job": 150859181966,
+        "head": "c0a4c9af211d3b874f27040aba35d7e2d625b08b",
+        "conclusion": "SUCCESS",
+        "pages": 15,
+        "planning_candidates": 100,
+        "checkpoints": [
+          11
+        ],
+        "seconds": 172.09,
+        "replay_state": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH"
+      },
+      "owner": {
+        "stage": "PASS_OWNER_REPORTED",
+        "engine": "INCOMPLETE_ENGINE_PROVISION_OWNER_REPORTED",
+        "cause": "MISSING_PROVISION_RECEIPT; prior failed phase not observed",
+        "launcher": "NOT_APPLIED",
+        "worker": "NOT_VERIFIED"
+      },
+      "recovery": {
+        "source": "4865700fff440d5bfc8819d8ccbf8997363c3ddd",
+        "behavior": "Preserve incomplete candidate untouched; reuse only exact pinned original standalone release archive if complete; otherwise retrieve pinned release; create isolated successor, no execution of partial binaries; refuse if any candidate provision receipt exists; phase diagnostics; select by receipt not count of directories.",
+        "guard_run": 49045691706,
+        "integrated_run": 49045691719,
+        "state": "CI_PENDING"
       },
       "milestones_closed": [],
       "numeric_admission": 0,
       "production_admission": "DENIED",
-      "finish_projection": "DEPENDENCY_BASED_ONLY; integrated exact retest and owner activation/actual evidence required before M02-M05 closure; no validated calendar estimate",
-      "next": "Inspect exact CI; repair only observed failures, owner stage/provision/binder plan and protected original launcher activation when qualified; independent source-only work allowed without downstream admission."
+      "next": "Verify recovery guard; owner executes exact recovery candidate, qualifies local engine, read-only launcher plan; protected existing two-file binding and owner-runtime acceptance after reconciliation. No repeated source24 cutover.",
+      "finish_projection": "Hosted 15-page acceptance passed; local recovery and owner evidence remain critical path. Full product finish not date-estimated."
     }
   }
 }
