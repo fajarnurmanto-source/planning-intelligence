@@ -171,4 +171,44 @@ final class OfficeDocumentEvidenceTest extends TestCase
         self::assertSame(0,$r['numeric_admission']);
     }
 
+
+    public function test_opt_in_footnote_scope_distinguishes_nested_and_parent_cells():void
+    {
+        $parts=$this->wordParts();
+        $parts['word/document.xml']='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Outer</w:t><w:footnoteReference w:id="1"/></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Inner</w:t><w:footnoteReference w:id="2"/></w:r></w:p></w:tc></w:tr></w:tbl><w:p><w:r><w:footnoteReference w:id="3"/></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>';
+        $parts['word/_rels/document.xml.rels']='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/></Relationships>';
+        $parts['word/footnotes.xml']='<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:footnote w:id="1"><w:p><w:r><w:t>Parent note</w:t></w:r></w:p></w:footnote><w:footnote w:id="2"><w:p><w:r><w:t>Nested note</w:t></w:r></w:p></w:footnote><w:footnote w:id="4"><w:p><w:r><w:t>Unreferenced</w:t></w:r></w:p></w:footnote></w:footnotes>';
+        $path=$this->package('docx',$parts);$sha=hash_file('sha256',$path);
+        $legacy=$this->read($path);$r=(new OfficeDocumentEvidence)->read($path,$sha,true);
+        self::assertSame(array_column($legacy['fragments'],'text'),array_column($r['fragments'],'text'));
+        self::assertArrayNotHasKey('footnote_review',$legacy);
+        self::assertSame(['1','3'],$r['fragments'][0]['footnote_reference_ids']);
+        self::assertSame(['2'],$r['fragments'][1]['footnote_reference_ids']);
+        $notes=array_column($r['footnote_review']['notes'],null,'id');
+        self::assertCount(3,$notes);
+        self::assertSame([$r['fragments'][0]['locator']],$notes[1]['reference_locators']);
+        self::assertSame([$r['fragments'][1]['locator']],$notes[2]['reference_locators']);
+        self::assertSame('UNRESOLVED_REFERENCE',$notes[3]['state']);
+        self::assertSame('Nested note',$notes[2]['text']);
+        self::assertSame('NOT_ESTABLISHED',$notes[2]['semantic_scope']);
+        $c=(new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->read('NOTES',$path,$sha,null,true);
+        self::assertSame($r['footnote_review'],$c['coverage']['footnote_review']);
+        self::assertSame(0,$c['numeric_admission']);
+        self::assertSame('DENIED',$c['production_admission']);
+        $r['footnote_review']['notes'][0]['reference_locators']=[$r['fragments'][1]['locator']];
+        $this->expectExceptionMessage('PI_DOC_CATALOGUE_FOOTNOTE_HOLD');
+        (new \App\Services\Pi\Development\DocumentEvidenceCatalogue)->fromInventory('NOTES',$r);
+    }
+
+    public function test_footnote_external_relation_holds():void
+    {
+        $parts=$this->wordParts();
+        $parts['word/document.xml']=str_replace('<w:t>Target</w:t>','<w:t>Target</w:t><w:footnoteReference w:id="1"/>',$parts['word/document.xml']);
+        $parts['word/_rels/document.xml.rels']='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="https://example.invalid/footnotes.xml" TargetMode="External"/></Relationships>';
+        $parts['word/footnotes.xml']='<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>';
+        $path=$this->package('docx',$parts);
+        $this->expectExceptionMessage('PI_OFFICE_FOOTNOTE_RELATION_HOLD');
+        (new OfficeDocumentEvidence)->read($path,hash_file('sha256',$path),true);
+    }
+
 }
