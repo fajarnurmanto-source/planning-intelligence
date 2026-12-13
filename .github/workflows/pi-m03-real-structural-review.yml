@@ -1,0 +1,46 @@
+name: PI M03 bounded real structural review
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-m03-real-structural-review.yml'
+      - 'scripts/pi-real-structural-office-review.py'
+      - 'scripts/pi-real-structural-pdf-review.py'
+permissions:
+  contents: read
+jobs:
+  real-scope:
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [office, pdf]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, mbstring, zip, pdo_sqlite, sqlite3
+          coverage: none
+      - name: Existing locked PHP dependencies
+        working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Existing pinned PDF qualification tools
+        if: matrix.format == 'pdf'
+        run: |
+          python -m pip install pymupdf==1.26.7 pdfplumber==0.11.8
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - name: Inspect selected original source scope
+        run: python scripts/pi-real-structural-${{ matrix.format }}-review.py "$RUNNER_TEMP"
+      - name: Admission boundary
+        if: always()
+        run: echo 'QA_ONLY; SOURCE_HOLDS_REMAIN_OPEN; NO_OWNER_RUNTIME_ACCESS; NO_PRODUCTION_ADMISSION'
