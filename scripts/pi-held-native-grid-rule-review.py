@@ -160,6 +160,22 @@ def main():
                 "pymupdf_only_characters":dict(sorted((Counter(ac)-Counter(bc)).items())),
                 "pdfplumber_only_characters":dict(sorted((Counter(bc)-Counter(ac)).items()))})
         check(len(mismatch_details)<=101,"TEXT_MISMATCH_SCOPE_HOLD")
+        residual=[]
+        for item in all_review:
+            left="".join(item["pymupdf_literal"].split())
+            right="".join(item["pdfplumber_literal"].split())
+            if left==right:continue
+            residual.append({**item,
+                "diagnostic_reason":"CHARACTER_ORDER_REVIEW_REQUIRED" if Counter(left)==Counter(right) else "CHARACTER_CONTENT_REVIEW_REQUIRED",
+                "pymupdf_only_characters":dict(sorted((Counter(left)-Counter(right)).items())),
+                "pdfplumber_only_characters":dict(sorted((Counter(right)-Counter(left)).items()))})
+        check(len(residual)==full_counts.get("NATIVE_TEXT_REVIEW_REQUIRED",0),"FULL_RESIDUAL_COUNT_HOLD")
+        # Bound console disclosure; full evidence remains in the QA artifact.
+        unmatched=[{"row":row["row"],"column":row["column"],"bbox":cell["bbox"],
+                    "rowspan":cell["rs"],"colspan":cell["cs"],"native_word_count":len(cell["words"]),
+                    "state":match} for row,cell,match in zip(rows,t["cells"],matches)
+                    if match!="UNIQUE_RECIPROCAL_RECTANGLE_MATCH"]
+        check(len(unmatched)==len(rows)-matches.count("UNIQUE_RECIPROCAL_RECTANGLE_MATCH"),"RECTANGLE_RESIDUAL_COUNT_HOLD")
         supported=sum(r["state"]=="BOUNDARIES_SUPPORTED" for r in rows)
         out={"schema":"PI_HELD_NATIVE_GRID_INDEPENDENT_RULE_REVIEW_V1","source_sha256":PIN,
             "page":112,"candidate_sha256":sha(a.candidate),"engine":"pdfplumber "+pdfplumber.__version__,
@@ -176,11 +192,14 @@ def main():
             "geometry_hold_native_text_comparison_counts":text_counts,
             "geometry_hold_native_text_review":review,
             "native_text_mismatch_diagnostics":mismatch_details,
+            "full_candidate_text_residuals":residual,
+            "unmatched_candidate_rectangles":unmatched,
+            "candidate_word_boundary_warnings":t["warnings"],
             "threshold":{"coordinate_tolerance_points":1.0,"minimum_boundary_coverage":0.90},
             "state":"INDEPENDENT_RULE_COMPARISON_COMPLETE_REVIEW_REQUIRED",
             "limits":"Vector-rule agreement does not prove merged-cell identity, text assignment, header semantics or numeric accuracy.",
             "replacement_authorized":False,"numeric_admission":0,"production_admission":"DENIED","cells":rows}
     check(sha(a.source)==PIN,"SOURCE_CHANGED")
     with a.out.open("x",encoding="utf8") as f:json.dump(out,f,ensure_ascii=False,indent=2)
-    print("PI_HELD_GRID_RULE_REVIEW="+json.dumps({k:v for k,v in out.items() if k not in ("cells","geometry_hold_native_text_review","full_candidate_native_text_review")}),flush=True)
+    print("PI_HELD_GRID_RULE_REVIEW="+json.dumps({k:(v[:16] if k in ("full_candidate_text_residuals","unmatched_candidate_rectangles","candidate_word_boundary_warnings") else v) for k,v in out.items() if k not in ("cells","geometry_hold_native_text_review","full_candidate_native_text_review")}),flush=True)
 if __name__=="__main__":main()
