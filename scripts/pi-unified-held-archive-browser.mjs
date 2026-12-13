@@ -205,7 +205,7 @@ try{
       }
     }
     for(const name of p.views)await select(name)
-    if(independent&&process.env.PI_NATIVE_TRACE_BROWSER_QA==='true'){
+    if(independent){
       const traceLink=await evalPage("Array.from("+result+".querySelectorAll('a')).find(a=>a.textContent==='Unduh bukti tambahan jejak karakter halaman 112')?.href");
       assert.ok(traceLink?.endsWith('/'+p.archive_id+'/native-grid?page=112&trace=1'),'TRACE_LINK');
       const observed=await evalPage("(async()=>{const url="+JSON.stringify(traceLink)+";const res=await fetch(url,{credentials:'same-origin'});const x=await res.json();const t=x.observation?.trace_supplement;const row=t?.records?.find(r=>r.row===4&&r.column===18);return {status:res.status,cache:res.headers.get('Cache-Control'),bundle:x.bundle_id,source:x.source_sha256,page:x.physical_page,checks:x.trace_checks,delta:row?.trace_only_characters,replace:x.replacement_authorized,numeric:x.numeric_admission,production:x.production_admission,traceSource:t?.source_sha256}})()");
