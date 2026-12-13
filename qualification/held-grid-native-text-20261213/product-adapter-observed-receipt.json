@@ -1,0 +1,24 @@
+{
+  "source_commit": "4ba1722cf7c89005070f58928dd46de4664212d1",
+  "run_id": 49099841723,
+  "job_id": 151035207871,
+  "conclusion": "success",
+  "observation": {
+    "state": "EXACT_SIX_GLYPH_SUPPLEMENT_MATCH",
+    "records": 2,
+    "row": 4,
+    "column": 18,
+    "trace_only_characters": {
+      "a": 2,
+      "g": 1,
+      "n": 2,
+      "y": 1
+    },
+    "glyph_count": 201,
+    "replacement_authorized": false
+  },
+  "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+  "physical_page": 112,
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
