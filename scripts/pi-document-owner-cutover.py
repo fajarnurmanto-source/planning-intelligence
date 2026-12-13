@@ -286,6 +286,38 @@ def protected(root):
             "CACHED_CONFIG_HOLD")
     return out
 
+def consolidated_diagnosis(scope, entries, pins, root):
+    """Read-only fingerprints for the frozen scope; never return file contents."""
+    require(scope.get("consolidated_owner_candidate") is True and len(entries)==13,
+            "CONSOLIDATED_SCOPE_HOLD")
+    rows=[]
+    for e in entries:
+        name=e["path"]
+        try:
+            actual=parity.read_safe(root,name)
+            state=parity.classify(e,actual,pins[name],scope["security_owner_expected"])
+            exact=actual==pins[name] or (actual is not None and parity.blob_id(actual)==e["baseline_git_blob"])
+            if name in SECURITY:
+                status=state
+                ready=state=="SECURITY_TARGET_AND_RECORDED_MATCH"
+            elif exact:
+                status=state
+                ready=state in ELIGIBLE
+            elif state in ("TARGET_MATCH","BASELINE_MATCH_REPLACEMENT_CANDIDATE"):
+                status="NORMALIZED_GIT_MATCH_RAW_REVIEW_REQUIRED"
+                ready=False
+            else:
+                status=state
+                ready=False
+            rows.append({"path":name,"state":status,"classification":state,"ready":ready,
+                         "observed_sha256":sha(actual),"observed_bytes":None if actual is None else len(actual),
+                         "observed_git_blobs":sorted(parity.variants(actual)),
+                         "baseline_git_blob":e["baseline_git_blob"],"target_git_blob":e["target_git_blob"]})
+        except (OSError,ValueError):
+            rows.append({"path":name,"state":"FILE_ACCESS_OR_PATH_HOLD","ready":False})
+    return {"state":"CONSOLIDATED_BASELINE_DIAGNOSIS","scope":len(rows),
+            "ready":sum(x["ready"] for x in rows),"entries":rows,"runtime_mutation":"NONE"}
+
 def plan(scope, entries, pins, root):
     before, changes = {}, []
     observed = scope.get("owner_observation") is True
@@ -461,6 +493,16 @@ def self_test(repo, head, owner_successor=False, consolidated=False):
         require(bool(changes),"FIXTURE_EMPTY_PLAN")
         if consolidated:
             require(len(entries)==13 and len(changes)==11,"CONSOLIDATED_WRITE_COUNT_HOLD")
+            diag=consolidated_diagnosis(scope,entries,pins,root)
+            require(diag["ready"]==13,"CONSOLIDATED_DIAGNOSIS_BASELINE_HOLD")
+            e=next(x for x in entries if x["path"] not in SECURITY and b"\n" in before[x["path"]] and b"\r\n" not in before[x["path"]])
+            n=e["path"]; raw=before[n]; crlf=raw.replace(b"\n",b"\r\n")
+            put(root,n,crlf,raw)
+            diag=consolidated_diagnosis(scope,entries,pins,root)
+            row=next(x for x in diag["entries"] if x["path"]==n)
+            require(diag["ready"]==12 and row["state"]=="NORMALIZED_GIT_MATCH_RAW_REVIEW_REQUIRED" and row["observed_sha256"]==sha(crlf),"CONSOLIDATED_CRLF_DIAGNOSIS_HOLD")
+            put(root,n,raw,crlf)
+            require(snapshot()==original,"CONSOLIDATED_DIAGNOSIS_RESTORE_HOLD")
             name=changes[0]
             exact=before[name]
             altered=exact+b"\n"
@@ -524,6 +566,7 @@ def main():
     parser.add_argument("--owner-root",type=Path)
     parser.add_argument("--self-test",action="store_true")
     parser.add_argument("--runtime-check",action="store_true")
+    parser.add_argument("--diagnose-baseline",action="store_true",help="Read-only consolidated scope fingerprint report")
     parser.add_argument("--owner-successor",action="store_true",
                         help="Explicitly select reconciled 27-path owner receipt, never launcher helper")
     parser.add_argument("--consolidated-successor",action="store_true",help="Frozen 13-path successor; live exact baseline checks required")
@@ -548,6 +591,10 @@ def main():
     if args.owner_successor or args.consolidated_successor:
         require(os.name=="nt" and os.path.normcase(str(root))==os.path.normcase(scope["owner_root"]),
                 "OWNER_OBSERVED_ROOT_HOLD")
+    if args.diagnose_baseline:
+        require(args.consolidated_successor and not args.apply and not args.rollback and not args.runtime_check,"DIAGNOSIS_READ_ONLY_HOLD")
+        print(json.dumps(consolidated_diagnosis(scope,entries,pins,root),indent=2))
+        return
     if args.runtime_check:
         require(not args.apply and not args.rollback,"RUNTIME_CHECK_READ_ONLY")
         status=runtime_status(root)
