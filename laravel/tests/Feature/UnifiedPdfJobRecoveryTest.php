@@ -359,6 +359,34 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
     }
 
+    public function test_split_target_review_requires_anchored_code_and_stops_at_partial_hierarchy():void
+    {
+        $method=new \ReflectionMethod(\App\Services\Pi\Development\UnifiedPdfPersistentCatalogue::class,'splitTargetReview');
+        $service=new \App\Services\Pi\Development\UnifiedPdfPersistentCatalogue;
+        $row=static function(int $page,int $number,array $cells,array $anchors):array{
+            $locator="pdf#page=$page/block=1/row=$number";
+            return ['locator'=>$locator,'evidence_id'=>hash('sha256',$locator),
+                'text_sha256'=>hash('sha256',implode("\t",$cells)),
+                'metadata'=>['page'=>$page,'row'=>$number,'chain'=>'pdf#page=50/block=1','cells'=>$cells,
+                    'cell_anchors'=>array_map(static fn(int $c)=>['r'=>$number-1,'c'=>$c,'text'=>$cells[$c]],$anchors)]];
+        };
+        $header=array_fill(0,21,'');for($i=1;$i<=5;$i++)$header[$i]='Kode';$header[11]='Target 2026';
+        $code=array_fill(0,21,'');foreach(['2','11','03','2.01','0004'] as $i=>$v)$code[$i+1]=$v;
+        $target=array_fill(0,21,'');$target[7]='Jumlah kelompok';$target[11]='27 Kelompok';
+        $h=$row(50,2,$header,[11]);$c=$row(50,6,$code,[1,2,3,4,5]);$t=$row(51,2,$target,[7,11]);
+        $result=$method->invoke($service,[$h,$c,$t],$t['locator']);
+        self::assertSame('SPLIT_CODE_TARGET_COMPONENT_REVIEW_REQUIRED',$result['state']);
+        self::assertSame('2.11.03.2.01.0004',$result['code']['literal']);
+        self::assertSame('27',$result['value']['raw']);self::assertSame('Kelompok',$result['value']['unit']);
+        self::assertSame(2026,$result['header']['year']);self::assertSame(0,$result['numeric_admission']);
+        $partial=$code;$partial[5]='';$boundary=$row(51,1,$partial,[1,2,3,4]);
+        self::assertSame('HOLD_CODE_LINEAGE',$method->invoke($service,[$h,$c,$boundary,$t],$t['locator'])['state']);
+        $unanchored=$row(50,6,$code,[1,2,3,4]);
+        self::assertSame('HOLD_CODE_LINEAGE',$method->invoke($service,[$h,$unanchored,$t],$t['locator'])['state']);
+        $other=$header;$other[11]='Target 2027';$conflict=$row(50,3,$other,[11]);
+        self::assertSame('HOLD_HEADER',$method->invoke($service,[$h,$conflict,$c,$t],$t['locator'])['state']);
+    }
+
     public function test_planning_row_review_distinguishes_repeated_merged_code_from_anchor():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
