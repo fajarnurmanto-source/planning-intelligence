@@ -2,7 +2,14 @@ name: PI adaptive batch qualification
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
-    paths: ['.github/workflows/pi-adaptive-batch.yml']
+    paths:
+      - '.github/workflows/pi-adaptive-batch.yml'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfJob.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfWorker.php'
+      - 'laravel/app/Services/Pi/Development/UnifiedPdfEvidence.php'
+      - 'laravel/tests/Feature/UnifiedPdfJobRecoveryTest.php'
+      - 'laravel/public/unified-workspace-evidence.js'
+      - 'laravel/public/document-evidence-archive.js'
 permissions:
   contents: read
 jobs:
@@ -59,4 +66,8 @@ jobs:
           composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
           php artisan package:discover --ansi
           php -l app/Services/Pi/Development/UnifiedPdfJob.php
+          php -l app/Services/Pi/Development/UnifiedPdfWorker.php
+          php -l app/Services/Pi/Development/UnifiedPdfEvidence.php
+          node --check public/unified-workspace-evidence.js
+          node --check public/document-evidence-archive.js
           php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest'

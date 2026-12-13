@@ -132,7 +132,7 @@ final class UnifiedPdfJob
         return (new UnifiedPdfNativeTextIndex)->inspect($dir,$m,$page);
     }
     private function adaptive(array $m):bool{return ($m['batch_policy']??null)==='ADAPTIVE_V1';}
-    private function nextWindow(string $source,array $m,int $done):array
+    private function nextWindow(string $source,array $m,int $done,?int $maxNewPages=null):array
     {
         if($this->selection($m))return [$this->nextStart($m,$done)];
         $n=$m['physical_pages'];$start=$done+1;
@@ -143,6 +143,8 @@ final class UnifiedPdfJob
         if(($d['schema']??null)!=='PI_PDF_WINDOW_V1'||($d['physical_pages']??null)!==$n||!is_array($pages)||!$pages
             ||end($pages)<$start||end($pages)>min($start+15,$n)||$pages!==range(max(1,$done),end($pages)))
             throw new RuntimeException('PI_PDF_WINDOW_SCOPE');
+        // Timing constrains the existing complexity window, retaining overlap.
+        if($maxNewPages!==null)$pages=array_values(array_filter($pages,static fn($page)=>$page<=$done+max(1,min(16,$maxNewPages))));
         return $pages;
     }
     private function batchEnd(array $b,array $m,int $start):int
@@ -801,12 +803,12 @@ final class UnifiedPdfJob
     }
     /** Compute the next observations outside the tenant capacity lock.
      * Caller holds the per-job worker lock; commit rechecks current scope. */
-    public function prepare(string $root,string $job,?callable $progress=null):?array
+    public function prepare(string $root,string $job,?callable $progress=null,?int $maxNewPages=null):?array
     {
         [$dir,$m,$source]=$this->inputs($root,$job);
         $done=$this->completed($dir,$m);$n=$m['physical_pages'];
         if($done===$this->target($m)||is_file($dir.'/complete.json'))return null;
-        return (new UnifiedPdfEvidence)->observations($m['document_id'],$source,$m['source_sha256'],$n,$this->nextWindow($source,$m,$done),$progress);
+        return (new UnifiedPdfEvidence)->observations($m['document_id'],$source,$m['source_sha256'],$n,$this->nextWindow($source,$m,$done,$maxNewPages),$progress);
     }
     public function advance(string $root,string $job,callable $reserve,?array $prepared=null):array{
         [$dir,$m,$source]=$this->inputs($root,$job);

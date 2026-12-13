@@ -144,10 +144,12 @@ final class UnifiedPdfEvidence
                          }
                          continue;
                      }
+                    $anchorsByRow=[];
                     foreach($cells as $c){
                         foreach(['r','c','rs','cs'] as $k)if(!is_int($c[$k]??null))throw new RuntimeException('PI_UNIFIED_CELL_INVALID');
                         if(min($c['r'],$c['c'])<0||min($c['rs'],$c['cs'])<1||$c['r']+$c['rs']>10000||$c['c']+$c['cs']>200)
                             throw new RuntimeException('PI_UNIFIED_CELL_INVALID');
+                        $anchorsByRow[$c['r']][]=$c;
                         $nr=max($nr,$c['r']+$c['rs']);$nc=max($nc,$c['c']+$c['cs']);
                         for($y=$c['r'];$y<$c['r']+$c['rs'];$y++)for($x=$c['c'];$x<$c['c']+$c['cs'];$x++){
                             if(isset($grid[$y][$x]))throw new RuntimeException('PI_UNIFIED_CELL_OVERLAP');
@@ -160,7 +162,7 @@ final class UnifiedPdfEvidence
                     $tables[]=$t;$lastTable=$t;
                     for($r=0;$r<$nr;$r++){
                         $row=[];for($c=0;$c<$nc;$c++)$row[]=$grid[$r][$c]??'';
-                        $anchors=array_values(array_filter($cells,static fn($c)=>$c['r']===$r));
+                        $anchors=$anchorsByRow[$r]??[];
                         $add($loc.'/row='.($r+1),implode("\t",$row),'pdf_engine_table_row',$meta+[
                             'table_locator'=>$loc,'chain'=>$chain,'row'=>$r+1,'cells'=>$row,'cell_anchors'=>$anchors]);
                     }

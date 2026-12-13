@@ -109,6 +109,18 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);}
     }
 
+    public function test_elapsed_batch_budget_is_bounded_and_checkpoint_bound():void
+    {
+        $w=\App\Services\Pi\Development\UnifiedPdfWorker::class;
+        self::assertSame(16,$w::nextPageCap(null,0));
+        $slow=['completed_pages'=>14,'new_pages'=>12,'milliseconds'=>600000];
+        self::assertSame(3,$w::nextPageCap($slow,14));
+        self::assertSame(16,$w::nextPageCap($slow,15));
+        self::assertSame(1,$w::nextPageCap(['completed_pages'=>2,'new_pages'=>1,'milliseconds'=>1700000],2));
+        self::assertSame(4,$w::nextPageCap(['completed_pages'=>2,'new_pages'=>2,'milliseconds'=>10000],2));
+        self::assertSame(16,$w::nextPageCap(['completed_pages'=>2,'new_pages'=>0,'milliseconds'=>0],2));
+    }
+
     public function test_corrupt_fixed_checkpoint_is_not_counted_as_progress():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;

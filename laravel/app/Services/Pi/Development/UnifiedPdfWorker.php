@@ -20,15 +20,16 @@ final class UnifiedPdfWorker
         if(DIRECTORY_SEPARATOR!=='\\')chmod($path,0600);
         return $f;
     }
-    private function control(string $dir,?string $desired=null,?string $error=null):array{
+    private function control(string $dir,?string $desired=null,?string $error=null,?array $timing=null):array{
         $f=$this->lock($dir.'/worker-control.lock');
         try{
             if(!flock($f,LOCK_EX))throw new RuntimeException('PI_PDF_WORKER_LOCK');
             $path=$dir.'/worker-control.json';
             if(is_link($path))throw new RuntimeException('PI_PDF_WORKER_CONTROL');
             $c=is_file($path)?json_decode(file_get_contents($path),true,16,JSON_THROW_ON_ERROR):['desired'=>'PAUSED','started_at'=>null,'error'=>null];
-            if($desired!==null){
-                $c['desired']=$desired;$c['started_at']??=gmdate('c');$c['error']=$error;
+            if($desired!==null||$timing!==null){
+                if($desired!==null){$c['desired']=$desired;$c['started_at']??=gmdate('c');$c['error']=$error;}
+                if($timing!==null)$c['last_committed_timing']=$timing;
                 $raw=json_encode($c,JSON_THROW_ON_ERROR);
                 $tmp=$dir.'/.worker-control-'.bin2hex(random_bytes(8));
                 try{
@@ -39,6 +40,15 @@ final class UnifiedPdfWorker
             }
             return $c;
         }finally{fclose($f);}
+    }
+    /** Best-effort 180s checkpoint latency budget, not a finish forecast.
+     * Bound growth and retain the physical complexity limit and overlap. */
+    public static function nextPageCap(?array $timing,int $completed):int{
+        if(!is_array($timing)||($timing['completed_pages']??null)!==$completed
+            ||!is_int($timing['new_pages']??null)||$timing['new_pages']<1||$timing['new_pages']>16
+            ||!is_int($timing['milliseconds']??null)||$timing['milliseconds']<1||$timing['milliseconds']>3600000)return 16;
+        $n=$timing['new_pages'];
+        return max(1,min(16,$n*2,(int)floor(180000*$n/$timing['milliseconds'])));
     }
     public function request(string $root,string $job,string $desired):array{
         if(!in_array($desired,['RUN','PAUSED'],true))throw new RuntimeException('PI_PDF_WORKER_CONTROL');
@@ -131,7 +141,8 @@ final class UnifiedPdfWorker
             $f=$this->lock($dir.'/worker-active.lock');
             try{
                 if(!flock($f,LOCK_EX|LOCK_NB))continue;
-                if($this->control($dir)['desired']!=='RUN')continue;
+                $control=$this->control($dir);
+                if($control['desired']!=='RUN')continue;
                 try{
                     // One inexpensive native-first stage in the same durable queue.
                     // It neither increments structural progress nor admits text as table semantics.
@@ -161,6 +172,8 @@ final class UnifiedPdfWorker
                         }
                     }
                     $this->activity($dir,['phase'=>'PREPARING','observed_at'=>gmdate('c')]);
+                    $cap=self::nextPageCap(is_array($control['last_committed_timing']??null)?$control['last_committed_timing']:null,$j['completed_pages']);
+                    $batchStarted=hrtime(true);
                     $prepared=$jobs->prepare($root,$id,function(string $marker,array $data)use($dir):void{
                         if(!in_array($marker,['PI_PDF_GROUP_START','PI_PDF_GROUP_DONE'],true))return;
                         $event=['phase'=>$marker==='PI_PDF_GROUP_START'?'EXTRACTING':'GROUP_EXTRACTED',
@@ -174,19 +187,27 @@ final class UnifiedPdfWorker
                                 ($event['available_ram_bytes']<4*1024**3?'LOW':'AVAILABLE');
                         }
                         $this->activity($dir,$event);
-                    });
+                    },$cap);
                     $this->activity($dir,['phase'=>$prepared===null?'FINALIZING':'COMMITTING','observed_at'=>gmdate('c')]);
                     // Keep completed inference in memory while a short archive
                     // write by another request finishes; do not restart parsing.
                     for($attempt=0;;$attempt++){
-                        try{$reader->withArchiveCapacity($root,$limit,$warning,0,fn(callable $reserve)=>$jobs->advance($root,$id,$reserve,$prepared));break;}
+                        try{$advanced=$reader->withArchiveCapacity($root,$limit,$warning,0,fn(callable $reserve)=>$jobs->advance($root,$id,$reserve,$prepared));break;}
                         catch(RuntimeException $e){
                             if($e->getMessage()!=='PI_ARCHIVE_CAPACITY_BUSY_HOLD'||$attempt>=60)throw $e;
                             usleep(250000);
                         }
                     }
+                    // Timing is advisory, persisted after commit; never undo committed evidence.
+                    if($prepared!==null&&is_int($advanced['completed_pages']??null)){
+                        $delta=$advanced['completed_pages']-$j['completed_pages'];
+                        if($delta>0&&$delta<=16){
+                            try{$this->control($dir,null,null,['completed_pages'=>$advanced['completed_pages'],
+                                'new_pages'=>$delta,'milliseconds'=>max(1,(int)round((hrtime(true)-$batchStarted)/1000000))]);}
+                            catch(\Throwable $e){report($e);}
+                        }
+                    }
                 }catch(\Throwable $e){
-                    
                     report($e);
                     $this->control($dir,'PAUSED','PDF_JOB_RETRY_REQUIRED');
                 }
