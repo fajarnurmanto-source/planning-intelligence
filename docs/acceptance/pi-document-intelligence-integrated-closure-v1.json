@@ -8924,6 +8924,108 @@
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
       },
+      "generic_multi_archive_target_20261213": {
+        "date": "2026-12-13",
+        "state": "RENJA_REGION_ACCEPTED_GENERIC_MULTI_ARCHIVE_SOURCE_CORRECTED",
+        "previous_region_source": "79e575e26cf8dd055980ad19a602dc70507a4073",
+        "previous_region_qa": "c64af8e4968d4e11c381855712f9c90dc6b31de5",
+        "previous_pass_runs": [
+          49084635002,
+          49084635043,
+          49084634994,
+          49084635026,
+          49084634998,
+          49084696882,
+          49084696887
+        ],
+        "generic_source": "e381b8dff0d00d099b6e67326b226a9dfeeafd03",
+        "hardening": "52eaa436a02308f06d230a75694b2917b686fdad",
+        "corrected_source": "134fa5ae309c7cea04eef62c38b49e7f5e1a4fe6",
+        "scope": "Explicit comparison of one focused TARGET column and one user-selected independent archive in same authenticated tenant; existing persisted index and workspace route, exact code/year/role, normalized indicator, exact literal unit, at most 50 candidate rows; unique match with complete pinned source row and held component rejection. Different original hashes required. Source and comparison snapshots, evidence component references and literal values returned. No organization identity, stage, definition, semantic continuity, legal or numeric admission. Browser selects comparison archive from existing inventory; links physical source pages. Synthetic archive positive/difference/equal and negative controls, not real multi-archive semantic acceptance.",
+        "failure": "Initial recovery49085186316 and adaptive49085186417 failed one same-archive invalid-selection assertion expected 422 actual409; corrected Laravel ValidationException in latest source. No relaxation of integrity or access controls.",
+        "observed_runs": [
+          {
+            "sha": "e381b8dff0d00d099b6e67326b226a9dfeeafd03",
+            "runs": [
+              {
+                "id": 49085186316,
+                "status": "completed",
+                "conclusion": "failure"
+              },
+              {
+                "id": 49085186301,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085186397,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085186417,
+                "status": "completed",
+                "conclusion": "failure"
+              },
+              {
+                "id": 49085186302,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "52eaa436a02308f06d230a75694b2917b686fdad",
+            "runs": [
+              {
+                "id": 49085275375,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49085275345,
+                "status": "completed",
+                "conclusion": "failure"
+              },
+              {
+                "id": 49085275343,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085275354,
+                "status": "completed",
+                "conclusion": "failure"
+              }
+            ]
+          },
+          {
+            "sha": "134fa5ae309c7cea04eef62c38b49e7f5e1a4fe6",
+            "runs": [
+              {
+                "id": 49085339156,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49085339213,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49085339197,
+                "status": "in_progress",
+                "conclusion": null
+              }
+            ]
+          }
+        ],
+        "next": "Verify corrected exact source recovery on both OS and persistent real/browser regression; repair remaining failures. Qualify generic comparison using two actual independent archived sources and UI, resolve identity and stage evidence, automatic Renja header continuation/archival acceptance, official version inventory, whole-document throughput and protected consolidated deployment.",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "owner_deployment": "NOT_PERFORMED",
+        "milestones_closed": []
+      },
       "renja_selected_region_comparator_20261213": {
         "date": "2026-12-13",
         "state": "PINNED_ARTIFACT_BRIDGE_ACCEPTED_RENJA_REGION_REFERENCE_IMPLEMENTED",
