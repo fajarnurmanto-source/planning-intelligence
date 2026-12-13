@@ -1,0 +1,57 @@
+{
+  "source_commit": "1d6562bee1ccb0720a26e3b5fec4d4ca41bbb43e",
+  "run_id": 49099002647,
+  "job_id": 151032568721,
+  "conclusion": "success",
+  "observation": {
+    "schema": "PI_HELD_NATIVE_GRID_INDEPENDENT_RULE_REVIEW_V1",
+    "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+    "page": 112,
+    "candidate_sha256": "17FDD5446E3CEBE2AD4423B4EEB724073CF5623195214FE2CBB40DB2FFC354FF",
+    "engine": "pdfplumber 0.11.8",
+    "horizontal_rules": 384,
+    "vertical_rules": 384,
+    "candidate_cells": 1041,
+    "four_boundaries_supported": 940,
+    "boundary_review_required": 101,
+    "independent_tables": [
+      {
+        "bbox": [
+          71.3,
+          73.24999875,
+          978.8879980000002,
+          564.3
+        ],
+        "rows": 21,
+        "columns": 50,
+        "cells": 1040
+      }
+    ],
+    "candidate_boundary_warning_count": 5,
+    "reciprocal_rectangle_counts": {
+      "NO_RECTANGLE_MATCH": 1,
+      "UNIQUE_RECIPROCAL_RECTANGLE_MATCH": 1040
+    },
+    "geometry_text_bearing_counts": {
+      "GEOMETRY_REVIEW_REQUIRED_TEXT_BEARING": 23,
+      "DUAL_GEOMETRY_SUPPORTED_TEXT_BEARING": 331,
+      "DUAL_GEOMETRY_SUPPORTED_NO_NATIVE_WORDS": 609,
+      "GEOMETRY_REVIEW_REQUIRED_NO_NATIVE_WORDS": 78
+    },
+    "rectangle_negative_controls": "PASS",
+    "geometry_hold_native_text_comparison_counts": {
+      "EXACT_NORMALIZED_NATIVE_TEXT_MATCH": 16,
+      "BOTH_NO_NATIVE_WORDS": 78,
+      "NATIVE_TEXT_REVIEW_REQUIRED": 7
+    },
+    "threshold": {
+      "coordinate_tolerance_points": 1,
+      "minimum_boundary_coverage": 0.9
+    },
+    "state": "INDEPENDENT_RULE_COMPARISON_COMPLETE_REVIEW_REQUIRED",
+    "limits": "Vector-rule agreement does not prove merged-cell identity, text assignment, header semantics or numeric accuracy.",
+    "replacement_authorized": false,
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  }
+}
