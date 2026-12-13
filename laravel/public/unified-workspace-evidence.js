@@ -217,9 +217,22 @@ document.addEventListener('DOMContentLoaded',()=>{
             const c=data.archive_comparison;
             if(!c||c.schema!=='PI_MULTI_ARCHIVE_TARGET_REVIEW_V1'||c.source_archive!==archive||c.comparison_archive!==selectedArchive||c.source_snapshot_sha256!==b.snapshot_sha256||c.numeric_comparison!=='BLOCKED'||c.production_admission!=='DENIED'||c.identity!=='NOT_ESTABLISHED')throw Error('comparison schema');
             result.replaceChildren();
-            const labels={SAME_LITERAL_TARGET_REVIEW_REQUIRED:'Literal target sama',DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED:'Literal target berbeda',ABSTAIN_SAME_ORIGINAL_SOURCE:'Kedua arsip berasal dari PDF yang sama',ABSTAIN_SOURCE_COMPONENTS_HELD:'Bukti target sumber belum memadai',ABSTAIN_COMPARISON_SCOPE_LIMIT:'Terlalu banyak kandidat pembanding; telaah lebih lanjut diperlukan',ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES:'Lebih dari satu kandidat cocok; tidak dipilih otomatis',ABSTAIN_NO_EXACT_LITERAL_CANDIDATE:'Tidak ada kandidat literal yang cocok dalam cakupan terindeks',ABSTAIN_COMPARISON_COMPONENTS_HELD:'Bukti komponen pembanding belum memadai'};
+            const labels={SAME_LITERAL_TARGET_REVIEW_REQUIRED:'Literal target sama',DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED:'Literal target berbeda',ABSTAIN_SAME_ORIGINAL_SOURCE:'Kedua arsip berasal dari PDF yang sama',ABSTAIN_SOURCE_COMPONENTS_HELD:'Bukti target sumber belum memadai',ABSTAIN_COMPARISON_SCOPE_LIMIT:'Terlalu banyak kandidat pembanding; telaah lebih lanjut diperlukan',ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES:'Lebih dari satu kandidat cocok; tidak dipilih otomatis',ABSTAIN_NO_EXACT_LITERAL_CANDIDATE:'Tidak ada kandidat literal yang cocok dalam cakupan terindeks',ABSTAIN_COMPARISON_COMPONENTS_HELD:'Bukti komponen pembanding belum memadai',ABSTAIN_HOLD_SPLIT_DISCOVERY_SCOPE:'Cakupan arsip belum cukup untuk penelusuran otomatis',ABSTAIN_HOLD_SPLIT_DISCOVERY_UNRESOLVED:'Ada baris pembanding yang belum terurai',ABSTAIN_HOLD_SPLIT_DISCOVERY_AMBIGUOUS:'Lebih dari satu baris pembanding cocok',ABSTAIN_NO_SPLIT_LITERAL_MATCH:'Tidak ada kecocokan literal pada rentang terpilih',ABSTAIN_EXPLICIT_ROW_LITERAL_MISMATCH:'Komponen literal baris pembanding tidak cocok'};
             if(!Object.hasOwn(labels,c.state))throw Error('comparison state');
             node('p',labels[c.state]+'. Identitas OPD, tahap dokumen dan definisi operasional belum diverifikasi; tidak ada kesimpulan atau perhitungan capaian.',result);
+            if(c.identity_review){
+             const ir=c.identity_review,d=ir.literal_dimensions;
+             if(ir.state!=='LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED'||ir.semantic_identity!=='NOT_ESTABLISHED'||ir.numeric_comparison!=='BLOCKED'||ir.numeric_admission!==0||ir.production_admission!=='DENIED'||!Array.isArray(ir.missing_semantic_evidence)||!d||d.code_literal_equal!==true||d.indicator_label_equal!==true||d.unit_literal_equal!==true||d.year_equal!==true||d.role!=='TARGET'||d.independent_originals!==true)throw Error('literal dimensions');
+             const detail=node('details',null,result);node('summary','Kecocokan komponen dan batas identitas',detail);
+             node('p','Kode, label indikator, satuan, tahun dan jenis nilai cocok secara literal; dokumen asli berbeda.',detail);
+             const missing={VERIFIED_ORGANIZATION_IDENTITY:'Identitas organisasi',VERIFIED_DOCUMENT_STAGE_AND_VERSION:'Tahap dan versi dokumen',VERIFIED_OPERATIONAL_DEFINITION_AND_MEASUREMENT_SCOPE:'Definisi operasional dan cakupan pengukuran',VERIFIED_RELATION_BETWEEN_PLANNING_ARTIFACTS:'Hubungan antara artefak perencanaan'};
+             for(const key of ir.missing_semantic_evidence){if(!Object.hasOwn(missing,key))throw Error('identity hold');node('p','Belum terverifikasi: '+missing[key],detail);}
+             const h=c.comparison_header_lineage;
+             if(h){
+              if(!['SAME_PAGE_HEADER_REFERENCE','CONTIGUOUS_CHAIN_HEADER_REFERENCE_REVIEW_REQUIRED'].includes(h.state)||h.header_inherited_as_fact!==false||h.semantic_binding!=='NOT_ESTABLISHED'||!Array.isArray(h.observed_pages)||h.observed_pages.length>64||!h.observed_pages.every((p,i)=>Number.isInteger(p)&&p>0&&(!i||p===h.observed_pages[i-1]+1)))throw Error('header lineage');
+              node('p','Rujukan header '+h.header_locator+' → '+h.target_locator+'; halaman teramati '+h.observed_pages.join(', ')+'. Rujukan tidak menyalin header sebagai fakta.',detail);
+             }
+            }
             if(c.cover_review){
              const detail=node('details',null,result);node('summary','Telaah petunjuk identitas halaman awal',detail);
              for(const [id,hint,label] of [[archive,c.cover_review.source,'Sumber'],[selectedArchive,c.cover_review.comparison,'Pembanding']]){
