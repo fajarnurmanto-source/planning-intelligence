@@ -591,6 +591,90 @@ final class UnifiedPdfPersistentCatalogue
 
     /** Bounded candidate-domain feed for existing workspaces. No full
      * catalogue assembly and no admission of values. */
+    /** Review a pinned split-code row even when legacy derivation has no
+     * candidate. This is diagnostic only and never rewrites the index. */
+    private function splitTargetReview(array $rows,string $locator):array
+    {
+        $out=['schema'=>'PI_SPLIT_TARGET_REVIEW_V1','state'=>'HOLD_SOURCE_ROW',
+            'header'=>null,'value'=>null,'code'=>null,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $target=null;
+        foreach($rows as $i=>$f)if($f['locator']===$locator){$target=$i;break;}
+        if($target===null)return $out;
+        $f=$rows[$target];$m=$f['metadata'];$cells=$m['cells'];
+        if(count($cells)!==21||trim($cells[7])==='')return $out;
+        $ref=static fn(array $r,int $c):array=>['locator'=>$r['locator'],'evidence_id'=>$r['evidence_id'],
+            'text_sha256'=>$r['text_sha256'],'column'=>$c+1,'literal'=>$r['metadata']['cells'][$c]];
+        $anchor=static function(array $r,int $c):bool{
+            foreach($r['metadata']['cell_anchors']??[] as $a)
+                if(($a['r']??null)===$r['metadata']['row']-1&&($a['c']??null)===$c
+                    &&($a['text']??null)===$r['metadata']['cells'][$c])return true;
+            return false;
+        };
+        $headers=[];
+        for($i=0;$i<$target;$i++){
+            $r=$rows[$i];$p=$r['metadata'];$c=$p['cells'];
+            if($p['chain']!==$m['chain']||count($c)!==21)continue;
+            if($p['row']>5||array_slice($c,1,5)!==array_fill(0,5,'Kode'))continue;
+            if(preg_match('/\ATarget (20\d{2})\z/D',$c[11],$match))
+                $headers[$match[1]]=$ref($r,11);
+        }
+        if(count($headers)!==1){$out['state']='HOLD_HEADER';return $out;}
+        $year=(int)array_key_first($headers);
+        $out['header']=reset($headers)+['year'=>$year,'role'=>'TARGET'];
+        if(!preg_match('/\A(\d+(?:[.,]\d+)*)\s+([\p{L}][\p{L} ]{0,39})\z/uD',$cells[11],$match)){
+            $out['state']='HOLD_LITERAL_TARGET_UNIT';return $out;
+        }
+        $out['value']=$ref($f,11)+['raw'=>$match[1],'unit'=>$match[2],
+            'indicator'=>$ref($f,7),'value_anchor'=>$anchor($f,11),'indicator_anchor'=>$anchor($f,7)];
+        $out['state']='HOLD_CODE_LINEAGE';
+        // Stop at the first nonempty code region. Partial or ambiguous
+        // hierarchy boundaries must never inherit an older subactivity.
+        for($i=$target;$i>=0;$i--){
+            $r=$rows[$i];$p=$r['metadata'];$c=$p['cells'];
+            if($p['chain']!==$m['chain']||count($c)!==21)break;
+            $parts=array_map('trim',array_slice($c,1,5));
+            if(!array_filter($parts,static fn($v)=>$v!==''))continue;
+            if(!preg_match('/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D',implode('.',$parts)))break;
+            $pins=[];for($j=1;$j<=5;$j++){
+                if(!$anchor($r,$j))break 2;
+                $pins[]=$ref($r,$j);
+            }
+            $out['code']=['literal'=>implode('.',$parts),'references'=>$pins];
+            $out['state']='SPLIT_CODE_TARGET_COMPONENT_REVIEW_REQUIRED';break;
+        }
+        return $out;
+    }
+
+    private function reviewUnindexedSplitTarget(array $snapshot,string $dir,array $segments,string $locator):?array
+    {
+        if(($snapshot['selected_scope_mode']??null)!=='CONTIGUOUS_RANGE_V1'||!($snapshot['complete_selected_scope']??false))return null;
+        $rows=[];$previousPage=null;
+        foreach($segments as $entry){
+            $segment=$entry['segment'];$verified=$this->verify($dir,$snapshot,$segment,$entry['prior']);
+            if($verified===null)$this->hold();
+            [,,$file]=$verified;$db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
+            $q=$db->query("SELECT CASE WHEN length(CAST(payload AS BLOB))<=262144 THEN payload ELSE NULL END FROM fragments ORDER BY seq");
+            while(($raw=$q->fetch(PDO::FETCH_NUM))!==false){
+                if(!is_string($raw[0])||count($rows)>=512)return null;
+                $f=json_decode($raw[0],true,96,JSON_THROW_ON_ERROR);
+                if(($f['kind']??null)==='pdf_engine_unverified_cell')return null;
+                if(($f['kind']??null)!=='pdf_engine_table_row')continue;
+                $m=$f['metadata']??[];$c=$m['cells']??null;
+                if(!is_array($c)||!array_is_list($c)||!is_int($m['page']??null)||!is_int($m['row']??null)
+                    ||!is_string($m['chain']??null)||!is_string($f['locator']??null)||!is_string($f['text']??null)
+                    ||$m['page']<$segment['start']||$m['page']>$segment['end']
+                    ||count(array_filter($c,'is_string'))!==count($c)||implode("\t",$c)!==$f['text']
+                    ||strtoupper(hash('sha256',$f['text']))!==($f['text_sha256']??null)
+                    ||($f['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$f['locator'])))$this->hold();
+                if($previousPage!==null&&($m['page']<$previousPage||$m['page']>$previousPage+1))return null;
+                $previousPage=$m['page'];$rows[]=$f;
+                if($f['locator']===$locator)return $this->splitTargetReview($rows,$locator);
+            }
+            unset($q,$db);
+        }
+        return null;
+    }
+
     public function domainCandidates(string $root,string $job,array $snapshot,string $domain,int $offset=0,int $limit=25,array $planningFilter=[]):?array
     {
         if(!in_array($domain,['planning','fiscal','performance','nomenclature'],true)||$offset<0||$offset>10000000||$limit<1||$limit>100)$this->hold();
@@ -652,6 +736,8 @@ final class UnifiedPdfPersistentCatalogue
             $review['header_checks']=$this->planningHeaderReview($focusedFragment,$records,$snapshot,$dir,$lineageSegments);
             $review['object_checks']=$this->planningObjectReview($focusedFragment,$records,$review,$snapshot['source_sha256']);
         }
+        $splitReview=$count===0&&$domain==='planning'&&array_keys($planningFilter)===['locator']&&$offset===0
+            ?$this->reviewUnindexedSplitTarget($snapshot,$dir,$lineageSegments,$planningFilter['locator']):null;
         return ['schema'=>'PI_PERSISTENT_DOMAIN_CANDIDATES_V1','job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
             'snapshot_sha256'=>strtoupper(hash('sha256',$this->encode($snapshot))),
             'domain'=>$domain,'completed_pages'=>$snapshot['completed_pages'],'physical_pages'=>$snapshot['physical_pages'],
@@ -659,6 +745,7 @@ final class UnifiedPdfPersistentCatalogue
             'returned_count'=>count($records),'next_offset'=>$offset+count($records)<$count?$offset+count($records):null,
             'records'=>$records,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED']
             +($review!==null?['source_row_review'=>$review]:[])
+            +($splitReview!==null?['split_target_review'=>$splitReview]:[])
             +array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope','selected_scope_mode']));
     }
 
