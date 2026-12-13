@@ -84,6 +84,13 @@ jobs:
             end=$((start+39))
             PI_BORDERLESS_START_PAGE=$start PI_BORDERLESS_END_PAGE=$end python scripts/pi-borderless-grid-review.py "$RUNNER_TEMP/renstra.pdf" "$RUNNER_TEMP/borderless-review-$start.json"
           done
+      - name: Qualify distinct pinned official sources
+        run: |
+          set -eu
+          curl -fsS --proto '=https' --max-time 60 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf' -o "$RUNNER_TEMP/renja.pdf"
+          curl -fsS --proto '=https' --max-time 60 --max-filesize 20971520 'https://jdih.jogjakota.go.id/asset/naskah/2023pw3405037.pdf' -o "$RUNNER_TEMP/perwal37.pdf"
+          PI_BORDERLESS_SOURCE_ID=RENJA PI_BORDERLESS_START_PAGE=1 PI_BORDERLESS_END_PAGE=40 python scripts/pi-borderless-grid-review.py "$RUNNER_TEMP/renja.pdf" "$RUNNER_TEMP/borderless-review-renja.json"
+          PI_BORDERLESS_SOURCE_ID=PERWAL-37-2023 PI_BORDERLESS_START_PAGE=1 PI_BORDERLESS_END_PAGE=40 python scripts/pi-borderless-grid-review.py "$RUNNER_TEMP/perwal37.pdf" "$RUNNER_TEMP/borderless-review-perwal37.json"
       - uses: actions/upload-artifact@v4
         with:
           name: pi-held-grid-independent-rule-review
