@@ -195,6 +195,8 @@ final class UnifiedWorkspaceEvidence
                 'indicator_reference'=>$split['value']['indicator'],'unit_reference'=>$split['value'],
                 'year_reference'=>$split['header']+['page'=>(int)substr($split['header']['locator'],9)],'role_reference'=>$split['header']+['page'=>(int)substr($split['header']['locator'],9)]];
             $result['state']=$a['raw']===$split['value']['raw']?'SAME_LITERAL_TARGET_REVIEW_REQUIRED':'DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED';
+            $result['comparison_header_lineage']=$split['header_lineage']??null;
+            $result['identity_review']=$this->literalPairIdentityReview($result);
             $jobs->independentReceipt($root,$v['compare_archive']);
             return $result;
         }
@@ -218,9 +220,34 @@ final class UnifiedWorkspaceEvidence
             ||$b['value_reference']['locator']!==$match['locator'])throw new RuntimeException('PI_COMPARE_FOCUS_PIN_HOLD');
         $result['comparison']=$pin($b,$otherSnapshot);
         $result['state']=$a['raw']===$b['raw']?'SAME_LITERAL_TARGET_REVIEW_REQUIRED':'DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED';
+        $result['identity_review']=$this->literalPairIdentityReview($result);
         // A fresh integrity observation; no comparison or review is persisted.
         $jobs->independentReceipt($root,$v['compare_archive']);
         return $result;
+    }
+
+    /** Distinguish positive literal alignment from the remaining evidence
+     * required to assert semantic identity or calculate target differences. */
+    private function literalPairIdentityReview(array $result):array
+    {
+        $left=$result['source'];$right=$result['comparison'];
+        $normal=static fn(string $s):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$s)??''));
+        $label=static fn(string $s):string=>trim(preg_replace('/\s*\([^()]+\)\s*$/u','',$s)??'');
+        $dimensions=['code_literal_equal'=>$left['code']===$right['code'],
+            'indicator_label_equal'=>$normal($label($left['indicator']))===$normal($label($right['indicator'])),
+            'unit_literal_equal'=>$left['unit']===$right['unit'],
+            'year_equal'=>$left['year']===$right['year'],'role'=>'TARGET',
+            'independent_originals'=>$left['source_sha256']!==$right['source_sha256']];
+        if(in_array(false,$dimensions,true))throw new RuntimeException('PI_COMPARE_LITERAL_DIMENSION_HOLD');
+        $cover=$result['cover_review'];
+        return ['state'=>'LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED',
+            'literal_dimensions'=>$dimensions,
+            'source_scope'=>$result['coverage'],
+            'organization_literal_relation'=>$cover['organization_label_relation'],
+            'missing_semantic_evidence'=>['VERIFIED_ORGANIZATION_IDENTITY','VERIFIED_DOCUMENT_STAGE_AND_VERSION',
+                'VERIFIED_OPERATIONAL_DEFINITION_AND_MEASUREMENT_SCOPE','VERIFIED_RELATION_BETWEEN_PLANNING_ARTIFACTS'],
+            'semantic_identity'=>'NOT_ESTABLISHED','contradiction_asserted'=>false,'numeric_comparison'=>'BLOCKED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
     public function read(Request $request,string $workspace):array
