@@ -1,3 +1,9 @@
+# Execution handoff — 13 December 2026 WIB — planning candidate focus
+
+Previous performance/presentation regressions49072608458,49072608459,49072608482,49072608494 and real HTTP49072575756 all SUCCESS. These demonstrate compatibility, not measured whole-document speedup. Source b263948b3407a4ea7a1efbe2805910cd518b2c12 extends existing read-only workspace/persistent catalogue with exact code/year/role/locator and literal Unicode case-insensitive indicator filters across all pinned segments, bounded pagination and same reference verification, no archive rebuild/schema change. UI filters, source-row focus, reset/no-match state; other domains explicitly unfiltered. Row focus does NOT certify target/pagu attribution. 08f4cde709b0fe6f2a1953225910ab2c0defd890 extends existing actual retained browser QA. Exact observed CI 49073026777:completed/success, 49073026806:completed/success, 49073114362:in_progress/pending, 49073114311:in_progress/pending, 49073026845:completed/success, 49073026793:completed/success. Owner archive963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8 unchanged; no reprocessing, owner deployment or new cost. M01 CLOSED, M02–M05 PARTIAL; numeric0/production DENIED; page112 HOLD retained. Next check exact CI and fix, continue evidence-bound merged row/code/pagu semantics, real throughput benchmark and consolidated guarded source deployment after qualification. CONTINUE_READY.
+
+---
+
 # Execution handoff — 13 December 2026 WIB — performance and presentation implementation
 
 Owner p81 screenshot of Renstra DLH 2025–2029 Table4.2 confirms literal indicator Jumlah Dokumen Perencanaan Perangkat Daerah (Dokumen), target4 in 2026–2030. Visible merged context and start of subactivity below mean code and pagu relationship not independently verified; no semantic admission. Existing 124/124 archive/replay PASS retained, page112 HOLD preserved.

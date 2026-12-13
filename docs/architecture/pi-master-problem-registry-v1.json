@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "dd25a4334ac60dedae18e6faa0474068773258fc",
+  "audit_head": "08f4cde709b0fe6f2a1953225910ab2c0defd890",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Performance and presentation candidates committed; exact retained replay and regression pending. Owner page81 literal target sample confirmed; merged-code and budget attribution not independently verified. Continue hierarchy/semantic intelligence without repeated owner extraction.",
+  "active_priority": "Previous performance/presentation regression PASS; pinned archive planning candidate filters and exact-row focus implemented; retained real acceptance pending. Reuse archive, no numeric admission; prepare protected deployment only after qualification.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3333,6 +3333,94 @@
         "numeric_admission": 0,
         "production_admission": "DENIED",
         "next": "Inspect actual CI results, repair failures, verify retained archive exact derived replay and bounded window behavior; compare real performance against prior acceptance using representative windows and avoid repeated owner extraction. Continue M04/M06/M08 hierarchy context and evidence-linked planning analysis; preserve candidate and page112 holds. Protected deployment only after applicable acceptance."
+      },
+      "planning_focus": {
+        "date": "2026-12-13",
+        "state": "PERFORMANCE_PRESENTATION_REGRESSION_PASS_PLANNING_FOCUS_IMPLEMENTED",
+        "previous_regression": [
+          {
+            "id": 49072608458,
+            "head": "dd25a4334ac60dedae18e6faa0474068773258fc",
+            "state": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 49072608459,
+            "head": "dd25a4334ac60dedae18e6faa0474068773258fc",
+            "state": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 49072608482,
+            "head": "dd25a4334ac60dedae18e6faa0474068773258fc",
+            "state": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 49072608494,
+            "head": "dd25a4334ac60dedae18e6faa0474068773258fc",
+            "state": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 49072575756,
+            "head": "7b356b9489a1e76ea4665828e6d9439b30060cf8",
+            "state": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "source": "b263948b3407a4ea7a1efbe2805910cd518b2c12",
+        "browser_acceptance_source": "08f4cde709b0fe6f2a1953225910ab2c0defd890",
+        "scope": "Read-only filtered candidate views from existing pinned segmented archives or committed prefix; no new archive, schema migration, inference, or reinterpretation",
+        "changes": [
+          "Across all verified segments, filter planning candidates by exact subactivity code, year, role and/or locator and Unicode case-insensitive literal indicator substring, stream one payload at a time with bounded pagination; existing manifest/DB and candidate-reference verification preserved.",
+          "Existing workspace API and tenant/role guards reused; other domains unfiltered and explicitly labelled; invalid inputs rejected.",
+          "Filter controls and exact source-row focus, reset and empty-result flow; no inferred pairing of target/pagu, numeric aggregation or semantic approval."
+        ],
+        "qualification": [
+          {
+            "id": 49073026777,
+            "head": "b263948b3407a4ea7a1efbe2805910cd518b2c12",
+            "state": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 49073026806,
+            "head": "b263948b3407a4ea7a1efbe2805910cd518b2c12",
+            "state": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 49073114362,
+            "head": "08f4cde709b0fe6f2a1953225910ab2c0defd890",
+            "state": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 49073114311,
+            "head": "08f4cde709b0fe6f2a1953225910ab2c0defd890",
+            "state": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 49073026845,
+            "head": "b263948b3407a4ea7a1efbe2805910cd518b2c12",
+            "state": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 49073026793,
+            "head": "b263948b3407a4ea7a1efbe2805910cd518b2c12",
+            "state": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "actual_owner_archive": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8 retained and not reprocessed",
+        "owner_deployment": "NOT_PERFORMED",
+        "milestones_closed": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
       }
     }
   },
