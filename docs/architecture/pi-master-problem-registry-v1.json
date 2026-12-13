@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "e9be18307ec4c6c7c2c3e1f4b0cfedebde78fb4c",
+  "audit_head": "8472b68c2c242adf8c4215b50505a79694d42019",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Actual owner authenticated full 124-page document complete, 2062 fragments and one table HOLD displayed; source hash matches pinned reference. Archive replay/export verification and M02–M05 review pending.",
+  "active_priority": "Owner full native PDF intake, durable archive and exact persisted/derived replay PASS. Reuse actual archive for evidence-linked planning intelligence, structural/semantic accuracy and cross-app journey; performance and usability remain open; M02–M05 PARTIAL.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3191,6 +3191,56 @@
         "numeric_admission": 0,
         "production_admission": "DENIED",
         "next": "Owner clicks Periksa ulang hash dan replay in existing result panel, capture compact receipt and verify source, complete scope, fragments, replay_state, counts and export pins. No repeated ingestion. Review one held table without silent correction and verify actual planning intelligence journey in PI Superior; assess M02–M05 criteria against evidence, keep performance UX remediation open."
+      },
+      "full_document_replay": {
+        "date": "2026-12-13",
+        "basis": "Actual owner authenticated browser replay JSON screenshot, visually inspected; not direct remote HTTP or independent client download",
+        "schema": "PI_INDEPENDENT_SEGMENTED_ARCHIVE_RECEIPT_V1",
+        "bundle_id": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8",
+        "job_id": "A4B0A673D91179127C3DA17701164B4C31D1B480D57BA70F8F44B88F50E914AA",
+        "document_id": "Renstra-DLH-Kota-Yk-2026",
+        "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "physical_pages": 124,
+        "completed_pages": 124,
+        "complete_document_scope": true,
+        "format": "pdf",
+        "extraction_scope": "PDF_UNIFIED_SEGMENTED",
+        "fragment_count": 2062,
+        "counts": {
+          "fragments": 2062,
+          "tables": 78,
+          "table_holds": 1,
+          "planning": 580,
+          "fiscal": 0,
+          "performance": 0,
+          "nomenclature": 0
+        },
+        "catalogue_receipt": {
+          "stream_bytes": 2845649,
+          "line_count": 2744,
+          "export_sha256": "82E13676ED95D9664E39F043F07B6EEA02E0445244A37672A07BDC42B4C7911A",
+          "stream_sha256": "772CECB2EE73A55E9E00B7290BFD24522FAC701F0AF69ACAAF324946B978AA3A",
+          "counts": {
+            "fragments": 2062,
+            "tables": 78,
+            "table_holds": 1,
+            "planning": 580,
+            "fiscal": 0,
+            "performance": 0,
+            "nomenclature": 0
+          }
+        },
+        "minimum_retention_days": 365,
+        "replay_state": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+        "state": "INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES",
+        "semantic_verification": "NOT_PERFORMED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "acceptance": "OWNER_FULL_DOCUMENT_INTAKE_ARCHIVE_SERVER_REPLAY_PASS",
+        "source_pin_match": true,
+        "independent_client_original_export_download_hash": "NOT_PERFORMED_ON_OWNER_RUNTIME; server replay passes, hosted actual download parity previously accepted",
+        "milestones_closed": [],
+        "next": "Reuse retained archive and existing PI Superior cross-app evidence journey; review actual held table and candidate source locators, distinguish candidate semantics from verified relations; no repeated whole-document inference. M02 representative full native PDF accepted; M03 structural candidate and hold accepted; M04 candidate generation only; M05 representative server replay passed, broader accuracy and acceptance gates remain. Source-only performance and usability remediation against owner baseline; do not deploy while unqualified."
       }
     }
   },
