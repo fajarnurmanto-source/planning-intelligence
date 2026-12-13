@@ -461,7 +461,7 @@ final class DocumentEvidenceArchiveTest extends TestCase
   try{
    $s=new \App\Services\Pi\Development\DocumentEvidenceReplay;
    $root=$s->tenantArchiveRoot('ID-DIY-YOG',false,true);
-   $b=$s->archiveDocument($root,$docx,'QA-DOCX-NOTES',strtoupper(hash_file('sha256',$docx)));
+   $b=$s->withArchiveCapacity($root,134217728,80,0,fn($reserve)=>$s->archiveDocument($root,$docx,'QA-DOCX-NOTES',strtoupper(hash_file('sha256',$docx)),null,$reserve));
    $id=$b['bundle_id'];$before=$s->inspectDocument($root,$id,true);
    $url='/api/document-evidence/'.$id.'/office-notes';
    $this->getJson($url)->assertOk()->assertJsonPath('schema','PI_ARCHIVED_OFFICE_NOTE_REVIEW_V1')
