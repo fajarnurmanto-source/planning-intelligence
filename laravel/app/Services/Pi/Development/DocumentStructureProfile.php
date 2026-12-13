@@ -8,7 +8,7 @@ use RuntimeException;
 /** RDI candidate hierarchy and annex format profile; no legal or numeric admission. */
 final class DocumentStructureProfile
 {
-    public function profile(array $document): array
+    public function profile(array $document,bool $includeAnnexContext=false): array
     {
         if (!in_array($document['schema']??null,['PI_RDI_01A_PAGE_INVENTORY_V1','PI_RDI_01A_PAGE_INVENTORY_V2'],true)
             || !preg_match('/\A[A-F0-9]{64}\z/D',$document['source_sha256']??'')
@@ -19,7 +19,7 @@ final class DocumentStructureProfile
             || count($document['pages'])!==($document['inventoried_pages']??null)) {
             throw new RuntimeException('PI_RDI_PROFILE_INPUT_HOLD');
         }
-        $nodes=[];$issues=[];$stack=[];$seen=[];$annex=[];$unknown=[];$zone='UNRESOLVED';
+        $nodes=[];$issues=[];$stack=[];$seen=[];$annex=[];$unknown=[];$zone='UNRESOLVED';$annexAnchor=null;$annexLastPage=null;$annexContexts=[];
         $ranks=['CHAPTER'=>0,'PART'=>1,'PARAGRAPH_HEADING'=>2,'ARTICLE'=>3,'PARAGRAPH_MARKER'=>4,'LETTER_MARKER'=>5,'NUMBER_MARKER'=>6];
         foreach($document['pages'] as $index=>$page){
             $p=$index+1;
@@ -28,7 +28,7 @@ final class DocumentStructureProfile
                 throw new RuntimeException('PI_RDI_PROFILE_PAGE_HOLD');
             }
             if(!$page['markers']){$unknown[]=['page'=>$p,'state'=>$page['state']];$stack=[];}
-            $last=0;$counts=[];
+            $last=0;$counts=[];$pageAnnexHeading=false;$contextBoundary=false;$structuralSignals=[];
             foreach($page['markers'] as $m){
                 $kind=$m['kind']??'';
                 $line=$m['line']??0;
@@ -40,7 +40,17 @@ final class DocumentStructureProfile
                 $loc=['page'=>$p,'line'=>$line,'line_sha256'=>$m['line_sha256'],'page_text_sha256'=>$page['text_sha256']];
                 if(in_array($kind,['EXPLANATION_HEADING','ANNEX_HEADING','CONTENTS_HEADING'],true)){
                     $zone=$kind;$stack=[];$seen=[];
+                    $contextBoundary=true;
+                    $pageAnnexHeading=$kind==='ANNEX_HEADING';
+                    $annexAnchor=$pageAnnexHeading?$loc:null;$annexLastPage=$pageAnnexHeading?$p:null;
                     continue;
+                }
+                if(in_array($kind,['SUBACTIVITY_MARKER','ACCOUNT_FULL_MARKER','ACCOUNT_SPLIT_MARKER','TABLE_LAYOUT_SIGNAL'],true)&&count($structuralSignals)<64)
+                    $structuralSignals[]=$loc+['kind'=>$kind];
+                if(in_array($kind,['CHAPTER','ARTICLE'],true)&&!$pageAnnexHeading){
+                    // A fresh normative body signal makes untitled annex
+                    // continuation ambiguous even when table-like text exists.
+                    $annexAnchor=null;$annexLastPage=null;$contextBoundary=true;
                 }
                 if(!isset($ranks[$kind]))continue;
                 // Never label a candidate operative law. TOC, explanation and annex
@@ -76,11 +86,21 @@ final class DocumentStructureProfile
             }
             $signals=array_intersect_key($counts,array_flip(['ANNEX_HEADING','SUBACTIVITY_MARKER','ACCOUNT_FULL_MARKER','ACCOUNT_SPLIT_MARKER','TABLE_LAYOUT_SIGNAL']));
             if($signals){$annex[]=['page'=>$p,'signals'=>$signals,'page_text_sha256'=>$page['text_sha256'],'state'=>'FORMAT_CANDIDATE_ONLY'];}
+            if($includeAnnexContext){
+                $strong=isset($signals['ACCOUNT_FULL_MARKER'])||isset($signals['ACCOUNT_SPLIT_MARKER'])||isset($signals['SUBACTIVITY_MARKER']);
+                $table=($signals['TABLE_LAYOUT_SIGNAL']??0)>=2;
+                if(!$pageAnnexHeading&&!$contextBoundary&&$annexAnchor!==null&&$annexLastPage===$p-1&&($strong||$table)){
+                    $annexContexts[]=['page'=>$p,'page_text_sha256'=>$page['text_sha256'],'heading_reference'=>$annexAnchor,
+                        'structural_signals'=>$structuralSignals,'state'=>'UNTITLED_ANNEX_CONTINUATION_CANDIDATE',
+                        'scope'=>'CONTIGUOUS_OBSERVED_PAGES_ONLY','legal_membership'=>'NOT_ESTABLISHED'];
+                    $annexLastPage=$p;
+                }elseif(!$pageAnnexHeading){$annexAnchor=null;$annexLastPage=null;}
+            }
         }
         return ['schema'=>'PI_RDI_01BC_STRUCTURE_PROFILE_V1','source_sha256'=>$document['source_sha256'],
             'page_count'=>count($document['pages']),'hierarchy_candidates'=>array_values($nodes),
             'ambiguities'=>$issues,'unclassified_pages'=>$unknown,'annex_page_signals'=>$annex,
             'structure_verification'=>'NOT_PERFORMED','table_reconstruction'=>'NOT_PERFORMED',
-            'legal_harmonization'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'legal_harmonization'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED']+($includeAnnexContext?['annex_context_review'=>$annexContexts]:[]);
     }
 }
