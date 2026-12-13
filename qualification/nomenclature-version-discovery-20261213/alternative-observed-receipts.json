@@ -1,0 +1,63 @@
+{
+  "schema": "PI_NOMENCLATURE_SOURCE_QUALIFICATION_RECEIPTS_V1",
+  "source_commit": "9f9e973d34fb0a5a797f60ed56cd8dc4a497ea25",
+  "run_id": 49088853801,
+  "observed_on": "2026-12-13",
+  "overall": "ALL_EXTERNAL_SOURCE_HOLD",
+  "receipts": [
+    {
+      "job_id": 151000518932,
+      "id": "KMD-1317-2023-CIAMIS",
+      "instrument_id": "KMD-1317-2023",
+      "url": "https://bpbd.ciamiskab.go.id/download/nomenklatur-program-kegiatan-kepmendagri-1317-2023-perubahan-atas-kepmendagri-nomor-050-5889-tentang-hasil-verifikasi-validasi",
+      "metadata_url": "https://bpbd.ciamiskab.go.id/informasi-publik/nomenklatur-program-kegiatan-kepmendagri-1317-2023-perubahan-atas-kepmendagri-nomor-050-5889-tentang-hasil-verifikasi-validasi",
+      "state": "EXTERNAL_SOURCE_HOLD",
+      "source_sha256": null,
+      "cover_identity": "NOT_ESTABLISHED",
+      "effective_date": null,
+      "applicable_planning_periods": null,
+      "legal_applicability": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "clause_candidates": [],
+      "curl_exit": 22,
+      "http": "404"
+    },
+    {
+      "job_id": 151000519136,
+      "id": "KMD-2850-2025-MAHULU",
+      "instrument_id": "KMD-2850-2025",
+      "url": "https://prokopim.mahakamulukab.go.id/dokumen-stats/download?category=peraturan-menteri&key=ppid_item_31&type=regulasi&url=%2Fstorage%2Fppid-files%2FKepmendagri+Nomor+900.1-2850+Tahun+2025+tentang+Perubahan+Ketiga+atas+Kepmendagri+Nomor+050-5889+Tahun+2021.pdf",
+      "metadata_url": "https://prokopim.mahakamulukab.go.id/halaman/peraturan-menteri",
+      "state": "EXTERNAL_SOURCE_HOLD",
+      "source_sha256": null,
+      "cover_identity": "NOT_ESTABLISHED",
+      "effective_date": null,
+      "applicable_planning_periods": null,
+      "legal_applicability": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "clause_candidates": [],
+      "curl_exit": 0,
+      "http": "302"
+    },
+    {
+      "job_id": 151000519150,
+      "id": "KMD-1317-2023-DELI",
+      "instrument_id": "KMD-1317-2023",
+      "url": "https://dinkes.deliserdangkab.go.id/wp-content/filewebsite/e9ffb632408d9d3fc2a65767f112bc22.pdf",
+      "metadata_url": "https://dinkes.deliserdangkab.go.id/wp-content/filewebsite/e9ffb632408d9d3fc2a65767f112bc22.pdf",
+      "state": "EXTERNAL_SOURCE_HOLD",
+      "source_sha256": null,
+      "cover_identity": "NOT_ESTABLISHED",
+      "effective_date": null,
+      "applicable_planning_periods": null,
+      "legal_applicability": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "clause_candidates": [],
+      "curl_exit": 22,
+      "http": "403"
+    }
+  ]
+}

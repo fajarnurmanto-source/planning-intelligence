@@ -1,0 +1,263 @@
+{
+  "schema": "PI_REAL_CONTIGUOUS_RANGE_QUALIFICATION_V1",
+  "source_commit": "1bdc901ecabdf09ec66a59a1d319e3a2db5611d2",
+  "run_id": 49088655018,
+  "job_id": 150999908874,
+  "observed_on": "2026-12-13",
+  "state": "REAL_SELECTED_RANGE_REPLAY_AND_CHAIN_PASS_POSITIVE_COMPARISON_HELD",
+  "tests": 1,
+  "assertions": 59,
+  "archives": [
+    {
+      "case": "renstra",
+      "archive": "64ED9A086D823AA02418C6B9812620E5D68E4F74338764ABCB76ED903BAEC022",
+      "sha": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "selected": [
+        101
+      ],
+      "counts": {
+        "fragments": 14,
+        "tables": 1,
+        "table_holds": 0,
+        "planning": 30,
+        "fiscal": 0,
+        "performance": 0,
+        "nomenclature": 0
+      },
+      "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH"
+    },
+    {
+      "case": "renja",
+      "archive": "8A416D1841AD58777DA1EB84BF4577EF73BFEDA85E57C25922462198D38B2F4A",
+      "sha": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+      "selected": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58
+      ],
+      "counts": {
+        "fragments": 105,
+        "tables": 9,
+        "table_holds": 0,
+        "planning": 0,
+        "fiscal": 0,
+        "performance": 0,
+        "nomenclature": 0
+      },
+      "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH"
+    }
+  ],
+  "table_trace": {
+    "tables": [
+      {
+        "page": 50,
+        "locator": "pdf#page=50/block=1",
+        "chain": "pdf#page=50/block=1",
+        "rows": 14,
+        "columns": 21,
+        "continues_prev": false
+      },
+      {
+        "page": 51,
+        "locator": "pdf#page=51/block=1",
+        "chain": "pdf#page=50/block=1",
+        "rows": 13,
+        "columns": 21,
+        "continues_prev": true
+      },
+      {
+        "page": 52,
+        "locator": "pdf#page=52/block=1",
+        "chain": "pdf#page=50/block=1",
+        "rows": 11,
+        "columns": 21,
+        "continues_prev": true
+      },
+      {
+        "page": 53,
+        "locator": "pdf#page=53/block=1",
+        "chain": "pdf#page=50/block=1",
+        "rows": 11,
+        "columns": 21,
+        "continues_prev": true
+      },
+      {
+        "page": 54,
+        "locator": "pdf#page=54/block=1",
+        "chain": "pdf#page=50/block=1",
+        "rows": 10,
+        "columns": 21,
+        "continues_prev": true
+      },
+      {
+        "page": 55,
+        "locator": "pdf#page=55/block=1",
+        "chain": "pdf#page=50/block=1",
+        "rows": 11,
+        "columns": 21,
+        "continues_prev": true
+      },
+      {
+        "page": 56,
+        "locator": "pdf#page=56/block=1",
+        "chain": "pdf#page=50/block=1",
+        "rows": 10,
+        "columns": 21,
+        "continues_prev": true
+      },
+      {
+        "page": 57,
+        "locator": "pdf#page=57/block=1",
+        "chain": "pdf#page=50/block=1",
+        "rows": 6,
+        "columns": 21,
+        "continues_prev": true
+      },
+      {
+        "page": 58,
+        "locator": "pdf#page=58/block=1",
+        "chain": "pdf#page=50/block=1",
+        "rows": 10,
+        "columns": 21,
+        "continues_prev": true
+      }
+    ],
+    "selected_literal_rows": [
+      {
+        "locator": "pdf#page=50/block=1/row=1",
+        "chain": "pdf#page=50/block=1",
+        "text_sha256": "07F7089FE6C174CCD3539AE00A05F63B90B1921F0E04C2CD8D1DEA79FEB331A8",
+        "cells": [
+          "No",
+          "Kode",
+          "Kode",
+          "Kode",
+          "Kode",
+          "Kode",
+          "Urusan / Bidang Urusan / Program / Kegiatan / Sub Kegiatan",
+          "Indikator Program / Kegiatan / Sub Kegiatan",
+          "Target Akhir Periode Renstra OPD",
+          "Realisasi Capaian RENJA OPD Tahun 2024",
+          "Prakiraan Capaian Target RENJA OPD Tahun 2026",
+          "Capaian Kinerja Dan Kerangka Pendanaan",
+          "Capaian Kinerja Dan Kerangka Pendanaan",
+          "Capaian Kinerja Dan Kerangka Pendanaan",
+          "Capaian Kinerja Dan Kerangka Pendanaan",
+          "Capaian Kinerja Dan Kerangka Pendanaan",
+          "Capaian Kinerja Dan Kerangka Pendanaan",
+          "Kelompok Sasaran",
+          "Prakiraan Maju Rencana Tahun 2024",
+          "Prakiraan Maju Rencana Tahun 2024",
+          "Perangkat Daerah Penanggung Jawab"
+        ]
+      },
+      {
+        "locator": "pdf#page=50/block=1/row=2",
+        "chain": "pdf#page=50/block=1",
+        "text_sha256": "C432E61DC99207247378BF9E84FC53CA59ED92DAA33179EBA92474145122C819",
+        "cells": [
+          "No",
+          "Kode",
+          "Kode",
+          "Kode",
+          "Kode",
+          "Kode",
+          "Urusan / Bidang Urusan / Program / Kegiatan / Sub Kegiatan",
+          "Indikator Program / Kegiatan / Sub Kegiatan",
+          "Target Akhir Periode Renstra OPD",
+          "Realisasi Capaian RENJA OPD Tahun 2024",
+          "Prakiraan Capaian Target RENJA OPD Tahun 2026",
+          "Target 2026",
+          "Pagu Indikatif (Rp)",
+          "Lokasi",
+          "Sumber Dana",
+          "Prioritas",
+          "Prioritas",
+          "Kelompok Sasaran",
+          "Target",
+          "Pagu Indikatif (Rp)",
+          "Perangkat Daerah Penanggung Jawab"
+        ]
+      },
+      {
+        "locator": "pdf#page=50/block=1/row=3",
+        "chain": "pdf#page=50/block=1",
+        "text_sha256": "9AB0CABF9F47BE1646A70F557A3DB1556D726A6040F7841321BF38A26E71E9B8",
+        "cells": [
+          "No",
+          "Kode",
+          "Kode",
+          "Kode",
+          "Kode",
+          "Kode",
+          "Urusan / Bidang Urusan / Program / Kegiatan / Sub Kegiatan",
+          "Indikator Program / Kegiatan / Sub Kegiatan",
+          "Target Akhir Periode Renstra OPD",
+          "Realisasi Capaian RENJA OPD Tahun 2024",
+          "Prakiraan Capaian Target RENJA OPD Tahun 2026",
+          "Target 2026",
+          "Pagu Indikatif (Rp)",
+          "Lokasi",
+          "Sumber Dana",
+          "Nasional",
+          "Daerah",
+          "Kelompok Sasaran",
+          "Target",
+          "Pagu Indikatif (Rp)",
+          "Perangkat Daerah Penanggung Jawab"
+        ]
+      },
+      {
+        "locator": "pdf#page=58/block=1/row=9",
+        "chain": "pdf#page=50/block=1",
+        "text_sha256": "579AEE6428EAB93D5D03E2516C8AB493ED4651E507FF24B07BE95AB5ECBFA246",
+        "cells": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+          "",
+          "",
+          "",
+          "27 Kelompok",
+          "1.143.846.250,00",
+          "Kota Yogyakarta, Semua Kecamatan, Semua Kel/Desa",
+          "DANA BAGI HASIL (DBH)",
+          "-",
+          "-",
+          "-",
+          "",
+          "0,00",
+          "DINAS LINGKUNGAN HIDUP"
+        ]
+      }
+    ],
+    "scope": "DIAGNOSTIC_NOT_SEMANTIC_ADMISSION"
+  },
+  "comparison": {
+    "state": "ABSTAIN_NO_EXACT_LITERAL_CANDIDATE",
+    "archives": [
+      "64ED9A086D823AA02418C6B9812620E5D68E4F74338764ABCB76ED903BAEC022",
+      "8A416D1841AD58777DA1EB84BF4577EF73BFEDA85E57C25922462198D38B2F4A"
+    ],
+    "source_raw": "45",
+    "comparison_raw": null,
+    "complete_document_scope": false,
+    "semantic_identity": "NOT_ESTABLISHED",
+    "numeric_admission": 0,
+    "positive_pair_qualified": false
+  },
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "owner_runtime": "NOT_PERFORMED"
+}

@@ -933,3 +933,6 @@ CD-20261213-REAL-PAIR-SOURCE-ACQUISITION — prior version inventory all6 PASS. 
 
 
 CD-20261213-CONTIGUOUS-RANGE — corrected nomenclature tests PASS; distinct 2–16 contiguous selected range source7376cc1 all5 regressions PASS, verified overlap, no historical sparse/full identity mutation, 16-page bounded header review. UI and actual Renja50–58 qualification source1bdc901 run49088655018 pending; alternate official source candidate 9f9e973d34fb0a5a797f60ed56cd8dc4a497ea25 run49088853801 pending. No positive comparison, legal or numeric/production admission, owner deployment or formal milestone closure. Next real structural trace and split-code/target-unit binding, source clauses, range UI, throughput and deployment.
+
+
+CD-20261213-CONTIGUOUS-ACTUAL — run49088655018 PASS59 assertions; nine 21-column tables physical50–58 share verified chain across overlap, 105 fragments/0 planning; exact replay, safe abstention. Actual trace preserved in qualification/renja-contiguous-range-20261213/observed-receipt.json. Next split code/combined header/target-unit pinned candidate review without historic rederivation. Alternative source run49088853801 all HOLD403/404/302, receipts preserved. No legal/numeric/production admission or owner deployment.

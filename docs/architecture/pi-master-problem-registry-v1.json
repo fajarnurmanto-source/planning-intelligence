@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Contiguous range core all five workflows passed; actual Renja50–58 qualification and alternative official source acquisition pending. Continue real structural trace, split code and target-unit review, source clauses, throughput and protected deployment gates.",
+  "active_priority": "Actual contiguous Renja50–58 chain and replay passed; no planning candidate due split code/combined header and target-unit. Continue evidence-bound layout review and missing official sources; three alternatives held. No positive pair or milestone closure.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3421,6 +3421,77 @@
         "numeric_admission": 0,
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
+      },
+      "contiguous_range_actual_receipt_20261213": {
+        "date": "2026-12-13",
+        "state": "ACTUAL_CONTIGUOUS_RANGE_CHAIN_AND_REPLAY_PASS_PARSER_FORMAT_HOLD",
+        "run": 49088655018,
+        "job": 150999908874,
+        "tests": 1,
+        "assertions": 59,
+        "receipt": "qualification/renja-contiguous-range-20261213/observed-receipt.json",
+        "renstra_selected": [
+          101
+        ],
+        "renstra_planning": 30,
+        "renja_selected": [
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58
+        ],
+        "renja_archive": "8A416D1841AD58777DA1EB84BF4577EF73BFEDA85E57C25922462198D38B2F4A",
+        "renja_fragments": 105,
+        "renja_tables": 9,
+        "renja_columns": 21,
+        "renja_planning": 0,
+        "chain": "pdf#page=50/block=1",
+        "continuation_pages": 8,
+        "original_hashes": "MATCH",
+        "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+        "actual_header": {
+          "locator": "pdf#page=50/block=1/row=2",
+          "column": 12,
+          "literal": "Target 2026",
+          "text_sha256": "C432E61DC99207247378BF9E84FC53CA59ED92DAA33179EBA92474145122C819"
+        },
+        "actual_target": {
+          "locator": "pdf#page=58/block=1/row=9",
+          "column": 12,
+          "literal": "27 Kelompok",
+          "text_sha256": "579AEE6428EAB93D5D03E2516C8AB493ED4651E507FF24B07BE95AB5ECBFA246"
+        },
+        "comparison_state": "ABSTAIN_NO_EXACT_LITERAL_CANDIDATE",
+        "positive_pair_qualified": false,
+        "diagnosis": "Existing V2 expects full subactivity code in first column, indicator with unit suffix in second column, separate numeric year and role cells, numeric-only value. Renja uses five code columns in a prior row, indicator in column8, combined year-role in column12 header and combined target/unit in column12 data. Target row code cells blank; no automatic subactivity attribution established. Actual trace supports same-chain header and literal target only.",
+        "alternate_receipt": "qualification/nomenclature-version-discovery-20261213/alternative-observed-receipts.json",
+        "alternate_run": 49088853801,
+        "alternate_status": [
+          {
+            "id": "KMD-1317-2023-CIAMIS",
+            "http": "404",
+            "state": "EXTERNAL_SOURCE_HOLD"
+          },
+          {
+            "id": "KMD-2850-2025-MAHULU",
+            "http": "302",
+            "state": "EXTERNAL_SOURCE_HOLD"
+          },
+          {
+            "id": "KMD-1317-2023-DELI",
+            "http": "403",
+            "state": "EXTERNAL_SOURCE_HOLD"
+          }
+        ],
+        "next": "Build read-only range layout review using pinned column anchor and row hierarchy; bind combined target year-role and target/unit, then reconstruct split code only from verified preceding same-chain code row with no intervening hierarchy break. Scope unique/ambiguous and refuse merged-origin or held table without proof. Reuse observed receipt for deterministic tests, actual fresh engine acceptance when available. 2025 public 302 not followed; can consider safe bounded same-official-host HTTPS redirects without auth or circumventing denial. 2023/2026 need other lawful mirrors. No new paid service, no owner deployment or numeric/production admission.",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "milestones_closed": []
       },
       "contiguous_range_intelligence_20261213": {
         "date": "2026-12-13",
