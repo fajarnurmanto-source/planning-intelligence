@@ -8,6 +8,7 @@ on:
       - 'scripts/pi-real-structural-pdf-review.py'
       - 'scripts/pi-official-docx-feature-discovery.py'
       - 'scripts/pi-official-organization-review.py'
+      - 'scripts/pi-operational-definition-review.py'
 permissions:
   contents: read
 jobs:
@@ -49,6 +50,9 @@ jobs:
       - name: Official organization evidence qualification
         if: matrix.format == 'pdf'
         run: python scripts/pi-official-organization-review.py "$RUNNER_TEMP"
+      - name: Official operational definition evidence qualification
+        if: matrix.format == 'pdf'
+        run: python scripts/pi-operational-definition-review.py "$RUNNER_TEMP"
       - name: Admission boundary
         if: always()
         run: echo 'QA_ONLY; SOURCE_HOLDS_REMAIN_OPEN; NO_OWNER_RUNTIME_ACCESS; NO_PRODUCTION_ADMISSION'
