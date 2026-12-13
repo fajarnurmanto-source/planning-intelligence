@@ -187,6 +187,13 @@
         "controller": "c9cee9fd42bae67f7d6cedc947000de2fd9ac40a",
         "tests": "34d453424306e668875cb44b964d6f18351e19a7",
         "scope": "Selected coordinates, existing native-grid endpoint, no rule absence or semantic claim; actual independent match still open"
+      },
+      "expanded_scope_successor_20261213": {
+        "state": "ARCHIVED_CLIP_UI_AND_API_CONTROL_PASS_REAL_POSITIVE_OPEN",
+        "ui": "d842981f32c3d94aed2a6a60ac971b3945eaaa01",
+        "regression": 49112013352,
+        "actual_independent_match": 0,
+        "scope": "Selected explicit coordinates and downloadable candidate; no browser interaction acceptance claimed"
       }
     },
     {
@@ -365,6 +372,18 @@
         "page": 561,
         "candidates": 0,
         "scope": "Only selected fiscal page; no general absence claim"
+      },
+      "expanded_scope_successor_20261213": {
+        "state": "ACTUAL_24_PAGE_WINDOW_FEATURE_ABSENT",
+        "run": 49111970532,
+        "job": 151073598325,
+        "physical_page_range": [
+          550,
+          573
+        ],
+        "account_fragments": 249,
+        "split_amount_candidates": 0,
+        "independent_same_cell_matches": 0
       }
     },
     {
@@ -397,6 +416,17 @@
         "complete_token_hits": 0,
         "new_cell_check": "e92e8529652660ff568949f0bcfe7f83378f931a",
         "new_run": 49111441330
+      },
+      "expanded_scope_successor_20261213": {
+        "state": "ACTUAL_SELECTED_SAME_CELL_JOIN_PASS",
+        "run": 49111441330,
+        "job": 151071905879,
+        "physical_page": 561,
+        "selected_candidates": 7,
+        "independent_same_cell_and_row_matches": 7,
+        "amount_lexemes_per_row": 3,
+        "semantic_identity": "NOT_ESTABLISHED",
+        "formal_acceptance": "OPEN"
       }
     },
     {
@@ -473,6 +503,18 @@
         "nested_cells": 0,
         "implementation": "6aeec4f3cc818ee44e989da1821a33945e4eca70",
         "test": "7cb68fc91c532ae0e71bc85f36476ce16b8d7952"
+      },
+      "expanded_scope_successor_20261213": {
+        "state": "ARCHIVE_SUPPLEMENT_REGRESSION_PASS_ACTUAL_NESTED_FEATURE_OPEN",
+        "regression": 49111473629,
+        "actual_run": 49111970532,
+        "actual_docx_attempts": 9,
+        "exact_documents": 7,
+        "nested_positive_documents": 0,
+        "office_holds": [
+          "PI_OFFICE_TABLE_GRID_HOLD",
+          "PI_OFFICE_ACTIVE_CONTENT_HOLD"
+        ]
       }
     },
     {
@@ -505,6 +547,19 @@
         "controller": "55e9c6f2385d765a6cc624a3c18e79e01fd2406b",
         "ui": "6661ee23ff9a6b184221c887a33feb46eaf1d8a2",
         "test": "7cb68fc91c532ae0e71bc85f36476ce16b8d7952"
+      },
+      "expanded_scope_successor_20261213": {
+        "state": "ACTUAL_BODY_NOTE_SCOPE_PASS_TABLE_NOTE_SCOPE_OPEN",
+        "regression": 49111473629,
+        "actual_run": 49111970532,
+        "job": 151073598549,
+        "actual_docx_attempts": 9,
+        "exact_documents": 7,
+        "exact_fragments": 3764,
+        "explicit_note_ids": 36,
+        "exact_note_ids": 36,
+        "table_note_references": 0,
+        "formal_acceptance": "OPEN"
       }
     },
     {
@@ -651,6 +706,17 @@
         "actual_tables_examined": 13,
         "actual_positive_checks": 0,
         "scope": "Explicit one-table interval; exact arithmetic; no hierarchy or fiscal admission"
+      },
+      "expanded_scope_successor_20261213": {
+        "state": "REAL_SELECTED_SCOPE_NO_POSITIVE_LABEL_ANCHOR_GUARD_ADDED",
+        "run": 49111970532,
+        "job": 151073598325,
+        "actual_tables_examined": 36,
+        "actual_positive_checks": 0,
+        "implementation": "8b736999d7cce1a841d86887b5513c0d11f3cc59",
+        "tests": "51733105a75343018c47808d15a194203bd38558",
+        "regression": 49112209096,
+        "scope": "Allow same-row horizontal label span, hold vertical inherited label"
       }
     },
     {
@@ -1868,6 +1934,39 @@
         "fix": "7cb68fc91c532ae0e71bc85f36476ce16b8d7952",
         "corrected_run": 49111473629
       },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "expanded_scope_successor": {
+      "receipt_commit": "60c989a17f7d46b395806169067f711741666189",
+      "real_runs": [
+        49111441330,
+        49111970532,
+        49112099940
+      ],
+      "regression": {
+        "run": 49112013352,
+        "linux": {
+          "tests": 138,
+          "assertions": 1650,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 138,
+          "assertions": 1643,
+          "skipped": 2
+        }
+      },
+      "latest_label_anchor_regression": 49112209096,
+      "selected_actual_positive": [
+        "T09",
+        "T12",
+        "T21"
+      ],
+      "partial_actual_positive": [
+        "T17_BODY_NOTE"
+      ],
+      "formal_milestone": "PARTIAL",
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
