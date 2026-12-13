@@ -901,6 +901,12 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             self::assertFalse($cover['source']['truncated']);
             self::assertSame('NO_LITERAL_HINT',$cover['source']['stage_label']['state']);
             self::assertSame([],$cover['source']['stage_label']['candidates']);
+            self::assertSame('UNIQUE_LITERAL_HINT',$cover['source']['title_period_hint']['state']);
+            self::assertSame('2025:2029',$cover['source']['title_period_hint']['candidates'][0]['label']);
+            self::assertSame('2027:2027',$cover['comparison']['title_period_hint']['candidates'][0]['label']);
+            self::assertSame($cover['source']['document_type']['candidates'][0]['reference'],$cover['source']['title_period_hint']['candidates'][0]['reference']);
+            self::assertSame('NOT_ASSESSED',$cover['source']['legal_adoption']);
+
             $this->getJson($query.$same)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_SAME_ORIGINAL_SOURCE');
             $this->getJson($query.$duplicate)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES');
             $this->getJson($query.$equal)->assertOk()->assertJsonPath('archive_comparison.state','SAME_LITERAL_TARGET_REVIEW_REQUIRED')
