@@ -41,6 +41,15 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(persistent&&b.table_holds_truncated)node('p','Total '+b.table_hold_count+' tabel perlu ditelaah; rincian yang ditampilkan dibatasi.',out);
    if(b.data.identity){const i=b.data.identity;node('h3','Identitas regulasi',out);if(!i.headings.length)node('p','Identitas regulasi belum ditemukan pada cakupan dokumen ini.',out);else for(const h of i.headings)node('p',h.instrument+' '+h.issuer_text+' Nomor '+h.number+' Tahun '+h.instrument_year+' (halaman '+h.page+')',out);}
    if(b.data.comparison_state)node('p','Belum tersedia hubungan rencana–realisasi atau lintas domain yang terverifikasi. Nilai ditampilkan terpisah, tanpa perhitungan capaian otomatis.',out);
+   if(persistent){
+    const summary=node('section',null,out);summary.setAttribute('aria-label','Ringkasan hasil dokumen');
+    node('h3','Ringkasan hasil pembacaan',summary);
+    const totals=Object.entries(labels).filter(([k])=>Number.isInteger(b.pagination[k]?.match_count));
+    node('p',totals.map(([k,label])=>label+': '+b.pagination[k].match_count).join(' · '),summary);
+    node('p','Jumlah di atas adalah kandidat informasi, bukan target atau anggaran yang telah diverifikasi. Nol kandidat tidak berarti program atau anggaran tidak ada.',summary);
+    node('p','Arsip yang ditelaah tidak otomatis terhubung ke kasus pembangunan di bawah halaman ini.',summary);
+    if(independent){const original=node('a','Unduh PDF asli untuk memeriksa sumber',summary);original.href='/api/document-evidence/'+archive+'/original';}
+   }
    for(const [key,label] of Object.entries(labels)){
     const rows=b.data[key];if(!Array.isArray(rows))continue;
     const meta=persistent?b.pagination[key]:null;
@@ -48,12 +57,19 @@ document.addEventListener('DOMContentLoaded',()=>{
     const h=node('h3',label+' ('+(meta?meta.match_count:rows.length)+')',out);
     if(!rows.length){node('p',meta&&meta.match_count>0?'Tidak ada baris pada halaman hasil ini.':'Tidak ditemukan pada cakupan yang dibaca.',out);continue;}
     const columns=Object.keys(fields).filter(k=>rows.some(row=>row[k]!==undefined));
-    const scroller=node('div',null,out);scroller.style.overflowX='auto';
+    if(meta)node('p','Menampilkan '+(offset+1)+'–'+(offset+rows.length)+' dari '+meta.match_count+' kandidat.',out);
+    const scroller=node('div',null,out);scroller.style.overflowX='auto';scroller.style.maxHeight='32rem';scroller.style.overflowY='auto';scroller.setAttribute('role','region');scroller.setAttribute('aria-label',label);scroller.tabIndex=0;
     const table=node('table',null,scroller);table.className='pi-table';
     const head=node('tr',null,node('thead',null,table));for(const k of columns)node('th',fields[k],head);
     const body=node('tbody',null,table);let rowOffset=0;
     const more=node('button','Tampilkan baris berikutnya',out);more.type='button';
-    function append(){for(const row of rows.slice(rowOffset,rowOffset+50)){const tr=node('tr',null,body);for(const k of columns)node('td',String(row[k]??'—'),tr);}rowOffset+=50;more.hidden=rowOffset>=rows.length;}
+    function append(){for(const row of rows.slice(rowOffset,rowOffset+50)){const tr=node('tr',null,body);for(const k of columns){
+      const td=node('td',null,tr);
+      if(k==='role'&&['TARGET','PAGU'].includes(row[k]))td.textContent=row[k]==='TARGET'?'Target':'Pagu';
+      else if(k==='page'&&independent&&Number.isInteger(row.page)&&row.page>=1&&row.page<=b.physical_pages&&typeof row.locator==='string'&&row.locator.startsWith('pdf#page='+row.page+'/')){
+       const a=node('a','Halaman '+row.page,td);a.href='/api/document-evidence/'+archive+'/original#page='+row.page;a.target='_blank';a.rel='noopener';a.title='Jika PDF diunduh, buka halaman fisik '+row.page;
+      }else td.textContent=String(row[k]??'—');
+    }}rowOffset+=50;more.hidden=rowOffset>=rows.length;}
     more.addEventListener('click',append);append();
    }
    if(persistent){

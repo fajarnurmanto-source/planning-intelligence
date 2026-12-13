@@ -7,6 +7,8 @@ on:
       - 'scripts/pi-unified-progress-browser.mjs'
       - 'scripts/pi-unified-progress-ci-seed.php'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfWorker.php'
+      - 'laravel/public/document-evidence-archive.js'
+      - 'laravel/public/unified-workspace-evidence.js'
 permissions:
   contents: read
 jobs:
