@@ -17,7 +17,7 @@ if len(sys.argv)==4:
     upstream_prefix='https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/'
     upstream_allowed=(source_id.startswith('POI-NESTED-') and url.startswith(upstream_prefix)
         and re.fullmatch(r'[A-Za-z0-9_.-]{1,100}\.docx',url[len(upstream_prefix):]) is not None
-        and 'table' in url[len(upstream_prefix):].lower())
+        and not re.search(r'fuzz|crash|invalid|corrupt|encrypted|ole|macro|bomb',url[len(upstream_prefix):],re.I))
     if not (u.scheme=='https' and u.netloc=='assets.publishing.service.gov.uk' and u.path.lower().endswith('.docx') and not u.query and not u.fragment) and external.get(source_id)!=url and not upstream_allowed:raise ValueError('SOURCE_ALLOWLIST_HOLD')
 out={'source_id':source_id,'url':url,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED','rights':'PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED'}
 if source_id.startswith('POI-'):out['source_category']='EXTERNAL_UPSTREAM_REGRESSION_FIXTURE_NOT_OFFICIAL_ORIGINAL'
