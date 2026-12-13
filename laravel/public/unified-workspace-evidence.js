@@ -143,6 +143,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const objects=node('details',null,section);node('summary','Telaah komponen objek perencanaan',objects);
       node('p','Kode berjenjang adalah awalan leksikal, bukan keanggotaan nomenklatur yang disahkan. Satuan indikator tidak otomatis berlaku untuk pagu.',objects);
       const holds={CODE_EVIDENCE_REQUIRED:'bukti kode',INDICATOR_ORIGIN_REQUIRED:'asal indikator',VALUE_ORIGIN_REQUIRED:'asal nilai',HEADER_EVIDENCE_REQUIRED:'bukti header',HEADER_CORRECTION_REVIEW_REQUIRED:'telaah koreksi header',BUDGET_ATTRIBUTION_NOT_VERIFIED:'atribusi pagu',UNIT_EVIDENCE_REQUIRED:'bukti satuan'};
+      const temporalShown=new Set();
       for(const o of review.object_checks){
        if(o.numeric_admission!==0||o.production_admission!=='DENIED'||o.semantic_relation!=='NOT_VERIFIED'||!Array.isArray(o.holds))throw Error('object review');
        const line=node('p','Kolom '+o.column+' · '+o.code+' · '+o.historical_role+' · '+o.raw,objects);
@@ -160,6 +161,18 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(vi?.instrument_count){
          if(vi.effective_version_selected!==false)throw Error('version discovery');
          node('span',' · Inventaris '+vi.instrument_count+' instrumen; '+vi.pdf_pinned_count+' sumber PDF terikat hash pada cakupan pilihan; '+(vi.observed_pdf_count??vi.pdf_pinned_count)+' sumber PDF telah teramati (termasuk receipt akuisisi sementara); versi teramati terakhir '+vi.latest_observed_number+' Tahun '+vi.latest_observed_document_year+' (bukan pemilihan versi berlaku).',line);
+         const tr=vi.temporal_clause_review;
+         if(tr&&!temporalShown.has(o.year??o.column)){
+          if(tr.effective_version_selected!==false||tr.legal_applicability!=='NOT_ASSESSED'||tr.effective_date!==null||tr.applicable_planning_periods!==null||tr.numeric_admission!==0||tr.production_admission!=='DENIED'||!Array.isArray(tr.items)||tr.items.length>120)throw Error('temporal clause review');
+          temporalShown.add(o.year??o.column);
+          const panel=node('details',null,objects);node('summary','Telaah konteks waktu regulasi — '+tr.items.length+' kandidat OCR',panel);
+          node('p','Tahun penyusunan anggaran, tahun laporan, dan tanggal mulai berlaku tidak sama. Tidak ada versi berlaku yang dipilih.',panel);
+          const roleLabels={EFFECTIVE_DATE_CLAUSE_HINT:'Petunjuk mulai berlaku',BUDGET_PREPARATION_HINT:'Petunjuk penyusunan anggaran',REPORTING_COMPARABILITY_HINT:'Petunjuk pelaporan/keterbandingan',CONTEXT_REVIEW_REQUIRED:'Konteks perlu telaah'};
+          for(const c of tr.items){
+           if(c.state!=='OCR_LITERAL_REVIEW_REQUIRED'||!Array.isArray(c.role_hints)||!c.role_hints.every(k=>Object.hasOwn(roleLabels,k))||!Array.isArray(c.year_mentions)||!/^[A-F0-9]{64}$/.test(c.source_sha256)||!Number.isInteger(c.page)||!Number.isInteger(c.line_start)||!Number.isInteger(c.line_end))throw Error('temporal clause item');
+           node('p',c.instrument_id+' · Halaman '+c.page+' · Baris '+c.line_start+'–'+c.line_end+' · '+c.role_hints.map(k=>roleLabels[k]).join('; ')+' · '+(c.year_mentions.length?'Tahun disebut: '+c.year_mentions.join(', '):'Tidak ada tahun eksplisit')+(c.requested_year_mentioned?' · Tahun target disebut, bukan bukti berlaku':'')+' · '+c.literal+' · SHA-256 '+c.source_sha256,panel);
+          }
+         }
         }
        }
        const ar=o.artifact_review;
