@@ -1,0 +1,38 @@
+name: PI official nomenclature source qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-nomenclature-source-qualification.yml'
+      - 'scripts/pi-nomenclature-source-qualification.py'
+      - 'qualification/nomenclature-version-discovery-20261213/sources.json'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        instrument: [PMD-90-2019, KMD-050-5889-2021, KMD-1317-2023, KMD-2850-2025, KMD-861-2026]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ensure existing native PDF utilities
+        run: |
+          if ! command -v pdfinfo >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - name: Observe exact public original and bounded cover clauses
+        run: python -u scripts/pi-nomenclature-source-qualification.py "${{ matrix.instrument }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pi-nomenclature-source-${{ matrix.instrument }}
+          path: ${{ runner.temp }}/nomenclature-source-receipt.json
+          retention-days: 14
+          if-no-files-found: warn

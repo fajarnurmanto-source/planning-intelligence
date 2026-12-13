@@ -1,0 +1,42 @@
+{
+  "schema": "PI_OFFICIAL_NOMENCLATURE_ACQUISITION_QUEUE_V1",
+  "discovered_on": "2026-12-13",
+  "scope": "PUBLIC_GOVERNMENT_LINKS_NOT_YET_BYTE_VERIFIED",
+  "sources": [
+    {
+      "id": "PMD-90-2019",
+      "number": "90",
+      "year": 2019,
+      "metadata_url": "https://peraturan.bpk.go.id/Details/139075/permendagri-no-90-tahun-2019",
+      "url": "https://peraturan.bpk.go.id/Download/228128/Permendagri%20Nomor%2090%20Tahun%202019.pdf"
+    },
+    {
+      "id": "KMD-050-5889-2021",
+      "number": "050-5889",
+      "year": 2021,
+      "metadata_url": "https://bappeda.bengkaliskab.go.id/web/tampilkan/397/3331708207Kepmendagri-050-5889-Tahun-2021.pdf",
+      "url": "https://bappeda.bengkaliskab.go.id/media/file/3331708207Kepmendagri-050-5889-Tahun-2021.pdf"
+    },
+    {
+      "id": "KMD-1317-2023",
+      "number": "900.1.15.5-1317",
+      "year": 2023,
+      "metadata_url": "https://bappeda.bengkaliskab.go.id/web/tampilkan/398/52118324171690430004Kepmendagri_Nomor_900.1.15.5-1317_Tahun_2023_tentang_Perubahan_atas_Kepmendagri_Nomor_050-5889_tentang_Hasil_Verifikasi_Validasi.pdf",
+      "url": "https://bappeda.bengkaliskab.go.id/media/file/52118324171690430004Kepmendagri_Nomor_900.1.15.5-1317_Tahun_2023_tentang_Perubahan_atas_Kepmendagri_Nomor_050-5889_tentang_Hasil_Verifikasi_Validasi.pdf"
+    },
+    {
+      "id": "KMD-2850-2025",
+      "number": "900.1-2850",
+      "year": 2025,
+      "metadata_url": "https://bpkad.padang.go.id/dokumen-index",
+      "url": "https://bpkad.padang.go.id/storage/dokumen/dokumen-anggaran/MltSKhHDfDKHZM1sRiFfmYM8blhgVhV6bhNqDQhL.pdf"
+    },
+    {
+      "id": "KMD-861-2026",
+      "number": "900.1-861",
+      "year": 2026,
+      "metadata_url": "https://bappeda.bengkaliskab.go.id/web/tampilkan/449/17139305681KEPMENDAGRI_NOMOR_900.1-861_TAHUN_2026.pdf",
+      "url": "https://bappeda.bengkaliskab.go.id/media/file/17139305681KEPMENDAGRI_NOMOR_900.1-861_TAHUN_2026.pdf"
+    }
+  ]
+}
