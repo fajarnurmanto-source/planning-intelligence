@@ -134,8 +134,18 @@ final class FiscalRecordReconstruction
                 ($c['r']??null)===$row-1&&($c['c']??null)===$column-1&&($c['rs']??null)===1&&($c['cs']??null)===1));
             if(count($anchors)!==1||($anchors[0]['text']??null)!==$cells[$column-1])
                 return $out+['reason'=>'AMOUNT_ANCHOR_HOLD'];
-            $labels=array_values(array_filter(array_slice($cells,0,$column-1),static fn($v)=>trim($v)!==''));
-            $label=$labels?trim((string)end($labels)):'';
+            $labels=array_filter(array_slice($cells,0,$column-1),static fn($v)=>trim($v)!=='');
+            $labelIndex=array_key_last($labels);$label=$labelIndex===null?'':trim((string)$labels[$labelIndex]);
+            // A vertically inherited label is not a subtotal or component
+            // observed in this physical row. Horizontal merges are allowed
+            // only when their same-row anchor stops before the amount column.
+            if($labelIndex!==null){
+                $labelAnchors=array_values(array_filter($r['metadata']['cell_anchors'],static fn($c)=>
+                    ($c['r']??null)===$row-1&&($c['rs']??null)===1&&is_int($c['c']??null)&&is_int($c['cs']??null)
+                    &&$c['cs']>=1&&$c['c']<=$labelIndex&&$c['c']+$c['cs']>$labelIndex
+                    &&$c['c']+$c['cs']<=$column-1&&trim((string)($c['text']??''))===$label));
+                if(count($labelAnchors)!==1)return $out+['reason'=>'LABEL_ANCHOR_HOLD'];
+            }
             $total=preg_match('/\A(?:jumlah|subtotal|total)(?:\h+[\p{L}\p{N}][\p{L}\p{N}\h().\/-]{0,120})?\z/iuD',$label)===1;
             if($label===''||$total!==($row===$last+1))return $out+['reason'=>'EXPLICIT_TOTAL_BOUNDARY_HOLD'];
             $raw=trim($cells[$column-1]);$value=$this->minorUnits($raw);
