@@ -1,0 +1,119 @@
+"""Bounded actual source structural review. Exact source hashes mandatory.
+Independent references are extracted by a different parser, not human gold.
+No numeric admission, source mutation, or claim of universal accuracy."""
+import hashlib,json,pathlib,re,subprocess,sys
+from decimal import Decimal
+import fitz,pdfplumber
+root=pathlib.Path(sys.argv[1])
+sources=[
+ ('RENSTRA','https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf','836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD',[81,101,112]),
+ ('RENJA','https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf','4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901',list(range(50,59))),
+ ('APBD-CHANGE3','https://peraturan.bpk.go.id/Download/414066/perwalkot%20No.12%20thn%202026.pdf','4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA',[561])]
+def sha(p):
+    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest().upper()
+def php(code,*args):
+    p=subprocess.run(['php','-d','memory_limit=256M','-r','require "laravel/vendor/autoload.php"; '+code,*map(str,args)],capture_output=True,timeout=60)
+    if p.returncode or len(p.stdout)>24_000_000:raise ValueError('PHP_SERVICE_HOLD')
+    return json.loads(p.stdout)
+def norm(v):return ' '.join((v or '').split())
+def rows(t):return [[norm(x) for x in r] for r in t]
+money=re.compile(r'-?\d{1,3}(?:\.\d{3})*,\d{2}\Z')
+total=re.compile(r'(?:jumlah|subtotal|total)(?:\s+[\w ()./-]{1,120})?\Z',re.I)
+def cents(x):return int(Decimal(x.replace('.','').replace(',','.'))*100)
+def selected_subtotals(path,pin,doc,pdf,pages):
+    examined=0;matches=[];holds=[]
+    for n in pages:
+        if not 1<=n<=len(doc):continue
+        fp=doc[n-1];pp=pdf.pages[n-1]
+        if fp.rotation!=0:continue
+        fts=fp.find_tables().tables
+        pts=pp.find_tables()
+        for table in fts:
+            if examined>=24:return matches,holds,examined
+            examined+=1
+            ref=[p for p in pts if max(abs(a-b) for a,b in zip(p.bbox,table.bbox))<=2]
+            if len(ref)!=1:continue
+            native=rows(table.extract());independent=rows(ref[0].extract())
+            if native!=independent or not native or len(native)>200 or len(native[0])>100:continue
+            if len({len(r) for r in native})!=1:continue
+            # A rectangular table only: no fabricated anchors for merged cells.
+            if any(c is None for r in table.rows for c in r.cells) or len(table.cells)!=len(native)*len(native[0]):continue
+            for ri in range(2,len(native)):
+                for col in range(1,len(native[ri])):
+                    label=next((x for x in reversed(native[ri][:col]) if x),'')
+                    if not total.fullmatch(label) or not money.fullmatch(native[ri][col]):continue
+                    start=ri
+                    while start>0 and ri-start<20:
+                        prev=native[start-1];pl=next((x for x in reversed(prev[:col]) if x),'')
+                        if not pl or total.fullmatch(pl) or not money.fullmatch(prev[col]):break
+                        start-=1
+                    if ri-start<2:continue
+                    expected=cents(native[ri][col])-sum(cents(r[col]) for r in native[start:ri])
+                    data={'source_sha256':pin,'physical_pages':len(doc),'selected_pages':[n],'engines':{'pymupdf':'1.26.7'},'resource_advisories':[],
+                          'pages':[{'page':n,'engine':'pymupdf','blocks':[{'kind':'table','continues_prev':False,'cells':[{'r':i,'c':j,'rs':1,'cs':1,'text':x} for i,r in enumerate(native) for j,x in enumerate(r)]}]}]}
+                    work=path.with_suffix('.subtotal-input.json');work.write_text(json.dumps(data),encoding='utf8')
+                    try:
+                        result=php('$d=json_decode(file_get_contents($argv[1]),true,64,JSON_THROW_ON_ERROR);$c=(new App\\Services\\Pi\\Development\\UnifiedPdfEvidence)->catalogue("ACTUAL-SUBTOTAL",$d);$r=(new App\\Services\\Pi\\Development\\FiscalRecordReconstruction)->reviewSubtotal($c,$argv[2],(int)$argv[3],(int)$argv[4],(int)$argv[5]);echo json_encode($r,JSON_THROW_ON_ERROR);',work,f'pdf#page={n}/block=1',start+1,ri,col+1)
+                    finally:work.unlink(missing_ok=True)
+                    obs={'page':n,'bbox':list(table.bbox),'first':start+1,'last':ri,'subtotal_row':ri+1,'column':col+1,'component_count':ri-start,'expected_difference_minor_units':expected,'state':result['state'],'parser_literal_scope':'EXACT_DUAL_PARSER_TABLE_TEXT','hierarchy_verified':False}
+                    if result['difference_minor_units']==expected and result['numeric_admission']==0 and result['production_admission']=='DENIED':
+                        matches.append(obs)
+                        if len(matches)>=3:return matches,holds,examined
+                    else:holds.append(obs)
+    return matches,holds,examined
+def fiscal(path,pin,doc):
+    # Page 561 is the pre-existing R103 reviewed physical-page reference.
+    p=root/'fiscal-page.txt'
+    try:
+        q=subprocess.run(['pdftotext','-f','561','-l','561','-layout',str(path),str(p)],capture_output=True,timeout=45)
+        if q.returncode:raise ValueError('POPPLER_SCOPE_HOLD')
+        result=php('$r=(new App\\Services\\Pi\\Development\\MultilineFiscalTableReconstructor)->reconstruct(file_get_contents($argv[1]),1,true);echo json_encode($r,JSON_THROW_ON_ERROR);',p)
+        # The independent extractor must contain a complete literal token:
+        # whitespace-compaction of arbitrary fragments is never evidence.
+        native=doc[560].get_text('text')
+        codes=[];amounts=[]
+        for r in result['records']:
+            c=r['account_code_candidate']
+            if c and len(r['code_fragment'].split('.')[-1])==3:
+                codes.append({'literal_sha256':hashlib.sha256(c.encode()).hexdigest().upper(),'independent_complete_token':bool(re.search(r'(?<![\d.])'+re.escape(c)+r'(?![\d.])',native))})
+            for a in r.get('split_amount_candidates',[]):
+                raw=a['joined_literal_candidate']
+                amounts.append({'literal_sha256':hashlib.sha256(raw.encode()).hexdigest().upper(),'independent_complete_token':bool(re.search(r'(?<![\d.,])'+re.escape(raw)+r'(?![\d.,])',native))})
+        return {'physical_page':561,'fragment_count':result['fragment_count'],'split_code_candidates':len(codes),'independent_literal_code_hits':sum(x['independent_complete_token'] for x in codes),'split_amount_candidates':len(amounts),'independent_literal_amount_hits':sum(x['independent_complete_token'] for x in amounts),'binding':'NOT_ESTABLISHED_TOKEN_MATCH_NOT_ROW_IDENTITY'}
+    finally:p.unlink(missing_ok=True)
+def annex(path,pin,doc):
+    p=root/'annex-prefix.txt';n=min(64,len(doc))
+    try:
+        q=subprocess.run(['pdftotext','-f','1','-l',str(n),'-layout',str(path),str(p)],capture_output=True,timeout=45)
+        if q.returncode:raise ValueError('POPPLER_PREFIX_HOLD')
+        result=php('$d=(new App\\Services\\Pi\\Development\\FullDocumentInventory)->inventory(file_get_contents($argv[1]),(int)$argv[2]);$r=(new App\\Services\\Pi\\Development\\DocumentStructureProfile)->profile(["source_sha256"=>$argv[3]]+$d,true);echo json_encode($r,JSON_THROW_ON_ERROR);',p,n,pin)
+        candidates=result['annex_context_review'];supported=[]
+        for x in candidates:
+            header=x['heading_reference']['page'];page=x['page']
+            first=doc[header-1].get_text('text');current=doc[page-1].get_text('text')
+            if re.search(r'^\s*LAMPIRAN(?:\s+[IVXLCDM\d]+)?\s*$',first,re.M|re.I) and not re.search(r'^\s*LAMPIRAN(?:\s+[IVXLCDM\d]+)?\s*$',current,re.M|re.I):
+                supported.append({'heading_page':header,'page':page,'independent_heading_presence_and_absence':True})
+        return {'selected_prefix_pages':n,'profile_candidates':len(candidates),'independent_heading_scope_matches':supported,'legal_membership':'NOT_ESTABLISHED'}
+    finally:p.unlink(missing_ok=True)
+for name,url,pin,pages in sources:
+    p=root/(name+'.pdf')
+    out={'source_id':name,'source_sha256_expected':pin,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED'}
+    try:
+        r=subprocess.run(['curl','--fail','--silent','--show-error','--proto','=https','--connect-timeout','10','--max-time','60','--max-filesize','20971520','-o',str(p),'--write-out','%{http_code}',url],capture_output=True,timeout=70)
+        out['http']=r.stdout.decode(errors='replace')
+        if r.returncode or not p.is_file():raise ValueError('EXTERNAL_SOURCE_HOLD')
+        actual=sha(p);out['source_sha256_observed']=actual
+        if actual!=pin:raise ValueError('SOURCE_PIN_HOLD')
+        out['state']='PINNED_SOURCE_OBSERVED'
+        with fitz.open(p) as d,pdfplumber.open(p) as pdf:
+            out['physical_pages']=len(d)
+            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d))] if name=='APBD-CHANGE3' else []):
+                try:
+                    v=fn()
+                    out[label]={'exact_selected_checks':v[0],'holds':v[1],'tables_examined':v[2]} if label=='subtotal' else v
+                except (ValueError,KeyError,IndexError,RuntimeError,subprocess.TimeoutExpired) as e:out[label]={'state':'METHOD_SCOPE_HOLD','reason':str(e)[:160]}
+        if sha(p)!=pin:raise ValueError('SOURCE_DRIFT_HOLD')
+    except (ValueError,OSError,RuntimeError,subprocess.TimeoutExpired) as e:out['state']='ACQUISITION_OR_SCOPE_HOLD';out['reason']=str(e)[:160]
+    finally:
+        p.unlink(missing_ok=True)
+        print('PI_REAL_STRUCTURAL_PDF_REVIEW='+json.dumps(out,ensure_ascii=False),flush=True)
