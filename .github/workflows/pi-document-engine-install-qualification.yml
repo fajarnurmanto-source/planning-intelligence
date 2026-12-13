@@ -4,6 +4,10 @@ on:
     branches: [codex/pi-document-engine-comparison-20261207]
     paths:
       - '.github/workflows/pi-document-engine-install-qualification.yml'
+      - 'scripts/pi-unified-windows-inference-qa.py'
+      - 'scripts/pi-document-engine-provision.py'
+      - 'scripts/pi-r74-ensure-runtime.ps1'
+      - 'scripts/pi-unified-windows-launcher-qa.ps1'
 permissions:
   contents: read
 jobs:
