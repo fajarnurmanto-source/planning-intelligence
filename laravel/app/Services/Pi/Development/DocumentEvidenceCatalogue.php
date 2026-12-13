@@ -15,12 +15,12 @@ final class DocumentEvidenceCatalogue
     private const MAX_RECORDS=25000;
     private const MAX_TEXT_BYTES=24000000;
 
-    public function read(string $id,string $path,string $sha,?int $expectedPages=null):array
+    public function read(string $id,string $path,string $sha,?int $expectedPages=null,bool $includeFootnotes=false):array
     {
         $format=strtolower(pathinfo($path,PATHINFO_EXTENSION));
         $inventory=match($format){
             'pdf'=>(new FullDocumentInventory)->read($path,strtoupper($sha),$expectedPages??0,null,false,null,true),
-            'docx','xlsx'=>(new OfficeDocumentEvidence)->read($path,$sha),
+            'docx','xlsx'=>(new OfficeDocumentEvidence)->read($path,$sha,$includeFootnotes),
             'csv','tsv'=>$this->readDelimited($path,$sha,$format),
             'json','xml','html','htm'=>(new StructuredDocumentEvidence)->read($path,$sha,$format),
             default=>throw new RuntimeException('PI_DOC_CATALOGUE_FORMAT_HOLD')
@@ -266,6 +266,35 @@ final class DocumentEvidenceCatalogue
             }
             $coverage=['scope'=>'SUPPORTED_PARTS_ONLY','limitations'=>$inventory['limitations']??[],
                 'sheets'=>$format==='xlsx'?($inventory['sheets']??[]):[]];
+            if($format==='docx'&&isset($inventory['footnote_review'])){
+                $review=$inventory['footnote_review'];$refs=[];
+                foreach($records as $r)foreach($r['metadata']['footnote_reference_ids']??[] as $noteId){
+                    if(!is_string($noteId)||!preg_match('/\A[1-9]\d{0,8}\z/D',$noteId))
+                        throw new RuntimeException('PI_DOC_CATALOGUE_FOOTNOTE_HOLD');
+                    $refs[$noteId][]=$r['locator'];
+                }
+                if(!is_array($review)||!in_array($review['state']??null,['NO_EXPLICIT_REFERENCES','FOOTNOTE_PART_OR_RELATION_MISSING_HOLD','FOOTNOTE_REFERENCE_REVIEW_REQUIRED'],true)
+                    ||($review['numeric_admission']??null)!==0||($review['production_admission']??null)!=='DENIED'
+                    ||!is_array($review['notes']??null)||!array_is_list($review['notes'])||count($review['notes'])!==count($refs))
+                    throw new RuntimeException('PI_DOC_CATALOGUE_FOOTNOTE_HOLD');
+                $seenNotes=[];
+                foreach($review['notes'] as $note){
+                    $nid=$note['id']??null;
+                    if(!is_string($nid)||!isset($refs[$nid])||isset($seenNotes[$nid])
+                        ||($note['reference_locators']??null)!==$refs[$nid])
+                        throw new RuntimeException('PI_DOC_CATALOGUE_FOOTNOTE_HOLD');
+                    $seenNotes[$nid]=true;
+                    if(($note['state']??null)==='EXPLICIT_REFERENCE_CANDIDATE_REVIEW_REQUIRED'){
+                        if(($note['locator']??null)!=='word/footnotes.xml#footnote='.$nid
+                            ||!is_string($note['text']??null)||strlen($note['text'])>65536
+                            ||strtoupper(hash('sha256',$note['text']))!==($note['text_sha256']??null)
+                            ||($note['semantic_scope']??null)!=='NOT_ESTABLISHED')
+                            throw new RuntimeException('PI_DOC_CATALOGUE_FOOTNOTE_HOLD');
+                    }elseif(($note['state']??null)!=='UNRESOLVED_REFERENCE'||isset($note['text'])||isset($note['locator']))
+                        throw new RuntimeException('PI_DOC_CATALOGUE_FOOTNOTE_HOLD');
+                }
+                $coverage['footnote_review']=$review;
+            }
 
         }elseif($schema==='PI_DELIMITED_EVIDENCE_INVENTORY_V1'){
             $format=$inventory['format']??null;$widths=$inventory['row_widths']??null;
