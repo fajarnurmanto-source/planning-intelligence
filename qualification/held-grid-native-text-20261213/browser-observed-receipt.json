@@ -1,0 +1,47 @@
+{
+  "source_commit": "5ebe20376113da88daac504a60ea90f8f32e004b",
+  "run_id": 49100403424,
+  "job_id": 151036959328,
+  "conclusion": "success",
+  "observations": {
+    "PI_NATIVE_TRACE_ARCHIVE_BROWSER": {
+      "state": "PASS",
+      "archive": "9E6DA965A49D5391050D1038B80EF982BB60FF6794C79B7C1458AE58D06B6DDE",
+      "page": 112,
+      "checks": {
+        "records": 2,
+        "glyphs": 291,
+        "state": "TRACE_SCOPE_VERIFIED_REVIEW_REQUIRED"
+      },
+      "delta": {
+        "a": 2,
+        "g": 1,
+        "n": 2,
+        "y": 1
+      },
+      "unheld_page_refused": true,
+      "replacement_authorized": false
+    },
+    "PI_INDEPENDENT_ARCHIVE_BROWSER": {
+      "state": "PASS",
+      "views": [
+        "planning",
+        "fiscal",
+        "regulatory",
+        "control",
+        "evaluation",
+        "superior"
+      ],
+      "job_link": true,
+      "next_previous": true,
+      "mobile": true,
+      "table_hold": 112
+    }
+  },
+  "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+  "physical_page": 112,
+  "replacement_authorized": false,
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "owner_deployment": "NOT_OBSERVED"
+}
