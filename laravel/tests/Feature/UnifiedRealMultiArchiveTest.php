@@ -123,6 +123,10 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame('27',$review['value']['raw']);
                 self::assertSame('Kelompok',$review['value']['unit']);
                 self::assertSame(8,$review['value']['indicator']['column']);
+                self::assertSame('CONTIGUOUS_CHAIN_HEADER_REFERENCE_REVIEW_REQUIRED',$review['header_lineage']['state']);
+                self::assertSame(range(50,58),$review['header_lineage']['observed_pages']);
+                self::assertFalse($review['header_lineage']['header_inherited_as_fact']);
+                self::assertSame('NOT_ESTABLISHED',$review['header_lineage']['semantic_binding']);
                 self::assertSame(0,$review['numeric_admission']);
                 self::assertSame('DENIED',$review['production_admission']);
                 if($review['code']!==null){
@@ -197,6 +201,13 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame(0,$c['split_discovery']['unresolved']);
                 self::assertGreaterThan(0,$c['split_discovery']['rows_examined']);
                 self::assertSame($explicit['comparison'],$c['comparison']);
+                self::assertSame($review['header_lineage'],$c['comparison_header_lineage']);
+                self::assertSame('LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED',$c['identity_review']['state']);
+                self::assertSame(['code_literal_equal'=>true,'indicator_label_equal'=>true,'unit_literal_equal'=>true,'year_equal'=>true,'role'=>'TARGET','independent_originals'=>true],$c['identity_review']['literal_dimensions']);
+                self::assertCount(4,$c['identity_review']['missing_semantic_evidence']);
+                self::assertSame('BLOCKED',$c['identity_review']['numeric_comparison']);
+                echo 'PI_REAL_LITERAL_IDENTITY_REVIEW='.json_encode($c['identity_review'],JSON_UNESCAPED_UNICODE).PHP_EOL;
+                echo 'PI_REAL_HEADER_LINEAGE='.json_encode($c['comparison_header_lineage'],JSON_UNESCAPED_UNICODE).PHP_EOL;
                 echo 'PI_REAL_AUTO_SPLIT_DISCOVERY='.json_encode($c['split_discovery'],JSON_UNESCAPED_UNICODE).PHP_EOL;
             }
             self::assertSame($left,$c['source_archive']);self::assertSame($right,$c['comparison_archive']);
