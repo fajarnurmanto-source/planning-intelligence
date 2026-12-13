@@ -24,6 +24,8 @@ on:
       - 'laravel/tests/Unit/DocumentEvidenceCatalogueTest.php'
       - 'laravel/tests/Unit/MultilineFiscalTableReconstructorTest.php'
       - 'laravel/tests/Unit/FiscalRecordReconstructionTest.php'
+      - 'laravel/app/Services/Pi/Development/DocumentStructureProfile.php'
+      - 'laravel/tests/Unit/DocumentStructureProfileTest.php'
 permissions:
   contents: read
 jobs:
@@ -68,4 +70,4 @@ jobs:
           php -l app/Services/Pi/Development/DocumentEvidenceReplay.php
           php -l app/Services/Pi/Development/NativeGridCandidateContract.php
           node --check public/document-evidence-archive.js
-          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest|NativeGridCandidateContractTest|PiAffairsNomenclatureTest|OfficeDocumentEvidenceTest|DocumentEvidenceCatalogueTest|MultilineFiscalTableReconstructorTest|FiscalRecordReconstructionTest'
+          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest|NativeGridCandidateContractTest|PiAffairsNomenclatureTest|OfficeDocumentEvidenceTest|DocumentEvidenceCatalogueTest|MultilineFiscalTableReconstructorTest|FiscalRecordReconstructionTest|DocumentStructureProfileTest'
