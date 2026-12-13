@@ -43,6 +43,70 @@ final class NativeGridCandidateContract
         }
     }
 
+    /** Bind read-only trace records to previously validated candidate cells.
+     * Text draw operations are observations, not authoritative replacement. */
+    public static function validateTrace(array $trace,array $candidate):array
+    {
+        self::require(($trace['schema']??null)==='PI_NATIVE_GRID_TRACE_REVIEW_V1'
+            &&($trace['source_sha256']??null)===$candidate['source_sha256']
+            &&($trace['physical_page']??null)===$candidate['physical_page']
+            &&($trace['engine_version']??null)===$candidate['engine_version']
+            &&($trace['replacement_authorized']??null)===false
+            &&($trace['numeric_admission']??null)===0
+            &&($trace['production_admission']??null)==='DENIED'
+            &&is_array($trace['records']??null)&&array_is_list($trace['records'])
+            &&count($trace['records'])<=1280);
+        $expected=[];
+        foreach($candidate['tables'] as $table){
+            $flags=[];
+            foreach($table['warnings'] as $warning)
+                if($warning['reason']==='WORD_BBOX_CROSSES_CELL')$flags[$warning['word_index']]=true;
+            foreach($table['cells'] as $cell){
+                foreach($cell['words'] as $word){
+                    if(!isset($flags[$word['source_word_index']]))continue;
+                    $key=$table['locator'].':'.($cell['r']+1).':'.($cell['c']+1);
+                    $expected[$key]=$cell;break;
+                }
+            }
+        }
+        $seen=[];$glyphCount=0;
+        foreach($trace['records'] as $record){
+            self::require(is_array($record)&&is_string($record['table_locator']??null)
+                &&is_int($record['row']??null)&&is_int($record['column']??null));
+            $key=$record['table_locator'].':'.$record['row'].':'.$record['column'];
+            self::require(isset($expected[$key])&&!isset($seen[$key]));
+            $cell=$expected[$key];$box=self::rect($record['bbox']??null);
+            self::require($box===$cell['bbox']
+                &&($record['source_word_indices']??null)===array_column($cell['words'],'source_word_index')
+                &&($record['state']??null)==='SUPPLEMENTAL_TRACE_REVIEW_REQUIRED'
+                &&is_array($record['trace_glyphs']??null)&&array_is_list($record['trace_glyphs'])
+                &&is_int($record['ambiguous_glyphs_in_table_focus']??null)&&$record['ambiguous_glyphs_in_table_focus']>=0
+                &&$record['ambiguous_glyphs_in_table_focus']<=100000);
+            $glyphCount+=count($record['trace_glyphs']);
+            self::require($glyphCount<=100000);
+            $boundary=0;$positions=[];
+            foreach($record['trace_glyphs'] as $glyph){
+                self::require(is_array($glyph)&&is_string($glyph['text']??null)
+                    &&preg_match('/\A.\z/usD',$glyph['text'])===1
+                    &&is_int($glyph['seqno']??null)&&$glyph['seqno']>=0
+                    &&is_int($glyph['span_position']??null)&&$glyph['span_position']>=0);
+                $gb=self::rect($glyph['bbox']??null);
+                $mx=($gb[0]+$gb[2])/2;$my=($gb[1]+$gb[3])/2;
+                self::require($mx>=$box[0]&&$mx<$box[2]&&$my>=$box[1]&&$my<$box[3]);
+                if(!self::contains($box,$gb))$boundary++;
+            }
+            self::require(($record['boundary_glyph_count']??null)===$boundary);
+            foreach(['trace_only_characters','original_only_characters'] as $field){
+                self::require(is_array($record[$field]??null)&&count($record[$field])<=100000);
+                foreach($record[$field] as $char=>$count)
+                    self::require(preg_match('/\A.\z/usD',(string)$char)===1&&is_int($count)&&$count>0&&$count<=100000);
+            }
+            $seen[$key]=true;
+        }
+        self::require(count($seen)===count($expected));
+        return ['records'=>count($seen),'glyphs'=>$glyphCount,'state'=>'TRACE_SCOPE_VERIFIED_REVIEW_REQUIRED'];
+    }
+
     public static function validate(array $table,int $page,int $index):array
     {
         $rows=$table['rows']??null;$cols=$table['columns']??null;
