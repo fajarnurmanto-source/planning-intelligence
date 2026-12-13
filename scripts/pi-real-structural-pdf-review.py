@@ -21,7 +21,9 @@ money=re.compile(r'-?\d{1,3}(?:\.\d{3})*,\d{2}\Z')
 total=re.compile(r'(?:jumlah|subtotal|total)(?:\s+[\w ()./-]{1,120})?\Z',re.I)
 def cents(x):return int(Decimal(x.replace('.','').replace(',','.'))*100)
 def selected_subtotals(path,pin,doc,pdf,pages):
-    examined=0;matches=[];holds=[]
+    examined=0;matches=[];holds=[];reason_counts={}
+    def rejected(reason):reason_counts[reason]=reason_counts.get(reason,0)+1
+    def finish():return matches,holds,examined,reason_counts
     for n in pages:
         if not 1<=n<=len(doc):continue
         fp=doc[n-1];pp=pdf.pages[n-1]
@@ -29,19 +31,19 @@ def selected_subtotals(path,pin,doc,pdf,pages):
         fts=fp.find_tables().tables
         pts=pp.find_tables()
         for table in fts:
-            if examined>=24:return matches,holds,examined
+            if examined>=24:return finish()
             examined+=1
             ref=[p for p in pts if max(abs(a-b) for a,b in zip(p.bbox,table.bbox))<=2]
-            if len(ref)!=1:continue
+            if len(ref)!=1:rejected('REFERENCE_TABLE_GEOMETRY');continue
             native=rows(table.extract());independent=rows(ref[0].extract())
-            if not native or len(native)!=len(independent) or len(native)>200 or len(native[0])>100:continue
-            if len({len(r) for r in native+independent})!=1:continue
+            if not native or len(native)!=len(independent) or len(native)>200 or len(native[0])>100:rejected('TABLE_SHAPE');continue
+            if len({len(r) for r in native+independent})!=1:rejected('ROW_WIDTH');continue
             # Qualify only the selected amount and label anchors. Merges
             # elsewhere in a table do not invalidate a local row interval.
             # Derive spans from actual cell geometry on both parsers.
             xs=sorted({round(x,2) for c in table.cells for x in (c[0],c[2])})
             ys=sorted({round(y,2) for c in table.cells for y in (c[1],c[3])})
-            if len(xs)!=len(native[0])+1 or len(ys)!=len(native)+1:continue
+            if len(xs)!=len(native[0])+1 or len(ys)!=len(native)+1:rejected('GRID_EDGE_COUNT');continue
             anchors=[];valid=True
             for i,row in enumerate(table.rows):
                 for j,c in enumerate(row.cells):
@@ -53,29 +55,31 @@ def selected_subtotals(path,pin,doc,pdf,pages):
                     rs=ys.index(y1)-i;cs=xs.index(x1)-j
                     if rs<1 or cs<1:valid=False;continue
                     anchors.append({'r':i,'c':j,'rs':rs,'cs':cs,'text':native[i][j]})
-            if not valid:continue
+            if not valid:rejected('GRID_ANCHOR');continue
             amap={(a['r'],a['c']):a for a in anchors}
 
+            literal_totals=0
             for ri in range(2,len(native)):
                 for col in range(1,len(native[ri])):
                     label=next((x for x in reversed(native[ri][:col]) if x),'')
                     if not total.fullmatch(label) or not money.fullmatch(native[ri][col]):continue
+                    literal_totals+=1
                     start=ri
                     while start>0 and ri-start<20:
                         prev=native[start-1];pl=next((x for x in reversed(prev[:col]) if x),'')
                         if not pl or total.fullmatch(pl) or not money.fullmatch(prev[col]):break
                         start-=1
-                    if ri-start<2:continue
+                    if ri-start<2:rejected('COMPONENT_INTERVAL');continue
                     # Require exact selected row labels/amounts and their physical
                     # cell rectangles, not unrelated prose elsewhere in the table.
-                    if any(native[j][:col+1]!=independent[j][:col+1] for j in range(start,ri+1)):continue
+                    if any(native[j][:col+1]!=independent[j][:col+1] for j in range(start,ri+1)):rejected('PREFIX_LITERAL_PARITY');continue
                     required=[(j,k) for j in range(start,ri+1) for k in range(col+1) if native[j][k]]
                     if any((j,k) not in amap or amap[j,k]['rs']!=1 or
                            (k==col and amap[j,k]['cs']!=1) or
                            (k<col and k+amap[j,k]['cs']>col) or
                            table.rows[j].cells[k] is None or ref[0].rows[j].cells[k] is None or
                            max(abs(a-b) for a,b in zip(table.rows[j].cells[k],ref[0].rows[j].cells[k]))>2
-                           for j,k in required):continue
+                           for j,k in required):rejected('SELECTED_CELL_GEOMETRY');continue
                     expected=cents(independent[ri][col])-sum(cents(r[col]) for r in independent[start:ri])
                     data={'source_sha256':pin,'physical_pages':len(doc),'selected_pages':[n],'engines':{'pymupdf':'1.26.7'},'resource_advisories':[],
                           'pages':[{'page':n,'engine':'pymupdf','blocks':[{'kind':'table','continues_prev':False,'cells':anchors}]}]}
@@ -86,9 +90,10 @@ def selected_subtotals(path,pin,doc,pdf,pages):
                     obs={'page':n,'bbox':list(table.bbox),'first':start+1,'last':ri,'subtotal_row':ri+1,'column':col+1,'component_count':ri-start,'expected_difference_minor_units':expected,'state':result['state'],'parser_literal_scope':'EXACT_SELECTED_DUAL_PARSER_PREFIX_CELLS_AND_GEOMETRY','hierarchy_verified':False}
                     if result['difference_minor_units']==expected and result['numeric_admission']==0 and result['production_admission']=='DENIED':
                         matches.append(obs)
-                        if len(matches)>=3:return matches,holds,examined
-                    else:holds.append(obs)
-    return matches,holds,examined
+                        if len(matches)>=3:return finish()
+                    else:holds.append(obs);rejected(result.get('reason','ENGINE_DIFFERENCE'))
+            if not literal_totals:rejected('NO_LITERAL_TOTAL_WITH_DECIMAL_AMOUNT')
+    return finish()
 def fiscal(path,pin,doc):
     # Page 561 is the pre-existing R103 reviewed physical-page reference.
     p=root/'fiscal-page.txt'
@@ -232,7 +237,7 @@ for name,url,pin,pages in sources:
             for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else []):
                 try:
                     v=fn()
-                    out[label]={'exact_selected_checks':v[0],'holds':v[1],'tables_examined':v[2]} if label=='subtotal' else v
+                    out[label]={'exact_selected_checks':v[0],'holds':v[1],'tables_examined':v[2],'rejection_counts':v[3]} if label=='subtotal' else v
                 except (ValueError,KeyError,IndexError,RuntimeError,subprocess.TimeoutExpired) as e:out[label]={'state':'METHOD_SCOPE_HOLD','reason':str(e)[:160]}
         if sha(p)!=pin:raise ValueError('SOURCE_DRIFT_HOLD')
     except (ValueError,OSError,RuntimeError,subprocess.TimeoutExpired) as e:out['state']='ACQUISITION_OR_SCOPE_HOLD';out['reason']=str(e)[:160]
