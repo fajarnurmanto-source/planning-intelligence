@@ -20,7 +20,7 @@ def rows(t):return [[norm(x) for x in r] for r in t]
 money=re.compile(r'-?\d{1,3}(?:\.\d{3})*,\d{2}\Z')
 total=re.compile(r'(?:jumlah|subtotal|total)(?:\s+[\w ()./-]{1,120})?\Z',re.I)
 def cents(x):return int(Decimal(x.replace('.','').replace(',','.'))*100)
-def selected_subtotals(path,pin,doc,pdf,pages):
+def selected_subtotals(path,pin,doc,pdf,pages,explicit_intervals=None):
     examined=0;matches=[];holds=[];reason_counts={}
     def rejected(reason):reason_counts[reason]=reason_counts.get(reason,0)+1
     def finish():return matches,holds,examined,reason_counts
@@ -65,7 +65,13 @@ def selected_subtotals(path,pin,doc,pdf,pages):
                     if not total.fullmatch(label) or not money.fullmatch(native[ri][col]):continue
                     literal_totals+=1
                     start=ri
-                    while start>0 and ri-start<20:
+                    if explicit_intervals is not None:
+                        spec=explicit_intervals.get(label.casefold())
+                        if spec is None:continue
+                        start=ri-len(spec)
+                        if start<0 or [next((x for x in reversed(native[j][:col]) if x),'').casefold() for j in range(start,ri)]!=spec:
+                            rejected('EXPLICIT_INTERVAL_LABELS');continue
+                    while explicit_intervals is None and start>0 and ri-start<20:
                         prev=native[start-1];pl=next((x for x in reversed(prev[:col]) if x),'')
                         if not pl or total.fullmatch(pl) or not money.fullmatch(prev[col]):break
                         start-=1
@@ -219,6 +225,10 @@ def annex(path,pin,doc):
 # A separate official municipal edition, not a bypass of the BPK refusal.
 # Treat new bytes as a distinct observed source, not the pinned BPK edition.
 sources.append(('APBD-CHANGE3-JDIH','https://jdih.jogjakota.go.id/asset/naskah/2026pw3405012.pdf',None,[561]+list(range(42,65))+list(range(574,598))))
+sources.append(('BANTUL-LRA-2024','https://dkukmpp.bantulkab.go.id/storage/dkukmpp/document/190/LRA-2024.pdf',None,[1]))
+intervals={'jumlah pendapatan asli daerah':['retribusi daerah','lain-lain pad yang sah'],
+           'jumlah belanja operasi':['belanja pegawai','belanja barang dan jasa','belanja hibah'],
+           'jumlah belanja modal':['belanja modal peralatan dan mesin','belanja modal gedung dan bangunan']}
 for name,url,pin,pages in sources:
     p=root/(name+'.pdf')
     out={'source_id':name,'source_sha256_expected':pin,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED'}
@@ -229,12 +239,12 @@ for name,url,pin,pages in sources:
         actual=sha(p);out['source_sha256_observed']=actual
         if pin is not None and actual!=pin:raise ValueError('SOURCE_PIN_HOLD')
         if pin is None:
-            pin=actual;out['pin_basis']='EXACT_BPK_OWNER_BYTE_PIN_MATCH_VIA_OFFICIAL_MUNICIPAL_PUBLICATION' if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else 'DISTINCT_OFFICIAL_MUNICIPAL_OBSERVED_BYTES_NOT_BPK_IDENTITY'
+            pin=actual;out['pin_basis']='DISTINCT_OFFICIAL_LRA_OBSERVED_BYTES' if name=='BANTUL-LRA-2024' else 'EXACT_BPK_OWNER_BYTE_PIN_MATCH_VIA_OFFICIAL_MUNICIPAL_PUBLICATION' if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else 'DISTINCT_OFFICIAL_MUNICIPAL_OBSERVED_BYTES_NOT_BPK_IDENTITY'
         out['state']='PINNED_SOURCE_OBSERVED' if 'pin_basis' not in out or out['pin_basis'].startswith('EXACT_BPK') else 'DISTINCT_OFFICIAL_SOURCE_OBSERVED'
         with fitz.open(p) as d,pdfplumber.open(p) as pdf:
             out['physical_pages']=len(d)
             if name=='APBD-CHANGE3-JDIH' and pin!='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA':pages=list(range(1,min(12,len(d))+1));out['selected_scope']='INDEPENDENT_FIRST_PAGES_NOT_BPK_PAGE_REFERENCE'
-            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else []):
+            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages,intervals if name=='BANTUL-LRA-2024' else None)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else []):
                 try:
                     v=fn()
                     out[label]={'exact_selected_checks':v[0],'holds':v[1],'tables_examined':v[2],'rejection_counts':v[3]} if label=='subtotal' else v
