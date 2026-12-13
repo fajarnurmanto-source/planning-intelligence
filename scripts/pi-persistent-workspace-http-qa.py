@@ -151,7 +151,9 @@ def independent_main():
         for criteria,predicate in filters:
             expected=[x for x in planning if predicate(x)];actual=[];offset=0
             while True:
-                params={"archive":archive,"workspace":"planning","limit":7,"offset":offset,"snapshot_sha256":snapshot,**criteria}
+                # Retain small-page coverage for exact row focus, avoid consuming
+                # the shared 30/minute user budget with broad QA pagination.
+                params={"archive":archive,"workspace":"planning","limit":7 if "planning_locator" in criteria else 100,"offset":offset,"snapshot_sha256":snapshot,**criteria}
                 rr=s.get(url,params=params,timeout=30);rr.raise_for_status();b=rr.json();p=b["pagination"]["targets_and_pagu"]
                 check(p["match_count"]==len(expected) and b["numeric_admission"]==0 and b["semantic_verification"]=="NOT_PERFORMED","FILTER_SCOPE")
                 actual.extend(b["data"]["targets_and_pagu"])

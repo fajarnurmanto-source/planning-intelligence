@@ -197,7 +197,12 @@ try{
     await until(status+"?.textContent.includes('124/124 halaman terindeks')",'PERSISTENT_WORKSPACE_READY')
     async function select(name){
       await evalPage(view+".value="+JSON.stringify(name)+";"+view+".dispatchEvent(new Event('change'))")
-      await until(status+"?.textContent.includes('124/124 halaman terindeks') && "+result+".innerText.includes('halaman 112 perlu ditelaah')",'PERSISTENT_VIEW_'+name)
+      try{
+        await until(status+"?.textContent.includes('124/124 halaman terindeks') && "+result+".dataset.workspace==="+JSON.stringify(name)+" && "+result+".innerText.includes('halaman 112 perlu ditelaah')",'PERSISTENT_VIEW_'+name)
+      }catch(e){
+        console.error('PI_WORKSPACE_BROWSER_DIAGNOSTIC='+JSON.stringify(await evalPage("({selected:"+view+".value,loaded:"+result+".dataset.workspace||null,http:"+result+".dataset.httpStatus||null,status:"+status+".textContent})")));
+        throw e;
+      }
     }
     for(const name of p.views)await select(name)
     await select('planning')

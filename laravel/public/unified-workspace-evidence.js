@@ -38,10 +38,20 @@ document.addEventListener('DOMContentLoaded',()=>{
  syncFilters();
  async function load(reset=true){
   if(reset){offset=0;pinned=null;}
-  const g=++generation;out.replaceChildren();status.textContent='Memuat hasil pembacaan tersimpan…';
+  const g=++generation;delete out.dataset.workspace;delete out.dataset.httpStatus;out.replaceChildren();status.textContent='Memuat hasil pembacaan tersimpan…';
   try{
    const query=persistent?{...(independent?{archive}:{job}),workspace:view.value,offset:String(offset),limit:'50',...(pinned?{snapshot_sha256:pinned}:{}),...filter}:{bundle,workspace:view.value};
    const r=await fetch('/api/document-evidence/workspace?'+new URLSearchParams(query),{credentials:'same-origin',headers:{Accept:'application/json'}});
+   if(g!==generation)return;
+   out.dataset.httpStatus=String(r.status);
+   if(r.status===429){
+    const retry=r.headers.get('Retry-After')||'';
+    const seconds=/^\d{1,3}$/.test(retry)?Number(retry):null;
+    status.textContent='Batas permintaan telaah sementara tercapai.'+(seconds===null?' Coba kembali nanti.':' Coba kembali setelah '+seconds+' detik.');
+    const button=node('button','Coba kembali',out);button.type='button';
+    button.addEventListener('click',()=>void load(false));
+    return;
+   }
    if(!r.ok)throw Error('read');const b=await r.json();if(g!==generation)return;
    if(b.workspace!==view.value||b.numeric_admission!==0||b.production_admission!=='DENIED')throw Error('schema');
    if(persistent){
@@ -110,7 +120,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const a=node('a','Unduh katalog kandidat tersimpan',out);a.href=independent?'/api/document-evidence/'+archive+'/result':'/api/document-evidence/pdf-jobs/'+job+'/segmented-catalogue?download=1';
     if(independent){const original=node('a','Buka PDF asli',out);original.href='/api/document-evidence/'+archive+'/original';}
    }else{const a=node('a','Buka PDF asli',out);a.href='/api/document-evidence/'+bundle+'/original';a.target='_blank';a.rel='noopener';}
-  }catch{if(g===generation){out.replaceChildren();status.textContent=persistent?'Indeks belum lengkap, snapshot berubah, atau pemeriksaan integritas gagal. Muat checkpoint terbaru setelah indeks siap.':'Bukti dokumen belum tersedia. Periksa sesi atau arsip yang dipilih.';if(persistent){const retry=node('button','Muat checkpoint terbaru',out);retry.type='button';retry.addEventListener('click',()=>void load(true));}}}
+   out.dataset.workspace=b.workspace;
+  }catch{if(g===generation){delete out.dataset.workspace;out.replaceChildren();status.textContent=persistent?'Indeks belum lengkap, snapshot berubah, atau pemeriksaan integritas gagal. Muat checkpoint terbaru setelah indeks siap.':'Bukti dokumen belum tersedia. Periksa sesi atau arsip yang dipilih.';if(persistent){const retry=node('button','Muat checkpoint terbaru',out);retry.type='button';retry.addEventListener('click',()=>void load(true));}}}
  }
  view.addEventListener('change',()=>{filter={};clearInputs();focusStatus.textContent='';syncFilters();void load(true);});void load();
 });
