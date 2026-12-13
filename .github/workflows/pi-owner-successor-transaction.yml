@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/pi-owner-successor-transaction.yml'
       - 'scripts/pi-document-owner-cutover.py'
+      - 'scripts/pi-document-package-parity-readonly.py'
+      - 'docs/acceptance/pi-document-intelligence-integrated-closure-v1.json'
 permissions:
   contents: read
 jobs:
@@ -26,6 +28,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Exact owner receipt reconstruction and protected transaction rollback
+      - name: Exact consolidated successor protected transaction rollback
         run: |
-          python scripts/pi-document-owner-cutover.py --expected-head "$GITHUB_SHA" --owner-successor --self-test
+          python scripts/pi-document-owner-cutover.py --expected-head "$GITHUB_SHA" --consolidated-successor --self-test
