@@ -1,0 +1,33 @@
+{
+  "schema": "PI_REAL_AUTO_DISCOVERY_OBSERVED_RECEIPT_V1",
+  "run_id": 49091776519,
+  "job_id": 151009699128,
+  "conclusion": "success",
+  "observations": {
+    "PI_REAL_AUTO_SPLIT_DISCOVERY": {
+      "state": "UNIQUE_SELECTED_INTERVAL_LITERAL_CANDIDATE",
+      "locator": "pdf#page=58/block=1/row=9",
+      "rows_examined": 96,
+      "matches": 1,
+      "unresolved": 0,
+      "scope": "COMPLETE_CONTIGUOUS_SELECTED_INTERVAL_ONLY",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "PI_REAL_MULTI_ARCHIVE_REVIEW": {
+      "state": "DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED",
+      "archives": [
+        "64ED9A086D823AA02418C6B9812620E5D68E4F74338764ABCB76ED903BAEC022",
+        "8A416D1841AD58777DA1EB84BF4577EF73BFEDA85E57C25922462198D38B2F4A"
+      ],
+      "source_raw": "45",
+      "comparison_raw": "27",
+      "complete_document_scope": false,
+      "semantic_identity": "NOT_ESTABLISHED",
+      "numeric_admission": 0,
+      "positive_pair_qualified": true
+    }
+  },
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
