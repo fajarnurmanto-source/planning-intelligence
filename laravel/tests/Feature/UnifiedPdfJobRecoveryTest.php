@@ -803,6 +803,44 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }
     }
 
+    public function test_archived_subtotal_review_is_explicit_pinned_read_only_and_tenant_scoped():void
+    {
+        [$root,$source,$sha]=$this->fixture(1);$jobs=new UnifiedPdfJob;
+        $flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_PERSISTENT_CATALOGUE=true');$reserve=static function(int $bytes):void{};
+            $id=$jobs->start($root,$source,'QA-SUBTOTAL',$sha,1,$reserve)['job_id'];
+            $cells=[];
+            foreach([['Barang A','1.234,56'],['Barang B','10,44'],['Jumlah','1.245,00']] as $i=>$row)
+                foreach($row as $j=>$text)$cells[]=['r'=>$i,'c'=>$j,'rs'=>1,'cs'=>1,'text'=>$text];
+            file_put_contents($root.'/.pdf-job-'.$id.'/batch-1.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                'source_sha256'=>$sha,'physical_pages'=>1,'selected_pages'=>[1],
+                'pages'=>[['page'=>1,'engine'=>'mineru','blocks'=>[['kind'=>'table','bbox'=>[0,0,1,1],
+                    'coordinate_space'=>'NORMALIZED_PAGE','continues_prev'=>false,'cells'=>$cells]]]],
+                'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            $jobs->advancePersistentCatalogue($root,$id,$reserve);$jobs->publishSegmentedCandidate($root,$id,$reserve);
+            $archive=$jobs->publishIndependentArchive($root,$id,$reserve)['archive_id'];
+            $before=$jobs->independentReceipt($root,$archive,true);
+            config(['pi.document_evidence.enabled'=>true]);
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
+            $workspace=$this->getJson('/api/document-evidence/workspace?archive='.$archive.'&workspace=fiscal')->assertOk()->json();
+            $query=['snapshot_sha256'=>$workspace['snapshot_sha256'],'table'=>'pdf#page=1/block=1','first'=>1,'last'=>2,'column'=>2];
+            $url='/api/document-evidence/'.$archive.'/subtotal-review?';
+            $this->getJson($url.http_build_query($query))->assertOk()->assertJsonPath('schema','PI_ARCHIVED_SUBTOTAL_REVIEW_V1')
+                ->assertJsonPath('state','SELECTED_SUBTOTAL_ARITHMETIC_MATCH_REVIEW_REQUIRED')
+                ->assertJsonPath('computed_minor_units_decimal_string','124500')->assertJsonPath('difference_minor_units_decimal_string','0')
+                ->assertJsonPath('hierarchy_complete','NOT_ESTABLISHED')->assertJsonPath('numeric_admission',0)->assertJsonPath('production_admission','DENIED');
+            $this->getJson($url.http_build_query(array_replace($query,['snapshot_sha256'=>str_repeat('0',64)])))->assertStatus(409);
+            $this->getJson($url.http_build_query(array_replace($query,['table'=>'pdf#page=2/block=1'])))->assertStatus(409);
+            $this->getJson($url.http_build_query(array_replace($query,['last'=>201])))->assertUnprocessable();
+            self::assertSame($before,$jobs->independentReceipt($root,$archive,true));
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
+            $this->getJson($url.http_build_query($query))->assertForbidden();
+            $this->actingAs(User::factory()->create(['tenant_id'=>'QA-OTHER','role'=>'institution_admin']));
+            $this->getJson($url.http_build_query($query))->assertForbidden();
+        }finally{$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
+    }
+
     public function test_two_independent_archives_compare_only_unique_pinned_target_literals():void
     {
         [$root,$source,$sha]=$this->fixture(1);$jobs=new UnifiedPdfJob;
