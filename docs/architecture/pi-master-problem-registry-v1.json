@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Verify corrected T09 cross-platform regression and actual two-archive M04/header-lineage qualification. Eight M03 source slices implemented; borderless actual independent match not observed; remaining real-source representative qualification and opt-in product integration, not repeated owner archive ingestion. Retain M03/M04 PARTIAL and 3/15 CLOSED.",
+  "active_priority": "Corrected cross-platform regression and actual nine-page contiguous header lineage plus two-archive literal review PASS. Remaining: independent real positive borderless, split amount/code, nested/footnote, untitled annex and subtotal scope; opt-in product integration where needed. M04 unresolved semantic dimensions and owner cross-document acceptance. No repeat local ingestion; M03/M04 PARTIAL, 3/15 CLOSED.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -4759,19 +4759,61 @@
         "corrected_runs": [
           49109444670,
           49109444690
-        ]
+        ],
+        "corrected_state": "PASS",
+        "actual": {
+          "run": 49109216418,
+          "job": 151064869388,
+          "pages": [
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58
+          ],
+          "header": "pdf#page=50/block=1/row=3",
+          "target": "pdf#page=58/block=1/row=9",
+          "header_inherited_as_fact": false
+        }
       },
       "m04": {
         "implementation": "21bd7b73a5d8a7e08037909ef3f59b5b181d90a7",
         "ui": "9b85605516aeb726bbce850371ef1ce06cfbc9b5",
         "real_qualification_run": 49109216418,
-        "identity": "NOT_ESTABLISHED"
+        "identity": "NOT_ESTABLISHED",
+        "actual_state": "PASS_SELECTED_LITERAL_PAIR_45_VS_27_NOT_SEMANTIC_IDENTITY",
+        "tests": 1,
+        "assertions": 148,
+        "receipt_commit": "d984cc7dd3c47aa9640c5b142c8a369eb4547e61"
       },
       "owner_runtime": "UNCHANGED",
       "new_dependencies": 0,
       "numeric_admission": 0,
       "production_admission": "DENIED",
-      "milestones_closed": []
+      "milestones_closed": [],
+      "corrected_regression": {
+        "run": 49109444670,
+        "linux": {
+          "tests": 135,
+          "assertions": 1613,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 135,
+          "assertions": 1606,
+          "skipped": 2
+        },
+        "adaptive_run": 49109444690,
+        "adaptive": {
+          "tests": 50,
+          "assertions": 866,
+          "skipped": 1
+        }
+      }
     }
   },
   "security_current": {
