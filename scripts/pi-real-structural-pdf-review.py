@@ -79,7 +79,34 @@ def fiscal(path,pin,doc):
             for a in r.get('split_amount_candidates',[]):
                 raw=a['joined_literal_candidate']
                 amounts.append({'literal_sha256':hashlib.sha256(raw.encode()).hexdigest().upper(),'independent_complete_token':bool(re.search(r'(?<![\d.,])'+re.escape(raw)+r'(?![\d.,])',native))})
-        return {'physical_page':561,'fragment_count':result['fragment_count'],'split_code_candidates':len(codes),'independent_literal_code_hits':sum(x['independent_complete_token'] for x in codes),'split_amount_candidates':len(amounts),'independent_literal_amount_hits':sum(x['independent_complete_token'] for x in amounts),'binding':'NOT_ESTABLISHED_TOKEN_MATCH_NOT_ROW_IDENTITY'}
+        # Both native text streams can split a code. A second, independent
+        # physical cell can corroborate a join without cross-column guessing.
+        # Compare a unique code cell AND three exact amount lexemes on its row.
+        cell_refs={}
+        with pdfplumber.open(path) as independent:
+            pp=independent.pages[560]
+            for ti,t in enumerate(pp.find_tables(),1):
+                if ti>10:break
+                for ri,row in enumerate(t.extract(),1):
+                    for ci,cell in enumerate(row,1):
+                        if not isinstance(cell,str):continue
+                        m=re.fullmatch(r'\s*(\d(?:\.\d+){4}\.\d{3})\s+(\d{2})\s*',cell)
+                        if not m:continue
+                        code=m[1]+m[2]
+                        tokens=[norm(v) for v in row[ci:] if money.fullmatch(norm(v))]
+                        if len(tokens)!=3:continue
+                        cell_refs.setdefault(code,[]).append({'table':ti,'row':ri,'column':ci,'raw_code_parts':[m[1],m[2]],'money_tokens':tokens})
+        joined=[]
+        for r in result['records']:
+            code=r['account_code_candidate']
+            if not code or len(r['code_fragment'].split('.')[-1])!=3:continue
+            matching=[x for x in cell_refs.get(code,[]) if x['money_tokens']==r['money_tokens']]
+            if len(matching)==1 and len(cell_refs[code])==1:
+                x=matching[0]
+                joined.append({'code_sha256':hashlib.sha256(code.encode()).hexdigest().upper(),'physical_page':561,
+                    'independent_table':x['table'],'independent_row':x['row'],'independent_column':x['column'],
+                    'poppler_line':r['line'],'exact_three_amount_lexemes':True,'scope':'SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH'})
+        return {'physical_page':561,'fragment_count':result['fragment_count'],'split_code_candidates':len(codes),'independent_literal_code_hits':sum(x['independent_complete_token'] for x in codes),'split_amount_candidates':len(amounts),'independent_literal_amount_hits':sum(x['independent_complete_token'] for x in amounts),'binding':'NOT_ESTABLISHED_TOKEN_MATCH_NOT_ROW_IDENTITY','independent_split_cell_candidates':sum(map(len,cell_refs.values())),'independent_same_cell_and_row_literal_matches':joined}
     finally:p.unlink(missing_ok=True)
 def annex(path,pin,doc):
     p=root/'annex-prefix.txt';n=min(64,len(doc))
@@ -108,8 +135,8 @@ for name,url,pin,pages in sources:
         actual=sha(p);out['source_sha256_observed']=actual
         if pin is not None and actual!=pin:raise ValueError('SOURCE_PIN_HOLD')
         if pin is None:
-            pin=actual;out['pin_basis']='DISTINCT_OFFICIAL_MUNICIPAL_OBSERVED_BYTES_NOT_BPK_IDENTITY'
-        out['state']='PINNED_SOURCE_OBSERVED' if 'pin_basis' not in out else 'DISTINCT_OFFICIAL_SOURCE_OBSERVED'
+            pin=actual;out['pin_basis']='EXACT_BPK_OWNER_BYTE_PIN_MATCH_VIA_OFFICIAL_MUNICIPAL_PUBLICATION' if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else 'DISTINCT_OFFICIAL_MUNICIPAL_OBSERVED_BYTES_NOT_BPK_IDENTITY'
+        out['state']='PINNED_SOURCE_OBSERVED' if 'pin_basis' not in out or out['pin_basis'].startswith('EXACT_BPK') else 'DISTINCT_OFFICIAL_SOURCE_OBSERVED'
         with fitz.open(p) as d,pdfplumber.open(p) as pdf:
             out['physical_pages']=len(d)
             if name=='APBD-CHANGE3-JDIH' and pin!='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA':pages=list(range(1,min(12,len(d))+1));out['selected_scope']='INDEPENDENT_FIRST_PAGES_NOT_BPK_PAGE_REFERENCE'
