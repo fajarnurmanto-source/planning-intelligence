@@ -91,6 +91,63 @@ final class FiscalRecordReconstruction
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
+    /**
+     * Compare an explicitly selected contiguous component interval against
+     * its immediately following literal subtotal, within one physical table.
+     * Arithmetic equality is not proof of hierarchy or completeness.
+     */
+    public function reviewSubtotal(array $catalogue,string $table,int $first,int $last,int $column):array
+    {
+        (new DocumentEvidenceCatalogue)->search($catalogue,'integrity-check',1);
+        if(!preg_match('/\Apdf#page=[1-9]\d{0,4}\/block=[1-9]\d{0,4}\z/D',$table)
+            ||$first<1||$last<$first||$last-$first>199||$last>9999||$column<2||$column>200)
+            throw new RuntimeException('PI_SUBTOTAL_SCOPE_HOLD');
+        $out=['state'=>'SUBTOTAL_COMPONENT_REVIEW_REQUIRED','source_sha256'=>$catalogue['source_sha256'],
+            'table_locator'=>$table,'selected_component_rows'=>[$first,$last],'column'=>$column,
+            'components'=>[],'subtotal'=>null,'computed_minor_units'=>null,
+            'difference_minor_units'=>null,'coverage'=>'EXPLICIT_SELECTED_INTERVAL_ONLY',
+            'hierarchy_complete'=>'NOT_ESTABLISHED','unit_verified'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $rows=[];
+        foreach($catalogue['records'] as $r){
+            if(($r['metadata']['table_locator']??null)!==$table)continue;
+            $row=$r['metadata']['row']??null;
+            if(!is_int($row)||$row<$first||$row>$last+1)continue;
+            if(isset($rows[$row])||$r['kind']!=='pdf_engine_table_row'||UnifiedPdfEvidence::isHeldCell($catalogue,$r)
+                ||$r['locator']!==$table.'/row='.$row||!is_array($r['metadata']['cells']??null)
+                ||!is_array($r['metadata']['cell_anchors']??null))return $out+['reason'=>'ROW_SCOPE_CONFLICT'];
+            $rows[$row]=$r;
+        }
+        $sum=0;$width=null;
+        for($row=$first;$row<=$last+1;$row++){
+            if(!isset($rows[$row]))return $out+['reason'=>'MISSING_PHYSICAL_ROW'];
+            $r=$rows[$row];$cells=$r['metadata']['cells'];
+            $width??=count($cells);
+            if(count($cells)!==$width||!isset($cells[$column-1])||implode("\t",$cells)!==$r['text'])
+                return $out+['reason'=>'ROW_STRUCTURE_CONFLICT'];
+            // The selected numeric cell must be a literal single-cell anchor,
+            // not a value copied into a merged or continuation position.
+            $anchors=array_values(array_filter($r['metadata']['cell_anchors'],static fn($c)=>
+                ($c['r']??null)===$row-1&&($c['c']??null)===$column-1&&($c['rs']??null)===1&&($c['cs']??null)===1));
+            if(count($anchors)!==1||($anchors[0]['text']??null)!==$cells[$column-1])
+                return $out+['reason'=>'AMOUNT_ANCHOR_HOLD'];
+            $labels=array_values(array_filter(array_slice($cells,0,$column-1),static fn($v)=>trim($v)!==''));
+            $label=$labels?trim((string)end($labels)):'';
+            $total=preg_match('/\A(?:jumlah|subtotal|total)(?:\h+[\p{L}\p{N}][\p{L}\p{N}\h().\/-]{0,120})?\z/iuD',$label)===1;
+            if($label===''||$total!==($row===$last+1))return $out+['reason'=>'EXPLICIT_TOTAL_BOUNDARY_HOLD'];
+            $raw=trim($cells[$column-1]);$value=$this->minorUnits($raw);
+            if($value===null)return $out+['reason'=>'LOCALE_OR_RANGE_HOLD'];
+            $item=['locator'=>$r['locator'],'evidence_id'=>$r['evidence_id'],'label'=>$label,'raw'=>$cells[$column-1],'minor_units'=>$value];
+            if($total){$out['subtotal']=$item;break;}
+            // Each value is limited to 15 digits and there are at most 200
+            // components, keeping exact arithmetic within signed 64-bit.
+            $sum+=$value;$out['components'][]=$item;
+        }
+        $out['computed_minor_units']=$sum;
+        $out['difference_minor_units']=$out['subtotal']['minor_units']-$sum;
+        $out['state']=$out['difference_minor_units']===0?'SELECTED_SUBTOTAL_ARITHMETIC_MATCH_REVIEW_REQUIRED':'SELECTED_SUBTOTAL_ARITHMETIC_DIFFERENCE_REVIEW_REQUIRED';
+        return $out;
+    }
+
     private function minorUnits(string $token): ?int
     {
         if(!preg_match('/\A-?\d{1,3}(?:\.\d{3})*,\d{2}\z/D',$token))return null;
