@@ -8924,6 +8924,105 @@
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
       },
+      "renja_selected_region_comparator_20261213": {
+        "date": "2026-12-13",
+        "state": "PINNED_ARTIFACT_BRIDGE_ACCEPTED_RENJA_REGION_REFERENCE_IMPLEMENTED",
+        "prior_source": "1d54af5e63b9fe14d69441a6d02e4f1221b6ed78",
+        "prior_pass_runs": [
+          49083975683,
+          49083975595,
+          49083975601,
+          49083975644,
+          49083975692,
+          49083975662
+        ],
+        "prior_real_test_source": "39a26c882952ddd2370f07366bf6d62a7ceaa5fc",
+        "prior_real_pass": 49084056183,
+        "prior_real_planning_job": 150985309133,
+        "prior_scope": {
+          "matched_targets": 2,
+          "artifact_pairs": 1,
+          "header_candidate_pairs": 30,
+          "tests": 45,
+          "assertions": 2223,
+          "skipped": 2
+        },
+        "source": "79e575e26cf8dd055980ad19a602dc70507a4073",
+        "qa_source": "c64af8e4968d4e11c381855712f9c90dc6b31de5",
+        "renja_reference": {
+          "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+          "physical_pages": 82,
+          "header_page": 50,
+          "value_page": 58,
+          "code": "2.11.11.2.01.0004",
+          "year": 2026,
+          "column": 8,
+          "raw": "27",
+          "unit": "Kelompok",
+          "qualification_run": 47605449949,
+          "qualification_job": 145942891128,
+          "expected_regions": 9,
+          "exact_regions": 9,
+          "overall_historical_run": "FAILURE_DUE_TO_RENSTRA_ASPECT_HOLD_NOT_RENJA_REGION_SUBSCOPE",
+          "receipt": "qualification/dlh-planning-20261206/coordinate-hosted-observation.json",
+          "header_continuation": "MANUALLY_REFERENCED_NOT_AUTOMATICALLY_VERIFIED",
+          "archive_replay": "NOT_QUALIFIED",
+          "fresh_download": "NOT_PERFORMED_THIS_CYCLE"
+        },
+        "scope": "Reuse independently frozen region receipts for Renja comparator; distinct from native-raster literal archive qualification. Runtime schema validates code segments, indicator, year/role, column, target/unit, page and boxes, no boundary words and unique word IDs; scopes by observation cutoff and selected period. Existing unverified visual observation remains immutable, regional evidence is additive. No legal or numerical admission. Exact historical receipt parity and real retained bridge tests added; trigger real CI on taxonomy changes.",
+        "observed_runs": [
+          {
+            "sha": "79e575e26cf8dd055980ad19a602dc70507a4073",
+            "runs": [
+              {
+                "id": 49084635026,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49084634998,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49084635043,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49084634994,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49084635002,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "c64af8e4968d4e11c381855712f9c90dc6b31de5",
+            "runs": [
+              {
+                "id": 49084696887,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49084696882,
+                "status": "in_progress",
+                "conclusion": null
+              }
+            ]
+          }
+        ],
+        "next": "Verify exact region and receipt-parity CI; if failed repair. Extend M06 lawful official version source inventory and M08 generic multi-archive identity and comparator discovery; fresh independent Renja header-continuation/native archive acceptance remains open. Measure whole-document throughput and consolidated protected deployment only after gates.",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "owner_deployment": "NOT_PERFORMED",
+        "milestones_closed": []
+      },
       "nomenclature_pinned_artifact_bridge_20261213": {
         "date": "2026-12-13",
         "state": "OBJECT_REAL_REFERENCE_AND_NOMENCLATURE_ACCEPTED_PINNED_ARTIFACT_BRIDGE_IMPLEMENTED",
