@@ -8923,6 +8923,75 @@
         "numeric_admission": 0,
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
+      },
+      "source_row_review": {
+        "date": "2026-12-13",
+        "state": "PLANNING_FOCUS_FULL_REGRESSION_PASS_ROW_LITERAL_REVIEW_IMPLEMENTED",
+        "previous_failure": {
+          "runs": [
+            49073114362,
+            49073026782
+          ],
+          "http_filter": "PASS",
+          "failure": "PI_R95_BROWSER_WAIT_FAILED_PERSISTENT_VIEW_regulatory",
+          "root_cause": "Shared workspace throttle 30/min and additional HTTP test traffic plausible; actual failing HTTP status not logged, not confirmed."
+        },
+        "rate_fix": {
+          "source": "c464a2961e78b7008943f0742519c315387b9e00",
+          "changes": "Preserve existing throttle, explicit 429 Retry-After message and manual retry preserving snapshot and offset; exact view transition diagnostic and bounded isolated QA phase spacing.",
+          "run": 49073536163,
+          "job": 150952307480,
+          "conclusion": "SUCCESS",
+          "evidence": {
+            "pages": 124,
+            "planning": 580,
+            "search_matches": 432,
+            "all_six_views": true,
+            "desktop_mobile": true,
+            "row_focus_reset": true,
+            "original_export_hashes": true,
+            "backup_restore": true,
+            "table_hold_page": 112,
+            "controlled_intake_bytes": 25166267,
+            "configured_limit_bytes": 67108864,
+            "actual_owner_runtime": false
+          }
+        },
+        "row_review": {
+          "source": "736014d49e89f0468f4304c3ab45dc36329d8b8d",
+          "browser_fix": "6e9363189cd92dd64dd17fc7578e72e4c8973620",
+          "scope": "Explicit locator focus exposes pinned engine row cells, row text hash and source reference, exact literal cell/indicator comparisons, explicit code-present vs context review, no budget attribution or semantic certification. Existing candidate and archive bytes unchanged. Response bounded to 200 cells/64KiB row and current page of checks.",
+          "first_ci_failure": {
+            "run": 49073604375,
+            "job": 150952512184,
+            "cause": "Browser assertion counted literal row cells together with candidate table, observed actual10 expected1 distinct locators; corrected selector to target candidate region, separately verify row evidence UI."
+          },
+          "passed_regression_runs": [
+            49073604364,
+            49073604373,
+            49073604381,
+            49073604433,
+            49073604382
+          ],
+          "latest_retained": {
+            "run": 49073746380,
+            "job": 150952956763,
+            "state": "IN_PROGRESS",
+            "completed_steps": "Prepare exact source, incremental worker/index, authenticated prefix workspace HTTP/browser including literal row review, completed-job maintenance/exact repair all SUCCESS",
+            "remaining": "Independent archive HTTP/browser and controlled large intake"
+          },
+          "latest_finalization": {
+            "run": 49073746353,
+            "job": 150952956740,
+            "state": "IN_PROGRESS"
+          }
+        },
+        "owner_archive": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8 unchanged",
+        "owner_deployment": "NOT_PERFORMED",
+        "milestones_closed": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "next": "Observe exact latest CI and fix any failures; explicitly exercise carried-code scope against existing synthetic/real cases, distinguish literal cell matches from original geometry, source-row identity and indicator-pagu relation. Continue M04/M06/M08 evidence-linked hierarchy and comparison; performance benchmark and protected consolidated deployment only after qualification. No repeated owner extraction or payment."
       }
     }
   }
