@@ -22,7 +22,7 @@ def file_sha(path):
 
 def safe_path(p):
     for item in [*reversed(p.parents),p]:
-        if item.exists():
+        if item.exists() or item.is_symlink():
             st=item.lstat()
             require(not item.is_symlink() and not getattr(st,"st_file_attributes",0)&0x400,
                     "REPARSE_HOLD")
@@ -91,7 +91,28 @@ def record(path,data):
     with path.open("x",encoding="utf-8") as f:
         json.dump(data,f,indent=2,sort_keys=True); f.write("\n")
 
-def provision(hosted=False):
+def reusable_release(root):
+    """Only reuse a complete archive matching the independently pinned release."""
+    archive=root/"python-release.tar.gz"
+    safe_path(archive)
+    if archive.is_file() and archive.stat().st_size==ASSET["bytes"] and file_sha(archive)==ASSET["sha256"]:
+        return archive
+    return None
+
+def recovery_source(base,value):
+    root=Path(value).absolute()
+    safe_path(root)
+    root=root.resolve(strict=True)
+    require(root.is_dir() and root.parent==base and re.fullmatch(r"PI_DOCUMENT_ENGINE_20261209_[a-f0-9]{32}",root.name),"RECOVERY_ROOT_SCOPE_HOLD")
+    for sibling in base.glob("PI_DOCUMENT_ENGINE_20261209_*"):
+        if not re.fullmatch(r"PI_DOCUMENT_ENGINE_20261209_[a-f0-9]{32}",sibling.name):continue
+        safe_path(sibling)
+        receipt=sibling/"provision-receipt.json"
+        safe_path(receipt)
+        require(not receipt.exists(),"EXISTING_PROVISION_RECEIPT_REUSE_OR_REVIEW_REQUIRED")
+    return root,reusable_release(root)
+
+def provision(hosted=False,recover=None):
     require(os.name=="nt" and platform.machine().lower() in ("amd64","x86_64"),"WINDOWS_X64_REQUIRED")
     base=BASE
     if hosted:
@@ -103,18 +124,29 @@ def provision(hosted=False):
     require(base.is_dir(),"BASE_NOT_FOUND")
     require(shutil.disk_usage(base).free>=MIN_FREE,"DISK_HEADROOM_HOLD")
     pins=lock_lines()
+    previous,archive=recovery_source(base.resolve(strict=True),recover) if recover else (None,None)
     root=base/("PI_DOCUMENT_ENGINE_20261209_"+uuid.uuid4().hex)
     root.mkdir()
     (root/"cache").mkdir()
     (root/"temp").mkdir()
     print("PI_ENGINE_ROOT="+str(root),flush=True)
     env=child_env(root)
-    download(root/"python-release.tar.gz")
-    extract_archive(root/"python-release.tar.gz",root)
+    asset=root/"python-release.tar.gz"
+    print("PI_ENGINE_PHASE=PYTHON_RELEASE",flush=True)
+    if archive is not None:
+        with archive.open("rb") as source,asset.open("xb") as destination:
+            shutil.copyfileobj(source,destination,1024*1024)
+        require(asset.stat().st_size==ASSET["bytes"] and file_sha(asset)==ASSET["sha256"],"RECOVERY_RELEASE_HASH_HOLD")
+        print("PI_ENGINE_RELEASE=REUSED_EXACT_PIN",flush=True)
+    else:
+        download(asset)
+    print("PI_ENGINE_PHASE=EXTRACT",flush=True)
+    extract_archive(asset,root)
     python=root/"python"/"python.exe"
     require(python.is_file(),"PYTHON_EXECUTABLE_HOLD")
     version=run([python,"-I","-B","-c","import sys;print(sys.version.split()[0])"],root,env,60,True).strip()
     require(version=="3.11.18","PYTHON_VERSION_HOLD")
+    print("PI_ENGINE_PHASE=VENV",flush=True)
     run([python,"-I","-B","-m","venv",root/"venv"],root,env,300)
     v=root/"venv"/"Scripts"/"python.exe"
     require(v.is_file(),"VENV_EXECUTABLE_HOLD")
@@ -123,11 +155,14 @@ def provision(hosted=False):
     pip=[v,"-I","-B","-m","pip","--disable-pip-version-check","--no-input"]
     # Only the source build observed in the qualified run (jieba) is permitted.
     # No package outside the pinned observed list is implicitly installed at runtime.
+    print("PI_ENGINE_PHASE=PYPI_PINNED_INSTALL",flush=True)
     run(pip+["install","--index-url","https://pypi.org/simple",
              "--no-deps","--only-binary=:all:","--no-binary=jieba",
              "--report",root/"pypi-install-report.json","-r",local_lock],root,env)
+    print("PI_ENGINE_PHASE=CPU_PINNED_INSTALL",flush=True)
     run(pip+["install","--index-url","https://download.pytorch.org/whl/cpu",
              "--no-deps","--only-binary=:all:","--report",root/"cpu-install-report.json",*CPU],root,env)
+    print("PI_ENGINE_PHASE=DEPENDENCY_AND_IMPORT_CHECK",flush=True)
     run(pip+["check"],root,env,120)
     probe=r"""
 import json,sys,importlib.metadata as md,fitz,psutil,torch,torchvision
@@ -155,6 +190,8 @@ mineru_entrypoint=(Path(sys.executable).parent/'mineru-kit.exe').is_file())))
              "database_env_archives":"NOT_ACCESSED","model_inference":"NOT_PERFORMED",
              "production_admission":"DENIED","scope":"HOSTED_DISPOSABLE_WINDOWS" if hosted else "OWNER_ISOLATED_CANDIDATE"}
     receipt["python_sha256"]=file_sha(v)
+    if previous is not None:
+        receipt["recovery"]={"preserved_incomplete_root":str(previous),"release_reused":archive is not None,"old_files_mutated":False}
     record(root/"provision-receipt.json",receipt)
     print(json.dumps(receipt,indent=2),flush=True)
 
@@ -252,6 +289,17 @@ def self_test():
             except (RuntimeError,tarfile.FilterError):actual=False
             require(actual==ok,"ARCHIVE_FIXTURE_HOLD")
         require((out/"python/test.txt").read_bytes()==b"x" and not (p/"escape.txt").exists(),"ARCHIVE_FIXTURE_CONTENT_HOLD")
+        base=p/"recovery";base.mkdir()
+        old=base/("PI_DOCUMENT_ENGINE_20261209_"+"a"*32);old.mkdir()
+        preserved=old/"python-release.tar.gz";preserved.write_bytes(b"incomplete")
+        require(recovery_source(base.resolve(),old)==(old.resolve(),None),"RECOVERY_PARTIAL_FIXTURE_HOLD")
+        require(preserved.read_bytes()==b"incomplete","RECOVERY_MUTATION_FIXTURE_HOLD")
+        # A completed sibling must prevent creation of another candidate.
+        sibling=base/("PI_DOCUMENT_ENGINE_20261209_"+"b"*32);sibling.mkdir()
+        (sibling/"provision-receipt.json").write_text("{}",encoding="utf8")
+        try:recovery_source(base.resolve(),old)
+        except RuntimeError as e:require(str(e)=="EXISTING_PROVISION_RECEIPT_REUSE_OR_REVIEW_REQUIRED","RECOVERY_GUARD_FIXTURE_HOLD")
+        else:raise RuntimeError("RECOVERY_COMPLETED_SIBLING_NOT_REJECTED")
         e=child_env(p)
         require(e["PIP_CONFIG_FILE"]==os.devnull and e["CUDA_VISIBLE_DEVICES"]=="","ENV_FIXTURE_HOLD")
         require(all(p in Path(e[name]).parents for name in ("PIP_CACHE_DIR","TEMP","TMP","MINERU_HOME","HF_HOME","TORCH_HOME")),"CACHE_SCOPE_FIXTURE_HOLD")
@@ -264,10 +312,11 @@ def main():
     action.add_argument("--provision",action="store_true")
     action.add_argument("--hosted-provision",action="store_true")
     action.add_argument("--qualify",metavar="ENGINE_ROOT")
+    action.add_argument("--recover",metavar="INCOMPLETE_ENGINE_ROOT")
     a=parser.parse_args()
     if a.self_test:self_test()
     elif a.qualify:qualify(a.qualify)
-    else:provision(hosted=a.hosted_provision)
+    else:provision(hosted=a.hosted_provision,recover=a.recover)
 
 if __name__=="__main__":
     try:main()
