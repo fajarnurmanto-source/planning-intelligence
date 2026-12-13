@@ -1,0 +1,165 @@
+{
+  "source_commit": "01552c2b807b14e694bce4142d85eb144a623d20",
+  "run_id": 49109149353,
+  "job_id": 151064651109,
+  "conclusion": "success",
+  "observation": {
+    "state": "SCOPED_CANDIDATE_QUALIFICATION",
+    "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+    "synthetic_exact_cells": 12,
+    "negative_controls": 2,
+    "attempts": [
+      {
+        "page": 4,
+        "clip": [
+          83.104,
+          78.976,
+          555.0359199999999,
+          399.226
+        ],
+        "reference_rows": 20,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 5,
+        "clip": [
+          83.104,
+          122.78399999999999,
+          555.0848,
+          284.494
+        ],
+        "reference_rows": 8,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 6,
+        "clip": [
+          110.1,
+          205.236,
+          528.8040000000001,
+          867.056
+        ],
+        "reference_rows": 36,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 7,
+        "clip": [
+          110.1,
+          22.686999999999898,
+          528.79344,
+          866.096
+        ],
+        "reference_rows": 45,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 8,
+        "clip": [
+          110.1,
+          56.416000000000054,
+          515.844,
+          851.456
+        ],
+        "reference_rows": 41,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 9,
+        "clip": [
+          120.41999999999999,
+          56.416000000000054,
+          528.7372799999999,
+          866.576
+        ],
+        "reference_rows": 42,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 10,
+        "clip": [
+          119.1,
+          22.686999999999898,
+          528.7372799999999,
+          853.976
+        ],
+        "reference_rows": 40,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 11,
+        "clip": [
+          119.1,
+          56.416000000000054,
+          528.77232,
+          863.696
+        ],
+        "reference_rows": 40,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 12,
+        "clip": [
+          159.66,
+          87.03600000000006,
+          528.7372799999999,
+          804.516
+        ],
+        "reference_rows": 34,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 13,
+        "clip": [
+          117.42,
+          94.44191999999998,
+          528.7982400000001,
+          861.4399999999999
+        ],
+        "reference_rows": 37,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 14,
+        "clip": [
+          137.1,
+          56.416000000000054,
+          210.04144,
+          200.476
+        ],
+        "reference_rows": 8,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      },
+      {
+        "page": 19,
+        "clip": [
+          119.1,
+          56.416000000000054,
+          528.828,
+          723.756
+        ],
+        "reference_rows": 33,
+        "long_rule_edges": 0,
+        "state": "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
+      }
+    ],
+    "actual_scope": "FIRST_20_PAGES_BOUNDED_TEXT_ALIGNMENT_DISCOVERY",
+    "actual_table_semantics": "NOT_ESTABLISHED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "replacement_authorized": false,
+    "actual_exact_candidates": 0
+  },
+  "formal_T02_acceptance": "OPEN_REAL_INDEPENDENT_MATCH_NOT_OBSERVED"
+}
