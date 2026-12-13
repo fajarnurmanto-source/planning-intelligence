@@ -136,6 +136,19 @@ document.addEventListener('DOMContentLoaded',()=>{
        }
       }
      }
+     if(Array.isArray(review.object_checks)){
+      if(review.object_checks.length!==review.checks.length)throw Error('object review count');
+      const objects=node('details',null,section);node('summary','Telaah komponen objek perencanaan',objects);
+      node('p','Kode berjenjang adalah awalan leksikal, bukan keanggotaan nomenklatur yang disahkan. Satuan indikator tidak otomatis berlaku untuk pagu.',objects);
+      const holds={CODE_EVIDENCE_REQUIRED:'bukti kode',INDICATOR_ORIGIN_REQUIRED:'asal indikator',VALUE_ORIGIN_REQUIRED:'asal nilai',HEADER_EVIDENCE_REQUIRED:'bukti header',HEADER_CORRECTION_REVIEW_REQUIRED:'telaah koreksi header',BUDGET_ATTRIBUTION_NOT_VERIFIED:'atribusi pagu',UNIT_EVIDENCE_REQUIRED:'bukti satuan'};
+      for(const o of review.object_checks){
+       if(o.numeric_admission!==0||o.production_admission!=='DENIED'||o.semantic_relation!=='NOT_VERIFIED'||!Array.isArray(o.holds))throw Error('object review');
+       const line=node('p','Kolom '+o.column+' · '+o.code+' · '+o.historical_role+' · '+o.raw,objects);
+       if(o.unit_state==='INDICATOR_SUFFIX_MATCH_CANDIDATE')node('span',' · Satuan literal: '+o.literal_indicator_unit,line);
+       if(o.hierarchy)node('span',' · Awalan program '+o.hierarchy.program_prefix+' / kegiatan '+o.hierarchy.activity_prefix,line);
+       node('span',o.holds.length?' · Perlu telaah: '+o.holds.map(h=>holds[h]??h).join(', '):' · Komponen bukti tersedia; hubungan belum disahkan.',line);
+      }
+     }
      node('p','Pagu tidak otomatis merupakan anggaran indikator tersebut.',section);
      const detail=node('details',null,section);node('summary','Lihat sel baris hasil ekstraksi',detail);
      const table=node('table',null,detail);table.className='pi-table';

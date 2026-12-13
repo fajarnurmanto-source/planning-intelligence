@@ -273,6 +273,52 @@ final class UnifiedPdfPersistentCatalogue
         return $result;
     }
 
+    /** Assemble evidence components without asserting a verified planning
+     * object, hierarchy membership, monetary unit or indicator attribution. */
+    private function planningObjectReview(array $fragment,array $rows,array $review):array
+    {
+        $base=['locator'=>$fragment['locator'],'page'=>$fragment['metadata']['page'],
+            'evidence_id'=>$fragment['evidence_id'],'text_sha256'=>$fragment['text_sha256']];
+        $out=[];
+        foreach($rows as $i=>$r){
+            $check=$review['checks'][$i];$header=$review['header_checks'][$i];$binding=$header['header_binding'];
+            $code=$r['code'];$codeRef=$review['code_lineage']['reference'];
+            $label=$r['indicator'];$literalUnit=null;
+            if($check['indicator_origin']==='ENGINE_ANCHOR_ON_ROW'&&preg_match('/\(([^()]+)\)\s*$/u',$label,$match))
+                $literalUnit=$match[1];
+            $parts=explode('.',$code);$hierarchy=null;
+            if(preg_match('/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D',$code)){
+                $hierarchy=['program_prefix'=>implode('.',array_slice($parts,0,3)),
+                    'activity_prefix'=>implode('.',array_slice($parts,0,5)),
+                    'subactivity_code'=>$code,'state'=>'LEXICAL_PREFIX_NOT_VERIFIED_MEMBERSHIP'];
+            }
+            $holds=[];
+            if($codeRef===null||$hierarchy===null)$holds[]='CODE_EVIDENCE_REQUIRED';
+            if($check['indicator_origin']!=='ENGINE_ANCHOR_ON_ROW')$holds[]='INDICATOR_ORIGIN_REQUIRED';
+            if($check['value_origin']!=='ENGINE_ANCHOR_ON_ROW')$holds[]='VALUE_ORIGIN_REQUIRED';
+            if($binding['state']==='HEADER_BINDING_REVIEW_REQUIRED')$holds[]='HEADER_EVIDENCE_REQUIRED';
+            if($binding['state']==='HEADER_CORRECTION_CANDIDATE')$holds[]='HEADER_CORRECTION_REVIEW_REQUIRED';
+            $unitState='UNIT_REVIEW_REQUIRED';$unitRef=null;
+            if($binding['role']==='TARGET'&&$literalUnit!==null&&$literalUnit===$r['unit']){
+                $unitState='INDICATOR_SUFFIX_MATCH_CANDIDATE';$unitRef=$base+['column'=>2,'literal'=>$literalUnit];
+            }elseif($binding['role']==='PAGU'){
+                $unitState='MONETARY_UNIT_NOT_ESTABLISHED';
+                $holds[]='BUDGET_ATTRIBUTION_NOT_VERIFIED';
+            }
+            if($unitRef===null)$holds[]='UNIT_EVIDENCE_REQUIRED';
+            $out[]=['column'=>$r['column'],'state'=>$holds?'OBJECT_COMPONENT_REVIEW_REQUIRED':'OBJECT_COMPONENT_CANDIDATE',
+                'code'=>$code,'code_reference'=>$codeRef,'hierarchy'=>$hierarchy,'indicator'=>$label,
+                'indicator_reference'=>$check['indicator_origin']==='ENGINE_ANCHOR_ON_ROW'?$base+['column'=>2]:null,
+                'literal_indicator_unit'=>$literalUnit,'historical_unit'=>$r['unit'],'unit_state'=>$unitState,'unit_reference'=>$unitRef,
+                'historical_year'=>$r['year'],'historical_role'=>$r['role'],'header_binding'=>$binding,
+                'year_reference'=>$header['year_reference'],'role_reference'=>$header['role_reference'],
+                'raw'=>$r['raw'],'value_reference'=>$check['value_origin']==='ENGINE_ANCHOR_ON_ROW'?$base+['column'=>$r['column']]:null,
+                'holds'=>$holds,'semantic_relation'=>'NOT_VERIFIED','cross_document_identity'=>'NOT_ESTABLISHED',
+                'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        }
+        return $out;
+    }
+
     /** Caller holds existing per-job worker lock and tenant capacity lock.
      * At most one missing segment is derived and atomically published. */
     public function advance(string $root,string $job,array $snapshot,callable $derive,callable $reserve):array
@@ -522,6 +568,7 @@ final class UnifiedPdfPersistentCatalogue
         if($review!==null&&$review['state']==='LITERAL_ROW_REVIEW_ONLY'){
             $review['code_lineage']=$this->codeLineage($focusedFragment,$records,$review['checks'],$snapshot,$dir,$lineageSegments);
             $review['header_checks']=$this->planningHeaderReview($focusedFragment,$records,$snapshot,$dir,$lineageSegments);
+            $review['object_checks']=$this->planningObjectReview($focusedFragment,$records,$review);
         }
         return ['schema'=>'PI_PERSISTENT_DOMAIN_CANDIDATES_V1','job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
             'snapshot_sha256'=>strtoupper(hash('sha256',$this->encode($snapshot))),

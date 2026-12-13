@@ -318,6 +318,21 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                     self::assertSame(['state'=>'CONSISTENT_HEADER_PAIR_CANDIDATE','year'=>2027,'role'=>$header['role']],$header['header_binding']);
                     self::assertSame('NOT_VERIFIED',$header['semantic_relation']);
                 }
+                $objects=array_column($review['object_checks'],null,'historical_role');
+                self::assertSame('OBJECT_COMPONENT_CANDIDATE',$objects['TARGET']['state']);
+                self::assertSame('Dokumen',$objects['TARGET']['literal_indicator_unit']);
+                self::assertSame('INDICATOR_SUFFIX_MATCH_CANDIDATE',$objects['TARGET']['unit_state']);
+                self::assertSame('2.11.11',$objects['TARGET']['hierarchy']['program_prefix']);
+                self::assertSame('2.11.11.2.01',$objects['TARGET']['hierarchy']['activity_prefix']);
+                self::assertSame('LEXICAL_PREFIX_NOT_VERIFIED_MEMBERSHIP',$objects['TARGET']['hierarchy']['state']);
+                self::assertSame($loc,$objects['TARGET']['unit_reference']['locator']);
+                self::assertSame($domain['planning'][0]['locator'],$objects['TARGET']['code_reference']['locator']);
+                self::assertSame('OBJECT_COMPONENT_REVIEW_REQUIRED',$objects['PAGU']['state']);
+                self::assertSame('MONETARY_UNIT_NOT_ESTABLISHED',$objects['PAGU']['unit_state']);
+                self::assertNull($objects['PAGU']['unit_reference']);
+                self::assertContains('BUDGET_ATTRIBUTION_NOT_VERIFIED',$objects['PAGU']['holds']);
+                self::assertSame('NOT_ESTABLISHED',$objects['TARGET']['cross_document_identity']);
+                self::assertSame(0,$objects['TARGET']['numeric_admission']);
                 foreach($review['checks'] as $check){
                     self::assertSame($origin,$check['code_origin']);
                     self::assertSame('ENGINE_ANCHOR_ON_ROW',$check['indicator_origin']);
@@ -389,6 +404,11 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 self::assertFalse($headers['PAGU']['selected_year_reference']['header_like']);
                 self::assertSame(['state'=>'HEADER_CORRECTION_CANDIDATE','year'=>2027,'role'=>'PAGU'],$headers['PAGU']['header_binding']);
                 self::assertSame(['state'=>'HEADER_BINDING_REVIEW_REQUIRED','year'=>null,'role'=>null],$headers['TARGET']['header_binding']);
+                $objects=array_column($response['object_checks'],null,'historical_role');
+                self::assertContains('HEADER_CORRECTION_REVIEW_REQUIRED',$objects['PAGU']['holds']);
+                self::assertContains('HEADER_EVIDENCE_REQUIRED',$objects['TARGET']['holds']);
+                self::assertSame('OBJECT_COMPONENT_REVIEW_REQUIRED',$objects['TARGET']['state']);
+                self::assertSame('NOT_VERIFIED',$objects['PAGU']['semantic_relation']);
                 foreach($response['checks'] as $check){
                     self::assertSame('CODE_LITERAL_ON_ROW',$check['code_state']);
                     self::assertSame($origin,$check['code_origin']);
