@@ -70,4 +70,28 @@ final class UnifiedPdfBoundaryTest extends TestCase
         self::assertSame(['COLUMN_POSITION_CANDIDATE'=>4,'COLUMN_HOLD'=>3],$r['mapping']['token_counts']);
     }
 
+
+    public function test_same_width_explicit_year_role_transition_withholds_only_conflicting_continuation():void
+    {
+        $page=function(int $n,int $year,bool $flag,bool $swapped=false):array{
+            $p=$this->page($n,3,$flag);$cells=[];
+            foreach([['Indikator',(string)$year,(string)$year],['', $swapped?'Pagu':'Target',$swapped?'Target':'Pagu']] as $r=>$row)
+                foreach($row as $c=>$v)$cells[]=['r'=>$r,'c'=>$c,'rs'=>1,'cs'=>1,'text'=>$v];
+            $p['blocks'][0]['cells']=$cells;return $p;
+        };
+        $job=new UnifiedPdfJob;$prior=$page(8,2026,true);$overlap=$page(8,2026,false);
+        $notes=[];$same=$page(9,2026,true);
+        self::assertSame($same,$job->reconcileBoundary($prior,$overlap,$same,$notes));
+        self::assertSame([],$notes);
+        foreach([$page(9,2027,true),$page(9,2026,true,true)] as $next){
+            $notes=[];$result=$job->reconcileBoundary($prior,$overlap,$next,$notes);
+            self::assertFalse($result['blocks'][0]['continues_prev']);
+            self::assertSame($next['blocks'][0]['cells'],$result['blocks'][0]['cells']);
+            self::assertSame(['BATCH_BOUNDARY_EXPLICIT_HEADER_CONFLICT'],$notes);
+        }
+        $notes=[];$missing=$this->page(9,3,true);
+        self::assertSame($missing,$job->reconcileBoundary($prior,$overlap,$missing,$notes));
+        self::assertSame([],$notes);
+    }
+
 }
