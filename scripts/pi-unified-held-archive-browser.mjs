@@ -205,6 +205,20 @@ try{
       }
     }
     for(const name of p.views)await select(name)
+    if(independent&&process.env.PI_NATIVE_TRACE_BROWSER_QA==='true'){
+      const traceLink=await evalPage("Array.from("+result+".querySelectorAll('a')).find(a=>a.textContent==='Unduh bukti tambahan jejak karakter halaman 112')?.href");
+      assert.ok(traceLink?.endsWith('/'+p.archive_id+'/native-grid?page=112&trace=1'),'TRACE_LINK');
+      const observed=await evalPage("(async()=>{const url="+JSON.stringify(traceLink)+";const res=await fetch(url,{credentials:'same-origin'});const x=await res.json();const t=x.observation?.trace_supplement;const row=t?.records?.find(r=>r.row===4&&r.column===18);return {status:res.status,cache:res.headers.get('Cache-Control'),bundle:x.bundle_id,source:x.source_sha256,page:x.physical_page,checks:x.trace_checks,delta:row?.trace_only_characters,replace:x.replacement_authorized,numeric:x.numeric_admission,production:x.production_admission,traceSource:t?.source_sha256}})()");
+      assert.equal(observed.status,200);assert.equal(observed.bundle,p.archive_id);assert.equal(observed.page,112);
+      assert.equal(observed.source,'836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD');
+      assert.equal(observed.traceSource,observed.source);
+      assert.deepEqual(observed.delta,{a:2,g:1,n:2,y:1});assert.equal(observed.checks.records,2);assert.equal(observed.checks.glyphs,291);
+      assert.equal(observed.replace,false);assert.equal(observed.numeric,0);assert.equal(observed.production,'DENIED');
+      assert.match(observed.cache,/no-store/);
+      const held=await evalPage("(async()=>{const r=await fetch("+JSON.stringify(traceLink.replace('page=112','page=111'))+");return r.status})()");
+      assert.equal(held,409,'UNHELD_PAGE_MUST_REFUSE');
+      console.log('PI_NATIVE_TRACE_ARCHIVE_BROWSER='+JSON.stringify({state:'PASS',archive:p.archive_id,page:112,checks:observed.checks,delta:observed.delta,unheld_page_refused:true,replacement_authorized:false}));
+    }
     await select('planning')
     await until(result+".innerText.includes('Target dan pagu (580)') && "+result+".querySelectorAll('tbody tr').length===50",'PERSISTENT_FIRST_PAGE')
     const first=await evalPage(result+".querySelector('tbody tr').innerText")
