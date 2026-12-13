@@ -6,6 +6,8 @@ on:
       - '.github/workflows/pi-unified-workspace-real.yml'
       - 'laravel/tests/Feature/UnifiedWorkspaceRealReceiptTest.php'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php'
+      - 'laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php'
+      - 'laravel/resources/pi/affairs-nomenclature-seed-r87.json'
 permissions:
   contents: read
   actions: read

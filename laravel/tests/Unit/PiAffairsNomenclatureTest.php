@@ -96,6 +96,25 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame('PINNED_TARGET_MATCH_NO_ARTIFACT_PAIR',$subject->reviewPinnedPlanningTarget(...$next)['status']);
     }
 
+    public function test_retained_region_reference_has_exact_historical_receipt_parity(): void
+    {
+        $base=dirname(__DIR__,3);
+        $data=json_decode(file_get_contents($base.'/laravel/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
+        $e=$data['planning_observations'][1]['selected_region_evidence'];
+        $r=json_decode(file_get_contents($base.'/'.$e['qualification_receipt']),true,128,JSON_THROW_ON_ERROR);
+        self::assertSame($r['run_id'],$e['qualification_run']);
+        self::assertSame($r['job_id'],$e['qualification_job']);
+        self::assertSame($r['technical_commit'],$e['qualification_commit']);
+        $actual=array_values(array_filter($r['receipt']['sources'],static fn($x)=>$x['id']==='DLH-RENJA'));
+        self::assertCount(1,$actual);$a=$actual[0];
+        self::assertSame($a['sha256'],$e['source_sha256']);
+        self::assertSame(9,$a['exact_regions']);
+        self::assertSame($a['expected_regions'],$a['exact_regions']);
+        self::assertSame($e['regions'],array_map(static fn($c)=>array_replace(array_fill_keys(array_keys($e['regions'][0]),null),array_intersect_key($c,$e['regions'][0])),$a['checks']));
+        self::assertSame('NOT_PERFORMED',$r['receipt']['header_continuation_automatic']);
+        self::assertSame(0,$r['receipt']['numeric_admission']);
+    }
+
     public function test_selected_region_reference_rejects_tampering_and_future_observation(): void
     {
         $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);

@@ -112,6 +112,10 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
                                 $artifactPairs++;self::assertCount(1,$ar['comparisons']);
                                 self::assertSame('TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED',$ar['comparisons'][0]['status']);
                                 self::assertSame(['45','27'],array_column(array_column($ar['comparisons'][0]['observations'],'selected_period'),'target_literal'));
+                                $scopes=$ar['comparisons'][0]['source_evidence_scopes'];
+                                self::assertSame(['INDEPENDENT_SELECTED_SCOPE_MATCH','INDEPENDENT_SELECTED_REGION_MATCH'],array_column($scopes,'state'));
+                                self::assertSame('4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901',$scopes[1]['source_sha256']);
+                                self::assertSame('MANUALLY_REFERENCED_NOT_AUTOMATICALLY_VERIFIED',$scopes[1]['header_continuation']);
                             }else self::assertSame('PINNED_TARGET_MATCH_NO_ARTIFACT_PAIR',$ar['status']);
                             self::assertFalse($ar['contradiction_asserted']);
                         }else{self::assertNull($ar['source_match']);self::assertSame([],$ar['comparisons']);}
