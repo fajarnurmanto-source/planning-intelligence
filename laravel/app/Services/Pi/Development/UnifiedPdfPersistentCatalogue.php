@@ -115,6 +115,65 @@ final class UnifiedPdfPersistentCatalogue
         return $base+['state'=>'LITERAL_ROW_REVIEW_ONLY','cells'=>$cells,'checks'=>$checks];
     }
 
+    /** Locate a bounded, earlier engine anchor within the same pinned table
+     * chain. This is evidence for review, not proof of PDF geometry or scope. */
+    private function codeLineage(array $fragment,array $rows,array $checks,array $snapshot,string $dir,array $segments):array
+    {
+        $none=['state'=>'PRIOR_CODE_ANCHOR_NOT_ESTABLISHED','reference'=>null];
+        $codes=array_unique(array_column($rows,'code'));
+        if(count($codes)!==1||!$checks)return $none;
+        $code=reset($codes);
+        if(!is_string($code)||!preg_match('/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D',$code))return $none;
+        $origin=$checks[0]['code_origin'];
+        $reference=static fn(array $f):array=>['locator'=>$f['locator'],'page'=>$f['metadata']['page'],
+            'evidence_id'=>$f['evidence_id'],'text_sha256'=>$f['text_sha256']];
+        if($origin==='ENGINE_ANCHOR_ON_ROW')return ['state'=>'CURRENT_ENGINE_ANCHOR','reference'=>$reference($fragment)];
+        $m=$fragment['metadata'];
+        $remaining=128;
+        foreach(array_reverse($segments) as $entry){
+            $segment=$entry['segment'];
+            $verified=$this->verify($dir,$snapshot,$segment,$entry['prior']);
+            if($verified===null)$this->hold();
+            [,,$file]=$verified;
+            $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
+            $current=$m['page']>=$segment['start']&&$m['page']<=$segment['end'];
+            $q=$db->prepare('SELECT CASE WHEN length(CAST(payload AS BLOB))<=262144 THEN payload ELSE NULL END AS payload FROM fragments'
+                .($current?' WHERE seq < (SELECT seq FROM fragments WHERE locator=?)':'')
+                .' ORDER BY seq DESC LIMIT '.(int)$remaining);
+            $q->execute($current?[$fragment['locator']]:[]);
+            while($item=$q->fetch(PDO::FETCH_ASSOC)){
+                --$remaining;
+                if(!is_string($item['payload']))return $none;
+                $f=json_decode($item['payload'],true,96,JSON_THROW_ON_ERROR);
+                if(($f['kind']??null)==='pdf_engine_unverified_cell')return $none;
+                if(($f['kind']??null)!=='pdf_engine_table_row')continue;
+                $p=$f['metadata']??[];
+                if(($p['chain']??null)!==($m['chain']??null))return $none;
+                if($origin==='RECONSTRUCTED_CELL_ORIGIN_UNVERIFIED'&&($p['table_locator']??null)!==$m['table_locator'])return $none;
+                $cells=$p['cells']??null;
+                if(!is_array($cells)||!array_is_list($cells)||!is_string($f['text']??null)||implode("\t",$cells)!==$f['text']
+                    ||strtoupper(hash('sha256',$f['text']))!==($f['text_sha256']??null)
+                    ||!is_string($f['locator']??null)||!is_int($p['page']??null)||$p['page']<$segment['start']||$p['page']>$segment['end']
+                    ||($f['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$f['locator'])))$this->hold();
+                $first=trim($cells[0]??'');
+                if(preg_match('/^(\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4})(?=\s|$)/u',$first,$match)){
+                    if($match[1]!==$code)return $none;
+                    foreach($p['cell_anchors']??[] as $anchor){
+                        if(($anchor['c']??null)!==0||($anchor['r']??null)!==($p['row']??0)-1||($anchor['text']??null)!==($cells[0]??null))continue;
+                        if($origin==='RECONSTRUCTED_CELL_ORIGIN_UNVERIFIED'){
+                            if(!is_int($anchor['rs']??null)||$anchor['r']+$anchor['rs']<$m['row'])return $none;
+                            return ['state'=>'ENGINE_MERGED_SPAN_ANCHOR_CANDIDATE','reference'=>$reference($f)];
+                        }
+                        return ['state'=>'PRIOR_SAME_CHAIN_ANCHOR_CANDIDATE','reference'=>$reference($f)];
+                    }
+                }elseif(preg_match('/^\d\.\d{2}\.\d{2}(?:\.\d\.\d{2})?(?=\s|$)/u',$first))return $none;
+            }
+            unset($q,$db);
+            if($remaining<=0)break;
+        }
+        return $none;
+    }
+
     /** Caller holds existing per-job worker lock and tenant capacity lock.
      * At most one missing segment is derived and atomically published. */
     public function advance(string $root,string $job,array $snapshot,callable $derive,callable $reserve):array
@@ -309,10 +368,15 @@ final class UnifiedPdfPersistentCatalogue
     {
         if(!in_array($domain,['planning','fiscal','performance','nomenclature'],true)||$offset<0||$offset>10000000||$limit<1||$limit>100)$this->hold();
         if($planningFilter&&($domain!=='planning'||array_diff(array_keys($planningFilter),['code','year','role','indicator','locator'])))$this->hold();
-        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$count=0;$records=[];$skip=$offset;$focusedFragment=null;
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$count=0;$records=[];$skip=$offset;$focusedFragment=null;$lineageSegments=[];
+        $focusPage=isset($planningFilter['locator'])&&preg_match('/^pdf#page=(\d+)\//',$planningFilter['locator'],$fm)?(int)$fm[1]:null;
         foreach($snapshot['segments'] as $segment){
             $cached=$this->verify($dir,$snapshot,$segment,$prior);
             if($cached===null)return null;
+            if($focusPage!==null&&$segment['start']<=$focusPage){
+                $lineageSegments[]=['segment'=>$segment,'prior'=>$prior];
+                if(count($lineageSegments)>8)array_shift($lineageSegments);
+            }
             [$v,$prior,$file]=$cached;
             $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
             if($planningFilter){
@@ -355,13 +419,16 @@ final class UnifiedPdfPersistentCatalogue
             }
             $skip=0;unset($lookup,$q,$db);
         }
+        $review=$focusedFragment!==null?$this->planningRowReview($focusedFragment,$records):null;
+        if($review!==null&&$review['state']==='LITERAL_ROW_REVIEW_ONLY')
+            $review['code_lineage']=$this->codeLineage($focusedFragment,$records,$review['checks'],$snapshot,$dir,$lineageSegments);
         return ['schema'=>'PI_PERSISTENT_DOMAIN_CANDIDATES_V1','job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
             'snapshot_sha256'=>strtoupper(hash('sha256',$this->encode($snapshot))),
             'domain'=>$domain,'completed_pages'=>$snapshot['completed_pages'],'physical_pages'=>$snapshot['physical_pages'],
             'complete_document_scope'=>$snapshot['complete_document_scope'],'match_count'=>$count,'offset'=>$offset,
             'returned_count'=>count($records),'next_offset'=>$offset+count($records)<$count?$offset+count($records):null,
             'records'=>$records,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED']
-            +($focusedFragment!==null?['source_row_review'=>$this->planningRowReview($focusedFragment,$records)]:[])
+            +($review!==null?['source_row_review'=>$review]:[])
             +array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
     }
 

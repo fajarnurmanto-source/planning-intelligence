@@ -102,6 +102,17 @@ document.addEventListener('DOMContentLoaded',()=>{
      if(reconstructed)node('p',reconstructed+' kandidat memiliki kode dalam grid hasil rekonstruksi tanpa jangkar sel pada baris ini; periksa kemungkinan sel gabungan pada PDF asli.',section);
      const uncertain=review.checks.filter(c=>c.indicator_origin==='ORIGIN_UNVERIFIED'||c.value_origin==='ORIGIN_UNVERIFIED').length;
      if(uncertain)node('p',uncertain+' kandidat memiliki asal sel indikator atau nilai yang belum terverifikasi.',section);
+     const lineage=review.code_lineage;
+     if(lineage){
+      const lineageLabels={CURRENT_ENGINE_ANCHOR:'Jangkar kode pada baris ini',ENGINE_MERGED_SPAN_ANCHOR_CANDIDATE:'Kandidat jangkar kode sel gabungan',PRIOR_SAME_CHAIN_ANCHOR_CANDIDATE:'Kandidat jangkar kode sebelumnya dalam rantai tabel',PRIOR_CODE_ANCHOR_NOT_ESTABLISHED:'Jangkar kode sebelumnya belum ditemukan dalam batas penelusuran'};
+      if(!Object.hasOwn(lineageLabels,lineage.state))throw Error('code lineage');
+      const ref=lineage.reference;
+      const info=node('p',lineageLabels[lineage.state],section);
+      if(ref&&Number.isInteger(ref.page)&&ref.page>=1&&ref.page<=b.physical_pages&&typeof ref.locator==='string'&&ref.locator.startsWith('pdf#page='+ref.page+'/')){
+       info.textContent+=' · '+ref.locator+'. Ini bukti ekstraksi, bukan verifikasi visual atau semantik.';
+       if(independent){const a=node('a','Periksa PDF halaman asal kode '+ref.page,section);a.href='/api/document-evidence/'+archive+'/original#page='+ref.page;a.target='_blank';a.rel='noopener';}
+      }
+     }
      node('p','Pagu tidak otomatis merupakan anggaran indikator tersebut.',section);
      const detail=node('details',null,section);node('summary','Lihat sel baris hasil ekstraksi',detail);
      const table=node('table',null,detail);table.className='pi-table';

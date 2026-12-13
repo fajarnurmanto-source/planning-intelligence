@@ -305,6 +305,9 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                     ->assertJsonPath('source_row_review.semantic_verification','NOT_PERFORMED')
                     ->assertJsonPath('source_row_review.numeric_admission',0)->json('source_row_review');
                 self::assertCount(2,$review['checks']);
+                self::assertSame($i===0?'CURRENT_ENGINE_ANCHOR':'PRIOR_SAME_CHAIN_ANCHOR_CANDIDATE',$review['code_lineage']['state']);
+                self::assertSame($domain['planning'][0]['locator'],$review['code_lineage']['reference']['locator']);
+                self::assertSame($domain['planning'][0]['evidence_id'],$review['code_lineage']['reference']['evidence_id']);
                 foreach($review['checks'] as $check){
                     self::assertSame($origin,$check['code_origin']);
                     self::assertSame('ENGINE_ANCHOR_ON_ROW',$check['indicator_origin']);
@@ -338,6 +341,8 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             $id=$state['job_id'];$dir=$root.'/.pdf-job-'.$id;
             $rows=[['Kode','Indikator','2027','2027'],['','','Target','Pagu'],
                 ['2.11.11.2.01.0004','Pertama (Dokumen)','1','1000'],['','Kedua (Dokumen)','2','2000']];
+            for($i=0;$i<129;$i++)$rows[]=['','Konteks tanpa satuan','',''];
+            $rows[]=['','Di luar batas (Dokumen)','3','3000'];
             $cells=[];
             foreach($rows as $r=>$row)foreach($row as $c=>$value){
                 if($r===3&&$c===0)continue;
@@ -356,6 +361,8 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 $response=$this->getJson($url.rawurlencode('pdf#page=1/block=1/row='.$row))->assertOk()
                     ->assertJsonPath('source_row_review.semantic_verification','NOT_PERFORMED')->json('source_row_review');
                 self::assertCount(2,$response['checks']);
+                self::assertSame($row===3?'CURRENT_ENGINE_ANCHOR':'ENGINE_MERGED_SPAN_ANCHOR_CANDIDATE',$response['code_lineage']['state']);
+                self::assertSame('pdf#page=1/block=1/row=3',$response['code_lineage']['reference']['locator']);
                 foreach($response['checks'] as $check){
                     self::assertSame('CODE_LITERAL_ON_ROW',$check['code_state']);
                     self::assertSame($origin,$check['code_origin']);
@@ -363,6 +370,9 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                     self::assertSame('NOT_VERIFIED',$check['budget_attribution']);
                 }
             }
+            $this->getJson($url.rawurlencode('pdf#page=1/block=1/row=134'))->assertOk()
+                ->assertJsonPath('source_row_review.code_lineage.state','PRIOR_CODE_ANCHOR_NOT_ESTABLISHED')
+                ->assertJsonPath('source_row_review.code_lineage.reference',null);
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
     }
 
