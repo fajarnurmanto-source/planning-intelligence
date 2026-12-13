@@ -110,7 +110,14 @@ final class UnifiedWorkspaceEvidence
         // verified observations of the exact same original as their target.
         foreach(['source'=>$snapshot,'comparison'=>$otherSnapshot] as $side=>$targetSnapshot){
             $key=$side==='source'?'source_cover_archive':'comparison_cover_archive';
-            if(!isset($v[$key]))continue;
+            $automatic=false;
+            if(!isset($v[$key])){
+                if($result['cover_review'][$side]['observed_cover_pages'])continue;
+                $discovery=$jobs->discoverCoverCompanion($root,$targetSnapshot);
+                $result['cover_review'][$side.'_discovery']=$discovery;
+                if($discovery['state']!=='UNIQUE_PAGE_ONE_COMPANION_CANDIDATE')continue;
+                $v[$key]=$discovery['archive_id'];$automatic=true;
+            }
             [$coverRoot,$coverJob,$coverSnapshot]=$jobs->independentContext($root,$v[$key]);
             if($coverSnapshot['source_sha256']!==$targetSnapshot['source_sha256']
                 ||$coverSnapshot['physical_pages']!==$targetSnapshot['physical_pages'])
@@ -120,7 +127,7 @@ final class UnifiedWorkspaceEvidence
                 throw \Illuminate\Validation\ValidationException::withMessages([$key=>'Arsip sampul tidak memuat halaman awal.']);
             $result['cover_review'][$side]=$cover;
             $result['cover_review'][$side.'_archive']=$v[$key];
-            $result['cover_review'][$side.'_basis']='EXACT_SAME_ORIGINAL_COMPANION_ARCHIVE';
+            $result['cover_review'][$side.'_basis']=$automatic?'AUTO_EXACT_SAME_ORIGINAL_COMPANION_ARCHIVE':'EXACT_SAME_ORIGINAL_COMPANION_ARCHIVE';
             if($side==='source')$leftCover=$cover;else $rightCover=$cover;
         }
 
