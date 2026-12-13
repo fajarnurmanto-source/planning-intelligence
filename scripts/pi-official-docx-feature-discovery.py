@@ -1,5 +1,5 @@
 """Bounded discovery of official DOCX structures, not normative evidence.
-Only three named public publication pages and their direct official attachments.
+Only named public publication pages and their direct official attachments.
 Do not follow redirects, crawl linked pages or redistribute document contents."""
 import json,subprocess,sys
 from html.parser import HTMLParser
@@ -7,9 +7,9 @@ from urllib.parse import urlsplit
 from pathlib import Path
 root=Path(sys.argv[1])
 publications=[
- ('UK-ACADEMY','https://www.gov.uk/government/publications/academy-model-memorandum-and-articles-of-association'),
- ('UK-CCUS','https://www.gov.uk/government/publications/ccus-east-coast-cluster-npt-pathfinder-selection-process'),
- ('UK-WGA','https://www.gov.uk/government/publications/whole-of-government-accounts-2024-to-2025-guidance-for-preparers')]
+ ('UK-SUPPLY','https://www.gov.uk/government/publications/supply-estimates-guidance-manual'),
+ ('UK-EM','https://www.gov.uk/government/publications/explanatory-memorandum-template-and-guidance'),
+ ('UK-PLAYBOOK','https://www.gov.uk/government/publications/the-sourcing-and-consultancy-playbooks')]
 class Links(HTMLParser):
     def __init__(self):super().__init__();self.urls=[]
     def handle_starttag(self,tag,attrs):
@@ -30,5 +30,5 @@ for source,page in publications:
             d=json.loads(line.split('=',1)[1]);d['publication_url']=page;d['process_exit']=q.returncode
         else:d={'source_id':source+'-'+str(i),'publication_url':page,'url':url,'state':'PROCESS_HOLD','process_exit':q.returncode}
         observations.append(d);print('PI_DOCX_DISCOVERY='+json.dumps(d,ensure_ascii=False),flush=True)
-    if any(x.get('state')=='EXACT_NESTED_AND_TABLE_NOTE_SCOPE' for x in observations):break
+    if any(x.get('nested_cells',0)>0 and x.get('nested_cells')==x.get('exact_nested_cells') and x.get('state','').startswith('EXACT_') for x in observations) and any(x.get('table_note_references',0)>0 and x.get('explicit_note_ids')==x.get('exact_note_ids') and x.get('state','').startswith('EXACT_') for x in observations):break
 print('PI_DOCX_DISCOVERY_SUMMARY='+json.dumps({'attempts':len(observations),'nested_feature_positive':sum(x.get('nested_cells',0)>0 and x.get('nested_cells')==x.get('exact_nested_cells') and x.get('state','').startswith('EXACT_') for x in observations),'table_note_positive':sum(x.get('table_note_references',0)>0 and x.get('explicit_note_ids')==x.get('exact_note_ids') and x.get('state','').startswith('EXACT_') for x in observations),'numeric_admission':0,'production_admission':'DENIED'}),flush=True)
