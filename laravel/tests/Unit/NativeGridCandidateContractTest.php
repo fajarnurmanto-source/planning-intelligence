@@ -105,4 +105,17 @@ final class NativeGridCandidateContractTest extends TestCase
         }
     }
 
+    public function test_gutter_strategy_is_explicit_and_cannot_substitute_default_mode():void
+    {
+        $d=['schema'=>'PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1','selected_clip'=>[0,0,20,20],
+            'strategy'=>'WHITESPACE_GUTTERS_ONLY','rule_absence'=>'NOT_ESTABLISHED','semantic_binding'=>'NOT_ESTABLISHED',
+            'tables'=>[$this->table()]];
+        NativeGridCandidateContract::validateBorderless($d,[0,0,20,20],'WHITESPACE_GUTTERS_ONLY');
+        self::assertSame(4,NativeGridCandidateContract::validate($d['tables'][0],112,1)['covered_positions']);
+        foreach(['TEXT_ALIGNMENT_ONLY','UNKNOWN_MODE'] as $mode){
+            try{NativeGridCandidateContract::validateBorderless($d,[0,0,20,20],$mode);self::fail('Unexpected strategy accepted');}
+            catch(RuntimeException $e){self::assertSame('PI_NATIVE_GRID_OUTPUT_HOLD',$e->getMessage());}
+        }
+    }
+
 }
