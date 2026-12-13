@@ -8924,6 +8924,169 @@
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
       },
+      "cover_identity_version_discovery_20261213": {
+        "date": "2026-12-13",
+        "state": "GENERIC_COMPARISON_CORRECTION_ACCEPTED_COVER_PARITY_PASS_OFFICIAL_VERSION_DISCOVERY_IMPLEMENTED",
+        "previous_corrected_source": "134fa5ae309c7cea04eef62c38b49e7f5e1a4fe6",
+        "previous_pass_runs": [
+          49085339156,
+          49085339197,
+          49085339213
+        ],
+        "cover_source": "96e845b0742b241d714b9134999b5b48502e28fa",
+        "cover_bounded_qa": "1d24c572162ae07968deb75569844c2e89f6a09f",
+        "cover_scope": "Physical pages 1–3 only, verified retained engine text fragments, 120 records, at most 12 distinct labels per type, no filename/user label or held table cell used. Explicit literal hints with source page/locator/evidence ID/text SHA; organization same/different label is review only. Missing stage does not imply final or adoption.",
+        "real_cover_receipt": {
+          "run": 49085917349,
+          "job": 150991200357,
+          "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+          "observed_pages": [
+            1,
+            2,
+            3
+          ],
+          "reference_count": 2,
+          "types": [
+            "RENSTRA"
+          ],
+          "organizations": [
+            "DINAS LINGKUNGAN HIDUP"
+          ],
+          "stages": [],
+          "truncated": false,
+          "identity": "NOT_ESTABLISHED"
+        },
+        "version_source": "280b3af83ae1579aeb8b808fc92a70655e621d2f",
+        "version_scope": "Six official metadata-discovered instruments: Permendagri90/2019, Kepmendagri050-5889/2021, 900.1.15.5-1317/2023, 900.1.15.5-3406/2024, 900.1-2850/2025, 900.1-861/2026. Separate observed_on from existing local registry date; no effective date or planning-year applicability selected. Only 2024 original pin3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65, physical2748 selected112, historical run48061081896 PASS. Remaining five metadata-only. No automatic acquisition, legal or master-code admission.",
+        "official_metadata_sources": [
+          "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+          "https://bappeda.bengkaliskab.go.id/web/download/produk-hukum/",
+          "https://bpkad.sumbarprov.go.id/keputusan-menteri-dalam-negeri/",
+          "https://bapperida.purworejokab.go.id/sosialisasi-kepmendagri-no-9001861-tahun-2026-"
+        ],
+        "observed_runs": [
+          {
+            "sha": "134fa5ae309c7cea04eef62c38b49e7f5e1a4fe6",
+            "runs": [
+              {
+                "id": 49085339156,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085339197,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085339213,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "96e845b0742b241d714b9134999b5b48502e28fa",
+            "runs": [
+              {
+                "id": 49085858171,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085858233,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085858184,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085858217,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085858177,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085858127,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "1d24c572162ae07968deb75569844c2e89f6a09f",
+            "runs": [
+              {
+                "id": 49085917375,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085917393,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085917390,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49085917349,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "280b3af83ae1579aeb8b808fc92a70655e621d2f",
+            "runs": [
+              {
+                "id": 49086189861,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49086189866,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49086189867,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49086189874,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49086189899,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49086189931,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ],
+        "remaining": "Exact version source qualification; acquire lawful exact primary PDFs for remaining five instruments and extract effective clauses before version selection. Generic comparison positive synthetic accepted, full retained Renstra cover/HTTP/browser real PASS, actual two independent archives and new browser comparison interaction not qualified: Renja available as selected-coordinate receipt only; obtain fresh bounded retained Renja segmented observations using existing engine and authorized local/CI workflow, preserve gaps and abstain until actual eligible pair. M08 generic organizational identity/stage and operational definitions remain unverified; throughput and consolidated protected deployment open.",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "owner_deployment": "NOT_PERFORMED",
+        "milestones_closed": []
+      },
       "generic_multi_archive_target_20261213": {
         "date": "2026-12-13",
         "state": "RENJA_REGION_ACCEPTED_GENERIC_MULTI_ARCHIVE_SOURCE_CORRECTED",
