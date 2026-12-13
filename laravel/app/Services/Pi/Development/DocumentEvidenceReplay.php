@@ -1988,8 +1988,17 @@ final class DocumentEvidenceReplay
             'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
-    public function nativeGridCandidate(string $root,string $id,int $page,bool $includeTrace=false):array
+    public function nativeGridCandidate(string $root,string $id,int $page,bool $includeTrace=false,?array $borderlessClip=null):array
     {
+        if($borderlessClip!==null){
+            if($includeTrace||!array_is_list($borderlessClip)||count($borderlessClip)!==4)
+                throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
+            foreach($borderlessClip as $n)if(!is_numeric($n)||!is_finite((float)$n)||(float)$n<0||(float)$n>20000)
+                throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
+            $borderlessClip=array_map('floatval',$borderlessClip);
+            if($borderlessClip[0]>=$borderlessClip[2]||$borderlessClip[1]>=$borderlessClip[3])
+                throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
+        }
         $jobs=new UnifiedPdfJob;$independent=$jobs->isIndependentArchive($root,$id);
         if($independent){
             [$archiveRoot,$job,$snapshot,$b]=$jobs->independentContext($root,$id);
@@ -2010,7 +2019,7 @@ final class DocumentEvidenceReplay
             $holds=array_values(array_filter($b['unified_pdf']['coverage']['table_holds']??[],
                 static fn($h)=>($h['page']??null)===$page&&($h['state']??null)==='STRUCTURE_REVIEW_REQUIRED'));
         }
-        if(!$holds)throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
+        if(!$holds&&$borderlessClip===null)throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
         $python=getenv('PI_NATIVE_GRID_PYTHON');
         if(!$python||!is_file($python)||!is_readable($python)||realpath($python)===false
             ||!(DIRECTORY_SEPARATOR==='\\'?preg_match('~\A[A-Za-z]:[\\\\/]~D',$python):str_starts_with($python,'/')))
@@ -2027,6 +2036,7 @@ final class DocumentEvidenceReplay
             $this->privateFile($out);
             $command=[$python,$script,$source,(string)$page,$b['source_sha256'],$out];
             if($includeTrace)$command[]='--include-trace';
+            if($borderlessClip!==null){$command[]='--borderless-clip';foreach($borderlessClip as $n)$command[]=(string)$n;}
             $this->boundedWorkerOutput($command,45,65536);
             clearstatcache(true,$out);
             if(is_link($out)||!is_file($out)||filesize($out)>12*1024*1024)
@@ -2037,13 +2047,16 @@ final class DocumentEvidenceReplay
         }finally{
             if(is_file($out)&&!is_link($out))unlink($out);
         }
-        if(($d['schema']??null)!=='PI_NATIVE_GRID_CANDIDATE_V1'||($d['source_sha256']??null)!==$b['source_sha256']
+        if(($d['schema']??null)!==($borderlessClip===null?'PI_NATIVE_GRID_CANDIDATE_V1':'PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1')||($d['source_sha256']??null)!==$b['source_sha256']
             ||($d['physical_pages']??null)!==$b['physical_pages']||($d['physical_page']??null)!==$page
             ||($d['engine_version']??null)!=='1.26.7'||($d['coordinate_space']??null)!=='PYMUPDF_PAGE_POINTS'
             ||($d['numeric_admission']??null)!==0||($d['production_admission']??null)!=='DENIED'
             ||($d['replacement_authorized']??null)!==false||!is_array($d['tables']??null)
             ||!array_is_list($d['tables'])||count($d['tables'])>20)
             throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+        if($borderlessClip!==null){
+            NativeGridCandidateContract::validateBorderless($d,$borderlessClip);
+        }elseif(isset($d['selected_clip'])||isset($d['strategy']))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
         $geometry=[];
         foreach($d['tables'] as $i=>$table){
             if(!is_array($table))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
@@ -2057,7 +2070,7 @@ final class DocumentEvidenceReplay
         $this->source($source,$b['source_sha256']);
         // The original receipt and its derivation must remain unchanged.
         if($independent)$jobs->independentReceipt($root,$id);else $this->inspectDocument($root,$id);
-        return ['schema'=>'PI_NATIVE_GRID_SUPPLEMENT_V1','bundle_id'=>$id,
+        return ['schema'=>$borderlessClip===null?'PI_NATIVE_GRID_SUPPLEMENT_V1':'PI_NATIVE_BORDERLESS_GRID_SUPPLEMENT_V1','bundle_id'=>$id,
             'source_sha256'=>$b['source_sha256'],'physical_page'=>$page,
             'state'=>$d['tables']?'CANDIDATE_REVIEW_REQUIRED':'NO_NATIVE_GRID',
             'prior_holds'=>$holds,'observation_sha256'=>strtoupper(hash('sha256',$raw)),
