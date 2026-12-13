@@ -45,4 +45,34 @@ final class FiscalRecordReconstructionTest extends TestCase
         self::assertSame(0,$old['row_shape_candidates']);
         self::assertSame(2,$old['hold_reason_counts']['LEGACY_SCOPE_REEXTRACTION_REQUIRED']);
     }
+
+    public function test_selected_subtotal_exact_arithmetic_and_structural_negative_controls():void
+    {
+        $cells=[];
+        foreach([['Barang A','1.234,56'],['Barang B','10,44'],['Jumlah','1.245,00']] as $i=>$row)
+            foreach($row as $j=>$v)$cells[]=['r'=>$i,'c'=>$j,'rs'=>1,'cs'=>1,'text'=>$v];
+        $d=['source_sha256'=>str_repeat('A',64),'physical_pages'=>1,'selected_pages'=>[1],
+            'engines'=>['mineru'],'resource_advisories'=>[],'pages'=>[['page'=>1,'engine'=>'mineru','blocks'=>[
+                ['kind'=>'table','cells'=>$cells,'continues_prev'=>false]
+            ]]]];
+        $e=new \App\Services\Pi\Development\UnifiedPdfEvidence;
+        $c=$e->catalogue('SUBTOTAL',$d);
+        $service=new FiscalRecordReconstruction;
+        $table='pdf#page=1/block=1';
+        $r=$service->reviewSubtotal($c,$table,1,2,2);
+        self::assertSame('SELECTED_SUBTOTAL_ARITHMETIC_MATCH_REVIEW_REQUIRED',$r['state']);
+        self::assertSame(124500,$r['computed_minor_units']);self::assertSame(0,$r['difference_minor_units']);
+        self::assertSame('NOT_ESTABLISHED',$r['hierarchy_complete']);
+        self::assertFalse($r['unit_verified']);self::assertSame(0,$r['numeric_admission']);
+        $d['pages'][0]['blocks'][0]['cells'][5]['text']='1.245,01';
+        $r=$service->reviewSubtotal($e->catalogue('SUBTOTAL',$d),$table,1,2,2);
+        self::assertSame('SELECTED_SUBTOTAL_ARITHMETIC_DIFFERENCE_REVIEW_REQUIRED',$r['state']);
+        self::assertSame(1,$r['difference_minor_units']);
+        $bad=$c;$bad['coverage']['table_holds']=[['locator'=>$table,'state'=>'STRUCTURE_REVIEW_REQUIRED']];
+        self::assertSame('TABLE_STRUCTURE_HOLD',$service->reviewSubtotal($bad,$table,1,2,2)['reason']);
+        $bad=$c;$bad['records'][0]['metadata']['cell_anchors'][1]['cs']=2;
+        self::assertSame('AMOUNT_ANCHOR_HOLD',$service->reviewSubtotal($bad,$table,1,2,2)['reason']);
+        self::assertSame('EXPLICIT_TOTAL_BOUNDARY_HOLD',$service->reviewSubtotal($c,$table,1,1,2)['reason']);
+    }
+
 }
