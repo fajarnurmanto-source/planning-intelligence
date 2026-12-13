@@ -79,6 +79,10 @@ final class PiAffairsNomenclatureTest extends TestCase
         $p=$r['comparisons'][0];
         self::assertSame('TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED',$p['status']);
         self::assertSame(['45','27'],array_column(array_column($p['observations'],'selected_period'),'target_literal'));
+        self::assertSame(['INDEPENDENT_SELECTED_SCOPE_MATCH','INDEPENDENT_SELECTED_REGION_MATCH'],array_column($p['source_evidence_scopes'],'state'));
+        self::assertSame('4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901',$p['source_evidence_scopes'][1]['source_sha256']);
+        self::assertSame('MANUALLY_REFERENCED_NOT_AUTOMATICALLY_VERIFIED',$p['source_evidence_scopes'][1]['header_continuation']);
+        self::assertCount(9,$p['observations'][1]['selected_region_evidence']['regions']);
         self::assertSame('BLOCKED',$r['numeric_comparison']);
         self::assertFalse($r['contradiction_asserted']);
         self::assertSame('NOT_ESTABLISHED',$r['cross_document_identity']);
@@ -90,6 +94,30 @@ final class PiAffairsNomenclatureTest extends TestCase
         }
         $next=$args;$next[3]=2027;
         self::assertSame('PINNED_TARGET_MATCH_NO_ARTIFACT_PAIR',$subject->reviewPinnedPlanningTarget(...$next)['status']);
+    }
+
+    public function test_selected_region_reference_rejects_tampering_and_future_observation(): void
+    {
+        $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
+        $i=1;$path=tempnam(sys_get_temp_dir(),'pi-region-');
+        try{
+            foreach(['literal','missing','boundary','page'] as $mutation){
+                $bad=$data;$e=&$bad['planning_observations'][$i]['selected_region_evidence'];
+                if($mutation==='literal')$e['regions'][6]['actual']='28 Kelompok';
+                if($mutation==='missing')array_pop($e['regions']);
+                if($mutation==='boundary')$e['regions'][6]['boundary_word_ids']=[str_repeat('A',64)];
+                if($mutation==='page')$e['regions'][7]['page']=58;
+                unset($e);
+                file_put_contents($path,json_encode($bad,JSON_THROW_ON_ERROR));
+                try{(new AffairFirstNomenclature($path))->classify('2.11.11.2.01.0004',2026);self::fail('Invalid region receipt accepted');}
+                catch(RuntimeException $ex){self::assertStringStartsWith('PLANNING_REGION_EVIDENCE_',$ex->getMessage());}
+            }
+            $data['planning_observations'][$i]['selected_region_evidence']['observed_on']='2026-12-13';
+            file_put_contents($path,json_encode($data,JSON_THROW_ON_ERROR));
+            $r=(new AffairFirstNomenclature($path))->comparePeriods('2.11.11.2.01.0004',2026,'2.11.11.2.01.0004',2027,'2026-12-06');
+            self::assertArrayNotHasKey('selected_region_evidence',$r['cross_document_evidence']['comparisons'][0]['observations'][1]);
+            self::assertSame('UNPINNED_VISUAL_OBSERVATION',$r['cross_document_evidence']['comparisons'][0]['source_evidence_scopes'][1]['state']);
+        }finally{unlink($path);}
     }
 
     public function test_incremental_batch_reports_collisions_without_writing(): void

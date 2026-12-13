@@ -162,7 +162,11 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(ar.status==='SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED')for(const pair of ar.comparisons){
          const desc=pair.status==='TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED'?'Literal target berbeda':pair.status==='SAME_TARGET_LITERAL_REVIEW_REQUIRED'?'Literal target sama':'Ruang lingkup atau versi perlu telaah';
          node('span',' · '+desc+' pada '+pair.year+'; bukan putusan kesinambungan atau kontradiksi.',line);
-         for(const obs of pair.observations??[])node('span',' · '+obs.artifact_type+': '+obs.selected_period.target_literal+' '+obs.unit+' ('+obs.locator+'; tahap '+obs.artifact_stage+')',line);
+         for(const obs of pair.observations??[]){
+          const e=obs.selected_literal_evidence??obs.selected_region_evidence;
+          const scope=obs.selected_region_evidence?'hash + wilayah pilihan; header dirujuk manual':e?'hash + literal terpilih':'observasi visual belum terikat hash';
+          node('span',' · '+obs.artifact_type+': '+obs.selected_period.target_literal+' '+obs.unit+' ('+obs.locator+'; tahap '+obs.artifact_stage+'; '+scope+')',line);
+         }
         }
         else if(ar.status==='ABSTAIN_NO_PINNED_TARGET_MATCH')node('span',' · Belum ada observasi lintas dokumen dengan kecocokan sumber literal terikat.',line);
        }

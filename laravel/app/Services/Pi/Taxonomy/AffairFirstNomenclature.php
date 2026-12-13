@@ -305,6 +305,12 @@ final class AffairFirstNomenclature
                     $observation=$this->scopeSelectedLiteralEvidence($observation,$asOf);
                 }
                 unset($observation);
+                $pair['source_evidence_scopes']=array_map(static function(array $o):array{
+                    $e=$o['selected_literal_evidence']??$o['selected_region_evidence']??null;
+                    return ['observation_id'=>$o['id'],'state'=>$e['state']??'UNPINNED_VISUAL_OBSERVATION',
+                        'source_sha256'=>$e['source_sha256']??null,'page'=>$e['page']??null,
+                        'header_continuation'=>$e['header_continuation']??'NOT_ASSESSED'];
+                },$pair['observations']);
                 $result['comparisons'][]=$pair;
             }
         }
@@ -331,7 +337,7 @@ final class AffairFirstNomenclature
         $matches=[];$cutoff=null;
         foreach($rows as $row){
             $e=$row['selected_literal_evidence']??null;
-            $date=max($row['observed_on'],$e['observed_on']??$row['observed_on']);
+            $date=max($row['observed_on'],$e['observed_on']??$row['observed_on'],$row['selected_region_evidence']['observed_on']??$row['observed_on']);
             if($cutoff===null||$date>$cutoff)$cutoff=$date;
             if($e===null||$e['source_sha256']!==$sha||$e['page']!==$page||$row['code']!==$code
                 ||$normalize($row['indicator_text'])!==$normalize($indicator)||$row['unit']!==$unit)continue;
@@ -353,12 +359,13 @@ final class AffairFirstNomenclature
      * evidence is scoped to the requested periods, not the whole document. */
     private function scopeSelectedLiteralEvidence(array $row,string $asOf):array
     {
-        $e=$row['selected_literal_evidence']??null;
-        unset($row['selected_literal_evidence']);
-        if($e===null||$e['observed_on']>$asOf)return $row;
         $years=array_column($row['periods'],'year');
-        $e['periods']=array_values(array_filter($e['periods'],static fn($p)=>in_array($p['year'],$years,true)));
-        if($e['periods'])$row['selected_literal_evidence']=$e;
+        foreach(['selected_literal_evidence','selected_region_evidence'] as $key){
+            $e=$row[$key]??null;unset($row[$key]);
+            if($e===null||$e['observed_on']>$asOf)continue;
+            $e['periods']=array_values(array_filter($e['periods'],static fn($p)=>in_array($p['year'],$years,true)));
+            if($e['periods'])$row[$key]=$e;
+        }
         return $row;
     }
 
@@ -396,6 +403,68 @@ final class AffairFirstNomenclature
             foreach($p['value_word_ids'] as $id)
                 if(!is_string($id)||!preg_match('/\A[A-F0-9]{64}\z/D',$id))throw new RuntimeException('PLANNING_LITERAL_EVIDENCE_PERIOD_HOLD');
             $seen[$y]=true;
+        }
+    }
+
+    /** A selected coordinate receipt is distinct from an automatic table
+     * reconstruction or archive replay. All nine frozen region checks are
+     * required; the split code and separately located header are explicit. */
+    private function assertSelectedRegionEvidence(array $row):void
+    {
+        if(!array_key_exists('selected_region_evidence',$row))return;
+        $e=$row['selected_region_evidence'];
+        if(!is_array($e)||($e['schema']??null)!=='PI_SELECTED_REGION_LITERAL_EVIDENCE_V1'
+            ||($e['state']??null)!=='INDEPENDENT_SELECTED_REGION_MATCH'||$row['artifact_type']!=='RENJA'
+            ||!is_string($e['source_sha256']??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$e['source_sha256'])
+            ||($e['source_url']??null)!==$row['source_url']||($e['code']??null)!==$row['code']
+            ||($e['unit']??null)!==$row['unit']||($e['indicator_text']??null)!==$row['indicator_text']
+            ||($e['document_stage']??null)!==$row['artifact_stage']
+            ||!is_string($e['observed_on']??null)||!$this->validDate($e['observed_on'])||$e['observed_on']<$row['observed_on']
+            ||!is_int($e['physical_pages']??null)||$e['physical_pages']<1||$e['physical_pages']>10000
+            ||!is_int($e['page']??null)||!is_int($e['header_page']??null)||$e['header_page']<1
+            ||$e['header_page']>=$e['page']||$e['page']>$e['physical_pages']
+            ||!is_int($e['qualification_run']??null)||$e['qualification_run']<1
+            ||!is_int($e['qualification_job']??null)||$e['qualification_job']<1
+            ||!is_string($e['qualification_commit']??null)||!preg_match('/\A[a-f0-9]{40}\z/D',$e['qualification_commit'])
+            ||!is_string($e['qualification_receipt']??null)||!preg_match('~\Aqualification/[a-z0-9-]+/[a-z0-9-]+\.json\z~D',$e['qualification_receipt'])
+            ||($e['qualification_scope']??null)!=='FROZEN_VISUAL_REGIONS_NATIVE_WORD_MATCH'
+            ||($e['header_continuation']??null)!=='MANUALLY_REFERENCED_NOT_AUTOMATICALLY_VERIFIED'
+            ||($e['archive_replay']??null)!=='NOT_QUALIFIED'
+            ||($e['numeric_admission']??null)!==0||($e['production_admission']??null)!=='DENIED'
+            ||!is_array($e['periods']??null)||!array_is_list($e['periods'])||count($e['periods'])!==1
+            ||!is_array($e['regions']??null)||!array_is_list($e['regions'])||count($e['regions'])!==9)
+            throw new RuntimeException('PLANNING_REGION_EVIDENCE_SCOPE_HOLD');
+        $p=$e['periods'][0];$expected=$row['periods'][0];
+        if(($p['year']??null)!==$expected['year']||($p['target_literal']??null)!==$expected['target_literal']
+            ||!is_int($p['column']??null)||$p['column']<1||$p['column']>200)
+            throw new RuntimeException('PLANNING_REGION_EVIDENCE_PERIOD_HOLD');
+        $parts=explode('.',$row['code']);
+        if(count($parts)!==6)throw new RuntimeException('PLANNING_REGION_EVIDENCE_CODE_HOLD');
+        $expectedRegions=['code_1'=>$parts[0],'code_2'=>$parts[1],'code_3'=>$parts[2],
+            'code_4'=>$parts[3].'.'.$parts[4],'code_5'=>$parts[5],
+            'indicator'=>$row['indicator_text'],'target'=>$p['target_literal'].' '.$row['unit'],
+            'year_role_header'=>'Target '.$p['year'],'header_number'=>(string)$p['column']];
+        $seen=[];$wordIds=[];
+        $normal=static fn(string $v):string=>mb_strtolower(preg_replace('/\s+/u','',trim($v))??'');
+        foreach($e['regions'] as $r){
+            $id=$r['id']??null;
+            if(!is_string($id)||!isset($expectedRegions[$id])||isset($seen[$id])
+                ||($r['state']??null)!=='SELECTED_REGION_MATCH'
+                ||($r['page']??null)!==(in_array($id,['year_role_header','header_number'],true)?$e['header_page']:$e['page'])
+                ||!is_string($r['actual']??null)||$normal($r['actual'])!==$normal($expectedRegions[$id])
+                ||($r['boundary_word_ids']??null)!==[]
+                ||!is_array($r['word_ids']??null)||!array_is_list($r['word_ids'])||!$r['word_ids']||count($r['word_ids'])>128
+                ||!is_array($r['preview_box']??null)||!array_is_list($r['preview_box'])||count($r['preview_box'])!==4)
+                throw new RuntimeException('PLANNING_REGION_EVIDENCE_CHECK_HOLD');
+            foreach($r['preview_box'] as $v)if(!is_int($v)||$v<0||$v>10000)throw new RuntimeException('PLANNING_REGION_EVIDENCE_BOX_HOLD');
+            [$x1,$y1,$x2,$y2]=$r['preview_box'];
+            if($x2<=$x1||$y2<=$y1)throw new RuntimeException('PLANNING_REGION_EVIDENCE_BOX_HOLD');
+            foreach($r['word_ids'] as $w){
+                if(!is_string($w)||!preg_match('/\A[A-F0-9]{64}\z/D',$w)||isset($wordIds[$w]))
+                    throw new RuntimeException('PLANNING_REGION_EVIDENCE_WORD_HOLD');
+                $wordIds[$w]=true;
+            }
+            $seen[$id]=true;
         }
     }
 
@@ -540,6 +609,7 @@ final class AffairFirstNomenclature
                 $years[$period['year']] = true;
             }
             $this->assertSelectedLiteralEvidence($row);
+            $this->assertSelectedRegionEvidence($row);
         }
         foreach ($data['sectoral_triggers'] as $trigger) {
             if (! isset($ids[$trigger['affair_id'] ?? ''])) {

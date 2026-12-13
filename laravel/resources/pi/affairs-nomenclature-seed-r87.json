@@ -534,7 +534,201 @@
       ],
       "scope_note": "Table 2.4 header combines Rancangan Awal and Final; section is review of initial RKPD. Physical page 8 (printed 7) contains unfilled Perwali numbers. Neither final adoption nor latest amendment verified. Selected planned output cell only; no fiscal or actual-result admission.",
       "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
-      "table_stage": "RANCANGAN_AWAL_LABEL_OBSERVED"
+      "table_stage": "RANCANGAN_AWAL_LABEL_OBSERVED",
+      "selected_region_evidence": {
+        "schema": "PI_SELECTED_REGION_LITERAL_EVIDENCE_V1",
+        "state": "INDEPENDENT_SELECTED_REGION_MATCH",
+        "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+        "physical_pages": 82,
+        "page": 58,
+        "header_page": 50,
+        "observed_on": "2026-12-06",
+        "code": "2.11.11.2.01.0004",
+        "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+        "unit": "Kelompok",
+        "document_stage": "UNVERIFIED_PUBLIC_COPY",
+        "qualification_run": 47605449949,
+        "qualification_job": 145942891128,
+        "qualification_commit": "ad824d2c17a1f7c70bdfc2cc4923e8dac9789214",
+        "qualification_receipt": "qualification/dlh-planning-20261206/coordinate-hosted-observation.json",
+        "qualification_scope": "FROZEN_VISUAL_REGIONS_NATIVE_WORD_MATCH",
+        "header_continuation": "MANUALLY_REFERENCED_NOT_AUTOMATICALLY_VERIFIED",
+        "archive_replay": "NOT_QUALIFIED",
+        "periods": [
+          {
+            "year": 2026,
+            "target_literal": "27",
+            "column": 8
+          }
+        ],
+        "regions": [
+          {
+            "id": "code_1",
+            "page": 58,
+            "preview_box": [
+              86,
+              551,
+              108,
+              575
+            ],
+            "actual": "2",
+            "word_ids": [
+              "ECA47B21652099A07E53463592F6A8658CEC819A04ACAE3D9BE20397A92D3117"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "code_2",
+            "page": 58,
+            "preview_box": [
+              108,
+              551,
+              136,
+              575
+            ],
+            "actual": "11",
+            "word_ids": [
+              "C181B350E73AFD3509FB7ECA5E14DCEC6C3B50AA8D996FDE09FBC239BCC44E8C"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "code_3",
+            "page": 58,
+            "preview_box": [
+              136,
+              551,
+              164,
+              575
+            ],
+            "actual": "11",
+            "word_ids": [
+              "DA7C828AFB4D8BF934BF91ECE069979A01D4AA856544250EA1D743B6F986ACA4"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "code_4",
+            "page": 58,
+            "preview_box": [
+              164,
+              551,
+              198,
+              575
+            ],
+            "actual": "2.01",
+            "word_ids": [
+              "8940F26426C31AC54CAE71E91981D14B01B469A660EDCDD42DF2462DE0B1D961"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "code_5",
+            "page": 58,
+            "preview_box": [
+              198,
+              551,
+              235,
+              575
+            ],
+            "actual": "0004",
+            "word_ids": [
+              "226F340E2A79BB49B3E476C443A21A84DFA919D808E37E9C926EC48600AFC60B"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "indicator",
+            "page": 58,
+            "preview_box": [
+              337,
+              575,
+              493,
+              653
+            ],
+            "actual": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+            "word_ids": [
+              "163ED9604CC0AC5ED4BAD3E339184F0368C922470CBDFE26D23EABBBAB96EE42",
+              "D093BE2B60F18A0AC78BEAD8E6A0B2AF702150CDE8666C36DC059A2BE25140D1",
+              "5D7B959A727791168BB4EBE1050EDCB627D7EAB956DDA4BE5E9822C4C5815FB2",
+              "681A739052FC62A246A96C36765DEF1E50568A7C14AF56A69A8ADE4EC25A5080",
+              "564523A8A53741730F8C4C0A58C61FC9A5E403FB161B660D83B70D3111C45255",
+              "7DDF8B8907961337751C9458AB946A28455AF3699459FDAD4876A088F0A90550",
+              "B2A4743AC5F4153EF981858E012C6DC08CBEF1260C0DC59A6168616DE50361DF",
+              "79469A4E64E4C85E8B5BCD88EC90A8839EEE39FFC1B92D15C28B02529FC267D7",
+              "64C9356B53A8E3D30184D928724702F6A8D5DE351DC6D469AE2BA3C44932B5D0",
+              "A3C2812C57EFD2465D97AB4FDD31C827948F8FD8757FE71B7CE04FF7A68E4733",
+              "5BAA7D7F2215B9340164DC1796C5ED83F7E5E249CE09B55736A2A650227D858E",
+              "F6FE804AF7500AA4AE478F1748BD6427DFA693A7A491412F8CC8201658C91E04",
+              "B32BC698F2F42B18B26CD6A47C7E9DACEF0A7764609D27901023C00BC6159DA9",
+              "E68B18B5DDD3193B46C374034741CA536A87D0E141376DB3E637DE988F56AA9A",
+              "57331367D430800B82E821AC37253B56A193A62BCC25AB97446F0E113A78484C",
+              "09E9EE57B741BA0E5E6FA2FC95FC73D6ADC6673E59D9339014817DBA59AEAB8D",
+              "B8D859AE48EC94627D8BAF570E5776E13D9082085D0CB2F263B0F3E5AFDF3404"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "target",
+            "page": 58,
+            "preview_box": [
+              681,
+              575,
+              750,
+              653
+            ],
+            "actual": "27 Kelompok",
+            "word_ids": [
+              "A6936CBB903862CBFE94D62B82ED72902204EF6AC339717D21AC65BB24CF29F3",
+              "F5C4454161292CC25AE359332F86653A3174E65BB979D60D8EDC822ADD3DD4B4"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "year_role_header",
+            "page": 50,
+            "preview_box": [
+              681,
+              229,
+              750,
+              282
+            ],
+            "actual": "Target 2026",
+            "word_ids": [
+              "1517E303AAEBB79F9D0E73913B1E54BD9271EC399E4A3F93B8E82AA07FCBB6C3",
+              "3E453A36358D35D92A8CD5015E52112447C6FA96A2E8B71737F4E1DBBC7903D4"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "header_number",
+            "page": 50,
+            "preview_box": [
+              681,
+              282,
+              750,
+              308
+            ],
+            "actual": "8",
+            "word_ids": [
+              "6F879411F9B28CDC684CC50371924F7EA3547BF48B4C314D9F9AE4BBE5435472"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          }
+        ],
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      }
     }
   ]
 }
