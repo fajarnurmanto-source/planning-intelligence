@@ -219,7 +219,13 @@ try{
     const focus="Array.from("+result+".querySelectorAll('button')).find(b=>b.textContent==='Lihat kandidat sebaris')"
     await evalPage(focus+".click()")
     await until(result+".innerText.includes('Saringan aktif: pdf#page=') && "+result+".querySelectorAll('tbody tr').length>0 && "+result+".querySelectorAll('tbody tr').length<50",'PLANNING_ROW_FOCUS')
-    assert.equal(await evalPage("new Set(Array.from("+result+".querySelectorAll('tbody tr')).map(r=>r.lastElementChild.textContent.split(' ')[0])).size"),1)
+    const candidateTable="Array.from("+result+".querySelectorAll('[role=region]')).find(x=>x.getAttribute('aria-label')==='Target dan pagu')"
+    assert.equal(await evalPage("new Set(Array.from("+candidateTable+".querySelectorAll('tbody tr')).map(r=>r.lastElementChild.textContent.split(' ')[0])).size"),1)
+    const sourceReview="document.querySelector('section[aria-label=\"Telaah literal baris sumber\"]')"
+    await until(sourceReview+"?.innerText.includes('kandidat pada hasil ini cocok dengan sel literal tersimpan')",'PLANNING_ROW_LITERAL_REVIEW')
+    assert.ok(await evalPage(sourceReview+".innerText.includes('bukan verifikasi visual PDF')"))
+    await evalPage(sourceReview+".querySelector('details').open=true")
+    assert.ok(await evalPage(sourceReview+".querySelectorAll('tbody tr').length>0"))
     const reset="Array.from("+filter+".querySelectorAll('button')).find(b=>b.textContent==='Hapus saringan')"
     await evalPage(reset+".click()")
     await until(result+".innerText.includes('Target dan pagu (580)')",'PLANNING_RESET')
