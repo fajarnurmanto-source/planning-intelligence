@@ -739,6 +739,40 @@ final class UnifiedPdfJob
         return ['archives'=>$rows,'truncated'=>$truncated];
     }
 
+    /** Bounded same-tenant discovery of page-one companion archives.
+     * A manifest pin is a filter only: the caller reopens the verified
+     * independent archive before using any evidence. */
+    public function discoverCoverCompanion(string $root,array $target):array
+    {
+        $result=['state'=>'NO_COVER_COMPANION','archive_id'=>null,'matches'=>0,'examined'=>0];
+        $matches=[];$unavailable=false;
+        foreach(new \FilesystemIterator($root,\FilesystemIterator::SKIP_DOTS) as $e){
+            if(!preg_match('/\A\.segmented-archive-([A-F0-9]{64})\z/D',$e->getFilename(),$m))continue;
+            if(++$result['examined']>1000){$result['state']='HOLD_COVER_INVENTORY_LIMIT';return $result;}
+            try{
+                if($e->isLink()||!$e->isDir()||!$this->isIndependentArchive($root,$m[1]))
+                    throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PATH_HOLD');
+                $raw=$this->checkpointBytes($e->getPathname().'/bundle.json');
+                if(!hash_equals($m[1],strtoupper(hash('sha256',$raw))))throw new RuntimeException('PI_SEGMENTED_ARCHIVE_HASH_HOLD');
+                $b=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+                if(($b['schema']??null)!=='PI_INDEPENDENT_SEGMENTED_ARCHIVE_CANDIDATE_V1'
+                    ||!is_string($b['source_sha256']??null)||!is_int($b['physical_pages']??null)
+                    ||($b['numeric_admission']??null)!==0||($b['production_admission']??null)!=='DENIED')
+                    throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
+                if($b['source_sha256']!==$target['source_sha256']||$b['physical_pages']!==$target['physical_pages'])continue;
+                if(($b['observed_pages']??null)!==[1]||!($b['complete_selected_scope']??false))continue;
+                $matches[]=$m[1];
+            }catch(\Throwable){$unavailable=true;}
+        }
+        $result['matches']=count($matches);
+        if($unavailable){$result['state']='HOLD_COVER_INVENTORY_UNAVAILABLE';return $result;}
+        if(count($matches)>1){$result['state']='HOLD_COVER_COMPANION_AMBIGUOUS';return $result;}
+        if(count($matches)===1){
+            $result['state']='UNIQUE_PAGE_ONE_COMPANION_CANDIDATE';$result['archive_id']=$matches[0];
+        }
+        return $result;
+    }
+
     public function inventory(string $root):array
     {
         $jobs=[];
