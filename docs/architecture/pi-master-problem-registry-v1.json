@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "T21 actual 22 selected contiguous untitled annex heading-scope candidates from municipal APBD exact historical owner byte pin. Verify final DOCX supplement/clip regression and split-account independent same-cell comparison; remaining actual positive T02/T11/T12/T16/T17/T24, broader product integration and M04 semantic identity. No local changes; M03/M04 PARTIAL, 3/15 CLOSED.",
+  "active_priority": "M03: T09/T12/T21 actual selected-scope positive; T17 body notes independently matched 36/36, table note/nested scopes open. T02 UI/API source integration verified regression; no actual borderless positive. T11 no split decimal in 249 fragments, T24 no selected positive in 36 tables. Qualify distinct real feature-bearing sources, diagnose TABLE_GRID_HOLD without bypassing ACTIVE_CONTENT_HOLD, verify label anchor regression and actual browser integration. M04 semantic identity remains open. No owner runtime changes. 3/15 CLOSED.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -4882,6 +4882,89 @@
         "cause": "DOCX controlled fixture missing reservation; production guard correctly refused",
         "fix": "7cb68fc91c532ae0e71bc85f36476ce16b8d7952",
         "corrected_run": 49111473629
+      },
+      "owner_runtime": "UNCHANGED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m03_expanded_real_scope_20261213": {
+      "state": "T12_SELECTED_ACTUAL_PASS_T17_BODY_NOTE_PASS_REMAINING_SCOPE_OPEN",
+      "matrix": "2883c96e6b9d5a101e39bebe0ffa9ebaacc076ff",
+      "receipt": "60c989a17f7d46b395806169067f711741666189",
+      "regression": {
+        "run": 49112013352,
+        "linux": {
+          "tests": 138,
+          "assertions": 1650,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 138,
+          "assertions": 1643,
+          "skipped": 2
+        }
+      },
+      "t12": {
+        "run": 49111441330,
+        "job": 151071905879,
+        "page": 561,
+        "selected": 7,
+        "exact_same_cell_row": 7
+      },
+      "t17": {
+        "run": 49111970532,
+        "job": 151073598549,
+        "documents": 9,
+        "exact_documents": 7,
+        "exact_fragments": 3764,
+        "notes": 36,
+        "exact_notes": 36,
+        "table_note_references": 0,
+        "nested_cells": 0,
+        "holds": [
+          "PI_OFFICE_TABLE_GRID_HOLD",
+          "PI_OFFICE_ACTIVE_CONTENT_HOLD"
+        ]
+      },
+      "t11": {
+        "pages": [
+          550,
+          573
+        ],
+        "account_fragments": 249,
+        "split_amount_candidates": 0
+      },
+      "t24": {
+        "tables_examined": 36,
+        "actual_positive_checks": 0,
+        "label_anchor_guard": "8b736999d7cce1a841d86887b5513c0d11f3cc59",
+        "test": "51733105a75343018c47808d15a194203bd38558",
+        "run": 49112209096,
+        "observed_jobs": [
+          {
+            "id": 151074363884,
+            "name": "recovery (ubuntu-latest)",
+            "status": "completed",
+            "conclusion": "success",
+            "summary": [
+              "2026-12-13T12:56:49.6860173Z \u001b[30;42mTests: 139\u001b[0m\u001b[30;42m, Assertions: 1654\u001b[0m\u001b[30;42m, Skipped: 1\u001b[0m\u001b[30;42m.\u001b[0m"
+            ]
+          },
+          {
+            "id": 151074364217,
+            "name": "recovery (windows-latest)",
+            "status": "completed",
+            "conclusion": "success",
+            "summary": [
+              "2026-12-13T12:57:23.1482423Z \u001b[30;42mTests: 139\u001b[0m\u001b[30;42m, Assertions: 1647\u001b[0m\u001b[30;42m, Skipped: 2\u001b[0m\u001b[30;42m.\u001b[0m\r"
+            ]
+          }
+        ]
+      },
+      "t02": {
+        "ui": "d842981f32c3d94aed2a6a60ac971b3945eaaa01",
+        "regression": 49112013352,
+        "actual_independent_positive": 0
       },
       "owner_runtime": "UNCHANGED",
       "numeric_admission": 0,
