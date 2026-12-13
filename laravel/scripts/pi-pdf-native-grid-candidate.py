@@ -7,7 +7,31 @@ def sha(p):
     with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest().upper()
 def require(condition,code):
     if not condition:raise ValueError(code)
-def candidate(source,page_no,expected_sha,borderless_clip=None):
+def whitespace_boundaries(words,clip):
+    """Conservative physical gutters; no implicit wrap or semantic row merge."""
+    selected=[w for w in words if clip.contains(fitz.Point((w[0]+w[2])/2,(w[1]+w[3])/2))]
+    require(6<=len(selected)<=10000,"GUTTER_WORD_SCOPE_HOLD")
+    require(all(clip.contains(fitz.Rect(w[:4])) for w in selected),"GUTTER_CLIP_CROSSES_WORD")
+    def cuts(lo,hi,spans,gap):
+        ordered=sorted(spans);right=ordered[0][1];edges=[lo]
+        for left,end in ordered[1:]:
+            if left-right>=gap:edges.append((right+left)/2)
+            right=max(right,end)
+        return edges+[hi]
+    xs=cuts(clip.x0,clip.x1,[(w[0],w[2]) for w in selected],8)
+    ys=cuts(clip.y0,clip.y1,[(w[1],w[3]) for w in selected],1.5)
+    require(3<=len(xs)<=31 and 4<=len(ys)<=101,"GUTTER_GRID_SCOPE_HOLD")
+    from bisect import bisect_right
+    occupied=set()
+    for w in selected:
+        c=bisect_right(xs,(w[0]+w[2])/2)-1;r=bisect_right(ys,(w[1]+w[3])/2)-1
+        require(0<=c<len(xs)-1 and 0<=r<len(ys)-1,"GUTTER_WORD_INDEX_HOLD")
+        occupied.add((r,c))
+    require(all(sum(rr==r for rr,c in occupied)>=2 for r in range(len(ys)-1)),"GUTTER_SPARSE_ROW_HOLD")
+    require(all(sum(cc==c for r,cc in occupied)>=2 for c in range(len(xs)-1)),"GUTTER_SPARSE_COLUMN_HOLD")
+    return xs,ys
+
+def candidate(source,page_no,expected_sha,borderless_clip=None,gutter=False):
     require(source.is_file() and not source.is_symlink() and source.stat().st_size<=80*1024*1024,"SOURCE_PATH_OR_SIZE_HOLD")
     require(re.fullmatch(r"[A-F0-9]{64}",expected_sha) is not None and sha(source)==expected_sha,"SOURCE_HASH_MISMATCH")
     with fitz.open(source) as doc:
@@ -17,7 +41,12 @@ def candidate(source,page_no,expected_sha,borderless_clip=None):
             require(len(borderless_clip)==4 and all(math.isfinite(v) for v in borderless_clip),"BORDERLESS_CLIP_HOLD")
             clip=fitz.Rect(borderless_clip)
             require(not clip.is_empty and page.rect.contains(clip) and page.rotation==0,"BORDERLESS_CLIP_HOLD")
-            tables=page.find_tables(clip=clip,strategy="text",min_words_vertical=3,min_words_horizontal=2).tables
+            if gutter:
+                from types import SimpleNamespace
+                xs,ys=whitespace_boundaries(page.get_text("words"),clip)
+                rects=[(xs[c],ys[r],xs[c+1],ys[r+1]) for r in range(len(ys)-1) for c in range(len(xs)-1)]
+                tables=[SimpleNamespace(cells=rects,row_count=len(ys)-1,col_count=len(xs)-1,bbox=tuple(clip))]
+            else:tables=page.find_tables(clip=clip,strategy="text",min_words_vertical=3,min_words_horizontal=2).tables
         else:tables=page.find_tables().tables
         words=page.get_text("words")
         require(len(words)<=50000 and len(tables)<=20,"NATIVE_GRID_LIMIT")
@@ -67,7 +96,7 @@ def candidate(source,page_no,expected_sha,borderless_clip=None):
         result={"schema":"PI_NATIVE_GRID_CANDIDATE_V1","source_sha256":expected_sha,"physical_pages":len(doc),"physical_page":page_no,
           "coordinate_space":"PYMUPDF_PAGE_POINTS","engine_version":fitz.VersionBind,"tables":results,"numeric_admission":0,"production_admission":"DENIED","replacement_authorized":False}
         if borderless_clip is not None:
-            result.update(schema="PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1",selected_clip=list(clip),strategy="TEXT_ALIGNMENT_ONLY",rule_absence="NOT_ESTABLISHED",semantic_binding="NOT_ESTABLISHED")
+            result.update(schema="PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1",selected_clip=list(clip),strategy="WHITESPACE_GUTTERS_ONLY" if gutter else "TEXT_ALIGNMENT_ONLY",rule_absence="NOT_ESTABLISHED",semantic_binding="NOT_ESTABLISHED")
         return result
 def trace_review(source, result):
     """Supplemental trace evidence for boundary-warning cells only.
@@ -128,9 +157,10 @@ def trace_review(source, result):
             "records":records,"replacement_authorized":False,"numeric_admission":0,"production_admission":"DENIED"}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);p.add_argument("--trace-review",type=Path);p.add_argument("--include-trace",action="store_true");p.add_argument("--borderless-clip",type=float,nargs=4);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);p.add_argument("--trace-review",type=Path);p.add_argument("--include-trace",action="store_true");p.add_argument("--borderless-clip",type=float,nargs=4);p.add_argument("--borderless-gutters",action="store_true");a=p.parse_args()
     require(a.borderless_clip is None or (a.trace_review is None and not a.include_trace),"BORDERLESS_TRACE_MODE_HOLD")
-    result=candidate(a.source,a.page,a.sha,a.borderless_clip)
+    require(not a.borderless_gutters or a.borderless_clip is not None,"GUTTER_CLIP_REQUIRED")
+    result=candidate(a.source,a.page,a.sha,a.borderless_clip,a.borderless_gutters)
     require(not (a.include_trace and a.trace_review is not None),"TRACE_MODE_HOLD")
     if a.include_trace:result["trace_supplement"]=trace_review(a.source,result)
     require(str(a.out)=="-" or a.out.resolve()!=a.source.resolve(),"OUTPUT_SOURCE_PATH_HOLD")
