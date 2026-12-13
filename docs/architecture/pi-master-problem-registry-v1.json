@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "9847457479ef6d5fa3196a27a47d3c63b828845a",
+  "audit_head": "39a26c882952ddd2370f07366bf6d62a7ceaa5fc",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Header reference parity passed on three actual planning rows; evidence-bound object components implemented, exact object qualification pending. Continue version-aware M06 nomenclature, M08 cross-document candidate comparison, throughput and deployment gates.",
+  "active_priority": "Object real references and bounded target-year nomenclature passed; pinned target-to-artifact comparison implemented, exact qualification pending. Continue official version source acquisition, independent comparator pins, generic M08 scope, throughput and deployment gates.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3421,6 +3421,141 @@
         "numeric_admission": 0,
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
+      },
+      "nomenclature_pinned_artifact_bridge_20261213": {
+        "date": "2026-12-13",
+        "state": "OBJECT_REAL_REFERENCE_AND_NOMENCLATURE_ACCEPTED_PINNED_ARTIFACT_BRIDGE_IMPLEMENTED",
+        "previous_object_source": "8efd66b592753a6b5f37fd31de3821baf3216597",
+        "previous_pass_runs": [
+          49082478274,
+          49082478218,
+          49082478209,
+          49082478197,
+          49082478305
+        ],
+        "previous_real_reference_source": "9847457479ef6d5fa3196a27a47d3c63b828845a",
+        "real_reference_pass_run": 49082553993,
+        "real_reference_jobs": [
+          150980629108,
+          150980629310,
+          150980629316,
+          150980629344
+        ],
+        "planning_real_receipt": {
+          "job": 150980629310,
+          "focused_locators": [
+            "pdf#page=101/block=2/row=8",
+            "pdf#page=101/block=2/row=10",
+            "pdf#page=101/block=2/row=12"
+          ],
+          "objects": 30,
+          "header_pairs": 30,
+          "tests": 45,
+          "assertions": 2001,
+          "skipped": 2
+        },
+        "nomenclature_source": "cdbeaf70570aa773c886ee73485eec1e3e70382e",
+        "nomenclature_regression_scope": "Reuse AffairFirstNomenclature existing bounded 6 local observations; target year lookup not document issue year or legal applicability; missing year/version, prefix-only, unresolved header and absent source explicit. All six source runs pass; existing cross-platform unit and integration filter source f73846c0a3ed1bcb1db010778d4c7eb9625a7f9c run49083814154 PASS.",
+        "artifact_source": "1d54af5e63b9fe14d69441a6d02e4f1221b6ed78",
+        "actual_retained_bridge_qa": "39a26c882952ddd2370f07366bf6d62a7ceaa5fc",
+        "artifact_scope": "Existing comparison engine reused only after unique independently qualified selected literal match on source SHA, physical page, code, target year, normalized indicator, exact unit and raw value; no binding on unresolved/corrected header or component holds. Current local registry scope only, no historical PIT claim. Known Renstra .0004 2026 45 Kelompok vs Renja 27 (unpinned comparator) literal difference candidate, not contradiction, legal or numeric conclusion. Seven negative identity controls and no 2027 comparator control committed, real retained QA committed; no automatic admission.",
+        "observed_runs": [
+          {
+            "sha": "cdbeaf70570aa773c886ee73485eec1e3e70382e",
+            "runs": [
+              {
+                "id": 49083785714,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49083785712,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49083785691,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49083785708,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49083785717,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49083785731,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "f73846c0a3ed1bcb1db010778d4c7eb9625a7f9c",
+            "runs": [
+              {
+                "id": 49083814154,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "1d54af5e63b9fe14d69441a6d02e4f1221b6ed78",
+            "runs": [
+              {
+                "id": 49083975662,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49083975692,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49083975683,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49083975595,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49083975601,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49083975644,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "39a26c882952ddd2370f07366bf6d62a7ceaa5fc",
+            "runs": [
+              {
+                "id": 49084056183,
+                "status": "in_progress",
+                "conclusion": null
+              }
+            ]
+          }
+        ],
+        "next": "Observe exact pinned artifact regression and actual retained bridge results, repair any failures. Extend lawful official nomenclature version acquisition and independently pinned comparator references without treating registry match as legal authority; develop generic multi-archive scope and identity binding, whole-document throughput and consolidated protected deployment.",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "owner_deployment": "NOT_PERFORMED",
+        "milestones_closed": []
       },
       "planning_object_components_20261213": {
         "date": "2026-12-13",
