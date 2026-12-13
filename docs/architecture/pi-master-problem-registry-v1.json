@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M03: T09/T12/T21 actual selected-scope positive; T17 body notes independently matched 36/36, table note/nested scopes open. T02 UI/API source integration verified regression; no actual borderless positive. T11 no split decimal in 249 fragments, T24 no selected positive in 36 tables. Qualify distinct real feature-bearing sources, diagnose TABLE_GRID_HOLD without bypassing ACTIVE_CONTENT_HOLD, verify label anchor regression and actual browser integration. M04 semantic identity remains open. No owner runtime changes. 3/15 CLOSED.",
+  "active_priority": "M03 actual feature-bearing qualification remains open: T02 30 additional attempts zero exact, T11 171 additional fragments zero split amounts, T24 36 examined tables zero qualified, T16/T17 one new DOCX 92/92 fragments no nested/table notes. M04 actual organization suffix hint PASS 154 assertions; title period recognition PASS, target-period source/UI regression mostly PASS with dedicated tests pending. Prioritize distinct feature-bearing sources, verified organization identity, adoption/version, operational definitions and artifact relations. M06–M08 independent work; M09 blocked. No owner mutation; 3/15 CLOSED.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
