@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "5bfbba41c90cbd70da3e28f9708469cf89cedb0e",
+  "audit_head": "8c638dcf084306f29ae57e6c35b7b39931eb9306",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Owner protected two-file launcher transaction PASS; exact integrated successor CI pending; original launcher startup and actual owner runtime/document acceptance next.",
+  "active_priority": "Owner original launcher/runtime activation PASS and exact integrated CI PASS; authenticated real local document intake, archive and replay next. M02–M05 PARTIAL.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3041,6 +3041,48 @@
         },
         "owner_runtime": "NOT_STARTED_OR_VERIFIED_BY_RECEIPT",
         "next": "After exact integrated CI succeeds, verify current port and PI-owned process identity; start original BUKA-PI-HIDDEN.vbs if no listener and no known PI process remains. Never terminate unrelated processes or reapply launcher. Verify loopback listener, qualification binding marker, asset hash, worker PID and setup-status needs_setup=false, document_worker_enabled=true, large_pdf_upload_limit_bytes=67108864. Existing archive configuration must be preserved; if disabled or incompatible report specific hold, no invented quota or .env mutation. Authenticated real-document intake/archive/replay remains required.",
+        "milestones_closed": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "runtime_activation": {
+        "date": "2026-12-13",
+        "state": "OWNER_LOCAL_RUNTIME_ACTIVATION_PASS_AUTHENTICATED_DOCUMENT_ACCEPTANCE_PENDING",
+        "source": "e6964048b9f6aafca27407adcb6a59f632b9a2f6",
+        "owner_receipt": {
+          "launcher_parity": "PASS",
+          "port_free": "PASS",
+          "original_launcher_started": true,
+          "http_status": 200,
+          "source_hash_match": true,
+          "engine_binding_match": true,
+          "needs_setup": false,
+          "document_worker_enabled": true,
+          "large_pdf_upload_limit_bytes": 67108864,
+          "http_pid": 15792,
+          "worker_count": 1,
+          "worker_pid": 2264,
+          "terminal": "PI_LOCAL_RUNTIME_ACTIVATION=PASS"
+        },
+        "exact_integrated": {
+          "run": 49050095757,
+          "job": 150876844066,
+          "head": "e6964048b9f6aafca27407adcb6a59f632b9a2f6",
+          "conclusion": "SUCCESS",
+          "pages": 15,
+          "planning_candidates": 100,
+          "checkpoints": [
+            11
+          ],
+          "seconds": 167.86,
+          "pause_resume": true,
+          "original_export_hashes": true,
+          "replay_state": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+          "process_binding": "PASS",
+          "worker_lifecycle": "PASS"
+        },
+        "scope": "Owner-reported exact asset and qualification marker parity, HTTP capability and one worker PID, not owner authenticated upload, actual 64MiB transfer, archive replay, runtime continuity or final product acceptance.",
+        "next": "Use retained hash-pinned public Renstra DLH native.pdf (124 physical pages, original SHA836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD) through existing authenticated regulatory-sources-r70b.html upload form; selected segmented pages 101 and optionally scan63 in separate document, preserve exact original and selected-scope labels. Check actual worker completion, compact independent archive receipt, original/export hashes and exact persisted/derived replay. Do not repeat provisioning/launcher or assume semantic admission; page112 material structural hold retained. No owner credentials in chat, no unrelated account or config changes.",
         "milestones_closed": [],
         "numeric_admission": 0,
         "production_admission": "DENIED"
