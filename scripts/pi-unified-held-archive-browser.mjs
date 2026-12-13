@@ -209,6 +209,20 @@ try{
     await until(result+".querySelectorAll('tbody tr').length===50 && "+result+".querySelector('tbody tr').innerText!=="+JSON.stringify(first),'PERSISTENT_NEXT_PAGE')
     await evalPage(prev+".click()")
     await until(result+".querySelector('tbody tr')?.innerText==="+JSON.stringify(first),'PERSISTENT_PREVIOUS_PAGE')
+    const filter="document.querySelector('form[aria-label=\"Saring kandidat perencanaan\"]')"
+    await until(filter+"?.hidden===false",'PLANNING_FILTER_VISIBLE')
+    const focus="Array.from("+result+".querySelectorAll('button')).find(b=>b.textContent==='Lihat kandidat sebaris')"
+    await evalPage(focus+".click()")
+    await until(result+".innerText.includes('Saringan aktif: pdf#page=') && "+result+".querySelectorAll('tbody tr').length>0 && "+result+".querySelectorAll('tbody tr').length<50",'PLANNING_ROW_FOCUS')
+    assert.equal(await evalPage("new Set(Array.from("+result+".querySelectorAll('tbody tr')).map(r=>r.lastElementChild.textContent.split(' ')[0])).size"),1)
+    const reset="Array.from("+filter+".querySelectorAll('button')).find(b=>b.textContent==='Hapus saringan')"
+    await evalPage(reset+".click()")
+    await until(result+".innerText.includes('Target dan pagu (580)')",'PLANNING_RESET')
+    await evalPage(filter+".querySelector('[name=planning_indicator]').value='__NO_MATCH_PI_QA__';"+filter+".requestSubmit()")
+    await until(result+".innerText.includes('Target dan pagu (0)')",'PLANNING_EMPTY_FILTER')
+    await evalPage(reset+".click()")
+    await until(result+".innerText.includes('Target dan pagu (580)')",'PLANNING_RESET_AFTER_EMPTY')
+    console.log('PI_PLANNING_FOCUS_BROWSER=PASS:retained fixture, exact row focus, no-match and reset')
     await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
     await navigate('/development-case-r85.html?'+(independent?'archive='+p.archive_id:'job='+p.job_id)+'&workspace=planning')
     await until(result+"?.innerText.includes('Target dan pagu (580)')",'PERSISTENT_MOBILE')
