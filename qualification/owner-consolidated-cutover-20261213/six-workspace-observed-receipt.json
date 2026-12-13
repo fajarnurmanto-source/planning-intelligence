@@ -1,0 +1,49 @@
+{
+  "schema": "PI_OWNER_SIX_WORKSPACE_ACCESS_ACCEPTANCE_V1",
+  "observed_on": "2026-12-13",
+  "source": "OWNER_SUPPLIED_SIX_BROWSER_SCREENSHOTS",
+  "deployed_head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+  "bundle_id": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8",
+  "state": "SIX_WORKSPACE_RENDER_ACCESS_PASS",
+  "physical_pages": 124,
+  "completed_pages": 124,
+  "views": [
+    {
+      "workspace": "superior",
+      "targets_and_pagu": 580,
+      "nomenclature": 0,
+      "accounts_and_amendments": 0,
+      "reported_performance": 0
+    },
+    {
+      "workspace": "regulatory",
+      "nomenclature": 0
+    },
+    {
+      "workspace": "planning",
+      "targets_and_pagu": 580,
+      "nomenclature": 0
+    },
+    {
+      "workspace": "fiscal",
+      "accounts_and_amendments": 0
+    },
+    {
+      "workspace": "control",
+      "planned_targets": 580,
+      "budget_candidates": 0,
+      "reported_performance": 0
+    },
+    {
+      "workspace": "evaluation",
+      "planned_targets": 580,
+      "reported_performance": 0
+    }
+  ],
+  "structure_hold_page": 112,
+  "scope": "Observed rendered access and candidate counts only; zero categories not proof of completeness or full specialized app acceptance",
+  "remaining": "OWNER_ARCHIVE_REPLAY_AND_DOWNLOAD_HASH",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "milestones_closed": []
+}
