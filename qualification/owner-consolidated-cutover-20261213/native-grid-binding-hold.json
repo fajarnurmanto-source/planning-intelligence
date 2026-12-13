@@ -1,0 +1,35 @@
+{
+  "schema": "PI_OWNER_POST_CUTOVER_NATIVE_GRID_HOLD_V1",
+  "observed_on": "2026-12-13",
+  "source": "OWNER_SUPPLIED_TERMINAL_AND_BROWSER_OBSERVATION",
+  "deployed_head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+  "runtime": {
+    "http_status": 200,
+    "listener_pid": 2636,
+    "needs_setup": false
+  },
+  "archive": {
+    "pages": 124,
+    "fragments": 2062,
+    "planning_candidates": 580,
+    "held_page": 112,
+    "source_row_literal_matches": 10,
+    "source_row_candidates": 10
+  },
+  "native_grid": {
+    "state": "NATIVE_GRID_ENGINE_UNAVAILABLE",
+    "python_exists": true,
+    "adapter_exists": true,
+    "launcher_exists": true,
+    "reported_fitz_version_bind": "2.2",
+    "find_tables": true,
+    "required_version_bind": "1.26.7",
+    "unified_binding": true,
+    "native_grid_binding": false,
+    "launcher_sha256": "170631697C0335E1EFA5E75944BAB9324E7A864C61A1A30577604310AC25EF6D"
+  },
+  "resolution": "Separate pinned geometry venv and guarded process-scoped launcher binding, preserve existing unified engine, no downgrade",
+  "resolution_state": "NOT_APPLIED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
