@@ -15,7 +15,25 @@ def coverage(rules, pos, start, end, tolerance=1.0):
         if b>cursor:
             total+=b-max(a,cursor);cursor=b
     return total/(end-start)
+def rectangle_matches(candidate, independent, tolerance=1.0):
+    """Reciprocal unique coordinate agreement; ambiguous matches stay held."""
+    check(len(candidate)*len(independent)<=5000000,"RECTANGLE_LOOKUP_LIMIT")
+    forward=[[] for _ in candidate];reverse=[[] for _ in independent]
+    for i,a in enumerate(candidate):
+        for j,b in enumerate(independent):
+            if all(abs(x-y)<=tolerance for x,y in zip(a,b)):
+                forward[i].append(j);reverse[j].append(i)
+    return [("UNIQUE_RECIPROCAL_RECTANGLE_MATCH" if len(h)==1 and len(reverse[h[0]])==1
+             else "NO_RECTANGLE_MATCH" if not h else "AMBIGUOUS_RECTANGLE_MATCH") for h in forward]
+
+def self_test():
+    a=[(0,0,10,10),(10,0,20,10),(30,0,40,10)]
+    b=[(.1,.1,10.1,10.1),(10,0,20,10),(10.1,0,20.1,10)]
+    check(rectangle_matches(a,b)==["UNIQUE_RECIPROCAL_RECTANGLE_MATCH","AMBIGUOUS_RECTANGLE_MATCH","NO_RECTANGLE_MATCH"],"RECTANGLE_NEGATIVE_CONTROL")
+    check(rectangle_matches([a[0],a[0]], [b[0]])==["AMBIGUOUS_RECTANGLE_MATCH"]*2,"RECIPROCAL_NEGATIVE_CONTROL")
+
 def main():
+    self_test()
     p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("candidate",type=Path);p.add_argument("out",type=Path);a=p.parse_args()
     check(a.source.is_file() and sha(a.source)==PIN,"SOURCE_PIN")
     check(a.candidate.stat().st_size<=12*1024*1024,"CANDIDATE_LIMIT")
@@ -52,6 +70,19 @@ def main():
             rects=it.cells
             independent.append({"bbox":list(it.bbox),"rows":len(it.rows),
                 "columns":len(it.columns),"cells":len(rects)})
+        rects=[tuple(r) for it in tables for r in it.cells]
+        check(len(rects)<=10000 and all(len(r)==4 and all(math.isfinite(v) for v in r) and r[0]<r[2] and r[1]<r[3] for r in rects),"INDEPENDENT_RECTANGLE_HOLD")
+        matches=rectangle_matches([tuple(c["bbox"]) for c in t["cells"]],rects)
+        counts={}
+        for row,cell,match in zip(rows,t["cells"],matches):
+            row["independent_rectangle_state"]=match
+            row["native_word_count"]=len(cell["words"])
+            row["all_native_words_contained"]=all(w["fully_contained"] for w in cell["words"])
+            row["candidate_bbox"]=cell["bbox"]
+            # Even strong geometry is NOT semantic or replacement admission.
+            row["geometry_state"]=("DUAL_GEOMETRY_SUPPORTED" if match=="UNIQUE_RECIPROCAL_RECTANGLE_MATCH" and row["state"]=="BOUNDARIES_SUPPORTED" else "GEOMETRY_REVIEW_REQUIRED")
+            key=row["geometry_state"]+("_TEXT_BEARING" if row["native_word_count"] else "_NO_NATIVE_WORDS")
+            counts[key]=counts.get(key,0)+1
         supported=sum(r["state"]=="BOUNDARIES_SUPPORTED" for r in rows)
         out={"schema":"PI_HELD_NATIVE_GRID_INDEPENDENT_RULE_REVIEW_V1","source_sha256":PIN,
             "page":112,"candidate_sha256":sha(a.candidate),"engine":"pdfplumber "+pdfplumber.__version__,
@@ -59,6 +90,9 @@ def main():
             "candidate_cells":len(rows),"four_boundaries_supported":supported,
             "boundary_review_required":len(rows)-supported,"independent_tables":independent,
             "candidate_boundary_warning_count":len(t["warnings"]),
+            "reciprocal_rectangle_counts":{k:matches.count(k) for k in sorted(set(matches))},
+            "geometry_text_bearing_counts":counts,
+            "rectangle_negative_controls":"PASS",
             "threshold":{"coordinate_tolerance_points":1.0,"minimum_boundary_coverage":0.90},
             "state":"INDEPENDENT_RULE_COMPARISON_COMPLETE_REVIEW_REQUIRED",
             "limits":"Vector-rule agreement does not prove merged-cell identity, text assignment, header semantics or numeric accuracy.",
