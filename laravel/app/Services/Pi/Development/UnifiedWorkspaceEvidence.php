@@ -25,6 +25,8 @@ final class UnifiedWorkspaceEvidence
             'planning_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D'],
             'compare_archive'=>['required_with:compare_column','regex:/\A[A-F0-9]{64}\z/D'],
             'compare_column'=>['required_with:compare_archive','integer','min:1','max:200'],
+            'source_cover_archive'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D'],
+            'comparison_cover_archive'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D'],
             'compare_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D']]);
         abort_unless(config('pi.document_evidence.enabled',false)===true,503);
         abort_unless(in_array($request->user()->role,['analyst','institution_admin'],true),403);
@@ -54,7 +56,7 @@ final class UnifiedWorkspaceEvidence
         if(isset($v['compare_archive'])&&!($independent&&in_array('planning',$domains,true)
             &&array_keys($filter)===['locator']&&(int)($v['offset']??0)===0&&$v['compare_archive']!==$v['archive']))
             throw \Illuminate\Validation\ValidationException::withMessages(['compare_archive'=>'Pilih arsip pembanding yang berbeda dan satu baris target arsip sumber.']);
-        abort_if(isset($v['compare_locator'])&&!isset($v['compare_archive']),422);
+        abort_if((isset($v['compare_locator'])||isset($v['source_cover_archive'])||isset($v['comparison_cover_archive']))&&!isset($v['compare_archive']),422);
         $data=[];$pagination=[];$rowReview=null;$splitReview=null;$focusComplete=false;$offset=(int)($v['offset']??0);$limit=(int)($v['limit']??50);
         foreach($domains as $key=>$domain){
             $r=$index->domainCandidates($root,$job,$snapshot,$domain,$offset,$limit,$domain==='planning'?$filter:[]);
@@ -103,6 +105,25 @@ final class UnifiedWorkspaceEvidence
         $leftCover=$index->planningCoverReview($sourceRoot,$snapshot['job_id'],$snapshot);
         $rightCover=$index->planningCoverReview($otherRoot,$otherJob,$otherSnapshot);
         $result['cover_review']=['source'=>$leftCover,'comparison'=>$rightCover,'organization_label_relation'=>'NOT_ESTABLISHED'];
+
+        // Explicitly selected companion cover archives must be independent
+        // verified observations of the exact same original as their target.
+        foreach(['source'=>$snapshot,'comparison'=>$otherSnapshot] as $side=>$targetSnapshot){
+            $key=$side==='source'?'source_cover_archive':'comparison_cover_archive';
+            if(!isset($v[$key]))continue;
+            [$coverRoot,$coverJob,$coverSnapshot]=$jobs->independentContext($root,$v[$key]);
+            if($coverSnapshot['source_sha256']!==$targetSnapshot['source_sha256']
+                ||$coverSnapshot['physical_pages']!==$targetSnapshot['physical_pages'])
+                throw \Illuminate\Validation\ValidationException::withMessages([$key=>'Arsip sampul harus berasal dari dokumen asli yang sama.']);
+            $cover=$index->planningCoverReview($coverRoot,$coverJob,$coverSnapshot);
+            if(!$cover['observed_cover_pages'])
+                throw \Illuminate\Validation\ValidationException::withMessages([$key=>'Arsip sampul tidak memuat halaman awal.']);
+            $result['cover_review'][$side]=$cover;
+            $result['cover_review'][$side.'_archive']=$v[$key];
+            $result['cover_review'][$side.'_basis']='EXACT_SAME_ORIGINAL_COMPANION_ARCHIVE';
+            if($side==='source')$leftCover=$cover;else $rightCover=$cover;
+        }
+
         $aOrg=$leftCover['organization_label'];$bOrg=$rightCover['organization_label'];
         if(!$leftCover['truncated']&&!$rightCover['truncated']&&$aOrg['state']==='UNIQUE_LITERAL_HINT'&&$bOrg['state']==='UNIQUE_LITERAL_HINT')
             $result['cover_review']['organization_label_relation']=$aOrg['candidates'][0]['label']===$bOrg['candidates'][0]['label']
