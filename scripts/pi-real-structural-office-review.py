@@ -69,7 +69,9 @@ try:
     out.update(physical_fragments=len(ref),nested_cells=len(nested),explicit_note_ids=len(notes),table_note_references=sum('/cell=' in x for v in notes.values() for x in v['refs']))
     code='require "laravel/vendor/autoload.php"; $r=(new App\\Services\\Pi\\Development\\DocumentEvidenceCatalogue)->read("REAL-NOTES",$argv[1],$argv[2],null,true);echo json_encode($r,JSON_THROW_ON_ERROR);'
     q=subprocess.run(['php','-r',code,str(p),pin],capture_output=True,timeout=45)
-    if q.returncode or len(q.stdout)>24000000:raise ValueError('PI_ENGINE_HOLD:'+q.stderr.decode(errors='replace')[-180:])
+    if q.returncode or len(q.stdout)>24000000:
+        err=re.search(r'\bPI_[A-Z0-9_]+\b',q.stderr.decode(errors='replace'))
+        raise ValueError('PI_ENGINE_HOLD:'+ (err[0] if err else 'UNCLASSIFIED_OR_OUTPUT_LIMIT'))
     d=json.loads(q.stdout)
     got={x['locator']:{'sha':x['text_sha256'],'ids':(x['metadata'] if isinstance(x['metadata'],dict) else {}).get('footnote_reference_ids',[])} for x in d['records']}
     n=d['coverage']['footnote_review']['notes']
