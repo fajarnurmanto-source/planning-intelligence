@@ -158,7 +158,10 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
         $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
         $service=new DocumentEvidenceReplay;
         $root=$service->tenantArchiveRoot('ID-DIY-YOG',false,true);
-        foreach(['planning','fiscal','amendment','scan'] as $case){
+        $cases=['planning','fiscal','amendment','scan'];
+        $selectedCase=getenv('PI_REAL_RECEIPT_CASE');
+        if($selectedCase!==false){self::assertContains($selectedCase,$cases);$cases=[$selectedCase];}
+        foreach($cases as $case){
             $r=json_decode(file_get_contents($fixtures.'/'.$case.'-store.json'),true,96,JSON_THROW_ON_ERROR);
             $source=$fixtures.'/'.$case.'.pdf';
             self::assertSame($r['source_sha256'],strtoupper(hash_file('sha256',$source)));
