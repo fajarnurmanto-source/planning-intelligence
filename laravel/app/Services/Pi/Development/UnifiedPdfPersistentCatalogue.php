@@ -630,7 +630,12 @@ final class UnifiedPdfPersistentCatalogue
             if($p['chain']!==$m['chain']||count($p['cells'])!==21){
                 $out['state']='HOLD_HEADER_CHAIN_BOUNDARY';return $out;
             }
-            $pages[$p['page']]=true;$tableLocators[$p['table_locator']]=true;
+            if(!preg_match('~\A(pdf#page=([1-9]\d*)/block=[1-9]\d*)/row=([1-9]\d*)\z~D',$rows[$i]['locator'],$loc)
+                ||(int)$loc[2]!==$p['page']||(int)$loc[3]!==$p['row']
+                ||(isset($p['table_locator'])&&$p['table_locator']!==$loc[1])){
+                $out['state']='HOLD_HEADER_CHAIN_BOUNDARY';return $out;
+            }
+            $pages[$p['page']]=true;$tableLocators[$loc[1]]=true;
         }
         if(array_keys($pages)!==range($headerPage,$m['page'])){
             $out['state']='HOLD_HEADER_CHAIN_BOUNDARY';return $out;
