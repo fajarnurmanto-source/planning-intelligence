@@ -1962,7 +1962,7 @@ final class DocumentEvidenceReplay
 
     /** On-demand supplemental geometry of a known held page, not a new archive
      * or an authoritative replacement. No client-selected executable or path. */
-    public function nativeGridCandidate(string $root,string $id,int $page):array
+    public function nativeGridCandidate(string $root,string $id,int $page,bool $includeTrace=false):array
     {
         $jobs=new UnifiedPdfJob;$independent=$jobs->isIndependentArchive($root,$id);
         if($independent){
@@ -1999,7 +1999,9 @@ final class DocumentEvidenceReplay
         if($out===false)throw new RuntimeException('PI_NATIVE_GRID_TEMP_HOLD');
         try{
             $this->privateFile($out);
-            $this->boundedWorkerOutput([$python,$script,$source,(string)$page,$b['source_sha256'],$out],45,65536);
+            $command=[$python,$script,$source,(string)$page,$b['source_sha256'],$out];
+            if($includeTrace)$command[]='--include-trace';
+            $this->boundedWorkerOutput($command,45,65536);
             clearstatcache(true,$out);
             if(is_link($out)||!is_file($out)||filesize($out)>12*1024*1024)
                 throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
@@ -2021,6 +2023,11 @@ final class DocumentEvidenceReplay
             if(!is_array($table))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
             $geometry[]=NativeGridCandidateContract::validate($table,$page,$i+1);
         }
+        $traceChecks=null;
+        if($includeTrace){
+            if(!is_array($d['trace_supplement']??null))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+            $traceChecks=NativeGridCandidateContract::validateTrace($d['trace_supplement'],$d);
+        }elseif(array_key_exists('trace_supplement',$d))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
         $this->source($source,$b['source_sha256']);
         // The original receipt and its derivation must remain unchanged.
         if($independent)$jobs->independentReceipt($root,$id);else $this->inspectDocument($root,$id);
@@ -2029,7 +2036,8 @@ final class DocumentEvidenceReplay
             'state'=>$d['tables']?'CANDIDATE_REVIEW_REQUIRED':'NO_NATIVE_GRID',
             'prior_holds'=>$holds,'observation_sha256'=>strtoupper(hash('sha256',$raw)),
             'observation'=>$d,'geometry_checks'=>$geometry,'persistence'=>'DOWNLOADABLE_SUPPLEMENT_NOT_ARCHIVE_MUTATION',
-            'replacement_authorized'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'replacement_authorized'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED']
+            +($includeTrace?['trace_checks'=>$traceChecks]:[]);
     }
 
     private function inspectQuarantinedOriginal(string $dir,string $id,array $b,bool $rederive):array
