@@ -91,7 +91,8 @@ document.addEventListener('DOMContentLoaded',()=>{
      const q=new URLSearchParams({page:String(v.page)});for(const x of [v.x0,v.y0,v.x1,v.y1])q.append('clip[]',String(x));
      message.replaceChildren();
      const link=node('a','Buka hasil kandidat JSON untuk wilayah ini',message);link.href='/api/document-evidence/'+archive+'/native-grid?'+q;link.target='_blank';link.rel='noopener';
-     node('p','Arsip asli tidak diganti. Periksa hasil HOLD apabila wilayah atau engine tidak memenuhi syarat.',message);
+     const gutter=node('a','Buka kandidat alternatif whitespace gutter',message);gutter.href=link.href+'&gutters=1';gutter.target='_blank';gutter.rel='noopener';
+      node('p','Arsip asli tidak diganti. Periksa hasil HOLD apabila wilayah atau engine tidak memenuhi syarat.',message);
     });
    }
    if(persistent&&b.table_holds_truncated)node('p','Total '+b.table_hold_count+' tabel perlu ditelaah; rincian yang ditampilkan dibatasi.',out);
