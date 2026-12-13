@@ -883,6 +883,12 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 ->assertJsonPath('archive_comparison.identity','NOT_ESTABLISHED')->assertJsonPath('archive_comparison.numeric_comparison','BLOCKED')
                 ->assertJsonPath('archive_comparison.numeric_admission',0)->assertJsonPath('archive_comparison.production_admission','DENIED')->json();
             self::assertSame('pdf#page=1/block=1/row=3',$r['archive_comparison']['comparison']['value_reference']['locator']);
+            $hint=$r['archive_comparison']['identity_review']['organization_hint_review'];
+            self::assertSame('EXACT_NORMALIZED_LITERAL_HINT',$hint['state']);
+            self::assertSame('NOT_ESTABLISHED',$hint['identity']);
+            self::assertFalse($hint['crosswalk_verified']);
+            self::assertSame('DINAS LINGKUNGAN HIDUP',$hint['references']['source']['label']);
+            self::assertSame('pdf#page=1/block=2',$hint['references']['comparison']['reference']['locator']);
             $cover=$r['archive_comparison']['cover_review'];
             self::assertSame('SAME_LITERAL_LABEL_REVIEW_REQUIRED',$cover['organization_label_relation']);
             self::assertSame('RENSTRA',$cover['source']['document_type']['candidates'][0]['label']);
