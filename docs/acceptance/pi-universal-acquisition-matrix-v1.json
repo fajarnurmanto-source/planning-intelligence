@@ -327,9 +327,9 @@
       "latest_source_observation": "Existing column recovery synthetic",
       "current_scope_reconciliation": {
         "as_of": "2026-12-13",
-        "state": "IMPLEMENTED_REGRESSION_PENDING",
+        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
         "evidence": "Per-row right-edge/centered alternative with incomplete and conflict holds",
-        "reference_or_next": "a322e9606d6a61868bfd7e6c18c6f8e0b53eb584;6afbcbcfd9f98dd543ef758291f31caecca45bc7",
+        "reference_or_next": "Actual CI run49108006764 PASS; independent official alignment sample still required.",
         "formal_acceptance": "OPEN"
       }
     },
@@ -342,9 +342,9 @@
       "latest_source_observation": "Existing column recovery synthetic",
       "current_scope_reconciliation": {
         "as_of": "2026-12-13",
-        "state": "IMPLEMENTED_REGRESSION_PENDING",
+        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
         "evidence": "Mixed row alignment recovery independently per row",
-        "reference_or_next": "a322e9606d6a61868bfd7e6c18c6f8e0b53eb584;6afbcbcfd9f98dd543ef758291f31caecca45bc7",
+        "reference_or_next": "Actual CI run49108006764 PASS; independent official alignment sample still required.",
         "formal_acceptance": "OPEN"
       }
     },
@@ -1600,11 +1600,10 @@
       "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
       "GAP_REAL_SCOPE": 1,
       "REPRESENTATIVE_SELECTED_PASS": 9,
-      "CONTROL_PASS_REAL_SCOPE_REVIEW": 5,
+      "CONTROL_PASS_REAL_SCOPE_REVIEW": 7,
       "GAP_MISSING_HEADER_SCOPE": 1,
       "GAP_SPLIT_NUMERIC": 1,
       "GAP_SPLIT_CODE": 1,
-      "IMPLEMENTED_REGRESSION_PENDING": 2,
       "GAP_NESTED_REAL_SCOPE": 1,
       "GAP_FOOTNOTE_SCOPE": 1,
       "GAP_UNTITLED_ANNEX": 1,
@@ -1615,6 +1614,22 @@
     "policy": "Existing positive receipts reused only in exact scoped capability; no exhaustive corpus and no promotion based on synthetic controls; gap means evidence not located, not proof of absent code.",
     "numeric_admission": 0,
     "production_admission": "DENIED",
-    "milestone": "PARTIAL"
+    "milestone": "PARTIAL",
+    "alignment_regression": {
+      "run": 49108006764,
+      "source": "6afbcbcfd9f98dd543ef758291f31caecca45bc7",
+      "observations": [
+        {
+          "job": 151061001668,
+          "name": "boundary",
+          "conclusion": "success",
+          "lines": [
+            "2026-12-13T12:12:19.3417017Z \u001b[36;1mphp vendor/bin/phpunit --filter UnifiedPdfBoundaryTest\u001b[0m",
+            "2026-12-13T12:12:22.5764631Z Configuration: /home/runner/work/planning-intelligence/planning-intelligence/laravel/phpunit.xml",
+            "2026-12-13T12:12:22.6171408Z \u001b[30;42mOK (4 tests, 14 assertions)\u001b[0m"
+          ]
+        }
+      ]
+    }
   }
 }
