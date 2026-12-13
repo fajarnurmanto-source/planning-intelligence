@@ -70,6 +70,8 @@ document.addEventListener('DOMContentLoaded',()=>{
      if(!Number.isInteger(page)||page<1||page>b.physical_pages)throw Error('hold page');
      const link=node('a','Unduh kandidat geometri native halaman '+page,out);
      link.href='/api/document-evidence/'+archive+'/native-grid?page='+page;link.target='_blank';link.rel='noopener';
+     const trace=node('a','Unduh bukti tambahan jejak karakter halaman '+page,out);
+     trace.href=link.href+'&trace=1';trace.target='_blank';trace.rel='noopener';
     }
     node('p','Kandidat geometri tidak mengganti struktur arsip dan tidak mengesahkan relasi semantik atau angka.',out);
    }
