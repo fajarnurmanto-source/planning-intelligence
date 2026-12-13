@@ -86,4 +86,23 @@ final class NativeGridCandidateContractTest extends TestCase
         self::assertSame(3,$r['covered_positions']);
         self::assertSame(1,$r['uncovered_positions']);
     }
+
+    public function test_borderless_contract_binds_selected_clip_and_never_asserts_rule_absence():void
+    {
+        $d=['schema'=>'PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1','selected_clip'=>[0,0,20,20],
+            'strategy'=>'TEXT_ALIGNMENT_ONLY','rule_absence'=>'NOT_ESTABLISHED','semantic_binding'=>'NOT_ESTABLISHED',
+            'tables'=>[$this->table()]];
+        NativeGridCandidateContract::validateBorderless($d,[0.0,0.0,20.0,20.0]);
+        self::assertSame(4,NativeGridCandidateContract::validate($d['tables'][0],112,1)['covered_positions']);
+        foreach(['outside','drift','promotion','trace'] as $negative){
+            $bad=$d;
+            if($negative==='outside')$bad['tables'][0]['bbox']=[0,0,21,20];
+            if($negative==='drift')$bad['selected_clip']=[0,0,21,20];
+            if($negative==='promotion')$bad['rule_absence']='VERIFIED';
+            if($negative==='trace')$bad['trace_supplement']=[];
+            try{NativeGridCandidateContract::validateBorderless($bad,[0,0,20,20]);self::fail('Invalid mode accepted');}
+            catch(RuntimeException $e){self::assertSame('PI_NATIVE_GRID_OUTPUT_HOLD',$e->getMessage());}
+        }
+    }
+
 }
