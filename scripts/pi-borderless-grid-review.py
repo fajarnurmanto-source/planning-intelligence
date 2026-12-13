@@ -75,6 +75,21 @@ def main():
                 try:
                     c=mod.candidate(source,n,pin,clip)
                     exact=[x for x in c["tables"] if rows(x)==ref]
+                    # Compare ordered physical nonempty cells independently;
+                    # do not treat flattened token equality as table parity.
+                    diagnostics=[]
+                    for x in c["tables"]:
+                        nr=rows(x)
+                        pairs=list(zip(nr,ref))
+                        diagnostics.append({"native_rows":len(nr),"reference_rows":len(ref),
+                            "native_nonempty_cells":sum(map(len,nr)),
+                            "reference_nonempty_cells":sum(map(len,ref)),
+                            "same_position_rows":sum(a==b for a,b in pairs),
+                            "same_position_cells":sum(u==v for a,b in pairs for u,v in zip(a,b)),
+                            "row_width_mismatches":sum(len(a)!=len(b) for a,b in pairs),
+                            "boundary_warnings":len(x["warnings"]),
+                            "ordered_word_stream_equal":" ".join(v for row in nr for v in row)==" ".join(v for row in ref for v in row)})
+                    attempt["alignment_diagnostics"]=diagnostics
                     attempt["state"]="DUAL_TEXT_ALIGNMENT_EXACT_SELECTED_LITERAL_CANDIDATE" if len(exact)==1 else "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
                     if len(exact)==1:
                         actual.append(attempt|{"candidate_rows":len(rows(exact[0])),"reference_text_rows":ref,
