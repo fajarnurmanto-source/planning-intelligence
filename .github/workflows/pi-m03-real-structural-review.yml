@@ -7,6 +7,7 @@ on:
       - 'scripts/pi-real-structural-office-review.py'
       - 'scripts/pi-real-structural-pdf-review.py'
       - 'scripts/pi-official-docx-feature-discovery.py'
+      - 'scripts/pi-upstream-nested-feature-review.py'
       - 'scripts/pi-official-organization-review.py'
       - 'scripts/pi-operational-definition-review.py'
 permissions:
@@ -58,6 +59,9 @@ jobs:
         run: |
           python scripts/pi-real-structural-office-review.py "$RUNNER_TEMP" POI-TABLE-FOOTNOTES 'https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/table_footnotes.docx'
           python scripts/pi-real-structural-office-review.py "$RUNNER_TEMP" POI-DEEP-TABLE 'https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/deep-table-cell.docx'
+      - name: Bounded upstream nested table feature discovery
+        if: matrix.format == 'office'
+        run: python scripts/pi-upstream-nested-feature-review.py "$RUNNER_TEMP"
       - name: Admission boundary
         if: always()
         run: echo 'QA_ONLY; SOURCE_HOLDS_REMAIN_OPEN; NO_OWNER_RUNTIME_ACCESS; NO_PRODUCTION_ADMISSION'
