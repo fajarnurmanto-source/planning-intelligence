@@ -163,9 +163,9 @@ final class UnifiedWorkspaceEvidence
             $result['comparison']=['document_id'=>$otherSnapshot['document_id'],'source_sha256'=>$otherSnapshot['source_sha256'],
                 'code'=>$split['code']['literal'],'indicator'=>$split['value']['indicator']['literal'],
                 'unit'=>$split['value']['unit'],'year'=>$year,'raw'=>$split['value']['raw'],
-                'value_reference'=>$split['value'],'code_reference'=>$split['code']['references'],
+                'value_reference'=>$split['value']+['page'=>(int)substr($split['value']['locator'],9)],'code_reference'=>$split['code']['references'],
                 'indicator_reference'=>$split['value']['indicator'],'unit_reference'=>$split['value'],
-                'year_reference'=>$split['header'],'role_reference'=>$split['header']];
+                'year_reference'=>$split['header']+['page'=>(int)substr($split['header']['locator'],9)],'role_reference'=>$split['header']+['page'=>(int)substr($split['header']['locator'],9)]];
             $result['state']=$a['raw']===$split['value']['raw']?'SAME_LITERAL_TARGET_REVIEW_REQUIRED':'DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED';
             $jobs->independentReceipt($root,$v['compare_archive']);
             return $result;
