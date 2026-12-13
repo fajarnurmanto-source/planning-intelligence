@@ -50,4 +50,22 @@ final class MultilineFiscalTableReconstructorTest extends TestCase
         self::assertNull($r['records'][0]['account_code_candidate']);
         self::assertSame([], $r['records'][0]['money_tokens']);
     }
+
+    public function test_split_decimal_is_not_an_account_suffix_or_certified_amount():void
+    {
+        $text="Organisasi: DLH\nSub Kegiatan: 2.11.11.2.01.0004\n5.1.02.01.01.001 Barang\n        1.234,\n        56\n5.1.02.01.01.002 Barang\n        1.234,\n        56\n25 URAIAN\n\f";
+        $r=(new MultilineFiscalTableReconstructor)->reconstruct($text,1,false);
+        self::assertSame(2,$r['fragment_count']);
+        self::assertNull($r['records'][0]['account_code_candidate']);
+        self::assertSame('5.1.02.01.01.00225',$r['records'][1]['account_code_candidate']);
+        foreach($r['records'] as $row){
+            self::assertContains('SPLIT_AMOUNT_REVIEW_REQUIRED',$row['reasons']);
+            self::assertSame('1.234,56',$row['split_amount_candidates'][0]['joined_literal_candidate']);
+            self::assertSame([], $row['positional_minor_units']);
+            self::assertSame('HOLD',$row['state']);
+        }
+        self::assertSame(0,$r['positional_amount_candidates']);
+        self::assertSame(0,$r['numeric_admission']);
+    }
+
 }
