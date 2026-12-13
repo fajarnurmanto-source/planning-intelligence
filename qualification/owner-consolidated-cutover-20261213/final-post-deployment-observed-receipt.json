@@ -1,0 +1,57 @@
+{
+  "schema": "PI_OWNER_POST_DEPLOYMENT_ACCEPTANCE_V1",
+  "observed_on": "2026-12-13",
+  "basis": "OWNER_SUPPLIED_TERMINAL_SCREENSHOTS_AND_PRIOR_RETAINED_RECEIPTS",
+  "deployed_head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+  "bundle_id": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8",
+  "state": "REPRESENTATIVE_OWNER_POST_DEPLOYMENT_ACCEPTANCE_PASS",
+  "checks": {
+    "runtime": "PASS",
+    "existing_account": "PASS",
+    "segmented_archive": "PASS",
+    "candidate_filter": "PASS",
+    "source_row_trace": "PASS",
+    "native_grid": "PASS",
+    "six_workspace_access": "PASS",
+    "archive_replay_and_download_hash": "PASS"
+  },
+  "replay": {
+    "state": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+    "complete_document_scope": true,
+    "physical_pages": 124,
+    "completed_pages": 124,
+    "fragments": 2062,
+    "tables": 78,
+    "table_holds": 1,
+    "planning": 580,
+    "fiscal": 0,
+    "performance": 0,
+    "nomenclature": 0,
+    "stream_bytes": 2845649,
+    "line_count": 2744,
+    "export_sha256": "82E13676ED95D9664E39F043F07B6EEA02E0445244A37672A07BDC42B4C7911A",
+    "stream_sha256": "772CECB2EE73A55E9E00B7290BFD24522FAC701F0AF69ACAAF324946B978AA3A",
+    "minimum_retention_days": 365
+  },
+  "downloads": {
+    "source": {
+      "bytes": 5114487,
+      "sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "matching_copies": 3
+    },
+    "catalogue": {
+      "bytes": 2845649,
+      "sha256": "82E13676ED95D9664E39F043F07B6EEA02E0445244A37672A07BDC42B4C7911A"
+    }
+  },
+  "limitations": [
+    "Representative acceptance on retained Renstra only; no claim all formats or specialized app semantics verified",
+    "Page 112 remains structural review required",
+    "Native trace successor not locally deployed",
+    "PDF links observed but separate visual page verification not evidenced in this cycle"
+  ],
+  "semantic_verification": "NOT_PERFORMED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "formal_milestone_closure": "SEPARATE_CRITERIA_REVIEW"
+}
