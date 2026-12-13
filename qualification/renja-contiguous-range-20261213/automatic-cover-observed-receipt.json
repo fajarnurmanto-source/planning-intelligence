@@ -1,0 +1,117 @@
+{
+  "run_id": 49092742495,
+  "job_id": 151012743390,
+  "assertions": 139,
+  "conclusion": "success",
+  "observation": {
+    "source": {
+      "schema": "PI_PLANNING_COVER_REVIEW_V1",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "observed_cover_pages": [
+        1
+      ],
+      "truncated": false,
+      "document_type": {
+        "state": "UNIQUE_LITERAL_HINT",
+        "candidates": [
+          {
+            "label": "RENSTRA",
+            "reference": {
+              "literal": "RENCANA STRATEGIS",
+              "page": 1,
+              "locator": "pdf#page=1/block=2",
+              "evidence_id": "233F81F26ACED542B708AE56AAA97563AB823A99855594C656FFF66506D4E0D1",
+              "text_sha256": "9739ADE24CA5613784FDAC3224CE319168C72A619C76F18213922A26779B3CDC"
+            }
+          }
+        ]
+      },
+      "organization_label": {
+        "state": "UNIQUE_LITERAL_HINT",
+        "candidates": [
+          {
+            "label": "DINAS LINGKUNGAN HIDUP",
+            "reference": {
+              "literal": "DINAS LINGKUNGAN HIDUP",
+              "page": 1,
+              "locator": "pdf#page=1/block=4",
+              "evidence_id": "0421FB619B6576F0D3E82B1FBACF6592A364AA4D8D472BD9D804B9C2529EB3EC",
+              "text_sha256": "E6B987C82818AF84FF2838C38AA7339B913791E125E2D8F6EE4D6A894DE97D14"
+            }
+          }
+        ]
+      },
+      "stage_label": {
+        "state": "NO_LITERAL_HINT",
+        "candidates": []
+      },
+      "identity": "NOT_ESTABLISHED",
+      "legal_adoption": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "comparison": {
+      "schema": "PI_PLANNING_COVER_REVIEW_V1",
+      "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+      "observed_cover_pages": [
+        1
+      ],
+      "truncated": false,
+      "document_type": {
+        "state": "UNIQUE_LITERAL_HINT",
+        "candidates": [
+          {
+            "label": "RENJA",
+            "reference": {
+              "literal": "RENCANA KERJA (RENJA) TAHUN 2026",
+              "page": 1,
+              "locator": "pdf#page=1/block=3",
+              "evidence_id": "73A746DA2C30C0AC742EA5EFF06332623B3CE0464A1E5CD23AE634C852DA04AB",
+              "text_sha256": "AE43E217140E34F896618E2DC7F0A931527B8FB1F926D3279056C0F14BF9D2E8"
+            }
+          }
+        ]
+      },
+      "organization_label": {
+        "state": "UNIQUE_LITERAL_HINT",
+        "candidates": [
+          {
+            "label": "DINAS LINGKUNGAN HIDUP KOTA YOGYAKARTA",
+            "reference": {
+              "literal": "DINAS LINGKUNGAN HIDUP KOTA YOGYAKARTA",
+              "page": 1,
+              "locator": "pdf#page=1/block=4",
+              "evidence_id": "9870887C8AE748B5EAA1FFCFF3FD12D73B43B81D18EDA7B169D0E7323B7CA821",
+              "text_sha256": "1E69C405C1E1B2C3D951A481B44A4FCDDA1163235C9CE3390CD2EC472EAB8A7E"
+            }
+          }
+        ]
+      },
+      "stage_label": {
+        "state": "NO_LITERAL_HINT",
+        "candidates": []
+      },
+      "identity": "NOT_ESTABLISHED",
+      "legal_adoption": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "organization_label_relation": "DIFFERENT_LITERAL_LABEL_REVIEW_REQUIRED",
+    "source_discovery": {
+      "state": "UNIQUE_PAGE_ONE_COMPANION_CANDIDATE",
+      "archive_id": "7BEAF6C8C7A6F9B4A149066765A035A1D99787F94F97B17A1627662A2886B6CA",
+      "matches": 1,
+      "examined": 4
+    },
+    "source_archive": "7BEAF6C8C7A6F9B4A149066765A035A1D99787F94F97B17A1627662A2886B6CA",
+    "source_basis": "AUTO_EXACT_SAME_ORIGINAL_COMPANION_ARCHIVE",
+    "comparison_discovery": {
+      "state": "UNIQUE_PAGE_ONE_COMPANION_CANDIDATE",
+      "archive_id": "11DC4BEDCE43FA3D1B199EE5D59011AA91E5084E3040C53805E6E37E27D07649",
+      "matches": 1,
+      "examined": 4
+    },
+    "comparison_archive": "11DC4BEDCE43FA3D1B199EE5D59011AA91E5084E3040C53805E6E37E27D07649",
+    "comparison_basis": "AUTO_EXACT_SAME_ORIGINAL_COMPANION_ARCHIVE"
+  }
+}
