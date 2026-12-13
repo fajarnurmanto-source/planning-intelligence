@@ -131,6 +131,17 @@ final class UnifiedWorkspaceEvidence
         $normalize=static fn(string $v):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??''));
         $matches=array_values(array_filter($candidates['records'],static fn($r)=>
             $normalize($r['indicator'])===$normalize($a['indicator'])&&$r['unit']===$a['literal_indicator_unit']));
+        $discovered=false;
+        if(!isset($v['compare_locator'])&&!$matches&&$candidates['match_count']===0
+            &&($otherSnapshot['selected_scope_mode']??null)==='CONTIGUOUS_RANGE_V1'){
+            $label=trim(preg_replace('/\s*\([^()]+\)\s*$/u','',$a['indicator'])??'');
+            $discovery=$index->discoverSplitTarget($otherRoot,$otherJob,$otherSnapshot,$a['code'],$year,$label,$a['literal_indicator_unit']);
+            $result['split_discovery']=$discovery;
+            if($discovery['state']!=='UNIQUE_SELECTED_INTERVAL_LITERAL_CANDIDATE'){
+                $result['state']='ABSTAIN_'.$discovery['state'];return $result;
+            }
+            $v['compare_locator']=$discovery['locator'];$discovered=true;
+        }
         // Explicit two-row review only. Never silently substitute an unindexed
         // row for a legacy search result or assert document-wide uniqueness.
         if(isset($v['compare_locator'])){
@@ -138,7 +149,7 @@ final class UnifiedWorkspaceEvidence
             if($focus===null||$focus['snapshot_sha256']!==$otherCoverage['snapshot_sha256'])
                 throw new RuntimeException('PI_COMPARE_ARCHIVE_INDEX_HOLD');
             $split=$focus['split_target_review']??null;
-            $result['scope']='EXPLICIT_TWO_ARCHIVE_TWO_ROW_LITERAL_REVIEW';
+            $result['scope']=$discovered?'AUTO_MATCH_COMPLETE_SELECTED_INTERVAL_ONLY':'EXPLICIT_TWO_ARCHIVE_TWO_ROW_LITERAL_REVIEW';
             $result['state']='ABSTAIN_COMPARISON_COMPONENTS_HELD';
             if($matches||$focus['match_count']!==0||($split['state']??null)!=='SPLIT_CODE_TARGET_COMPONENT_REVIEW_REQUIRED'
                 ||!($split['value']['value_anchor']??false)||!($split['value']['indicator_anchor']??false)
