@@ -76,6 +76,37 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
                 self::assertSame($fragments[$loc]['text_sha256'],$review['text_sha256']);
                 self::assertSame('NOT_PERFORMED',$review['semantic_verification']);
                 self::assertCount(count($expected),$review['header_checks']);
+                self::assertCount(count($expected),$review['object_checks']);
+                foreach($review['object_checks'] as $i=>$object){
+                    $candidate=$expected[$i];
+                    self::assertSame([$candidate['column'],$candidate['code'],$candidate['indicator'],$candidate['raw']],
+                        [$object['column'],$object['code'],$object['indicator'],$object['raw']]);
+                    self::assertSame($review['header_checks'][$i]['header_binding'],$object['header_binding']);
+                    self::assertSame('NOT_ESTABLISHED',$object['cross_document_identity']);
+                    self::assertSame('NOT_VERIFIED',$object['semantic_relation']);
+                    self::assertSame(0,$object['numeric_admission']);
+                    self::assertSame('DENIED',$object['production_admission']);
+                    foreach(['code_reference','indicator_reference','unit_reference','value_reference'] as $key){
+                        if($object[$key]===null)continue;
+                        $ref=$object[$key];$source=$fragments[$ref['locator']];
+                        self::assertSame($source['evidence_id'],$ref['evidence_id']);
+                        self::assertSame($source['text_sha256'],$ref['text_sha256']);
+                        self::assertSame($source['metadata']['page'],$ref['page']);
+                        self::assertSame($fragments[$loc]['metadata']['chain'],$source['metadata']['chain']);
+                        if($key==='value_reference')self::assertSame($candidate['raw'],$source['metadata']['cells'][$ref['column']-1]);
+                        if($key==='indicator_reference')self::assertSame($candidate['indicator'],trim($source['metadata']['cells'][$ref['column']-1]));
+                        if($key==='unit_reference'){
+                            self::assertSame($candidate['unit'],$ref['literal']);
+                            self::assertMatchesRegularExpression('/\('.preg_quote($ref['literal'],'/').'\)\s*$/u',trim($source['metadata']['cells'][$ref['column']-1]));
+                        }
+                    }
+                    if($object['header_binding']['role']==='PAGU'){
+                        self::assertNull($object['unit_reference']);
+                        self::assertContains('BUDGET_ATTRIBUTION_NOT_VERIFIED',$object['holds']);
+                    }
+                }
+                echo 'PI_REAL_OBJECT_COMPONENT_REFERENCE_PARITY='.json_encode(['focused_locator'=>$loc,
+                    'candidate_count'=>count($expected),'numeric_admission'=>0,'semantic_relation'=>'NOT_VERIFIED']).PHP_EOL;
                 foreach($review['header_checks'] as $i=>$h){
                     $candidate=$expected[$i];
                     self::assertSame([$candidate['column'],$candidate['year'],$candidate['role']],[$h['column'],$h['year'],$h['role']]);
