@@ -75,4 +75,25 @@ final class FiscalRecordReconstructionTest extends TestCase
         self::assertSame('EXPLICIT_TOTAL_BOUNDARY_HOLD',$service->reviewSubtotal($c,$table,1,1,2)['reason']);
     }
 
+
+    public function test_subtotal_labels_allow_same_row_horizontal_span_but_hold_vertical_inheritance():void
+    {
+        $cells=[];
+        foreach([['Barang A','1.234,56'],['Barang B','10,44'],['Jumlah','1.245,00']] as $i=>$r){
+            $cells[]=['r'=>$i,'c'=>0,'rs'=>1,'cs'=>2,'text'=>$r[0]];
+            $cells[]=['r'=>$i,'c'=>2,'rs'=>1,'cs'=>1,'text'=>$r[1]];
+        }
+        $d=['source_sha256'=>str_repeat('B',64),'physical_pages'=>1,'selected_pages'=>[1],
+            'engines'=>['mineru'],'resource_advisories'=>[],'pages'=>[['page'=>1,'engine'=>'mineru','blocks'=>[
+            ['kind'=>'table','cells'=>$cells,'continues_prev'=>false]]]]];
+        $e=new \App\Services\Pi\Development\UnifiedPdfEvidence;$service=new FiscalRecordReconstruction;
+        $c=$e->catalogue('SUBTOTAL-MERGE',$d);$table='pdf#page=1/block=1';
+        self::assertSame('SELECTED_SUBTOTAL_ARITHMETIC_MATCH_REVIEW_REQUIRED',$service->reviewSubtotal($c,$table,1,2,3)['state']);
+        $cells[0]['rs']=2;unset($cells[2]);
+        $d['pages'][0]['blocks'][0]['cells']=array_values($cells);
+        $r=$service->reviewSubtotal($e->catalogue('SUBTOTAL-MERGE',$d),$table,1,2,3);
+        self::assertSame('LABEL_ANCHOR_HOLD',$r['reason']);
+        self::assertNull($r['computed_minor_units']);self::assertSame(0,$r['numeric_admission']);
+    }
+
 }
