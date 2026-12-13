@@ -176,6 +176,46 @@ def main():
                     "state":match} for row,cell,match in zip(rows,t["cells"],matches)
                     if match!="UNIQUE_RECIPROCAL_RECTANGLE_MATCH"]
         check(len(unmatched)==len(rows)-matches.count("UNIQUE_RECIPROCAL_RECTANGLE_MATCH"),"RECTANGLE_RESIDUAL_COUNT_HOLD")
+        # Inspect native glyphs, not a larger guessed word crop. This can
+        # expose characters excluded by word-centre assignment without
+        # asserting that adjacent cells belong to the same semantic field.
+        import fitz
+        glyph_audit=[]
+        with fitz.open(a.source) as fd:
+            fp=fd[111]
+            raw=fp.get_text("rawdict")
+            glyphs=[ch for block in raw["blocks"] if block.get("type")==0
+                    for line in block["lines"] for span in line["spans"] for ch in span["chars"]]
+            independent_chars=page.chars
+            check(len(glyphs)<=100000 and len(independent_chars)<=100000 and len(residual)<=16,"GLYPH_SCOPE_HOLD")
+            for item in residual:
+                x0,y0,x1,y1=item["bbox"]
+                def select(chars,coords,letter):
+                    result=[]
+                    for ch in chars:
+                        a0,b0,a1,b1=coords(ch)
+                        if a1<=x0 or a0>=x1 or b1<=y0 or b0>=y1:continue
+                        center=x0<=(a0+a1)/2<x1 and y0<=(b0+b1)/2<y1
+                        contained=x0<=a0 and a1<=x1 and y0<=b0 and b1<=y1
+                        result.append({"text":ch[letter],"bbox":[a0,b0,a1,b1],
+                                       "centre_inside":center,"fully_contained":contained})
+                    return result
+                left=select(glyphs,lambda ch:ch["bbox"],"c")
+                right=select(independent_chars,lambda ch:(ch["x0"],ch["top"],ch["x1"],ch["bottom"]),"text")
+                def inventory(chars,mode):
+                    return Counter(c for ch in chars if ch[mode]
+                                   for c in unicodedata.normalize("NFC",ch["text"]) if not c.isspace())
+                la=inventory(left,"centre_inside");ra=inventory(right,"centre_inside")
+                glyph_audit.append({"row":item["row"],"column":item["column"],"bbox":item["bbox"],
+                    "pymupdf_intersecting_glyphs":len(left),"pdfplumber_intersecting_glyphs":len(right),
+                    "pymupdf_centre_inventory":dict(sorted(la.items())),
+                    "pdfplumber_centre_inventory":dict(sorted(ra.items())),
+                    "centre_inventory_match":la==ra,
+                    "pymupdf_only_centre_characters":dict(sorted((la-ra).items())),
+                    "pdfplumber_only_centre_characters":dict(sorted((ra-la).items())),
+                    "pymupdf_boundary_glyphs":[ch for ch in left if not ch["fully_contained"]],
+                    "pdfplumber_boundary_glyphs":[ch for ch in right if not ch["fully_contained"]],
+                    "state":"GLYPH_DIAGNOSTIC_ONLY_REVIEW_REQUIRED"})
         supported=sum(r["state"]=="BOUNDARIES_SUPPORTED" for r in rows)
         out={"schema":"PI_HELD_NATIVE_GRID_INDEPENDENT_RULE_REVIEW_V1","source_sha256":PIN,
             "page":112,"candidate_sha256":sha(a.candidate),"engine":"pdfplumber "+pdfplumber.__version__,
@@ -195,6 +235,7 @@ def main():
             "full_candidate_text_residuals":residual,
             "unmatched_candidate_rectangles":unmatched,
             "candidate_word_boundary_warnings":t["warnings"],
+            "residual_native_glyph_audit":glyph_audit,
             "threshold":{"coordinate_tolerance_points":1.0,"minimum_boundary_coverage":0.90},
             "state":"INDEPENDENT_RULE_COMPARISON_COMPLETE_REVIEW_REQUIRED",
             "limits":"Vector-rule agreement does not prove merged-cell identity, text assignment, header semantics or numeric accuracy.",
