@@ -86,6 +86,26 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(independent){const original=node('a','Unduh PDF asli untuk memeriksa sumber',summary);original.href='/api/document-evidence/'+archive+'/original';}
    }
    if(persistent&&Object.keys(filter).length)node('p','Saringan aktif: '+Object.values(filter).join(' · ')+'. Jumlah kandidat perencanaan mengikuti saringan; domain lain tidak disaring.',out);
+   if(persistent&&b.source_row_review){
+    const review=b.source_row_review;
+    if(review.schema!=='PI_PLANNING_SOURCE_ROW_REVIEW_V1'||review.locator!==filter.planning_locator||review.numeric_admission!==0||review.production_admission!=='DENIED'||review.semantic_verification!=='NOT_PERFORMED'||!Array.isArray(review.cells)||review.cells.length>200||!Array.isArray(review.checks)||review.checks.length>50)throw Error('row review');
+    const section=node('section',null,out);section.setAttribute('aria-label','Telaah literal baris sumber');
+    node('h3','Telaah baris sumber · halaman '+review.page,section);
+    node('p','Pemeriksaan terhadap baris hasil ekstraksi yang tersimpan, bukan verifikasi visual PDF atau pengesahan hubungan indikator dan anggaran.',section);
+    if(review.state==='ROW_SIZE_REVIEW_REQUIRED')node('p','Baris terlalu besar untuk paparan ini; periksa dokumen asli.',section);
+    else if(review.state==='LITERAL_ROW_REVIEW_ONLY'){
+     const matching=review.checks.filter(c=>c.literal_state==='MATCH_PINNED_ROW_CELL').length;
+     node('p',matching+' dari '+review.checks.length+' kandidat pada hasil ini cocok dengan sel literal tersimpan.',section);
+     const codes=review.checks.filter(c=>c.code_state==='CODE_CONTEXT_REVIEW_REQUIRED').length;
+     if(codes)node('p','Kode subkegiatan tidak terbaca langsung pada baris untuk '+codes+' kandidat; konteks perlu diperiksa. Pagu tidak otomatis merupakan anggaran indikator tersebut.',section);
+     const detail=node('details',null,section);node('summary','Lihat sel baris hasil ekstraksi',detail);
+     const table=node('table',null,detail);table.className='pi-table';
+     const head=node('tr',null,node('thead',null,table));node('th','Kolom',head);node('th','Nilai literal',head);
+     const body=node('tbody',null,table);
+     for(const [i,value] of review.cells.entries()){const tr=node('tr',null,body);node('td',String(i+1),tr);node('td',String(value),tr);}
+    }else throw Error('row state');
+    if(independent&&Number.isInteger(review.page)&&review.page>=1&&review.page<=b.physical_pages){const a=node('a','Periksa PDF asli halaman '+review.page,section);a.href='/api/document-evidence/'+archive+'/original#page='+review.page;a.target='_blank';a.rel='noopener';}
+   }
    for(const [key,label] of Object.entries(labels)){
     const rows=b.data[key];if(!Array.isArray(rows))continue;
     const meta=persistent?b.pagination[key]:null;

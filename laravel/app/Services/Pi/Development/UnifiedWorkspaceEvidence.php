@@ -48,12 +48,13 @@ final class UnifiedWorkspaceEvidence
         foreach(['code','year','role','indicator','locator'] as $key)if(isset($v['planning_'.$key]))
             $filter[$key]=$key==='year'?(int)$v['planning_'.$key]:$v['planning_'.$key];
         abort_if($filter&&!in_array('planning',$domains,true),422);
-        $data=[];$pagination=[];$offset=(int)($v['offset']??0);$limit=(int)($v['limit']??50);
+        $data=[];$pagination=[];$rowReview=null;$offset=(int)($v['offset']??0);$limit=(int)($v['limit']??50);
         foreach($domains as $key=>$domain){
             $r=$index->domainCandidates($root,$job,$snapshot,$domain,$offset,$limit,$domain==='planning'?$filter:[]);
             if($r===null||$r['snapshot_sha256']!==$coverage['snapshot_sha256'])
                 throw new RuntimeException('PI_PERSISTENT_WORKSPACE_PREFIX_NOT_READY_OR_CHANGED');
             $data[$key]=$r['records'];
+            if($domain==='planning'&&isset($r['source_row_review']))$rowReview=$r['source_row_review'];
             $pagination[$key]=array_intersect_key($r,array_flip(['match_count','offset','returned_count','next_offset']));
         }
         if(in_array($workspace,['control','evaluation'],true))$data['comparison_state']='NO_VERIFIED_PLAN_REALIZATION_BINDING';
@@ -65,7 +66,7 @@ final class UnifiedWorkspaceEvidence
             'complete_document_scope'=>$snapshot['complete_document_scope'],
             'state'=>$independent?'INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES':'INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE','interpretation_version'=>2,
             'identity_state'=>in_array($workspace,['regulatory','superior'],true)?'DEFERRED_TO_ARCHIVED_IDENTITY_REVIEW':'NOT_REQUESTED',
-            'data'=>$data,'pagination'=>$pagination,'planning_filter'=>$filter,'semantic_verification'=>'NOT_PERFORMED',
+            'data'=>$data,'pagination'=>$pagination,'planning_filter'=>$filter,'source_row_review'=>$rowReview,'semantic_verification'=>'NOT_PERFORMED',
             'numeric_admission'=>0,'production_admission'=>'DENIED']+$coverage+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
     }
 

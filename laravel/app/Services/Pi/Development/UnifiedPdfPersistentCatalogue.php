@@ -57,7 +57,7 @@ final class UnifiedPdfPersistentCatalogue
     }
     /** Candidate identity alone is insufficient: the referenced retained
      * table row must exist in the same derived segment. */
-    private function assertCandidateReference(array $r,array $snapshot,array $segment,\PDOStatement $lookup):void
+    private function assertCandidateReference(array $r,array $snapshot,array $segment,\PDOStatement $lookup):array
     {
         if(($r['state']??null)!=='CANDIDATE'||!is_string($r['locator']??null)
             ||!is_int($r['page']??null)||$r['page']<$segment['start']||$r['page']>$segment['end']
@@ -69,6 +69,37 @@ final class UnifiedPdfPersistentCatalogue
         if(($fragment['evidence_id']??null)!==$r['evidence_id']||($fragment['locator']??null)!==$r['locator']
             ||($fragment['kind']??null)!=='pdf_engine_table_row'||($fragment['metadata']['page']??null)!==$r['page'])
             $this->hold();
+        return $fragment;
+    }
+
+    /** A literal audit against the pinned engine row, NOT the original PDF
+     * geometry or a certified semantic relationship. Keep historic candidates
+     * immutable; a carried code or budget attribution is never auto-approved. */
+    private function planningRowReview(array $fragment,array $rows):array
+    {
+        $cells=$fragment['metadata']['cells']??null;
+        $text=$fragment['text']??null;
+        if(!is_array($cells)||!array_is_list($cells)||count($cells)>200||!is_string($text))$this->hold();
+        foreach($cells as $cell)if(!is_string($cell))$this->hold();
+        if(implode("\t",$cells)!==$text||strtoupper(hash('sha256',$text))!==($fragment['text_sha256']??null))$this->hold();
+        $base=['schema'=>'PI_PLANNING_SOURCE_ROW_REVIEW_V1','locator'=>$fragment['locator'],'evidence_id'=>$fragment['evidence_id'],
+            'page'=>$fragment['metadata']['page'],'text_sha256'=>$fragment['text_sha256'],
+            'basis'=>'PINNED_ENGINE_ROW_NOT_ORIGINAL_GEOMETRY','semantic_verification'=>'NOT_PERFORMED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if(strlen($text)>65536)return $base+['state'=>'ROW_SIZE_REVIEW_REQUIRED','cells'=>[],'checks'=>[]];
+        $checks=[];
+        foreach($rows as $r){
+            $col=$r['column']??null;
+            $literal=is_int($col)&&$col>=1&&$col<=count($cells)&&$cells[$col-1]===($r['raw']??null);
+            $label=trim($cells[1]??'')===($r['indicator']??null);
+            $code=is_string($r['code']??null)&&preg_match('/^'.preg_quote($r['code'],'/').'(?=\s|$)/u',trim($cells[0]??''))===1;
+            $checks[]=['column'=>$col,'year'=>$r['year'],'role'=>$r['role'],'raw'=>$r['raw'],
+                'literal_state'=>$literal?'MATCH_PINNED_ROW_CELL':'CELL_LITERAL_REVIEW_REQUIRED',
+                'indicator_state'=>$label?'MATCH_PINNED_ROW_LABEL':'INDICATOR_REVIEW_REQUIRED',
+                'code_state'=>$code?'CODE_LITERAL_ON_ROW':'CODE_CONTEXT_REVIEW_REQUIRED',
+                'budget_attribution'=>'NOT_VERIFIED','semantic_relation'=>'NOT_VERIFIED'];
+        }
+        return $base+['state'=>'LITERAL_ROW_REVIEW_ONLY','cells'=>$cells,'checks'=>$checks];
     }
 
     /** Caller holds existing per-job worker lock and tenant capacity lock.
@@ -265,7 +296,7 @@ final class UnifiedPdfPersistentCatalogue
     {
         if(!in_array($domain,['planning','fiscal','performance','nomenclature'],true)||$offset<0||$offset>10000000||$limit<1||$limit>100)$this->hold();
         if($planningFilter&&($domain!=='planning'||array_diff(array_keys($planningFilter),['code','year','role','indicator','locator'])))$this->hold();
-        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$count=0;$records=[];$skip=$offset;
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$count=0;$records=[];$skip=$offset;$focusedFragment=null;
         foreach($snapshot['segments'] as $segment){
             $cached=$this->verify($dir,$snapshot,$segment,$prior);
             if($cached===null)return null;
@@ -285,7 +316,11 @@ final class UnifiedPdfPersistentCatalogue
                         if(!$matches)break;
                     }
                     if(!$matches)continue;
-                    $this->assertCandidateReference($r,$snapshot,$segment,$lookup);
+                    $fragment=$this->assertCandidateReference($r,$snapshot,$segment,$lookup);
+                    if(isset($planningFilter['locator'])){
+                        if($focusedFragment!==null&&$focusedFragment!==$fragment)$this->hold();
+                        $focusedFragment=$fragment;
+                    }
                     $count++;
                     if($skip>0){$skip--;continue;}
                     if(count($records)<$limit)$records[]=$r;
@@ -312,7 +347,9 @@ final class UnifiedPdfPersistentCatalogue
             'domain'=>$domain,'completed_pages'=>$snapshot['completed_pages'],'physical_pages'=>$snapshot['physical_pages'],
             'complete_document_scope'=>$snapshot['complete_document_scope'],'match_count'=>$count,'offset'=>$offset,
             'returned_count'=>count($records),'next_offset'=>$offset+count($records)<$count?$offset+count($records):null,
-            'records'=>$records,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED']+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
+            'records'=>$records,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED']
+            +($focusedFragment!==null?['source_row_review'=>$this->planningRowReview($focusedFragment,$records)]:[])
+            +array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
     }
 
     /** Read a complete pinned prefix only. A missing index falls back to

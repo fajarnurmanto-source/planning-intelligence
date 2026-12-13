@@ -116,7 +116,7 @@ def independent_main():
             r.raise_for_status()
             for part in r.iter_content(1024*1024):digest.update(part)
         check(digest.hexdigest().upper()==PIN,"ORIGINAL_HASH")
-        digest=hashlib.sha256();planning=[];held=[];footer=None
+        digest=hashlib.sha256();planning=[];held=[];footer=None;fragments={}
         with s.get(base+"/result",stream=True,timeout=60) as r:
             r.raise_for_status()
             for raw in r.iter_lines():
@@ -124,6 +124,7 @@ def independent_main():
                 if row.get("schema")=="PI_SEGMENTED_CATALOGUE_STREAM_END_V1":footer=row
                 elif row.get("kind")=="DOMAIN_CANDIDATE" and row.get("domain")=="planning":planning.append(row["record"])
                 elif row.get("kind")=="TABLE_HOLD":held.append(row["hold"])
+                elif row.get("kind")=="FRAGMENT" and row["record"]["kind"]=="pdf_engine_table_row":fragments[row["record"]["locator"]]=row["record"]
         check(footer and digest.hexdigest().upper()==meta["catalogue_receipt"]["export_sha256"]
             and len(planning)==580 and len(held)==1 and held[0]["page"]==112,"ARCHIVE_EXPORT")
         r=s.get(base+"/search",params={"query":"lingkungan hidup","limit":12},timeout=30);r.raise_for_status()
@@ -157,6 +158,17 @@ def independent_main():
                 rr=s.get(url,params=params,timeout=30);rr.raise_for_status();b=rr.json();p=b["pagination"]["targets_and_pagu"]
                 check(p["match_count"]==len(expected) and b["numeric_admission"]==0 and b["semantic_verification"]=="NOT_PERFORMED","FILTER_SCOPE")
                 actual.extend(b["data"]["targets_and_pagu"])
+                if "planning_locator" in criteria:
+                    review=b["source_row_review"];fragment=fragments[criteria["planning_locator"]]
+                    check(review["schema"]=="PI_PLANNING_SOURCE_ROW_REVIEW_V1" and review["cells"]==fragment["metadata"]["cells"]
+                        and review["text_sha256"]==fragment["text_sha256"] and review["semantic_verification"]=="NOT_PERFORMED"
+                        and review["numeric_admission"]==0 and review["production_admission"]=="DENIED","FOCUS_ROW_PINS")
+                    check(len(review["checks"])==len(b["data"]["targets_and_pagu"]),"FOCUS_ROW_COUNTS")
+                    for audit,candidate in zip(review["checks"],b["data"]["targets_and_pagu"]):
+                        check(audit["column"]==candidate["column"] and audit["raw"]==candidate["raw"]
+                            and audit["literal_state"]==("MATCH_PINNED_ROW_CELL" if review["cells"][candidate["column"]-1]==candidate["raw"] else "CELL_LITERAL_REVIEW_REQUIRED")
+                            and audit["semantic_relation"]=="NOT_VERIFIED","FOCUS_ROW_LITERAL")
+                else:check(b["source_row_review"] is None,"NO_UNFOCUSED_ROW_DISCLOSURE")
                 if p["next_offset"] is None:break
                 check(p["next_offset"]>offset,"FILTER_PROGRESS");offset=p["next_offset"]
             check(actual==expected,"FILTER_EXACT_PARITY")
