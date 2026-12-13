@@ -715,6 +715,7 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             $right=$make('QA-RIGHT',$file,$hash,'5');
             $same=$make('QA-SAME-BYTES',$source,$sha,'4');
             $duplicate=$make('QA-AMBIGUOUS',$file,$hash,'5',true);
+            $equal=$make('QA-EQUAL-LITERAL',$file,$hash,'4');
             config(['pi.document_evidence.enabled'=>true]);
             $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
             $url='/api/document-evidence/workspace?archive='.$left.'&workspace=planning&planning_locator='.rawurlencode('pdf#page=1/block=1/row=3');
@@ -729,6 +730,9 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             self::assertSame('pdf#page=1/block=1/row=3',$r['archive_comparison']['comparison']['value_reference']['locator']);
             $this->getJson($query.$same)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_SAME_ORIGINAL_SOURCE');
             $this->getJson($query.$duplicate)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES');
+            $this->getJson($query.$equal)->assertOk()->assertJsonPath('archive_comparison.state','SAME_LITERAL_TARGET_REVIEW_REQUIRED')
+                ->assertJsonPath('archive_comparison.contradiction_asserted',false);
+            $this->getJson($query.$right.'&limit=1')->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_SOURCE_COMPONENTS_HELD');
             $this->getJson($query.$left)->assertUnprocessable();
             $this->getJson($query.str_repeat('A',64))->assertStatus(409);
             $this->getJson($url.'&compare_column=4&compare_archive='.$right)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_SOURCE_COMPONENTS_HELD');

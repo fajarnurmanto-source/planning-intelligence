@@ -52,18 +52,20 @@ final class UnifiedWorkspaceEvidence
         abort_if($filter&&!in_array('planning',$domains,true),422);
         if(isset($v['compare_archive']))abort_unless($independent&&in_array('planning',$domains,true)
             &&array_keys($filter)===['locator']&&(int)($v['offset']??0)===0&&$v['compare_archive']!==$v['archive'],422);
-        $data=[];$pagination=[];$rowReview=null;$offset=(int)($v['offset']??0);$limit=(int)($v['limit']??50);
+        $data=[];$pagination=[];$rowReview=null;$focusComplete=false;$offset=(int)($v['offset']??0);$limit=(int)($v['limit']??50);
         foreach($domains as $key=>$domain){
             $r=$index->domainCandidates($root,$job,$snapshot,$domain,$offset,$limit,$domain==='planning'?$filter:[]);
             if($r===null||$r['snapshot_sha256']!==$coverage['snapshot_sha256'])
                 throw new RuntimeException('PI_PERSISTENT_WORKSPACE_PREFIX_NOT_READY_OR_CHANGED');
             $data[$key]=$r['records'];
-            if($domain==='planning'&&isset($r['source_row_review']))$rowReview=$r['source_row_review'];
+            if($domain==='planning'&&isset($r['source_row_review'])){
+                $rowReview=$r['source_row_review'];$focusComplete=$r['offset']===0&&$r['next_offset']===null;
+            }
             $pagination[$key]=array_intersect_key($r,array_flip(['match_count','offset','returned_count','next_offset']));
         }
         if(in_array($workspace,['control','evaluation'],true))$data['comparison_state']='NO_VERIFIED_PLAN_REALIZATION_BINDING';
         if($workspace==='superior')$data['comparison_state']='NO_VERIFIED_CROSS_DOMAIN_BINDING';
-        $comparison=isset($v['compare_archive'])?$this->compareFocusedTarget($service,$index,$archiveRoot,$v,$snapshot,$coverage,$rowReview):null;
+        $comparison=isset($v['compare_archive'])?$this->compareFocusedTarget($service,$index,$archiveRoot,$v,$snapshot,$coverage,$focusComplete?$rowReview:null):null;
         if($independent)$service->independentReceipt($archiveRoot,$v['archive']);
         return ($independent?['archive_id'=>$v['archive']]:[])+['schema'=>'PI_PERSISTENT_WORKSPACE_EVIDENCE_V1','workspace'=>$workspace,
             'job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],'document_id'=>$snapshot['document_id'],
@@ -133,6 +135,9 @@ final class UnifiedWorkspaceEvidence
             $result['state']='ABSTAIN_COMPARISON_COMPONENTS_HELD';return $result;
         }
         $b=$right[0];
+        if($b['code']!==$match['code']||$b['raw']!==$match['raw']||$b['header_binding']['year']!==$year
+            ||$normalize($b['indicator'])!==$normalize($a['indicator'])||$b['literal_indicator_unit']!==$a['literal_indicator_unit']
+            ||$b['value_reference']['locator']!==$match['locator'])throw new RuntimeException('PI_COMPARE_FOCUS_PIN_HOLD');
         $result['comparison']=$pin($b,$otherSnapshot);
         $result['state']=$a['raw']===$b['raw']?'SAME_LITERAL_TARGET_REVIEW_REQUIRED':'DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED';
         // A fresh integrity observation; no comparison or review is persisted.
