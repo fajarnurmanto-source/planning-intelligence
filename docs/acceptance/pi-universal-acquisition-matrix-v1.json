@@ -384,6 +384,14 @@
         "account_fragments": 249,
         "split_amount_candidates": 0,
         "independent_same_cell_matches": 0
+      },
+      "external_targeted_successor_20261213": {
+        "state": "PHYSICAL_SPLIT_CELL_UNIT_REGRESSION_PASS_ACTUAL_FEATURE_OPEN",
+        "run": 49119294380,
+        "actual_run": 49118921330,
+        "actual_tables_examined": 24,
+        "actual_positive": 0,
+        "formal_acceptance": "OPEN"
       }
     },
     {
@@ -515,6 +523,14 @@
           "PI_OFFICE_TABLE_GRID_HOLD",
           "PI_OFFICE_ACTIVE_CONTENT_HOLD"
         ]
+      },
+      "external_targeted_successor_20261213": {
+        "state": "EXTERNAL_UPSTREAM_DEEP_NESTING_NEGATIVE_CONTROL_HELD",
+        "run": 49119352582,
+        "source": "Apache POI deep-table-cell.docx",
+        "source_sha256": "31C5BFE1F68C98699CB356891DE2E02FE223F633706D666C430CA79FD2CDF6BB",
+        "reason": "NESTING_SCOPE_HOLD",
+        "formal_acceptance": "OPEN"
       }
     },
     {
@@ -559,6 +575,18 @@
         "explicit_note_ids": 36,
         "exact_note_ids": 36,
         "table_note_references": 0,
+        "formal_acceptance": "OPEN"
+      },
+      "external_targeted_successor_20261213": {
+        "state": "EXTERNAL_UPSTREAM_TABLE_FOOTNOTE_POSITIVE_OFFICIAL_SCOPE_OPEN",
+        "run": 49119352582,
+        "source": "Apache POI table_footnotes.docx",
+        "source_sha256": "69666500A7DD00600DA64CC7676F8939C84DF8804967EC2FC75567FAD41F21A9",
+        "exact_fragments": 7,
+        "physical_fragments": 7,
+        "explicit_note_ids": 1,
+        "exact_note_ids": 1,
+        "table_note_references": 1,
         "formal_acceptance": "OPEN"
       }
     },
@@ -717,6 +745,14 @@
         "tests": "51733105a75343018c47808d15a194203bd38558",
         "regression": 49112209096,
         "scope": "Allow same-row horizontal label span, hold vertical inherited label"
+      },
+      "external_targeted_successor_20261213": {
+        "state": "OFFICIAL_LRA_EXPLICIT_INTERVAL_QUALIFICATION_COMMITTED",
+        "implementation": "cb63542f5fcfdd572af657195921b376050c742e",
+        "source": "https://dkukmpp.bantulkab.go.id/storage/dkukmpp/document/190/LRA-2024.pdf",
+        "selected_page": 1,
+        "actual_engine_acceptance": "PENDING",
+        "formal_acceptance": "OPEN"
       }
     },
     {
