@@ -87,7 +87,8 @@ def main():
         # crossers and unassigned words as review items. No numeric conversion.
         native=page.extract_words(x_tolerance=1,y_tolerance=1)
         check(len(native)<=50000 and len(native)*len(rows)<=30000000,"INDEPENDENT_WORD_LOOKUP_LIMIT")
-        focus=[(i,row) for i,row in enumerate(rows) if row["geometry_state"]=="GEOMETRY_REVIEW_REQUIRED"]
+        focus=list(enumerate(rows))
+        word_assignments=[0]*len(native)
         review=[]
         import unicodedata
         def normalized(words):
@@ -96,19 +97,47 @@ def main():
             cell=t["cells"][i]
             x0,y0,x1,y1=cell["bbox"]
             hit=[]
-            for w in native:
+            for wi,w in enumerate(native):
                 wx0,wy0,wx1,wy1=map(float,(w["x0"],w["top"],w["x1"],w["bottom"]))
                 if x0<=(wx0+wx1)/2<x1 and y0<=(wy0+wy1)/2<y1:
                     hit.append(w)
+                    word_assignments[wi]+=1
             hit.sort(key=lambda w:(round(float(w["top"]),1),float(w["x0"])))
             left=normalized([w["text"] for w in sorted(cell["words"],key=lambda w:(round(w["bbox"][1],1),w["bbox"][0]))])
             right=normalized([w["text"] for w in hit])
             state=("BOTH_NO_NATIVE_WORDS" if not left and not right else
                    "EXACT_NORMALIZED_NATIVE_TEXT_MATCH" if left==right else "NATIVE_TEXT_REVIEW_REQUIRED")
-            review.append({"row":row["row"],"column":row["column"],"bbox":cell["bbox"],
+            review.append({"geometry_state":row["geometry_state"],"row":row["row"],"column":row["column"],"bbox":cell["bbox"],
                            "state":state,"pymupdf_word_count":len(cell["words"]),"pdfplumber_word_count":len(hit),
                            "pymupdf_literal":left,"pdfplumber_literal":right,
                            "independent_words_contained":all(float(w["x0"])>=x0 and float(w["x1"])<=x1 and float(w["top"])>=y0 and float(w["bottom"])<=y1 for w in hit)})
+        # Preserve prior held-subset receipt while extending coverage to all
+        # candidate cells. No inferred words or semantic promotion.
+        all_review=review
+        review=[x for x in all_review if x["geometry_state"]=="GEOMETRY_REVIEW_REQUIRED"]
+        check(len(all_review)==len(rows) and len(review)==101,"FULL_TEXT_SCOPE_HOLD")
+        full_counts={}
+        for item in all_review:
+            left="".join(item["pymupdf_literal"].split())
+            right="".join(item["pdfplumber_literal"].split())
+            key=item["state"]
+            if key=="NATIVE_TEXT_REVIEW_REQUIRED" and left==right:
+                key="WHITESPACE_SEGMENTATION_ONLY"
+            full_counts[key]=full_counts.get(key,0)+1
+        tx0,ty0,tx1,ty1=t["bbox"]
+        inside=[]
+        for wi,w in enumerate(native):
+            mx=(float(w["x0"])+float(w["x1"]))/2
+            my=(float(w["top"])+float(w["bottom"]))/2
+            if tx0<=mx<tx1 and ty0<=my<ty1:
+                inside.append(wi)
+        inside_set=set(inside)
+        assignment_audit={
+            "native_words_on_page":len(native),"word_centres_inside_table":len(inside),
+            "uniquely_assigned_inside":sum(word_assignments[i]==1 for i in inside),
+            "unassigned_inside":sum(word_assignments[i]==0 for i in inside),
+            "multiply_assigned_inside":sum(word_assignments[i]>1 for i in inside),
+            "assigned_outside_table":sum(n>0 for i,n in enumerate(word_assignments) if i not in inside_set)}
         text_counts={}
         for item in review:
             key=item["state"];text_counts[key]=text_counts.get(key,0)+1
@@ -141,6 +170,9 @@ def main():
             "reciprocal_rectangle_counts":{k:matches.count(k) for k in sorted(set(matches))},
             "geometry_text_bearing_counts":counts,
             "rectangle_negative_controls":"PASS",
+            "full_candidate_native_text_comparison_counts":full_counts,
+            "independent_word_assignment_audit":assignment_audit,
+            "full_candidate_native_text_review":all_review,
             "geometry_hold_native_text_comparison_counts":text_counts,
             "geometry_hold_native_text_review":review,
             "native_text_mismatch_diagnostics":mismatch_details,
@@ -150,5 +182,5 @@ def main():
             "replacement_authorized":False,"numeric_admission":0,"production_admission":"DENIED","cells":rows}
     check(sha(a.source)==PIN,"SOURCE_CHANGED")
     with a.out.open("x",encoding="utf8") as f:json.dump(out,f,ensure_ascii=False,indent=2)
-    print("PI_HELD_GRID_RULE_REVIEW="+json.dumps({k:v for k,v in out.items() if k not in ("cells","geometry_hold_native_text_review")}),flush=True)
+    print("PI_HELD_GRID_RULE_REVIEW="+json.dumps({k:v for k,v in out.items() if k not in ("cells","geometry_hold_native_text_review","full_candidate_native_text_review")}),flush=True)
 if __name__=="__main__":main()
