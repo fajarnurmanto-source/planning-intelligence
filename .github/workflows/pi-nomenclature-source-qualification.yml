@@ -28,7 +28,7 @@ jobs:
             sudo apt-get install -y --no-install-recommends poppler-utils
           fi
       - name: Ensure existing bounded OCR fallback for empty native cover
-        if: matrix.instrument == 'KMD-2850-2025-OCR'
+        if: matrix.instrument == 'KMD-2850-2025-OCR' || matrix.instrument == 'KMD-1317-2023-TARAKAN'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ind
