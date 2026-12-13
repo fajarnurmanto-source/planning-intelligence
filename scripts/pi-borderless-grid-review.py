@@ -1,5 +1,5 @@
 """Scoped text-alignment candidate qualification. No automatic table semantics."""
-import importlib.util,json,sys
+import importlib.util,json,sys,os
 from pathlib import Path
 import fitz,pdfplumber
 
@@ -44,7 +44,10 @@ def main():
     # Independent text-table finder nominates bounded rectangles, without
     # asserting they really are tables. Preserve all failed attempts.
     with pdfplumber.open(source) as pdf,fitz.open(source) as doc:
-        for n in range(1,min(20,len(pdf.pages))+1):
+        start=int(os.environ.get("PI_BORDERLESS_START_PAGE","1"))
+        end=int(os.environ.get("PI_BORDERLESS_END_PAGE","20"))
+        if not 1<=start<=end or end-start>39:raise ValueError("BORDERLESS_PAGE_SCOPE_HOLD")
+        for n in range(start,min(end,len(pdf.pages))+1):
             p=pdf.pages[n-1];fp=doc[n-1]
             if fp.rotation!=0:continue
             for t in p.find_tables(settings)[:3]:
@@ -74,7 +77,7 @@ def main():
             if actual or len(attempts)>=24:break
     result={"state":"SCOPED_CANDIDATE_QUALIFICATION","source_sha256":pin,"synthetic_exact_cells":12,
         "negative_controls":2,"actual_candidates":actual,"attempts":attempts,
-        "actual_scope":"FIRST_20_PAGES_BOUNDED_TEXT_ALIGNMENT_DISCOVERY","actual_table_semantics":"NOT_ESTABLISHED",
+        "actual_scope":{"start_page":start,"end_page":min(end,len(pdf.pages)),"maximum_attempts":24},"actual_table_semantics":"NOT_ESTABLISHED",
         "numeric_admission":0,"production_admission":"DENIED","replacement_authorized":False}
     out.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf8")
     print("PI_BORDERLESS_GRID_REVIEW="+json.dumps({k:v for k,v in result.items() if k!="actual_candidates"}|{"actual_exact_candidates":len(actual)},ensure_ascii=False))
