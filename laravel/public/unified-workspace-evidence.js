@@ -115,8 +115,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(x.subtotal){
        node('p','Subtotal literal: '+x.subtotal.raw,result);
        // Display integer hundredths exactly, without floating point conversion.
-       const decimal=n=>{if(!Number.isSafeInteger(n))throw Error('subtotal range');const s=String(Math.abs(n)).padStart(3,'0');return(n<0?'-':'')+s.slice(0,-2).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+s.slice(-2);};
-       node('p','Jumlah terpilih: '+decimal(x.computed_minor_units)+' · Selisih subtotal dikurangi jumlah: '+decimal(x.difference_minor_units),result);
+       const decimal=n=>{if(typeof n!=='string'||!/^-?\d{1,18}$/.test(n))throw Error('subtotal range');const s=n.replace(/^-/,'').padStart(3,'0');return(n.startsWith('-')?'-':'')+s.slice(0,-2).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+s.slice(-2);};
+       node('p','Jumlah terpilih: '+decimal(x.computed_minor_units_decimal_string)+' · Selisih subtotal dikurangi jumlah: '+decimal(x.difference_minor_units_decimal_string),result);
       }
       const link=node('a','Periksa PDF asli halaman '+v.page,result);link.href='/api/document-evidence/'+archive+'/original#page='+v.page;link.target='_blank';link.rel='noopener';
      }catch{if(g===generation)result.textContent='Pemeriksaan subtotal tidak tersedia atau integritas/cakupan belum memadai.';}
