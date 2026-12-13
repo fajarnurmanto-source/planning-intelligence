@@ -1962,6 +1962,32 @@ final class DocumentEvidenceReplay
 
     /** On-demand supplemental geometry of a known held page, not a new archive
      * or an authoritative replacement. No client-selected executable or path. */
+    /** An explicit supplemental DOCX inspection, not a new archive or replay derivation. */
+    public function officeFootnoteSupplement(string $root,string $id):array
+    {
+        $before=$this->inspectDocument($root,$id);
+        if(($before['format']??null)!=='docx'||($before['schema']??null)!=='PI_DOCUMENT_ARCHIVE_RECEIPT_V1')
+            throw new RuntimeException('PI_OFFICE_NOTE_SCOPE_HOLD');
+        $source=$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'source.docx';
+        $new=(new DocumentEvidenceCatalogue)->read($before['document_id'],$source,$before['source_sha256'],null,true);
+        $old=$before['catalogue'];
+        // Opt-in metadata may add note IDs but must not change any retained physical
+        // locator, text, hash, kind, source or record count.
+        if(count($new['records'])!==count($old['records']))throw new RuntimeException('PI_OFFICE_NOTE_BASELINE_HOLD');
+        $nested=0;
+        foreach($new['records'] as $i=>$r){
+            if(substr_count($r['locator'],'/table=')>0)$nested++;
+            unset($r['metadata']['footnote_reference_ids']);
+            if($r!==$old['records'][$i])throw new RuntimeException('PI_OFFICE_NOTE_BASELINE_HOLD');
+        }
+        if($this->inspectDocument($root,$id)!==$before)throw new RuntimeException('PI_OFFICE_NOTE_ARCHIVE_DRIFT_HOLD');
+        return ['schema'=>'PI_ARCHIVED_OFFICE_NOTE_REVIEW_V1','bundle_id'=>$id,
+            'source_sha256'=>$before['source_sha256'],'physical_fragments'=>$old['fragment_count'],
+            'nested_cells'=>$nested,'footnote_review'=>$new['coverage']['footnote_review'],
+            'baseline_unchanged'=>true,'persistence'=>'DOWNLOADABLE_SUPPLEMENT_NOT_ARCHIVE_MUTATION',
+            'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     public function nativeGridCandidate(string $root,string $id,int $page,bool $includeTrace=false):array
     {
         $jobs=new UnifiedPdfJob;$independent=$jobs->isIndependentArchive($root,$id);
