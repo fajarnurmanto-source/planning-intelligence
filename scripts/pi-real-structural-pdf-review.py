@@ -1,7 +1,7 @@
 """Bounded actual source structural review. Exact source hashes mandatory.
 Independent references are extracted by a different parser, not human gold.
 No numeric admission, source mutation, or claim of universal accuracy."""
-import hashlib,json,pathlib,re,subprocess,sys
+import hashlib,json,pathlib,re,subprocess,sys,os
 from decimal import Decimal
 import fitz,pdfplumber
 root=pathlib.Path(sys.argv[1])
@@ -117,7 +117,9 @@ def fiscal(path,pin,doc):
 def split_amount_scope(path,pin,doc):
     # The official 1596-page source is sampled at contiguous physical pages
     # around the previously reviewed fiscal page. No bulk extraction or inference.
-    selected=list(range(550,574));txt=root/'split-amount-window.txt'
+    start=int(os.environ.get('PI_SPLIT_START_PAGE','574'));end=int(os.environ.get('PI_SPLIT_END_PAGE','597'))
+    if not 1<=start<=end<=len(doc) or end-start>23:raise ValueError('SPLIT_AMOUNT_SCOPE_HOLD')
+    selected=list(range(start,end+1));txt=root/'split-amount-window.txt'
     try:
         q=subprocess.run(['pdftotext','-f',str(selected[0]),'-l',str(selected[-1]),'-layout',str(path),str(txt)],capture_output=True,timeout=45)
         if q.returncode:raise ValueError('POPPLER_WINDOW_HOLD')
@@ -160,7 +162,7 @@ def annex(path,pin,doc):
     finally:p.unlink(missing_ok=True)
 # A separate official municipal edition, not a bypass of the BPK refusal.
 # Treat new bytes as a distinct observed source, not the pinned BPK edition.
-sources.append(('APBD-CHANGE3-JDIH','https://jdih.jogjakota.go.id/asset/naskah/2026pw3405012.pdf',None,[561]+list(range(42,65))+list(range(550,561))))
+sources.append(('APBD-CHANGE3-JDIH','https://jdih.jogjakota.go.id/asset/naskah/2026pw3405012.pdf',None,[561]+list(range(42,65))+list(range(574,598))))
 for name,url,pin,pages in sources:
     p=root/(name+'.pdf')
     out={'source_id':name,'source_sha256_expected':pin,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED'}
