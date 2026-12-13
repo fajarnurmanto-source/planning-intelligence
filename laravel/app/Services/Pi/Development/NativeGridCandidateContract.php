@@ -107,6 +107,21 @@ final class NativeGridCandidateContract
         return ['records'=>count($seen),'glyphs'=>$glyphCount,'state'=>'TRACE_SCOPE_VERIFIED_REVIEW_REQUIRED'];
     }
 
+    /** Bound text-alignment observation to the exact user-selected clip.
+     * Engine coordinates are float32, so allow only sub-millipoint rounding. */
+    public static function validateBorderless(array $candidate,array $clip):void
+    {
+        $expected=self::rect($clip);$observed=self::rect($candidate['selected_clip']??null);
+        self::require(($candidate['schema']??null)==='PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1'
+            &&($candidate['strategy']??null)==='TEXT_ALIGNMENT_ONLY'
+            &&($candidate['rule_absence']??null)==='NOT_ESTABLISHED'
+            &&($candidate['semantic_binding']??null)==='NOT_ESTABLISHED'
+            &&!isset($candidate['trace_supplement'])
+            &&is_array($candidate['tables']??null)&&array_is_list($candidate['tables'])&&count($candidate['tables'])<=20);
+        foreach($expected as $i=>$n)self::require(abs($n-$observed[$i])<=0.001);
+        foreach($candidate['tables'] as $table)self::require(self::contains($observed,self::rect($table['bbox']??null)));
+    }
+
     public static function validate(array $table,int $page,int $index):array
     {
         $rows=$table['rows']??null;$cols=$table['columns']??null;
