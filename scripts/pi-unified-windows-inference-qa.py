@@ -40,7 +40,8 @@ def main():
     deadline=t+720
     while time.monotonic()<deadline:
         b=request("GET",path).json()
-        if b["schema"]=="PI_DOCUMENT_ARCHIVE_RECEIPT_V1":break
+        if b["schema"] in ("PI_DOCUMENT_ARCHIVE_RECEIPT_V1","PI_INDEPENDENT_SEGMENTED_ARCHIVE_RECEIPT_V1"):break
+        assert b["schema"]=="PI_PDF_JOB_V1",("UNEXPECTED_JOB_SCHEMA",b.get("schema"))
         w=b["worker"];assert w["state"]!="RETRY_REQUIRED",w.get("error")
         active=active or w["state"]=="RUNNING"
         n=b["completed_pages"]
@@ -54,14 +55,48 @@ def main():
         time.sleep(3)
     else:raise TimeoutError("WINDOWS_WORKER_QUALIFICATION_TIMEOUT")
     assert active and paused=="RESUMED" and checkpoints
-    v=b["unified_pdf"];assert v["coverage"]["selected_pages"]==list(range(1,16)) and v["domain"]["planning"]
     assert b["numeric_admission"]==0 and b["production_admission"]=="DENIED"
+    assert b["physical_pages"]==15 and b["source_sha256"]==pin
     doc="/api/document-evidence/"+b["bundle_id"]
     assert j.sha(request("GET",doc+"/original").content)==pin
-    assert j.sha(request("GET",doc+"/result").content)==b["bundle_id"]
-    assert request("GET",doc+"?replay=1").json()["state"]=="RETAINED_OBSERVATION_REPLAY_MATCH"
+    result=request("GET",doc+"/result")
+    replay=request("GET",doc+"?replay=1").json()
+    if b["schema"]=="PI_INDEPENDENT_SEGMENTED_ARCHIVE_RECEIPT_V1":
+        assert b["completed_pages"]==15 and b["complete_document_scope"] is True
+        assert b["replay_state"]=="BACKING_PINS_VERIFIED" and replay["replay_state"]=="EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH"
+        assert replay["bundle_id"]==b["bundle_id"] and replay["catalogue_receipt"]==b["catalogue_receipt"]
+        receipt=b["catalogue_receipt"];raw=result.content;lines=raw.splitlines(keepends=True)
+        assert "segmented-catalogue.jsonl" in result.headers["Content-Disposition"]
+        assert len(raw)==receipt["stream_bytes"] and len(lines)==receipt["line_count"]
+        assert j.sha(raw)==receipt["export_sha256"] and j.sha(b"".join(lines[:-1]))==receipt["stream_sha256"]
+        assert all(line.endswith(b"\n") for line in lines)
+        header=json.loads(lines[0]);footer=json.loads(lines[-1]);snap=header["snapshot"]
+        assert header["schema"]=="PI_SEGMENTED_CATALOGUE_STREAM_V1" and snap["source_sha256"]==pin
+        assert snap["completed_pages"]==15 and snap["complete_document_scope"]
+        assert footer["schema"]=="PI_SEGMENTED_CATALOGUE_STREAM_END_V1" and footer["completed_pages"]==15
+        assert footer["stream_sha256"]==receipt["stream_sha256"] and footer["counts"]==receipt["counts"]==b["counts"]
+        counts={k:0 for k in ("fragments","tables","table_holds","planning","fiscal","performance","nomenclature")}
+        evidence={};domains=[];segments=[]
+        for line in lines[1:-1]:
+            row=json.loads(line);kind=row["kind"]
+            if kind=="SEGMENT":segments.append(row["segment"])
+            elif kind=="FRAGMENT":
+                counts["fragments"]+=1;record=row["record"];evidence[record["evidence_id"]]=record["locator"]
+            elif kind=="DOMAIN_CANDIDATE":
+                counts[row["domain"]]+=1;domains.append(row["record"])
+            elif kind in ("TABLE","TABLE_HOLD"):counts[{"TABLE":"tables","TABLE_HOLD":"table_holds"}[kind]]+=1
+            else:raise AssertionError(("UNKNOWN_STREAM_ROW",kind))
+        assert segments==snap["segments"] and counts==footer["counts"] and counts["planning"]>0
+        assert all(evidence.get(r["evidence_id"])==r["locator"] and "pdf#page=" in r["locator"] for r in domains)
+        planning=counts["planning"]
+        replay_state=replay["replay_state"]
+    else:
+        v=b["unified_pdf"];assert v["coverage"]["selected_pages"]==list(range(1,16)) and v["domain"]["planning"]
+        assert j.sha(result.content)==b["bundle_id"]
+        assert replay["state"]=="RETAINED_OBSERVATION_REPLAY_MATCH" and replay["unified_pdf"]==v
+        planning=len(v["domain"]["planning"]);replay_state=replay["state"]
     out=j.ROOT/"windows-inference-receipt";out.mkdir()
-    receipt={"state":"PASS","scope":"actual Windows daemon on derived original pages70-84","pages":15,"checkpoints":checkpoints,"pause_resume":True,"http_responsive":True,"original_and_export_hashes":True,"replay":"PASS","planning_candidates":len(v["domain"]["planning"]),"seconds":round(time.monotonic()-t,2)}
+    receipt={"state":"PASS","scope":"actual Windows daemon on derived original pages70-84","pages":15,"checkpoints":checkpoints,"pause_resume":True,"http_responsive":True,"original_and_export_hashes":True,"replay":"PASS","planning_candidates":planning,"archive_schema":b["schema"],"replay_state":replay_state,"seconds":round(time.monotonic()-t,2)}
     (out/"summary.json").write_text(json.dumps(receipt,indent=2),encoding="utf8")
     print("PI_WINDOWS_REAL_INFERENCE="+json.dumps(receipt),flush=True)
 if __name__=="__main__":main()
