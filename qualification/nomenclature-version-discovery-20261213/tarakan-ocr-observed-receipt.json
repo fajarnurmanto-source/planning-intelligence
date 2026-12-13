@@ -1,0 +1,76 @@
+{
+  "run_id": 49093407316,
+  "job_id": 151014814068,
+  "conclusion": "success",
+  "observation": {
+    "id": "KMD-1317-2023-TARAKAN",
+    "instrument_id": "KMD-1317-2023",
+    "url": "https://dinsos.tarakankota.go.id/wp-content/uploads/2024/03/Kepmendagri_Nomor_900.1.15.5-1317_Tahun_2023.pdf",
+    "metadata_url": "https://dinsos.tarakankota.go.id/wp-content/uploads/2024/03/Kepmendagri_Nomor_900.1.15.5-1317_Tahun_2023.pdf",
+    "state": "PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE",
+    "source_sha256": "34EE6F830FFBA6F6B3039EDC8706B5529AFA0E1429594938F54E7AFDA83B6561",
+    "cover_identity": "OCR_HEADING_CANDIDATE",
+    "effective_date": null,
+    "applicable_planning_periods": null,
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "clause_candidates": [],
+    "curl_exit": 0,
+    "http": "200",
+    "bytes": 15041031,
+    "physical_pages": 3284,
+    "observed_pages": [
+      {
+        "page": 1,
+        "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+        "nonempty": false
+      },
+      {
+        "page": 2,
+        "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+        "nonempty": false
+      },
+      {
+        "page": 3,
+        "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+        "nonempty": false
+      },
+      {
+        "page": 4,
+        "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+        "nonempty": false
+      },
+      {
+        "page": 5,
+        "text_sha256": "5E25C78D23E5EFBA74B7BEFE91833145640BA0CB3E5C6A86F85CB50B27F553D1",
+        "nonempty": true
+      },
+      {
+        "page": 6,
+        "text_sha256": "2D15013DBB617E8AD8D2FFF5E70689DC8FF1CE8C97A888924EC0154C481371C8",
+        "nonempty": true
+      },
+      {
+        "page": 7,
+        "text_sha256": "83CAAA2D59607E97AF6DA1CEEAF2D779E4DF293173C2E02C32B59B9C3D53A7A5",
+        "nonempty": true
+      },
+      {
+        "page": 8,
+        "text_sha256": "C1C8404D152C428BD1C6B3D124C9275EF0F878D39EDBBAFDF0B1D8F19C4E1BD2",
+        "nonempty": true
+      }
+    ],
+    "ocr_cover_candidates": [
+      {
+        "page": 1,
+        "raster_sha256": "156E9826A455A75FAA6931014A56018762B324947CD193353DA5C3213458B55B",
+        "ocr_text_sha256": "F0A14F71F47E428899DCA2BB3A7B5DA522C08972D39B90B009CEBAF665069A35",
+        "heading_match": true,
+        "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+      }
+    ],
+    "cover_page": 1
+  }
+}
