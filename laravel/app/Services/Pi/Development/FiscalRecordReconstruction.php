@@ -107,12 +107,16 @@ final class FiscalRecordReconstruction
             'components'=>[],'subtotal'=>null,'computed_minor_units'=>null,
             'difference_minor_units'=>null,'coverage'=>'EXPLICIT_SELECTED_INTERVAL_ONLY',
             'hierarchy_complete'=>'NOT_ESTABLISHED','unit_verified'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if(($catalogue['coverage']['scope']??null)!=='UNIFIED_PDF_ENGINE'||!preg_match('/\A[A-F0-9]{64}\z/D',$catalogue['source_sha256']??''))
+            return $out+['reason'=>'UNSUPPORTED_CATALOGUE_SCOPE'];
+        foreach($catalogue['coverage']['table_holds']??[] as $hold)
+            if(($hold['locator']??null)===$table)return $out+['reason'=>'TABLE_STRUCTURE_HOLD'];
         $rows=[];
         foreach($catalogue['records'] as $r){
             if(($r['metadata']['table_locator']??null)!==$table)continue;
             $row=$r['metadata']['row']??null;
             if(!is_int($row)||$row<$first||$row>$last+1)continue;
-            if(isset($rows[$row])||$r['kind']!=='pdf_engine_table_row'||UnifiedPdfEvidence::isHeldCell($catalogue,$r)
+            if(isset($rows[$row])||$r['kind']!=='pdf_engine_table_row'
                 ||$r['locator']!==$table.'/row='.$row||!is_array($r['metadata']['cells']??null)
                 ||!is_array($r['metadata']['cell_anchors']??null))return $out+['reason'=>'ROW_SCOPE_CONFLICT'];
             $rows[$row]=$r;
