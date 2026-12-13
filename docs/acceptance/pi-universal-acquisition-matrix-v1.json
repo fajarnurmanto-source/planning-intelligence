@@ -194,6 +194,19 @@
         "regression": 49112013352,
         "actual_independent_match": 0,
         "scope": "Selected explicit coordinates and downloadable candidate; no browser interaction acceptance claimed"
+      },
+      "gutter_successor_20261214": {
+        "state": "EXTERNAL_KNOWN_ANSWER_35_CELL_PASS_OFFICIAL_SCOPE_OPEN",
+        "run": 49121801709,
+        "source_sha256": "0624BE50E9A42DEC3334C1F109053BB33FAB29CCF617B6D1FA43A676C975055B",
+        "rows": 7,
+        "columns": 5,
+        "exact_cells": 35,
+        "official_positive": 0,
+        "product_ui": "eb4feed24ccdec891e0ca14fa3c892434c6230a0",
+        "contract_regression": "6855a81ddeeab4dffa59045146b13388d1fc8a1d",
+        "product_acceptance": "PENDING",
+        "formal_acceptance": "OPEN"
       }
     },
     {
@@ -392,6 +405,13 @@
         "actual_tables_examined": 24,
         "actual_positive": 0,
         "formal_acceptance": "OPEN"
+      },
+      "feature_first_successor_20261214": {
+        "state": "PINNED_1596_PAGE_SCREEN_NO_NOMINATED_FEATURE",
+        "run": 49121891439,
+        "pages_screened": 1596,
+        "nominated_pages": 0,
+        "formal_acceptance": "OPEN"
       }
     },
     {
@@ -525,13 +545,16 @@
         ]
       },
       "external_targeted_successor_20261213": {
-        "state": "EXTERNAL_UPSTREAM_DEEP_NESTING_NEGATIVE_CONTROL_HELD",
-        "run": 49119352582,
-        "source": "Apache POI deep-table-cell.docx",
-        "source_sha256": "31C5BFE1F68C98699CB356891DE2E02FE223F633706D666C430CA79FD2CDF6BB",
-        "reason": "NESTING_SCOPE_HOLD",
-        "formal_acceptance": "OPEN",
-        "next_qualification": "836ec04d2b9962168fc4aa8a95717989562041b4"
+        "state": "EXTERNAL_UPSTREAM_NESTED_POSITIVE_AND_DEEP_NEGATIVE",
+        "run": 49121600086,
+        "source": "Apache POI 60329.docx",
+        "source_sha256": "E5B4E66038F92EF589E12EA870B24CC7A3E0005CD7A53817ABFF1307404F7AA3",
+        "exact_fragments": 32,
+        "nested_cells": 21,
+        "exact_nested_cells": 21,
+        "max_depth": 2,
+        "deep_negative_run": 49119352582,
+        "formal_acceptance": "OPEN"
       }
     },
     {
