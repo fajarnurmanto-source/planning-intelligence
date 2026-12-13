@@ -530,7 +530,8 @@
         "source": "Apache POI deep-table-cell.docx",
         "source_sha256": "31C5BFE1F68C98699CB356891DE2E02FE223F633706D666C430CA79FD2CDF6BB",
         "reason": "NESTING_SCOPE_HOLD",
-        "formal_acceptance": "OPEN"
+        "formal_acceptance": "OPEN",
+        "next_qualification": "836ec04d2b9962168fc4aa8a95717989562041b4"
       }
     },
     {
@@ -747,12 +748,35 @@
         "scope": "Allow same-row horizontal label span, hold vertical inherited label"
       },
       "external_targeted_successor_20261213": {
-        "state": "OFFICIAL_LRA_EXPLICIT_INTERVAL_QUALIFICATION_COMMITTED",
-        "implementation": "cb63542f5fcfdd572af657195921b376050c742e",
-        "source": "https://dkukmpp.bantulkab.go.id/storage/dkukmpp/document/190/LRA-2024.pdf",
-        "selected_page": 1,
-        "actual_engine_acceptance": "PENDING",
-        "formal_acceptance": "OPEN"
+        "state": "ACTUAL_OFFICIAL_SELECTED_SUBTOTAL_ARITHMETIC_PASS",
+        "run": 49119540774,
+        "source": "BANTUL-LRA-2024",
+        "source_sha256": "F90840438C9A6ED71BA3AB2FDBEC53B6E5ABD02D660416FC331D6BB327AA3B29",
+        "physical_page": 1,
+        "intervals": [
+          [
+            6,
+            7,
+            8
+          ],
+          [
+            14,
+            16,
+            17
+          ],
+          [
+            20,
+            21,
+            22
+          ]
+        ],
+        "column": 3,
+        "exact_selected_checks": 3,
+        "components": 7,
+        "difference_minor_units": 0,
+        "hierarchy_verified": false,
+        "formal_acceptance": "OPEN",
+        "numeric_admission": 0
       }
     },
     {
