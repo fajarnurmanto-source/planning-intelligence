@@ -208,6 +208,52 @@ def split_amount_scope(path,pin,doc):
                 if tables_examined>=40 or len(physical)>=32:break
         return {'physical_cell_tables_examined':tables_examined,'physical_cell_split_candidates':physical,'selected_physical_pages':selected,'account_fragments':result['fragment_count'],'split_amount_candidates':len(candidates),'unique_independent_same_cell_matches':refs,'observations':candidates,'row_binding':'NOT_ESTABLISHED','numeric_admission':0}
     finally:txt.unlink(missing_ok=True)
+def split_amount_feature_first(path,pin,doc):
+    """Screen the pinned original for a visible split shape before table extraction.
+    Never join based on proximity alone. Dual-parser same-cell literal evidence is mandatory."""
+    first=re.compile(r"-?\d{1,3}(?:\.\d{3})*,\Z")
+    second=re.compile(r"\d{2}\Z")
+    literal=re.compile(r"[ \t]*-?\d{1,3}(?:\.\d{3})*,[ \t]*\r?\n[ \t]*\d{2}[ \t]*\Z")
+    nominated=[];scanned=0;raw_pairs=0;exact=[];checked=0
+    for i in range(min(len(doc),1600)):
+        page=doc[i];scanned+=1
+        if page.rotation:continue
+        words=page.get_text("words")
+        if len(words)>15000:continue
+        prefixes=[w for w in words if first.fullmatch(w[4])]
+        if not prefixes:continue
+        suffixes=[w for w in words if second.fullmatch(w[4])]
+        nearby=[(a,b) for a in prefixes for b in suffixes
+                if 0<=b[1]-a[1]<=32 and b[1]-a[1]>=2 and b[0]<=a[2]+12 and b[2]>=a[0]-12]
+        if nearby:
+            raw_pairs+=len(nearby);nominated.append(i+1)
+        if len(nominated)>=24:break
+    with pdfplumber.open(path) as independent:
+        for n in nominated:
+            refs=independent.pages[n-1].find_tables()
+            for nt in doc[n-1].find_tables().tables[:12]:
+                checked+=1
+                matches=[t for t in refs if max(abs(a-b) for a,b in zip(nt.bbox,t.bbox))<=2]
+                if len(matches)!=1:continue
+                pt=matches[0];a=nt.extract();b=pt.extract()
+                if len(a)!=len(b):continue
+                for ri,row in enumerate(b):
+                    if len(row)!=len(a[ri]):continue
+                    for ci,raw in enumerate(row):
+                        if not isinstance(raw,str) or not literal.fullmatch(raw):continue
+                        other=a[ri][ci]
+                        if not isinstance(other,str) or not literal.fullmatch(other) or norm(raw)!=norm(other):continue
+                        box=pt.rows[ri].cells[ci];nbox=nt.rows[ri].cells[ci]
+                        if box is None or nbox is None or max(abs(x-y) for x,y in zip(box,nbox))>2:continue
+                        check=php('$r=(new App\\Services\\Pi\\Development\\MultilineFiscalTableReconstructor)->reviewSplitCellLiteral($argv[1]);echo json_encode($r,JSON_THROW_ON_ERROR);',raw)
+                        if check['state']!='SPLIT_CELL_LITERAL_REVIEW_REQUIRED' or check['numeric_admission']!=0 or check['production_admission']!='DENIED':continue
+                        exact.append({"page":n,"row":ri+1,"column":ci+1,"bbox":list(box),"raw_sha256":check["raw_sha256"],"state":"EXACT_DUAL_PARSER_SPLIT_CELL_CANDIDATE"})
+                        if len(exact)>=8:break
+                    if len(exact)>=8:break
+                if len(exact)>=8:break
+            if len(exact)>=8:break
+    return {"pages_screened":scanned,"maximum_pages":1600,"nominated_pages":nominated,"raw_proximity_pairs":raw_pairs,"tables_checked":checked,"exact_physical_candidates":exact,"row_binding":"NOT_ESTABLISHED","numeric_admission":0,"production_admission":"DENIED"}
+
 def annex(path,pin,doc):
     p=root/'annex-prefix.txt';n=min(64,len(doc))
     try:
@@ -244,7 +290,7 @@ for name,url,pin,pages in sources:
         with fitz.open(p) as d,pdfplumber.open(p) as pdf:
             out['physical_pages']=len(d)
             if name=='APBD-CHANGE3-JDIH' and pin!='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA':pages=list(range(1,min(12,len(d))+1));out['selected_scope']='INDEPENDENT_FIRST_PAGES_NOT_BPK_PAGE_REFERENCE'
-            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages,intervals if name=='BANTUL-LRA-2024' else None)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else []):
+            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages,intervals if name=='BANTUL-LRA-2024' else None)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d)),('split_amount_feature_first',lambda:split_amount_feature_first(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else []):
                 try:
                     v=fn()
                     out[label]={'exact_selected_checks':v[0],'holds':v[1],'tables_examined':v[2],'rejection_counts':v[3]} if label=='subtotal' else v
