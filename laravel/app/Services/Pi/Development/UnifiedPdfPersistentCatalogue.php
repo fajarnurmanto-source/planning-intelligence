@@ -216,17 +216,22 @@ final class UnifiedPdfPersistentCatalogue
                     ||!is_string($f['text']??null)||implode("\t",$cells)!==$f['text']
                     ||strtoupper(hash('sha256',$f['text']))!==($f['text_sha256']??null)
                     ||($f['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$locator)))$this->hold();
+                // A four-digit value on a recognizable planning data row is
+                // not independent evidence of a competing year header. Keep
+                // the parser's literal selection, but flag it if selected.
+                $headerLike=preg_match('/\([^()]*\)\s*$/u',trim($cells[1]??''))!==1
+                    &&preg_match('/^\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}(?=\s|$)/u',trim($cells[0]??''))!==1;
                 foreach($cells as $i=>$v){
                     if(!is_string($v))$this->hold();
                     $col=$i+1;
                     if(preg_match('/^20\d{2}$/D',trim($v))){
-                        $year=(int)$v;$years[$col]=['value'=>$year,'reference'=>$reference($f),'row'=>$row];
-                        $seenYears[$col][$year]=true;
+                        $year=(int)$v;$years[$col]=['value'=>$year,'reference'=>$reference($f),'row'=>$row,'header_like'=>$headerLike];
+                        if($headerLike)$seenYears[$col][$year]=true;
                     }
                     $role=mb_strtolower(preg_replace('/\s+/u','',trim($v)),'UTF-8');
                     if(in_array($role,['target','pagu'],true)){
-                        $role=strtoupper($role);$roles[$col]=['value'=>$role,'reference'=>$reference($f),'row'=>$row];
-                        $seenRoles[$col][$role]=true;
+                        $role=strtoupper($role);$roles[$col]=['value'=>$role,'reference'=>$reference($f),'row'=>$row,'header_like'=>$headerLike];
+                        if($headerLike)$seenRoles[$col][$role]=true;
                     }
                 }
             }
@@ -240,7 +245,7 @@ final class UnifiedPdfPersistentCatalogue
             $col=$r['column'];$y=$paired?($years[$col]??null):null;$role=$paired?($roles[$col]??null):null;
             $state='HEADER_PAIR_NOT_ESTABLISHED';
             if($y!==null&&$role!==null){
-                $conflict=count($seenYears[$col]??[])>1||count($seenRoles[$col]??[])>1
+                $conflict=!$y['header_like']||!$role['header_like']||count($seenYears[$col]??[])>1||count($seenRoles[$col]??[])>1
                     ||$y['value']!==$r['year']||$role['value']!==$r['role']
                     ||($depth===0&&max($y['row'],$role['row'])>=$m['row']);
                 $state=$conflict?'HEADER_CONFLICT_REVIEW_REQUIRED':($depth===0?'MATCH_CURRENT_TABLE_HEADER_CANDIDATE':'MATCH_PRIOR_SAME_CHAIN_HEADER_CANDIDATE');
