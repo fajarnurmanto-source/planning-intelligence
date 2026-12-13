@@ -67,7 +67,7 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
         if($current['planning']){
             $fragments=array_column($receipt['catalogue']['records'],null,'locator');
             $locators=array_slice(array_values(array_unique(array_column($current['planning'],'locator'))),0,3);
-            $pairs=0;$corrections=0;$unresolved=0;
+            $pairs=0;$corrections=0;$unresolved=0;$artifactMatches=0;$artifactPairs=0;
             foreach($locators as $loc){
                 $focus=$index->domainCandidates($root,$job,$snapshot,'planning',0,100,['locator'=>$loc]);
                 $expected=array_values(array_filter($current['planning'],static fn($r)=>$r['locator']===$loc));
@@ -86,6 +86,36 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
                     self::assertSame('NOT_VERIFIED',$object['semantic_relation']);
                     self::assertSame(0,$object['numeric_admission']);
                     self::assertSame('DENIED',$object['production_admission']);
+                    $n=$object['nomenclature_review'];
+                    self::assertSame(0,$n['numeric_admission']);self::assertSame('DENIED',$n['production_admission']);
+                    if(isset($n['target_year'])){
+                        self::assertSame($object['header_binding']['year'],$n['target_year']);
+                        self::assertSame('NOT_ASSESSED',$n['legal_applicability']);
+                        if($n['match']!==null)self::assertSame($n['target_year'],$n['match']['year']);
+                    }
+                    $ar=$object['artifact_review'];
+                    if($object['holds']||$object['header_binding']['role']!=='TARGET')self::assertNull($ar);
+                    else{
+                        self::assertNotNull($ar);self::assertSame('BLOCKED',$ar['numeric_comparison']);
+                        self::assertSame('DENIED',$ar['production_admission']);
+                        $normalize=static fn(string $v):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??''));
+                        $label=$normalize(preg_replace('/\([^()]+\)\s*$/u','',$candidate['indicator'])??'');
+                        $expectedPin=$receipt['source_sha256']==='836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD'
+                            &&$candidate['page']===101&&$candidate['code']==='2.11.11.2.01.0004'
+                            &&$candidate['unit']==='Kelompok'&&$candidate['raw']==='45'
+                            &&in_array($candidate['year'],[2026,2027],true)
+                            &&$label===$normalize('Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat');
+                        if($expectedPin){
+                            $artifactMatches++;self::assertSame($receipt['source_sha256'],$ar['source_match']['source_sha256']);
+                            self::assertSame($candidate['year'],$ar['source_match']['year']);
+                            if($candidate['year']===2026){
+                                $artifactPairs++;self::assertCount(1,$ar['comparisons']);
+                                self::assertSame('TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED',$ar['comparisons'][0]['status']);
+                                self::assertSame(['45','27'],array_column(array_column($ar['comparisons'][0]['observations'],'selected_period'),'target_literal'));
+                            }else self::assertSame('PINNED_TARGET_MATCH_NO_ARTIFACT_PAIR',$ar['status']);
+                            self::assertFalse($ar['contradiction_asserted']);
+                        }else{self::assertNull($ar['source_match']);self::assertSame([],$ar['comparisons']);}
+                    }
                     foreach(['code_reference','indicator_reference','unit_reference','value_reference'] as $key){
                         if($object[$key]===null)continue;
                         $ref=$object[$key];$source=$fragments[$ref['locator']];
@@ -135,6 +165,8 @@ final class UnifiedWorkspaceRealReceiptTest extends TestCase
             echo 'PI_REAL_HEADER_REFERENCE_PARITY='.json_encode(['state'=>'PASS_RETAINED_REFERENCE_COMPARISON',
                 'focused_rows'=>count($locators),'candidate_pairs'=>$pairs,'correction_candidates'=>$corrections,
                 'unresolved'=>$unresolved,'numeric_admission'=>0,'original_geometry'=>'NOT_VERIFIED']).PHP_EOL;
+            echo 'PI_REAL_PINNED_ARTIFACT_BRIDGE='.json_encode(['matched_targets'=>$artifactMatches,'artifact_pairs'=>$artifactPairs,
+                'scope'=>'ACTUAL_RETAINED_REFERENCE_REVIEW','numeric_comparison'=>'BLOCKED','identity'=>'NOT_ESTABLISHED']).PHP_EOL;
         }
         self::assertTrue($index->canExport($root,$job,$snapshot));
         foreach($index->exportSegments($root,$job,$snapshot) as $part){
