@@ -83,6 +83,35 @@ def main():
             row["geometry_state"]=("DUAL_GEOMETRY_SUPPORTED" if match=="UNIQUE_RECIPROCAL_RECTANGLE_MATCH" and row["state"]=="BOUNDARIES_SUPPORTED" else "GEOMETRY_REVIEW_REQUIRED")
             key=row["geometry_state"]+("_TEXT_BEARING" if row["native_word_count"] else "_NO_NATIVE_WORDS")
             counts[key]=counts.get(key,0)+1
+        # Independently assign native words by cell-centre, retaining boundary
+        # crossers and unassigned words as review items. No numeric conversion.
+        native=page.extract_words(x_tolerance=1,y_tolerance=1)
+        check(len(native)<=50000 and len(native)*len(rows)<=30000000,"INDEPENDENT_WORD_LOOKUP_LIMIT")
+        focus=[(i,row) for i,row in enumerate(rows) if row["geometry_state"]=="GEOMETRY_REVIEW_REQUIRED"]
+        review=[]
+        import unicodedata
+        def normalized(words):
+            return " ".join(unicodedata.normalize("NFC"," ".join(words)).split())
+        for i,row in focus:
+            cell=t["cells"][i]
+            x0,y0,x1,y1=cell["bbox"]
+            hit=[]
+            for w in native:
+                wx0,wy0,wx1,wy1=map(float,(w["x0"],w["top"],w["x1"],w["bottom"]))
+                if x0<=(wx0+wx1)/2<x1 and y0<=(wy0+wy1)/2<y1:
+                    hit.append(w)
+            hit.sort(key=lambda w:(round(float(w["top"]),1),float(w["x0"])))
+            left=normalized([w["text"] for w in sorted(cell["words"],key=lambda w:(round(w["bbox"][1],1),w["bbox"][0]))])
+            right=normalized([w["text"] for w in hit])
+            state=("BOTH_NO_NATIVE_WORDS" if not left and not right else
+                   "EXACT_NORMALIZED_NATIVE_TEXT_MATCH" if left==right else "NATIVE_TEXT_REVIEW_REQUIRED")
+            review.append({"row":row["row"],"column":row["column"],"bbox":cell["bbox"],
+                           "state":state,"pymupdf_word_count":len(cell["words"]),"pdfplumber_word_count":len(hit),
+                           "pymupdf_literal":left,"pdfplumber_literal":right,
+                           "independent_words_contained":all(float(w["x0"])>=x0 and float(w["x1"])<=x1 and float(w["top"])>=y0 and float(w["bottom"])<=y1 for w in hit)})
+        text_counts={}
+        for item in review:
+            key=item["state"];text_counts[key]=text_counts.get(key,0)+1
         supported=sum(r["state"]=="BOUNDARIES_SUPPORTED" for r in rows)
         out={"schema":"PI_HELD_NATIVE_GRID_INDEPENDENT_RULE_REVIEW_V1","source_sha256":PIN,
             "page":112,"candidate_sha256":sha(a.candidate),"engine":"pdfplumber "+pdfplumber.__version__,
@@ -93,11 +122,13 @@ def main():
             "reciprocal_rectangle_counts":{k:matches.count(k) for k in sorted(set(matches))},
             "geometry_text_bearing_counts":counts,
             "rectangle_negative_controls":"PASS",
+            "geometry_hold_native_text_comparison_counts":text_counts,
+            "geometry_hold_native_text_review":review,
             "threshold":{"coordinate_tolerance_points":1.0,"minimum_boundary_coverage":0.90},
             "state":"INDEPENDENT_RULE_COMPARISON_COMPLETE_REVIEW_REQUIRED",
             "limits":"Vector-rule agreement does not prove merged-cell identity, text assignment, header semantics or numeric accuracy.",
             "replacement_authorized":False,"numeric_admission":0,"production_admission":"DENIED","cells":rows}
     check(sha(a.source)==PIN,"SOURCE_CHANGED")
     with a.out.open("x",encoding="utf8") as f:json.dump(out,f,ensure_ascii=False,indent=2)
-    print("PI_HELD_GRID_RULE_REVIEW="+json.dumps({k:v for k,v in out.items() if k!="cells"}),flush=True)
+    print("PI_HELD_GRID_RULE_REVIEW="+json.dumps({k:v for k,v in out.items() if k not in ("cells","geometry_hold_native_text_review")}),flush=True)
 if __name__=="__main__":main()
