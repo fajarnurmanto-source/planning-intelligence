@@ -166,7 +166,36 @@ def split_amount_scope(path,pin,doc):
                         'joined_literal_sha256':hashlib.sha256(a['joined_literal_candidate'].encode()).hexdigest().upper(),
                         'independent_matching_cells':matches,'state':'UNIQUE_SAME_CELL_LITERAL_CANDIDATE' if len(matches)==1 else 'INDEPENDENT_CELL_SCOPE_HOLD'})
                     refs+=len(matches)==1
-        return {'selected_physical_pages':selected,'account_fragments':result['fragment_count'],'split_amount_candidates':len(candidates),'unique_independent_same_cell_matches':refs,'observations':candidates,'row_binding':'NOT_ESTABLISHED','numeric_admission':0}
+        # Search physical cells independently of Poppler account-line chunks.
+        # Both parser observations must agree on exact split fragments and cell geometry.
+        physical=[];tables_examined=0
+        with pdfplumber.open(path) as independent:
+            for n in selected:
+                if doc[n-1].rotation!=0:continue
+                pt=independent.pages[n-1].find_tables()
+                for nt in doc[n-1].find_tables().tables:
+                    if tables_examined>=40:break
+                    tables_examined+=1
+                    same=[t for t in pt if max(abs(a-b) for a,b in zip(nt.bbox,t.bbox))<=2]
+                    if len(same)!=1:continue
+                    a=nt.extract();b=same[0].extract()
+                    if len(a)!=len(b):continue
+                    for ri,row in enumerate(b):
+                        if len(row)!=len(a[ri]):continue
+                        for ci,raw in enumerate(row):
+                            if not isinstance(raw,str) or not re.fullmatch(r'\s*-?\d{1,3}(?:\.\d{3})*,[ \t]*\r?\n[ \t]*\d{2}[ \t]*',raw):continue
+                            other=a[ri][ci]
+                            if not isinstance(other,str) or norm(raw)!=norm(other):continue
+                            box=same[0].rows[ri].cells[ci];nbox=nt.rows[ri].cells[ci]
+                            if box is None or nbox is None or max(abs(x-y) for x,y in zip(box,nbox))>2:continue
+                            check=php('$r=(new App\\Services\\Pi\\Development\\MultilineFiscalTableReconstructor)->reviewSplitCellLiteral($argv[1]);echo json_encode($r,JSON_THROW_ON_ERROR);',raw)
+                            if check['state']!='SPLIT_CELL_LITERAL_REVIEW_REQUIRED' or check['numeric_admission']!=0 or check['production_admission']!='DENIED':continue
+                            physical.append({'page':n,'row':ri+1,'column':ci+1,'bbox':list(box),'raw_sha256':check['raw_sha256'],'state':check['state']})
+                            if len(physical)>=32:break
+                        if len(physical)>=32:break
+                    if len(physical)>=32:break
+                if tables_examined>=40 or len(physical)>=32:break
+        return {'physical_cell_tables_examined':tables_examined,'physical_cell_split_candidates':physical,'selected_physical_pages':selected,'account_fragments':result['fragment_count'],'split_amount_candidates':len(candidates),'unique_independent_same_cell_matches':refs,'observations':candidates,'row_binding':'NOT_ESTABLISHED','numeric_admission':0}
     finally:txt.unlink(missing_ok=True)
 def annex(path,pin,doc):
     p=root/'annex-prefix.txt';n=min(64,len(doc))
