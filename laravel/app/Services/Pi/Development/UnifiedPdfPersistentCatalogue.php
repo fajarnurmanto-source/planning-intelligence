@@ -457,13 +457,14 @@ final class UnifiedPdfPersistentCatalogue
     }
 
     /** Read immutable stored fragments/candidates, preserving their order. */
-    public function exportSegments(string $root,string $job,array $snapshot):\Generator
+    public function exportSegments(string $root,string $job,array $snapshot,?int $selectedPage=null):\Generator
     {
         $dir=$this->directory($root,$job);$prior=str_repeat('0',64);
         foreach($snapshot['segments'] as $segment){
             $cached=$this->verify($dir,$snapshot,$segment,$prior);
             if($cached===null)$this->hold();
             [$v,$prior,$file]=$cached;
+            if($selectedPage!==null&&($selectedPage<$segment['start']||$selectedPage>$segment['end']))continue;
             if(!is_array($v['coverage']??null))$this->hold();
             $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
             $records=[];$tables=[];$holds=[];
