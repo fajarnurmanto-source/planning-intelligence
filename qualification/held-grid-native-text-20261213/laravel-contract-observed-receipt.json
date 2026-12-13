@@ -1,0 +1,18 @@
+{
+  "source_commit": "2ef69cec9a2b07aa8b91868acb3c14a5963c3666",
+  "run_id": 49100237849,
+  "job_id": 151036447693,
+  "conclusion": "success",
+  "observation": {
+    "records": 2,
+    "glyphs": 291,
+    "state": "TRACE_SCOPE_VERIFIED_REVIEW_REQUIRED",
+    "baseline_unchanged": true,
+    "negative_controls": 4
+  },
+  "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+  "physical_page": 112,
+  "replacement_authorized": false,
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
