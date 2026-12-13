@@ -8342,7 +8342,29 @@
             "state": "OWNER_REPORTED_PREVIOUS_ACCEPTANCE_RECHECK_REQUIRED"
           },
           "scope": "Frozen 11-file product successor; 2 Composer verify-only; exact Git-derived manifest; hosted only; no new owner observation.",
-          "deployment": "NOT_AUTHORIZED"
+          "deployment": "NOT_AUTHORIZED",
+          "observed_historical_predecessors": {
+            "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php": {
+              "historical_git_blob": "38ec8b8297a082ac2869dea4f850968c101ed0b6",
+              "observed_raw_git_blob": "3871a301ac777e6cdfbe39dd6626f416c59b562a",
+              "observed_sha256": "eb2de6f8dbccff157f11fce7ffe1dbd28cbe6322ad4c21e26783f441054bff71",
+              "observed_bytes": 8712
+            },
+            "laravel/resources/pi/affairs-nomenclature-seed-r87.json": {
+              "historical_git_blob": "3190f57a0b482464f33b9815423b71d50e68c600",
+              "observed_raw_git_blob": "768dd6676ba9854041030b68b0e012782f036a37",
+              "observed_sha256": "5fd4a424aefa652e52be5aeb8747e3332accc79569663ff1c1714860372a1ed3",
+              "observed_bytes": 17149
+            }
+          },
+          "owner_diagnosis": {
+            "source": "7b53cab2b76554f39256340073013c9b0f276768",
+            "scope": 13,
+            "ready": 11,
+            "held": 2,
+            "runtime_mutation": "NONE",
+            "state": "HISTORICAL_BLOBS_RETRIEVED_CRLF_SIZE_MATCH_CRYPTOGRAPHIC_RECONSTRUCTION_AND_ANCESTRY_REQUIRED"
+          }
         }
       },
       "owner_acceptance": "OPEN",
