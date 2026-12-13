@@ -444,4 +444,37 @@ final class DocumentEvidenceArchiveTest extends TestCase
   self::assertContains($bad->status(),[422,503]);
  }
 
+
+ public function test_docx_note_supplement_is_private_and_preserves_retained_archive():void {
+  $this->setupArchive();
+  $path=tempnam(sys_get_temp_dir(),'pi-note-');$docx=$path.'.docx';rename($path,$docx);
+  $zip=new \ZipArchive;
+  self::assertTrue($zip->open($docx,\ZipArchive::CREATE|\ZipArchive::OVERWRITE));
+  $parts=[
+   '[Content_Types].xml'=>'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+   'word/document.xml'=>'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Outer</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Inner</w:t><w:footnoteReference w:id="1"/></w:r></w:p></w:tc></w:tr></w:tbl></w:tc></w:tr></w:tbl></w:body></w:document>',
+   'word/_rels/document.xml.rels'=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/></Relationships>',
+   'word/footnotes.xml'=>'<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:footnote w:id="1"><w:p><w:r><w:t>Note source</w:t></w:r></w:p></w:footnote></w:footnotes>'
+  ];
+  foreach($parts as $name=>$xml)self::assertTrue($zip->addFromString($name,$xml));
+  self::assertTrue($zip->close());
+  try{
+   $s=new \App\Services\Pi\Development\DocumentEvidenceReplay;
+   $root=$s->tenantArchiveRoot('ID-DIY-YOG',false,true);
+   $b=$s->archiveDocument($root,$docx,'QA-DOCX-NOTES',strtoupper(hash_file('sha256',$docx)));
+   $id=$b['bundle_id'];$before=$s->inspectDocument($root,$id,true);
+   $url='/api/document-evidence/'.$id.'/office-notes';
+   $this->getJson($url)->assertOk()->assertJsonPath('schema','PI_ARCHIVED_OFFICE_NOTE_REVIEW_V1')
+    ->assertJsonPath('baseline_unchanged',true)->assertJsonPath('nested_cells',1)
+    ->assertJsonPath('footnote_review.notes.0.text','Note source')
+    ->assertJsonPath('footnote_review.notes.0.reference_locators.0','word/document.xml#table=1/row=1/cell=1/table=1/row=1/cell=1')
+    ->assertJsonPath('numeric_admission',0)->assertJsonPath('production_admission','DENIED');
+   self::assertSame($before,$s->inspectDocument($root,$id,true));
+   $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
+   $this->getJson($url)->assertForbidden();
+   $this->actingAs(User::factory()->create(['tenant_id'=>'QA-OTHER','role'=>'institution_admin']));
+   $this->getJson($url)->assertForbidden();
+  }finally{if(is_file($docx))unlink($docx);}
+ }
+
 }
