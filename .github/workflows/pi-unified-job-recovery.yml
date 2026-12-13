@@ -16,6 +16,14 @@ on:
       - 'laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php'
       - 'laravel/tests/Unit/PiAffairsNomenclatureTest.php'
       - 'laravel/resources/pi/affairs-nomenclature-seed-r87.json'
+      - 'laravel/app/Services/Pi/Development/OfficeDocumentEvidence.php'
+      - 'laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php'
+      - 'laravel/app/Services/Pi/Development/MultilineFiscalTableReconstructor.php'
+      - 'laravel/app/Services/Pi/Development/FiscalRecordReconstruction.php'
+      - 'laravel/tests/Unit/OfficeDocumentEvidenceTest.php'
+      - 'laravel/tests/Unit/DocumentEvidenceCatalogueTest.php'
+      - 'laravel/tests/Unit/MultilineFiscalTableReconstructorTest.php'
+      - 'laravel/tests/Unit/FiscalRecordReconstructionTest.php'
 permissions:
   contents: read
 jobs:
@@ -45,7 +53,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: pdo_sqlite, sqlite3, mbstring, curl, fileinfo, dom
+          extensions: pdo_sqlite, sqlite3, mbstring, curl, fileinfo, dom, zip
           coverage: none
       - name: Locked dependencies and recovery regression
         shell: bash
@@ -60,4 +68,4 @@ jobs:
           php -l app/Services/Pi/Development/DocumentEvidenceReplay.php
           php -l app/Services/Pi/Development/NativeGridCandidateContract.php
           node --check public/document-evidence-archive.js
-          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest|NativeGridCandidateContractTest|PiAffairsNomenclatureTest'
+          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest|NativeGridCandidateContractTest|PiAffairsNomenclatureTest|OfficeDocumentEvidenceTest|DocumentEvidenceCatalogueTest|MultilineFiscalTableReconstructorTest|FiscalRecordReconstructionTest'
