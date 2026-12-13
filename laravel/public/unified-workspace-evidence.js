@@ -200,6 +200,20 @@ document.addEventListener('DOMContentLoaded',()=>{
             const labels={SAME_LITERAL_TARGET_REVIEW_REQUIRED:'Literal target sama',DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED:'Literal target berbeda',ABSTAIN_SAME_ORIGINAL_SOURCE:'Kedua arsip berasal dari PDF yang sama',ABSTAIN_SOURCE_COMPONENTS_HELD:'Bukti target sumber belum memadai',ABSTAIN_COMPARISON_SCOPE_LIMIT:'Terlalu banyak kandidat pembanding; telaah lebih lanjut diperlukan',ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES:'Lebih dari satu kandidat cocok; tidak dipilih otomatis',ABSTAIN_NO_EXACT_LITERAL_CANDIDATE:'Tidak ada kandidat literal yang cocok dalam cakupan terindeks',ABSTAIN_COMPARISON_COMPONENTS_HELD:'Bukti komponen pembanding belum memadai'};
             if(!Object.hasOwn(labels,c.state))throw Error('comparison state');
             node('p',labels[c.state]+'. Identitas OPD, tahap dokumen dan definisi operasional belum diverifikasi; tidak ada kesimpulan atau perhitungan capaian.',result);
+            if(c.cover_review){
+             const detail=node('details',null,result);node('summary','Telaah petunjuk identitas halaman awal',detail);
+             for(const [id,hint,label] of [[archive,c.cover_review.source,'Sumber'],[selectedArchive,c.cover_review.comparison,'Pembanding']]){
+              if(hint?.schema!=='PI_PLANNING_COVER_REVIEW_V1'||hint.identity!=='NOT_ESTABLISHED'||hint.production_admission!=='DENIED')throw Error('cover');
+              node('p',label+' · halaman teramati: '+(hint.observed_cover_pages.join(', ')||'tidak tersedia')+(hint.truncated?' (dibatasi)':''),detail);
+              for(const [key,name] of [['document_type','Jenis'],['organization_label','OPD'],['stage_label','Tahap']]){
+               const h=hint[key];if(!Array.isArray(h.candidates))throw Error('cover candidates');
+               if(!h.candidates.length)node('p',name+': belum ditemukan',detail);
+               for(const item of h.candidates){const line=node('p',name+': '+item.reference.literal+' ',detail);const page=item.reference.page;
+                if(Number.isInteger(page)&&page>=1&&page<=3){const link=node('a','Halaman '+page,line);link.href='/api/document-evidence/'+id+'/original#page='+page;link.target='_blank';link.rel='noopener';}}
+              }
+             }
+             node('p','Petunjuk literal tidak membuktikan identitas, tahap final, atau pengesahan hukum.',detail);
+            }
             for(const [id,item] of [[archive,c.source],[selectedArchive,c.comparison]])if(item){
              node('p',item.document_id+' · '+item.year+' · '+item.raw+' '+item.unit+' · '+item.indicator,result);
              const page=item.value_reference?.page;

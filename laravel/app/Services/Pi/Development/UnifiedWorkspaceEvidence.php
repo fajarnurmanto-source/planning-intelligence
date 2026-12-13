@@ -66,7 +66,7 @@ final class UnifiedWorkspaceEvidence
         }
         if(in_array($workspace,['control','evaluation'],true))$data['comparison_state']='NO_VERIFIED_PLAN_REALIZATION_BINDING';
         if($workspace==='superior')$data['comparison_state']='NO_VERIFIED_CROSS_DOMAIN_BINDING';
-        $comparison=isset($v['compare_archive'])?$this->compareFocusedTarget($service,$index,$archiveRoot,$v,$snapshot,$coverage,$focusComplete?$rowReview:null):null;
+        $comparison=isset($v['compare_archive'])?$this->compareFocusedTarget($service,$index,$archiveRoot,$root,$v,$snapshot,$coverage,$focusComplete?$rowReview:null):null;
         if($independent)$service->independentReceipt($archiveRoot,$v['archive']);
         return ($independent?['archive_id'=>$v['archive']]:[])+['schema'=>'PI_PERSISTENT_WORKSPACE_EVIDENCE_V1','workspace'=>$workspace,
             'job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],'document_id'=>$snapshot['document_id'],
@@ -80,7 +80,7 @@ final class UnifiedWorkspaceEvidence
 
     /** Explicitly selected independent archives in the authenticated tenant.
      * A lexical target comparison is never identity, adoption or performance. */
-    private function compareFocusedTarget(UnifiedPdfJob $jobs,UnifiedPdfPersistentCatalogue $index,string $root,
+    private function compareFocusedTarget(UnifiedPdfJob $jobs,UnifiedPdfPersistentCatalogue $index,string $root,string $sourceRoot,
         array $v,array $snapshot,array $coverage,?array $review):array
     {
         $result=['schema'=>'PI_MULTI_ARCHIVE_TARGET_REVIEW_V1','state'=>'ABSTAIN_SOURCE_COMPONENTS_HELD',
@@ -97,6 +97,13 @@ final class UnifiedWorkspaceEvidence
         $result['comparison_snapshot_sha256']=$otherCoverage['snapshot_sha256'];
         $result['coverage']=['source_complete_document_scope'=>$snapshot['complete_document_scope'],
             'comparison_complete_document_scope'=>$otherSnapshot['complete_document_scope']];
+        $leftCover=$index->planningCoverReview($sourceRoot,$snapshot['job_id'],$snapshot);
+        $rightCover=$index->planningCoverReview($otherRoot,$otherJob,$otherSnapshot);
+        $result['cover_review']=['source'=>$leftCover,'comparison'=>$rightCover,'organization_label_relation'=>'NOT_ESTABLISHED'];
+        $aOrg=$leftCover['organization_label'];$bOrg=$rightCover['organization_label'];
+        if(!$leftCover['truncated']&&!$rightCover['truncated']&&$aOrg['state']==='UNIQUE_LITERAL_HINT'&&$bOrg['state']==='UNIQUE_LITERAL_HINT')
+            $result['cover_review']['organization_label_relation']=$aOrg['candidates'][0]['label']===$bOrg['candidates'][0]['label']
+                ?'SAME_LITERAL_LABEL_REVIEW_REQUIRED':'DIFFERENT_LITERAL_LABEL_REVIEW_REQUIRED';
         if($snapshot['source_sha256']===$otherSnapshot['source_sha256']){
             $result['state']='ABSTAIN_SAME_ORIGINAL_SOURCE';return $result;
         }

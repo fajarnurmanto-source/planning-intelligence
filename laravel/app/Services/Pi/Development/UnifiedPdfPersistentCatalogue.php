@@ -523,6 +523,65 @@ final class UnifiedPdfPersistentCatalogue
             'structural_coverage'=>$count>0?'PARTIAL_REVIEW_REQUIRED':'NOT_INDEPENDENTLY_VERIFIED'];
     }
 
+    /** Read only bounded pinned text fragments on physical cover pages.
+     * Never use table cells, filenames, user labels or out-of-scope pages. */
+    public function planningCoverReview(string $root,string $job,array $snapshot):array
+    {
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);
+        $observed=[];$types=[];$organizations=[];$stages=[];$truncated=false;
+        $remaining=120;
+        foreach($snapshot['segments'] as $segment){
+            if($segment['start']>3)break;
+            $cached=$this->verify($dir,$snapshot,$segment,$prior);
+            if($cached===null)$this->hold();
+            [$v,$prior,$file]=$cached;
+            $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
+            for($page=$segment['start'];$page<=min(3,$segment['end']);$page++){
+                $observed[]=$page;
+                $q=$db->prepare("SELECT CASE WHEN length(CAST(payload AS BLOB))<=65536 THEN payload ELSE NULL END FROM fragments WHERE locator LIKE ? ORDER BY seq LIMIT ".($remaining+1));
+                $q->execute(['pdf#page='.$page.'/block=%']);
+                while(($row=$q->fetch(\PDO::FETCH_NUM))!==false){
+                    if($remaining--<=0){$truncated=true;break 2;}
+                    if(!is_string($row[0])){$truncated=true;continue;}
+                    $r=json_decode($row[0],true,96,JSON_THROW_ON_ERROR);
+                    if(($r['kind']??null)!=='pdf_engine_text')continue;
+                    $text=$r['text']??null;$loc=$r['locator']??null;
+                    if(!is_string($text)||!is_string($loc)||!preg_match('~\Apdf#page='.$page.'/block=[1-9]\d*\z~D',$loc)
+                        ||($r['metadata']['page']??null)!==$page
+                        ||($r['text_sha256']??null)!==strtoupper(hash('sha256',$text))
+                        ||($r['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$loc)))$this->hold();
+                    if(PdfCoordinateEvidence::encodingSignals($text))continue;
+                    // Exact short lines, not mentions embedded in narrative.
+                    foreach(preg_split('/\R/u',$text)?:[] as $line){
+                        $line=trim(preg_replace('/\h+/u',' ',$line)??'');
+                        if($line===''||mb_strlen($line)>180)continue;
+                        $ref=['literal'=>$line,'page'=>$page,'locator'=>$loc,'evidence_id'=>$r['evidence_id'],'text_sha256'=>$r['text_sha256']];
+                        $upper=mb_strtoupper($line);
+                        if(preg_match('/\A(?:RANCANGAN(?: AWAL| AKHIR)? |DRAF |DRAFT )?(RENSTRA|RENJA|RKPD|RPJMD|RPJPD|RENCANA STRATEGIS|RENCANA KERJA(?: PEMERINTAH DAERAH| PERANGKAT DAERAH)?|RENCANA PEMBANGUNAN JANGKA MENENGAH DAERAH|RENCANA PEMBANGUNAN JANGKA PANJANG DAERAH)(?=\s|$)/u',$upper,$m)){
+                            $type=match($m[1]){
+                                'RENCANA STRATEGIS'=>'RENSTRA','RENCANA KERJA','RENCANA KERJA PERANGKAT DAERAH'=>'RENJA',
+                                'RENCANA KERJA PEMERINTAH DAERAH'=>'RKPD','RENCANA PEMBANGUNAN JANGKA MENENGAH DAERAH'=>'RPJMD',
+                                'RENCANA PEMBANGUNAN JANGKA PANJANG DAERAH'=>'RPJPD',default=>$m[1]};
+                            $types[$type]??=$ref;
+                        }
+                        if(preg_match('/\A(?:DINAS|BADAN|SEKRETARIAT DAERAH|SEKRETARIAT DPRD|KECAMATAN|KEMANTREN|INSPEKTORAT)(?: [\p{L}][\p{L} .,&()-]{1,130})\z/u',$upper))
+                            $organizations[$upper]??=$ref;
+                        if(preg_match('/\A(RANCANGAN AWAL|RANCANGAN AKHIR|RANCANGAN|DRAF|DRAFT)(?=\s|$)/u',$upper,$m))
+                            $stages[$m[1]]??=$ref;
+                    }
+                }
+                unset($q);
+            }
+            unset($db);
+        }
+        $pack=static fn(array $a):array=>['state'=>count($a)===1?'UNIQUE_LITERAL_HINT':(count($a)>1?'MULTIPLE_LITERAL_HINTS':'NO_LITERAL_HINT'),
+            'candidates'=>array_map(static fn($key,$ref)=>['label'=>$key,'reference'=>$ref],array_keys($a),array_values($a))];
+        return ['schema'=>'PI_PLANNING_COVER_REVIEW_V1','source_sha256'=>$snapshot['source_sha256'],
+            'observed_cover_pages'=>$observed,'truncated'=>$truncated,'document_type'=>$pack($types),'organization_label'=>$pack($organizations),
+            'stage_label'=>$pack($stages),'identity'=>'NOT_ESTABLISHED','legal_adoption'=>'NOT_ASSESSED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     /** Bounded candidate-domain feed for existing workspaces. No full
      * catalogue assembly and no admission of values. */
     public function domainCandidates(string $root,string $job,array $snapshot,string $domain,int $offset=0,int $limit=25,array $planningFilter=[]):?array

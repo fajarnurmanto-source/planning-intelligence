@@ -703,7 +703,8 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 file_put_contents($root.'/.pdf-job-'.$id.'/batch-1.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
                     'source_sha256'=>$hash,'physical_pages'=>1,'selected_pages'=>[1],
                     'pages'=>[['page'=>1,'engine'=>'mineru','blocks'=>[['kind'=>'table','bbox'=>[0,0,1,1],
-                    'coordinate_space'=>'NORMALIZED_PAGE','continues_prev'=>false,'cells'=>$cells]]]],
+                    'coordinate_space'=>'NORMALIZED_PAGE','continues_prev'=>false,'cells'=>$cells],
+                    ['kind'=>'text','text'=>str_contains($name,'LEFT')?"RENSTRA 2025-2029\nDINAS LINGKUNGAN HIDUP":"RANCANGAN AWAL RENJA 2027\nDINAS LINGKUNGAN HIDUP"]]]],
                     'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
                 $jobs->advancePersistentCatalogue($root,$id,$reserve);
                 $jobs->publishSegmentedCandidate($root,$id,$reserve);
@@ -728,6 +729,14 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 ->assertJsonPath('archive_comparison.identity','NOT_ESTABLISHED')->assertJsonPath('archive_comparison.numeric_comparison','BLOCKED')
                 ->assertJsonPath('archive_comparison.numeric_admission',0)->assertJsonPath('archive_comparison.production_admission','DENIED')->json();
             self::assertSame('pdf#page=1/block=1/row=3',$r['archive_comparison']['comparison']['value_reference']['locator']);
+            $cover=$r['archive_comparison']['cover_review'];
+            self::assertSame('SAME_LITERAL_LABEL_REVIEW_REQUIRED',$cover['organization_label_relation']);
+            self::assertSame('RENSTRA',$cover['source']['document_type']['candidates'][0]['label']);
+            self::assertSame('RENJA',$cover['comparison']['document_type']['candidates'][0]['label']);
+            self::assertSame('RANCANGAN AWAL',$cover['comparison']['stage_label']['candidates'][0]['label']);
+            self::assertSame('pdf#page=1/block=2',$cover['source']['document_type']['candidates'][0]['reference']['locator']);
+            self::assertSame('NOT_ASSESSED',$cover['comparison']['legal_adoption']);
+            self::assertSame('NOT_ESTABLISHED',$cover['source']['identity']);
             $this->getJson($query.$same)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_SAME_ORIGINAL_SOURCE');
             $this->getJson($query.$duplicate)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES');
             $this->getJson($query.$equal)->assertOk()->assertJsonPath('archive_comparison.state','SAME_LITERAL_TARGET_REVIEW_REQUIRED')
