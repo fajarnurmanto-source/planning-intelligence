@@ -1,0 +1,268 @@
+{
+  "schema": "PI_M03_REAL_STRUCTURAL_REVIEW_V1",
+  "observations": [
+    {
+      "run": 49111150824,
+      "job": 151070984065,
+      "name": "real-scope (pdf)",
+      "conclusion": "success",
+      "summary": [],
+      "observations": [
+        {
+          "source_id": "RENSTRA",
+          "source_sha256_expected": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+          "state": "PINNED_SOURCE_OBSERVED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "source_sha256_observed": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+          "physical_pages": 124,
+          "subtotal": {
+            "exact_selected_checks": [],
+            "holds": [],
+            "tables_examined": 3
+          },
+          "annex": {
+            "selected_prefix_pages": 64,
+            "profile_candidates": 0,
+            "independent_heading_scope_matches": [],
+            "legal_membership": "NOT_ESTABLISHED"
+          }
+        },
+        {
+          "source_id": "RENJA",
+          "source_sha256_expected": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+          "state": "PINNED_SOURCE_OBSERVED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "source_sha256_observed": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+          "physical_pages": 82,
+          "subtotal": {
+            "exact_selected_checks": [],
+            "holds": [],
+            "tables_examined": 9
+          },
+          "annex": {
+            "selected_prefix_pages": 64,
+            "profile_candidates": 0,
+            "independent_heading_scope_matches": [],
+            "legal_membership": "NOT_ESTABLISHED"
+          }
+        },
+        {
+          "source_id": "APBD-CHANGE3",
+          "source_sha256_expected": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+          "state": "ACQUISITION_OR_SCOPE_HOLD",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "403",
+          "reason": "EXTERNAL_SOURCE_HOLD"
+        },
+        {
+          "source_id": "APBD-CHANGE3-JDIH",
+          "source_sha256_expected": null,
+          "state": "DISTINCT_OFFICIAL_SOURCE_OBSERVED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "source_sha256_observed": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+          "pin_basis": "DISTINCT_OFFICIAL_MUNICIPAL_OBSERVED_BYTES_NOT_BPK_IDENTITY",
+          "physical_pages": 1596,
+          "subtotal": {
+            "exact_selected_checks": [],
+            "holds": [],
+            "tables_examined": 1
+          },
+          "annex": {
+            "selected_prefix_pages": 64,
+            "profile_candidates": 22,
+            "independent_heading_scope_matches": [
+              {
+                "heading_page": 42,
+                "page": 43,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 44,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 45,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 46,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 47,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 48,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 49,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 50,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 51,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 52,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 53,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 54,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 55,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 56,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 57,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 58,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 59,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 60,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 61,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 62,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 63,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 64,
+                "independent_heading_presence_and_absence": true
+              }
+            ],
+            "legal_membership": "NOT_ESTABLISHED"
+          },
+          "fiscal": {
+            "physical_page": 561,
+            "fragment_count": 7,
+            "split_code_candidates": 7,
+            "independent_literal_code_hits": 0,
+            "split_amount_candidates": 0,
+            "independent_literal_amount_hits": 0,
+            "binding": "NOT_ESTABLISHED_TOKEN_MATCH_NOT_ROW_IDENTITY"
+          }
+        }
+      ]
+    },
+    {
+      "run": 49111150824,
+      "job": 151070984408,
+      "name": "real-scope (office)",
+      "conclusion": "success",
+      "summary": [],
+      "observations": [
+        {
+          "source_id": "BENGKULU-PK-2025",
+          "url": "https://disperindag.bengkuluprov.go.id/storage/documents/3f5WGVvjf2sMEU4YHUdqEMkWftjvbjQM9tGVptgt.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "30F4BE77B7CAC0EF64A6264856ED4E930DA32C25E85A874E0530E05B4DAF5AC9",
+          "bytes": 10307,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 5,
+          "exact_fragments": 5,
+          "nested_cells": 0,
+          "exact_nested_cells": 0,
+          "explicit_note_ids": 0,
+          "exact_note_ids": 0,
+          "table_note_references": 0
+        }
+      ]
+    },
+    {
+      "run": 49110598818,
+      "job": 151069219564,
+      "name": "recovery (ubuntu-latest)",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:40:11.3541222Z \u001b[30;42mTests: 136\u001b[0m\u001b[30;42m, Assertions: 1628\u001b[0m\u001b[30;42m, Skipped: 1\u001b[0m\u001b[30;42m.\u001b[0m"
+      ],
+      "observations": []
+    },
+    {
+      "run": 49110598818,
+      "job": 151069219941,
+      "name": "recovery (windows-latest)",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:40:30.1387930Z \u001b[30;42mTests: 136\u001b[0m\u001b[30;42m, Assertions: 1621\u001b[0m\u001b[30;42m, Skipped: 2\u001b[0m\u001b[30;42m.\u001b[0m\r"
+      ],
+      "observations": []
+    },
+    {
+      "run": 49110598804,
+      "job": 151069219578,
+      "name": "adaptive",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:40:34.8396843Z \u001b[30;42mTests: 51\u001b[0m\u001b[30;42m, Assertions: 881\u001b[0m\u001b[30;42m, Skipped: 1\u001b[0m\u001b[30;42m.\u001b[0m"
+      ],
+      "observations": []
+    }
+  ],
+  "qualification_scope": "Selected actual source and controlled archived subtotal. Exact municipal APBD bytes match historical BPK owner pin; annex heading presence/absence corroborated, legal membership not established. Split code independent same-cell check separate; feature absent in official DOCX.",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
