@@ -13,6 +13,7 @@ try:
     if r.returncode or not p.is_file():raise ValueError('EXTERNAL_SOURCE_HOLD')
     pin=hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()
     out.update(source_sha256=pin,bytes=p.stat().st_size,source_pin='OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED')
+    if pin!='30F4BE77B7CAC0EF64A6264856ED4E930DA32C25E85A874E0530E05B4DAF5AC9':raise ValueError('OBSERVED_SOURCE_DRIFT_HOLD')
     ref={};notes={};nested=[];used=0
     with zipfile.ZipFile(p) as z:
         if len(z.infolist())>4096 or len(set(z.namelist()))!=len(z.namelist()):raise ValueError('ZIP_SCOPE_HOLD')
@@ -63,7 +64,7 @@ try:
     q=subprocess.run(['php','-r',code,str(p),pin],capture_output=True,timeout=45)
     if q.returncode or len(q.stdout)>24000000:raise ValueError('PI_ENGINE_HOLD')
     d=json.loads(q.stdout)
-    got={x['locator']:{'sha':x['text_sha256'],'ids':x['metadata'].get('footnote_reference_ids',[])} for x in d['records']}
+    got={x['locator']:{'sha':x['text_sha256'],'ids':(x['metadata'] if isinstance(x['metadata'],dict) else {}).get('footnote_reference_ids',[])} for x in d['records']}
     n=d['coverage']['footnote_review']['notes']
     actual={x['id']:{'refs':x['reference_locators'],'sha':x.get('text_sha256')} for x in n}
     out.update(physical_fragments=len(ref),exact_fragments=sum(got.get(k)==v for k,v in ref.items()),nested_cells=len(nested),
