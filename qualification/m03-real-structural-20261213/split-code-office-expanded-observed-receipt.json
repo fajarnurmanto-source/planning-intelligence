@@ -1,0 +1,888 @@
+{
+  "schema": "PI_M03_EXPANDED_REAL_SCOPE_V1",
+  "observations": [
+    {
+      "run": 49111473629,
+      "job": 151072009670,
+      "name": "recovery (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:49:53.6071458Z \u001b[30;42mTests: 138\u001b[0m\u001b[30;42m, Assertions: 1643\u001b[0m\u001b[30;42m, Skipped: 2\u001b[0m\u001b[30;42m.\u001b[0m\r"
+      ],
+      "observations": []
+    },
+    {
+      "run": 49111473629,
+      "job": 151072009896,
+      "name": "recovery (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:49:00.3492405Z \u001b[30;42mTests: 138\u001b[0m\u001b[30;42m, Assertions: 1650\u001b[0m\u001b[30;42m, Skipped: 1\u001b[0m\u001b[30;42m.\u001b[0m"
+      ],
+      "observations": []
+    },
+    {
+      "run": 49111441330,
+      "job": 151071905879,
+      "name": "real-scope (pdf)",
+      "status": "completed",
+      "conclusion": "success",
+      "summary": [],
+      "observations": [
+        {
+          "source_id": "RENSTRA",
+          "source_sha256_expected": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+          "state": "PINNED_SOURCE_OBSERVED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "source_sha256_observed": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+          "physical_pages": 124,
+          "subtotal": {
+            "exact_selected_checks": [],
+            "holds": [],
+            "tables_examined": 3
+          },
+          "annex": {
+            "selected_prefix_pages": 64,
+            "profile_candidates": 0,
+            "independent_heading_scope_matches": [],
+            "legal_membership": "NOT_ESTABLISHED"
+          }
+        },
+        {
+          "source_id": "RENJA",
+          "source_sha256_expected": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+          "state": "PINNED_SOURCE_OBSERVED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "source_sha256_observed": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+          "physical_pages": 82,
+          "subtotal": {
+            "exact_selected_checks": [],
+            "holds": [],
+            "tables_examined": 9
+          },
+          "annex": {
+            "selected_prefix_pages": 64,
+            "profile_candidates": 0,
+            "independent_heading_scope_matches": [],
+            "legal_membership": "NOT_ESTABLISHED"
+          }
+        },
+        {
+          "source_id": "APBD-CHANGE3",
+          "source_sha256_expected": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+          "state": "ACQUISITION_OR_SCOPE_HOLD",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "403",
+          "reason": "EXTERNAL_SOURCE_HOLD"
+        },
+        {
+          "source_id": "APBD-CHANGE3-JDIH",
+          "source_sha256_expected": null,
+          "state": "PINNED_SOURCE_OBSERVED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "source_sha256_observed": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+          "pin_basis": "EXACT_BPK_OWNER_BYTE_PIN_MATCH_VIA_OFFICIAL_MUNICIPAL_PUBLICATION",
+          "physical_pages": 1596,
+          "subtotal": {
+            "exact_selected_checks": [],
+            "holds": [],
+            "tables_examined": 1
+          },
+          "annex": {
+            "selected_prefix_pages": 64,
+            "profile_candidates": 22,
+            "independent_heading_scope_matches": [
+              {
+                "heading_page": 42,
+                "page": 43,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 44,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 45,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 46,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 47,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 48,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 49,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 50,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 51,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 52,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 53,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 54,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 55,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 56,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 57,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 58,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 59,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 60,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 61,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 62,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 63,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 64,
+                "independent_heading_presence_and_absence": true
+              }
+            ],
+            "legal_membership": "NOT_ESTABLISHED"
+          },
+          "fiscal": {
+            "physical_page": 561,
+            "fragment_count": 7,
+            "split_code_candidates": 7,
+            "independent_literal_code_hits": 0,
+            "split_amount_candidates": 0,
+            "independent_literal_amount_hits": 0,
+            "binding": "NOT_ESTABLISHED_TOKEN_MATCH_NOT_ROW_IDENTITY",
+            "independent_split_cell_candidates": 7,
+            "independent_same_cell_and_row_literal_matches": [
+              {
+                "code_sha256": "1309A7682851B6C02C30A34C4716F398617000CAD8F068DCB06408B3A630A58D",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 1,
+                "independent_column": 1,
+                "poppler_line": 1,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "64BF9500E329A647C08BBF060304B2FB65288C1AF290D976B9956BFA7167C2ED",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 14,
+                "independent_column": 1,
+                "poppler_line": 39,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "074566EB469BCF70FC869D481480BA3A022D3A10960E55866354A0C8FDD01A94",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 15,
+                "independent_column": 1,
+                "poppler_line": 43,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "0F32445AA4BED7EDE86DAD0926CEC67B79E528FB56184DB4271960C3DDE5F0B5",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 16,
+                "independent_column": 1,
+                "poppler_line": 47,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "7DE7B03C67B4CDAE83A4EB7526B132929A3E65DE21DA1051EABECD2BC1313D3F",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 19,
+                "independent_column": 1,
+                "poppler_line": 56,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "22DAB62CE4EE378DF8FFC52CF0C776773B9622D6E373D378AE6692104611FF5F",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 21,
+                "independent_column": 1,
+                "poppler_line": 66,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "D4D7D663E31C2CCFCE8092D1ED601CC7F8756569BE3D0BFF7BDFC6A84F78CB86",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 24,
+                "independent_column": 1,
+                "poppler_line": 79,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": 49111441330,
+      "job": 151071906104,
+      "name": "real-scope (office)",
+      "status": "completed",
+      "conclusion": "success",
+      "summary": [],
+      "observations": [
+        {
+          "source_id": "BENGKULU-PK-2025",
+          "url": "https://disperindag.bengkuluprov.go.id/storage/documents/3f5WGVvjf2sMEU4YHUdqEMkWftjvbjQM9tGVptgt.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "30F4BE77B7CAC0EF64A6264856ED4E930DA32C25E85A874E0530E05B4DAF5AC9",
+          "bytes": 10307,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 5,
+          "exact_fragments": 5,
+          "nested_cells": 0,
+          "exact_nested_cells": 0,
+          "explicit_note_ids": 0,
+          "exact_note_ids": 0,
+          "table_note_references": 0
+        }
+      ]
+    },
+    {
+      "run": 49111970532,
+      "job": 151073598325,
+      "name": "real-scope (pdf)",
+      "status": "completed",
+      "conclusion": "success",
+      "summary": [],
+      "observations": [
+        {
+          "source_id": "RENSTRA",
+          "source_sha256_expected": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+          "state": "PINNED_SOURCE_OBSERVED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "source_sha256_observed": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+          "physical_pages": 124,
+          "subtotal": {
+            "exact_selected_checks": [],
+            "holds": [],
+            "tables_examined": 3
+          },
+          "annex": {
+            "selected_prefix_pages": 64,
+            "profile_candidates": 0,
+            "independent_heading_scope_matches": [],
+            "legal_membership": "NOT_ESTABLISHED"
+          }
+        },
+        {
+          "source_id": "RENJA",
+          "source_sha256_expected": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+          "state": "PINNED_SOURCE_OBSERVED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "source_sha256_observed": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+          "physical_pages": 82,
+          "subtotal": {
+            "exact_selected_checks": [],
+            "holds": [],
+            "tables_examined": 9
+          },
+          "annex": {
+            "selected_prefix_pages": 64,
+            "profile_candidates": 0,
+            "independent_heading_scope_matches": [],
+            "legal_membership": "NOT_ESTABLISHED"
+          }
+        },
+        {
+          "source_id": "APBD-CHANGE3",
+          "source_sha256_expected": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+          "state": "ACQUISITION_OR_SCOPE_HOLD",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "403",
+          "reason": "EXTERNAL_SOURCE_HOLD"
+        },
+        {
+          "source_id": "APBD-CHANGE3-JDIH",
+          "source_sha256_expected": null,
+          "state": "PINNED_SOURCE_OBSERVED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "http": "200",
+          "source_sha256_observed": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+          "pin_basis": "EXACT_BPK_OWNER_BYTE_PIN_MATCH_VIA_OFFICIAL_MUNICIPAL_PUBLICATION",
+          "physical_pages": 1596,
+          "subtotal": {
+            "exact_selected_checks": [],
+            "holds": [],
+            "tables_examined": 24
+          },
+          "annex": {
+            "selected_prefix_pages": 64,
+            "profile_candidates": 22,
+            "independent_heading_scope_matches": [
+              {
+                "heading_page": 42,
+                "page": 43,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 44,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 45,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 46,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 47,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 48,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 49,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 50,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 51,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 52,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 53,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 54,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 55,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 56,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 57,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 58,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 59,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 60,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 61,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 62,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 63,
+                "independent_heading_presence_and_absence": true
+              },
+              {
+                "heading_page": 42,
+                "page": 64,
+                "independent_heading_presence_and_absence": true
+              }
+            ],
+            "legal_membership": "NOT_ESTABLISHED"
+          },
+          "fiscal": {
+            "physical_page": 561,
+            "fragment_count": 7,
+            "split_code_candidates": 7,
+            "independent_literal_code_hits": 0,
+            "split_amount_candidates": 0,
+            "independent_literal_amount_hits": 0,
+            "binding": "NOT_ESTABLISHED_TOKEN_MATCH_NOT_ROW_IDENTITY",
+            "independent_split_cell_candidates": 7,
+            "independent_same_cell_and_row_literal_matches": [
+              {
+                "code_sha256": "1309A7682851B6C02C30A34C4716F398617000CAD8F068DCB06408B3A630A58D",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 1,
+                "independent_column": 1,
+                "poppler_line": 1,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "64BF9500E329A647C08BBF060304B2FB65288C1AF290D976B9956BFA7167C2ED",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 14,
+                "independent_column": 1,
+                "poppler_line": 39,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "074566EB469BCF70FC869D481480BA3A022D3A10960E55866354A0C8FDD01A94",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 15,
+                "independent_column": 1,
+                "poppler_line": 43,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "0F32445AA4BED7EDE86DAD0926CEC67B79E528FB56184DB4271960C3DDE5F0B5",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 16,
+                "independent_column": 1,
+                "poppler_line": 47,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "7DE7B03C67B4CDAE83A4EB7526B132929A3E65DE21DA1051EABECD2BC1313D3F",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 19,
+                "independent_column": 1,
+                "poppler_line": 56,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "22DAB62CE4EE378DF8FFC52CF0C776773B9622D6E373D378AE6692104611FF5F",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 21,
+                "independent_column": 1,
+                "poppler_line": 66,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              },
+              {
+                "code_sha256": "D4D7D663E31C2CCFCE8092D1ED601CC7F8756569BE3D0BFF7BDFC6A84F78CB86",
+                "physical_page": 561,
+                "independent_table": 1,
+                "independent_row": 24,
+                "independent_column": 1,
+                "poppler_line": 79,
+                "exact_three_amount_lexemes": true,
+                "scope": "SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH"
+              }
+            ]
+          },
+          "split_amount_window": {
+            "selected_physical_pages": [
+              550,
+              551,
+              552,
+              553,
+              554,
+              555,
+              556,
+              557,
+              558,
+              559,
+              560,
+              561,
+              562,
+              563,
+              564,
+              565,
+              566,
+              567,
+              568,
+              569,
+              570,
+              571,
+              572,
+              573
+            ],
+            "account_fragments": 249,
+            "split_amount_candidates": 0,
+            "unique_independent_same_cell_matches": 0,
+            "observations": [],
+            "row_binding": "NOT_ESTABLISHED",
+            "numeric_admission": 0
+          }
+        }
+      ]
+    },
+    {
+      "run": 49111970532,
+      "job": 151073598549,
+      "name": "real-scope (office)",
+      "status": "completed",
+      "conclusion": "success",
+      "summary": [],
+      "observations": [
+        {
+          "source_id": "BENGKULU-PK-2025",
+          "url": "https://disperindag.bengkuluprov.go.id/storage/documents/3f5WGVvjf2sMEU4YHUdqEMkWftjvbjQM9tGVptgt.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "30F4BE77B7CAC0EF64A6264856ED4E930DA32C25E85A874E0530E05B4DAF5AC9",
+          "bytes": 10307,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 5,
+          "nested_cells": 0,
+          "explicit_note_ids": 0,
+          "table_note_references": 0,
+          "exact_fragments": 5,
+          "exact_nested_cells": 0,
+          "exact_note_ids": 0
+        },
+        {
+          "source_id": "UK-ACADEMY-1",
+          "url": "https://assets.publishing.service.gov.uk/media/60df34078fa8f50abb326279/Model_one_mainstream_free_and_studio_June-2021_.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "C05C5677AD0512B77D65B84C14565C8F8A17D1ABAFE9709CFD0BB106671F4ED2",
+          "bytes": 154340,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 582,
+          "nested_cells": 0,
+          "explicit_note_ids": 9,
+          "table_note_references": 0,
+          "exact_fragments": 582,
+          "exact_nested_cells": 0,
+          "exact_note_ids": 9,
+          "publication_url": "https://www.gov.uk/government/publications/academy-model-memorandum-and-articles-of-association",
+          "process_exit": 0
+        },
+        {
+          "source_id": "UK-ACADEMY-2",
+          "url": "https://assets.publishing.service.gov.uk/media/5a82434440f0b62305b935a2/Model_Two_UTC_articles.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "21F77F6E4F29F7905E7AC6311BB4F01F30D50D0EB0BA7471AF93E24C1CE92B3B",
+          "bytes": 143223,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 496,
+          "nested_cells": 0,
+          "explicit_note_ids": 7,
+          "table_note_references": 0,
+          "exact_fragments": 496,
+          "exact_nested_cells": 0,
+          "exact_note_ids": 7,
+          "publication_url": "https://www.gov.uk/government/publications/academy-model-memorandum-and-articles-of-association",
+          "process_exit": 0
+        },
+        {
+          "source_id": "UK-ACADEMY-3",
+          "url": "https://assets.publishing.service.gov.uk/media/5a81e240e5274a2e87dbffcc/UTC_Model_3_MAT_Articles.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "00E5BD4A342E460FB6E03EE455CFA415AA4E0CA54ECA047AFFD0DF7761BF954B",
+          "bytes": 132028,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 456,
+          "nested_cells": 0,
+          "explicit_note_ids": 9,
+          "table_note_references": 0,
+          "exact_fragments": 456,
+          "exact_nested_cells": 0,
+          "exact_note_ids": 9,
+          "publication_url": "https://www.gov.uk/government/publications/academy-model-memorandum-and-articles-of-association",
+          "process_exit": 0
+        },
+        {
+          "source_id": "UK-CCUS-1",
+          "url": "https://assets.publishing.service.gov.uk/media/69d5141062e15d2e4a462521/ECC-NPT-Pathfinder-Expression-of-Interest-v1.0.docx",
+          "state": "SCOPE_OR_ACQUISITION_HOLD",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "5CDEF297500F613E6762B7964986B25DF52E84D0CE8E26246805EF68A12560BE",
+          "bytes": 117436,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 54,
+          "nested_cells": 0,
+          "explicit_note_ids": 0,
+          "table_note_references": 0,
+          "reason": "PI_ENGINE_HOLD:nceCatalogue->read()\n#4 {main}\n  thrown in /home/runner/work/planning-intelligence/planning-intelligence/laravel/app/Services/Pi/Development/Offi",
+          "publication_url": "https://www.gov.uk/government/publications/ccus-east-coast-cluster-npt-pathfinder-selection-process",
+          "process_exit": 0
+        },
+        {
+          "source_id": "UK-CCUS-2",
+          "url": "https://assets.publishing.service.gov.uk/media/69d514ee4d39faba1f3b27b0/ECC-NPT-Pathfinder-Annex-A1-power-ccus-project-plan-v2.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "5655F79A3F99F2B1C35E995A785A4BAB183EFEB2C387FBFD1307DA5695891161",
+          "bytes": 265632,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 1067,
+          "nested_cells": 0,
+          "explicit_note_ids": 5,
+          "table_note_references": 0,
+          "exact_fragments": 1067,
+          "exact_nested_cells": 0,
+          "exact_note_ids": 5,
+          "publication_url": "https://www.gov.uk/government/publications/ccus-east-coast-cluster-npt-pathfinder-selection-process",
+          "process_exit": 0
+        },
+        {
+          "source_id": "UK-CCUS-3",
+          "url": "https://assets.publishing.service.gov.uk/media/69d515514d39faba1f3b27b1/ECC-NPT-Pathfinder-Annex-A2-ICC-project-plan-v2.0.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "228C8CA80BAE956730CEAF85619D54515D0636A173498867B86C51D1E491C720",
+          "bytes": 278967,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 1064,
+          "nested_cells": 0,
+          "explicit_note_ids": 6,
+          "table_note_references": 0,
+          "exact_fragments": 1064,
+          "exact_nested_cells": 0,
+          "exact_note_ids": 6,
+          "publication_url": "https://www.gov.uk/government/publications/ccus-east-coast-cluster-npt-pathfinder-selection-process",
+          "process_exit": 0
+        },
+        {
+          "source_id": "UK-WGA-1",
+          "url": "https://assets.publishing.service.gov.uk/media/6842ef8e0392ed9b784c0128/WGA_2024-25_form_CG-02_notification_of_the_agreement_process_with_other_WGA_bodies.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "F0320A4D424C40259372A0009E3FAE27C37638501DF236130C54D358EE5E07B2",
+          "bytes": 60000,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 48,
+          "nested_cells": 0,
+          "explicit_note_ids": 0,
+          "table_note_references": 0,
+          "exact_fragments": 48,
+          "exact_nested_cells": 0,
+          "exact_note_ids": 0,
+          "publication_url": "https://www.gov.uk/government/publications/whole-of-government-accounts-2024-to-2025-guidance-for-preparers",
+          "process_exit": 0
+        },
+        {
+          "source_id": "UK-WGA-2",
+          "url": "https://assets.publishing.service.gov.uk/media/6842efaa57f3515d9611f063/WGA_2024-25_CG-03_template_for_minor_body_exemption_from_completing_WGA_returns.docx",
+          "state": "EXACT_OBSERVED_XML_SCOPE_FEATURE_ABSENT_OR_PARTIAL",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "BFD7AFF8A41BE5FAB9DD5BE26CC33A1689F29A2A81319FF42709CF56912B8863",
+          "bytes": 73657,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 51,
+          "nested_cells": 0,
+          "explicit_note_ids": 0,
+          "table_note_references": 0,
+          "exact_fragments": 51,
+          "exact_nested_cells": 0,
+          "exact_note_ids": 0,
+          "publication_url": "https://www.gov.uk/government/publications/whole-of-government-accounts-2024-to-2025-guidance-for-preparers",
+          "process_exit": 0
+        },
+        {
+          "source_id": "UK-WGA-3",
+          "url": "https://assets.publishing.service.gov.uk/media/6842f06457f3515d9611f065/WGA_2024-25_form_CG-04_management_review_checklist_for_central_government__1_.docx",
+          "state": "SCOPE_OR_ACQUISITION_HOLD",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+          "http": "200",
+          "source_sha256": "7E70AAC1C721DDD70418826BD62CC39923658DAA726B9914E34B4C4214862C86",
+          "bytes": 99983,
+          "source_pin": "OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED",
+          "physical_fragments": 164,
+          "nested_cells": 0,
+          "explicit_note_ids": 0,
+          "table_note_references": 0,
+          "reason": "PI_ENGINE_HOLD:enceCatalogue->read()\n#2 {main}\n  thrown in /home/runner/work/planning-intelligence/planning-intelligence/laravel/app/Services/Pi/Development/Off",
+          "publication_url": "https://www.gov.uk/government/publications/whole-of-government-accounts-2024-to-2025-guidance-for-preparers",
+          "process_exit": 0
+        },
+        {
+          "attempts": 9,
+          "nested_feature_positive": 0,
+          "table_note_positive": 0,
+          "numeric_admission": 0,
+          "production_admission": "DENIED"
+        }
+      ]
+    },
+    {
+      "run": 49112013352,
+      "job": 151073736646,
+      "name": "recovery (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:54:46.1825554Z \u001b[30;42mTests: 138\u001b[0m\u001b[30;42m, Assertions: 1650\u001b[0m\u001b[30;42m, Skipped: 1\u001b[0m\u001b[30;42m.\u001b[0m"
+      ],
+      "observations": []
+    },
+    {
+      "run": 49112013352,
+      "job": 151073736860,
+      "name": "recovery (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:55:16.3386290Z \u001b[30;42mTests: 138\u001b[0m\u001b[30;42m, Assertions: 1643\u001b[0m\u001b[30;42m, Skipped: 2\u001b[0m\u001b[30;42m.\u001b[0m\r"
+      ],
+      "observations": []
+    }
+  ],
+  "scope": "T12 seven actual same-cell joins; 36 actual body footnote IDs, 3764 exact fragments across seven UK samples, no table footnote/nested positive; expanded 24-page fiscal window 249 account fragments no split decimal candidate; selected subtotal 36 tables examined no qualified positive. No formal milestone promotion.",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
