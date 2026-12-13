@@ -8588,6 +8588,40 @@
         "milestones_closed": [],
         "numeric_admission": 0,
         "production_admission": "DENIED"
+      },
+      "full_document_running": {
+        "date": "2026-12-13",
+        "state": "OWNER_AUTHENTICATED_FULL_DOCUMENT_JOB_RUNNING_DURABLE_PREFIX_OBSERVED",
+        "source": "Owner supplied browser screenshots and read-only process CPU snapshot",
+        "source_hash_check": "PI_PUBLIC_SOURCE_HASH=PASS for retained qualification native.pdf; uploaded UI filename Renstra DLH Kota Yk 2026.pdf; archive source hash still to reconcile",
+        "physical_pages": 124,
+        "requested_scope": "FULL_DOCUMENT as observed in UI, not selected p101",
+        "completed_pages": 2,
+        "progress_percent": 1.6,
+        "active_group": {
+          "engine": "mineru",
+          "first_page": 3,
+          "last_page": 14,
+          "elapsed_job_seconds": 595
+        },
+        "diagnostic": {
+          "interval_seconds_nominal": 8,
+          "worker_pid": 2264,
+          "inference_descendant_pid": 15148,
+          "inference_cpu_delta_seconds": 33.875,
+          "inference_working_set_mb": 2213.5,
+          "available_ram_gb_reported": 5.4,
+          "mutation": "NONE",
+          "classification": "CPU_ACTIVITY_OBSERVED_NOT_PROOF_OF_COMPLETION_OR_NO_INTERNAL_LOOP"
+        },
+        "performance": {
+          "state": "OWNER_LATENCY_OBSERVED",
+          "cause": "Adaptive window selected up to 16 pages based on PDF complexity; UI progress commits after complete batch. Observed CPU-heavy inference not idle; actual throughput and specific bottleneck unproven.",
+          "next": "Preserve running job and committed pages; collect actual checkpoint advancement and terminal archive/replay. If retry required, inspect actual worker exception before resumption. Evaluate elapsed-time-aware bounded adaptive window, progress visibility, and cross-app document entry on existing M02/M12/M15; do not mutate running runtime or accepted evidence."
+        },
+        "milestones_closed": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     }
   }
