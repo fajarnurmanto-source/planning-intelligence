@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "4865700fff440d5bfc8819d8ccbf8997363c3ddd",
+  "audit_head": "e6964048b9f6aafca27407adcb6a59f632b9a2f6",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Hosted exact isolated daemon acceptance PASS; owner incomplete engine recovery required; guard and regression pending on recovery source. Preserve prior accepted CI scope, no repeated owner source cutover.",
+  "active_priority": "Owner local provisioning/model qualification PASS; original launcher preflight HOLD with exact LF/CRLF receipt evidence; source fix CI and owner read-only preflight next.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2908,6 +2908,67 @@
       "production_admission": "DENIED",
       "next": "Verify recovery guard; owner executes exact recovery candidate, qualifies local engine, read-only launcher plan; protected existing two-file binding and owner-runtime acceptance after reconciliation. No repeated source24 cutover.",
       "finish_projection": "Hosted 15-page acceptance passed; local recovery and owner evidence remain critical path. Full product finish not date-estimated."
+    },
+    "owner_engine_local_qualification_20261213": {
+      "date": "2026-12-13",
+      "state": "OWNER_LOCAL_PUBLIC_MODEL_QUALIFICATION_PASS_LAUNCHER_PREFLIGHT_HOLD",
+      "owner_evidence": "Owner terminal transcript, no direct filesystem access",
+      "engine_root": "D:\\Research\\PlanningIntelligence\\PI_DOCUMENT_ENGINE_20261209_50266284b3e34e499c2b287110e80343",
+      "previous_root_preserved": "PI_DOCUMENT_ENGINE_20261209_1c8f14696d1948a3a716295800be0b77",
+      "stage": "4865700fff440d5bfc8819d8ccbf8997363c3ddd",
+      "recovery": "PYTHON_RELEASE_REUSED_EXACT_PIN",
+      "provision_receipt_sha256": "58514042c2813e55960165cd7d68d64784552222c372a665a905100a34ce0e9c",
+      "python_sha256": "0e1a57c76bbacbd67df718a8fcbf151579e308d5e01843aa1ed7b0db8e20ce91",
+      "model_qualification": {
+        "state": "LOCAL_PUBLIC_MODEL_QUALIFICATION_PASS",
+        "mineru_native_page101": {
+          "blocks": 3,
+          "seconds": 35.05
+        },
+        "docling_scan_page63": {
+          "blocks": 2,
+          "first_seconds": 221.11,
+          "offline_settings_replay_seconds": 26.34
+        },
+        "offline_replay": "PASS",
+        "network_isolation": "MODEL_OFFLINE_SETTINGS_NOT_FIREWALL"
+      },
+      "hosted_recovery_regression": {
+        "run": 49045691719,
+        "job": 150862430885,
+        "conclusion": "SUCCESS",
+        "pages": 15,
+        "planning_candidates": 100,
+        "checkpoints": [
+          11
+        ],
+        "seconds": 187.2,
+        "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH"
+      },
+      "preflight": {
+        "state": "QUALIFICATION_OR_OWNER_ADAPTER_HOLD",
+        "actual_installed_adapter_hash": "NOT_OBSERVED",
+        "hypothesis": "Checkout CRLF differs from exact deployed LF; all other original compound guard predicates also need validation",
+        "canonical_blob": "c84e6bff030516724b80c21e80dcbf4fdadc1915",
+        "canonical_lf_sha256": "54e4bb5667ada3945ba1a739a278703ee991fd1152243378b635d1be00b2a0d4",
+        "canonical_crlf_sha256": "f6bce141dce3938930d2c9546f642239e48ac7ba28a3e029af59b5a42185e697",
+        "receipt_adapter_sha256": "f6bce141dce3938930d2c9546f642239e48ac7ba28a3e029af59b5a42185e697",
+        "verified": "Canonical GitHub content SHA256 computed for both exact representations; receipt equals CRLF. Installed bytes not observed."
+      },
+      "fix": {
+        "source": "e6964048b9f6aafca27407adcb6a59f632b9a2f6",
+        "scope": "Exact two-hash equivalence in binder and runtime helper, no generic normalization, explicit failure classification, positive/negative fixtures based on actual canonical adapter. Preserve original qualification receipt.",
+        "guard_run": 49050095779,
+        "integrated_run": 49050095757,
+        "lifecycle_run": 49050095736,
+        "state": "CI_PENDING"
+      },
+      "owner_launcher_apply": "NOT_PERFORMED",
+      "owner_runtime": "NOT_VERIFIED",
+      "milestones_closed": [],
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "next": "Update stage exact candidate, read-only binder for already qualified root; capture actual adapter hash/binding, original launcher hashes; only after qualified exact successor, apply authorized two-file transaction and safely restart verified PI-only processes; actual owner authenticated 64MiB worker/document/archive acceptance. No reinstall, no model redownload, no source24 redeployment."
     }
   },
   "security_current": {
