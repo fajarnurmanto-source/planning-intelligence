@@ -363,6 +363,43 @@ final class DocumentEvidenceArchiveController extends Controller
         }catch(Throwable $e){report($e);return response()->json(['code'=>'SEGMENTED_ARCHIVE_SEARCH_HOLD'],409);}
     }
 
+    /** Read only one explicitly selected physical table interval from a
+     * verified independent archive. No ingestion or persistent review writes. */
+    public function subtotalReview(Request $r,string $id)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','institution_admin'],true),403);
+        $root=$this->root($r);
+        $v=$r->validate(['snapshot_sha256'=>['required','regex:/\A[A-F0-9]{64}\z/D'],
+            'table'=>['required','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,4}\z~D'],
+            'first'=>['required','integer','min:1','max:9999'],'last'=>['required','integer','min:1','max:9999','gte:first'],
+            'column'=>['required','integer','min:2','max:200']]);
+        abort_if((int)$v['last']-(int)$v['first']>199,422);
+        preg_match('~\Apdf#page=(\d+)/~',$v['table'],$m);$page=(int)$m[1];
+        try{
+            $jobs=new \App\Services\Pi\Development\UnifiedPdfJob;
+            [$archiveRoot,$job,$snapshot]=$jobs->independentContext($root,$id);
+            if($page>$snapshot['physical_pages']||!in_array($page,$snapshot['observed_pages']??range(1,$snapshot['completed_pages']),true))
+                throw new RuntimeException('PI_SUBTOTAL_PAGE_SCOPE_HOLD');
+            $index=new \App\Services\Pi\Development\UnifiedPdfPersistentCatalogue;
+            $coverage=$index->workspaceCoverage($archiveRoot,$job,$snapshot);
+            if($coverage===null||$coverage['snapshot_sha256']!==$v['snapshot_sha256'])
+                throw new RuntimeException('PI_SUBTOTAL_SNAPSHOT_HOLD');
+            $result=null;
+            foreach($index->exportSegments($archiveRoot,$job,$snapshot,$page) as $part){
+                $result=(new \App\Services\Pi\Development\FiscalRecordReconstruction)->reviewSubtotal($part['catalogue'],$v['table'],(int)$v['first'],(int)$v['last'],(int)$v['column']);
+                break;
+            }
+            if($result===null)throw new RuntimeException('PI_SUBTOTAL_PAGE_SCOPE_HOLD');
+            $jobs->independentReceipt($root,$id);
+            return response()->json(['schema'=>'PI_ARCHIVED_SUBTOTAL_REVIEW_V1','archive_id'=>$id,
+                'snapshot_sha256'=>$coverage['snapshot_sha256'],'physical_page'=>$page]+$result)
+                ->header('Cache-Control','private, no-store');
+        }catch(RuntimeException $e){
+            report($e);return response()->json(['code'=>'SUBTOTAL_SCOPE_OR_INTEGRITY_HOLD','numeric_admission'=>0,
+                'production_admission'=>'DENIED'],409)->header('Cache-Control','private, no-store');
+        }
+    }
+
     public function nativeGrid(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         abort_unless(in_array($r->user()->role,['analyst','reviewer','institution_admin'],true),403);
