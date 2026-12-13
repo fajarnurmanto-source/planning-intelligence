@@ -87,6 +87,42 @@ document.addEventListener('DOMContentLoaded',()=>{
     node('p','Arsip yang ditelaah tidak otomatis terhubung ke kasus pembangunan di bawah halaman ini.',summary);
     if(independent){const original=node('a','Unduh PDF asli untuk memeriksa sumber',summary);original.href='/api/document-evidence/'+archive+'/original';}
    }
+   if(independent&&['fiscal','superior','control'].includes(view.value)){
+    const detail=node('details',null,out);node('summary','Periksa subtotal tabel yang dipilih',detail);
+    node('p','Pilih nomor halaman fisik, blok tabel, baris komponen pertama dan terakhir, serta kolom nominal. Baris subtotal harus tepat sesudah komponen terakhir. Hasil hanya pemeriksaan aritmetika literal.',detail);
+    const form=node('form',null,detail);form.setAttribute('aria-label','Pemeriksaan subtotal terpilih');
+    const values={};
+    for(const [key,label,min,max] of [['page','Halaman',1,b.physical_pages],['block','Blok tabel',1,99999],['first','Baris pertama',1,9999],['last','Baris terakhir',1,9999],['column','Kolom nominal',2,200]]){
+     const l=node('label',label+' ',form),input=node('input',null,l);input.type='number';input.min=String(min);input.max=String(max);input.required=true;input.step='1';values[key]=input;
+    }
+    const submit=node('button','Periksa subtotal',form);submit.type='submit';
+    const result=node('section',null,detail);result.setAttribute('role','status');
+    form.addEventListener('submit',async event=>{
+     event.preventDefault();const v=Object.fromEntries(Object.entries(values).map(([k,input])=>[k,Number(input.value)]));
+     if(Object.entries(values).some(([k,input])=>!Number.isInteger(v[k])||v[k]<Number(input.min)||v[k]>Number(input.max))||v.last<v.first||v.last-v.first>199){result.textContent='Periksa rentang baris dan nomor kolom.';return;}
+     const table='pdf#page='+v.page+'/block='+v.block;result.textContent='Memeriksa bukti subtotal…';submit.disabled=true;
+     try{
+      const q=new URLSearchParams({snapshot_sha256:b.snapshot_sha256,table,first:String(v.first),last:String(v.last),column:String(v.column)});
+      const response=await fetch('/api/document-evidence/'+archive+'/subtotal-review?'+q,{credentials:'same-origin',headers:{Accept:'application/json'}});
+      if(g!==generation)return;if(!response.ok)throw Error('subtotal unavailable');
+      const x=await response.json();if(g!==generation)return;
+      if(x.schema!=='PI_ARCHIVED_SUBTOTAL_REVIEW_V1'||x.archive_id!==archive||x.snapshot_sha256!==b.snapshot_sha256||x.table_locator!==table||x.numeric_admission!==0||x.production_admission!=='DENIED'||x.hierarchy_complete!=='NOT_ESTABLISHED'||x.unit_verified!==false||!Array.isArray(x.components)||x.components.length>200)throw Error('subtotal contract');
+      result.replaceChildren();
+      const states={SELECTED_SUBTOTAL_ARITHMETIC_MATCH_REVIEW_REQUIRED:'Jumlah komponen cocok secara aritmetika',SELECTED_SUBTOTAL_ARITHMETIC_DIFFERENCE_REVIEW_REQUIRED:'Jumlah komponen berbeda secara aritmetika',SUBTOTAL_COMPONENT_REVIEW_REQUIRED:'Bukti subtotal belum memadai'};
+      if(!Object.hasOwn(states,x.state))throw Error('subtotal state');
+      node('p',states[x.state]+'. Kelengkapan hierarki dan satuan belum terverifikasi; bukan pengesahan anggaran.',result);
+      for(const item of x.components)node('p',item.locator+' · '+item.label+' · '+item.raw,result);
+      if(x.subtotal){
+       node('p','Subtotal literal: '+x.subtotal.raw,result);
+       // Display integer hundredths exactly, without floating point conversion.
+       const decimal=n=>{if(!Number.isSafeInteger(n))throw Error('subtotal range');const s=String(Math.abs(n)).padStart(3,'0');return(n<0?'-':'')+s.slice(0,-2).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+s.slice(-2);};
+       node('p','Jumlah terpilih: '+decimal(x.computed_minor_units)+' · Selisih subtotal dikurangi jumlah: '+decimal(x.difference_minor_units),result);
+      }
+      const link=node('a','Periksa PDF asli halaman '+v.page,result);link.href='/api/document-evidence/'+archive+'/original#page='+v.page;link.target='_blank';link.rel='noopener';
+     }catch{if(g===generation)result.textContent='Pemeriksaan subtotal tidak tersedia atau integritas/cakupan belum memadai.';}
+     finally{submit.disabled=false;}
+    });
+   }
    if(persistent&&Object.keys(filter).length)node('p','Saringan aktif: '+Object.values(filter).join(' · ')+'. Jumlah kandidat perencanaan mengikuti saringan; domain lain tidak disaring.',out);
    if(persistent&&b.source_row_review){
     const review=b.source_row_review;
