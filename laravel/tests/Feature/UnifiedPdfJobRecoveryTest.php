@@ -378,6 +378,16 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         self::assertSame('SPLIT_CODE_TARGET_COMPONENT_REVIEW_REQUIRED',$result['state']);
         self::assertSame('2.11.03.2.01.0004',$result['code']['literal']);
         self::assertSame('27',$result['value']['raw']);self::assertSame('Kelompok',$result['value']['unit']);
+        self::assertSame([50,51],$result['header_lineage']['observed_pages']);
+        self::assertSame(['pdf#page=50/block=1','pdf#page=51/block=1'],$result['header_lineage']['table_locators']);
+        self::assertFalse($result['header_lineage']['header_inherited_as_fact']);
+        $gap=$row(52,2,$target,[7,11]);
+        self::assertSame('HOLD_HEADER_CHAIN_BOUNDARY',$method->invoke($service,[$h,$c,$gap],$gap['locator'])['state']);
+        $bad=$t;$bad['metadata']['table_locator']='pdf#page=51/block=2';
+        self::assertSame('HOLD_HEADER_CHAIN_BOUNDARY',$method->invoke($service,[$h,$c,$bad],$bad['locator'])['state']);
+        $otherChain=$row(51,1,$target,[7,11]);$otherChain['metadata']['chain']='pdf#page=51/block=1';
+        self::assertSame('HOLD_HEADER_CHAIN_BOUNDARY',$method->invoke($service,[$h,$c,$otherChain,$t],$t['locator'])['state']);
+
         self::assertSame(2026,$result['header']['year']);self::assertSame(0,$result['numeric_admission']);
         $partial=$code;$partial[5]='';$boundary=$row(51,1,$partial,[1,2,3,4]);
         self::assertSame('HOLD_CODE_LINEAGE',$method->invoke($service,[$h,$c,$boundary,$t],$t['locator'])['state']);
