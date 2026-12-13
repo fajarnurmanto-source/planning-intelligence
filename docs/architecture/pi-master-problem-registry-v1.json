@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "6e9363189cd92dd64dd17fc7578e72e4c8973620",
+  "audit_head": "a3618509317628a40aeaa38126c09c980305eb95",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Planning Focus full retained real regression passed; source-row literal review implemented; exact independent archive regression pending. Continue M04/M06 semantic context, M08 cross-document evidence, performance and consolidated deployment gates.",
+  "active_priority": "Source-code lineage accepted 6/6; bounded header year/role review implemented and corrected, exact qualification pending. Continue M04/M06 semantic binding, M08 cross-document evidence, throughput and consolidated deployment gates.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3421,6 +3421,51 @@
         "numeric_admission": 0,
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
+      },
+      "header_lineage_20261213": {
+        "date": "2026-12-13",
+        "state": "CODE_LINEAGE_ACCEPTED_HEADER_REVIEW_SOURCE_CORRECTED_QUALIFICATION_PENDING",
+        "prior_lineage_source": "06a90f9e87043520f0aec79c4f5c9611926a8bec",
+        "prior_lineage_pass_runs": [
+          49076496164,
+          49076496109,
+          49076496097,
+          49076496092,
+          49076496096,
+          49076496116
+        ],
+        "header_source": "73813d5bb26acc5dbbbeeaabe4b9f3adff7195d0",
+        "qa_source": "fdd504e9d68c6dfc2886d78ef6b4019a080c08f5",
+        "corrected_source": "a3618509317628a40aeaa38126c09c980305eb95",
+        "scope": "Read-only focused candidate header year/role reference from same pinned grid column, first five rows and up to eight contiguous same-chain pages; explicit conflict, current/prior match candidate, or unavailable. Evidence ID, row locator, physical page, text hash. No semantic admission or original geometry certification.",
+        "initial_failure": {
+          "run": 49081233566,
+          "job": 150976510188,
+          "reason": "Cross-page synthetic data value 2000 interpreted as competing year on incomplete header; actual HEADER_CONFLICT_REVIEW_REQUIRED instead of expected prior header match.",
+          "correction": "Distinguish recognizable planning data rows from independent header evidence; retain derivation selection and flag chosen data-row labels."
+        },
+        "observed_runs": [
+          {
+            "id": 49081376781,
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 49081376758,
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 49081376757,
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ],
+        "remaining": "Observe corrected exact source CI; targeted independent real export pin comparison script edit rejected by tool and not applied; browser qualification and synthetic conflict tests committed. Continue M04/M06 semantic context, M08 cross-document evidence and throughput optimization.",
+        "owner_deployment": "NOT_PERFORMED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "milestones_closed": []
       },
       "source_row_review": {
         "date": "2026-12-13",
