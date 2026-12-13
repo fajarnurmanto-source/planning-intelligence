@@ -8743,6 +8743,50 @@
         "independent_client_original_export_download_hash": "NOT_PERFORMED_ON_OWNER_RUNTIME; server replay passes, hosted actual download parity previously accepted",
         "milestones_closed": [],
         "next": "Reuse retained archive and existing PI Superior cross-app evidence journey; review actual held table and candidate source locators, distinguish candidate semantics from verified relations; no repeated whole-document inference. M02 representative full native PDF accepted; M03 structural candidate and hold accepted; M04 candidate generation only; M05 representative server replay passed, broader accuracy and acceptance gates remain. Source-only performance and usability remediation against owner baseline; do not deploy while unqualified."
+      },
+      "superior_view": {
+        "date": "2026-12-13",
+        "basis": "Owner screenshot of authenticated PI Superior retained archive view, enlarged visually; no direct remote HTTP",
+        "archive_id": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8",
+        "state": "OWNER_PI_SUPERIOR_ARCHIVE_CANDIDATE_VIEW_OBSERVED",
+        "pages_indexed": 124,
+        "physical_pages": 124,
+        "planning_candidates": 580,
+        "visible_fields": [
+          "code",
+          "year",
+          "role",
+          "indicator",
+          "unit",
+          "raw",
+          "page",
+          "locator"
+        ],
+        "visible_years": [
+          2026,
+          2027,
+          2028,
+          2029,
+          2030
+        ],
+        "held_table_page": 112,
+        "held_table_geometry_link_visible": true,
+        "comparison": "UI explicitly reports no verified plan-realization or cross-domain relations, no automatic performance computation",
+        "other_domain_counts": {
+          "nomenclature": 0,
+          "accounts_and_amendments": 0,
+          "reported_performance": 0
+        },
+        "ui_findings": [
+          "Large candidate table above fixed development case",
+          "Source locator presented as text, original PDF link only at bottom; no direct per-row page action",
+          "Existing case Yogyakarta 2026 waste management shown separately; archive deep link is not proof of attachment to case or verified coherence"
+        ],
+        "scope": "Representative authenticated retained archive reopen and candidate view; not verified semantics, cross-app completeness, official values or legal/numeric admission",
+        "next": "Use existing archive original PDF page81, compare first candidate target 4 documents in 2026 against actual source, distinguish literal match from semantic validation. Preserve page112 hold; reuse existing views and source evidence. Source-only UI improvement for direct source locators and context clarity can proceed; do not rerun PDF.",
+        "milestones_closed": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     }
   }
