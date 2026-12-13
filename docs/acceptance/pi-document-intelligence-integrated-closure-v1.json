@@ -8621,7 +8621,29 @@
         },
         "milestones_closed": [],
         "numeric_admission": 0,
-        "production_admission": "DENIED"
+        "production_admission": "DENIED",
+        "latest_progress": {
+          "date": "2026-12-13",
+          "state": "OWNER_FULL_DOCUMENT_PREFIX_ADVANCED_PAUSE_REQUESTED",
+          "basis": "Owner browser screenshot; not independent archive receipt",
+          "physical_pages": 124,
+          "completed_pages": 30,
+          "progress_percent": 24.2,
+          "elapsed_job_seconds": 1638,
+          "engine": "mineru",
+          "displayed_group": "30–38",
+          "pause_state": "PAUSE_REQUESTED_BATCH_TO_COMMIT_FIRST",
+          "previous_completed_pages": 2,
+          "previous_elapsed_seconds": 595,
+          "observed_increment_pages": 28,
+          "observed_interval_seconds": 1043,
+          "mean_pages_per_minute": 1.098901098901099,
+          "incremental_pages_per_minute": 1.610738255033557,
+          "source_sha256": "UPLOAD_RECEIPT_NOT_YET_RECONCILED",
+          "archive_replay": "PENDING",
+          "next": "Respect owner pause request, retain checkpoint; use existing resume control after pause completes if owner wishes. No reupload, stop, restart, or production mutation. Record next actual checkpoint/terminal receipt; improve performance and usability independently in repository without affecting running job.",
+          "milestones_closed": []
+        }
       }
     }
   }
