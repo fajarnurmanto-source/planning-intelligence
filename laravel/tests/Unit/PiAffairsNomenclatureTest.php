@@ -161,8 +161,29 @@ final class PiAffairsNomenclatureTest extends TestCase
         $review=$subject->reviewPlanningPeriod('2.11.11.2.01.0004',2027);
         self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$review['state']);
         self::assertNull($review['match']);
+        $discovery=$review['official_version_discovery'];
+        $temporal=$discovery['temporal_clause_review'];
+        unset($discovery['temporal_clause_review']);
         self::assertSame(['observed_on'=>'2026-12-13','instrument_count'=>6,'pdf_pinned_count'=>1,
-            'latest_observed_number'=>'900.1-861','latest_observed_document_year'=>2026,'observed_pdf_count'=>4,'native_heading_candidate_count'=>2,'effective_version_selected'=>false],$review['official_version_discovery']);
+            'latest_observed_number'=>'900.1-861','latest_observed_document_year'=>2026,'observed_pdf_count'=>4,'native_heading_candidate_count'=>2,'effective_version_selected'=>false],$discovery);
+        self::assertSame('TEMPORAL_ROLE_HINTS_REVIEW_REQUIRED',$temporal['state']);
+        self::assertCount(9,$temporal['items']);
+        self::assertNull($temporal['effective_date']);
+        self::assertNull($temporal['applicable_planning_periods']);
+        self::assertFalse($temporal['effective_version_selected']);
+        self::assertSame('NOT_ASSESSED',$temporal['legal_applicability']);
+        self::assertSame(0,$temporal['numeric_admission']);
+        self::assertSame('DENIED',$temporal['production_admission']);
+        self::assertSame(['BUDGET_PREPARATION_HINT'],$temporal['items'][0]['role_hints']);
+        self::assertSame([2024],$temporal['items'][0]['year_mentions']);
+        self::assertContains('REPORTING_COMPARABILITY_HINT',$temporal['items'][2]['role_hints']);
+        self::assertSame([2026,2024,2025],$temporal['items'][2]['year_mentions']);
+        self::assertSame(['EFFECTIVE_DATE_CLAUSE_HINT'],$temporal['items'][8]['role_hints']);
+        self::assertSame([],$temporal['items'][8]['year_mentions']);
+        foreach($temporal['items'] as $item)self::assertFalse($item['requested_year_mentioned']);
+        $review2026=$subject->reviewPlanningPeriod('2.11.11.2.01.0004',2026);
+        self::assertTrue($review2026['official_version_discovery']['temporal_clause_review']['items'][2]['requested_year_mentioned']);
+        self::assertFalse($review2026['official_version_discovery']['temporal_clause_review']['effective_version_selected']);
         $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
         $path=tempnam(sys_get_temp_dir(),'pi-version-');
         try{
@@ -180,6 +201,33 @@ final class PiAffairsNomenclatureTest extends TestCase
                     'ordinal'=>'NOMENCLATURE_VERSION_LINEAGE_HOLD','effective'=>'NOMENCLATURE_VERSION_ENTRY_HOLD',
                     'host'=>'NOMENCLATURE_VERSION_SOURCE_HOLD','page'=>'NOMENCLATURE_VERSION_PIN_HOLD',
                     'clause-pin'=>'NOMENCLATURE_SOURCE_CLAUSE_HOLD','cover'=>'NOMENCLATURE_SOURCE_COVER_HOLD'},$e->getMessage());}
+            }
+        }finally{unlink($path);}
+    }
+
+    public function test_actual_ocr_clause_receipt_parity_and_nonpromotion():void
+    {
+        $base=dirname(__DIR__,3);
+        $receipt=json_decode(file_get_contents($base.'/qualification/nomenclature-version-discovery-20261213/tarakan-clause-observed-receipt.json'),true,128,JSON_THROW_ON_ERROR);
+        $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
+        $i=2;$a=$data['official_version_inventory']['instruments'][$i]['ocr_clause_observation'];
+        self::assertSame($receipt['run_id'],$a['run_id']);
+        self::assertSame($receipt['job_id'],$a['job_id']);
+        foreach(['source_sha256','url','bytes','physical_pages','cover_identity','clause_candidates'] as $key)
+            self::assertSame($receipt['observation'][$key],$a[$key]);
+        $path=tempnam(sys_get_temp_dir(),'pi-ocr-clause-');
+        try{
+            foreach(['effective','period','promotion','page','host','basis'] as $mutation){
+                $bad=$data;$v=&$bad['official_version_inventory']['instruments'][$i]['ocr_clause_observation'];
+                if($mutation==='effective')$v['effective_date']='2023-01-01';
+                if($mutation==='period')$v['applicable_planning_periods']=[2024];
+                if($mutation==='promotion')$v['production_admission']='ALLOWED';
+                if($mutation==='page')$v['clause_candidates'][0]['page']=5;
+                if($mutation==='host')$v['url']='https://example.com/unverified';
+                if($mutation==='basis')$v['clause_candidates'][0]['basis']='CERTIFIED';
+                unset($v);file_put_contents($path,json_encode($bad,JSON_THROW_ON_ERROR));
+                try{(new AffairFirstNomenclature($path))->catalogue();self::fail('Invalid OCR observation accepted');}
+                catch(RuntimeException $e){self::assertSame('NOMENCLATURE_OCR_CLAUSE_HOLD',$e->getMessage());}
             }
         }finally{unlink($path);}
     }
