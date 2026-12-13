@@ -530,7 +530,7 @@ final class UnifiedPdfPersistentCatalogue
     public function planningCoverReview(string $root,string $job,array $snapshot):array
     {
         $dir=$this->directory($root,$job);$prior=str_repeat('0',64);
-        $observed=[];$types=[];$organizations=[];$stages=[];$truncated=false;
+        $observed=[];$types=[];$organizations=[];$stages=[];$periods=[];$truncated=false;
         $remaining=120;
         $remember=static function(array &$items,string $key,array $ref)use(&$truncated):void{
             if(isset($items[$key]))return;
@@ -570,6 +570,12 @@ final class UnifiedPdfPersistentCatalogue
                                 'RENCANA KERJA PEMERINTAH DAERAH'=>'RKPD','RENCANA PEMBANGUNAN JANGKA MENENGAH DAERAH'=>'RPJMD',
                                 'RENCANA PEMBANGUNAN JANGKA PANJANG DAERAH'=>'RPJPD',default=>$m[1]};
                             $remember($types,$type,$ref);
+                            // Only an explicit year or range on a recognized title line.
+                            // A period hint is not an adoption date or document version.
+                            if(preg_match('/(?:^|\h)(?:TAHUN\h+)?(20\d{2})(?:\h*[-–—]\h*(20\d{2}))?\z/uD',$upper,$ym)){
+                                $first=(int)$ym[1];$last=isset($ym[2])?(int)$ym[2]:$first;
+                                if($last>=$first&&$last-$first<=30)$remember($periods,$first.':'.$last,$ref);
+                            }
                         }
                         if(preg_match('/\A(?:DINAS|BADAN|SEKRETARIAT DAERAH|SEKRETARIAT DPRD|KECAMATAN|KEMANTREN|INSPEKTORAT)(?: [\p{L}][\p{L} .,&()-]{1,130})\z/u',$upper))
                             $remember($organizations,$upper,$ref);
@@ -586,7 +592,7 @@ final class UnifiedPdfPersistentCatalogue
             'candidates'=>array_map(static fn($key,$ref)=>['label'=>$key,'reference'=>$ref],array_keys($a),array_values($a))];
         return ['schema'=>'PI_PLANNING_COVER_REVIEW_V1','source_sha256'=>$snapshot['source_sha256'],
             'observed_cover_pages'=>$observed,'truncated'=>$truncated,'document_type'=>$pack($types),'organization_label'=>$pack($organizations),
-            'stage_label'=>$pack($stages),'identity'=>'NOT_ESTABLISHED','legal_adoption'=>'NOT_ASSESSED',
+            'stage_label'=>$pack($stages),'title_period_hint'=>$pack($periods),'identity'=>'NOT_ESTABLISHED','legal_adoption'=>'NOT_ASSESSED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
