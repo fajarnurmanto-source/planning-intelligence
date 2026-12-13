@@ -292,8 +292,26 @@
         "historical_actual_run": 49091776519,
         "new_actual_run": 49109216418,
         "corrected_regression_run": 49109444670,
-        "state": "IMPLEMENTED_CORRECTED_REGRESSION_PENDING",
-        "scope": "Verified row locator and exact contiguous same-chain pages, header remains reference not fact"
+        "state": "ACTUAL_SELECTED_CONTIGUOUS_HEADER_REFERENCE_PASS",
+        "scope": "Verified row locator and exact contiguous same-chain pages, header remains reference not fact",
+        "actual": {
+          "run": 49109216418,
+          "job": 151064869388,
+          "header": "pdf#page=50/block=1/row=3",
+          "target": "pdf#page=58/block=1/row=9",
+          "observed_pages": [
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58
+          ],
+          "header_inherited_as_fact": false
+        }
       }
     },
     {
@@ -507,7 +525,7 @@
         "implementation": "25147e456d540feba2ced9c1df867f99c9adacae",
         "tests": "5b5af18170e3f73e7d19a86eca73e26b83e33ab5",
         "regression_run": 49109444670,
-        "state": "IMPLEMENTED_REGRESSION_PENDING",
+        "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
         "scope": "Opt-in profile, contiguous observed signals, reset at blank or fresh normative boundary; real scope pending"
       }
     },
@@ -1726,7 +1744,35 @@
       "actual_borderless_match": 0,
       "formal_scenario_closure": 0,
       "numeric_admission": 0,
-      "production_admission": "DENIED"
+      "production_admission": "DENIED",
+      "corrected_regression": {
+        "run": 49109444670,
+        "linux": {
+          "tests": 135,
+          "assertions": 1613,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 135,
+          "assertions": 1606,
+          "skipped": 2
+        },
+        "adaptive_run": 49109444690,
+        "adaptive": {
+          "tests": 50,
+          "assertions": 866,
+          "skipped": 1
+        },
+        "state": "PASS"
+      },
+      "actual_m04": {
+        "run": 49109216418,
+        "tests": 1,
+        "assertions": 148,
+        "state": "PASS_ACTUAL_SELECTED_LITERAL_PAIR",
+        "semantic_identity": "NOT_ESTABLISHED",
+        "receipt_commit": "d984cc7dd3c47aa9640c5b142c8a369eb4547e61"
+      }
     }
   }
 }
