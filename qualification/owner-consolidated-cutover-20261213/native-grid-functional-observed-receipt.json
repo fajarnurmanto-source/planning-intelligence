@@ -1,0 +1,54 @@
+{
+  "schema": "PI_OWNER_NATIVE_GRID_FUNCTIONAL_ACCEPTANCE_V1",
+  "observed_on": "2026-12-13",
+  "source": "OWNER_TERMINAL_AND_UPLOADED_NATIVE_GRID_JSON_INDEPENDENTLY_PARSED",
+  "deployed_head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+  "runtime": {
+    "state": "PI_RUNTIME_RESTART_PASS",
+    "stopped_pids": [
+      2636,
+      9520
+    ],
+    "listener_pid": 11712,
+    "http_status": 200,
+    "needs_setup": false,
+    "document_worker_enabled": true,
+    "large_pdf_upload_limit_bytes": 67108864
+  },
+  "native_grid": {
+    "state": "OWNER_AUTHENTICATED_NATIVE_GRID_SUPPLEMENT_PASS",
+    "bundle_id": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8",
+    "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+    "download_sha256": "0DB1462849E43F17C3B76407007318368D917198F79CE3E6F1A72BE6747B8C09",
+    "download_bytes": 512197,
+    "reported_observation_sha256": "17FDD5446E3CEBE2AD4423B4EEB724073CF5623195214FE2CBB40DB2FFC354FF",
+    "reported_observation_hash_matches_hosted": true,
+    "engine_version": "1.26.7",
+    "physical_pages": 124,
+    "physical_page": 112,
+    "rows": 22,
+    "columns": 50,
+    "cells": 1041,
+    "text_cells": 354,
+    "merged_cells": 3,
+    "logical_positions": 1100,
+    "covered_positions": 1100,
+    "overlap_positions": 0,
+    "out_of_range_positions": 0,
+    "assigned_words": 2185,
+    "unique_word_indices": 2185,
+    "boundary_crossing_words": 5,
+    "prior_reported_columns": 3837,
+    "prior_reported_cells": 7666,
+    "geometry_state": "GEOMETRY_CONTRACT_VERIFIED_NOT_SEMANTIC_ADMISSION",
+    "structure_state": "NATIVE_GEOMETRY_CANDIDATE_REVIEW_REQUIRED",
+    "replacement_authorized": false
+  },
+  "remaining": [
+    "ALL_SIX_WORKSPACE_OWNER_ACCEPTANCE",
+    "ARCHIVE_REPLAY_AND_DOWNLOAD_HASH"
+  ],
+  "milestones_closed": [],
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
