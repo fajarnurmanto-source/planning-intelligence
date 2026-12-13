@@ -206,7 +206,7 @@
       "name": "Universal document reading",
       "milestone": "F1",
       "urgency": "CRITICAL",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "scope": "Native/scanned/hybrid PDF; OCR; XLSX/DOCX; CSV/TSV; HTML; JSON/XML; images; encoding and rotation"
     },
     {
@@ -230,7 +230,7 @@
       "name": "Evidence integrity and accuracy",
       "milestone": "F1/F7",
       "urgency": "CRITICAL",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "scope": "No silent loss; duplicate/conflict guards; exact baseline tuples; independent gold; calibrated abstention"
     },
     {
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Owner frozen 4b239c06 protected cutover PASS 11 writes, zero remaining. Restart existing launcher and validate retained owner archive and workspaces without reprocessing; formal M02–M05 gates remain. Hosted native trace and newer M06/M07 changes are separate successors, not deployed.",
+  "active_priority": "M03/M04 targeted capability reconciliation and independent M06–M08 government knowledge; owner eight-stage post-deployment PASS, no repeat ingestion or cutover. Retain legal/numeric/production gates and unsupported structure HOLD.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -1471,12 +1471,12 @@
     "geometry": "EXISTING_COORDINATE_ENGINE_REUSED; redundant TSV superseded",
     "scope": "SOURCE_ONLY_NO_OWNER_DEPLOYMENT",
     "remaining": [
-      "Verified patched Windows renderer/native security closure and approved durable worker binding",
-      "Generalized semantic/encoding/layout accuracy outside representative supported scope remains unassessed; unsupported p81/Kukar remain HOLD",
-      "Actual owner operational ACL/quota/retention/legal-hold/rights/malware/independent encrypted backup restore acceptance",
-      "Exact current source protected staging, approval and actual browser acceptance after technical security hold resolved"
+      "M03 reconcile mandatory T01–T25 representative capability evidence; retain unsupported layouts and explicit holds, no exhaustive repair.",
+      "M04 actual owner cross-document semantic review and mandatory capability reconciliation; no blanket numerical certification.",
+      "Reproduce exact guarded native-grid launcher binding in future consolidated successor; not a request to repeat owner deployment.",
+      "Continue independent M06–M08. Optional enterprise security/DR requirements are separate; basic controls remain mandatory."
     ],
-    "acceptance": "OPEN_M02_M03_M04_M05_SECURITY_AND_OWNER_OPERATIONAL_GATES",
+    "acceptance": "M02_M05_CLOSED_REPRESENTATIVE_OWNER_SCOPE; M03_M04_PARTIAL",
     "new_dependencies": 0,
     "range_source": "d041b91a7076b27b29c2c03a9d1c4db2b832c466",
     "visual_source": "e148ed804eaedb5e51f8463a5865ce2df1686e09",
@@ -4642,6 +4642,32 @@
       "numeric_admission": 0,
       "production_admission": "DENIED",
       "milestones_closed": []
+    },
+    "owner_post_deployment_20261213": {
+      "state": "REPRESENTATIVE_OWNER_POST_DEPLOYMENT_ACCEPTANCE_PASS",
+      "head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+      "receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
+      "receipt_commit": "02c2322108d5ff0fc0bba12677cc5a9de9b0d19f",
+      "matrix_commit": "eb79661a5930eddb2d68601cbd9c3d7f5d8d1c39",
+      "checks": "8/8",
+      "pages": 124,
+      "planning": 580,
+      "source_download_match": true,
+      "catalogue_download_match": true,
+      "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+      "native_grid": "PASS_CANDIDATE_ONLY",
+      "milestones_closed": [
+        "M02",
+        "M05"
+      ],
+      "milestones_partial": [
+        "M03",
+        "M04"
+      ],
+      "optional_enterprise": "NON_BLOCKING_LOCAL_PER_PI_LOCAL_001",
+      "native_trace_successor_deployed": false,
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   },
   "security_current": {
@@ -4737,11 +4763,11 @@
     }
   },
   "milestone_status_count": {
-    "closed": 1,
-    "partial": 13,
+    "closed": 3,
+    "partial": 11,
     "blocked": 1,
     "total": 15,
-    "closed_group_ratio_percent": 6.67,
+    "closed_group_ratio_percent": 20,
     "scope": "Unweighted M01–M15 closure count only, not product implementation progress or production readiness; no approved aggregate weights and no new aggregate score."
   },
   "autonomous_recovery_owner_reaffirmation_20261206": {
