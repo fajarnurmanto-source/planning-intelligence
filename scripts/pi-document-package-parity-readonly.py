@@ -184,6 +184,8 @@ def inspect_candidate(repo, expected_head, successor=False, owner_successor=Fals
              census["hosted_rehearsal_scope"] if successor else matrix["owner_package_source_scope"])
     if consolidated:
         scope=consolidated_scope(repo,expected_head,census["consolidated_successor_policy"])
+        scope["consolidated_owner_candidate"]=True
+        scope["owner_root"]=census["owner_observed_scope"]["owner_root"]
     entries = validate_entries(scope, successor or owner_successor)
     if owner_successor:
         require(scope.get("owner_observation") is True and len(entries) == 27, "OWNER_OBSERVED_SCOPE_HOLD")
