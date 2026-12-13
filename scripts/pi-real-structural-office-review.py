@@ -9,8 +9,14 @@ if len(sys.argv)==4:
     from urllib.parse import urlsplit
     source_id,url=sys.argv[2:4]
     u=urlsplit(url)
-    if u.scheme!='https' or u.netloc!='assets.publishing.service.gov.uk' or not u.path.lower().endswith('.docx') or u.query or u.fragment:raise ValueError('SOURCE_ALLOWLIST_HOLD')
+    # Fixed upstream regression fixture URLs are a separate QA category.
+    # They are not official planning originals or proof of production readiness.
+    external={
+        'POI-TABLE-FOOTNOTES':'https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/table_footnotes.docx',
+        'POI-DEEP-TABLE':'https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/deep-table-cell.docx'}
+    if not (u.scheme=='https' and u.netloc=='assets.publishing.service.gov.uk' and u.path.lower().endswith('.docx') and not u.query and not u.fragment) and external.get(source_id)!=url:raise ValueError('SOURCE_ALLOWLIST_HOLD')
 out={'source_id':source_id,'url':url,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED','rights':'PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED'}
+if source_id.startswith('POI-'):out['source_category']='EXTERNAL_UPSTREAM_REGRESSION_FIXTURE_NOT_OFFICIAL_ORIGINAL'
 W='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 def sha(t):return hashlib.sha256(t.encode()).hexdigest().upper()
 try:
