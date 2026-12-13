@@ -21,6 +21,13 @@ CMD="BUKA-PI-LARAVEL-HIDDEN.cmd"
 def require(ok,reason):
     if not ok: raise RuntimeError(reason)
 def digest(data): return hashlib.sha256(data).hexdigest()
+# Exact LF and CRLF bytes of canonical Git blob c84e6bff030516724b80c21e80dcbf4fdadc1915.
+# This is a closed two-hash equivalence class, not arbitrary normalization.
+ADAPTER_EQUIVALENT=frozenset(("54e4bb5667ada3945ba1a739a278703ee991fd1152243378b635d1be00b2a0d4","f6bce141dce3938930d2c9546f642239e48ac7ba28a3e029af59b5a42185e697"))
+def adapter_binding(qualified,installed):
+    if qualified==installed and re.fullmatch(r"[a-f0-9]{64}",qualified):return "EXACT_BYTES"
+    if {qualified,installed}==ADAPTER_EQUIVALENT:return "CANONICAL_LINE_ENDING_PAIR"
+    raise RuntimeError("OWNER_ADAPTER_HASH_HOLD qualified="+str(qualified)+" installed="+str(installed))
 def safe(p):
     for q in [*reversed(p.parents),p]:
         if q.exists() or q.is_symlink():
@@ -95,16 +102,30 @@ def owner(engine,apply):
     require(engine.parent==BASE.resolve(strict=True) and re.fullmatch(r"PI_DOCUMENT_ENGINE_20261209_[a-f0-9]{32}",engine.name),"ENGINE_ROOT_SCOPE_HOLD")
     receipt=json.loads(read(engine/"model-qualification-receipt.json"))
     python=engine/"venv"/"Scripts"/"python.exe"
-    require(receipt.get("state")=="LOCAL_PUBLIC_MODEL_QUALIFICATION_PASS" and Path(receipt["root"])==engine
-            and Path(receipt["python"])==python and receipt["python_sha256"]==digest(read(python))
-            and receipt["provision_receipt_sha256"]==digest(read(engine/"provision-receipt.json"))
-            and receipt["adapter_sha256"]==digest(read(APP/"scripts"/"pi-unified-pdf.py"))
-            and receipt["docling_hf_offline_replay"]=="PASS" and receipt["mineru_model_source"]=="local",
-            "QUALIFICATION_OR_OWNER_ADAPTER_HOLD")
+    require(receipt.get("state")=="LOCAL_PUBLIC_MODEL_QUALIFICATION_PASS","QUALIFICATION_STATE_HOLD")
+    require(Path(receipt["root"])==engine and Path(receipt["python"])==python,"QUALIFICATION_PATH_HOLD")
+    require(receipt["python_sha256"]==digest(read(python)),"QUALIFICATION_PYTHON_HASH_HOLD")
+    require(receipt["provision_receipt_sha256"]==digest(read(engine/"provision-receipt.json")),"QUALIFICATION_PROVISION_HASH_HOLD")
+    require(receipt["docling_hf_offline_replay"]=="PASS" and receipt["mineru_model_source"]=="local"
+            and receipt["small_backend"]=="onnx" and receipt["vlm_engine"]=="llama-cpp","QUALIFICATION_MODEL_SETTINGS_HOLD")
+    installed=digest(read(APP/"scripts"/"pi-unified-pdf.py"))
+    binding=adapter_binding(receipt["adapter_sha256"],installed)
+    print("PI_OWNER_ADAPTER_BINDING="+binding,flush=True)
+    print("PI_OWNER_ADAPTER_SHA256="+installed,flush=True)
     for p in (APP/"artisan",APP/"vendor"/"autoload.php",APP/"public"/"regulatory-genealogy-r74.js",APP/".env"): 
         safe(p);require(p.is_file(),"ORIGINAL_APP_MISSING")
     return transact(LAUNCHER,engine,read(SOURCE),EXPECTED,apply)
 def self_test():
+    # Real canonical adapter bytes, both checkout representations; reject edits.
+    adapter=read(SOURCE.parent.parent/"laravel"/"scripts"/"pi-unified-pdf.py")
+    lf=adapter.replace(b"\r\n",b"\n");crlf=lf.replace(b"\n",b"\r\n")
+    require({digest(lf),digest(crlf)}==ADAPTER_EQUIVALENT,"CANONICAL_ADAPTER_PAIR_FIXTURE_HOLD")
+    require(adapter_binding(digest(crlf),digest(lf))=="CANONICAL_LINE_ENDING_PAIR","PAIR_FIXTURE_HOLD")
+    require(adapter_binding(digest(lf),digest(crlf))=="CANONICAL_LINE_ENDING_PAIR","REVERSE_PAIR_FIXTURE_HOLD")
+    require(adapter_binding(digest(lf),digest(lf))=="EXACT_BYTES","EXACT_FIXTURE_HOLD")
+    try:adapter_binding(digest(lf),digest(lf+b"#changed\n"))
+    except RuntimeError as e:require(str(e).startswith("OWNER_ADAPTER_HASH_HOLD"),"PAIR_NEGATIVE_FIXTURE_HOLD")
+    else:raise RuntimeError("ADAPTER_DRIFT_ACCEPTED")
     with tempfile.TemporaryDirectory() as tmp:
         p=Path(tmp); engine=p/"engine"; original={
             HELPER:b"old helper\r\n",CMD:b'@echo off\r\npowershell.exe -File "%PI_RUNTIME%" -Mode Ensure >log\r\n',

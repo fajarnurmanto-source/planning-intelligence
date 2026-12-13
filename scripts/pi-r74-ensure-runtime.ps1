@@ -112,10 +112,18 @@ function Enable-DocumentWorkerEnvironment {
             }
         }
         $receipt = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
+        # Canonical Git blob c84e6bff030516724b80c21e80dcbf4fdadc1915, exact LF/CRLF pins.
+        $adapterActual = (Get-FileHash -LiteralPath $adapter -Algorithm SHA256).Hash.ToLowerInvariant()
+        $adapterQualified = ([string]$receipt.adapter_sha256).ToLowerInvariant()
+        $lf = '54e4bb5667ada3945ba1a739a278703ee991fd1152243378b635d1be00b2a0d4'
+        $crlf = 'f6bce141dce3938930d2c9546f642239e48ac7ba28a3e029af59b5a42185e697'
+        $adapterExact = $adapterActual -eq $adapterQualified
+        $adapterPair = (($adapterActual -eq $lf -and $adapterQualified -eq $crlf) -or ($adapterActual -eq $crlf -and $adapterQualified -eq $lf))
+        if (-not ($adapterExact -or $adapterPair)) { throw ('PI_ENGINE_ADAPTER_HASH_HOLD qualified='+$adapterQualified+' installed='+$adapterActual) }
+        if ($adapterPair) { Write-Output 'PI_ENGINE_ADAPTER_BINDING=CANONICAL_LINE_ENDING_PAIR' }
         if ($receipt.state -ne 'LOCAL_PUBLIC_MODEL_QUALIFICATION_PASS' -or $receipt.root -ne $engine -or
             $receipt.python -ne $python -or $receipt.python_sha256 -ne (Get-FileHash -LiteralPath $python -Algorithm SHA256).Hash -or
             $receipt.provision_receipt_sha256 -ne (Get-FileHash -LiteralPath $provisionPath -Algorithm SHA256).Hash -or
-            $receipt.adapter_sha256 -ne (Get-FileHash -LiteralPath $adapter -Algorithm SHA256).Hash -or
             $receipt.mineru_model_source -ne 'local' -or $receipt.docling_hf_offline_replay -ne 'PASS' -or
             $receipt.small_backend -ne 'onnx' -or $receipt.vlm_engine -ne 'llama-cpp') { throw 'PI_ENGINE_QUALIFICATION_RECEIPT_HOLD' }
         if ($UnifiedPython -and [IO.Path]::GetFullPath($UnifiedPython) -ne $python) { throw 'PI_ENGINE_PYTHON_BINDING_HOLD' }
