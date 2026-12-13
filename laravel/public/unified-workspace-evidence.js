@@ -286,6 +286,16 @@ document.addEventListener('DOMContentLoaded',()=>{
               if(!Object.hasOwn(states,o.state)||o.identity!=='NOT_ESTABLISHED'||o.crosswalk_verified!==false)throw Error('organization hint review');
               node('p',states[o.state]+'. Identitas organisasi dan crosswalk resmi belum terverifikasi.',detail);
              }
+             if(ir.title_period_review){
+              const p=ir.title_period_review;
+              const states={TARGET_YEAR_WITHIN_LITERAL_TITLE_PERIOD:'Tahun target dalam periode judul',TARGET_YEAR_OUTSIDE_LITERAL_TITLE_PERIOD:'Tahun target di luar periode judul',INSUFFICIENT_UNIQUE_TITLE_PERIOD:'Petunjuk periode belum memadai'};
+              if(p.legal_applicability!=='NOT_ASSESSED'||p.version_verified!==false)throw Error('period admission');
+              for(const [side,label] of [['source','Sumber'],['comparison','Pembanding']]){
+               const v=p[side];
+               if(!v||!Object.hasOwn(states,v.state)||!Number.isInteger(v.target_year))throw Error('period review');
+               node('p',label+' · '+v.target_year+' · '+states[v.state]+(v.reference?' · '+v.reference.reference.literal:'')+'. Bukan bukti versi berlaku.',detail);
+              }
+             }
              const missing={VERIFIED_ORGANIZATION_IDENTITY:'Identitas organisasi',VERIFIED_DOCUMENT_STAGE_AND_VERSION:'Tahap dan versi dokumen',VERIFIED_OPERATIONAL_DEFINITION_AND_MEASUREMENT_SCOPE:'Definisi operasional dan cakupan pengukuran',VERIFIED_RELATION_BETWEEN_PLANNING_ARTIFACTS:'Hubungan antara artefak perencanaan'};
              for(const key of ir.missing_semantic_evidence){if(!Object.hasOwn(missing,key))throw Error('identity hold');node('p','Belum terverifikasi: '+missing[key],detail);}
              const h=c.comparison_header_lineage;
