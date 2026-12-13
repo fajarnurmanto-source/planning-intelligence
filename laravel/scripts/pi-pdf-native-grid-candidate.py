@@ -60,11 +60,74 @@ def candidate(source,page_no,expected_sha):
         require(sha(source)==expected_sha,"SOURCE_CHANGED")
         return {"schema":"PI_NATIVE_GRID_CANDIDATE_V1","source_sha256":expected_sha,"physical_pages":len(doc),"physical_page":page_no,
           "coordinate_space":"PYMUPDF_PAGE_POINTS","engine_version":fitz.VersionBind,"tables":results,"numeric_admission":0,"production_admission":"DENIED","replacement_authorized":False}
+def trace_review(source, result):
+    """Supplemental trace evidence for boundary-warning cells only.
+
+    Preserve original candidate and raw draw-order glyphs. Never substitute
+    text, infer spaces or certify visible rendering/semantic membership.
+    """
+    from collections import Counter
+    import unicodedata
+    require(sha(source)==result["source_sha256"],"TRACE_SOURCE_PIN_HOLD")
+    with fitz.open(source) as doc:
+        page=doc[result["physical_page"]-1]
+        glyphs=[]
+        for span in page.get_texttrace():
+            if span["type"]!=0 or not math.isfinite(span.get("opacity",1)) or span.get("opacity",1)<=0:continue
+            for pos,ch in enumerate(span["chars"]):
+                box=tuple(ch[3])
+                if not all(math.isfinite(v) for v in box) or box[0]>=box[2] or box[1]>=box[3]:continue
+                glyphs.append({"text":chr(ch[0]),"bbox":list(box),"seqno":span["seqno"],"span_position":pos})
+        require(len(glyphs)<=100000,"TRACE_GLYPH_LIMIT")
+        records=[]
+        budget=30000000
+        for table in result["tables"]:
+            cells=table["cells"]
+            flagged={w["word_index"] for w in table["warnings"] if w["reason"]=="WORD_BBOX_CROSSES_CELL"}
+            focus=[i for i,c in enumerate(cells) if any(w["source_word_index"] in flagged for w in c["words"])]
+            require(len(focus)<=64,"TRACE_CELL_LIMIT")
+            if not focus:continue
+            budget-=len(glyphs)*len(focus)
+            require(budget>=0,"TRACE_LOOKUP_LIMIT")
+            assigned={i:[] for i in focus}
+            ambiguous=0
+            def inside(b,x,y):return b[0]<=x<b[2] and b[1]<=y<b[3]
+            for g in glyphs:
+                x=(g["bbox"][0]+g["bbox"][2])/2;y=(g["bbox"][1]+g["bbox"][3])/2
+                selected=[i for i in focus if inside(cells[i]["bbox"],x,y)]
+                if not selected:continue
+                budget-=len(cells)
+                require(budget>=0,"TRACE_LOOKUP_LIMIT")
+                hits=[i for i,c in enumerate(cells) if inside(c["bbox"],x,y)]
+                if len(hits)!=1:ambiguous+=1;continue
+                assigned[hits[0]].append(g)
+            for i in focus:
+                c=cells[i];gs=assigned[i]
+                b=c["bbox"]
+                def inv(text):return Counter(ch for ch in unicodedata.normalize("NFC",text) if not ch.isspace())
+                original=inv(" ".join(w["text"] for w in c["words"]))
+                observed=inv("".join(g["text"] for g in gs))
+                records.append({"table_locator":table["locator"],"row":c["r"]+1,"column":c["c"]+1,"bbox":b,
+                    "source_word_indices":[w["source_word_index"] for w in c["words"]],
+                    "trace_glyphs":gs,"trace_only_characters":dict(sorted((observed-original).items())),
+                    "original_only_characters":dict(sorted((original-observed).items())),
+                    "boundary_glyph_count":sum(not (b[0]<=g["bbox"][0] and b[1]<=g["bbox"][1] and g["bbox"][2]<=b[2] and g["bbox"][3]<=b[3]) for g in gs),
+                    "ambiguous_glyphs_in_table_focus":ambiguous,"state":"SUPPLEMENTAL_TRACE_REVIEW_REQUIRED"})
+    require(sha(source)==result["source_sha256"],"TRACE_SOURCE_CHANGED")
+    return {"schema":"PI_NATIVE_GRID_TRACE_REVIEW_V1","source_sha256":result["source_sha256"],
+            "physical_page":result["physical_page"],"engine_version":fitz.VersionBind,
+            "records":records,"replacement_authorized":False,"numeric_admission":0,"production_admission":"DENIED"}
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);p.add_argument("--trace-review",type=Path);a=p.parse_args()
     result=candidate(a.source,a.page,a.sha)
     raw=json.dumps(result,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf8")
     if len(raw)>12*1024*1024:raise ValueError("NATIVE_GRID_OUTPUT_LIMIT")
+    if a.trace_review is not None:
+        require(a.trace_review.resolve()!=a.out.resolve() and a.trace_review.resolve()!=a.source.resolve(),"TRACE_OUTPUT_PATH_HOLD")
+        supplement=json.dumps(trace_review(a.source,result),ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf8")
+        require(len(supplement)<=12*1024*1024,"TRACE_OUTPUT_LIMIT")
+        with a.trace_review.open("xb") as stream:stream.write(supplement)
     if str(a.out)=="-":sys.stdout.buffer.write(raw)
     else:a.out.write_bytes(raw)
 if __name__=="__main__":main()
