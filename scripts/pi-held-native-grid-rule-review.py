@@ -112,6 +112,25 @@ def main():
         text_counts={}
         for item in review:
             key=item["state"];text_counts[key]=text_counts.get(key,0)+1
+        # Diagnostic classifications only: never replace literal evidence.
+        # Compare character inventories separately from reading order and
+        # whitespace to isolate segmentation versus substantive differences.
+        from collections import Counter
+        mismatch_details=[]
+        for item in review:
+            if item["state"]!="NATIVE_TEXT_REVIEW_REQUIRED":continue
+            atext=item["pymupdf_literal"];btext=item["pdfplumber_literal"]
+            ac="".join(atext.split());bc="".join(btext.split())
+            if ac==bc:
+                reason="WHITESPACE_SEGMENTATION_ONLY"
+            elif Counter(ac)==Counter(bc):
+                reason="CHARACTER_ORDER_REVIEW_REQUIRED"
+            else:
+                reason="CHARACTER_CONTENT_REVIEW_REQUIRED"
+            mismatch_details.append({**item,"diagnostic_reason":reason,
+                "pymupdf_only_characters":dict(sorted((Counter(ac)-Counter(bc)).items())),
+                "pdfplumber_only_characters":dict(sorted((Counter(bc)-Counter(ac)).items()))})
+        check(len(mismatch_details)<=101,"TEXT_MISMATCH_SCOPE_HOLD")
         supported=sum(r["state"]=="BOUNDARIES_SUPPORTED" for r in rows)
         out={"schema":"PI_HELD_NATIVE_GRID_INDEPENDENT_RULE_REVIEW_V1","source_sha256":PIN,
             "page":112,"candidate_sha256":sha(a.candidate),"engine":"pdfplumber "+pdfplumber.__version__,
@@ -124,6 +143,7 @@ def main():
             "rectangle_negative_controls":"PASS",
             "geometry_hold_native_text_comparison_counts":text_counts,
             "geometry_hold_native_text_review":review,
+            "native_text_mismatch_diagnostics":mismatch_details,
             "threshold":{"coordinate_tolerance_points":1.0,"minimum_boundary_coverage":0.90},
             "state":"INDEPENDENT_RULE_COMPARISON_COMPLETE_REVIEW_REQUIRED",
             "limits":"Vector-rule agreement does not prove merged-cell identity, text assignment, header semantics or numeric accuracy.",
