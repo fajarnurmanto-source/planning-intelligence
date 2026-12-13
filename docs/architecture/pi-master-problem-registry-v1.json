@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "a3618509317628a40aeaa38126c09c980305eb95",
+  "audit_head": "36400b071f501de77d03248c7dd6e1089a126730",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Source-code lineage accepted 6/6; bounded header year/role review implemented and corrected, exact qualification pending. Continue M04/M06 semantic binding, M08 cross-document evidence, throughput and consolidated deployment gates.",
+  "active_priority": "Header conflict recovery passed; non-admitted correction binding and actual retained reference tests implemented, exact qualification pending. Continue M04/M06 semantic binding, M08 cross-document evidence, throughput and deployment gates.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3421,6 +3421,112 @@
         "numeric_admission": 0,
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
+      },
+      "header_correction_binding_20261213": {
+        "date": "2026-12-13",
+        "state": "HEADER_CONFLICT_CORRECTION_PROPOSAL_IMPLEMENTED",
+        "previous_failed_source": "a3618509317628a40aeaa38126c09c980305eb95",
+        "failure": {
+          "run": 49081376757,
+          "ubuntu_job": 150976938587,
+          "windows_job": 150976938340,
+          "reason": "Legacy first-five-row derivation selected data cell 2000 as PAGU year. Test expected current-header match; correct outcome is conflict with explicit source evidence."
+        },
+        "previous_pass_runs": [
+          49081376781,
+          49081376758
+        ],
+        "corrected_source": "8e2fcbe9e44d1fe1b96b34535caa100f935bcd2f",
+        "proposal_source": "df1d61ccdd47f99d14b3981a868ccda3e09848c4",
+        "actual_retained_reference_test_source": "36400b071f501de77d03248c7dd6e1089a126730",
+        "scope": "Expose recognizable header references separately from historical parser selection; propose corrected year/role only with unique same-table header pair preceding data and no conflicting recognizable labels across bounded trace. No mutation of historic candidate, replay bytes, archive, or numeric admission. Feature test compares actual retained source hashes, locator, chain, cell values, candidate parity, proposals and abstentions on up to three focused real rows.",
+        "observed_runs": [
+          {
+            "sha": "8e2fcbe9e44d1fe1b96b34535caa100f935bcd2f",
+            "runs": [
+              {
+                "id": 49081951655,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49081951611,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49081951579,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49081952126,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49081951620,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49081951603,
+                "status": "completed",
+                "conclusion": "failure"
+              }
+            ]
+          },
+          {
+            "sha": "df1d61ccdd47f99d14b3981a868ccda3e09848c4",
+            "runs": [
+              {
+                "id": 49082019009,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49082019008,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49082018999,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49082019048,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49082019010,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49082019023,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "36400b071f501de77d03248c7dd6e1089a126730",
+            "runs": [
+              {
+                "id": 49082061684,
+                "status": "in_progress",
+                "conclusion": null
+              }
+            ]
+          }
+        ],
+        "remaining": "Observe exact proposal and real reference test runs, repair if necessary; continue evidence-bound hierarchical/indicator/unit binding and cross-document intelligence. Existing v1/v2 archive derivation preserved; no automatic correction of archived candidates. Whole-document throughput and protected consolidated deployment open.",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "owner_deployment": "NOT_PERFORMED",
+        "milestones_closed": []
       },
       "header_lineage_20261213": {
         "date": "2026-12-13",
