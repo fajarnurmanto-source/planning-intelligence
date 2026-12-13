@@ -19,8 +19,15 @@ def reference_rows(t):
 
 def main():
     source=Path(sys.argv[1]);out=Path(sys.argv[2])
-    pin="836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD"
-    assert mod.sha(source)==pin
+    # A second official source is admitted only against a previously observed
+    # exact byte pin, not against a self-declared hash supplied by the PDF.
+    pins={"RENSTRA":"836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+          "RENJA":"4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+          "PERWAL-37-2023":"61B52344D4B9DCA63EBFA817E02A77C1CCE73FA65A9ECB332C186DB31CD3D433"}
+    source_id=os.environ.get("PI_BORDERLESS_SOURCE_ID","RENSTRA")
+    if source_id not in pins:raise ValueError("BORDERLESS_SOURCE_ID_HOLD")
+    pin=pins[source_id]
+    if mod.sha(source)!=pin:raise ValueError("BORDERLESS_SOURCE_PIN_HOLD")
     sample=out.parent/"borderless-synthetic.pdf"
     expected=[["Name","Target","Unit"],["Alpha","100","kg"],["Beta","200","kg"],["Gamma","300","kg"]]
     with fitz.open() as d:
@@ -75,7 +82,7 @@ def main():
                 except ValueError as e:attempt["state"]="HOLD_"+str(e)
                 attempts.append(attempt)
             if actual or len(attempts)>=24:break
-    result={"state":"SCOPED_CANDIDATE_QUALIFICATION","source_sha256":pin,"synthetic_exact_cells":12,
+    result={"state":"SCOPED_CANDIDATE_QUALIFICATION","source_id":source_id,"source_sha256":pin,"synthetic_exact_cells":12,
         "negative_controls":2,"actual_candidates":actual,"attempts":attempts,
         "actual_scope":{"start_page":start,"end_page":min(end,len(pdf.pages)),"maximum_attempts":24},"actual_table_semantics":"NOT_ESTABLISHED",
         "numeric_admission":0,"production_admission":"DENIED","replacement_authorized":False}
