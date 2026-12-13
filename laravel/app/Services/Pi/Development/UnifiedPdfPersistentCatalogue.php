@@ -596,7 +596,7 @@ final class UnifiedPdfPersistentCatalogue
     private function splitTargetReview(array $rows,string $locator):array
     {
         $out=['schema'=>'PI_SPLIT_TARGET_REVIEW_V1','state'=>'HOLD_SOURCE_ROW',
-            'header'=>null,'value'=>null,'code'=>null,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            'header'=>null,'header_lineage'=>null,'value'=>null,'code'=>null,'numeric_admission'=>0,'production_admission'=>'DENIED'];
         $target=null;
         foreach($rows as $i=>$f)if($f['locator']===$locator){$target=$i;break;}
         if($target===null)return $out;
@@ -610,17 +610,35 @@ final class UnifiedPdfPersistentCatalogue
                     &&($a['text']??null)===$r['metadata']['cells'][$c])return true;
             return false;
         };
-        $headers=[];
+        $headers=[];$headerRows=[];
         for($i=0;$i<$target;$i++){
             $r=$rows[$i];$p=$r['metadata'];$c=$p['cells'];
             if($p['chain']!==$m['chain']||count($c)!==21)continue;
             if($p['row']>5||array_slice($c,1,5)!==array_fill(0,5,'Kode'))continue;
             if(preg_match('/\ATarget (20\d{2})\z/D',$c[11],$match))
-                $headers[$match[1]]=$ref($r,11);
+                {$headers[$match[1]]=$ref($r,11);$headerRows[$match[1]]=$i;}
         }
         if(count($headers)!==1){$out['state']='HOLD_HEADER';return $out;}
         $year=(int)array_key_first($headers);
         $out['header']=reset($headers)+['year'=>$year,'role'=>'TARGET'];
+        // A header observed earlier in this exact contiguous table chain
+        // is a separate source reference, not a copied cell or inferred year.
+        $headerIndex=reset($headerRows);$headerPage=$rows[$headerIndex]['metadata']['page'];
+        $pages=[];$tableLocators=[];
+        for($i=$headerIndex;$i<=$target;$i++){
+            $p=$rows[$i]['metadata'];
+            if($p['chain']!==$m['chain']||count($p['cells'])!==21){
+                $out['state']='HOLD_HEADER_CHAIN_BOUNDARY';return $out;
+            }
+            $pages[$p['page']]=true;$tableLocators[$p['table_locator']]=true;
+        }
+        if(array_keys($pages)!==range($headerPage,$m['page'])){
+            $out['state']='HOLD_HEADER_CHAIN_BOUNDARY';return $out;
+        }
+        $out['header_lineage']=['state'=>$headerPage===$m['page']?'SAME_PAGE_HEADER_REFERENCE':'CONTIGUOUS_CHAIN_HEADER_REFERENCE_REVIEW_REQUIRED',
+            'header_locator'=>$out['header']['locator'],'target_locator'=>$locator,'chain'=>$m['chain'],
+            'observed_pages'=>array_keys($pages),'table_locators'=>array_keys($tableLocators),
+            'header_inherited_as_fact'=>false,'semantic_binding'=>'NOT_ESTABLISHED'];
         if(!preg_match('/\A(\d+(?:[.,]\d+)*)\s+([\p{L}][\p{L} ]{0,39})\z/uD',$cells[11],$match)){
             $out['state']='HOLD_LITERAL_TARGET_UNIT';return $out;
         }
