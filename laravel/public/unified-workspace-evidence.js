@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         const vi=n.official_version_discovery;
         if(vi?.instrument_count){
          if(vi.effective_version_selected!==false)throw Error('version discovery');
-         node('span',' · Inventaris '+vi.instrument_count+' instrumen; '+vi.pdf_pinned_count+' sumber PDF terikat hash pada cakupan pilihan; versi teramati terakhir '+vi.latest_observed_number+' Tahun '+vi.latest_observed_document_year+' (bukan pemilihan versi berlaku).',line);
+         node('span',' · Inventaris '+vi.instrument_count+' instrumen; '+vi.pdf_pinned_count+' sumber PDF terikat hash pada cakupan pilihan; '+(vi.observed_pdf_count??vi.pdf_pinned_count)+' sumber PDF telah teramati (termasuk receipt akuisisi sementara); versi teramati terakhir '+vi.latest_observed_number+' Tahun '+vi.latest_observed_document_year+' (bukan pemilihan versi berlaku).',line);
         }
        }
        const ar=o.artifact_review;

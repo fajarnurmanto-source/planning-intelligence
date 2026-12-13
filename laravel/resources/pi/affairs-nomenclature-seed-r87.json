@@ -44,7 +44,75 @@
         "effective_date": null,
         "applicable_planning_periods": null,
         "legal_version_selection": "NOT_PERFORMED",
-        "source_pdf_pin": null
+        "source_pdf_pin": null,
+        "source_acquisition": {
+          "schema": "PI_NOMENCLATURE_BYTE_OBSERVATION_V1",
+          "observed_on": "2026-12-13",
+          "run_id": 49087257762,
+          "job_id": 150995535732,
+          "state": "PDF_BYTES_OBSERVED_COVER_MATCH",
+          "url": "https://bappeda.bengkaliskab.go.id/media/file/3331708207Kepmendagri-050-5889-Tahun-2021.pdf",
+          "source_sha256": "A8C687F83F781EF9DBF750830DBFC6CCE6620CA56F3F1005016BADF54F13575F",
+          "bytes": 43918340,
+          "physical_pages": 8114,
+          "cover_identity": "LITERAL_HEADING_CANDIDATE",
+          "cover_page": 1,
+          "observed_pages": [
+            {
+              "page": 1,
+              "text_sha256": "A4CFCFA1109188EBD3F8654FB8F43B5D970B359BD2899FC7A459A70E0D5D06C0",
+              "nonempty": true
+            },
+            {
+              "page": 2,
+              "text_sha256": "035BD7B862DFF280A2CA86B4105C7A3A448ACF3367824FFDE3A7F1145BFA0D77",
+              "nonempty": true
+            },
+            {
+              "page": 3,
+              "text_sha256": "5F3EEB9F7C1B6ED3D4BBD853E5D74FC08631BC4C5EB7EDD2B65F432512680149",
+              "nonempty": true
+            },
+            {
+              "page": 4,
+              "text_sha256": "2A8A1E94CDB3DFD06FAA558DBEAA578FBB1A76E889C1F0B91F636A67A5E839B8",
+              "nonempty": true
+            },
+            {
+              "page": 5,
+              "text_sha256": "ADFD307933256A69D2F6FF75EE050BBEED5C2148732E06B52106C134E7A7492C",
+              "nonempty": true
+            },
+            {
+              "page": 6,
+              "text_sha256": "D2B046454435D4276880F160F7AC0D7DC7C27D5C4D536545A3788A4AB97C9BA5",
+              "nonempty": true
+            },
+            {
+              "page": 7,
+              "text_sha256": "D4F017BF7B723042B89373706C90A1E150808589C179DFA9E5DC3513776378C1",
+              "nonempty": true
+            },
+            {
+              "page": 8,
+              "text_sha256": "0011B9731F49C938DD1D9EEE12261695A7D209F824191D55D614443A2FC8A6F9",
+              "nonempty": true
+            }
+          ],
+          "clause_candidates": [
+            {
+              "page": 4,
+              "text_sha256": "2A8A1E94CDB3DFD06FAA558DBEAA578FBB1A76E889C1F0B91F636A67A5E839B8",
+              "literal": "KEDUA Keputusan Menteri ini mulai berlaku pada tanggal ditetapkan",
+              "state": "LITERAL_REVIEW_REQUIRED"
+            }
+          ],
+          "original_retention": "DISPOSABLE_RUNNER_BYTES_NOT_ARCHIVED",
+          "rights": "NOT_ASSESSED",
+          "effective_date": null,
+          "applicable_planning_periods": null,
+          "production_admission": "DENIED"
+        }
       },
       {
         "id": "KMD-1317-2023",
@@ -115,7 +183,68 @@
         "effective_date": null,
         "applicable_planning_periods": null,
         "legal_version_selection": "NOT_PERFORMED",
-        "source_pdf_pin": null
+        "source_pdf_pin": null,
+        "source_acquisition": {
+          "schema": "PI_NOMENCLATURE_BYTE_OBSERVATION_V1",
+          "observed_on": "2026-12-13",
+          "run_id": 49087257762,
+          "job_id": 150995535754,
+          "state": "PDF_BYTES_OBSERVED_IDENTITY_HOLD",
+          "url": "https://bpkad.padang.go.id/storage/dokumen/dokumen-anggaran/MltSKhHDfDKHZM1sRiFfmYM8blhgVhV6bhNqDQhL.pdf",
+          "source_sha256": "428C06B5D483FB3AB183D95D6D083182B8CD3C819A0EA0BCDEAE08497B9DA674",
+          "bytes": 21095332,
+          "physical_pages": 3675,
+          "cover_identity": "NOT_ESTABLISHED",
+          "cover_page": null,
+          "observed_pages": [
+            {
+              "page": 1,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 2,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 3,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 4,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 5,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 6,
+              "text_sha256": "EF3D426F30ED9B22C77F0A377A3DC469D495FEF4FD53C68B7B049FA30B799FC6",
+              "nonempty": true
+            },
+            {
+              "page": 7,
+              "text_sha256": "31966F46F0EB6C722AFF4B50B688721883154FA59333E84A1F22C9E18BEEFF44",
+              "nonempty": true
+            },
+            {
+              "page": 8,
+              "text_sha256": "C5F38CB15D0C0F2A556BC62E0FDD1FF3B34A637AFC48142C1C1ED53C5474B9A4",
+              "nonempty": true
+            }
+          ],
+          "clause_candidates": [],
+          "original_retention": "DISPOSABLE_RUNNER_BYTES_NOT_ARCHIVED",
+          "rights": "NOT_ASSESSED",
+          "effective_date": null,
+          "applicable_planning_periods": null,
+          "production_admission": "DENIED"
+        }
       },
       {
         "id": "KMD-861-2026",

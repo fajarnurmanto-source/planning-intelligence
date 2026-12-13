@@ -151,20 +151,27 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame([112],$rows[3]['source_pdf_pin']['selected_pages']);
         self::assertSame(2748,$rows[3]['source_pdf_pin']['physical_pages']);
         self::assertFalse($inventory['national_master_verified']);
+        self::assertSame(8114,$rows[1]['source_acquisition']['physical_pages']);
+        self::assertSame('PDF_BYTES_OBSERVED_COVER_MATCH',$rows[1]['source_acquisition']['state']);
+        self::assertSame('PDF_BYTES_OBSERVED_IDENTITY_HOLD',$rows[4]['source_acquisition']['state']);
+        self::assertSame(3675,$rows[4]['source_acquisition']['physical_pages']);
+        self::assertNull($rows[4]['source_pdf_pin']);
         $review=$subject->reviewPlanningPeriod('2.11.11.2.01.0004',2027);
         self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$review['state']);
         self::assertNull($review['match']);
         self::assertSame(['observed_on'=>'2026-12-13','instrument_count'=>6,'pdf_pinned_count'=>1,
-            'latest_observed_number'=>'900.1-861','latest_observed_document_year'=>2026,'effective_version_selected'=>false],$review['official_version_discovery']);
+            'latest_observed_number'=>'900.1-861','latest_observed_document_year'=>2026,'observed_pdf_count'=>3,'native_heading_candidate_count'=>1,'effective_version_selected'=>false],$review['official_version_discovery']);
         $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
         $path=tempnam(sys_get_temp_dir(),'pi-version-');
         try{
-            foreach(['ordinal','effective','host','page'] as $mutation){
+            foreach(['ordinal','effective','host','page','clause-pin','cover'] as $mutation){
                 $bad=$data;$rows=&$bad['official_version_inventory']['instruments'];
                 if($mutation==='ordinal')$rows[4]['amendment_ordinal']=2;
                 if($mutation==='effective')$rows[5]['effective_date']='2026-05-07';
                 if($mutation==='host')$rows[5]['source_discovery'][0]['url']='https://example.com/unverified';
                 if($mutation==='page')$rows[3]['source_pdf_pin']['selected_pages']=[2749];
+                if($mutation==='clause-pin')$rows[1]['source_acquisition']['clause_candidates'][0]['text_sha256']=str_repeat('A',64);
+                if($mutation==='cover')$rows[4]['source_acquisition']['cover_page']=1;
                 unset($rows);file_put_contents($path,json_encode($bad,JSON_THROW_ON_ERROR));
                 try{(new AffairFirstNomenclature($path))->catalogue();self::fail('Invalid inventory accepted');}
                 catch(RuntimeException $e){self::assertStringStartsWith('NOMENCLATURE_VERSION_',$e->getMessage());}

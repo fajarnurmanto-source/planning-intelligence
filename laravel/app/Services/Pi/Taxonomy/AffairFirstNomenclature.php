@@ -122,6 +122,8 @@ final class AffairFirstNomenclature
             'official_version_discovery'=>['observed_on'=>$inventory['observed_on']??null,'instrument_count'=>count($versions),
                 'pdf_pinned_count'=>count(array_filter($versions,static fn($v)=>$v['source_pdf_pin']!==null)),
                 'latest_observed_number'=>$latest['number']??null,'latest_observed_document_year'=>$latest['document_year']??null,
+                'observed_pdf_count'=>count(array_filter($versions,static fn($v)=>$v['source_pdf_pin']!==null||isset($v['source_acquisition']))),
+                'native_heading_candidate_count'=>count(array_filter($versions,static fn($v)=>($v['source_acquisition']['state']??null)==='PDF_BYTES_OBSERVED_COVER_MATCH')),
                 'effective_version_selected'=>false],
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
             'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -498,7 +500,7 @@ final class AffairFirstNomenclature
             return is_array($p)&&($p['scheme']??null)==='https'&&!isset($p['user'],$p['pass'])&&!isset($p['port'])
                 &&!isset($p['user'])&&!isset($p['pass'])&&in_array($p['host']??'',[
                     'bapperida.kepulauanselayarkab.go.id','bappeda.bengkaliskab.go.id',
-                    'bpkad.sumbarprov.go.id','bapperida.purworejokab.go.id','rkpd.salatiga.go.id'
+                    'bpkad.sumbarprov.go.id','bapperida.purworejokab.go.id','rkpd.salatiga.go.id','bpkad.padang.go.id'
                 ],true);
         };
         foreach($v['instruments'] as $i=>$r){
@@ -537,7 +539,48 @@ final class AffairFirstNomenclature
                     $pages[$page]=true;
                 }
             }
+            if(isset($r['source_acquisition']))$this->assertSourceByteObservation($r['source_acquisition'],$v['observed_on'],$safe);
             $seen[$r['id']]=true;$priorYear=$r['document_year'];
+        }
+    }
+
+    /** Transport observation is not an archived master, legal effective date
+     * or accepted nomenclature code. Validate the bounded receipt separately. */
+    private function assertSourceByteObservation(array $a,string $cutoff,callable $safe):void
+    {
+        $hash=static fn($v)=>is_string($v)&&preg_match('/\A[A-F0-9]{64}\z/D',$v)===1;
+        if(($a['schema']??null)!=='PI_NOMENCLATURE_BYTE_OBSERVATION_V1'
+            ||!is_string($a['observed_on']??null)||!$this->validDate($a['observed_on'])||$a['observed_on']>$cutoff
+            ||!is_int($a['run_id']??null)||$a['run_id']<1||!is_int($a['job_id']??null)||$a['job_id']<1
+            ||!in_array($a['state']??null,['PDF_BYTES_OBSERVED_COVER_MATCH','PDF_BYTES_OBSERVED_IDENTITY_HOLD'],true)
+            ||!$safe($a['url']??null)||!$hash($a['source_sha256']??null)
+            ||!is_int($a['bytes']??null)||$a['bytes']<5||$a['bytes']>80*1024*1024
+            ||!is_int($a['physical_pages']??null)||$a['physical_pages']<1||$a['physical_pages']>10000
+            ||($a['original_retention']??null)!=='DISPOSABLE_RUNNER_BYTES_NOT_ARCHIVED'
+            ||($a['rights']??null)!=='NOT_ASSESSED'||($a['production_admission']??null)!=='DENIED'
+            ||!array_key_exists('effective_date',$a)||$a['effective_date']!==null
+            ||!array_key_exists('applicable_planning_periods',$a)||$a['applicable_planning_periods']!==null
+            ||!is_array($a['observed_pages']??null)||!array_is_list($a['observed_pages'])||count($a['observed_pages'])>8
+            ||!is_array($a['clause_candidates']??null)||!array_is_list($a['clause_candidates'])||count($a['clause_candidates'])>20)
+            throw new RuntimeException('NOMENCLATURE_SOURCE_OBSERVATION_HOLD');
+        $pages=[];
+        foreach($a['observed_pages'] as $p){
+            if(!is_int($p['page']??null)||$p['page']<1||$p['page']>min(8,$a['physical_pages'])||isset($pages[$p['page']])
+                ||!$hash($p['text_sha256']??null)||!is_bool($p['nonempty']??null))
+                throw new RuntimeException('NOMENCLATURE_SOURCE_PAGE_HOLD');
+            $pages[$p['page']]=$p;
+        }
+        if($a['state']==='PDF_BYTES_OBSERVED_COVER_MATCH'){
+            $p=$a['cover_page']??null;
+            if(!in_array($p,[1,2],true)||!($pages[$p]['nonempty']??false)||($a['cover_identity']??null)!=='LITERAL_HEADING_CANDIDATE')
+                throw new RuntimeException('NOMENCLATURE_SOURCE_COVER_HOLD');
+        }elseif(($a['cover_page']??null)!==null||($a['cover_identity']??null)!=='NOT_ESTABLISHED')
+            throw new RuntimeException('NOMENCLATURE_SOURCE_COVER_HOLD');
+        foreach($a['clause_candidates'] as $c){
+            if(!is_int($c['page']??null)||!isset($pages[$c['page']])||$c['text_sha256']!==$pages[$c['page']]['text_sha256']
+                ||!$pages[$c['page']]['nonempty']||!is_string($c['literal']??null)||mb_strlen($c['literal'])>280
+                ||($c['state']??null)!=='LITERAL_REVIEW_REQUIRED')
+                throw new RuntimeException('NOMENCLATURE_SOURCE_CLAUSE_HOLD');
         }
     }
 
