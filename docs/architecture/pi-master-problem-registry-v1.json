@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "4b329586758a07aeedaf5c82208ee8c2418e20ae",
+  "audit_head": "5bfbba41c90cbd70da3e28f9708469cf89cedb0e",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Owner original launcher preflight PASS, confirmed canonical LF/CRLF pair; exact integrated successor CI pending; protected activation and local runtime acceptance next.",
+  "active_priority": "Owner protected two-file launcher transaction PASS; exact integrated successor CI pending; original launcher startup and actual owner runtime/document acceptance next.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3006,6 +3006,44 @@
           "state": "IN_PROGRESS"
         },
         "next": "Exact integrated CI must pass before activation; apply existing guarded binder once, verify planned hashes, preserve existing launcher entries; controlled restart of verified PI-only processes, actual authenticated local document/worker/archive acceptance. No additional owner authorization, no provisioning or prior 24-file source deployment repeat."
+      },
+      "activation": {
+        "date": "2026-12-13",
+        "state": "OWNER_PROTECTED_LAUNCHER_ACTIVATION_PASS_RUNTIME_PENDING",
+        "evidence": "Owner terminal transaction receipt and independent SHA256 verification of all four launcher files",
+        "stage": "e6964048b9f6aafca27407adcb6a59f632b9a2f6",
+        "engine_root": "D:\\Research\\PlanningIntelligence\\PI_DOCUMENT_ENGINE_20261209_50266284b3e34e499c2b287110e80343",
+        "source_writes": 2,
+        "before": {
+          "BUKA-PI-HIDDEN.vbs": "9fc0bf471e184d51d074d41661a27d54df077ad783b8616ce05bee55946186f2",
+          "BUKA-PI-LARAVEL-HIDDEN.cmd": "4dabaac3f060185771fcc64e5bc92363bd34aef4af5a0cb52d8183b472cb93b1",
+          "BUKA-PI-LARAVEL.cmd": "5fa8292f071daa8b0a43ded7172b3b4efb5edfab34066016a43feeae8e0a7a56",
+          "PI-R74-RUNTIME.ps1": "8b97d42b84bfe759c63ba8ce707572516529b9fd614e3b2c4ac9faca5015c7f9"
+        },
+        "after": {
+          "PI-R74-RUNTIME.ps1": "170631697c0335e1efa5e75944bab9324e7a864c61a1a30577604310ac25ef6d",
+          "BUKA-PI-LARAVEL-HIDDEN.cmd": "3df74df69feb113541fdff6dbfa57ef2a24efc4dea85d0550aa6eeae26f09cbf"
+        },
+        "unchanged_entries": [
+          "BUKA-PI-HIDDEN.vbs",
+          "BUKA-PI-LARAVEL.cmd"
+        ],
+        "recovery": "D:\\Research\\PlanningIntelligence\\PI_UNIFIED_LAUNCHER_R74_20261111\\PI_ENGINE_LAUNCHER_RECOVERY_b0225c3dd9454040b59f1deba3ebe76d",
+        "all_four_hashes": "PASS",
+        "runtime_mutation": "NONE",
+        "port_8820": "NO_LISTENER_ROW_IN_OWNER_OUTPUT_RECHECK_BEFORE_START",
+        "exact_integrated": {
+          "run": 49050095757,
+          "job": 150876844066,
+          "state": "IN_PROGRESS_AT_OBSERVATION",
+          "install_model_metadata_and_laravel_preparation": "PASS",
+          "real_daemon": "IN_PROGRESS"
+        },
+        "owner_runtime": "NOT_STARTED_OR_VERIFIED_BY_RECEIPT",
+        "next": "After exact integrated CI succeeds, verify current port and PI-owned process identity; start original BUKA-PI-HIDDEN.vbs if no listener and no known PI process remains. Never terminate unrelated processes or reapply launcher. Verify loopback listener, qualification binding marker, asset hash, worker PID and setup-status needs_setup=false, document_worker_enabled=true, large_pdf_upload_limit_bytes=67108864. Existing archive configuration must be preserved; if disabled or incompatible report specific hold, no invented quota or .env mutation. Authenticated real-document intake/archive/replay remains required.",
+        "milestones_closed": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     }
   },
