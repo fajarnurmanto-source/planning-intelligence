@@ -459,6 +459,19 @@ def self_test(repo, head, owner_successor=False, consolidated=False):
         stop=lambda:None
         before,changes=plan(scope,entries,pins,root)
         require(bool(changes),"FIXTURE_EMPTY_PLAN")
+        if consolidated:
+            require(len(entries)==13 and len(changes)==11,"CONSOLIDATED_WRITE_COUNT_HOLD")
+            name=changes[0]
+            exact=before[name]
+            altered=exact+b"\n"
+            put(root,name,altered,exact)
+            try:
+                plan(scope,entries,pins,root)
+                raise AssertionError("CONSOLIDATED_DRIFT_ACCEPTED")
+            except ValueError as exc:
+                require(str(exc)=="CONSOLIDATED_EXACT_BASELINE_HOLD","WRONG_CONSOLIDATED_DRIFT_HOLD")
+            put(root,name,exact,altered)
+            require(snapshot()==original,"CONSOLIDATED_DRIFT_RESTORE_HOLD")
         if owner_successor:
             require(len(changes)==24,"OWNER_OBSERVED_WRITE_COUNT_HOLD")
             html="laravel/public/development-case-r85.html"
