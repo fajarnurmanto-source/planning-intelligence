@@ -97,7 +97,12 @@ document.addEventListener('DOMContentLoaded',()=>{
      const matching=review.checks.filter(c=>c.literal_state==='MATCH_PINNED_ROW_CELL').length;
      node('p',matching+' dari '+review.checks.length+' kandidat pada hasil ini cocok dengan sel literal tersimpan.',section);
      const codes=review.checks.filter(c=>c.code_state==='CODE_CONTEXT_REVIEW_REQUIRED').length;
-     if(codes)node('p','Kode subkegiatan tidak terbaca langsung pada baris untuk '+codes+' kandidat; konteks perlu diperiksa. Pagu tidak otomatis merupakan anggaran indikator tersebut.',section);
+     if(codes)node('p','Kode subkegiatan tidak terbaca langsung pada baris untuk '+codes+' kandidat; konteks perlu diperiksa.',section);
+     const reconstructed=review.checks.filter(c=>c.code_origin==='RECONSTRUCTED_CELL_ORIGIN_UNVERIFIED').length;
+     if(reconstructed)node('p',reconstructed+' kandidat memiliki kode dalam grid hasil rekonstruksi tanpa jangkar sel pada baris ini; periksa kemungkinan sel gabungan pada PDF asli.',section);
+     const uncertain=review.checks.filter(c=>c.indicator_origin==='ORIGIN_UNVERIFIED'||c.value_origin==='ORIGIN_UNVERIFIED').length;
+     if(uncertain)node('p',uncertain+' kandidat memiliki asal sel indikator atau nilai yang belum terverifikasi.',section);
+     node('p','Pagu tidak otomatis merupakan anggaran indikator tersebut.',section);
      const detail=node('details',null,section);node('summary','Lihat sel baris hasil ekstraksi',detail);
      const table=node('table',null,detail);table.className='pi-table';
      const head=node('tr',null,node('thead',null,table));node('th','Kolom',head);node('th','Nilai literal',head);

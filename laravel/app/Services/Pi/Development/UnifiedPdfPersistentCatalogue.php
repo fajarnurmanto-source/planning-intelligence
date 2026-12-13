@@ -87,6 +87,16 @@ final class UnifiedPdfPersistentCatalogue
             'basis'=>'PINNED_ENGINE_ROW_NOT_ORIGINAL_GEOMETRY','semantic_verification'=>'NOT_PERFORMED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
         if(strlen($text)>65536)return $base+['state'=>'ROW_SIZE_REVIEW_REQUIRED','cells'=>[],'checks'=>[]];
+        // The grid repeats merged values; only anchors starting on this row
+        // establish an engine-reported cell origin, never original PDF geometry.
+        $anchors=$fragment['metadata']['cell_anchors']??[];
+        $rowIndex=($fragment['metadata']['row']??0)-1;
+        $starts=[];
+        foreach($anchors as $anchor){
+            if(is_array($anchor)&&($anchor['r']??null)===$rowIndex&&is_int($anchor['c']??null)
+                &&$anchor['c']>=0&&$anchor['c']<count($cells)&&($anchor['text']??null)===$cells[$anchor['c']])
+                $starts[$anchor['c']]=true;
+        }
         $checks=[];
         foreach($rows as $r){
             $col=$r['column']??null;
@@ -97,6 +107,9 @@ final class UnifiedPdfPersistentCatalogue
                 'literal_state'=>$literal?'MATCH_PINNED_ROW_CELL':'CELL_LITERAL_REVIEW_REQUIRED',
                 'indicator_state'=>$label?'MATCH_PINNED_ROW_LABEL':'INDICATOR_REVIEW_REQUIRED',
                 'code_state'=>$code?'CODE_LITERAL_ON_ROW':'CODE_CONTEXT_REVIEW_REQUIRED',
+                'code_origin'=>$code?(isset($starts[0])?'ENGINE_ANCHOR_ON_ROW':'RECONSTRUCTED_CELL_ORIGIN_UNVERIFIED'):'CONTEXT_ONLY_ORIGIN_UNVERIFIED',
+                'indicator_origin'=>$label&&isset($starts[1])?'ENGINE_ANCHOR_ON_ROW':'ORIGIN_UNVERIFIED',
+                'value_origin'=>$literal&&isset($starts[$col-1])?'ENGINE_ANCHOR_ON_ROW':'ORIGIN_UNVERIFIED',
                 'budget_attribution'=>'NOT_VERIFIED','semantic_relation'=>'NOT_VERIFIED'];
         }
         return $base+['state'=>'LITERAL_ROW_REVIEW_ONLY','cells'=>$cells,'checks'=>$checks];

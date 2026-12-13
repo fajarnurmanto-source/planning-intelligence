@@ -298,6 +298,20 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             }
             $this->getJson($workspace.'planning&offset=3&snapshot_sha256='.$first['snapshot_sha256'])->assertOk()
                 ->assertJsonPath('data.targets_and_pagu.0',$domain['planning'][3])->assertJsonPath('pagination.targets_and_pagu.next_offset',null);
+            // Explicit code on the first row versus inherited cross-page context.
+            foreach([0=>'ENGINE_ANCHOR_ON_ROW',2=>'CONTEXT_ONLY_ORIGIN_UNVERIFIED'] as $i=>$origin){
+                $loc=$domain['planning'][$i]['locator'];
+                $review=$this->getJson($workspace.'planning&planning_locator='.rawurlencode($loc))->assertOk()
+                    ->assertJsonPath('source_row_review.semantic_verification','NOT_PERFORMED')
+                    ->assertJsonPath('source_row_review.numeric_admission',0)->json('source_row_review');
+                self::assertCount(2,$review['checks']);
+                foreach($review['checks'] as $check){
+                    self::assertSame($origin,$check['code_origin']);
+                    self::assertSame('ENGINE_ANCHOR_ON_ROW',$check['indicator_origin']);
+                    self::assertSame('ENGINE_ANCHOR_ON_ROW',$check['value_origin']);
+                    self::assertSame('NOT_VERIFIED',$check['budget_attribution']);
+                }
+            }
             $this->getJson($workspace.'superior&snapshot_sha256='.str_repeat('0',64))->assertStatus(409);
             $this->getJson($workspace.'superior&bundle='.str_repeat('A',64))->assertUnprocessable();
 
@@ -310,6 +324,45 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             $this->getJson($url)->assertForbidden();
             $this->getJson($workspace.'superior')->assertForbidden();
 
+        }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
+    }
+
+    public function test_planning_row_review_distinguishes_repeated_merged_code_from_anchor():void
+    {
+        [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;
+        $prior=getenv('PI_UNIFIED_ADAPTIVE_BATCH');$flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_UNIFIED_ADAPTIVE_BATCH=true');putenv('PI_PERSISTENT_CATALOGUE=true');
+            $reserve=static function(int $bytes):void{};
+            $state=$job->start($root,$source,'QA-MERGED-CODE-ORIGIN',$sha,9,$reserve);
+            $id=$state['job_id'];$dir=$root.'/.pdf-job-'.$id;
+            $rows=[['Kode','Indikator','2027','2027'],['','','Target','Pagu'],
+                ['2.11.11.2.01.0004','Pertama (Dokumen)','1','1000'],['','Kedua (Dokumen)','2','2000']];
+            $cells=[];
+            foreach($rows as $r=>$row)foreach($row as $c=>$value){
+                if($r===3&&$c===0)continue;
+                $cells[]=['r'=>$r,'c'=>$c,'rs'=>$r===2&&$c===0?2:1,'cs'=>1,'text'=>$value];
+            }
+            file_put_contents($dir.'/batch-1.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                'source_sha256'=>$sha,'physical_pages'=>9,'selected_pages'=>[1],
+                'pages'=>[['page'=>1,'engine'=>'mineru','blocks'=>[['kind'=>'table','bbox'=>[0,0,1,1],
+                    'coordinate_space'=>'NORMALIZED_PAGE','continues_prev'=>false,'cells'=>$cells]]]],
+                'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            $job->advancePersistentCatalogue($root,$id,$reserve);
+            config(['pi.document_evidence.enabled'=>true]);
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
+            $url='/api/document-evidence/workspace?workspace=planning&job='.$id.'&planning_locator=';
+            foreach([3=>'ENGINE_ANCHOR_ON_ROW',4=>'RECONSTRUCTED_CELL_ORIGIN_UNVERIFIED'] as $row=>$origin){
+                $response=$this->getJson($url.rawurlencode('pdf#page=1/block=1/row='.$row))->assertOk()
+                    ->assertJsonPath('source_row_review.semantic_verification','NOT_PERFORMED')->json('source_row_review');
+                self::assertCount(2,$response['checks']);
+                foreach($response['checks'] as $check){
+                    self::assertSame('CODE_LITERAL_ON_ROW',$check['code_state']);
+                    self::assertSame($origin,$check['code_origin']);
+                    self::assertSame('NOT_VERIFIED',$check['semantic_relation']);
+                    self::assertSame('NOT_VERIFIED',$check['budget_attribution']);
+                }
+            }
         }finally{$prior===false?putenv('PI_UNIFIED_ADAPTIVE_BATCH'):putenv('PI_UNIFIED_ADAPTIVE_BATCH='.$prior);$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
     }
 
