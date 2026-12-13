@@ -24,7 +24,8 @@ final class UnifiedWorkspaceEvidence
             'planning_indicator'=>['sometimes','string','min:1','max:120'],
             'planning_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D'],
             'compare_archive'=>['required_with:compare_column','regex:/\A[A-F0-9]{64}\z/D'],
-            'compare_column'=>['required_with:compare_archive','integer','min:1','max:200']]);
+            'compare_column'=>['required_with:compare_archive','integer','min:1','max:200'],
+            'compare_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D']]);
         abort_unless(config('pi.document_evidence.enabled',false)===true,503);
         abort_unless(in_array($request->user()->role,['analyst','institution_admin'],true),403);
         if(!$independent&&!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
@@ -53,6 +54,7 @@ final class UnifiedWorkspaceEvidence
         if(isset($v['compare_archive'])&&!($independent&&in_array('planning',$domains,true)
             &&array_keys($filter)===['locator']&&(int)($v['offset']??0)===0&&$v['compare_archive']!==$v['archive']))
             throw \Illuminate\Validation\ValidationException::withMessages(['compare_archive'=>'Pilih arsip pembanding yang berbeda dan satu baris target arsip sumber.']);
+        abort_if(isset($v['compare_locator'])&&!isset($v['compare_archive']),422);
         $data=[];$pagination=[];$rowReview=null;$splitReview=null;$focusComplete=false;$offset=(int)($v['offset']??0);$limit=(int)($v['limit']??50);
         foreach($domains as $key=>$domain){
             $r=$index->domainCandidates($root,$job,$snapshot,$domain,$offset,$limit,$domain==='planning'?$filter:[]);
@@ -129,6 +131,34 @@ final class UnifiedWorkspaceEvidence
         $normalize=static fn(string $v):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??''));
         $matches=array_values(array_filter($candidates['records'],static fn($r)=>
             $normalize($r['indicator'])===$normalize($a['indicator'])&&$r['unit']===$a['literal_indicator_unit']));
+        // Explicit two-row review only. Never silently substitute an unindexed
+        // row for a legacy search result or assert document-wide uniqueness.
+        if(isset($v['compare_locator'])){
+            $focus=$index->domainCandidates($otherRoot,$otherJob,$otherSnapshot,'planning',0,50,['locator'=>$v['compare_locator']]);
+            if($focus===null||$focus['snapshot_sha256']!==$otherCoverage['snapshot_sha256'])
+                throw new RuntimeException('PI_COMPARE_ARCHIVE_INDEX_HOLD');
+            $split=$focus['split_target_review']??null;
+            $result['scope']='EXPLICIT_TWO_ARCHIVE_TWO_ROW_LITERAL_REVIEW';
+            $result['state']='ABSTAIN_COMPARISON_COMPONENTS_HELD';
+            if($matches||$focus['match_count']!==0||($split['state']??null)!=='SPLIT_CODE_TARGET_COMPONENT_REVIEW_REQUIRED'
+                ||!($split['value']['value_anchor']??false)||!($split['value']['indicator_anchor']??false)
+                ||count($split['code']['references']??[])!==5)return $result;
+            $label=trim(preg_replace('/\s*\([^()]+\)\s*$/u','',$a['indicator'])??'');
+            if($split['code']['literal']!==$a['code']||$split['header']['year']!==$year
+                ||$split['header']['role']!=='TARGET'||$split['value']['unit']!==$a['literal_indicator_unit']
+                ||$normalize($split['value']['indicator']['literal'])!==$normalize($label)){
+                $result['state']='ABSTAIN_EXPLICIT_ROW_LITERAL_MISMATCH';return $result;
+            }
+            $result['comparison']=['document_id'=>$otherSnapshot['document_id'],'source_sha256'=>$otherSnapshot['source_sha256'],
+                'code'=>$split['code']['literal'],'indicator'=>$split['value']['indicator']['literal'],
+                'unit'=>$split['value']['unit'],'year'=>$year,'raw'=>$split['value']['raw'],
+                'value_reference'=>$split['value'],'code_reference'=>$split['code']['references'],
+                'indicator_reference'=>$split['value']['indicator'],'unit_reference'=>$split['value'],
+                'year_reference'=>$split['header'],'role_reference'=>$split['header']];
+            $result['state']=$a['raw']===$split['value']['raw']?'SAME_LITERAL_TARGET_REVIEW_REQUIRED':'DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED';
+            $jobs->independentReceipt($root,$v['compare_archive']);
+            return $result;
+        }
         if(count($matches)!==1){
             $result['state']=$matches?'ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES':'ABSTAIN_NO_EXACT_LITERAL_CANDIDATE';
             return $result;
