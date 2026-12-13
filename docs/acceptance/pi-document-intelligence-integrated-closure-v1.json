@@ -3,11 +3,11 @@
   "date": "2026-12-09",
   "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
-  "state": "ACTUAL_OWNER_SOURCE_APPLIED_AND_HTTP_RESTART_PASS; ENGINE_ACTIVATION_AND_MATERIAL_REVIEW_OPEN",
+  "state": "REPRESENTATIVE_OWNER_ACCEPTANCE_PASS_M02_M05_CLOSED_M03_M04_PARTIAL",
   "groups": [
     {
       "id": "M02",
-      "state": "PARTIAL",
+      "state": "CLOSED",
       "verified": [
         "Native PDF, selected official scanned-page OCR, synthetic same-page hybrid and rotated raster",
         "Official supported Office and HTML samples; CSV/TSV JSON/XML source parsers and controls",
@@ -26,11 +26,11 @@
         "Exact renderer closure restoration run47633524740 job146031274944 PASS:54 locked packages,327/327 installed native path/hash/size tuples identical, no new solve, selected p83 6/6 matched again. Durable lock extracted from exact verified original artifact and committed.",
         "Durable repository closure restore without prior artifact, 54 packages,327/327 native file matches, no solver rerun, selected real OCR6/6 PASS run47635482573 job146037522654.",
         "Real approved ClamAV scan renewal47646665980 on retained Yogyakarta original preserved qualification ID and original observed timestamp; recent scan reuse does not invoke native/OCR extraction. Scope actual native prefix/windows, not full PDF visual reading.",
-        "Actual adaptive sequential original Renstra DLH124/124 pages completed across eight retained sessions, run48055690643,21 checkpoints; full native text and RGB raster benchmark actual official Perda1586 pages separate lexical/render scope."
+        "Actual adaptive sequential original Renstra DLH124/124 pages completed across eight retained sessions, run48055690643,21 checkpoints; full native text and RGB raster benchmark actual official Perda1586 pages separate lexical/render scope.",
+        "Actual owner protected 11-file cutover, zero remaining source writes, isolated engine binding, full retained 124-page archive, eight-stage post-deployment acceptance PASS: qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json"
       ],
-      "blockers": [
-        "Representative actual local dependency restore and CLI binding PASS; actual deployed reading workflow acceptance OPEN. Unsupported readings remain explicit HOLD. Optional external scanner and security-service administration are not ordinary local processing prerequisites."
-      ]
+      "blockers": [],
+      "closure_basis": "Previously qualified representative format corpus and actual owner authenticated full document reading, preserved engine and post-cutover access; PI-LOCAL-001 optional enterprise requirements excluded. Unsupported scopes remain explicit HOLD; no universal accuracy claim."
     },
     {
       "id": "M03",
@@ -47,11 +47,11 @@
         "Actual integrated source page101 reconstructs 12 rows/15 columns/143 physical cells, 277 mapped+6 held=283; same existing grid engine, no hardcoded gold boxes.",
         "Existing OpenCV partition recovers observed closed subframes connected to footer decoration, retains outside pixels/evidence and blocks cross-page propagation of partial frames. Five authored geometry controls PASS; actual page100 thirteen columns/page102 six columns.",
         "Supported actual SIPD cross-page layout: 54 cross-page anchors and108 positional slots, full selected denominator346 across173 anchors, run47621657144. Variable-layout generalization remains held.",
-        "Actual full sequential Renstra run48055690643:78 tables, one p112 ENGINE_EXCESS_EMPTY_COLUMNS hold,40 literal cells retained; no table replacement or structural accuracy certification."
+        "Actual full sequential Renstra run48055690643:78 tables, one p112 ENGINE_EXCESS_EMPTY_COLUMNS hold,40 literal cells retained; no table replacement or structural accuracy certification.",
+        "Actual owner protected 11-file cutover, zero remaining source writes, isolated engine binding, full retained 124-page archive, eight-stage post-deployment acceptance PASS: qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json"
       ],
       "blockers": [
-        "Gunungkidul p81 6/8 unresolved and Kukar pp12–14 grid HOLD remain unsupported scopes, not accepted data. Representative p83 6/6 and other complex table positives retained; determine material capability gap under PI-DD-001 §4.6.9, not exhaustive per-page repair.",
-        "Representative real complex Office/HTML/scan scope verified; broader unsupported table scenarios not certified."
+        "Owner native-grid candidate endpoint PASS and full logical grid coverage. Reconcile existing T01–T25 mandatory capability coverage against representative actual positives/negative controls; retain unsupported layout and semantic holds. No exhaustive per-page repair required."
       ]
     },
     {
@@ -74,16 +74,16 @@
         "Actual DLH selected literal targets15/15 on p100 and15/15 on p101; V2 explicitly bound Ton unit profile preserves historical V1 replay; p102 semantic relations empty. Positive cross-page reference remains NOT_ESTABLISHED.",
         "Independent actual cross-page selected visual reference: four pagu contexts and two target contexts PASS, run47621657144. Scope limited; other relations not certified.",
         "Actual full sequential Renstra124:580 planning candidates, selected p101 target/pagu30/30 exact; domain evidence IDs and locators match retained catalogue. p112 held values excluded; no general semantic accuracy or numeric admission.",
-        "Selected-page persistent storage contract actual four domains: 84 candidates, including nomenclature7/7 on original2748-page PDF selected112 run48061081896; production sparse job integration and independent semantics open."
+        "Selected-page persistent storage contract actual four domains: 84 candidates, including nomenclature7/7 on original2748-page PDF selected112 run48061081896; production sparse job integration and independent semantics open.",
+        "Actual owner protected 11-file cutover, zero remaining source writes, isolated engine binding, full retained 124-page archive, eight-stage post-deployment acceptance PASS: qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json"
       ],
       "blockers": [
-        "Representative actual cross-document positive endpoint proof PASS. Protected owner runtime integration/acceptance remains OPEN; broader semantic accuracy not certified.",
-        "No general calibrated semantic accuracy or certified numeric/legal claims."
+        "Owner source-row literal review and scoped planning filter PASS. Verify actual owner cross-document relation review on deployed scope and reconcile mandatory semantic capability evidence; no general numeric/legal certification or exhaustive accuracy prerequisite."
       ]
     },
     {
       "id": "M05",
-      "state": "PARTIAL",
+      "state": "CLOSED",
       "verified": [
         "Source hashes, stable locators, exact denominator and baseline reconciliation, source admission denied",
         "Independent selected Renja visual and Office XML consistency; structured relation exact tuple benchmark",
@@ -107,11 +107,11 @@
         "Real retained persistent workspace actual browser run48057360940 PASS all six projections, job navigation, next/previous pagination, mobile and p112 held warning; owner deployment remains open.",
         "Autonomous completed-job derived SQLite maintenance actual retained Renstra124 archive run48058657405 PASS, exact repair0.263s and48 retained files unchanged, archive replay/search parity; hosted Linux/Windows regression48058923092 PASS. Owner native-first/persistent runtime acceptance and larger semantic publication remain open.",
         "Actual selected-page persistent storage parity for planning30, fiscal19, amendment22, performance6 and orphan candidate rejection run48060496185 PASS; original physical page scope preserved. Not full-prefix worker acceptance for selected pages. Nomenclature targeted qualification pending.",
-        "Complete-scope segmented publication candidate replay actual retained Renstra124 run48062298333, controlled 30000 fragments/46.66MB stream on Linux/Windows run48062248183. Compact manifest pins existing job files; final bundle publication and independent restore remain open."
+        "Complete-scope segmented publication candidate replay actual retained Renstra124 run48062298333, controlled 30000 fragments/46.66MB stream on Linux/Windows run48062248183. Compact manifest pins existing job files; final bundle publication and independent restore remain open.",
+        "Actual owner protected 11-file cutover, zero remaining source writes, isolated engine binding, full retained 124-page archive, eight-stage post-deployment acceptance PASS: qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json"
       ],
-      "blockers": [
-        "Actual local source cutover and owner functional acceptance of archive/replay/hash and preservation of existing data OPEN. Optional Restic/escrow/independent media/enterprise ACL and scanning policy are not local product gates. Existing selected HTML archive roundtrip remains hosted PASS."
-      ]
+      "blockers": [],
+      "closure_basis": "Previously qualified independent controls and actual owner exact persisted/derived replay plus client download hash parity, protected cutover and retained archive. Optional enterprise recovery infrastructure non-blocking. No general semantic or numeric certification."
     }
   ],
   "qualification_policy": {
@@ -220,11 +220,11 @@
     "production_admission": "DENIED"
   },
   "gate": {
-    "source_qualification": "REPRESENTATIVE_HOSTED_QUALIFIED; LOCAL_FUNCTIONAL_ACCEPTANCE_OPEN",
+    "source_qualification": "REPRESENTATIVE_HOSTED_AND_LOCAL_ACCEPTANCE_PASS_SCOPED",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
-    "owner_deployment": "ACTUAL_24_SOURCE_SUCCESSOR_APPLIED_HTTP_RESTART_PASS",
-    "owner_operational": "OWNER_HTTP_RESTART_PASS; ENGINE_PROVISION_AUTHORIZED_SOURCE_PREPARED; LOCAL_EXECUTION_PENDING",
+    "owner_deployment": "ACTUAL_CONSOLIDATED_11_FILE_CUTOVER_PASS_ZERO_REMAINING",
+    "owner_operational": "ACTUAL_OWNER_8_OF_8_REPRESENTATIVE_POST_DEPLOYMENT_PASS",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -245,7 +245,7 @@
     "owner_package_staging": "PASS_49_FILE_SOURCE_28265661_HOSTED_BOTH_OS",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
-    "representative_scope_review": "P83_COMPLEX_RASTER_POSITIVE_AND_P81_KUKAR_NEGATIVE_HOLDS_RETAINED_OWNER_ACCEPTANCE_OPEN",
+    "representative_scope_review": "OWNER_NATIVE_GRID_CANDIDATE_PASS_RETAIN_STRUCTURE_HOLD_AND_RECONCILE_T01_T25",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
     "owner_visual_dependency_security": "WINDOWS_26_12_FUNCTIONAL_EXACT_AND_DURABLE_RESTORE_PASS; OWNER_SECURITY_AND_EFFECTIVE_BINDING_OPEN",
     "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR",
@@ -261,12 +261,12 @@
     "segmented_archive_lifecycle": "HOSTED_ACTUAL_HTTP_BROWSER_BACKUP_RESTORE_AND_CONTROLLED_LARGE_INTAKE_PASS",
     "sparse_selected_archive": "PASS_ACTUAL_RETAINED_TWO_PAGES_AND_ACTUAL_HTTP_SCOPE_TRANSPORT; NO_FRESH_INFERENCE_CLAIM",
     "material_table_112": "INDEPENDENT_RULE_REVIEW_COMPLETE_101_CELLS_REVIEW_REQUIRED_NO_REPLACEMENT",
-    "owner_successor_package": "ACTUAL_SOURCE_CUTOVER_AND_HTTP_ASSET_PARITY_PASS; ENGINE_ACTIVATION_AND_AUTHENTICATED_FUNCTIONAL_ACCEPTANCE_OPEN"
+    "owner_successor_package": "ACTUAL_OWNER_SOURCE_CUTOVER_ENGINE_BINDING_AUTHENTICATED_WORKSPACE_REPLAY_DOWNLOAD_PASS"
   },
   "next_critical_path": [
-    "Run hosted guard self-test; provision only a new isolated local directory with SHA256-verified Python3.11.18 Windows x64 release and observed dependency versions, pip check and imports. No private inference, no old environment or launcher mutation.",
-    "Qualify actual public-document model inference/cache and local configuration; bind isolated interpreter and existing launcher after exact hash backup and guarded activation. Verify effective 64MiB intake and authenticated actual worker/archive.",
-    "Retain material page112 HOLD and no commercial/production/numeric admission. No paid API or subscription."
+    "Reconcile mandatory T01–T25 structural capability coverage using existing receipts; implement only material missing capabilities, not repeated page112 repair.",
+    "Verify actual deployed cross-document semantic review capability, preserve scope and legal/numeric gates; use existing retained documents where available.",
+    "Continue independent M06–M08; consolidate later source-only changes and launcher reproducibility into next qualified package."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -10166,6 +10166,28 @@
       "frozen_package_trace_included": false,
       "closure_credit": "NONE_PENDING_OWNER_ACCEPTANCE",
       "next": "Representative capability established; defer exhaustive individual-page correction. Continue M06/M07 independently."
+    },
+    "owner_post_deployment_20261213": {
+      "state": "REPRESENTATIVE_OWNER_POST_DEPLOYMENT_ACCEPTANCE_PASS",
+      "receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
+      "receipt_commit": "02c2322108d5ff0fc0bba12677cc5a9de9b0d19f",
+      "deployed_head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+      "owner_launcher_sha256": "98F8E20B5E146ADABF7FF483D353238324D29850CD993DF6DE5EAA3DF1255D53",
+      "checks_passed": 8,
+      "checks_total": 8,
+      "pages": 124,
+      "planning_candidates": 580,
+      "fragments": 2062,
+      "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+      "source_download_match": true,
+      "catalogue_download_match": true,
+      "native_grid": "OWNER_PASS_22x50_1041_CANDIDATE_CELLS",
+      "six_workspace_access": "PASS",
+      "held_page": 112,
+      "semantic_verification": "NOT_PERFORMED",
+      "native_trace_successor_deployed": false,
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   }
 }
