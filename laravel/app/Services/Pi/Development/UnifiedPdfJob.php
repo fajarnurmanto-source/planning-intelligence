@@ -840,6 +840,48 @@ final class UnifiedPdfJob
             foreach($next['blocks'] as &$b)if($b['kind']==='table')$b['continues_prev']=false;
             unset($b);
             $advisories[]='BATCH_BOUNDARY_CONTINUITY_NOT_CONFIRMED';
+            return $next;
+        }
+        // Same retained overlap establishes observation parity, not identity
+        // of the next table. A new explicit year/role header may contradict an
+        // engine continuation even when physical column counts agree.
+        // Only handle unambiguous, bounded explicit single-column anchors;
+        // missing or complex headers retain existing candidate behavior.
+        $profile=static function(array $table):array{
+            $years=[];$roles=[];
+            foreach($table['cells']??[] as $c){
+                if(!is_int($c['r']??null)||$c['r']<0||$c['r']>=5
+                    ||!is_int($c['c']??null)||$c['c']<0||$c['c']>=200
+                    ||($c['cs']??null)!==1||!is_string($c['text']??null))continue;
+                $raw=trim($c['text']);$col=$c['c'];
+                if(preg_match('/^20\d{2}$/D',$raw))$years[$col][$raw]=true;
+                $role=strtoupper($raw);
+                if(in_array($role,['TARGET','PAGU'],true))$roles[$col][$role]=true;
+            }
+            $result=[];
+            foreach($roles as $col=>$rs)
+                if(count($rs)===1&&count($years[$col]??[])===1)
+                    $result[$col]=[array_key_first($years[$col]),array_key_first($rs)];
+            ksort($result,SORT_NUMERIC);
+            return count($result)>=2?$result:[];
+        };
+        $prior=array_values(array_filter($retained['blocks'],static fn($b)=>$b['kind']==='table'));
+        if($prior){
+            $previous=$profile($prior[count($prior)-1]);
+            foreach($next['blocks'] as &$b){
+                if($b['kind']!=='table')continue;
+                if(($b['continues_prev']??false)&&$previous){
+                    $current=$profile($b);
+                    if($current&&array_keys($current)===array_keys($previous)&&$current!==$previous){
+                        $b['continues_prev']=false;
+                        $advisories[]='BATCH_BOUNDARY_EXPLICIT_HEADER_CONFLICT';
+                    }
+                }
+                // Only the first table on the incoming page can continue
+                // the last table of the previous physical page.
+                break;
+            }
+            unset($b);
         }
         return $next;
     }
