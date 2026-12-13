@@ -1,0 +1,17 @@
+{
+  "schema": "PI_OWNER_NATIVE_GRID_LAUNCHER_BINDING_OBSERVATION_V1",
+  "observed_on": "2026-12-13",
+  "source": "OWNER_SUPPLIED_POWERSHELL_OUTPUT",
+  "deployed_head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+  "state": "PI_NATIVE_GRID_LAUNCHER_BINDING_PASS",
+  "pymupdf_version": "1.26.7",
+  "launcher_syntax": "PASS",
+  "launcher_sha256": "98F8E20B5E146ADABF7FF483D353238324D29850CD993DF6DE5EAA3DF1255D53",
+  "previous_launcher_sha256": "170631697C0335E1EFA5E75944BAB9324E7A864C61A1A30577604310AC25EF6D",
+  "backup_verified": true,
+  "recovery_path": "D:\\Research\\PlanningIntelligence\\PI_UNIFIED_LAUNCHER_R74_20261111\\PI_GRID_BINDING_RECOVERY_19469215f6ca4525b23361b9f001d158",
+  "runtime_restart_required": true,
+  "runtime_acceptance": "PENDING",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
