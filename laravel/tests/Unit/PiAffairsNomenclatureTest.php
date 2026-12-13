@@ -151,6 +151,8 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame([112],$rows[3]['source_pdf_pin']['selected_pages']);
         self::assertSame(2748,$rows[3]['source_pdf_pin']['physical_pages']);
         self::assertFalse($inventory['national_master_verified']);
+        self::assertSame(2300,$rows[0]['source_acquisition']['physical_pages']);
+        self::assertSame('PDF_BYTES_OBSERVED_COVER_MATCH',$rows[0]['source_acquisition']['state']);
         self::assertSame(8114,$rows[1]['source_acquisition']['physical_pages']);
         self::assertSame('PDF_BYTES_OBSERVED_COVER_MATCH',$rows[1]['source_acquisition']['state']);
         self::assertSame('PDF_BYTES_OBSERVED_IDENTITY_HOLD',$rows[4]['source_acquisition']['state']);
@@ -160,7 +162,7 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$review['state']);
         self::assertNull($review['match']);
         self::assertSame(['observed_on'=>'2026-12-13','instrument_count'=>6,'pdf_pinned_count'=>1,
-            'latest_observed_number'=>'900.1-861','latest_observed_document_year'=>2026,'observed_pdf_count'=>3,'native_heading_candidate_count'=>1,'effective_version_selected'=>false],$review['official_version_discovery']);
+            'latest_observed_number'=>'900.1-861','latest_observed_document_year'=>2026,'observed_pdf_count'=>4,'native_heading_candidate_count'=>2,'effective_version_selected'=>false],$review['official_version_discovery']);
         $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
         $path=tempnam(sys_get_temp_dir(),'pi-version-');
         try{
@@ -177,6 +179,33 @@ final class PiAffairsNomenclatureTest extends TestCase
                 catch(RuntimeException $e){self::assertStringStartsWith('NOMENCLATURE_VERSION_',$e->getMessage());}
             }
         }finally{unlink($path);}
+    }
+
+    public function test_nomenclature_transport_observations_match_retained_actual_runner_receipts():void
+    {
+        $base=dirname(__DIR__,3).'/qualification/nomenclature-version-discovery-20261213/';
+        $records=[];
+        foreach(['first-observed-receipts.json','followup-observed-receipts.json'] as $file){
+            $report=json_decode(file_get_contents($base.$file),true,128,JSON_THROW_ON_ERROR);
+            foreach($report['receipts'] as $r)$records[$r['job_id']]=[$report['run_id'],$r];
+        }
+        $rows=$this->subject()->catalogue()['official_version_inventory']['instruments'];
+        $observed=0;
+        foreach($rows as $row){
+            if(!isset($row['source_acquisition']))continue;
+            $a=$row['source_acquisition'];[$run,$r]=$records[$a['job_id']];
+            self::assertSame($run,$a['run_id']);
+            self::assertSame($row['id'],$r['instrument_id']??$r['id']);
+            foreach(['state','url','source_sha256','bytes','physical_pages','cover_identity','observed_pages','clause_candidates'] as $key)
+                self::assertSame($r[$key],$a[$key]);
+            self::assertSame($r['cover_page']??null,$a['cover_page']);
+            self::assertNull($a['effective_date']);self::assertNull($a['applicable_planning_periods']);
+            self::assertSame('DISPOSABLE_RUNNER_BYTES_NOT_ARCHIVED',$a['original_retention']);
+            $observed++;
+        }
+        self::assertSame(3,$observed);
+        self::assertSame('SOURCE_FORMAT_HOLD',$records[150997166868][1]['state']);
+        self::assertNull($records[150997166868][1]['source_sha256']);
     }
 
     public function test_incremental_batch_reports_collisions_without_writing(): void

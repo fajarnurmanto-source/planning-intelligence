@@ -500,7 +500,7 @@ final class AffairFirstNomenclature
             return is_array($p)&&($p['scheme']??null)==='https'&&!isset($p['user'],$p['pass'])&&!isset($p['port'])
                 &&!isset($p['user'])&&!isset($p['pass'])&&in_array($p['host']??'',[
                     'bapperida.kepulauanselayarkab.go.id','bappeda.bengkaliskab.go.id',
-                    'bpkad.sumbarprov.go.id','bapperida.purworejokab.go.id','rkpd.salatiga.go.id','bpkad.padang.go.id'
+                    'bpkad.sumbarprov.go.id','bapperida.purworejokab.go.id','rkpd.salatiga.go.id','bpkad.padang.go.id','bapperida.jambikota.go.id'
                 ],true);
         };
         foreach($v['instruments'] as $i=>$r){

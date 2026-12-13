@@ -1,0 +1,115 @@
+{
+  "schema": "PI_NOMENCLATURE_SOURCE_QUALIFICATION_RECEIPTS_V1",
+  "source_commit": "0d7ab7f66802c8377435d69dbfdf3d4e4d1d192b",
+  "run_id": 49087776197,
+  "observed_on": "2026-12-13",
+  "overall": "FAILURE_WITH_PARTIAL_SOURCE_OBSERVATIONS",
+  "receipts": [
+    {
+      "job_id": 150997166559,
+      "id": "PMD-90-2019-ALT",
+      "instrument_id": "PMD-90-2019",
+      "url": "https://bapperida.jambikota.go.id/file/download/permendagri_no.90_tahun_2019_1686530712.pdf",
+      "metadata_url": "https://bapperida.jambikota.go.id/dokumen/folder/permen",
+      "state": "PDF_BYTES_OBSERVED_COVER_MATCH",
+      "source_sha256": "3BD3B8D11E96ED566A665C46872C2E9F844321893D7455BCE0F97F2F43412FC1",
+      "cover_identity": "LITERAL_HEADING_CANDIDATE",
+      "effective_date": null,
+      "applicable_planning_periods": null,
+      "legal_applicability": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "clause_candidates": [
+        {
+          "page": 5,
+          "text_sha256": "4655C706DD2D9BA2260672A88523625441FB67AAF421578BDD13B0C6D361D3C2",
+          "literal": "laporan operasional tahun anggaran 2021, Pemerintah Daerah",
+          "state": "LITERAL_REVIEW_REQUIRED"
+        },
+        {
+          "page": 6,
+          "text_sha256": "FD49749FB8ED6A695E0E14A149DA8D22335E4BD4AB4752D69DFDA1E0BB35A9A9",
+          "literal": "ditetapkan sebelum Peraturan Menteri in: mulai berlaku tetap",
+          "state": "LITERAL_REVIEW_REQUIRED"
+        },
+        {
+          "page": 7,
+          "text_sha256": "C97CE22150BE3CCB5614445006CDBF604CC435D5C32090835AE96A2DBCA93A02",
+          "literal": "Pada saat Peraturan Menteri ini mulai berlaku, Lampi:an III",
+          "state": "LITERAL_REVIEW_REQUIRED"
+        },
+        {
+          "page": 7,
+          "text_sha256": "C97CE22150BE3CCB5614445006CDBF604CC435D5C32090835AE96A2DBCA93A02",
+          "literal": "Peraturan Menteri ini mulai berlaku pada tanggal 1 Januari",
+          "state": "LITERAL_REVIEW_REQUIRED"
+        }
+      ],
+      "curl_exit": 0,
+      "http": "200",
+      "bytes": 21028378,
+      "physical_pages": 2300,
+      "observed_pages": [
+        {
+          "page": 1,
+          "text_sha256": "DB4986751EEAE1BBF10C948285D10C6913401FFE076A62E16FC3624451971028",
+          "nonempty": true
+        },
+        {
+          "page": 2,
+          "text_sha256": "7D6AA510D9993FB5DD960266235CFE9897EFA7C19762D5876A828C5A23AE6DB3",
+          "nonempty": true
+        },
+        {
+          "page": 3,
+          "text_sha256": "56ED22F5CAF76A4B22A1D25B96FA611BC81D38828CD2CE3DA141B77488AD0769",
+          "nonempty": true
+        },
+        {
+          "page": 4,
+          "text_sha256": "F2D3F70A5349547346791BDCE3DB95F8C0E5572F4B2723EF27BE5AACC5D7B6ED",
+          "nonempty": true
+        },
+        {
+          "page": 5,
+          "text_sha256": "4655C706DD2D9BA2260672A88523625441FB67AAF421578BDD13B0C6D361D3C2",
+          "nonempty": true
+        },
+        {
+          "page": 6,
+          "text_sha256": "FD49749FB8ED6A695E0E14A149DA8D22335E4BD4AB4752D69DFDA1E0BB35A9A9",
+          "nonempty": true
+        },
+        {
+          "page": 7,
+          "text_sha256": "C97CE22150BE3CCB5614445006CDBF604CC435D5C32090835AE96A2DBCA93A02",
+          "nonempty": true
+        },
+        {
+          "page": 8,
+          "text_sha256": "A4B03A4EAF333B937346C470FD4BCCE5EBF23D7AF20483260DC3AE01784C3268",
+          "nonempty": true
+        }
+      ],
+      "cover_page": 1
+    },
+    {
+      "job_id": 150997166868,
+      "id": "KMD-2850-2025-OCR",
+      "instrument_id": "KMD-2850-2025",
+      "url": "https://bpkad.padang.go.id/storage/dokumen/dokumen-anggaran/MltSKhHDfDKHZM1sRiFfmYM8blhgVhV6bhNqDQhL.pdf",
+      "metadata_url": "https://bpkad.padang.go.id/dokumen-index",
+      "state": "SOURCE_FORMAT_HOLD",
+      "source_sha256": null,
+      "cover_identity": "NOT_ESTABLISHED",
+      "effective_date": null,
+      "applicable_planning_periods": null,
+      "legal_applicability": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "clause_candidates": [],
+      "curl_exit": 0,
+      "http": "200"
+    }
+  ]
+}
