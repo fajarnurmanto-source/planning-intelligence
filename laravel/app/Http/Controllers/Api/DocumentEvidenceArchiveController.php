@@ -391,6 +391,7 @@ final class DocumentEvidenceArchiveController extends Controller
             }
             if($result===null)throw new RuntimeException('PI_SUBTOTAL_PAGE_SCOPE_HOLD');
             $jobs->independentReceipt($root,$id);
+            foreach(['computed_minor_units','difference_minor_units'] as $key)$result[$key.'_decimal_string']=$result[$key]===null?null:(string)$result[$key];
             return response()->json(['schema'=>'PI_ARCHIVED_SUBTOTAL_REVIEW_V1','archive_id'=>$id,
                 'snapshot_sha256'=>$coverage['snapshot_sha256'],'physical_page'=>$page]+$result)
                 ->header('Cache-Control','private, no-store');
