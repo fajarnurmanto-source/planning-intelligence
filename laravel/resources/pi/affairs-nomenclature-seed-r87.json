@@ -220,7 +220,116 @@
         "effective_date": null,
         "applicable_planning_periods": null,
         "legal_version_selection": "NOT_PERFORMED",
-        "source_pdf_pin": null
+        "source_pdf_pin": null,
+        "ocr_clause_observation": {
+          "schema": "PI_NOMENCLATURE_OCR_CLAUSE_OBSERVATION_V1",
+          "observed_on": "2026-12-13",
+          "run_id": 49093981554,
+          "job_id": 151016625554,
+          "source_sha256": "34EE6F830FFBA6F6B3039EDC8706B5529AFA0E1429594938F54E7AFDA83B6561",
+          "url": "https://dinsos.tarakankota.go.id/wp-content/uploads/2024/03/Kepmendagri_Nomor_900.1.15.5-1317_Tahun_2023.pdf",
+          "physical_pages": 3284,
+          "bytes": 15041031,
+          "cover_identity": "OCR_HEADING_CANDIDATE",
+          "clause_candidates": [
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "daerah diberlakukan mulai dari penyusunan dokumen penganggaran daerah tahun anggaran 2024, dan",
+              "line_start": 39,
+              "line_end": 41,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "penganggaran daerah tahun anggaran 2024, dan c. Untuk keterbandingan laporan keuangan pemerintah daerah",
+              "line_start": 40,
+              "line_end": 42,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "daerah diberlakukan mulai dari tahun 2026 sehingga penyajian laporan keuangan tahun anggaran 2024 yang disajikan pada tahun anggaran 2025 tetap dapat disandingkan dengan laporan",
+              "line_start": 44,
+              "line_end": 46,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "laporan keuangan tahun anggaran 2024 yang disajikan pada tahun anggaran 2025 tetap dapat disandingkan dengan laporan",
+              "line_start": 45,
+              "line_end": 47,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "tahun anggaran 2025 tetap dapat disandingkan dengan laporan keuangan pemerintah daerah tahun anggaran 2023.",
+              "line_start": 46,
+              "line_end": 48,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "keuangan pemerintah daerah tahun anggaran 2023.",
+              "line_start": 47,
+              "line_end": 49,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "keuangan pemerintah daerah tahun anggaran 2023. Hasil pemutakhiran sebagaimana dimaksud pada Diktum KESATU",
+              "line_start": 48,
+              "line_end": 50,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 4,
+              "text_sha256": "23F39A3A0171B8BD356F855FC7B6AFFBEA832ABEB4A61C22A9D1FFFD98C2C432",
+              "literal": "KEENAM : Keputusan Menteri Dalam Negeri ini berlaku pada tanggal",
+              "line_start": 2,
+              "line_end": 4,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "4AE96356B229A7C41D7ED47F2ADE31EB4DF0D6692B3624B23495DAFEC1CA3620"
+            },
+            {
+              "page": 4,
+              "text_sha256": "23F39A3A0171B8BD356F855FC7B6AFFBEA832ABEB4A61C22A9D1FFFD98C2C432",
+              "literal": "KEENAM : Keputusan Menteri Dalam Negeri ini berlaku pada tanggal ditetapkan, apabila dikemudian hari terdapat kekeliruan akan",
+              "line_start": 3,
+              "line_end": 5,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "4AE96356B229A7C41D7ED47F2ADE31EB4DF0D6692B3624B23495DAFEC1CA3620"
+            }
+          ],
+          "source_scope": "SELECTED_OCR_CLAUSES_NOT_VISUALLY_CERTIFIED",
+          "effective_date": null,
+          "applicable_planning_periods": null,
+          "legal_applicability": "NOT_ASSESSED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED"
+        }
       },
       {
         "id": "KMD-3406-2024",
