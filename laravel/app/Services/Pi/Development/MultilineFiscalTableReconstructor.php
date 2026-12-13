@@ -11,6 +11,19 @@ use RuntimeException;
  */
 final class MultilineFiscalTableReconstructor
 {
+    /** Same physical cell only: caller must supply an independently observed
+     * cell, not arbitrary concatenated lines or an inherited row value. */
+    public function reviewSplitCellLiteral(string $raw): array
+    {
+        $out=['state'=>'SPLIT_CELL_LITERAL_HOLD','raw_sha256'=>strtoupper(hash('sha256',$raw)),
+            'parts'=>[],'joined_literal_candidate'=>null,'row_binding'=>'NOT_ESTABLISHED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if(strlen($raw)>128||!preg_match('/\A\h*(-?\d{1,3}(?:\.\d{3})*,)\h*\R\h*(\d{2})\h*\z/uD',$raw,$m))return $out;
+        if(strlen(str_replace(['-','.',','],'',$m[1].$m[2]))>15)return $out;
+        return array_replace($out,['state'=>'SPLIT_CELL_LITERAL_REVIEW_REQUIRED',
+            'parts'=>[$m[1],$m[2]],'joined_literal_candidate'=>$m[1].$m[2]]);
+    }
+
     public function reconstruct(string $text, int $expectedPages, bool $amendment): array
     {
         $pages=explode("\f",$text);
