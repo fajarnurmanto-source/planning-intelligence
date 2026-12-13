@@ -1,0 +1,188 @@
+{
+  "run_id": 49093981554,
+  "job_id": 151016625554,
+  "conclusion": "success",
+  "observation": {
+    "id": "KMD-1317-2023-TARAKAN",
+    "instrument_id": "KMD-1317-2023",
+    "url": "https://dinsos.tarakankota.go.id/wp-content/uploads/2024/03/Kepmendagri_Nomor_900.1.15.5-1317_Tahun_2023.pdf",
+    "metadata_url": "https://dinsos.tarakankota.go.id/wp-content/uploads/2024/03/Kepmendagri_Nomor_900.1.15.5-1317_Tahun_2023.pdf",
+    "state": "PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE",
+    "source_sha256": "34EE6F830FFBA6F6B3039EDC8706B5529AFA0E1429594938F54E7AFDA83B6561",
+    "cover_identity": "OCR_HEADING_CANDIDATE",
+    "effective_date": null,
+    "applicable_planning_periods": null,
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "clause_candidates": [
+      {
+        "page": 3,
+        "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+        "literal": "daerah diberlakukan mulai dari penyusunan dokumen penganggaran daerah tahun anggaran 2024, dan",
+        "line_start": 39,
+        "line_end": 41,
+        "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+        "state": "LITERAL_REVIEW_REQUIRED",
+        "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+      },
+      {
+        "page": 3,
+        "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+        "literal": "penganggaran daerah tahun anggaran 2024, dan c. Untuk keterbandingan laporan keuangan pemerintah daerah",
+        "line_start": 40,
+        "line_end": 42,
+        "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+        "state": "LITERAL_REVIEW_REQUIRED",
+        "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+      },
+      {
+        "page": 3,
+        "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+        "literal": "daerah diberlakukan mulai dari tahun 2026 sehingga penyajian laporan keuangan tahun anggaran 2024 yang disajikan pada tahun anggaran 2025 tetap dapat disandingkan dengan laporan",
+        "line_start": 44,
+        "line_end": 46,
+        "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+        "state": "LITERAL_REVIEW_REQUIRED",
+        "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+      },
+      {
+        "page": 3,
+        "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+        "literal": "laporan keuangan tahun anggaran 2024 yang disajikan pada tahun anggaran 2025 tetap dapat disandingkan dengan laporan",
+        "line_start": 45,
+        "line_end": 47,
+        "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+        "state": "LITERAL_REVIEW_REQUIRED",
+        "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+      },
+      {
+        "page": 3,
+        "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+        "literal": "tahun anggaran 2025 tetap dapat disandingkan dengan laporan keuangan pemerintah daerah tahun anggaran 2023.",
+        "line_start": 46,
+        "line_end": 48,
+        "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+        "state": "LITERAL_REVIEW_REQUIRED",
+        "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+      },
+      {
+        "page": 3,
+        "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+        "literal": "keuangan pemerintah daerah tahun anggaran 2023.",
+        "line_start": 47,
+        "line_end": 49,
+        "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+        "state": "LITERAL_REVIEW_REQUIRED",
+        "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+      },
+      {
+        "page": 3,
+        "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+        "literal": "keuangan pemerintah daerah tahun anggaran 2023. Hasil pemutakhiran sebagaimana dimaksud pada Diktum KESATU",
+        "line_start": 48,
+        "line_end": 50,
+        "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+        "state": "LITERAL_REVIEW_REQUIRED",
+        "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+      },
+      {
+        "page": 4,
+        "text_sha256": "23F39A3A0171B8BD356F855FC7B6AFFBEA832ABEB4A61C22A9D1FFFD98C2C432",
+        "literal": "KEENAM : Keputusan Menteri Dalam Negeri ini berlaku pada tanggal",
+        "line_start": 2,
+        "line_end": 4,
+        "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+        "state": "LITERAL_REVIEW_REQUIRED",
+        "raster_sha256": "4AE96356B229A7C41D7ED47F2ADE31EB4DF0D6692B3624B23495DAFEC1CA3620"
+      },
+      {
+        "page": 4,
+        "text_sha256": "23F39A3A0171B8BD356F855FC7B6AFFBEA832ABEB4A61C22A9D1FFFD98C2C432",
+        "literal": "KEENAM : Keputusan Menteri Dalam Negeri ini berlaku pada tanggal ditetapkan, apabila dikemudian hari terdapat kekeliruan akan",
+        "line_start": 3,
+        "line_end": 5,
+        "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+        "state": "LITERAL_REVIEW_REQUIRED",
+        "raster_sha256": "4AE96356B229A7C41D7ED47F2ADE31EB4DF0D6692B3624B23495DAFEC1CA3620"
+      }
+    ],
+    "curl_exit": 0,
+    "http": "200",
+    "bytes": 15041031,
+    "physical_pages": 3284,
+    "observed_pages": [
+      {
+        "page": 1,
+        "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+        "nonempty": false
+      },
+      {
+        "page": 2,
+        "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+        "nonempty": false
+      },
+      {
+        "page": 3,
+        "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+        "nonempty": false
+      },
+      {
+        "page": 4,
+        "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+        "nonempty": false
+      },
+      {
+        "page": 5,
+        "text_sha256": "5E25C78D23E5EFBA74B7BEFE91833145640BA0CB3E5C6A86F85CB50B27F553D1",
+        "nonempty": true
+      },
+      {
+        "page": 6,
+        "text_sha256": "2D15013DBB617E8AD8D2FFF5E70689DC8FF1CE8C97A888924EC0154C481371C8",
+        "nonempty": true
+      },
+      {
+        "page": 7,
+        "text_sha256": "83CAAA2D59607E97AF6DA1CEEAF2D779E4DF293173C2E02C32B59B9C3D53A7A5",
+        "nonempty": true
+      },
+      {
+        "page": 8,
+        "text_sha256": "C1C8404D152C428BD1C6B3D124C9275EF0F878D39EDBBAFDF0B1D8F19C4E1BD2",
+        "nonempty": true
+      }
+    ],
+    "ocr_cover_candidates": [
+      {
+        "page": 1,
+        "raster_sha256": "156E9826A455A75FAA6931014A56018762B324947CD193353DA5C3213458B55B",
+        "ocr_text_sha256": "F0A14F71F47E428899DCA2BB3A7B5DA522C08972D39B90B009CEBAF665069A35",
+        "heading_match": true,
+        "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+      },
+      {
+        "page": 2,
+        "raster_sha256": "66606EEB6F62EA05246DCEFF64CA94D14CA81A15558B57B801BB3D030C45B0B0",
+        "ocr_text_sha256": "96EFAFFADDD96F64216E1A105ACB5C1702F4C18B8C6555834AA5593EEA74EF5E",
+        "heading_match": false,
+        "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+      },
+      {
+        "page": 3,
+        "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA",
+        "ocr_text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+        "heading_match": false,
+        "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+      },
+      {
+        "page": 4,
+        "raster_sha256": "4AE96356B229A7C41D7ED47F2ADE31EB4DF0D6692B3624B23495DAFEC1CA3620",
+        "ocr_text_sha256": "23F39A3A0171B8BD356F855FC7B6AFFBEA832ABEB4A61C22A9D1FFFD98C2C432",
+        "heading_match": false,
+        "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+      }
+    ],
+    "cover_page": 1
+  }
+}
