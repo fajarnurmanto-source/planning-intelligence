@@ -904,6 +904,14 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             self::assertSame('UNIQUE_LITERAL_HINT',$cover['source']['title_period_hint']['state']);
             self::assertSame('2025:2029',$cover['source']['title_period_hint']['candidates'][0]['label']);
             self::assertSame('2027:2027',$cover['comparison']['title_period_hint']['candidates'][0]['label']);
+            $period=$r['archive_comparison']['identity_review']['title_period_review'];
+            self::assertSame('TARGET_YEAR_WITHIN_LITERAL_TITLE_PERIOD',$period['source']['state']);
+            self::assertSame('TARGET_YEAR_WITHIN_LITERAL_TITLE_PERIOD',$period['comparison']['state']);
+            self::assertSame(2027,$period['source']['target_year']);
+            self::assertSame(2027,$period['comparison']['target_year']);
+            self::assertSame($cover['source']['title_period_hint']['candidates'][0],$period['source']['reference']);
+            self::assertSame('NOT_ASSESSED',$period['legal_applicability']);
+            self::assertFalse($period['version_verified']);
             self::assertSame($cover['source']['document_type']['candidates'][0]['reference'],$cover['source']['title_period_hint']['candidates'][0]['reference']);
             self::assertSame('NOT_ASSESSED',$cover['source']['legal_adoption']);
 
