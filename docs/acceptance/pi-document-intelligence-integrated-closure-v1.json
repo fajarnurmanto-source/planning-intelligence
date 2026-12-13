@@ -8318,6 +8318,31 @@
             "limits": "No owner environment accessed; not final PASS."
           },
           "cache_isolation": "NEW_CANDIDATE_SCOPES_PIP_CACHE_TEMP_MINERU_HOME_TO_NEW_ROOT_GUARD_RETEST_PENDING"
+        },
+        "consolidated_successor_policy": {
+          "source_candidate": "3b00f4e888400cf73e2ed6b112c90319ce65f7eb",
+          "baseline_reference": "bbf418dec028dded5d9f59baf79312fce53b3178",
+          "product_paths": [
+            "laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php",
+            "laravel/app/Services/Pi/Development/UnifiedPdfEvidence.php",
+            "laravel/app/Services/Pi/Development/UnifiedPdfJob.php",
+            "laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php",
+            "laravel/app/Services/Pi/Development/UnifiedPdfWorker.php",
+            "laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php",
+            "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php",
+            "laravel/public/document-evidence-archive.js",
+            "laravel/public/regulatory-sources-r70b.html",
+            "laravel/public/unified-workspace-evidence.js",
+            "laravel/resources/pi/affairs-nomenclature-seed-r87.json"
+          ],
+          "security_owner_expected": {
+            "composer_json_sha256": "9dba87bd9eeb6d65d9a983bcc0b4f3f02401f0edf3e26470a710024bfa227e98",
+            "composer_lock_sha256": "0981e00b8a93fa491cb05df77afb915da78ef94bff77da94d03c341e8153bbd4",
+            "framework": "13.44.1",
+            "state": "OWNER_REPORTED_PREVIOUS_ACCEPTANCE_RECHECK_REQUIRED"
+          },
+          "scope": "Frozen 11-file product successor; 2 Composer verify-only; exact Git-derived manifest; hosted only; no new owner observation.",
+          "deployment": "NOT_AUTHORIZED"
         }
       },
       "owner_acceptance": "OPEN",
