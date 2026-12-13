@@ -143,7 +143,35 @@ def classify(e, actual, candidate, security_expected):
     return "LOCAL_DRIFT_HOLD"
 
 
-def inspect_candidate(repo, expected_head, successor=False, owner_successor=False):
+def consolidated_scope(repo, head, policy):
+    """Derive exact pins from a frozen, reviewed source interval, not owner bytes."""
+    base=policy["baseline_reference"]
+    source=policy["source_candidate"]
+    require(HEX40.fullmatch(base) and HEX40.fullmatch(source), "CONSOLIDATED_REF_HOLD")
+    require(git(repo,"merge-base",base,source).decode().strip()==base, "CONSOLIDATED_ANCESTRY_HOLD")
+    require(git(repo,"merge-base",source,head).decode().strip()==source, "CONSOLIDATED_ANCESTRY_HOLD")
+    paths=policy["product_paths"]
+    require(len(paths)==11 and len(set(paths))==11 and all(valid_relative(n) for n in paths), "CONSOLIDATED_PATH_HOLD")
+    security={"laravel/composer.json","laravel/composer.lock"}
+    changed=git(repo,"diff","--name-only",base,source,"--","laravel/app","laravel/public","laravel/resources","laravel/config","laravel/routes","laravel/database","laravel/bootstrap","laravel/scripts","laravel/composer.json","laravel/composer.lock").decode().splitlines()
+    require(set(changed)==set(paths), "CONSOLIDATED_DIFF_SCOPE_HOLD")
+    entries=[]
+    for name in sorted(set(paths)|security):
+        old=git(repo,"rev-parse",base+":"+name).decode().strip()
+        target=git(repo,"rev-parse",source+":"+name).decode().strip()
+        require(git(repo,"rev-parse",head+":"+name).decode().strip()==target,"CONSOLIDATED_TARGET_DRIFT_HOLD")
+        b=git(repo,"cat-file","blob",target)
+        require(blob_id(b)==target and len(b)<=MAX_FILE,"CONSOLIDATED_BLOB_HOLD")
+        if name in security:
+            key="composer_json_sha256" if name.endswith(".json") else "composer_lock_sha256"
+            require(old==target and hashlib.sha256(b).hexdigest()==policy["security_owner_expected"][key],"CONSOLIDATED_SECURITY_HOLD")
+        else:
+            require(old!=target,"CONSOLIDATED_UNCHANGED_PATH_HOLD")
+        entries.append({"path":name,"baseline_reference":base,"baseline_git_blob":old,"target_git_blob":target,"target_bytes":len(b)})
+    return {**policy,"counts":{"total":len(entries)},"entries":entries}
+
+
+def inspect_candidate(repo, expected_head, successor=False, owner_successor=False, consolidated=False):
     require(HEX40.fullmatch(expected_head) is not None, "HEAD_PIN_HOLD")
     require(git(repo, "rev-parse", "HEAD").decode().strip() == expected_head, "HEAD_MISMATCH_HOLD")
     raw = read_safe(repo, MATRIX)
@@ -151,9 +179,11 @@ def inspect_candidate(repo, expected_head, successor=False, owner_successor=Fals
             "MATRIX_PIN_HOLD")
     matrix = json.loads(raw)
     census = matrix.get("latest_unified_pdf_receipts", {}).get("sparse_selected_archive", {}).get("owner_census", {})
-    require(not (successor and owner_successor), "SUCCESSOR_MODE_HOLD")
+    require(sum(bool(x) for x in (successor,owner_successor,consolidated))<=1, "SUCCESSOR_MODE_HOLD")
     scope = (census["owner_observed_scope"] if owner_successor else
              census["hosted_rehearsal_scope"] if successor else matrix["owner_package_source_scope"])
+    if consolidated:
+        scope=consolidated_scope(repo,expected_head,census["consolidated_successor_policy"])
     entries = validate_entries(scope, successor or owner_successor)
     if owner_successor:
         require(scope.get("owner_observation") is True and len(entries) == 27, "OWNER_OBSERVED_SCOPE_HOLD")
@@ -215,14 +245,14 @@ def observe(repo, head, root=None):
                    "worker_binding_acl_rights_dr": "NOT_ASSESSED"}, 3 if hold else 0
 
 
-def rehearsal(repo, head, successor=False):
+def rehearsal(repo, head, successor=False, consolidated=False):
     require(os.environ.get("GITHUB_ACTIONS") == "true"
             and os.environ.get("RUNNER_TEMP"), "HOSTED_REHEARSAL_ONLY_HOLD")
     tmp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     require(tmp.is_dir() and tmp != repo and tmp not in repo.parents and repo not in tmp.parents,
             "HOSTED_REHEARSAL_ROOT_HOLD")
     require(checked_path(tmp) is not None, "HOSTED_REHEARSAL_ROOT_HOLD")
-    scope, entries, pins = inspect_candidate(repo, head, successor)
+    scope, entries, pins = inspect_candidate(repo, head, successor, consolidated=consolidated)
     security = {"laravel/composer.json", "laravel/composer.lock"}
     # Resolve exact Git baseline bytes; never synthesize missing historical source.
     # Composer security entries are observed only, not part of the write plan.
@@ -481,12 +511,12 @@ raise RuntimeError('INJECTED_EXIT_NOT_REACHED')
     }
 
 
-def export_package(repo, head, destination, successor=False):
+def export_package(repo, head, destination, successor=False, consolidated=False):
     """Export exact source bytes, no owner access. Composer entries are
     verification-only. The manifest is a derived transport receipt, not
     deployment authorization or a second canonical scope.
     """
-    scope, entries, pins = inspect_candidate(repo, head, successor)
+    scope, entries, pins = inspect_candidate(repo, head, successor, consolidated=consolidated)
     dest = Path(destination)
     require(dest.is_absolute() and dest.suffix.lower() == ".zip"
             and checked_path(dest.parent) is not None and dest.parent.is_dir()
@@ -580,6 +610,7 @@ def main():
                    help="Use pinned successor scope only for disposable hosted rehearsal/export")
     p.add_argument("--hosted-rehearsal", action="store_true",
                    help="Exact source staging and rollback in disposable hosted CI only")
+    p.add_argument("--consolidated-hosted", action="store_true", help="Frozen consolidated product scope, hosted rehearsal/export only")
     args = p.parse_args()
     if args.self_test:
         self_test()
@@ -587,15 +618,15 @@ def main():
     try:
         require(args.expected_head is not None, "HEAD_PIN_REQUIRED")
         repo = Path(__file__).resolve().parent.parent
-        if args.successor_hosted:
+        if args.successor_hosted or args.consolidated_hosted:
             require(os.environ.get("GITHUB_ACTIONS") == "true" and args.owner_root is None
                     and (args.hosted_rehearsal or args.export_package), "SUCCESSOR_HOSTED_ONLY_HOLD")
         if args.export_package:
             require(args.owner_root is None and not args.hosted_rehearsal, "EXPORT_OWNER_SCOPE_FORBIDDEN")
-            result, code = export_package(repo, args.expected_head, args.export_package, args.successor_hosted), 0
+            result, code = export_package(repo, args.expected_head, args.export_package, args.successor_hosted, args.consolidated_hosted), 0
         elif args.hosted_rehearsal:
             require(args.owner_root is None, "REHEARSAL_OWNER_ROOT_FORBIDDEN")
-            result, code = rehearsal(repo, args.expected_head, args.successor_hosted), 0
+            result, code = rehearsal(repo, args.expected_head, args.successor_hosted, args.consolidated_hosted), 0
         else:
             result, code = observe(repo, args.expected_head, args.owner_root)
         print(json.dumps(result, indent=2))
