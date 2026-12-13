@@ -697,6 +697,11 @@ final class UnifiedPdfPersistentCatalogue
         }
         $rows=$this->splitTargetRows($snapshot,$dir,$segments);
         if($rows===null||!$rows)return $result;
+        return $this->matchSplitTargetRows($rows,$code,$year,$indicator,$unit,$result);
+    }
+
+    private function matchSplitTargetRows(array $rows,string $code,int $year,string $indicator,string $unit,array $result):array
+    {
         $result['rows_examined']=count($rows);
         $normalize=static fn(string $v):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??''));
         $label=$normalize($indicator);$matches=[];
