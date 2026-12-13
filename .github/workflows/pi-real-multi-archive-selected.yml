@@ -1,4 +1,4 @@
-name: PI actual selected two-archive qualification
+name: PI actual contiguous-range two-archive qualification
 on:
   push:
     branches: [codex/pi-document-engine-comparison-20261207]
@@ -21,6 +21,7 @@ jobs:
       QUEUE_CONNECTION: sync
       PI_DOCUMENT_EVIDENCE_ENABLED: 'true'
       PI_PERSISTENT_CATALOGUE: 'true'
+      PI_REAL_MULTI_ARCHIVE_RANGE: 'true'
       PI_UNIFIED_PDF: 'true'
       PI_R89_CLOUD_ENABLED: 'false'
       PI_JDIH_BPK_SEARCH_ENABLED: 'false'

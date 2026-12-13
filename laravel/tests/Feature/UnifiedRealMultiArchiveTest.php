@@ -29,9 +29,10 @@ final class UnifiedRealMultiArchiveTest extends TestCase
         $service=new DocumentEvidenceReplay;$jobs=new UnifiedPdfJob;
         $root=$service->tenantArchiveRoot('ID-DIY-YOG',false,true);
         $flag=getenv('PI_PERSISTENT_CATALOGUE');putenv('PI_PERSISTENT_CATALOGUE=true');
+        $range=getenv('PI_REAL_MULTI_ARCHIVE_RANGE')==='true';
         $cases=[
             'renstra'=>['QA-REAL-RENSTRA-SELECTED','836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD',124,[101]],
-            'renja'=>['QA-REAL-RENJA-SELECTED','4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901',82,[1,50,58]],
+            'renja'=>['QA-REAL-RENJA-SELECTED','4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901',82,$range?range(50,58):[1,50,58]],
         ];
         $archives=[];
         try{
@@ -40,15 +41,18 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertFileExists($source);
                 self::assertFalse(is_link($source));
                 self::assertSame($pin,strtoupper(hash_file('sha256',$source)));
-                $archive=$service->withArchiveCapacity($root,536870912,80,0,function(callable $reserve)use($jobs,$root,$source,$name,$pin,$pages,$selected){
-                    $s=$jobs->start($root,$source,$name,$pin,$pages,$reserve,true,$selected);$id=$s['job_id'];
-                    foreach($selected as $i=>$page){
+                $contiguous=$range&&$case==='renja';
+                $archive=$service->withArchiveCapacity($root,536870912,80,0,function(callable $reserve)use($jobs,$root,$source,$name,$pin,$pages,$selected,$contiguous){
+                    $s=$jobs->start($root,$source,$name,$pin,$pages,$reserve,true,$selected,$contiguous);$id=$s['job_id'];$done=0;
+                    while($done<count($selected)){
+                        $next=min(count($selected),$done+($contiguous?8:1));
                         $s=$jobs->advance($root,$id,$reserve);
-                        self::assertSame($i+1,$s['completed_pages']);
-                        self::assertSame(array_slice($selected,0,$i+1),$s['observed_pages']);
+                        self::assertSame($next,$s['completed_pages']);
+                        self::assertSame(array_slice($selected,0,$next),$s['observed_pages']);
                         $index=$jobs->advancePersistentCatalogue($root,$id,$reserve);
-                        self::assertSame($i+1,$index['indexed_pages']);
-                        echo 'PI_REAL_MULTI_ARCHIVE_PAGE='.json_encode(['case'=>$name,'page'=>$page,'done'=>$i+1]).PHP_EOL;
+                        self::assertSame($next,$index['indexed_pages']);
+                        $done=$next;
+                        echo 'PI_REAL_MULTI_ARCHIVE_PAGE='.json_encode(['case'=>$name,'page'=>$selected[$done-1],'done'=>$done]).PHP_EOL;
                     }
                     return $jobs->advance($root,$id,$reserve);
                 });
@@ -56,6 +60,7 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame($pin,$replay['source_sha256']);
                 self::assertSame($selected,$replay['selected_pages']);
                 self::assertSame($selected,$replay['observed_pages']);
+                self::assertSame($contiguous?'CONTIGUOUS_RANGE_V1':null,$replay['selected_scope_mode']??null);
                 self::assertSame($pages,$replay['physical_pages']);
                 self::assertTrue($replay['complete_selected_scope']);
                 self::assertFalse($replay['complete_document_scope']);
@@ -64,6 +69,21 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame(0,$replay['numeric_admission']);
                 self::assertSame('DENIED',$replay['production_admission']);
                 $archives[$case]=$replay;
+                if($contiguous){
+                    [$archiveRoot,$job,$snapshot]=$jobs->independentContext($root,$aid);
+                    self::assertSame([[50,57],[58,58]],array_map(static fn($x)=>[$x['start'],$x['end']],$snapshot['segments']));
+                    $summary=[];$rows=[];
+                    foreach($jobs->catalogueSegments($archiveRoot,$job,$snapshot) as $part){
+                        foreach($part['catalogue']['coverage']['tables'] as $table)$summary[]=array_intersect_key($table,array_flip(['page','locator','chain','columns','rows','continues_prev']));
+                        foreach($part['catalogue']['records'] as $f){
+                            if($f['kind']!=='pdf_engine_table_row'||!in_array($f['metadata']['page'],[50,58],true))continue;
+                            $cells=$f['metadata']['cells'];$literal=implode(' ',$cells);
+                            if(count($rows)<12&&(preg_match('/27\s*Kelompok/iu',$literal)||($f['metadata']['page']===50&&preg_match('/Target|2026/i',$literal))))
+                                $rows[]=['locator'=>$f['locator'],'chain'=>$f['metadata']['chain'],'text_sha256'=>$f['text_sha256'],'cells'=>array_map(static fn($c)=>mb_substr($c,0,240),$cells)];
+                        }
+                    }
+                    echo 'PI_REAL_CONTIGUOUS_TABLE_TRACE='.json_encode(['tables'=>$summary,'selected_literal_rows'=>$rows,'scope'=>'DIAGNOSTIC_NOT_SEMANTIC_ADMISSION'],JSON_UNESCAPED_UNICODE).PHP_EOL;
+                }
                 echo 'PI_REAL_SELECTED_ARCHIVE='.json_encode(['case'=>$case,'archive'=>$aid,'sha'=>$pin,'selected'=>$selected,
                     'counts'=>$replay['counts'],'replay'=>$replay['replay_state']]).PHP_EOL;
             }
@@ -71,7 +91,7 @@ final class UnifiedRealMultiArchiveTest extends TestCase
             $left=$archives['renstra']['bundle_id'];$right=$archives['renja']['bundle_id'];
             self::assertNotSame($left,$right);
             $this->getJson('/api/document-evidence/'.$right.'?replay=1')->assertOk()
-                ->assertJsonPath('observed_pages',[1,50,58])->assertJsonPath('complete_document_scope',false);
+                ->assertJsonPath('observed_pages',$range?range(50,58):[1,50,58])->assertJsonPath('complete_document_scope',false);
             $base='/api/document-evidence/workspace?archive='.$left.'&workspace=planning';
             $selected=$this->getJson($base.'&planning_code=2.11.11.2.01.0004&planning_year=2026&planning_role=TARGET&limit=100')->assertOk()->json();
             $matches=array_values(array_filter($selected['data']['targets_and_pagu'],static fn($r)=>$r['page']===101&&$r['raw']==='45'&&$r['unit']==='Kelompok'));
@@ -90,9 +110,10 @@ final class UnifiedRealMultiArchiveTest extends TestCase
             if($c['state']==='DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED'){
                 self::assertSame('45',$c['source']['raw']);self::assertSame('27',$c['comparison']['raw']);
                 self::assertSame(58,$c['comparison']['value_reference']['page']);
-                // Sparse pages intentionally cannot inherit page 50 header.
-                self::assertSame(58,$c['comparison']['year_reference']['page']);
-                self::assertSame(58,$c['comparison']['role_reference']['page']);
+                // Sparse pages cannot inherit the page 50 header. A contiguous
+                // archive can only use a verified reference within its interval.
+                if(!$range){self::assertSame(58,$c['comparison']['year_reference']['page']);self::assertSame(58,$c['comparison']['role_reference']['page']);}
+                else{self::assertContains($c['comparison']['year_reference']['page'],range(50,58));self::assertContains($c['comparison']['role_reference']['page'],range(50,58));}
             }else self::assertNull($c['comparison']);
             self::assertFalse($c['contradiction_asserted']);
             echo 'PI_REAL_MULTI_ARCHIVE_REVIEW='.json_encode(['state'=>$c['state'],'archives'=>[$left,$right],
