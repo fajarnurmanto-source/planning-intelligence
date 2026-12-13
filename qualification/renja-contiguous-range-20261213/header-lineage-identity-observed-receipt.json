@@ -1,0 +1,114 @@
+{
+  "schema": "PI_M03_M04_SUCCESSOR_QUALIFICATION_V1",
+  "observations": [
+    {
+      "run": 49109444670,
+      "job": 151065591112,
+      "name": "recovery (ubuntu-latest)",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:28:25.6440623Z \u001b[30;42mTests: 135\u001b[0m\u001b[30;42m, Assertions: 1613\u001b[0m\u001b[30;42m, Skipped: 1\u001b[0m\u001b[30;42m.\u001b[0m"
+      ]
+    },
+    {
+      "run": 49109444670,
+      "job": 151065591463,
+      "name": "recovery (windows-latest)",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:28:58.4860500Z \u001b[30;42mTests: 135\u001b[0m\u001b[30;42m, Assertions: 1606\u001b[0m\u001b[30;42m, Skipped: 2\u001b[0m\u001b[30;42m.\u001b[0m\r"
+      ]
+    },
+    {
+      "run": 49109444690,
+      "job": 151065591138,
+      "name": "adaptive",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:28:40.8682620Z \u001b[30;42mTests: 50\u001b[0m\u001b[30;42m, Assertions: 866\u001b[0m\u001b[30;42m, Skipped: 1\u001b[0m\u001b[30;42m.\u001b[0m"
+      ]
+    },
+    {
+      "run": 49109216418,
+      "job": 151064869388,
+      "name": "selected",
+      "conclusion": "success",
+      "summary": [
+        "2026-12-13T12:28:41.1000238Z \u001b[30;42mOK (1 test, 148 assertions)\u001b[0m"
+      ],
+      "PI_REAL_LITERAL_IDENTITY_REVIEW": {
+        "state": "LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED",
+        "literal_dimensions": {
+          "code_literal_equal": true,
+          "indicator_label_equal": true,
+          "unit_literal_equal": true,
+          "year_equal": true,
+          "role": "TARGET",
+          "independent_originals": true
+        },
+        "source_scope": {
+          "source_complete_document_scope": false,
+          "comparison_complete_document_scope": false
+        },
+        "organization_literal_relation": "DIFFERENT_LITERAL_LABEL_REVIEW_REQUIRED",
+        "missing_semantic_evidence": [
+          "VERIFIED_ORGANIZATION_IDENTITY",
+          "VERIFIED_DOCUMENT_STAGE_AND_VERSION",
+          "VERIFIED_OPERATIONAL_DEFINITION_AND_MEASUREMENT_SCOPE",
+          "VERIFIED_RELATION_BETWEEN_PLANNING_ARTIFACTS"
+        ],
+        "semantic_identity": "NOT_ESTABLISHED",
+        "contradiction_asserted": false,
+        "numeric_comparison": "BLOCKED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "PI_REAL_HEADER_LINEAGE": {
+        "state": "CONTIGUOUS_CHAIN_HEADER_REFERENCE_REVIEW_REQUIRED",
+        "header_locator": "pdf#page=50/block=1/row=3",
+        "target_locator": "pdf#page=58/block=1/row=9",
+        "chain": "pdf#page=50/block=1",
+        "observed_pages": [
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58
+        ],
+        "table_locators": [
+          "pdf#page=50/block=1",
+          "pdf#page=51/block=1",
+          "pdf#page=52/block=1",
+          "pdf#page=53/block=1",
+          "pdf#page=54/block=1",
+          "pdf#page=55/block=1",
+          "pdf#page=56/block=1",
+          "pdf#page=57/block=1",
+          "pdf#page=58/block=1"
+        ],
+        "header_inherited_as_fact": false,
+        "semantic_binding": "NOT_ESTABLISHED"
+      },
+      "PI_REAL_MULTI_ARCHIVE_REVIEW": {
+        "state": "DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED",
+        "archives": [
+          "64ED9A086D823AA02418C6B9812620E5D68E4F74338764ABCB76ED903BAEC022",
+          "8A416D1841AD58777DA1EB84BF4577EF73BFEDA85E57C25922462198D38B2F4A"
+        ],
+        "source_raw": "45",
+        "comparison_raw": "27",
+        "complete_document_scope": false,
+        "semantic_identity": "NOT_ESTABLISHED",
+        "numeric_admission": 0,
+        "positive_pair_qualified": true
+      }
+    }
+  ],
+  "scope": "Actual selected Renstra/Renja source pair plus corrected controlled regression; no semantic identity or owner deployment",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
