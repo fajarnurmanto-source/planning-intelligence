@@ -36,8 +36,26 @@ def selected_subtotals(path,pin,doc,pdf,pages):
             native=rows(table.extract());independent=rows(ref[0].extract())
             if not native or len(native)!=len(independent) or len(native)>200 or len(native[0])>100:continue
             if len({len(r) for r in native+independent})!=1:continue
-            # A rectangular table only: no fabricated anchors for merged cells.
-            if any(c is None for r in table.rows for c in r.cells) or len(table.cells)!=len(native)*len(native[0]):continue
+            # Qualify only the selected amount and label anchors. Merges
+            # elsewhere in a table do not invalidate a local row interval.
+            # Derive spans from actual cell geometry on both parsers.
+            xs=sorted({round(x,2) for c in table.cells for x in (c[0],c[2])})
+            ys=sorted({round(y,2) for c in table.cells for y in (c[1],c[3])})
+            if len(xs)!=len(native[0])+1 or len(ys)!=len(native)+1:continue
+            anchors=[];valid=True
+            for i,row in enumerate(table.rows):
+                for j,c in enumerate(row.cells):
+                    if c is None:
+                        if native[i][j]:valid=False
+                        continue
+                    x0,y0,x1,y1=map(lambda v:round(v,2),c)
+                    if xs[j]!=x0 or ys[i]!=y0:valid=False;continue
+                    rs=ys.index(y1)-i;cs=xs.index(x1)-j
+                    if rs<1 or cs<1:valid=False;continue
+                    anchors.append({'r':i,'c':j,'rs':rs,'cs':cs,'text':native[i][j]})
+            if not valid:continue
+            amap={(a['r'],a['c']):a for a in anchors}
+
             for ri in range(2,len(native)):
                 for col in range(1,len(native[ri])):
                     label=next((x for x in reversed(native[ri][:col]) if x),'')
@@ -51,12 +69,16 @@ def selected_subtotals(path,pin,doc,pdf,pages):
                     # Require exact selected row labels/amounts and their physical
                     # cell rectangles, not unrelated prose elsewhere in the table.
                     if any(native[j][:col+1]!=independent[j][:col+1] for j in range(start,ri+1)):continue
-                    if any(table.rows[j].cells[k] is None or ref[0].rows[j].cells[k] is None or
+                    required=[(j,k) for j in range(start,ri+1) for k in range(col+1) if native[j][k]]
+                    if any((j,k) not in amap or amap[j,k]['rs']!=1 or
+                           (k==col and amap[j,k]['cs']!=1) or
+                           (k<col and k+amap[j,k]['cs']>col) or
+                           table.rows[j].cells[k] is None or ref[0].rows[j].cells[k] is None or
                            max(abs(a-b) for a,b in zip(table.rows[j].cells[k],ref[0].rows[j].cells[k]))>2
-                           for j in range(start,ri+1) for k in range(col+1)):continue
+                           for j,k in required):continue
                     expected=cents(independent[ri][col])-sum(cents(r[col]) for r in independent[start:ri])
                     data={'source_sha256':pin,'physical_pages':len(doc),'selected_pages':[n],'engines':{'pymupdf':'1.26.7'},'resource_advisories':[],
-                          'pages':[{'page':n,'engine':'pymupdf','blocks':[{'kind':'table','continues_prev':False,'cells':[{'r':i,'c':j,'rs':1,'cs':1,'text':x} for i,r in enumerate(native) for j,x in enumerate(r)]}]}]}
+                          'pages':[{'page':n,'engine':'pymupdf','blocks':[{'kind':'table','continues_prev':False,'cells':anchors}]}]}
                     work=path.with_suffix('.subtotal-input.json');work.write_text(json.dumps(data),encoding='utf8')
                     try:
                         result=php('$d=json_decode(file_get_contents($argv[1]),true,64,JSON_THROW_ON_ERROR);$c=(new App\\Services\\Pi\\Development\\UnifiedPdfEvidence)->catalogue("ACTUAL-SUBTOTAL",$d);$r=(new App\\Services\\Pi\\Development\\FiscalRecordReconstruction)->reviewSubtotal($c,$argv[2],(int)$argv[3],(int)$argv[4],(int)$argv[5]);echo json_encode($r,JSON_THROW_ON_ERROR);',work,f'pdf#page={n}/block=1',start+1,ri,col+1)
