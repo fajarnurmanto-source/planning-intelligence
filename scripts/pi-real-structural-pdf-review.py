@@ -34,8 +34,8 @@ def selected_subtotals(path,pin,doc,pdf,pages):
             ref=[p for p in pts if max(abs(a-b) for a,b in zip(p.bbox,table.bbox))<=2]
             if len(ref)!=1:continue
             native=rows(table.extract());independent=rows(ref[0].extract())
-            if native!=independent or not native or len(native)>200 or len(native[0])>100:continue
-            if len({len(r) for r in native})!=1:continue
+            if not native or len(native)!=len(independent) or len(native)>200 or len(native[0])>100:continue
+            if len({len(r) for r in native+independent})!=1:continue
             # A rectangular table only: no fabricated anchors for merged cells.
             if any(c is None for r in table.rows for c in r.cells) or len(table.cells)!=len(native)*len(native[0]):continue
             for ri in range(2,len(native)):
@@ -48,14 +48,20 @@ def selected_subtotals(path,pin,doc,pdf,pages):
                         if not pl or total.fullmatch(pl) or not money.fullmatch(prev[col]):break
                         start-=1
                     if ri-start<2:continue
-                    expected=cents(native[ri][col])-sum(cents(r[col]) for r in native[start:ri])
+                    # Require exact selected row labels/amounts and their physical
+                    # cell rectangles, not unrelated prose elsewhere in the table.
+                    if any(native[j][:col+1]!=independent[j][:col+1] for j in range(start,ri+1)):continue
+                    if any(table.rows[j].cells[k] is None or ref[0].rows[j].cells[k] is None or
+                           max(abs(a-b) for a,b in zip(table.rows[j].cells[k],ref[0].rows[j].cells[k]))>2
+                           for j in range(start,ri+1) for k in range(col+1)):continue
+                    expected=cents(independent[ri][col])-sum(cents(r[col]) for r in independent[start:ri])
                     data={'source_sha256':pin,'physical_pages':len(doc),'selected_pages':[n],'engines':{'pymupdf':'1.26.7'},'resource_advisories':[],
                           'pages':[{'page':n,'engine':'pymupdf','blocks':[{'kind':'table','continues_prev':False,'cells':[{'r':i,'c':j,'rs':1,'cs':1,'text':x} for i,r in enumerate(native) for j,x in enumerate(r)]}]}]}
                     work=path.with_suffix('.subtotal-input.json');work.write_text(json.dumps(data),encoding='utf8')
                     try:
                         result=php('$d=json_decode(file_get_contents($argv[1]),true,64,JSON_THROW_ON_ERROR);$c=(new App\\Services\\Pi\\Development\\UnifiedPdfEvidence)->catalogue("ACTUAL-SUBTOTAL",$d);$r=(new App\\Services\\Pi\\Development\\FiscalRecordReconstruction)->reviewSubtotal($c,$argv[2],(int)$argv[3],(int)$argv[4],(int)$argv[5]);echo json_encode($r,JSON_THROW_ON_ERROR);',work,f'pdf#page={n}/block=1',start+1,ri,col+1)
                     finally:work.unlink(missing_ok=True)
-                    obs={'page':n,'bbox':list(table.bbox),'first':start+1,'last':ri,'subtotal_row':ri+1,'column':col+1,'component_count':ri-start,'expected_difference_minor_units':expected,'state':result['state'],'parser_literal_scope':'EXACT_DUAL_PARSER_TABLE_TEXT','hierarchy_verified':False}
+                    obs={'page':n,'bbox':list(table.bbox),'first':start+1,'last':ri,'subtotal_row':ri+1,'column':col+1,'component_count':ri-start,'expected_difference_minor_units':expected,'state':result['state'],'parser_literal_scope':'EXACT_SELECTED_DUAL_PARSER_PREFIX_CELLS_AND_GEOMETRY','hierarchy_verified':False}
                     if result['difference_minor_units']==expected and result['numeric_admission']==0 and result['production_admission']=='DENIED':
                         matches.append(obs)
                         if len(matches)>=3:return matches,holds,examined
@@ -108,6 +114,36 @@ def fiscal(path,pin,doc):
                     'poppler_line':r['line'],'exact_three_amount_lexemes':True,'scope':'SAME_PHYSICAL_CELL_CODE_JOIN_AND_ROW_LITERAL_MATCH'})
         return {'physical_page':561,'fragment_count':result['fragment_count'],'split_code_candidates':len(codes),'independent_literal_code_hits':sum(x['independent_complete_token'] for x in codes),'split_amount_candidates':len(amounts),'independent_literal_amount_hits':sum(x['independent_complete_token'] for x in amounts),'binding':'NOT_ESTABLISHED_TOKEN_MATCH_NOT_ROW_IDENTITY','independent_split_cell_candidates':sum(map(len,cell_refs.values())),'independent_same_cell_and_row_literal_matches':joined}
     finally:p.unlink(missing_ok=True)
+def split_amount_scope(path,pin,doc):
+    # The official 1596-page source is sampled at contiguous physical pages
+    # around the previously reviewed fiscal page. No bulk extraction or inference.
+    selected=list(range(550,574));txt=root/'split-amount-window.txt'
+    try:
+        q=subprocess.run(['pdftotext','-f',str(selected[0]),'-l',str(selected[-1]),'-layout',str(path),str(txt)],capture_output=True,timeout=45)
+        if q.returncode:raise ValueError('POPPLER_WINDOW_HOLD')
+        result=php('$r=(new App\\Services\\Pi\\Development\\MultilineFiscalTableReconstructor)->reconstruct(file_get_contents($argv[1]),(int)$argv[2],true);echo json_encode($r,JSON_THROW_ON_ERROR);',txt,len(selected))
+        candidates=[];refs=0
+        with pdfplumber.open(path) as independent:
+            for r in result['records']:
+                if not r.get('split_amount_candidates'):continue
+                n=selected[r['page']-1]
+                for a in r['split_amount_candidates']:
+                    if len(candidates)>=64:raise ValueError('CANDIDATE_SCOPE_LIMIT')
+                    first,second=a['raw_parts']
+                    # An independently observed same physical cell must
+                    # contain precisely the two fragments, no intervening digits.
+                    matches=[]
+                    for ti,t in enumerate(independent.pages[n-1].find_tables(),1):
+                        for ri,row in enumerate(t.extract(),1):
+                            for ci,cell in enumerate(row,1):
+                                if isinstance(cell,str) and re.fullmatch(r'\s*'+re.escape(first)+r'\s+'+re.escape(second)+r'\s*',cell):
+                                    matches.append({'table':ti,'row':ri,'column':ci})
+                    candidates.append({'page':n,'first_line':a['first_line'],'second_line':a['second_line'],
+                        'joined_literal_sha256':hashlib.sha256(a['joined_literal_candidate'].encode()).hexdigest().upper(),
+                        'independent_matching_cells':matches,'state':'UNIQUE_SAME_CELL_LITERAL_CANDIDATE' if len(matches)==1 else 'INDEPENDENT_CELL_SCOPE_HOLD'})
+                    refs+=len(matches)==1
+        return {'selected_physical_pages':selected,'account_fragments':result['fragment_count'],'split_amount_candidates':len(candidates),'unique_independent_same_cell_matches':refs,'observations':candidates,'row_binding':'NOT_ESTABLISHED','numeric_admission':0}
+    finally:txt.unlink(missing_ok=True)
 def annex(path,pin,doc):
     p=root/'annex-prefix.txt';n=min(64,len(doc))
     try:
@@ -124,7 +160,7 @@ def annex(path,pin,doc):
     finally:p.unlink(missing_ok=True)
 # A separate official municipal edition, not a bypass of the BPK refusal.
 # Treat new bytes as a distinct observed source, not the pinned BPK edition.
-sources.append(('APBD-CHANGE3-JDIH','https://jdih.jogjakota.go.id/asset/naskah/2026pw3405012.pdf',None,[561]))
+sources.append(('APBD-CHANGE3-JDIH','https://jdih.jogjakota.go.id/asset/naskah/2026pw3405012.pdf',None,[561]+list(range(42,65))+list(range(550,561))))
 for name,url,pin,pages in sources:
     p=root/(name+'.pdf')
     out={'source_id':name,'source_sha256_expected':pin,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED'}
@@ -140,7 +176,7 @@ for name,url,pin,pages in sources:
         with fitz.open(p) as d,pdfplumber.open(p) as pdf:
             out['physical_pages']=len(d)
             if name=='APBD-CHANGE3-JDIH' and pin!='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA':pages=list(range(1,min(12,len(d))+1));out['selected_scope']='INDEPENDENT_FIRST_PAGES_NOT_BPK_PAGE_REFERENCE'
-            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else []):
+            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else []):
                 try:
                     v=fn()
                     out[label]={'exact_selected_checks':v[0],'holds':v[1],'tables_examined':v[2]} if label=='subtotal' else v
