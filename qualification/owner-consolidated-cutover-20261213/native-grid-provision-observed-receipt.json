@@ -1,0 +1,17 @@
+{
+  "schema": "PI_OWNER_NATIVE_GRID_PROVISION_OBSERVATION_V1",
+  "observed_on": "2026-12-13",
+  "source": "OWNER_SUPPLIED_POWERSHELL_OUTPUT",
+  "deployed_head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+  "state": "PI_NATIVE_GRID_PROVISION_PASS",
+  "python": "D:\\Research\\PlanningIntelligence\\PI_NATIVE_GRID_ENGINE_PYMUPDF_1_26_7\\venv\\Scripts\\python.exe",
+  "python_sha256": "0E1A57C76BBACBD67DF718A8FCBF151579E308D5E01843AA1ED7B0DB8E20CE91",
+  "pymupdf_version": "1.26.7",
+  "find_tables": true,
+  "existing_engine_preserved_reported": true,
+  "launcher_modified": false,
+  "launcher_binding": "PENDING",
+  "runtime_acceptance": "PENDING",
+  "production_admission": "DENIED",
+  "numeric_admission": 0
+}
