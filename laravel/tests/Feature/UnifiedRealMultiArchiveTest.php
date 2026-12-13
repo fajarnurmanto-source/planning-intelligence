@@ -204,6 +204,13 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame($review['header_lineage'],$c['comparison_header_lineage']);
                 self::assertSame('LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED',$c['identity_review']['state']);
                 self::assertSame(['code_literal_equal'=>true,'indicator_label_equal'=>true,'unit_literal_equal'=>true,'year_equal'=>true,'role'=>'TARGET','independent_originals'=>true],$c['identity_review']['literal_dimensions']);
+                $org=$c['identity_review']['organization_hint_review'];
+                self::assertSame('YOGYAKARTA_CITY_SUFFIX_ONLY_HINT',$org['state']);
+                self::assertSame('NOT_ESTABLISHED',$org['identity']);
+                self::assertFalse($org['crosswalk_verified']);
+                self::assertSame('DINAS LINGKUNGAN HIDUP',$org['references']['source']['label']);
+                self::assertSame('DINAS LINGKUNGAN HIDUP KOTA YOGYAKARTA',$org['references']['comparison']['label']);
+                self::assertSame($coverPair['identity_review']['organization_hint_review'],$org);
                 self::assertCount(4,$c['identity_review']['missing_semantic_evidence']);
                 self::assertSame('BLOCKED',$c['identity_review']['numeric_comparison']);
                 echo 'PI_REAL_LITERAL_IDENTITY_REVIEW='.json_encode($c['identity_review'],JSON_UNESCAPED_UNICODE).PHP_EOL;
