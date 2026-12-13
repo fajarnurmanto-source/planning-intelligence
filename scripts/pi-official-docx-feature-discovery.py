@@ -9,7 +9,9 @@ root=Path(sys.argv[1])
 publications=[
  ('UK-SUPPLY','https://www.gov.uk/government/publications/supply-estimates-guidance-manual'),
  ('UK-EM','https://www.gov.uk/government/publications/explanatory-memorandum-template-and-guidance'),
- ('UK-PLAYBOOK','https://www.gov.uk/government/publications/the-sourcing-and-consultancy-playbooks')]
+ ('UK-PLAYBOOK','https://www.gov.uk/government/publications/the-sourcing-and-consultancy-playbooks'),
+ ('UK-NSIP','https://www.gov.uk/guidance/nationally-significant-infrastructure-projects-advice-on-the-preparation-and-submission-of-application-documents'),
+ ('UK-CANVASS','https://www.gov.uk/government/consultations/proposals-for-the-reform-of-the-annual-canvass')]
 class Links(HTMLParser):
     def __init__(self):super().__init__();self.urls=[]
     def handle_starttag(self,tag,attrs):
@@ -22,6 +24,7 @@ for source,page in publications:
     if r.returncode:
         print('PI_DOCX_DISCOVERY='+json.dumps({'publication':page,'state':'INDEX_HOLD'}),flush=True);continue
     h=Links();h.feed(r.stdout.decode('utf8',errors='replace'))
+    print('PI_DOCX_INDEX_RECEIPT='+json.dumps({'publication':page,'direct_docx_links':len(h.urls),'selected_links':min(3,len(h.urls)),'state':'DIRECT_ATTACHMENTS_OBSERVED' if h.urls else 'NO_DIRECT_DOCX_ATTACHMENT'}),flush=True)
     for i,url in enumerate(h.urls[:3],1):
         q=subprocess.run([sys.executable,'scripts/pi-real-structural-office-review.py',str(root),source+'-'+str(i),url],capture_output=True,timeout=100)
         lines=q.stdout.decode('utf8',errors='replace').splitlines()
