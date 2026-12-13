@@ -7,6 +7,7 @@ on:
       - 'scripts/pi-real-structural-office-review.py'
       - 'scripts/pi-real-structural-pdf-review.py'
       - 'scripts/pi-official-docx-feature-discovery.py'
+      - 'scripts/pi-official-organization-review.py'
 permissions:
   contents: read
 jobs:
@@ -45,6 +46,9 @@ jobs:
       - name: Bounded independent official Office feature discovery
         if: matrix.format == 'office'
         run: python scripts/pi-official-docx-feature-discovery.py "$RUNNER_TEMP"
+      - name: Official organization evidence qualification
+        if: matrix.format == 'pdf'
+        run: python scripts/pi-official-organization-review.py "$RUNNER_TEMP"
       - name: Admission boundary
         if: always()
         run: echo 'QA_ONLY; SOURCE_HOLDS_REMAIN_OPEN; NO_OWNER_RUNTIME_ACCESS; NO_PRODUCTION_ADMISSION'
