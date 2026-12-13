@@ -1,0 +1,236 @@
+{
+  "schema": "PI_EXPLICIT_PAIR_OBSERVED_RECEIPT_V1",
+  "source_commit": "18c3e854ca9de8a980f52658ebd7099250d05b00",
+  "run_id": 49090778171,
+  "job_id": 151006548536,
+  "tests": 1,
+  "assertions": 93,
+  "conclusion": "success",
+  "pair": {
+    "schema": "PI_MULTI_ARCHIVE_TARGET_REVIEW_V1",
+    "state": "DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED",
+    "source_archive": "64ED9A086D823AA02418C6B9812620E5D68E4F74338764ABCB76ED903BAEC022",
+    "comparison_archive": "8A416D1841AD58777DA1EB84BF4577EF73BFEDA85E57C25922462198D38B2F4A",
+    "source_snapshot_sha256": "A94882AEE5D729DB94E69442F1AAE810E6FEEDCA44170DD7DB54F74CF8CD9408",
+    "comparison_snapshot_sha256": "9A75C17D7D072BD3CFB783D00333F0EE6DA8EB94C6EFE4DF44B048A0D3C7F869",
+    "source": {
+      "document_id": "QA-REAL-RENSTRA-SELECTED",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "code": "2.11.11.2.01.0004",
+      "indicator": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat (Kelompok)",
+      "unit": "Kelompok",
+      "year": 2026,
+      "raw": "45",
+      "value_reference": {
+        "locator": "pdf#page=101/block=2/row=8",
+        "page": 101,
+        "evidence_id": "88A17EE3A12CCBEB50744FA9EF30E794561540D3BBAC0EA47D98F59B5334852D",
+        "text_sha256": "582F6C5120F79598CEBF4DB9159E7FF7007CD9717033E99692873AA27B67AC0D",
+        "column": 4
+      },
+      "code_reference": {
+        "locator": "pdf#page=101/block=2/row=7",
+        "page": 101,
+        "evidence_id": "1608FDEC71A8601ADF3163B82E5CEED4A01DB6F881790EED456BC2240BB55A50",
+        "text_sha256": "0B9A4B1D1AF62B9F96E1BBE9B292826972522C4C984EB5B6332A4550B47363C5"
+      },
+      "indicator_reference": {
+        "locator": "pdf#page=101/block=2/row=8",
+        "page": 101,
+        "evidence_id": "88A17EE3A12CCBEB50744FA9EF30E794561540D3BBAC0EA47D98F59B5334852D",
+        "text_sha256": "582F6C5120F79598CEBF4DB9159E7FF7007CD9717033E99692873AA27B67AC0D",
+        "column": 2
+      },
+      "unit_reference": {
+        "locator": "pdf#page=101/block=2/row=8",
+        "page": 101,
+        "evidence_id": "88A17EE3A12CCBEB50744FA9EF30E794561540D3BBAC0EA47D98F59B5334852D",
+        "text_sha256": "582F6C5120F79598CEBF4DB9159E7FF7007CD9717033E99692873AA27B67AC0D",
+        "column": 2,
+        "literal": "Kelompok"
+      },
+      "year_reference": {
+        "locator": "pdf#page=101/block=2/row=2",
+        "page": 101,
+        "evidence_id": "DBFE5C7C878098C070AC7C05D59EF7CE9B95E6B368365470D86A015D53D1F811",
+        "text_sha256": "2F07B54DB3AA4E45B26AEE81AB5963B2B27C841C8C4E9EAE65C4D97281FAFBB8",
+        "value": 2026
+      },
+      "role_reference": {
+        "locator": "pdf#page=101/block=2/row=3",
+        "page": 101,
+        "evidence_id": "4CD6716259D3AF9C8DFC67266F8A20C05D21F92788E26456791C4248A2A25657",
+        "text_sha256": "E775328D66EE476661A48DC1B7514E2862DF8801FFA9C33F9BD801DC5D0A7633",
+        "value": "TARGET"
+      }
+    },
+    "comparison": {
+      "document_id": "QA-REAL-RENJA-SELECTED",
+      "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+      "code": "2.11.11.2.01.0004",
+      "indicator": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+      "unit": "Kelompok",
+      "year": 2026,
+      "raw": "27",
+      "value_reference": {
+        "locator": "pdf#page=58/block=1/row=9",
+        "evidence_id": "5D4A693D8954CE801651E4CF79E5456BD4DFA77E71FCC495C5C4467E53B3FC8B",
+        "text_sha256": "579AEE6428EAB93D5D03E2516C8AB493ED4651E507FF24B07BE95AB5ECBFA246",
+        "column": 12,
+        "literal": "27 Kelompok",
+        "raw": "27",
+        "unit": "Kelompok",
+        "indicator": {
+          "locator": "pdf#page=58/block=1/row=9",
+          "evidence_id": "5D4A693D8954CE801651E4CF79E5456BD4DFA77E71FCC495C5C4467E53B3FC8B",
+          "text_sha256": "579AEE6428EAB93D5D03E2516C8AB493ED4651E507FF24B07BE95AB5ECBFA246",
+          "column": 8,
+          "literal": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat"
+        },
+        "value_anchor": true,
+        "indicator_anchor": true
+      },
+      "code_reference": [
+        {
+          "locator": "pdf#page=58/block=1/row=8",
+          "evidence_id": "9391F4A037D3C201105C5965D35360F607FB359862723F6F603C4C5E4B29C34D",
+          "text_sha256": "964B7536D0B8B29964F1C46961B9FC5A18F7D35951B7DE531C38877EEC426D27",
+          "column": 2,
+          "literal": "2"
+        },
+        {
+          "locator": "pdf#page=58/block=1/row=8",
+          "evidence_id": "9391F4A037D3C201105C5965D35360F607FB359862723F6F603C4C5E4B29C34D",
+          "text_sha256": "964B7536D0B8B29964F1C46961B9FC5A18F7D35951B7DE531C38877EEC426D27",
+          "column": 3,
+          "literal": "11"
+        },
+        {
+          "locator": "pdf#page=58/block=1/row=8",
+          "evidence_id": "9391F4A037D3C201105C5965D35360F607FB359862723F6F603C4C5E4B29C34D",
+          "text_sha256": "964B7536D0B8B29964F1C46961B9FC5A18F7D35951B7DE531C38877EEC426D27",
+          "column": 4,
+          "literal": "11"
+        },
+        {
+          "locator": "pdf#page=58/block=1/row=8",
+          "evidence_id": "9391F4A037D3C201105C5965D35360F607FB359862723F6F603C4C5E4B29C34D",
+          "text_sha256": "964B7536D0B8B29964F1C46961B9FC5A18F7D35951B7DE531C38877EEC426D27",
+          "column": 5,
+          "literal": "2.01"
+        },
+        {
+          "locator": "pdf#page=58/block=1/row=8",
+          "evidence_id": "9391F4A037D3C201105C5965D35360F607FB359862723F6F603C4C5E4B29C34D",
+          "text_sha256": "964B7536D0B8B29964F1C46961B9FC5A18F7D35951B7DE531C38877EEC426D27",
+          "column": 6,
+          "literal": "0004"
+        }
+      ],
+      "indicator_reference": {
+        "locator": "pdf#page=58/block=1/row=9",
+        "evidence_id": "5D4A693D8954CE801651E4CF79E5456BD4DFA77E71FCC495C5C4467E53B3FC8B",
+        "text_sha256": "579AEE6428EAB93D5D03E2516C8AB493ED4651E507FF24B07BE95AB5ECBFA246",
+        "column": 8,
+        "literal": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat"
+      },
+      "unit_reference": {
+        "locator": "pdf#page=58/block=1/row=9",
+        "evidence_id": "5D4A693D8954CE801651E4CF79E5456BD4DFA77E71FCC495C5C4467E53B3FC8B",
+        "text_sha256": "579AEE6428EAB93D5D03E2516C8AB493ED4651E507FF24B07BE95AB5ECBFA246",
+        "column": 12,
+        "literal": "27 Kelompok",
+        "raw": "27",
+        "unit": "Kelompok",
+        "indicator": {
+          "locator": "pdf#page=58/block=1/row=9",
+          "evidence_id": "5D4A693D8954CE801651E4CF79E5456BD4DFA77E71FCC495C5C4467E53B3FC8B",
+          "text_sha256": "579AEE6428EAB93D5D03E2516C8AB493ED4651E507FF24B07BE95AB5ECBFA246",
+          "column": 8,
+          "literal": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat"
+        },
+        "value_anchor": true,
+        "indicator_anchor": true
+      },
+      "year_reference": {
+        "locator": "pdf#page=50/block=1/row=3",
+        "evidence_id": "FC7E0F32A4AB2AA326A1B0B01E7C290D24697A154A19A4C3BFFB4AAD6C07B4EA",
+        "text_sha256": "9AB0CABF9F47BE1646A70F557A3DB1556D726A6040F7841321BF38A26E71E9B8",
+        "column": 12,
+        "literal": "Target 2026",
+        "year": 2026,
+        "role": "TARGET"
+      },
+      "role_reference": {
+        "locator": "pdf#page=50/block=1/row=3",
+        "evidence_id": "FC7E0F32A4AB2AA326A1B0B01E7C290D24697A154A19A4C3BFFB4AAD6C07B4EA",
+        "text_sha256": "9AB0CABF9F47BE1646A70F557A3DB1556D726A6040F7841321BF38A26E71E9B8",
+        "column": 12,
+        "literal": "Target 2026",
+        "year": 2026,
+        "role": "TARGET"
+      }
+    },
+    "comparison_candidate_count": 0,
+    "scope": "EXPLICIT_TWO_ARCHIVE_TWO_ROW_LITERAL_REVIEW",
+    "identity": "NOT_ESTABLISHED",
+    "organization_scope": "NOT_VERIFIED",
+    "document_stage": "NOT_VERIFIED",
+    "operational_definition": "NOT_VERIFIED",
+    "contradiction_asserted": false,
+    "numeric_comparison": "BLOCKED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "coverage": {
+      "source_complete_document_scope": false,
+      "comparison_complete_document_scope": false
+    },
+    "cover_review": {
+      "source": {
+        "schema": "PI_PLANNING_COVER_REVIEW_V1",
+        "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "observed_cover_pages": [],
+        "truncated": false,
+        "document_type": {
+          "state": "NO_LITERAL_HINT",
+          "candidates": []
+        },
+        "organization_label": {
+          "state": "NO_LITERAL_HINT",
+          "candidates": []
+        },
+        "stage_label": {
+          "state": "NO_LITERAL_HINT",
+          "candidates": []
+        },
+        "identity": "NOT_ESTABLISHED",
+        "legal_adoption": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "comparison": {
+        "schema": "PI_PLANNING_COVER_REVIEW_V1",
+        "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "observed_cover_pages": [],
+        "truncated": false,
+        "document_type": {
+          "state": "NO_LITERAL_HINT",
+          "candidates": []
+        },
+        "organization_label": {
+          "state": "NO_LITERAL_HINT",
+          "candidates": []
+        },
+        "stage_label": {
+          "state": "NO_LITERAL_HINT",
+          "candidates": []
+        },
+        "identity": "NOT_ESTABLISHED",
+        "legal_adoption": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "organization_label_relation": "NOT_ESTABLISHED"
+    }
+  }
+}
