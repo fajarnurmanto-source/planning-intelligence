@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "d27e0d056cf73c1563404f757e57efd19e7c61bc",
+  "audit_head": "dd25a4334ac60dedae18e6faa0474068773258fc",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Actual owner PI Superior archive reopen and 580 planning candidates displayed, page112 hold confirmed locally. Next source-linked semantic review and usability/performance remediation; no repeated inference.",
+  "active_priority": "Performance and presentation candidates committed; exact retained replay and regression pending. Owner page81 literal target sample confirmed; merged-code and budget attribution not independently verified. Continue hierarchy/semantic intelligence without repeated owner extraction.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3285,6 +3285,54 @@
         "milestones_closed": [],
         "numeric_admission": 0,
         "production_admission": "DENIED"
+      },
+      "performance_presentation": {
+        "date": "2026-12-13",
+        "state": "OWNER_LITERAL_SAMPLE_CONFIRMED_PERFORMANCE_PRESENTATION_CANDIDATES_COMMITTED",
+        "owner_source_observation": {
+          "physical_page": 81,
+          "document": "Renstra DLH Kota Yogyakarta 2025–2029, Tabel 4.2",
+          "literal_indicator": "Jumlah Dokumen Perencanaan Perangkat Daerah (Dokumen)",
+          "visible_targets": {
+            "2026": "4",
+            "2027": "4",
+            "2028": "4",
+            "2029": "4",
+            "2030": "4"
+          },
+          "scope": "Literal target row matches visible candidate value. The screenshot does not establish exact subactivity-code association or pagu attribution: merged activity-level context and next subactivity begins near bottom. No verified semantic relation, no automatic value admission."
+        },
+        "performance": {
+          "source": "7b356b9489a1e76ea4665828e6d9439b30060cf8",
+          "changes": [
+            "Derive next adaptive cap from last successfully committed batch wall duration and page delta, best effort 180s target, bounded1–16 and at most2x prior count, retain overlap and existing complexity limit; legacy and selected scope unchanged.",
+            "Persist advisory timing in existing locked worker-control JSON after checkpoint commit; do not override concurrent pause or mutate observations; telemetry failure does not undo commit.",
+            "Pre-index table cell anchors by starting row in single pass, preserving original order and content instead of scanning all cells for each row."
+          ],
+          "qualification": "CI_PENDING; no claim faster total inference; smaller batches can increase model startup and overlap overhead; compare actual throughput and latency on representative isolated data, no repeated owner archive."
+        },
+        "presentation": {
+          "source": "dd25a4334ac60dedae18e6faa0474068773258fc",
+          "changes": [
+            "Candidate counts overview and explicit archive-versus-case context",
+            "Scrollable bounded result tables with range and target/pagu labels",
+            "Per-row original PDF physical page link, subject to browser download disposition, validate locator page match",
+            "Active batch elapsed separate from total wall clock and pause/resume explanation"
+          ],
+          "qualification": "CI_PENDING; user-visible source not yet deployed"
+        },
+        "ci": {
+          "adaptive": 49072608458,
+          "retained_catalogue": 49072608459,
+          "progress_browser": 49072608482,
+          "finalization_recovery": 49072608494,
+          "real_http_prior_source": 49072575756
+        },
+        "protected": "No owner runtime, launcher, database, accounts, APP_KEY, source archive or adapter modification; no paid resources",
+        "milestones_closed": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "next": "Inspect actual CI results, repair failures, verify retained archive exact derived replay and bounded window behavior; compare real performance against prior acceptance using representative windows and avoid repeated owner extraction. Continue M04/M06/M08 hierarchy context and evidence-linked planning analysis; preserve candidate and page112 holds. Protected deployment only after applicable acceptance."
       }
     }
   },
