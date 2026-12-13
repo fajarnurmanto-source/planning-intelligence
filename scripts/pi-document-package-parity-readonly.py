@@ -168,6 +168,27 @@ def consolidated_scope(repo, head, policy):
         else:
             require(old!=target,"CONSOLIDATED_UNCHANGED_PATH_HOLD")
         entries.append({"path":name,"baseline_reference":base,"baseline_git_blob":old,"target_git_blob":target,"target_bytes":len(b)})
+    historical=policy.get("observed_historical_predecessors",{})
+    if historical:
+        require(set(historical)=={"laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php","laravel/resources/pi/affairs-nomenclature-seed-r87.json"},"HISTORICAL_SCOPE_HOLD")
+        for e in entries:
+            name=e["path"]
+            if name not in historical:continue
+            h=historical[name]
+            old=h["historical_git_blob"]
+            require(HEX40.fullmatch(old) and HEX40.fullmatch(h["observed_raw_git_blob"]) and HEX64.fullmatch(h["observed_sha256"]),"HISTORICAL_PIN_HOLD")
+            # Only a blob in the actual recorded predecessor's path history
+            # qualifies. A loose object from another branch is insufficient.
+            commits=git(repo,"log","--format=%H","--max-count=128",base,"--",name).decode().splitlines()
+            refs=[ref for ref in commits if git(repo,"ls-tree",ref,"--",name).decode().split("\t")[0].endswith(" "+old)]
+            require(bool(refs),"HISTORICAL_ANCESTRY_HOLD")
+            b=git(repo,"cat-file","blob",old)
+            require(blob_id(b)==old and b"\r" not in b and b"\0" not in b,"HISTORICAL_TEXT_HOLD")
+            b.decode("utf8",errors="strict")
+            raw=b.replace(b"\n",b"\r\n")
+            require(len(raw)==h["observed_bytes"] and blob_id(raw)==h["observed_raw_git_blob"]
+                    and hashlib.sha256(raw).hexdigest()==h["observed_sha256"],"HISTORICAL_RAW_RECONSTRUCTION_HOLD")
+            e["historical_predecessor"]={**h,"historical_reference":refs[0]}
     return {**policy,"counts":{"total":len(entries)},"entries":entries}
 
 
