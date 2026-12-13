@@ -401,6 +401,20 @@ final class DocumentEvidenceArchiveController extends Controller
         }
     }
 
+    public function officeNotes(Request $r,DocumentEvidenceReplay $s,string $id)
+    {
+        abort_unless(in_array($r->user()->role,['analyst','reviewer','institution_admin'],true),403);
+        $root=$this->root($r);
+        try{
+            return response()->json($s->officeFootnoteSupplement($root,$id))
+                ->header('Cache-Control','private, no-store')->header('X-Content-Type-Options','nosniff')
+                ->header('Content-Disposition','attachment; filename="office-note-review.json"');
+        }catch(RuntimeException $e){
+            report($e);return response()->json(['code'=>'OFFICE_NOTE_SCOPE_OR_INTEGRITY_HOLD','numeric_admission'=>0,'production_admission'=>'DENIED'],409)
+                ->header('Cache-Control','private, no-store');
+        }
+    }
+
     public function nativeGrid(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         abort_unless(in_array($r->user()->role,['analyst','reviewer','institution_admin'],true),403);
