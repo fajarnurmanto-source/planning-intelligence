@@ -239,6 +239,20 @@ def main():
                     "pymupdf_boundary_glyphs":[ch for ch in left if not ch["fully_contained"]],
                     "pdfplumber_boundary_glyphs":[ch for ch in right if not ch["fully_contained"]],
                     "state":"GLYPH_DIAGNOSTIC_ONLY_REVIEW_REQUIRED"})
+        # Test whether the sole unmatched spanning cell is a separate
+        # banner immediately above the independent table, not lost body cells.
+        # This is geometry evidence only, not automatic header semantics.
+        span_review=[]
+        for item in unmatched:
+            x0,y0,x1,y1=item["bbox"]
+            candidates=[]
+            for it in independent:
+                a0,b0,a1,b1=it["bbox"]
+                if abs(x0-a0)<=1 and abs(x1-a1)<=1 and abs(y1-b0)<=1 and y0<b0 and y1<b1:
+                    candidates.append(it)
+            span_review.append({**item,"adjacent_independent_table_matches":len(candidates),
+                "state":"ADJACENT_FULL_WIDTH_BANNER_CANDIDATE" if len(candidates)==1 and item["colspan"]==t["columns"] and item["rowspan"]==1 else "STRUCTURAL_REVIEW_REQUIRED",
+                "semantic_role":"NOT_ESTABLISHED"})
         supported=sum(r["state"]=="BOUNDARIES_SUPPORTED" for r in rows)
         out={"schema":"PI_HELD_NATIVE_GRID_INDEPENDENT_RULE_REVIEW_V1","source_sha256":PIN,
             "page":112,"candidate_sha256":sha(a.candidate),"engine":"pdfplumber "+pdfplumber.__version__,
@@ -257,6 +271,7 @@ def main():
             "native_text_mismatch_diagnostics":mismatch_details,
             "full_candidate_text_residuals":residual,
             "unmatched_candidate_rectangles":unmatched,
+            "spanning_rectangle_review":span_review,
             "candidate_word_boundary_warnings":t["warnings"],
             "residual_native_glyph_audit":glyph_audit,
             "threshold":{"coordinate_tolerance_points":1.0,"minimum_boundary_coverage":0.90},
