@@ -609,6 +609,67 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }finally{$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
     }
 
+    public function test_contiguous_range_preserves_pinned_overlap_without_changing_sparse_identity():void
+    {
+        [$root,$source,$sha]=$this->fixture(12);$jobs=new UnifiedPdfJob;
+        $flag=getenv('PI_PERSISTENT_CATALOGUE');putenv('PI_PERSISTENT_CATALOGUE=true');
+        $reserve=static function(int $bytes):void{};
+        try{
+            $sparse=$jobs->start($root,$source,'QA-SAME-SCOPE',$sha,12,$reserve,true,[2,3]);
+            $range=$jobs->start($root,$source,'QA-SAME-SCOPE',$sha,12,$reserve,true,[2,3],true);
+            self::assertNotSame($range['job_id'],$sparse['job_id']);
+            self::assertArrayNotHasKey('selected_scope_mode',$sparse);
+            foreach([[2,4],range(1,17),[2]] as $invalid){
+                try{$jobs->start($root,$source,'QA-BAD-RANGE',$sha,12,$reserve,true,$invalid,true);self::fail('Invalid range accepted');}
+                catch(RuntimeException $e){self::assertSame('PI_PDF_SELECTED_SCOPE',$e->getMessage());}
+            }
+            $make=function(array $pages,bool $drift=false)use($sha):array{
+                $result=[];
+                foreach($pages as $page){
+                    $rows=$page===2?[['Kode','Indikator','2027','2027'],['','','Target','Pagu'],
+                        ['2.11.11.2.01.0004','Pekerjaan (Dokumen)','4','1000']]
+                        :[['2.11.11.2.01.0004','Pekerjaan (Dokumen)',$page===9&&$drift?'9':'4','1000']];
+                    $cells=[];foreach($rows as $r=>$row)foreach($row as $c=>$text)$cells[]=['r'=>$r,'c'=>$c,'rs'=>1,'cs'=>1,'text'=>$text];
+                    $result[]=['page'=>$page,'engine'=>'mineru','blocks'=>[['kind'=>'table','bbox'=>[0,0,1,1],
+                        'coordinate_space'=>'NORMALIZED_PAGE','continues_prev'=>$page!==$pages[0]||$page===10,'cells'=>$cells]]];
+                }
+                return ['schema'=>'PI_UNIFIED_PDF_V1','source_sha256'=>$sha,'physical_pages'=>12,
+                    'selected_pages'=>$pages,'pages'=>$result,'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]];
+            };
+            foreach([false,true] as $drift){
+                $s=$jobs->start($root,$source,$drift?'QA-DRIFT-RANGE':'QA-CONTIGUOUS-RANGE',$sha,12,$reserve,true,range(2,10),true);
+                $id=$s['job_id'];
+                self::assertSame('CONTIGUOUS_RANGE_V1',$s['selected_scope_mode']);
+                try{$jobs->advance($root,$id,$reserve,$make(range(1,8)));self::fail('Outside range accepted');}
+                catch(RuntimeException $e){self::assertSame('PI_PDF_JOB_BATCH_SCOPE',$e->getMessage());}
+                $s=$jobs->advance($root,$id,$reserve,$make(range(2,9)));
+                self::assertSame(8,$s['completed_pages']);self::assertSame(range(2,9),$s['observed_pages']);
+                self::assertSame(8,$jobs->advancePersistentCatalogue($root,$id,$reserve)['indexed_pages']);
+                $s=$jobs->advance($root,$id,$reserve,$make([9,10],$drift));
+                self::assertSame(9,$s['completed_pages']);self::assertTrue($s['complete_selected_scope']);
+                self::assertFalse($s['complete_document_scope']);
+                self::assertSame(9,$jobs->advancePersistentCatalogue($root,$id,$reserve)['indexed_pages']);
+                $snapshot=$jobs->structuralSnapshot($root,$id);
+                self::assertSame([[2,9],[10,10]],array_map(static fn($x)=>[$x['start'],$x['end']],$snapshot['segments']));
+                $parts=iterator_to_array($jobs->catalogueSegments($root,$id,$snapshot));
+                self::assertSame(!$drift,$parts[1]['catalogue']['coverage']['tables'][0]['continues_prev']);
+                if($drift)self::assertSame([],$parts[1]['domain']['planning']);
+                else{
+                    self::assertCount(2,$parts[1]['domain']['planning']);
+                    $index=new \App\Services\Pi\Development\UnifiedPdfPersistentCatalogue;
+                    $focus=$index->domainCandidates($root,$id,$snapshot,'planning',0,50,['locator'=>'pdf#page=10/block=1/row=1']);
+                    self::assertSame('pdf#page=2/block=1/row=1',$focus['source_row_review']['header_checks'][0]['year_reference']['locator']);
+                    self::assertSame('MATCH_PRIOR_SAME_CHAIN_HEADER_CANDIDATE',$focus['source_row_review']['header_checks'][0]['state']);
+                }
+                $archive=$jobs->advance($root,$id,$reserve);
+                self::assertSame('CONTIGUOUS_RANGE_V1',$archive['selected_scope_mode']);
+                self::assertSame(range(2,10),$archive['observed_pages']);
+                self::assertFalse($archive['complete_document_scope']);
+                self::assertSame('EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH',$jobs->independentReceipt($root,$archive['bundle_id'],true)['replay_state']);
+            }
+        }finally{$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
+    }
+
     public function test_independent_segmented_archive_reopens_and_restores_without_live_job():void
     {
         [$root,$source,$sha]=$this->fixture(1);$job=new UnifiedPdfJob;$reader=new DocumentEvidenceReplay;

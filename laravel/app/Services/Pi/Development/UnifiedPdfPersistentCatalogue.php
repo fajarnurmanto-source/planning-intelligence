@@ -184,7 +184,8 @@ final class UnifiedPdfPersistentCatalogue
         $seenYears=[];$seenRoles=[];$years=[];$roles=[];$paired=false;
         $reference=static fn(array $f):array=>['locator'=>$f['locator'],'page'=>$f['metadata']['page'],
             'evidence_id'=>$f['evidence_id'],'text_sha256'=>$f['text_sha256']];
-        for($depth=0;$depth<8&&$page>=1;$depth++,$page--){
+        $pageLimit=($snapshot['selected_scope_mode']??null)==='CONTIGUOUS_RANGE_V1'?16:8;
+        for($depth=0;$depth<$pageLimit&&$page>=1;$depth++,$page--){
             $entry=null;
             foreach($segments as $candidate)if($page>=$candidate['segment']['start']&&$page<=$candidate['segment']['end']){$entry=$candidate;break;}
             if($entry===null)break;
@@ -658,7 +659,7 @@ final class UnifiedPdfPersistentCatalogue
             'returned_count'=>count($records),'next_offset'=>$offset+count($records)<$count?$offset+count($records):null,
             'records'=>$records,'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED']
             +($review!==null?['source_row_review'=>$review]:[])
-            +array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
+            +array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope','selected_scope_mode']));
     }
 
     /** Read a complete pinned prefix only. A missing index falls back to
@@ -697,6 +698,6 @@ final class UnifiedPdfPersistentCatalogue
             'complete_document_scope'=>$snapshot['complete_document_scope'],'fragment_count'=>$fragments,'match_count'=>$count,
             'returned_count'=>count($matches),'records'=>$matches,'method'=>'LITERAL_ALL_TERMS',
             'index_basis'=>'VERIFIED_PERSISTENT_SEGMENTS','fts_segments'=>$ftsSegments,
-            'coverage'=>'COMMITTED_PREFIX_CANDIDATES_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED']+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
+            'coverage'=>'COMMITTED_PREFIX_CANDIDATES_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED']+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope','selected_scope_mode']));
     }
 }

@@ -46,21 +46,25 @@ final class UnifiedPdfJob
     }
 
 
+    private function contiguous(array $m):bool{return ($m['selected_scope_mode']??null)==='CONTIGUOUS_RANGE_V1';}
+
     private function selection(array $m):array
     {
+        if(array_key_exists('selected_scope_mode',$m)&&(!$this->contiguous($m)||!isset($m['selected_pages'])))throw new RuntimeException('PI_PDF_SELECTED_SCOPE');
         if(!array_key_exists('selected_pages',$m))return [];
         $p=$m['selected_pages'];$n=$m['physical_pages'];
-        if(!is_array($p)||!array_is_list($p)||!$p||count($p)>4||($m['segmented_finalization_required']??false)!==true)
+        if(!is_array($p)||!array_is_list($p)||!$p||count($p)>($this->contiguous($m)?16:4)||($m['segmented_finalization_required']??false)!==true)
             throw new RuntimeException('PI_PDF_SELECTED_SCOPE');
         $prior=0;
         foreach($p as $page){if(!is_int($page)||$page<=$prior||$page>$n)throw new RuntimeException('PI_PDF_SELECTED_SCOPE');$prior=$page;}
+        if($this->contiguous($m)&&(count($p)<2||$p!==range($p[0],end($p))||isset($m['batch_policy'])))throw new RuntimeException('PI_PDF_SELECTED_SCOPE');
         return $p;
     }
 
     private function identity(array $m):string
     {
         $p=$this->selection($m);
-        return strtoupper(hash('sha256',($p?"PI_PDF_SELECTED_V1\0":"PI_PDF_BATCH_V1\0").
+        return strtoupper(hash('sha256',($this->contiguous($m)?"PI_PDF_CONTIGUOUS_RANGE_V1\0":($p?"PI_PDF_SELECTED_V1\0":"PI_PDF_BATCH_V1\0")).
             $m['source_sha256']."\0".$m['document_id'].($p?"\0".implode(',',$p):'')));
     }
 
@@ -75,18 +79,19 @@ final class UnifiedPdfJob
     {
         $p=$this->selection($m);
         return $p?['selected_pages'=>$p,'target_pages'=>count($p),'observed_pages'=>array_slice($p,0,$done),
-            'complete_selected_scope'=>$done===count($p),'complete_document_scope'=>$done===$m['physical_pages']]:[];
+            'complete_selected_scope'=>$done===count($p),'complete_document_scope'=>$done===$m['physical_pages']]+($this->contiguous($m)?['selected_scope_mode'=>'CONTIGUOUS_RANGE_V1']:[]):[];
     }
 
     /** Sparse scopes are distinct immutable jobs. A single physical page per
      * checkpoint intentionally forbids inferred cross-page continuation. */
-    public function start(string $root,string $source,string $id,string $sha,int $pages,callable $reserve,bool $segmentedRequired=false,array $selected=[]):array{
+    public function start(string $root,string $source,string $id,string $sha,int $pages,callable $reserve,bool $segmentedRequired=false,array $selected=[],bool $contiguous=false):array{
+        if($contiguous&&!$selected)throw new RuntimeException('PI_PDF_SELECTED_SCOPE');
         if($selected){sort($selected,SORT_NUMERIC);$segmentedRequired=true;}
         if($segmentedRequired&&(!is_file($source)||is_link($source)||filesize($source)>64*1024*1024))
             throw new RuntimeException('PI_PDF_JOB_SOURCE');
         $meta=['source_sha256'=>$sha,'document_id'=>$id,'physical_pages'=>$pages,'batch_size'=>self::BATCH]
             +(getenv('PI_UNIFIED_ADAPTIVE_BATCH')==='true'&&!$selected?['batch_policy'=>'ADAPTIVE_V1']:[])
-            +($segmentedRequired?['segmented_finalization_required'=>true]:[])+($selected?['selected_pages'=>$selected]:[]);
+            +($segmentedRequired?['segmented_finalization_required'=>true]:[])+($selected?['selected_pages'=>$selected]:[])+($contiguous?['selected_scope_mode'=>'CONTIGUOUS_RANGE_V1']:[]);
         $job=$this->identity($meta);
         $dir=$this->dir($root,$job);
         if(!is_dir($dir)){
@@ -134,7 +139,10 @@ final class UnifiedPdfJob
     private function adaptive(array $m):bool{return ($m['batch_policy']??null)==='ADAPTIVE_V1';}
     private function nextWindow(string $source,array $m,int $done,?int $maxNewPages=null):array
     {
-        if($this->selection($m))return [$this->nextStart($m,$done)];
+        if($selected=$this->selection($m)){
+            $start=$this->nextStart($m,$done);
+            return $this->contiguous($m)?range($done>0?$start-1:$start,min($start+self::BATCH-1,end($selected))):[$start];
+        }
         $n=$m['physical_pages'];$start=$done+1;
         if(!$this->adaptive($m))return range(max(1,$done),min($done+self::BATCH,$n));
         $p=new \Symfony\Component\Process\Process([getenv('PI_UNIFIED_PYTHON')?:'python',base_path('scripts/pi-pdf-window.py'),$source,(string)$start],base_path(),null,null,30);
@@ -152,7 +160,7 @@ final class UnifiedPdfJob
         $pages=$b['selected_pages']??[];$end=is_array($pages)&&$pages?end($pages):null;
         $selected=$this->selection($m);
         if(!is_int($end)||$end<$start||$end>min($start+($this->adaptive($m)?15:self::BATCH-1),$m['physical_pages'])
-            ||($selected?($end!==$start||!in_array($start,$selected,true)):(!$this->adaptive($m)&&$end!==min($start+self::BATCH-1,$m['physical_pages'])))
+            ||($selected?(!in_array($start,$selected,true)||($this->contiguous($m)?$end!==min($start+self::BATCH-1,end($selected)):$end!==$start)):(!$this->adaptive($m)&&$end!==min($start+self::BATCH-1,$m['physical_pages'])))
             ||($b['schema']??null)!=='PI_UNIFIED_PDF_V1'||($b['source_sha256']??null)!==$m['source_sha256']
             ||($b['physical_pages']??null)!==$m['physical_pages']||$pages!==range($start,$end)
             ||array_column($b['pages']??[],'page')!==$pages)
@@ -275,7 +283,7 @@ final class UnifiedPdfJob
     {
         $engine=new UnifiedPdfEvidence;$lastTable=null;$context=[];
         foreach($this->pinnedStructuralBatches($root,$job,$snapshot) as [$segment,$batch]){
-            if(isset($snapshot['selected_pages'])){$lastTable=null;$context=[];}
+            if(isset($snapshot['selected_pages'])&&!$this->contiguous($snapshot)){$lastTable=null;$context=[];}
             $catalogue=$engine->catalogueSegment($snapshot['document_id'],$batch,$lastTable);
             $domain=$engine->domainSegment($catalogue,$context,2);
             // A chain can continue only from the last observed table on the
@@ -332,7 +340,7 @@ final class UnifiedPdfJob
             if($this->batchEnd($batch,$meta,$segment['start'])!==$segment['end'])
                 throw new RuntimeException('PI_PDF_STRUCTURAL_SNAPSHOT_DRIFT');
             $engine=new UnifiedPdfEvidence;
-            if(isset($snapshot['selected_pages'])){$last=null;$context=[];}
+            if(isset($snapshot['selected_pages'])&&!$this->contiguous($snapshot)){$last=null;$context=[];}
             $catalogue=$engine->catalogueSegment($snapshot['document_id'],$batch,$last);
             $domain=$engine->domainSegment($catalogue,$context,2);
             $chain=$last['chain']??null;
@@ -616,7 +624,7 @@ final class UnifiedPdfJob
             'counts'=>$b['catalogue_receipt']['counts'],'catalogue_receipt'=>$b['catalogue_receipt'],
             'minimum_retention_days'=>$b['minimum_retention_days'],'replay_state'=>$b['replay_state'],
             'state'=>'INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES','semantic_verification'=>'NOT_PERFORMED',
-            'numeric_admission'=>0,'production_admission'=>'DENIED']+array_intersect_key($b,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
+            'numeric_admission'=>0,'production_admission'=>'DENIED']+array_intersect_key($b,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope','selected_scope_mode']));
     }
 
     /** Server-generated paths only; never expose paths to the caller over HTTP. */
@@ -639,7 +647,7 @@ final class UnifiedPdfJob
         if(($marker['archive_kind']??null)==='INDEPENDENT_SEGMENTED_V1'){
             $r=$this->independentReceipt($root,$id);
             if($r['job_id']!==$job||$r['source_sha256']!==$m['source_sha256']||$r['document_id']!==$m['document_id']
-                ||$r['physical_pages']!==$m['physical_pages']||($r['selected_pages']??[])!==$this->selection($m))
+                ||$r['physical_pages']!==$m['physical_pages']||($r['selected_pages']??[])!==$this->selection($m)||($r['selected_scope_mode']??null)!==($m['selected_scope_mode']??null))
                 throw new RuntimeException('PI_SEGMENTED_COMPLETION_DRIFT');
             return $r;
         }
@@ -697,7 +705,7 @@ final class UnifiedPdfJob
             'completed_pages'=>$snapshot['completed_pages'],'physical_pages'=>$snapshot['physical_pages'],
             'complete_document_scope'=>$snapshot['complete_document_scope'],'fragment_count'=>$fragments,
             'match_count'=>$count,'returned_count'=>count($matches),'records'=>$matches,
-            'method'=>'LITERAL_ALL_TERMS','coverage'=>'COMMITTED_PREFIX_CANDIDATES_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED']+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
+            'method'=>'LITERAL_ALL_TERMS','coverage'=>'COMMITTED_PREFIX_CANDIDATES_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED']+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope','selected_scope_mode']));
     }
 
     /** Inventory is a lightweight progress observation, not archive admission.
@@ -724,7 +732,7 @@ final class UnifiedPdfJob
                     ||($b['numeric_admission']??null)!==0||($b['production_admission']??null)!=='DENIED')
                     throw new RuntimeException('PI_SEGMENTED_ARCHIVE_PIN_HOLD');
                 $rows[]=['archive_id'=>$m[1],'document_id'=>$b['document_id'],'physical_pages'=>$b['physical_pages'],
-                    'state'=>'MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED']+array_intersect_key($b,array_flip(['selected_pages','target_pages']));
+                    'state'=>'MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED']+array_intersect_key($b,array_flip(['selected_pages','target_pages','selected_scope_mode']));
             }catch(\Throwable){$rows[]=['archive_id'=>$m[1],'state'=>'UNAVAILABLE'];}
         }
         usort($rows,static fn($a,$b)=>strcmp($a['document_id']??'',$b['document_id']??'')?:strcmp($a['archive_id'],$b['archive_id']));
@@ -815,6 +823,24 @@ final class UnifiedPdfJob
         $reader=new DocumentEvidenceReplay;
         if(is_file($dir.'/complete.json'))return $this->completedReceipt($root,$job);
         $previousStart=null;$done=$this->completed($dir,$m,$previousStart);$n=$m['physical_pages'];$engine=new UnifiedPdfEvidence;
+        if($done<$this->target($m)&&$this->contiguous($m)){
+            $start=$this->nextStart($m,$done);$window=$this->nextWindow($source,$m,$done);$end=end($window);
+            $o=$prepared??$engine->observations($m['document_id'],$source,$m['source_sha256'],$n,$window);
+            if(($o['schema']??null)!=='PI_UNIFIED_PDF_V1'||($o['source_sha256']??null)!==$m['source_sha256']
+                ||($o['physical_pages']??null)!==$n||($o['selected_pages']??null)!==$window||array_column($o['pages']??[],'page')!==$window
+                ||!is_array($o['engines']??null)||!is_array($o['resource_advisories']??null))throw new RuntimeException('PI_PDF_JOB_BATCH_SCOPE');
+            if($done>0){
+                $previous=$this->read($dir.'/batch-'.$previousStart.'.json');
+                $last=end($previous['pages']);$overlap=array_shift($o['pages']);
+                $o['pages'][0]=$this->reconcileBoundary($last,$overlap,$o['pages'][0],$o['resource_advisories']);
+            }else{
+                // The physical page before the selected interval is not observed.
+                foreach($o['pages'][0]['blocks'] as &$block)if($block['kind']==='table')$block['continues_prev']=false;
+                unset($block);
+            }
+            $o['selected_pages']=range($start,$end);$this->batchEnd($o,$m,$start);
+            $this->write($dir,'batch-'.$start.'.json',$o,$reserve);return $this->state($root,$job);
+        }
         if($done<$this->target($m)&&$this->selection($m)){
             $page=$this->nextStart($m,$done);
             $o=$prepared??$engine->observations($m['document_id'],$source,$m['source_sha256'],$n,[$page]);
