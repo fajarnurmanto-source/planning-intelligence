@@ -38,7 +38,11 @@ final class AffairFirstNomenclature
             || $year < 2000 || $year > 2100) {
             throw new RuntimeException('INVALID_CODE_OR_YEAR');
         }
-        $data = $this->load();
+        return $this->classifyLoaded($code, $year, $this->load());
+    }
+
+    private function classifyLoaded(string $code, int $year, array $data): array
+    {
         // Resolve temporal scope before selecting a record. Registry order is
         // not evidence of precedence or of a legal amendment.
         $exactRows=[];$prefixRows=[];
@@ -83,6 +87,36 @@ final class AffairFirstNomenclature
             'national_master_verified' => false, 'authority' => 'NOT_ASSESSED',
             'legal_applicability' => 'NOT_ASSESSED', 'production_admission' => 'DENIED',
         ];
+    }
+
+    /** Compare a planning target year to the existing local reference
+     * registry. This is not the document issue year, a PIT reconstruction,
+     * or a legal determination of an effective nomenclature version. */
+    public function reviewPlanningPeriod(string $code, int $year): array
+    {
+        if (!preg_match('/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D', $code)
+            || $year < 2000 || $year > 2100) {
+            throw new RuntimeException('INVALID_CODE_OR_YEAR');
+        }
+        $data=$this->load();
+        $snapshot=$data['snapshot_date']??null;
+        if(!is_string($snapshot)||!$this->validDate($snapshot))throw new RuntimeException('AFFAIRS_SNAPSHOT_DATE_INVALID');
+        $r=$this->classifyLoaded($code,$year,$data);
+        $m=$r['match'];
+        $match=$m===null?null:array_intersect_key($m,array_flip([
+            'code','label','level','parent_code','affair_id','year','version','status','source_url','locator','sha256'
+        ]));
+        $pinned=$m!==null&&is_string($m['sha256']??null)&&preg_match('/\A[a-fA-F0-9]{64}\z/D',$m['sha256'])===1;
+        return ['schema'=>'PI_PLANNING_PERIOD_NOMENCLATURE_REVIEW_V1',
+            'state'=>$r['status'],'code'=>$code,'target_year'=>$year,
+            'registry_snapshot_date'=>$snapshot,'registry_scope'=>'BOUNDED_LOCAL_YOG_OBSERVATIONS',
+            'temporal_basis'=>'TARGET_YEAR_LOOKUP_NOT_DOCUMENT_YEAR_OR_LEGAL_VALIDITY',
+            'document_jurisdiction'=>'NOT_VERIFIED','historical_knowledge_cutoff'=>'NOT_ASSESSED',
+            'match_type'=>$r['match_type'],'match'=>$match,'same_year_count'=>count($r['same_year_candidates']),
+            'other_year_count'=>count($r['other_year_observations']),
+            'source_bytes_pinned'=>$pinned,'national_master_verified'=>false,
+            'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
+            'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
     /**

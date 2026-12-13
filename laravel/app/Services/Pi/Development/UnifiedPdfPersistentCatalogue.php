@@ -279,7 +279,8 @@ final class UnifiedPdfPersistentCatalogue
     {
         $base=['locator'=>$fragment['locator'],'page'=>$fragment['metadata']['page'],
             'evidence_id'=>$fragment['evidence_id'],'text_sha256'=>$fragment['text_sha256']];
-        $out=[];
+        $out=[];$periodReviews=[];
+        $classifier=new \App\Services\Pi\Taxonomy\AffairFirstNomenclature(resource_path('pi/affairs-nomenclature-seed-r87.json'));
         foreach($rows as $i=>$r){
             $check=$review['checks'][$i];$header=$review['header_checks'][$i];$binding=$header['header_binding'];
             $code=$r['code'];$codeRef=$review['code_lineage']['reference'];
@@ -306,11 +307,20 @@ final class UnifiedPdfPersistentCatalogue
                 $holds[]='BUDGET_ATTRIBUTION_NOT_VERIFIED';
             }
             if($unitRef===null)$holds[]='UNIT_EVIDENCE_REQUIRED';
+            $nomenclature=['state'=>'ABSTAIN_UNRESOLVED_CODE_OR_HEADER','match'=>null,'numeric_admission'=>0,'production_admission'=>'DENIED'];
+            if($codeRef!==null&&$hierarchy!==null&&$binding['state']==='CONSISTENT_HEADER_PAIR_CANDIDATE'){
+                $key=$code.'|'.$binding['year'];
+                if(!isset($periodReviews[$key])){
+                    try{$periodReviews[$key]=$classifier->reviewPlanningPeriod($code,$binding['year']);}
+                    catch(RuntimeException $e){$periodReviews[$key]=['state'=>'LOCAL_REFERENCE_UNAVAILABLE','match'=>null,'numeric_admission'=>0,'production_admission'=>'DENIED'];}
+                }
+                $nomenclature=$periodReviews[$key];
+            }
             $out[]=['column'=>$r['column'],'state'=>$holds?'OBJECT_COMPONENT_REVIEW_REQUIRED':'OBJECT_COMPONENT_CANDIDATE',
                 'code'=>$code,'code_reference'=>$codeRef,'hierarchy'=>$hierarchy,'indicator'=>$label,
                 'indicator_reference'=>$check['indicator_origin']==='ENGINE_ANCHOR_ON_ROW'?$base+['column'=>2]:null,
                 'literal_indicator_unit'=>$literalUnit,'historical_unit'=>$r['unit'],'unit_state'=>$unitState,'unit_reference'=>$unitRef,
-                'historical_year'=>$r['year'],'historical_role'=>$r['role'],'header_binding'=>$binding,
+                'historical_year'=>$r['year'],'historical_role'=>$r['role'],'header_binding'=>$binding,'nomenclature_review'=>$nomenclature,
                 'year_reference'=>$header['year_reference'],'role_reference'=>$header['role_reference'],
                 'raw'=>$r['raw'],'value_reference'=>$check['value_origin']==='ENGINE_ANCHOR_ON_ROW'?$base+['column'=>$r['column']]:null,
                 'holds'=>$holds,'semantic_relation'=>'NOT_VERIFIED','cross_document_identity'=>'NOT_ESTABLISHED',

@@ -42,6 +42,29 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED', $this->subject()->classify('2.11.11.2.01.0004', 2027)['status']);
     }
 
+    public function test_planning_target_period_review_keeps_local_registry_scope_and_abstains_for_other_year(): void
+    {
+        $code='2.11.11.2.01.0004';
+        $r=$this->subject()->reviewPlanningPeriod($code,2026);
+        self::assertSame('EXACT_LOCAL_OBSERVATION',$r['state']);
+        self::assertSame('LOCAL_YOG_2026_OBSERVED',$r['match']['version']);
+        self::assertSame('2026-11-19',$r['registry_snapshot_date']);
+        self::assertSame('TARGET_YEAR_LOOKUP_NOT_DOCUMENT_YEAR_OR_LEGAL_VALIDITY',$r['temporal_basis']);
+        self::assertFalse($r['source_bytes_pinned']);
+        self::assertFalse($r['national_master_verified']);
+        self::assertSame('NOT_VERIFIED',$r['document_jurisdiction']);
+        self::assertSame('NOT_ASSESSED',$r['legal_applicability']);
+        self::assertSame('DENIED',$r['production_admission']);
+        $other=$this->subject()->reviewPlanningPeriod($code,2027);
+        self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$other['state']);
+        self::assertNull($other['match']);
+        self::assertSame(0,$other['same_year_count']);
+        self::assertGreaterThan(0,$other['other_year_count']);
+        $prefix=$this->subject()->reviewPlanningPeriod('2.11.11.2.01.9999',2026);
+        self::assertSame('PARENT_PREFIX_CANDIDATE',$prefix['state']);
+        self::assertSame('NOT_VERIFIED',$prefix['hierarchy_membership']);
+    }
+
     public function test_incremental_batch_reports_collisions_without_writing(): void
     {
         $record = [

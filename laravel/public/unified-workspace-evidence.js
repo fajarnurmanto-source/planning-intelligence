@@ -146,6 +146,15 @@ document.addEventListener('DOMContentLoaded',()=>{
        const line=node('p','Kolom '+o.column+' · '+o.code+' · '+o.historical_role+' · '+o.raw,objects);
        if(o.unit_state==='INDICATOR_SUFFIX_MATCH_CANDIDATE')node('span',' · Satuan literal: '+o.literal_indicator_unit,line);
        if(o.hierarchy)node('span',' · Awalan program '+o.hierarchy.program_prefix+' / kegiatan '+o.hierarchy.activity_prefix,line);
+       const n=o.nomenclature_review;
+       if(n){
+        if(n.numeric_admission!==0||n.production_admission!=='DENIED')throw Error('nomenclature review');
+        const states={EXACT_LOCAL_OBSERVATION:'Observasi lokal pada tahun target',PARENT_PREFIX_CANDIDATE:'Kandidat awalan kode saja',PREFIX_DERIVED_REVIEW_REQUIRED:'Awalan kode perlu telaah',YEAR_SCOPE_REVIEW_REQUIRED:'Tidak ada observasi pada tahun target',VERSION_SCOPE_REVIEW_REQUIRED:'Versi ganda perlu telaah',ABSTAIN_UNMAPPED:'Kode belum dipetakan',ABSTAIN_UNRESOLVED_CODE_OR_HEADER:'Kode atau header belum cukup',LOCAL_REFERENCE_UNAVAILABLE:'Referensi lokal tidak tersedia'};
+        if(!Object.hasOwn(states,n.state))throw Error('nomenclature state');
+        node('span',' · Nomenklatur: '+states[n.state],line);
+        if(n.match)node('span',' · '+n.match.code+' '+n.match.label+' ('+n.match.version+'); '+(n.source_bytes_pinned?'hash sumber tercatat':'hash sumber belum tersedia'),line);
+        if(n.registry_snapshot_date)node('span',' · Registri lokal '+n.registry_snapshot_date+'; bukan bukti keberlakuan hukum atau identitas dokumen.',line);
+       }
        node('span',o.holds.length?' · Perlu telaah: '+o.holds.map(h=>holds[h]??h).join(', '):' · Komponen bukti tersedia; hubungan belum disahkan.',line);
       }
      }

@@ -331,6 +331,10 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 self::assertSame('MONETARY_UNIT_NOT_ESTABLISHED',$objects['PAGU']['unit_state']);
                 self::assertNull($objects['PAGU']['unit_reference']);
                 self::assertContains('BUDGET_ATTRIBUTION_NOT_VERIFIED',$objects['PAGU']['holds']);
+                self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$objects['TARGET']['nomenclature_review']['state']);
+                self::assertSame(2027,$objects['TARGET']['nomenclature_review']['target_year']);
+                self::assertNull($objects['TARGET']['nomenclature_review']['match']);
+                self::assertSame('NOT_ASSESSED',$objects['TARGET']['nomenclature_review']['legal_applicability']);
                 self::assertSame('NOT_ESTABLISHED',$objects['TARGET']['cross_document_identity']);
                 self::assertSame(0,$objects['TARGET']['numeric_admission']);
                 foreach($review['checks'] as $check){
@@ -406,6 +410,8 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 self::assertSame(['state'=>'HEADER_BINDING_REVIEW_REQUIRED','year'=>null,'role'=>null],$headers['TARGET']['header_binding']);
                 $objects=array_column($response['object_checks'],null,'historical_role');
                 self::assertContains('HEADER_CORRECTION_REVIEW_REQUIRED',$objects['PAGU']['holds']);
+                self::assertSame('ABSTAIN_UNRESOLVED_CODE_OR_HEADER',$objects['PAGU']['nomenclature_review']['state']);
+                self::assertSame('ABSTAIN_UNRESOLVED_CODE_OR_HEADER',$objects['TARGET']['nomenclature_review']['state']);
                 self::assertContains('HEADER_EVIDENCE_REQUIRED',$objects['TARGET']['holds']);
                 self::assertSame('OBJECT_COMPONENT_REVIEW_REQUIRED',$objects['TARGET']['state']);
                 self::assertSame('NOT_VERIFIED',$objects['PAGU']['semantic_relation']);
