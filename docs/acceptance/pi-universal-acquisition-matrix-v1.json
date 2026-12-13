@@ -144,7 +144,14 @@
       "method": "Coordinate grid extractor",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Actual OpenCV/Tesseract hosted 3x3 regular raster grid, 9/9 exact cells and 4/4 explicit role/year/unit relations PASS; real Kutai pp12–14 HOLD, 472 OCR words retained, merged/partial rules and real table reference open."
+      "latest_source_observation": "Actual OpenCV/Tesseract hosted 3x3 regular raster grid, 9/9 exact cells and 4/4 explicit role/year/unit relations PASS; real Kutai pp12–14 HOLD, 472 OCR words retained, merged/partial rules and real table reference open.",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_REAL_AND_OWNER_PASS",
+        "evidence": "Renstra p101 12x15/143 cells; owner p112 22x50/1041 cells, 1100 logical positions covered; 5 boundary words held; original HOLD retained",
+        "reference_or_next": "Owner functional receipt 5ef75bbd; run47608848340",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T02",
@@ -152,7 +159,14 @@
       "method": "Whitespace; AdaptivePlanningTableEvidence",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "AdaptivePlanningTableEvidence and numbered geometry candidates; broader borderless tables open"
+      "latest_source_observation": "AdaptivePlanningTableEvidence and numbered geometry candidates; broader borderless tables open",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "GAP_REAL_SCOPE",
+        "evidence": "Existing whitespace/positional fallback; actual independent borderless positive not located",
+        "reference_or_next": "Target unseen official borderless sample, no order-only mapping",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T03",
@@ -160,7 +174,14 @@
       "method": "PlanningColumnRecovery",
       "status": "CI_PASS_SYNTHETIC",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "PlanningColumnRecovery existing"
+      "latest_source_observation": "PlanningColumnRecovery existing",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Gunungkidul p83 target/satuan 6/6 selected; header role scope only",
+        "reference_or_next": "Run47464262465; owner prior p83 qualification",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T04",
@@ -168,7 +189,14 @@
       "method": "Year-role-span reconstruction",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN."
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN.",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Metro actual 7/7 selected merged-header target tuples, 2/2 unknown-unit negatives; Jateng selected 44/44 incl holds",
+        "reference_or_next": "Runs47466883294 and provincial period receipt",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T05",
@@ -176,7 +204,14 @@
       "method": "Explicit span or geometry",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN."
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN.",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Metro 13 exact merged ranges; Renstra p112 full-width banner candidate and owner grid coverage",
+        "reference_or_next": "Run47466506315; owner receipt5ef75bbd",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T06",
@@ -184,7 +219,14 @@
       "method": "Explicit span or geometry",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN."
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN.",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Metro 13 declared merges include explicit range proof; real Jateng 173/173 selected spans; no propagation",
+        "reference_or_next": "Run47466506315; core-completion-20261205/html/CHECKPOINT.md",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T07",
@@ -192,7 +234,14 @@
       "method": "Table identity and continuity",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Pinned Renja exact 346/346 positions recovered; last 4 position reference PASS, indicator and target semantic hold; generalized cross-page scope OPEN"
+      "latest_source_observation": "Pinned Renja exact 346/346 positions recovered; last 4 position reference PASS, indicator and target semantic hold; generalized cross-page scope OPEN",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Real Renja selected 346/346 positions, supported SIPD cross-page54 anchors/108 slots",
+        "reference_or_next": "Runs47444060367 and47621657144",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T08",
@@ -200,7 +249,14 @@
       "method": "Header fingerprint",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing repeated-header guard and strict adjacent page continuation integrated; general repeated table segmentation remains open"
+      "latest_source_observation": "Existing repeated-header guard and strict adjacent page continuation integrated; general repeated table segmentation remains open",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
+        "evidence": "Existing boundary and repeated-header guards; real Renja cross-page evidence, repeated-header-specific independent reference not isolated",
+        "reference_or_next": "Do not infer general repeated-header pass from cross-page alone",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T09",
@@ -208,7 +264,14 @@
       "method": "Validated inheritance",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "No general missing-header inheritance"
+      "latest_source_observation": "No general missing-header inheritance",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "GAP_MISSING_HEADER_SCOPE",
+        "evidence": "Renja actual auto discovery selected contiguous 50–58, header p50 and target p58; selected candidate only, broader missing-header inheritance not independently established",
+        "reference_or_next": "Run49091776519; qualify bounded missing-header without blind inheritance",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T10",
@@ -216,7 +279,14 @@
       "method": "AdaptivePlanningTableEvidence",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing vector multiline and adaptive table; generic scope open"
+      "latest_source_observation": "Existing vector multiline and adaptive table; generic scope open",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Actual p112 multiline native text and full-table comparisons, residual six glyphs and 39 whitespace-only held; no replacement",
+        "reference_or_next": "Run49099379402; owner native grid receipt",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T11",
@@ -224,7 +294,14 @@
       "method": "MultilineFiscalTableReconstructor; locale guards",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing multiline fiscal reconstruction and locale token guards"
+      "latest_source_observation": "Existing multiline fiscal reconstruction and locale token guards",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "GAP_SPLIT_NUMERIC",
+        "evidence": "Real Renja final selected raw 3 0 anomaly held; existing split number candidates, no independent positive exact numeric join",
+        "reference_or_next": "Run47444060367; distinguish raw retention vs join",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T12",
@@ -232,7 +309,14 @@
       "method": "MultilineFiscalTableReconstructor",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing split-code vector and multiline fiscal candidates"
+      "latest_source_observation": "Existing split-code vector and multiline fiscal candidates",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "GAP_SPLIT_CODE",
+        "evidence": "Existing multiline code reconstruction; independently scored official split-account-code positive not located",
+        "reference_or_next": "Need targeted actual reference",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T13",
@@ -240,7 +324,14 @@
       "method": "PlanningColumnRecovery",
       "status": "CI_PASS_SYNTHETIC",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing column recovery synthetic"
+      "latest_source_observation": "Existing column recovery synthetic",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "IMPLEMENTED_REGRESSION_PENDING",
+        "evidence": "Per-row right-edge/centered alternative with incomplete and conflict holds",
+        "reference_or_next": "a322e9606d6a61868bfd7e6c18c6f8e0b53eb584;6afbcbcfd9f98dd543ef758291f31caecca45bc7",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T14",
@@ -248,7 +339,14 @@
       "method": "PlanningColumnRecovery",
       "status": "CI_PASS_SYNTHETIC",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing column recovery synthetic"
+      "latest_source_observation": "Existing column recovery synthetic",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "IMPLEMENTED_REGRESSION_PENDING",
+        "evidence": "Mixed row alignment recovery independently per row",
+        "reference_or_next": "a322e9606d6a61868bfd7e6c18c6f8e0b53eb584;6afbcbcfd9f98dd543ef758291f31caecca45bc7",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T15",
@@ -256,7 +354,14 @@
       "method": "Explicit missingness classification",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Vector semantic candidate distinguishes explicit empty cell, dash meaning unresolved, and explicit zero lexeme; no imputation"
+      "latest_source_observation": "Vector semantic candidate distinguishes explicit empty cell, dash meaning unresolved, and explicit zero lexeme; no imputation",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
+        "evidence": "Explicit zero fixture PASS; dash/blank held, real Renja anomaly preserved",
+        "reference_or_next": "Run47455168438; actual independent missingness denominator needed",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T16",
@@ -264,7 +369,14 @@
       "method": "Container hierarchy",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "DOCX/XLSX/HTML explicit spans and nesting (DOCX/HTML), conflict guards implemented and regression PASS; actual complex merged/nested corpus OPEN."
+      "latest_source_observation": "DOCX/XLSX/HTML explicit spans and nesting (DOCX/HTML), conflict guards implemented and regression PASS; actual complex merged/nested corpus OPEN.",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "GAP_NESTED_REAL_SCOPE",
+        "evidence": "Explicit nested DOCX/HTML locators synthetic PASS; actual nested independent reference not established by merged tables alone",
+        "reference_or_next": "Office run47444285085",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T17",
@@ -272,7 +384,14 @@
       "method": "Footnote scope and references",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Office reader excludes header/footnote; cross-format footnote scope open"
+      "latest_source_observation": "Office reader excludes header/footnote; cross-format footnote scope open",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "GAP_FOOTNOTE_SCOPE",
+        "evidence": "Main-body-only Office qualification; no independently verified table footnote association",
+        "reference_or_next": "No inferred footnote binding",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T18",
@@ -280,7 +399,14 @@
       "method": "Orientation-aware geometry",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Native geometry orientation flag; rotation correction open"
+      "latest_source_observation": "Native geometry orientation flag; rotation correction open",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
+        "evidence": "Rotation fixture and owner landscape-like broad table geometry; actual rotation-aware reference not isolated",
+        "reference_or_next": "Run47451508761; no blanket landscape pass",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T19",
@@ -288,7 +414,14 @@
       "method": "DocumentStructureProfile; boundaries",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "DocumentStructureProfile existing; vector header ambiguity holds"
+      "latest_source_observation": "DocumentStructureProfile existing; vector header ambiguity holds",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
+        "evidence": "78 actual Renstra tables; no independent same-page multiple-table boundary denominator in latest receipt",
+        "reference_or_next": "Owner final receipt; verify distinct same-page tables",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T20",
@@ -296,7 +429,14 @@
       "method": "OCR grid and text consensus",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN."
+      "latest_source_observation": "Gunungkidul p83 actual merged raster 6/6 exact selected target/unit pairs; p81 2/8 exact and HOLD; short-divider recovery, alternate cell OCR, numbering header guard and bounded I/L header candidate. Indicator/year unresolved, general coverage OPEN.",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Actual Gunungkidul p83 6/6 selected pairs, p81 2/8 and Kukar held; real owner raster qualification",
+        "reference_or_next": "Run47464262465; owner p83 receipt",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T21",
@@ -304,7 +444,14 @@
       "method": "DocumentStructureProfile; context",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "DocumentStructureProfile existing"
+      "latest_source_observation": "DocumentStructureProfile existing",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "GAP_UNTITLED_ANNEX",
+        "evidence": "DocumentStructureProfile signals available; no selected independent positive untitled annex role",
+        "reference_or_next": "Retain format candidate",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T22",
@@ -312,7 +459,14 @@
       "method": "Header fingerprint; reset scope",
       "status": "OPEN",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Header fingerprint guard in cross-page; schema transition generalization open"
+      "latest_source_observation": "Header fingerprint guard in cross-page; schema transition generalization open",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
+        "evidence": "Boundary negative controls and differing 13/6-col p100/p102 subframes; schema transition with equal column count still needs selected positive/negative",
+        "reference_or_next": "Run47619427822; no automatic header inheritance",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T23",
@@ -320,7 +474,14 @@
       "method": "AdaptivePlanningTableEvidence; PlanningEvidenceSelfReview",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "AdaptivePlanningTableEvidence recognizes locale candidates; semantic admission blocked"
+      "latest_source_observation": "AdaptivePlanningTableEvidence recognizes locale candidates; semantic admission blocked",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Actual Renstra p101 30/30 target/pagu literals, locale strings preserved; no arithmetic admission",
+        "reference_or_next": "Run48055690643 and owner row review",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T24",
@@ -328,7 +489,14 @@
       "method": "FiscalRecordReconstruction; consistency check",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Existing FiscalRecordReconstruction; independent gold/open"
+      "latest_source_observation": "Existing FiscalRecordReconstruction; independent gold/open",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "GAP_SUBTOTAL_REFERENCE",
+        "evidence": "Fiscal consistency implementation exists; independent actual subtotal arithmetic reference not located",
+        "reference_or_next": "Numeric admission remains zero; test arithmetic consistency separately from official verdict",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "T25",
@@ -336,7 +504,14 @@
       "method": "PlanningHeaderColumnEvidence; unit-year binding",
       "status": "PARTIAL",
       "full_acceptance": "OPEN",
-      "latest_source_observation": "Named funding group unique explicit target-year and explicit target unit candidate; selected semantic reference PASS_4_PAGU_CONTEXTS_2_TARGET_CONTEXTS; no generalized year inference."
+      "latest_source_observation": "Named funding group unique explicit target-year and explicit target unit candidate; selected semantic reference PASS_4_PAGU_CONTEXTS_2_TARGET_CONTEXTS; no generalized year inference.",
+      "current_scope_reconciliation": {
+        "as_of": "2026-12-13",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Real Renja selected separate header/year/role context 4 pagu and 2 targets; Renstra p101 source row review 10/10 literal",
+        "reference_or_next": "Run47621657144; owner final acceptance receipt",
+        "formal_acceptance": "OPEN"
+      }
     },
     {
       "id": "S01",
@@ -1417,5 +1592,29 @@
       "actual_native_proof": "PENDING",
       "milestone_promotion": false
     }
+  },
+  "m03_current_scope_reconciliation": {
+    "date": "2026-12-13",
+    "denominator": 25,
+    "counts": {
+      "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
+      "GAP_REAL_SCOPE": 1,
+      "REPRESENTATIVE_SELECTED_PASS": 9,
+      "CONTROL_PASS_REAL_SCOPE_REVIEW": 5,
+      "GAP_MISSING_HEADER_SCOPE": 1,
+      "GAP_SPLIT_NUMERIC": 1,
+      "GAP_SPLIT_CODE": 1,
+      "IMPLEMENTED_REGRESSION_PENDING": 2,
+      "GAP_NESTED_REAL_SCOPE": 1,
+      "GAP_FOOTNOTE_SCOPE": 1,
+      "GAP_UNTITLED_ANNEX": 1,
+      "GAP_SUBTOTAL_REFERENCE": 1
+    },
+    "owner_native_grid": "PASS_CANDIDATE_ONLY",
+    "owner_post_deployment_receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
+    "policy": "Existing positive receipts reused only in exact scoped capability; no exhaustive corpus and no promotion based on synthetic controls; gap means evidence not located, not proof of absent code.",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "milestone": "PARTIAL"
   }
 }
