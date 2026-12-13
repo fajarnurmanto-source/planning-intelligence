@@ -122,6 +122,24 @@ final class UnifiedRealMultiArchiveTest extends TestCase
             self::assertCount(1,$matches,'Known independent Renstra target literal missing or ambiguous in new engine run');
             $m=$matches[0];
             $url=$base.'&planning_locator='.rawurlencode($m['locator']).'&compare_column='.$m['column'].'&compare_archive='.$right.'&snapshot_sha256='.$selected['snapshot_sha256'].'&limit=100';
+            if($range){
+                $explicit=$this->getJson($url.'&compare_locator='.rawurlencode('pdf#page=58/block=1/row=9'))->assertOk()->json('archive_comparison');
+                self::assertSame('EXPLICIT_TWO_ARCHIVE_TWO_ROW_LITERAL_REVIEW',$explicit['scope']);
+                self::assertSame('DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED',$explicit['state']);
+                self::assertSame('45',$explicit['source']['raw']);self::assertSame('27',$explicit['comparison']['raw']);
+                self::assertSame('2.11.11.2.01.0004',$explicit['comparison']['code']);
+                self::assertSame('Kelompok',$explicit['comparison']['unit']);
+                self::assertSame(2026,$explicit['comparison']['year']);
+                self::assertCount(5,$explicit['comparison']['code_reference']);
+                self::assertSame('NOT_ESTABLISHED',$explicit['identity']);
+                self::assertSame('BLOCKED',$explicit['numeric_comparison']);
+                self::assertSame(0,$explicit['numeric_admission']);
+                self::assertSame('DENIED',$explicit['production_admission']);
+                self::assertFalse($explicit['contradiction_asserted']);
+                $wrong=$this->getJson($url.'&compare_locator='.rawurlencode('pdf#page=58/block=1/row=1'))->assertOk()->json('archive_comparison');
+                self::assertNull($wrong['comparison']);self::assertStringStartsWith('ABSTAIN_',$wrong['state']);
+                echo 'PI_REAL_EXPLICIT_PAIR='.json_encode($explicit,JSON_UNESCAPED_UNICODE).PHP_EOL;
+            }
             $response=$this->getJson($url)->assertOk()->json();
             $c=$response['archive_comparison'];
             self::assertSame($left,$c['source_archive']);self::assertSame($right,$c['comparison_archive']);
