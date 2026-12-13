@@ -8644,6 +8644,55 @@
           "next": "Respect owner pause request, retain checkpoint; use existing resume control after pause completes if owner wishes. No reupload, stop, restart, or production mutation. Record next actual checkpoint/terminal receipt; improve performance and usability independently in repository without affecting running job.",
           "milestones_closed": []
         }
+      },
+      "full_document_completion": {
+        "date": "2026-12-13",
+        "state": "OWNER_AUTHENTICATED_FULL_DOCUMENT_COMPLETED_ARCHIVE_UI_OBSERVED",
+        "basis": "Owner browser screenshot, inspected enlarged result panel; not independent replay or export receipt",
+        "document_id": "Renstra-DLH-Kota-Yk-2026",
+        "physical_pages": 124,
+        "completed_pages": 124,
+        "progress_percent": 100,
+        "fragments": 2062,
+        "table_holds": 1,
+        "archive_kind": "segmented (UI label)",
+        "source_sha256_displayed": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "source_display_matches_pinned_reference": true,
+        "job_inventory": "Selesai",
+        "archive_inventory": "124 halaman (arsip segmented)",
+        "observed_progress": [
+          {
+            "pages": 2,
+            "elapsed_seconds": 595
+          },
+          {
+            "pages": 30,
+            "elapsed_seconds": 1638,
+            "pause_requested": true
+          },
+          {
+            "pages": 38,
+            "elapsed_seconds": 3383
+          },
+          {
+            "pages": 109,
+            "elapsed_seconds": 6084
+          },
+          {
+            "pages": 124,
+            "elapsed_seconds": null
+          }
+        ],
+        "elapsed_complete_seconds": "NOT_REPORTED_IN_TERMINAL_UI; do not derive from screenshot wall clock or include paused intervals as inference time",
+        "table_hold_page": "NOT_OBSERVED_IN_CURRENT_SCREENSHOT; prior hosted page112 hold retained separately",
+        "archive_replay": "PENDING_OWNER_RECEIPT",
+        "original_download_hash": "PENDING",
+        "catalogue_export_hash": "PENDING",
+        "semantic_verification": "NOT_PERFORMED",
+        "milestones_closed": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "next": "Owner clicks Periksa ulang hash dan replay in existing result panel, capture compact receipt and verify source, complete scope, fragments, replay_state, counts and export pins. No repeated ingestion. Review one held table without silent correction and verify actual planning intelligence journey in PI Superior; assess M02–M05 criteria against evidence, keep performance UX remediation open."
       }
     }
   }
