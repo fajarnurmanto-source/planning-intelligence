@@ -179,6 +179,14 @@
         "state": "CONTROL_PASS_ACTUAL_ALIGNMENT_HOLD",
         "scope": "Opt-in CLI candidate; explicit clip, no automatic table identity or API promotion",
         "receipt": "qualification/held-grid-native-text-20261213/borderless-observed-receipt.json"
+      },
+      "product_real_scope_successor_20261213": {
+        "state": "EXPLICIT_CLIP_API_IMPLEMENTED_REGRESSION_PENDING",
+        "implementation": "4a2129531045babaaad250664d27b30ca672e461",
+        "contract": "eb34b5483b8fa2534823c3d4da03f6a38fde1415",
+        "controller": "c9cee9fd42bae67f7d6cedc947000de2fd9ac40a",
+        "tests": "34d453424306e668875cb44b964d6f18351e19a7",
+        "scope": "Selected coordinates, existing native-grid endpoint, no rule absence or semantic claim; actual independent match still open"
       }
     },
     {
@@ -349,6 +357,14 @@
         "run": 49108811708,
         "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
         "scope": "Punctuation-ended decimal fragment and next two digits; join candidate held; no amount or code promotion"
+      },
+      "product_real_scope_successor_20261213": {
+        "state": "REAL_SELECTED_SOURCE_NO_POSITIVE_SPLIT_AMOUNT",
+        "run": 49111150824,
+        "job": 151070984065,
+        "page": 561,
+        "candidates": 0,
+        "scope": "Only selected fiscal page; no general absence claim"
       }
     },
     {
@@ -371,6 +387,16 @@
         "run": 49108811708,
         "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
         "scope": "Exclude competing decimal suffix; prior real-derived fixture retained, independent source comparison still open"
+      },
+      "product_real_scope_successor_20261213": {
+        "state": "REAL_SELECTED_SOURCE_SEVEN_CODE_CANDIDATES_INDEPENDENT_JOIN_OPEN",
+        "run": 49111150824,
+        "job": 151070984065,
+        "page": 561,
+        "candidates": 7,
+        "complete_token_hits": 0,
+        "new_cell_check": "e92e8529652660ff568949f0bcfe7f83378f931a",
+        "new_run": 49111441330
       }
     },
     {
@@ -438,6 +464,15 @@
         "run": 49108811708,
         "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
         "scope": "Parent vs nested note references independently scoped; actual nested DOCX sample open"
+      },
+      "product_real_scope_successor_20261213": {
+        "state": "DOCX_ARCHIVE_SUPPLEMENT_IMPLEMENTED_REGRESSION_PENDING_ACTUAL_FEATURE_ABSENT",
+        "run": 49111150824,
+        "job": 151070984408,
+        "exact_fragments": 5,
+        "nested_cells": 0,
+        "implementation": "6aeec4f3cc818ee44e989da1821a33945e4eca70",
+        "test": "7cb68fc91c532ae0e71bc85f36476ce16b8d7952"
       }
     },
     {
@@ -460,6 +495,16 @@
         "run": 49108811708,
         "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
         "scope": "Opt-in catalogue metadata; internal relationship, unresolved ID and tamper holds; no browser workflow yet"
+      },
+      "product_real_scope_successor_20261213": {
+        "state": "DOCX_ARCHIVE_DOWNLOAD_IMPLEMENTED_REGRESSION_PENDING_ACTUAL_FEATURE_ABSENT",
+        "run": 49111150824,
+        "job": 151070984408,
+        "explicit_note_ids": 0,
+        "table_note_references": 0,
+        "controller": "55e9c6f2385d765a6cc624a3c18e79e01fd2406b",
+        "ui": "6661ee23ff9a6b184221c887a33feb46eaf1d8a2",
+        "test": "7cb68fc91c532ae0e71bc85f36476ce16b8d7952"
       }
     },
     {
@@ -527,6 +572,21 @@
         "regression_run": 49109444670,
         "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
         "scope": "Opt-in profile, contiguous observed signals, reset at blank or fresh normative boundary; real scope pending"
+      },
+      "product_real_scope_successor_20261213": {
+        "state": "ACTUAL_SELECTED_UNTITLED_ANNEX_HEADING_SCOPE_PASS",
+        "run": 49111150824,
+        "job": 151070984065,
+        "source_sha256": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+        "heading_page": 42,
+        "observed_pages": [
+          43,
+          64
+        ],
+        "candidate_count": 22,
+        "independent_heading_scope_matches": 22,
+        "legal_membership": "NOT_ESTABLISHED",
+        "formal_acceptance": "OPEN"
       }
     },
     {
@@ -580,6 +640,17 @@
         "run": 49108811708,
         "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
         "scope": "Explicit selected same-table row interval, exact decimal arithmetic and held/merged negatives; no browser integration or fiscal approval"
+      },
+      "product_real_scope_successor_20261213": {
+        "state": "ARCHIVED_SUBTOTAL_API_CONTROL_PASS_REAL_POSITIVE_OPEN",
+        "api": "4d63b889796300ae808cffe67e40f5792eb89f92",
+        "ui": "170282f9c1afe9e190650648038dcee254f32749",
+        "run": 49110598818,
+        "adaptive": 49110598804,
+        "real_run": 49111150824,
+        "actual_tables_examined": 13,
+        "actual_positive_checks": 0,
+        "scope": "Explicit one-table interval; exact arithmetic; no hierarchy or fiscal admission"
       }
     },
     {
@@ -1773,6 +1844,32 @@
         "semantic_identity": "NOT_ESTABLISHED",
         "receipt_commit": "d984cc7dd3c47aa9640c5b142c8a369eb4547e61"
       }
+    },
+    "product_real_scope_successor": {
+      "receipt_commit": "df4958df9e039d4c347ecb6388a114e22b270a79",
+      "regression": {
+        "run": 49110598818,
+        "linux": {
+          "tests": 136,
+          "assertions": 1628,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 136,
+          "assertions": 1621,
+          "skipped": 2
+        }
+      },
+      "actual_run": 49111150824,
+      "annex_selected_scope": "PASS22",
+      "subsequent_failure": {
+        "run": 49111324346,
+        "cause": "DOCX test missing required archive capacity reservation",
+        "fix": "7cb68fc91c532ae0e71bc85f36476ce16b8d7952",
+        "corrected_run": 49111473629
+      },
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   }
 }
