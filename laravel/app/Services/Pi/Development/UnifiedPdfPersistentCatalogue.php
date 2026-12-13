@@ -261,15 +261,37 @@ final class UnifiedPdfPersistentCatalogue
 
     /** Bounded candidate-domain feed for existing workspaces. No full
      * catalogue assembly and no admission of values. */
-    public function domainCandidates(string $root,string $job,array $snapshot,string $domain,int $offset=0,int $limit=25):?array
+    public function domainCandidates(string $root,string $job,array $snapshot,string $domain,int $offset=0,int $limit=25,array $planningFilter=[]):?array
     {
         if(!in_array($domain,['planning','fiscal','performance','nomenclature'],true)||$offset<0||$offset>10000000||$limit<1||$limit>100)$this->hold();
+        if($planningFilter&&($domain!=='planning'||array_diff(array_keys($planningFilter),['code','year','role','indicator','locator'])))$this->hold();
         $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$count=0;$records=[];$skip=$offset;
         foreach($snapshot['segments'] as $segment){
             $cached=$this->verify($dir,$snapshot,$segment,$prior);
             if($cached===null)return null;
             [$v,$prior,$file]=$cached;
             $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
+            if($planningFilter){
+                // Existing immutable SQLite payloads; no schema or archive rebuild.
+                // Stream one candidate at a time, count across all verified segments.
+                $q=$db->prepare('SELECT payload FROM candidates WHERE kind=? ORDER BY seq');$q->execute([$domain]);
+                $lookup=$db->prepare('SELECT payload FROM fragments WHERE locator=?');
+                while(($raw=$q->fetchColumn())!==false){
+                    $r=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+                    $matches=true;
+                    foreach($planningFilter as $key=>$value){
+                        if($key==='indicator')$matches=is_string($r[$key]??null)&&mb_stripos($r[$key],$value,0,'UTF-8')!==false;
+                        else $matches=($r[$key]??null)===$value;
+                        if(!$matches)break;
+                    }
+                    if(!$matches)continue;
+                    $this->assertCandidateReference($r,$snapshot,$segment,$lookup);
+                    $count++;
+                    if($skip>0){$skip--;continue;}
+                    if(count($records)<$limit)$records[]=$r;
+                }
+                unset($lookup,$q,$db);continue;
+            }
             $q=$db->prepare('SELECT count(*) FROM candidates WHERE kind=?');$q->execute([$domain]);$n=(int)$q->fetchColumn();$count+=$n;
             if($skip>=$n){$skip-=$n;unset($q,$db);continue;}
             $remaining=$limit-count($records);

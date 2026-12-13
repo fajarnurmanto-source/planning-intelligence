@@ -17,7 +17,12 @@ final class UnifiedWorkspaceEvidence
             'job'=>[$independent?'prohibited':'required','regex:/\A[A-F0-9]{64}\z/D'],
             'bundle'=>['prohibited'],'offset'=>['sometimes','integer','min:0','max:10000000'],
             'limit'=>['sometimes','integer','min:1','max:100'],
-            'snapshot_sha256'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D']]);
+            'snapshot_sha256'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D'],
+            'planning_code'=>['sometimes','string','regex:/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D'],
+            'planning_year'=>['sometimes','integer','min:1900','max:2200'],
+            'planning_role'=>['sometimes','in:TARGET,PAGU'],
+            'planning_indicator'=>['sometimes','string','min:1','max:120'],
+            'planning_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D']]);
         abort_unless(config('pi.document_evidence.enabled',false)===true,503);
         abort_unless(in_array($request->user()->role,['analyst','institution_admin'],true),403);
         if(!$independent&&!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
@@ -39,9 +44,13 @@ final class UnifiedWorkspaceEvidence
                 'reported_performance'=>'performance','nomenclature'=>'nomenclature'],
             default=>throw new RuntimeException('PI_UNIFIED_WORKSPACE_UNKNOWN'),
         };
+        $filter=[];
+        foreach(['code','year','role','indicator','locator'] as $key)if(isset($v['planning_'.$key]))
+            $filter[$key]=$key==='year'?(int)$v['planning_'.$key]:$v['planning_'.$key];
+        abort_if($filter&&!in_array('planning',$domains,true),422);
         $data=[];$pagination=[];$offset=(int)($v['offset']??0);$limit=(int)($v['limit']??50);
         foreach($domains as $key=>$domain){
-            $r=$index->domainCandidates($root,$job,$snapshot,$domain,$offset,$limit);
+            $r=$index->domainCandidates($root,$job,$snapshot,$domain,$offset,$limit,$domain==='planning'?$filter:[]);
             if($r===null||$r['snapshot_sha256']!==$coverage['snapshot_sha256'])
                 throw new RuntimeException('PI_PERSISTENT_WORKSPACE_PREFIX_NOT_READY_OR_CHANGED');
             $data[$key]=$r['records'];
@@ -56,7 +65,7 @@ final class UnifiedWorkspaceEvidence
             'complete_document_scope'=>$snapshot['complete_document_scope'],
             'state'=>$independent?'INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES':'INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE','interpretation_version'=>2,
             'identity_state'=>in_array($workspace,['regulatory','superior'],true)?'DEFERRED_TO_ARCHIVED_IDENTITY_REVIEW':'NOT_REQUESTED',
-            'data'=>$data,'pagination'=>$pagination,'semantic_verification'=>'NOT_PERFORMED',
+            'data'=>$data,'pagination'=>$pagination,'planning_filter'=>$filter,'semantic_verification'=>'NOT_PERFORMED',
             'numeric_admission'=>0,'production_admission'=>'DENIED']+$coverage+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
     }
 

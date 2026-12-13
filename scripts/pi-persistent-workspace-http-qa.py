@@ -141,6 +141,25 @@ def independent_main():
             r=s.get(url,params={"archive":archive,"workspace":"planning","offset":offset,"limit":100,"snapshot_sha256":snapshot},timeout=30);r.raise_for_status()
             rows.extend(r.json()["data"]["targets_and_pagu"])
         check(rows==planning,"ARCHIVE_PAGED_PARITY")
+        first=planning[0]
+        filters=[
+            ({"planning_year":first["year"],"planning_role":first["role"]},lambda x:x["year"]==first["year"] and x["role"]==first["role"]),
+            ({"planning_code":first["code"],"planning_indicator":first["indicator"][:35]},lambda x:x["code"]==first["code"] and first["indicator"][:35].lower() in x["indicator"].lower()),
+            ({"planning_locator":first["locator"]},lambda x:x["locator"]==first["locator"]),
+            ({"planning_indicator":"__NO_MATCH_PI_QA__"},lambda x:False),
+        ]
+        for criteria,predicate in filters:
+            expected=[x for x in planning if predicate(x)];actual=[];offset=0
+            while True:
+                params={"archive":archive,"workspace":"planning","limit":7,"offset":offset,"snapshot_sha256":snapshot,**criteria}
+                rr=s.get(url,params=params,timeout=30);rr.raise_for_status();b=rr.json();p=b["pagination"]["targets_and_pagu"]
+                check(p["match_count"]==len(expected) and b["numeric_admission"]==0 and b["semantic_verification"]=="NOT_PERFORMED","FILTER_SCOPE")
+                actual.extend(b["data"]["targets_and_pagu"])
+                if p["next_offset"] is None:break
+                check(p["next_offset"]>offset,"FILTER_PROGRESS");offset=p["next_offset"]
+            check(actual==expected,"FILTER_EXACT_PARITY")
+        check(s.get(url,params={"archive":archive,"workspace":"planning","planning_year":9999},timeout=30).status_code==422,"FILTER_INVALID_YEAR")
+        print("PI_OWNER_ARCHIVE_CANDIDATE_FILTER=PASS_RETAINED_REAL_FIXTURE_NOT_OWNER_RUNTIME",flush=True)
         viewer=session(True)
         check(viewer.get(url,params={"archive":archive,"workspace":"superior"},timeout=30).status_code==403,"ARCHIVE_VIEWER")
         check(viewer.get(base+"/search",params={"query":"test"},timeout=30).status_code==403,"ARCHIVE_SEARCH_VIEWER")
