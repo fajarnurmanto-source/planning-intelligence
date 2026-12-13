@@ -1,0 +1,192 @@
+{
+  "source_commit": "37d6d5ba7cfd8ea25727ad684ad9a4fdad25dd2b",
+  "run_id": 49099272100,
+  "job_id": 151033411231,
+  "conclusion": "success",
+  "observation": {
+    "schema": "PI_HELD_NATIVE_GRID_INDEPENDENT_RULE_REVIEW_V1",
+    "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+    "page": 112,
+    "candidate_sha256": "17FDD5446E3CEBE2AD4423B4EEB724073CF5623195214FE2CBB40DB2FFC354FF",
+    "engine": "pdfplumber 0.11.8",
+    "horizontal_rules": 384,
+    "vertical_rules": 384,
+    "candidate_cells": 1041,
+    "four_boundaries_supported": 940,
+    "boundary_review_required": 101,
+    "independent_tables": [
+      {
+        "bbox": [
+          71.3,
+          73.24999875,
+          978.8879980000002,
+          564.3
+        ],
+        "rows": 21,
+        "columns": 50,
+        "cells": 1040
+      }
+    ],
+    "candidate_boundary_warning_count": 5,
+    "reciprocal_rectangle_counts": {
+      "NO_RECTANGLE_MATCH": 1,
+      "UNIQUE_RECIPROCAL_RECTANGLE_MATCH": 1040
+    },
+    "geometry_text_bearing_counts": {
+      "GEOMETRY_REVIEW_REQUIRED_TEXT_BEARING": 23,
+      "DUAL_GEOMETRY_SUPPORTED_TEXT_BEARING": 331,
+      "DUAL_GEOMETRY_SUPPORTED_NO_NATIVE_WORDS": 609,
+      "GEOMETRY_REVIEW_REQUIRED_NO_NATIVE_WORDS": 78
+    },
+    "rectangle_negative_controls": "PASS",
+    "geometry_hold_native_text_comparison_counts": {
+      "EXACT_NORMALIZED_NATIVE_TEXT_MATCH": 16,
+      "BOTH_NO_NATIVE_WORDS": 78,
+      "NATIVE_TEXT_REVIEW_REQUIRED": 7
+    },
+    "native_text_mismatch_diagnostics": [
+      {
+        "row": 5,
+        "column": 29,
+        "bbox": [
+          651.8349761962891,
+          141.83001708984375,
+          672.5799865722656,
+          167.02999877929688
+        ],
+        "state": "NATIVE_TEXT_REVIEW_REQUIRED",
+        "pymupdf_word_count": 7,
+        "pdfplumber_word_count": 33,
+        "pymupdf_literal": "Tersedianya Dokumen Rencana Pengelolaan Lingkungan Hidup (RPPLH)",
+        "pdfplumber_literal": "Tersedianya Dokumen Re n c a n a P e n g e l o l aa n L in g k u n g a n H i d u p (RPPLH)",
+        "independent_words_contained": true,
+        "diagnostic_reason": "WHITESPACE_SEGMENTATION_ONLY",
+        "pymupdf_only_characters": {},
+        "pdfplumber_only_characters": {}
+      },
+      {
+        "row": 5,
+        "column": 30,
+        "bbox": [
+          672.5799865722656,
+          141.83001708984375,
+          692.3799743652344,
+          167.02999877929688
+        ],
+        "state": "NATIVE_TEXT_REVIEW_REQUIRED",
+        "pymupdf_word_count": 16,
+        "pdfplumber_word_count": 40,
+        "pymupdf_literal": "Penilaian dokumen perencanaan lingkungan hidup (RPPLH) yang telah disusun, dilakukan pemantauan dan evaluasi, dan dilakukan pengendalian.",
+        "pdfplumber_literal": "Penilaian dokumen perencanaan lingkungan hidup (R P P L H ) y a n g t e la h d is u s u n , d i la k u k a n pemantauan dan evaluasi, dan dilakukan pengendalian.",
+        "independent_words_contained": true,
+        "diagnostic_reason": "WHITESPACE_SEGMENTATION_ONLY",
+        "pymupdf_only_characters": {},
+        "pdfplumber_only_characters": {}
+      },
+      {
+        "row": 5,
+        "column": 31,
+        "bbox": [
+          692.3799743652344,
+          141.83001708984375,
+          710.5059692382813,
+          167.02999877929688
+        ],
+        "state": "NATIVE_TEXT_REVIEW_REQUIRED",
+        "pymupdf_word_count": 8,
+        "pdfplumber_word_count": 22,
+        "pymupdf_literal": "Penilaian kesesuaian dokumen perencanaan pembangunan dengan dokumen RPPLH",
+        "pdfplumber_literal": "Penilaian kesesuaian d o k u m e n pe r e n c an a a n pembangunan dengan dokumen RPPLH",
+        "independent_words_contained": true,
+        "diagnostic_reason": "WHITESPACE_SEGMENTATION_ONLY",
+        "pymupdf_only_characters": {},
+        "pdfplumber_only_characters": {}
+      },
+      {
+        "row": 5,
+        "column": 39,
+        "bbox": [
+          801.7579956054688,
+          141.83001708984375,
+          819.2624664306641,
+          167.02999877929688
+        ],
+        "state": "NATIVE_TEXT_REVIEW_REQUIRED",
+        "pymupdf_word_count": 6,
+        "pdfplumber_word_count": 31,
+        "pymupdf_literal": "Bidang PPLH/Tim Kerja Perencanaan Lingkungan Hidup",
+        "pdfplumber_literal": "B i d a n g P P L H / T i m K e r j a P e re n c a n a a n Lingkungan Hidup",
+        "independent_words_contained": true,
+        "diagnostic_reason": "WHITESPACE_SEGMENTATION_ONLY",
+        "pymupdf_only_characters": {},
+        "pdfplumber_only_characters": {}
+      },
+      {
+        "row": 5,
+        "column": 40,
+        "bbox": [
+          819.2624664306641,
+          141.83001708984375,
+          834.625,
+          167.02999877929688
+        ],
+        "state": "NATIVE_TEXT_REVIEW_REQUIRED",
+        "pymupdf_word_count": 3,
+        "pdfplumber_word_count": 21,
+        "pymupdf_literal": "Penetapan RPPLH Kabupaten/Kota",
+        "pdfplumber_literal": "P e n e ta pa n R PP L H K a b u pa te n /K ot a",
+        "independent_words_contained": true,
+        "diagnostic_reason": "WHITESPACE_SEGMENTATION_ONLY",
+        "pymupdf_only_characters": {},
+        "pdfplumber_only_characters": {}
+      },
+      {
+        "row": 5,
+        "column": 41,
+        "bbox": [
+          834.625,
+          141.83001708984375,
+          854.5299987792969,
+          167.02999877929688
+        ],
+        "state": "NATIVE_TEXT_REVIEW_REQUIRED",
+        "pymupdf_word_count": 4,
+        "pdfplumber_word_count": 24,
+        "pymupdf_literal": "Terlaksananya penetapan RPPLH kabupaten/kota",
+        "pdfplumber_literal": "T e rl a k sa n a n y a pe n e t a pa n R P P L H kabupaten/kota",
+        "independent_words_contained": true,
+        "diagnostic_reason": "WHITESPACE_SEGMENTATION_ONLY",
+        "pymupdf_only_characters": {},
+        "pdfplumber_only_characters": {}
+      },
+      {
+        "row": 5,
+        "column": 42,
+        "bbox": [
+          854.5299987792969,
+          141.83001708984375,
+          873.3760131835937,
+          167.02999877929688
+        ],
+        "state": "NATIVE_TEXT_REVIEW_REQUIRED",
+        "pymupdf_word_count": 7,
+        "pdfplumber_word_count": 17,
+        "pymupdf_literal": "Jumlah dokumen RPPLH kabupaten/kota yang di tetapkan",
+        "pdfplumber_literal": "Jumlah dokumen R P P L H kabupat e n / k o ta yang di tetapkan",
+        "independent_words_contained": true,
+        "diagnostic_reason": "WHITESPACE_SEGMENTATION_ONLY",
+        "pymupdf_only_characters": {},
+        "pdfplumber_only_characters": {}
+      }
+    ],
+    "threshold": {
+      "coordinate_tolerance_points": 1,
+      "minimum_boundary_coverage": 0.9
+    },
+    "state": "INDEPENDENT_RULE_COMPARISON_COMPLETE_REVIEW_REQUIRED",
+    "limits": "Vector-rule agreement does not prove merged-cell identity, text assignment, header semantics or numeric accuracy.",
+    "replacement_authorized": false,
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  }
+}
