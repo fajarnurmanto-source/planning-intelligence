@@ -113,6 +113,22 @@ document.addEventListener('DOMContentLoaded',()=>{
        if(independent){const a=node('a','Periksa PDF halaman asal kode '+ref.page,section);a.href='/api/document-evidence/'+archive+'/original#page='+ref.page;a.target='_blank';a.rel='noopener';}
       }
      }
+     if(Array.isArray(review.header_checks)){
+      if(review.header_checks.length!==review.checks.length)throw Error('header check count');
+      const header=node('details',null,section);node('summary','Telusuri sumber tahun dan jenis nilai',header);
+      const states={MATCH_CURRENT_TABLE_HEADER_CANDIDATE:'Kandidat cocok dengan header tabel ini',MATCH_PRIOR_SAME_CHAIN_HEADER_CANDIDATE:'Kandidat cocok dengan header tabel sebelumnya',HEADER_CONFLICT_REVIEW_REQUIRED:'Header bertentangan atau posisi perlu ditelaah',HEADER_PAIR_NOT_ESTABLISHED:'Pasangan header belum ditemukan'};
+      node('p','Label pada grid ekstraksi, bukan verifikasi geometri asli. Hubungan indikator dan pagu tetap belum terverifikasi.',header);
+      for(const check of review.header_checks){
+       if(!Object.hasOwn(states,check.state)||check.semantic_relation!=='NOT_VERIFIED')throw Error('header state');
+       const item=node('p','Kolom '+check.column+' · '+check.year+' · '+check.role+' — '+states[check.state],header);
+       for(const [label,ref] of [['Tahun',check.year_reference],['Jenis nilai',check.role_reference]]){
+        if(!ref)continue;
+        if(!Number.isInteger(ref.page)||ref.page<1||ref.page>b.physical_pages||typeof ref.locator!=='string'||!ref.locator.startsWith('pdf#page='+ref.page+'/'))throw Error('header reference');
+        node('span',' · '+label+' '+ref.value+' ('+ref.locator+') ',item);
+        if(independent){const a=node('a','PDF halaman '+ref.page,item);a.href='/api/document-evidence/'+archive+'/original#page='+ref.page;a.target='_blank';a.rel='noopener';}
+       }
+      }
+     }
      node('p','Pagu tidak otomatis merupakan anggaran indikator tersebut.',section);
      const detail=node('details',null,section);node('summary','Lihat sel baris hasil ekstraksi',detail);
      const table=node('table',null,detail);table.className='pi-table';

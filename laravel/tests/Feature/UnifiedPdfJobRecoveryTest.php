@@ -308,6 +308,15 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 self::assertSame($i===0?'CURRENT_ENGINE_ANCHOR':'PRIOR_SAME_CHAIN_ANCHOR_CANDIDATE',$review['code_lineage']['state']);
                 self::assertSame($domain['planning'][0]['locator'],$review['code_lineage']['reference']['locator']);
                 self::assertSame($domain['planning'][0]['evidence_id'],$review['code_lineage']['reference']['evidence_id']);
+                self::assertCount(2,$review['header_checks']);
+                foreach($review['header_checks'] as $header){
+                    self::assertSame($i===0?'MATCH_CURRENT_TABLE_HEADER_CANDIDATE':'MATCH_PRIOR_SAME_CHAIN_HEADER_CANDIDATE',$header['state']);
+                    self::assertSame('pdf#page=1/block=1/row=1',$header['year_reference']['locator']);
+                    self::assertSame('pdf#page=1/block=1/row=2',$header['role_reference']['locator']);
+                    self::assertSame(2027,$header['year_reference']['value']);
+                    self::assertSame($header['role'],$header['role_reference']['value']);
+                    self::assertSame('NOT_VERIFIED',$header['semantic_relation']);
+                }
                 foreach($review['checks'] as $check){
                     self::assertSame($origin,$check['code_origin']);
                     self::assertSame('ENGINE_ANCHOR_ON_ROW',$check['indicator_origin']);

@@ -174,6 +174,85 @@ final class UnifiedPdfPersistentCatalogue
         return $none;
     }
 
+    /** Review year/role labels in the same first-five-row scope as domain
+     * derivation. Follow only contiguous, same-chain tables; never combine
+     * year and role from different tables to manufacture a header pair. */
+    private function planningHeaderReview(array $fragment,array $rows,array $snapshot,string $dir,array $segments):array
+    {
+        if(!$rows)return [];
+        $m=$fragment['metadata'];$page=$m['page'];$table=$m['table_locator'];
+        $seenYears=[];$seenRoles=[];$years=[];$roles=[];$paired=false;
+        $reference=static fn(array $f):array=>['locator'=>$f['locator'],'page'=>$f['metadata']['page'],
+            'evidence_id'=>$f['evidence_id'],'text_sha256'=>$f['text_sha256']];
+        for($depth=0;$depth<8&&$page>=1;$depth++,$page--){
+            $entry=null;
+            foreach($segments as $candidate)if($page>=$candidate['segment']['start']&&$page<=$candidate['segment']['end']){$entry=$candidate;break;}
+            if($entry===null)break;
+            $verified=$this->verify($dir,$snapshot,$entry['segment'],$entry['prior']);
+            if($verified===null)$this->hold();
+            [,,$file]=$verified;
+            $db=$this->connect($file);$db->exec('PRAGMA query_only=ON');
+            $bounded='CASE WHEN length(CAST(payload AS BLOB))<=262144 THEN payload ELSE NULL END';
+            if($depth>0){
+                $q=$db->prepare('SELECT '.$bounded.' FROM fragments WHERE locator LIKE ? ORDER BY seq DESC LIMIT 1');
+                $q->execute(['pdf#page='.$page.'/block=%/row=1']);$raw=$q->fetchColumn();$q->closeCursor();
+                if(!is_string($raw))break;
+                $first=json_decode($raw,true,96,JSON_THROW_ON_ERROR);
+                if(($first['kind']??null)!=='pdf_engine_table_row'||($first['metadata']['chain']??null)!==$m['chain'])break;
+                $table=$first['metadata']['table_locator'];
+            }
+            $q=$db->prepare('SELECT '.$bounded.' FROM fragments WHERE locator=?');
+            $years=[];$roles=[];$incomplete=false;
+            for($row=1;$row<=5;$row++){
+                $locator=$table.'/row='.$row;
+                $q->execute([$locator]);$raw=$q->fetchColumn();$q->closeCursor();
+                if($raw===false){if($row===1)$incomplete=true;break;}
+                if(!is_string($raw)){$incomplete=true;break;}
+                $f=json_decode($raw,true,96,JSON_THROW_ON_ERROR);$p=$f['metadata']??[];$cells=$p['cells']??null;
+                if(($f['kind']??null)!=='pdf_engine_table_row'||($f['locator']??null)!==$locator
+                    ||($p['table_locator']??null)!==$table||($p['chain']??null)!==$m['chain']
+                    ||($p['page']??null)!==$page||($p['row']??null)!==$row
+                    ||!is_array($cells)||!array_is_list($cells)||count($cells)>200
+                    ||!is_string($f['text']??null)||implode("\t",$cells)!==$f['text']
+                    ||strtoupper(hash('sha256',$f['text']))!==($f['text_sha256']??null)
+                    ||($f['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$locator)))$this->hold();
+                foreach($cells as $i=>$v){
+                    if(!is_string($v))$this->hold();
+                    $col=$i+1;
+                    if(preg_match('/^20\d{2}$/D',trim($v))){
+                        $year=(int)$v;$years[$col]=['value'=>$year,'reference'=>$reference($f),'row'=>$row];
+                        $seenYears[$col][$year]=true;
+                    }
+                    $role=mb_strtolower(preg_replace('/\s+/u','',trim($v)),'UTF-8');
+                    if(in_array($role,['target','pagu'],true)){
+                        $role=strtoupper($role);$roles[$col]=['value'=>$role,'reference'=>$reference($f),'row'=>$row];
+                        $seenRoles[$col][$role]=true;
+                    }
+                }
+            }
+            unset($q,$db);
+            if($incomplete)break;
+            if(array_intersect_key($years,$roles)){$paired=true;break;}
+            if($table===$m['chain'])break;
+        }
+        $result=[];
+        foreach($rows as $r){
+            $col=$r['column'];$y=$paired?($years[$col]??null):null;$role=$paired?($roles[$col]??null):null;
+            $state='HEADER_PAIR_NOT_ESTABLISHED';
+            if($y!==null&&$role!==null){
+                $conflict=count($seenYears[$col]??[])>1||count($seenRoles[$col]??[])>1
+                    ||$y['value']!==$r['year']||$role['value']!==$r['role']
+                    ||($depth===0&&max($y['row'],$role['row'])>=$m['row']);
+                $state=$conflict?'HEADER_CONFLICT_REVIEW_REQUIRED':($depth===0?'MATCH_CURRENT_TABLE_HEADER_CANDIDATE':'MATCH_PRIOR_SAME_CHAIN_HEADER_CANDIDATE');
+            }
+            $result[]=['column'=>$col,'year'=>$r['year'],'role'=>$r['role'],'state'=>$state,
+                'year_reference'=>$y===null?null:$y['reference']+['value'=>$y['value']],
+                'role_reference'=>$role===null?null:$role['reference']+['value'=>$role['value']],
+                'basis'=>'PINNED_GRID_LABELS_NOT_ORIGINAL_GEOMETRY','semantic_relation'=>'NOT_VERIFIED'];
+        }
+        return $result;
+    }
+
     /** Caller holds existing per-job worker lock and tenant capacity lock.
      * At most one missing segment is derived and atomically published. */
     public function advance(string $root,string $job,array $snapshot,callable $derive,callable $reserve):array
@@ -420,8 +499,10 @@ final class UnifiedPdfPersistentCatalogue
             $skip=0;unset($lookup,$q,$db);
         }
         $review=$focusedFragment!==null?$this->planningRowReview($focusedFragment,$records):null;
-        if($review!==null&&$review['state']==='LITERAL_ROW_REVIEW_ONLY')
+        if($review!==null&&$review['state']==='LITERAL_ROW_REVIEW_ONLY'){
             $review['code_lineage']=$this->codeLineage($focusedFragment,$records,$review['checks'],$snapshot,$dir,$lineageSegments);
+            $review['header_checks']=$this->planningHeaderReview($focusedFragment,$records,$snapshot,$dir,$lineageSegments);
+        }
         return ['schema'=>'PI_PERSISTENT_DOMAIN_CANDIDATES_V1','job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
             'snapshot_sha256'=>strtoupper(hash('sha256',$this->encode($snapshot))),
             'domain'=>$domain,'completed_pages'=>$snapshot['completed_pages'],'physical_pages'=>$snapshot['physical_pages'],
