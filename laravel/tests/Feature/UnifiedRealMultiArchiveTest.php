@@ -142,6 +142,17 @@ final class UnifiedRealMultiArchiveTest extends TestCase
             }
             $response=$this->getJson($url)->assertOk()->json();
             $c=$response['archive_comparison'];
+            if($range){
+                self::assertSame('AUTO_MATCH_COMPLETE_SELECTED_INTERVAL_ONLY',$c['scope']);
+                self::assertSame('DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED',$c['state']);
+                self::assertSame('UNIQUE_SELECTED_INTERVAL_LITERAL_CANDIDATE',$c['split_discovery']['state']);
+                self::assertSame('pdf#page=58/block=1/row=9',$c['split_discovery']['locator']);
+                self::assertSame(1,$c['split_discovery']['matches']);
+                self::assertSame(0,$c['split_discovery']['unresolved']);
+                self::assertGreaterThan(0,$c['split_discovery']['rows_examined']);
+                self::assertSame($explicit['comparison'],$c['comparison']);
+                echo 'PI_REAL_AUTO_SPLIT_DISCOVERY='.json_encode($c['split_discovery'],JSON_UNESCAPED_UNICODE).PHP_EOL;
+            }
             self::assertSame($left,$c['source_archive']);self::assertSame($right,$c['comparison_archive']);
             self::assertSame('NOT_ESTABLISHED',$c['identity']);self::assertSame('BLOCKED',$c['numeric_comparison']);
             self::assertSame(0,$c['numeric_admission']);self::assertSame('DENIED',$c['production_admission']);
