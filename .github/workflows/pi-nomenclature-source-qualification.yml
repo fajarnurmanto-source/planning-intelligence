@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        instrument: [KMD-1317-2023-BENGKALIS-DOWNLOAD, KMD-861-2026-BENGKALIS-DOWNLOAD]
+        instrument: [KMD-1317-2023-TARAKAN]
     steps:
       - uses: actions/checkout@v4
         with:
