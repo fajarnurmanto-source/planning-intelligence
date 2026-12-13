@@ -7,13 +7,18 @@ def sha(p):
     with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest().upper()
 def require(condition,code):
     if not condition:raise ValueError(code)
-def candidate(source,page_no,expected_sha):
+def candidate(source,page_no,expected_sha,borderless_clip=None):
     require(source.is_file() and not source.is_symlink() and source.stat().st_size<=80*1024*1024,"SOURCE_PATH_OR_SIZE_HOLD")
     require(re.fullmatch(r"[A-F0-9]{64}",expected_sha) is not None and sha(source)==expected_sha,"SOURCE_HASH_MISMATCH")
     with fitz.open(source) as doc:
         require(1<=page_no<=len(doc)<=10000,"PAGE_SCOPE_HOLD")
         page=doc[page_no-1]
-        tables=page.find_tables().tables
+        if borderless_clip is not None:
+            require(len(borderless_clip)==4 and all(math.isfinite(v) for v in borderless_clip),"BORDERLESS_CLIP_HOLD")
+            clip=fitz.Rect(borderless_clip)
+            require(not clip.is_empty and page.rect.contains(clip) and page.rotation==0,"BORDERLESS_CLIP_HOLD")
+            tables=page.find_tables(clip=clip,strategy="text",min_words_vertical=3,min_words_horizontal=2).tables
+        else:tables=page.find_tables().tables
         words=page.get_text("words")
         require(len(words)<=50000 and len(tables)<=20,"NATIVE_GRID_LIMIT")
         lookup_budget=30000000
@@ -40,6 +45,7 @@ def candidate(source,page_no,expected_sha):
             lookup_budget-=len(words)*len(cells)
             require(lookup_budget>=0,"WORD_CELL_LOOKUP_LIMIT")
             table_bbox=fitz.Rect(t.bbox)
+            if borderless_clip is not None:require(clip.contains(table_bbox),"BORDERLESS_TABLE_SCOPE_HOLD")
             # Reuse the same exact geometric predicates without rebuilding a
             # rectangle for every word/cell comparison.
             boxes=[fitz.Rect(c) for c in rects]
@@ -58,8 +64,11 @@ def candidate(source,page_no,expected_sha):
               "native_words_total":len(words),"assigned_words":assigned,"outside_word_indices":outside,"warnings":warnings,
               "structure_state":"NATIVE_GEOMETRY_CANDIDATE_REVIEW_REQUIRED"})
         require(sha(source)==expected_sha,"SOURCE_CHANGED")
-        return {"schema":"PI_NATIVE_GRID_CANDIDATE_V1","source_sha256":expected_sha,"physical_pages":len(doc),"physical_page":page_no,
+        result={"schema":"PI_NATIVE_GRID_CANDIDATE_V1","source_sha256":expected_sha,"physical_pages":len(doc),"physical_page":page_no,
           "coordinate_space":"PYMUPDF_PAGE_POINTS","engine_version":fitz.VersionBind,"tables":results,"numeric_admission":0,"production_admission":"DENIED","replacement_authorized":False}
+        if borderless_clip is not None:
+            result.update(schema="PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1",selected_clip=list(clip),strategy="TEXT_ALIGNMENT_ONLY",rule_absence="NOT_ESTABLISHED",semantic_binding="NOT_ESTABLISHED")
+        return result
 def trace_review(source, result):
     """Supplemental trace evidence for boundary-warning cells only.
 
@@ -119,10 +128,12 @@ def trace_review(source, result):
             "records":records,"replacement_authorized":False,"numeric_admission":0,"production_admission":"DENIED"}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);p.add_argument("--trace-review",type=Path);p.add_argument("--include-trace",action="store_true");a=p.parse_args()
-    result=candidate(a.source,a.page,a.sha)
+    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);p.add_argument("--trace-review",type=Path);p.add_argument("--include-trace",action="store_true");p.add_argument("--borderless-clip",type=float,nargs=4);a=p.parse_args()
+    require(a.borderless_clip is None or (a.trace_review is None and not a.include_trace),"BORDERLESS_TRACE_MODE_HOLD")
+    result=candidate(a.source,a.page,a.sha,a.borderless_clip)
     require(not (a.include_trace and a.trace_review is not None),"TRACE_MODE_HOLD")
     if a.include_trace:result["trace_supplement"]=trace_review(a.source,result)
+    require(str(a.out)=="-" or a.out.resolve()!=a.source.resolve(),"OUTPUT_SOURCE_PATH_HOLD")
     raw=json.dumps(result,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf8")
     if len(raw)>12*1024*1024:raise ValueError("NATIVE_GRID_OUTPUT_LIMIT")
     if a.trace_review is not None:
