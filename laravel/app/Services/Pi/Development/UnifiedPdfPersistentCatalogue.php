@@ -275,7 +275,7 @@ final class UnifiedPdfPersistentCatalogue
 
     /** Assemble evidence components without asserting a verified planning
      * object, hierarchy membership, monetary unit or indicator attribution. */
-    private function planningObjectReview(array $fragment,array $rows,array $review):array
+    private function planningObjectReview(array $fragment,array $rows,array $review,string $sourceSha):array
     {
         $base=['locator'=>$fragment['locator'],'page'=>$fragment['metadata']['page'],
             'evidence_id'=>$fragment['evidence_id'],'text_sha256'=>$fragment['text_sha256']];
@@ -316,11 +316,17 @@ final class UnifiedPdfPersistentCatalogue
                 }
                 $nomenclature=$periodReviews[$key];
             }
+            $artifactReview=null;
+            if(!$holds&&$unitRef!==null&&$binding['role']==='TARGET'){
+                $indicatorText=trim(preg_replace('/\([^()]+\)\s*$/u','',$label)??'');
+                try{$artifactReview=$classifier->reviewPinnedPlanningTarget($sourceSha,$base['page'],$code,$binding['year'],$indicatorText,$literalUnit,$r['raw']);}
+                catch(RuntimeException $e){$artifactReview=['status'=>'LOCAL_REFERENCE_UNAVAILABLE','source_match'=>null,'comparisons'=>[],'numeric_comparison'=>'BLOCKED','production_admission'=>'DENIED'];}
+            }
             $out[]=['column'=>$r['column'],'state'=>$holds?'OBJECT_COMPONENT_REVIEW_REQUIRED':'OBJECT_COMPONENT_CANDIDATE',
                 'code'=>$code,'code_reference'=>$codeRef,'hierarchy'=>$hierarchy,'indicator'=>$label,
                 'indicator_reference'=>$check['indicator_origin']==='ENGINE_ANCHOR_ON_ROW'?$base+['column'=>2]:null,
                 'literal_indicator_unit'=>$literalUnit,'historical_unit'=>$r['unit'],'unit_state'=>$unitState,'unit_reference'=>$unitRef,
-                'historical_year'=>$r['year'],'historical_role'=>$r['role'],'header_binding'=>$binding,'nomenclature_review'=>$nomenclature,
+                'historical_year'=>$r['year'],'historical_role'=>$r['role'],'header_binding'=>$binding,'nomenclature_review'=>$nomenclature,'artifact_review'=>$artifactReview,
                 'year_reference'=>$header['year_reference'],'role_reference'=>$header['role_reference'],
                 'raw'=>$r['raw'],'value_reference'=>$check['value_origin']==='ENGINE_ANCHOR_ON_ROW'?$base+['column'=>$r['column']]:null,
                 'holds'=>$holds,'semantic_relation'=>'NOT_VERIFIED','cross_document_identity'=>'NOT_ESTABLISHED',
@@ -578,7 +584,7 @@ final class UnifiedPdfPersistentCatalogue
         if($review!==null&&$review['state']==='LITERAL_ROW_REVIEW_ONLY'){
             $review['code_lineage']=$this->codeLineage($focusedFragment,$records,$review['checks'],$snapshot,$dir,$lineageSegments);
             $review['header_checks']=$this->planningHeaderReview($focusedFragment,$records,$snapshot,$dir,$lineageSegments);
-            $review['object_checks']=$this->planningObjectReview($focusedFragment,$records,$review);
+            $review['object_checks']=$this->planningObjectReview($focusedFragment,$records,$review,$snapshot['source_sha256']);
         }
         return ['schema'=>'PI_PERSISTENT_DOMAIN_CANDIDATES_V1','job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],
             'snapshot_sha256'=>strtoupper(hash('sha256',$this->encode($snapshot))),

@@ -65,6 +65,33 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame('NOT_VERIFIED',$prefix['hierarchy_membership']);
     }
 
+    public function test_pinned_target_links_only_exact_independent_selected_literal_scope(): void
+    {
+        $sha='836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD';
+        $code='2.11.11.2.01.0004';
+        $label='Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat';
+        $args=[$sha,101,$code,2026,$label,'Kelompok','45'];
+        $subject=$this->subject();$r=$subject->reviewPinnedPlanningTarget(...$args);
+        self::assertSame('SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED',$r['status']);
+        self::assertSame($sha,$r['source_match']['source_sha256']);
+        self::assertSame('YOG-DLH-RENSTRA-OBS-0004-20261206',$r['source_match']['observation_id']);
+        self::assertCount(1,$r['comparisons']);
+        $p=$r['comparisons'][0];
+        self::assertSame('TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED',$p['status']);
+        self::assertSame(['45','27'],array_column(array_column($p['observations'],'selected_period'),'target_literal'));
+        self::assertSame('BLOCKED',$r['numeric_comparison']);
+        self::assertFalse($r['contradiction_asserted']);
+        self::assertSame('NOT_ESTABLISHED',$r['cross_document_identity']);
+        foreach([0=>str_repeat('A',64),1=>102,2=>'2.11.11.2.01.0008',3=>2028,4=>'Indikator berbeda',5=>'Dokumen',6=>'44'] as $i=>$bad){
+            $variant=$args;$variant[$i]=$bad;
+            $no=$subject->reviewPinnedPlanningTarget(...$variant);
+            self::assertSame('ABSTAIN_NO_PINNED_TARGET_MATCH',$no['status']);
+            self::assertNull($no['source_match']);self::assertSame([],$no['comparisons']);
+        }
+        $next=$args;$next[3]=2027;
+        self::assertSame('PINNED_TARGET_MATCH_NO_ARTIFACT_PAIR',$subject->reviewPinnedPlanningTarget(...$next)['status']);
+    }
+
     public function test_incremental_batch_reports_collisions_without_writing(): void
     {
         $record = [

@@ -155,6 +155,17 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(n.match)node('span',' · '+n.match.code+' '+n.match.label+' ('+n.match.version+'); '+(n.source_bytes_pinned?'hash sumber tercatat':'hash sumber belum tersedia'),line);
         if(n.registry_snapshot_date)node('span',' · Registri lokal '+n.registry_snapshot_date+'; bukan bukti keberlakuan hukum atau identitas dokumen.',line);
        }
+       const ar=o.artifact_review;
+       if(ar){
+        if(ar.numeric_comparison!=='BLOCKED'||ar.production_admission!=='DENIED'||!Array.isArray(ar.comparisons))throw Error('artifact review');
+        if(ar.source_match)node('span',' · Referensi literal arsip cocok dengan observasi '+ar.source_match.observation_id,line);
+        if(ar.status==='SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED')for(const pair of ar.comparisons){
+         const desc=pair.status==='TARGET_LITERAL_DIFFERENCE_REVIEW_REQUIRED'?'Literal target berbeda':pair.status==='SAME_TARGET_LITERAL_REVIEW_REQUIRED'?'Literal target sama':'Ruang lingkup atau versi perlu telaah';
+         node('span',' · '+desc+' pada '+pair.year+'; bukan putusan kesinambungan atau kontradiksi.',line);
+         for(const obs of pair.observations??[])node('span',' · '+obs.artifact_type+': '+obs.selected_period.target_literal+' '+obs.unit+' ('+obs.locator+'; tahap '+obs.artifact_stage+')',line);
+        }
+        else if(ar.status==='ABSTAIN_NO_PINNED_TARGET_MATCH')node('span',' · Belum ada observasi lintas dokumen dengan kecocokan sumber literal terikat.',line);
+       }
        node('span',o.holds.length?' · Perlu telaah: '+o.holds.map(h=>holds[h]??h).join(', '):' · Komponen bukti tersedia; hubungan belum disahkan.',line);
       }
      }

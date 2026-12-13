@@ -263,9 +263,14 @@ final class AffairFirstNomenclature
             'contradiction_asserted'=>false,'operational_equivalence_asserted'=>false,
             'final_version_asserted'=>false,'actual_results_asserted'=>false,'production_admission'=>'DENIED'];
         if ($asOf === null || !$this->validDate($asOf) || $targetYear <= $sourceYear) return $result;
-        $rows = $this->load()['planning_observations'] ?? [];
+        return $this->compareArtifactScopes($result,$this->load()['planning_observations']??[],
+            [['REFERENCE',$sourceCode,$sourceYear],['TARGET',$targetCode,$targetYear]],$asOf);
+    }
+
+    private function compareArtifactScopes(array $result,array $rows,array $scopes,string $asOf):array
+    {
         $normalize = static fn(string $v): string => mb_strtolower(trim(preg_replace('/\s+/u',' ',$v) ?? ''));
-        foreach ([['REFERENCE',$sourceCode,$sourceYear],['TARGET',$targetCode,$targetYear]] as [$side,$code,$year]) {
+        foreach ($scopes as [$side,$code,$year]) {
             $byScope=[];
             foreach ($rows as $row) {
                 if ($row['code'] !== $code || $row['observed_on'] > $asOf) continue;
@@ -305,6 +310,43 @@ final class AffairFirstNomenclature
         }
         if($result['comparisons'])$result['status']='SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED';
         return $result;
+    }
+
+    /** Attach a current registry comparison only after the focused target
+     * matches independently qualified literal evidence from the same bytes.
+     * No historical cutoff, arithmetic, effective-version or identity claim. */
+    public function reviewPinnedPlanningTarget(string $sha,int $page,string $code,int $year,
+        string $indicator,string $unit,string $raw):array
+    {
+        $result=['schema'=>'PI_PINNED_TARGET_ARTIFACT_REVIEW_V1','status'=>'ABSTAIN_NO_PINNED_TARGET_MATCH',
+            'scope'=>'CURRENT_LOCAL_REGISTRY_NOT_HISTORICAL_PIT','source_match'=>null,'comparisons'=>[],
+            'registry_observation_cutoff'=>null,'numeric_comparison'=>'BLOCKED','legal_harmonization'=>'NOT_ASSESSED',
+            'contradiction_asserted'=>false,'operational_equivalence_asserted'=>false,'final_version_asserted'=>false,
+            'actual_results_asserted'=>false,'cross_document_identity'=>'NOT_ESTABLISHED','production_admission'=>'DENIED'];
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||$page<1||$page>10000
+            ||!preg_match('/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D',$code)||$year<2000||$year>2100
+            ||strlen($indicator)>65536||strlen($unit)>256||strlen($raw)>256)return $result;
+        $rows=$this->load()['planning_observations']??[];
+        $normalize=static fn(string $v):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??''));
+        $matches=[];$cutoff=null;
+        foreach($rows as $row){
+            $e=$row['selected_literal_evidence']??null;
+            $date=max($row['observed_on'],$e['observed_on']??$row['observed_on']);
+            if($cutoff===null||$date>$cutoff)$cutoff=$date;
+            if($e===null||$e['source_sha256']!==$sha||$e['page']!==$page||$row['code']!==$code
+                ||$normalize($row['indicator_text'])!==$normalize($indicator)||$row['unit']!==$unit)continue;
+            foreach($e['periods'] as $p)if($p['year']===$year&&$p['target_literal']===$raw)$matches[]=[$row,$e,$p];
+        }
+        $result['registry_observation_cutoff']=$cutoff;
+        if(count($matches)>1){$result['status']='ABSTAIN_AMBIGUOUS_PINNED_TARGET_MATCH';return $result;}
+        if(!$matches)return $result;
+        [$row,$e,$p]=$matches[0];
+        $result['source_match']=['observation_id'=>$row['id'],'source_sha256'=>$sha,'page'=>$page,'code'=>$code,
+            'year'=>$year,'target_literal'=>$raw,'unit'=>$unit,'qualification_receipt'=>$e['qualification_receipt']];
+        $scoped=array_values(array_filter($rows,static fn($r)=>$r['jurisdiction_id']===$row['jurisdiction_id']
+            &&$r['organization_label']===$row['organization_label']&&$r['code']===$code));
+        $result['status']='PINNED_TARGET_MATCH_NO_ARTIFACT_PAIR';
+        return $this->compareArtifactScopes($result,$scoped,[['FOCUSED_TARGET',$code,$year]],$cutoff);
     }
 
     /** Preserve the legacy visual observation; independently qualified literal
