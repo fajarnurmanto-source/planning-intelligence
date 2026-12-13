@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 LIMIT=80*1024*1024
-HOSTS={"peraturan.bpk.go.id","bappeda.bengkaliskab.go.id","bpkad.padang.go.id","bapperida.jambikota.go.id"}
+HOSTS={"peraturan.bpk.go.id","bappeda.bengkaliskab.go.id","bpkad.padang.go.id","bapperida.jambikota.go.id","dinkes.deliserdangkab.go.id","bpbd.ciamiskab.go.id","prokopim.mahakamulukab.go.id"}
 def norm(s):return " ".join(s.upper().split())
 def safe(url):
     p=urlsplit(url)

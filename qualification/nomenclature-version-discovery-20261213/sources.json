@@ -55,6 +55,30 @@
       "instrument_id": "KMD-2850-2025",
       "expected_sha256": "428C06B5D483FB3AB183D95D6D083182B8CD3C819A0EA0BCDEAE08497B9DA674",
       "ocr_cover_if_native_empty": true
+    },
+    {
+      "id": "KMD-1317-2023-DELI",
+      "instrument_id": "KMD-1317-2023",
+      "number": "900.1.15.5-1317",
+      "year": 2023,
+      "metadata_url": "https://dinkes.deliserdangkab.go.id/wp-content/filewebsite/e9ffb632408d9d3fc2a65767f112bc22.pdf",
+      "url": "https://dinkes.deliserdangkab.go.id/wp-content/filewebsite/e9ffb632408d9d3fc2a65767f112bc22.pdf"
+    },
+    {
+      "id": "KMD-1317-2023-CIAMIS",
+      "instrument_id": "KMD-1317-2023",
+      "number": "900.1.15.5-1317",
+      "year": 2023,
+      "metadata_url": "https://bpbd.ciamiskab.go.id/informasi-publik/nomenklatur-program-kegiatan-kepmendagri-1317-2023-perubahan-atas-kepmendagri-nomor-050-5889-tentang-hasil-verifikasi-validasi",
+      "url": "https://bpbd.ciamiskab.go.id/download/nomenklatur-program-kegiatan-kepmendagri-1317-2023-perubahan-atas-kepmendagri-nomor-050-5889-tentang-hasil-verifikasi-validasi"
+    },
+    {
+      "id": "KMD-2850-2025-MAHULU",
+      "instrument_id": "KMD-2850-2025",
+      "number": "900.1-2850",
+      "year": 2025,
+      "metadata_url": "https://prokopim.mahakamulukab.go.id/halaman/peraturan-menteri",
+      "url": "https://prokopim.mahakamulukab.go.id/dokumen-stats/download?category=peraturan-menteri&key=ppid_item_31&type=regulasi&url=%2Fstorage%2Fppid-files%2FKepmendagri+Nomor+900.1-2850+Tahun+2025+tentang+Perubahan+Ketiga+atas+Kepmendagri+Nomor+050-5889+Tahun+2021.pdf"
     }
   ]
 }
