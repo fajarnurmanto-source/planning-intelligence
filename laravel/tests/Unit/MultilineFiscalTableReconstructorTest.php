@@ -68,4 +68,23 @@ final class MultilineFiscalTableReconstructorTest extends TestCase
         self::assertSame(0,$r['numeric_admission']);
     }
 
+    public function test_physical_split_cell_preserves_exact_parts_and_refuses_ambiguous_fragments():void
+    {
+        $engine=new MultilineFiscalTableReconstructor;
+        foreach(["1.234,\n56"=>'1.234,56',"-2.000,\r\n07"=>'-2.000,07',"0,\n00"=>'0,00'] as $raw=>$joined){
+            $r=$engine->reviewSplitCellLiteral($raw);
+            self::assertSame('SPLIT_CELL_LITERAL_REVIEW_REQUIRED',$r['state']);
+            self::assertSame($joined,$r['joined_literal_candidate']);
+            self::assertSame(strtoupper(hash('sha256',$raw)),$r['raw_sha256']);
+            self::assertSame('NOT_ESTABLISHED',$r['row_binding']);
+            self::assertSame(0,$r['numeric_admission']);
+            self::assertSame('DENIED',$r['production_admission']);
+        }
+        foreach(["1.234,56","1.234,\n5","1.234,\n567","1.234,\n56\n78","1.234,\n\n56","1.234, 56","1234,\n56","Kode 1.234,\n56","1.234.567.890.123.456,\n78"] as $raw){
+            $r=$engine->reviewSplitCellLiteral($raw);
+            self::assertSame('SPLIT_CELL_LITERAL_HOLD',$r['state']);
+            self::assertNull($r['joined_literal_candidate']);
+        }
+    }
+
 }
