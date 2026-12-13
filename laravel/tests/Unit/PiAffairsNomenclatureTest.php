@@ -176,7 +176,10 @@ final class PiAffairsNomenclatureTest extends TestCase
                 if($mutation==='cover')$rows[4]['source_acquisition']['cover_page']=1;
                 unset($rows);file_put_contents($path,json_encode($bad,JSON_THROW_ON_ERROR));
                 try{(new AffairFirstNomenclature($path))->catalogue();self::fail('Invalid inventory accepted');}
-                catch(RuntimeException $e){self::assertStringStartsWith('NOMENCLATURE_VERSION_',$e->getMessage());}
+                catch(RuntimeException $e){self::assertSame(match($mutation){
+                    'ordinal'=>'NOMENCLATURE_VERSION_LINEAGE_HOLD','effective'=>'NOMENCLATURE_VERSION_ENTRY_HOLD',
+                    'host'=>'NOMENCLATURE_VERSION_SOURCE_HOLD','page'=>'NOMENCLATURE_VERSION_PIN_HOLD',
+                    'clause-pin'=>'NOMENCLATURE_SOURCE_CLAUSE_HOLD','cover'=>'NOMENCLATURE_SOURCE_COVER_HOLD'},$e->getMessage());}
             }
         }finally{unlink($path);}
     }
