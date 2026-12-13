@@ -13,6 +13,9 @@ on:
       - 'laravel/routes/web.php'
       - 'laravel/app/Services/Pi/Development/NativeGridCandidateContract.php'
       - 'laravel/tests/Unit/NativeGridCandidateContractTest.php'
+      - 'laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php'
+      - 'laravel/tests/Unit/PiAffairsNomenclatureTest.php'
+      - 'laravel/resources/pi/affairs-nomenclature-seed-r87.json'
 permissions:
   contents: read
 jobs:
@@ -57,4 +60,4 @@ jobs:
           php -l app/Services/Pi/Development/DocumentEvidenceReplay.php
           php -l app/Services/Pi/Development/NativeGridCandidateContract.php
           node --check public/document-evidence-archive.js
-          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest|NativeGridCandidateContractTest'
+          php vendor/bin/phpunit --filter 'UnifiedPdfJobRecoveryTest|UnifiedPdfBoundaryTest|DocumentEvidenceArchiveTest|NativeGridCandidateContractTest|PiAffairsNomenclatureTest'
