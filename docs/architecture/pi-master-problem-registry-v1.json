@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "e6964048b9f6aafca27407adcb6a59f632b9a2f6",
+  "audit_head": "4b329586758a07aeedaf5c82208ee8c2418e20ae",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Owner local provisioning/model qualification PASS; original launcher preflight HOLD with exact LF/CRLF receipt evidence; source fix CI and owner read-only preflight next.",
+  "active_priority": "Owner original launcher preflight PASS, confirmed canonical LF/CRLF pair; exact integrated successor CI pending; protected activation and local runtime acceptance next.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -2968,7 +2968,45 @@
       "milestones_closed": [],
       "numeric_admission": 0,
       "production_admission": "DENIED",
-      "next": "Update stage exact candidate, read-only binder for already qualified root; capture actual adapter hash/binding, original launcher hashes; only after qualified exact successor, apply authorized two-file transaction and safely restart verified PI-only processes; actual owner authenticated 64MiB worker/document/archive acceptance. No reinstall, no model redownload, no source24 redeployment."
+      "next": "Update stage exact candidate, read-only binder for already qualified root; capture actual adapter hash/binding, original launcher hashes; only after qualified exact successor, apply authorized two-file transaction and safely restart verified PI-only processes; actual owner authenticated 64MiB worker/document/archive acceptance. No reinstall, no model redownload, no source24 redeployment.",
+      "preflight_final": {
+        "date": "2026-12-13",
+        "state": "OWNER_LAUNCHER_PLAN_READY_READ_ONLY",
+        "stage": "e6964048b9f6aafca27407adcb6a59f632b9a2f6",
+        "owner_reported": "PI_LOCAL_ENGINE_PREPARED=PASS",
+        "adapter_binding": "CANONICAL_LINE_ENDING_PAIR",
+        "installed_adapter_sha256": "54e4bb5667ada3945ba1a739a278703ee991fd1152243378b635d1be00b2a0d4",
+        "engine_root": "D:\\Research\\PlanningIntelligence\\PI_DOCUMENT_ENGINE_20261209_50266284b3e34e499c2b287110e80343",
+        "source_writes": 2,
+        "unchanged_entries": [
+          "BUKA-PI-HIDDEN.vbs",
+          "BUKA-PI-LARAVEL.cmd"
+        ],
+        "before": {
+          "BUKA-PI-HIDDEN.vbs": "9fc0bf471e184d51d074d41661a27d54df077ad783b8616ce05bee55946186f2",
+          "BUKA-PI-LARAVEL-HIDDEN.cmd": "4dabaac3f060185771fcc64e5bc92363bd34aef4af5a0cb52d8183b472cb93b1",
+          "BUKA-PI-LARAVEL.cmd": "5fa8292f071daa8b0a43ded7172b3b4efb5edfab34066016a43feeae8e0a7a56",
+          "PI-R74-RUNTIME.ps1": "8b97d42b84bfe759c63ba8ce707572516529b9fd614e3b2c4ac9faca5015c7f9"
+        },
+        "after": {
+          "PI-R74-RUNTIME.ps1": "170631697c0335e1efa5e75944bab9324e7a864c61a1a30577604310ac25ef6d",
+          "BUKA-PI-LARAVEL-HIDDEN.cmd": "3df74df69feb113541fdff6dbfa57ef2a24efc4dea85d0550aa6eeae26f09cbf"
+        },
+        "runtime_mutation": "NONE",
+        "guard": {
+          "run": 49050095779,
+          "state": "SUCCESS"
+        },
+        "lifecycle": {
+          "run": 49050095736,
+          "state": "SUCCESS"
+        },
+        "exact_integrated": {
+          "run": 49050095757,
+          "state": "IN_PROGRESS"
+        },
+        "next": "Exact integrated CI must pass before activation; apply existing guarded binder once, verify planned hashes, preserve existing launcher entries; controlled restart of verified PI-only processes, actual authenticated local document/worker/archive acceptance. No additional owner authorization, no provisioning or prior 24-file source deployment repeat."
+      }
     }
   },
   "security_current": {
