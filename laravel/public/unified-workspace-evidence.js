@@ -75,6 +75,25 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     node('p','Kandidat geometri tidak mengganti struktur arsip dan tidak mengesahkan relasi semantik atau angka.',out);
    }
+   if(independent){
+    const detail=node('details',null,out);node('summary','Telaah kandidat tabel tanpa garis',detail);
+    node('p','Tentukan wilayah tabel dalam koordinat PDF (point, dari kiri atas halaman tanpa rotasi). Mode ini memakai keselarasan teks; keberadaan atau ketiadaan garis dan hubungan antarsel belum disahkan.',detail);
+    const form=node('form',null,detail);form.setAttribute('aria-label','Pilih wilayah tabel tanpa garis');
+    const inputs={};
+    for(const [key,label,min,max,step] of [['page','Halaman',1,b.physical_pages,'1'],['x0','Kiri',0,20000,'0.01'],['y0','Atas',0,20000,'0.01'],['x1','Kanan',0,20000,'0.01'],['y1','Bawah',0,20000,'0.01']]){
+     const l=node('label',label+' ',form),input=node('input',null,l);input.type='number';input.required=true;input.min=String(min);input.max=String(max);input.step=step;inputs[key]=input;
+    }
+    const button=node('button','Unduh kandidat wilayah terpilih',form);button.type='submit';
+    const message=node('p','',detail);message.setAttribute('role','status');
+    form.addEventListener('submit',event=>{
+     event.preventDefault();const v=Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,Number(input.value)]));
+     if(!Number.isInteger(v.page)||v.page<1||v.page>b.physical_pages||Object.entries(inputs).some(([k,input])=>!input.value.trim()||!Number.isFinite(v[k])||v[k]<Number(input.min)||v[k]>Number(input.max))||v.x0>=v.x1||v.y0>=v.y1||(Array.isArray(b.selected_pages)&&!b.selected_pages.includes(v.page))){message.textContent='Halaman atau koordinat wilayah di luar cakupan.';return;}
+     const q=new URLSearchParams({page:String(v.page)});for(const x of [v.x0,v.y0,v.x1,v.y1])q.append('clip[]',String(x));
+     message.replaceChildren();
+     const link=node('a','Buka hasil kandidat JSON untuk wilayah ini',message);link.href='/api/document-evidence/'+archive+'/native-grid?'+q;link.target='_blank';link.rel='noopener';
+     node('p','Arsip asli tidak diganti. Periksa hasil HOLD apabila wilayah atau engine tidak memenuhi syarat.',message);
+    });
+   }
    if(persistent&&b.table_holds_truncated)node('p','Total '+b.table_hold_count+' tabel perlu ditelaah; rincian yang ditampilkan dibatasi.',out);
    if(b.data.identity){const i=b.data.identity;node('h3','Identitas regulasi',out);if(!i.headings.length)node('p','Identitas regulasi belum ditemukan pada cakupan dokumen ini.',out);else for(const h of i.headings)node('p',h.instrument+' '+h.issuer_text+' Nomor '+h.number+' Tahun '+h.instrument_year+' (halaman '+h.page+')',out);}
    if(b.data.comparison_state)node('p','Belum tersedia hubungan rencana–realisasi atau lintas domain yang terverifikasi. Nilai ditampilkan terpisah, tanpa perhitungan capaian otomatis.',out);
