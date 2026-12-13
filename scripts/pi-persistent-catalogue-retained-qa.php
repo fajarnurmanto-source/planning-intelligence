@@ -69,6 +69,28 @@ foreach($expected as $kind=>$rows){
     $domainCounts[$kind]=count($actualRows);
 }
 echo 'PI_PERSISTENT_DOMAIN_PARITY='.json_encode($domainCounts,JSON_THROW_ON_ERROR).PHP_EOL;
+$cover=$index->planningCoverReview($root,$job,$snapshot);
+check($cover['observed_cover_pages']===[1,2,3]&&$cover['source_sha256']===$pin
+    &&$cover['identity']==='NOT_ESTABLISHED'&&$cover['legal_adoption']==='NOT_ASSESSED'
+    &&$cover['numeric_admission']===0&&$cover['production_admission']==='DENIED','COVER_SCOPE');
+$coverFragments=[];
+foreach($jobs->catalogueSegments($root,$job,$snapshot) as $part){
+    foreach($part['catalogue']['records'] as $f)if(($f['metadata']['page']??0)<=3)$coverFragments[$f['locator']]=$f;
+    if(max($part['catalogue']['coverage']['selected_pages'])>=3)break;
+}
+$coverCount=0;
+foreach(['document_type','organization_label','stage_label'] as $key)foreach($cover[$key]['candidates'] as $candidate){
+    $ref=$candidate['reference'];$f=$coverFragments[$ref['locator']]??null;
+    check($f!==null&&$f['kind']==='pdf_engine_text'&&$f['evidence_id']===$ref['evidence_id']
+        &&$f['text_sha256']===$ref['text_sha256']&&$f['metadata']['page']===$ref['page'],'COVER_REFERENCE_PIN');
+    $lines=array_map(static fn($v)=>trim(preg_replace('/\h+/u',' ',$v)??''),preg_split('/\R/u',$f['text'])?:[]);
+    check(in_array($ref['literal'],$lines,true),'COVER_REFERENCE_LITERAL');$coverCount++;
+}
+echo 'PI_REAL_COVER_REFERENCE_PARITY='.json_encode(['source_sha256'=>$pin,'observed_pages'=>$cover['observed_cover_pages'],
+    'reference_count'=>$coverCount,'types'=>array_column($cover['document_type']['candidates'],'label'),
+    'organizations'=>array_column($cover['organization_label']['candidates'],'label'),
+    'stages'=>array_column($cover['stage_label']['candidates'],'label'),'truncated'=>$cover['truncated'],
+    'identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'],JSON_THROW_ON_ERROR).PHP_EOL;
 $dir=$root.'/.pdf-job-'.$job;$bytes=0;$fts=0;
 foreach($snapshot['segments'] as $seg){
     $p=$dir.'/catalogue-v1-'.$seg['start'];

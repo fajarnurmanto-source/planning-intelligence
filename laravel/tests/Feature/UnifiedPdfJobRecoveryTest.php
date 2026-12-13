@@ -737,6 +737,10 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             self::assertSame('pdf#page=1/block=2',$cover['source']['document_type']['candidates'][0]['reference']['locator']);
             self::assertSame('NOT_ASSESSED',$cover['comparison']['legal_adoption']);
             self::assertSame('NOT_ESTABLISHED',$cover['source']['identity']);
+            self::assertSame([1],$cover['source']['observed_cover_pages']);
+            self::assertFalse($cover['source']['truncated']);
+            self::assertSame('NO_LITERAL_HINT',$cover['source']['stage_label']['state']);
+            self::assertSame([],$cover['source']['stage_label']['candidates']);
             $this->getJson($query.$same)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_SAME_ORIGINAL_SOURCE');
             $this->getJson($query.$duplicate)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES');
             $this->getJson($query.$equal)->assertOk()->assertJsonPath('archive_comparison.state','SAME_LITERAL_TARGET_REVIEW_REQUIRED')

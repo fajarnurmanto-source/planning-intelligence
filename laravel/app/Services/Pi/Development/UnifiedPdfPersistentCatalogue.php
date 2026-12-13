@@ -530,6 +530,11 @@ final class UnifiedPdfPersistentCatalogue
         $dir=$this->directory($root,$job);$prior=str_repeat('0',64);
         $observed=[];$types=[];$organizations=[];$stages=[];$truncated=false;
         $remaining=120;
+        $remember=static function(array &$items,string $key,array $ref)use(&$truncated):void{
+            if(isset($items[$key]))return;
+            if(count($items)>=12){$truncated=true;return;}
+            $items[$key]=$ref;
+        };
         foreach($snapshot['segments'] as $segment){
             if($segment['start']>3)break;
             $cached=$this->verify($dir,$snapshot,$segment,$prior);
@@ -562,17 +567,18 @@ final class UnifiedPdfPersistentCatalogue
                                 'RENCANA STRATEGIS'=>'RENSTRA','RENCANA KERJA','RENCANA KERJA PERANGKAT DAERAH'=>'RENJA',
                                 'RENCANA KERJA PEMERINTAH DAERAH'=>'RKPD','RENCANA PEMBANGUNAN JANGKA MENENGAH DAERAH'=>'RPJMD',
                                 'RENCANA PEMBANGUNAN JANGKA PANJANG DAERAH'=>'RPJPD',default=>$m[1]};
-                            $types[$type]??=$ref;
+                            $remember($types,$type,$ref);
                         }
                         if(preg_match('/\A(?:DINAS|BADAN|SEKRETARIAT DAERAH|SEKRETARIAT DPRD|KECAMATAN|KEMANTREN|INSPEKTORAT)(?: [\p{L}][\p{L} .,&()-]{1,130})\z/u',$upper))
-                            $organizations[$upper]??=$ref;
+                            $remember($organizations,$upper,$ref);
                         if(preg_match('/\A(RANCANGAN AWAL|RANCANGAN AKHIR|RANCANGAN|DRAF|DRAFT)(?=\s|$)/u',$upper,$m))
-                            $stages[$m[1]]??=$ref;
+                            $remember($stages,$m[1],$ref);
                     }
                 }
                 unset($q);
             }
-            unset($db);
+            unset($q,$db);
+            if($remaining<0)break;
         }
         $pack=static fn(array $a):array=>['state'=>count($a)===1?'UNIQUE_LITERAL_HINT':(count($a)>1?'MULTIPLE_LITERAL_HINTS':'NO_LITERAL_HINT'),
             'candidates'=>array_map(static fn($key,$ref)=>['label'=>$key,'reference'=>$ref],array_keys($a),array_values($a))];
