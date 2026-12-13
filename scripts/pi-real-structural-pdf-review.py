@@ -95,6 +95,9 @@ def annex(path,pin,doc):
                 supported.append({'heading_page':header,'page':page,'independent_heading_presence_and_absence':True})
         return {'selected_prefix_pages':n,'profile_candidates':len(candidates),'independent_heading_scope_matches':supported,'legal_membership':'NOT_ESTABLISHED'}
     finally:p.unlink(missing_ok=True)
+# A separate official municipal edition, not a bypass of the BPK refusal.
+# Treat new bytes as a distinct observed source, not the pinned BPK edition.
+sources.append(('APBD-CHANGE3-JDIH','https://jdih.jogjakota.go.id/asset/naskah/2026pw3405012.pdf',None,[561]))
 for name,url,pin,pages in sources:
     p=root/(name+'.pdf')
     out={'source_id':name,'source_sha256_expected':pin,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED'}
@@ -103,11 +106,14 @@ for name,url,pin,pages in sources:
         out['http']=r.stdout.decode(errors='replace')
         if r.returncode or not p.is_file():raise ValueError('EXTERNAL_SOURCE_HOLD')
         actual=sha(p);out['source_sha256_observed']=actual
-        if actual!=pin:raise ValueError('SOURCE_PIN_HOLD')
-        out['state']='PINNED_SOURCE_OBSERVED'
+        if pin is not None and actual!=pin:raise ValueError('SOURCE_PIN_HOLD')
+        if pin is None:
+            pin=actual;out['pin_basis']='DISTINCT_OFFICIAL_MUNICIPAL_OBSERVED_BYTES_NOT_BPK_IDENTITY'
+        out['state']='PINNED_SOURCE_OBSERVED' if 'pin_basis' not in out else 'DISTINCT_OFFICIAL_SOURCE_OBSERVED'
         with fitz.open(p) as d,pdfplumber.open(p) as pdf:
             out['physical_pages']=len(d)
-            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d))] if name=='APBD-CHANGE3' else []):
+            if name=='APBD-CHANGE3-JDIH' and pin!='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA':pages=list(range(1,min(12,len(d))+1));out['selected_scope']='INDEPENDENT_FIRST_PAGES_NOT_BPK_PAGE_REFERENCE'
+            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else []):
                 try:
                     v=fn()
                     out[label]={'exact_selected_checks':v[0],'holds':v[1],'tables_examined':v[2]} if label=='subtotal' else v
