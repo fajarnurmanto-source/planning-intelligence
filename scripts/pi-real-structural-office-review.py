@@ -14,7 +14,11 @@ if len(sys.argv)==4:
     external={
         'POI-TABLE-FOOTNOTES':'https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/table_footnotes.docx',
         'POI-DEEP-TABLE':'https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/deep-table-cell.docx'}
-    if not (u.scheme=='https' and u.netloc=='assets.publishing.service.gov.uk' and u.path.lower().endswith('.docx') and not u.query and not u.fragment) and external.get(source_id)!=url:raise ValueError('SOURCE_ALLOWLIST_HOLD')
+    upstream_prefix='https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/'
+    upstream_allowed=(source_id.startswith('POI-NESTED-') and url.startswith(upstream_prefix)
+        and re.fullmatch(r'[A-Za-z0-9_.-]{1,100}\.docx',url[len(upstream_prefix):]) is not None
+        and 'table' in url[len(upstream_prefix):].lower())
+    if not (u.scheme=='https' and u.netloc=='assets.publishing.service.gov.uk' and u.path.lower().endswith('.docx') and not u.query and not u.fragment) and external.get(source_id)!=url and not upstream_allowed:raise ValueError('SOURCE_ALLOWLIST_HOLD')
 out={'source_id':source_id,'url':url,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED','rights':'PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED'}
 if source_id.startswith('POI-'):out['source_category']='EXTERNAL_UPSTREAM_REGRESSION_FIXTURE_NOT_OFFICIAL_ORIGINAL'
 W='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
@@ -25,6 +29,9 @@ try:
     if r.returncode or not p.is_file():raise ValueError('EXTERNAL_SOURCE_HOLD')
     pin=hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()
     out.update(source_sha256=pin,bytes=p.stat().st_size,source_pin='OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED')
+    upstream_pins={'POI-TABLE-FOOTNOTES':'69666500A7DD00600DA64CC7676F8939C84DF8804967EC2FC75567FAD41F21A9',
+                   'POI-DEEP-TABLE':'31C5BFE1F68C98699CB356891DE2E02FE223F633706D666C430CA79FD2CDF6BB'}
+    if source_id in upstream_pins and pin!=upstream_pins[source_id]:raise ValueError('UPSTREAM_SOURCE_DRIFT_HOLD')
     if source_id=='BENGKULU-PK-2025' and pin!='30F4BE77B7CAC0EF64A6264856ED4E930DA32C25E85A874E0530E05B4DAF5AC9':raise ValueError('OBSERVED_SOURCE_DRIFT_HOLD')
     ref={};notes={};nested=[];used=0
     with zipfile.ZipFile(p) as z:
