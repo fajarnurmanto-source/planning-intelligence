@@ -121,6 +121,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       for(const check of review.header_checks){
        if(!Object.hasOwn(states,check.state)||check.semantic_relation!=='NOT_VERIFIED')throw Error('header state');
        const item=node('p','Kolom '+check.column+' · '+check.year+' · '+check.role+' — '+states[check.state],header);
+       const binding=check.header_binding;
+       if(binding?.state==='HEADER_CORRECTION_CANDIDATE')node('span',' · Usulan koreksi: '+binding.year+' / '+binding.role+' (belum diterapkan pada arsip).',item);
+       else if(binding?.state==='HEADER_BINDING_REVIEW_REQUIRED')node('span',' · Belum ada pasangan header yang cukup konsisten untuk usulan.',item);
        const refs=[['Kandidat label tahun',check.year_reference],['Kandidat label jenis nilai',check.role_reference]];
        if(check.state==='HEADER_CONFLICT_REVIEW_REQUIRED'){
         refs.push(['Sel yang dipakai parser sebagai tahun',check.selected_year_reference],['Sel yang dipakai parser sebagai jenis nilai',check.selected_role_reference]);

@@ -253,11 +253,21 @@ final class UnifiedPdfPersistentCatalogue
             // Expose the actual derivation selection separately from the last
             // recognizable header label. Never silently rewrite the candidate.
             $hy=$paired?($credibleYears[$col]??null):null;$hr=$paired?($credibleRoles[$col]??null):null;
+            // A separate, non-admitted proposal is allowed only for one
+            // consistent header pair preceding the focused data row.
+            $binding=['state'=>'HEADER_BINDING_REVIEW_REQUIRED','year'=>null,'role'=>null];
+            if($hy!==null&&$hr!==null&&count($seenYears[$col]??[])===1&&count($seenRoles[$col]??[])===1
+                &&($depth>0||max($hy['row'],$hr['row'])<$m['row'])){
+                $binding=['state'=>($hy['value']===$r['year']&&$hr['value']===$r['role'])
+                    ?'CONSISTENT_HEADER_PAIR_CANDIDATE':'HEADER_CORRECTION_CANDIDATE',
+                    'year'=>$hy['value'],'role'=>$hr['value']];
+            }
             $result[]=['column'=>$col,'year'=>$r['year'],'role'=>$r['role'],'state'=>$state,
                 'year_reference'=>$hy===null?null:$hy['reference']+['value'=>$hy['value']],
                 'role_reference'=>$hr===null?null:$hr['reference']+['value'=>$hr['value']],
                 'selected_year_reference'=>$y===null?null:$y['reference']+['value'=>$y['value'],'header_like'=>$y['header_like']],
                 'selected_role_reference'=>$role===null?null:$role['reference']+['value'=>$role['value'],'header_like'=>$role['header_like']],
+                'header_binding'=>$binding,
                 'basis'=>'PINNED_GRID_LABELS_NOT_ORIGINAL_GEOMETRY','semantic_relation'=>'NOT_VERIFIED'];
         }
         return $result;

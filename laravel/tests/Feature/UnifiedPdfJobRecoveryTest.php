@@ -315,6 +315,7 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                     self::assertSame('pdf#page=1/block=1/row=2',$header['role_reference']['locator']);
                     self::assertSame(2027,$header['year_reference']['value']);
                     self::assertSame($header['role'],$header['role_reference']['value']);
+                    self::assertSame(['state'=>'CONSISTENT_HEADER_PAIR_CANDIDATE','year'=>2027,'role'=>$header['role']],$header['header_binding']);
                     self::assertSame('NOT_VERIFIED',$header['semantic_relation']);
                 }
                 foreach($review['checks'] as $check){
@@ -386,6 +387,8 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 self::assertSame(2000,$headers['PAGU']['selected_year_reference']['value']);
                 self::assertSame('pdf#page=1/block=1/row=4',$headers['PAGU']['selected_year_reference']['locator']);
                 self::assertFalse($headers['PAGU']['selected_year_reference']['header_like']);
+                self::assertSame(['state'=>'HEADER_CORRECTION_CANDIDATE','year'=>2027,'role'=>'PAGU'],$headers['PAGU']['header_binding']);
+                self::assertSame(['state'=>'HEADER_BINDING_REVIEW_REQUIRED','year'=>null,'role'=>null],$headers['TARGET']['header_binding']);
                 foreach($response['checks'] as $check){
                     self::assertSame('CODE_LITERAL_ON_ROW',$check['code_state']);
                     self::assertSame($origin,$check['code_origin']);
