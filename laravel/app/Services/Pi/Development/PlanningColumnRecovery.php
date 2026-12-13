@@ -41,45 +41,42 @@ final class PlanningColumnRecovery
         // Conservative right-edge matching; reject duplicate occupancy and partial rows.
         $byLine=[];
         foreach($primary['tokens'] as $i=>$t)$byLine[$t['line']][$i]=$t;
-        $mapped=$primary['tokens'];$accepted=0;
-        foreach($byLine as $tokens){
-            if(count($tokens)!==count($columns))continue;
-            $hits=[];$used=[];$ok=true;
+        $mapped=$primary['tokens'];$accepted=0;$methods=[];
+        $align=static function(array $tokens,array $columns,string $method):?array{
+            if(count($tokens)!==count($columns))return null;
+            $hits=[];$used=[];
             foreach($tokens as $i=>$t){
                 $possible=[];
-                foreach($columns as $j=>$c){if(abs($t['end']-$c['end'])<=4)$possible[]=$j;}
-                if(count($possible)!==1||isset($used[$possible[0]])){$ok=false;break;}
-                $j=$possible[0];$used[$j]=true;$hits[$i]=$columns[$j];
-            }
-            if(!$ok||count($used)!==count($columns))continue;
-            foreach($hits as $i=>$c){$mapped[$i]['column']=$c;$mapped[$i]['state']='COLUMN_POSITION_CANDIDATE';$accepted++;}
-        }
-        $method='RIGHT_EDGE_ALIGNMENT';
-        if(!$accepted){
-            // Alternative: centered header labels. Require every token to occupy
-            // exactly one disjoint midpoint interval and remain near its label.
-            // Never use mere token order, even if the counts agree.
-            $method='CENTERED_HEADER_ALIGNMENT';
-            foreach($byLine as $tokens){
-                if(count($tokens)!==count($columns))continue;
-                $hits=[];$used=[];$ok=true;
-                foreach($tokens as $i=>$t){
-                    $possible=[];
-                    foreach($columns as $j=>$c){
+                foreach($columns as $j=>$c){
+                    if($method==='RIGHT_EDGE_ALIGNMENT'){
+                        if(abs($t['end']-$c['end'])<=4)$possible[]=$j;
+                    }else{
                         $center=($c['start']+$c['end'])/2;
                         $left=$j===0?$c['start']-6:($columns[$j-1]['end']+$c['start'])/2;
                         $right=$j===count($columns)-1?$c['end']+6:($c['end']+$columns[$j+1]['start'])/2;
                         if($t['start']>=$left&&$t['end']<=$right
                             &&abs(($t['start']+$t['end'])/2-$center)<=3)$possible[]=$j;
                     }
-                    if(count($possible)!==1||isset($used[$possible[0]])){$ok=false;break;}
-                    $j=$possible[0];$used[$j]=true;$hits[$i]=$columns[$j];
                 }
-                if(!$ok||count($used)!==count($columns))continue;
-                foreach($hits as $i=>$c){$mapped[$i]['column']=$c;$mapped[$i]['state']='COLUMN_POSITION_CANDIDATE';$accepted++;}
+                if(count($possible)!==1||isset($used[$possible[0]]))return null;
+                $j=$possible[0];$used[$j]=true;$hits[$i]=$columns[$j];
             }
+            return count($used)===count($columns)?$hits:null;
+        };
+        // A successful first row must not suppress recovery of a later row
+        // using another alignment. Keep incomplete or conflicting rows held.
+        foreach($byLine as $tokens){
+            $right=$align($tokens,$columns,'RIGHT_EDGE_ALIGNMENT');
+            $center=$align($tokens,$columns,'CENTERED_HEADER_ALIGNMENT');
+            if($right!==null&&$center!==null&&$right!==$center)continue;
+            $hits=$right??$center;
+            if($hits===null)continue;
+            $method=$right!==null?'RIGHT_EDGE_ALIGNMENT':'CENTERED_HEADER_ALIGNMENT';
+            $methods[$method]=true;
+            foreach($hits as $i=>$c){$mapped[$i]['column']=$c;$mapped[$i]['state']='COLUMN_POSITION_CANDIDATE';$accepted++;}
         }
         if(!$accepted){$attempt['reason']='NO_COMPLETE_ALIGNED_ROW';$attempt['methods_tried']=['RIGHT_EDGE_ALIGNMENT','CENTERED_HEADER_ALIGNMENT'];return ['mapping'=>$primary,'attempt'=>$attempt];}
+        $method=count($methods)>1?'MIXED_ROW_ALIGNMENT':array_key_first($methods);
         $primary['tokens']=$mapped;$primary['columns']=$columns;$primary['role_header_line']=$profile['line'];
         $primary['header_status']='EXPLICIT_ROLE_HEADER_CANDIDATE';
         $counts=[];foreach($mapped as $t){$k=$t['state'];$counts[$k]=($counts[$k]??0)+1;}
