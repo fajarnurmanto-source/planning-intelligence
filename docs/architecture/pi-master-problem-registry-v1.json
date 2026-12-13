@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Protected owner deployment of frozen 4b239c06 qualified mixed baseline and post-cutover functional acceptance remain the critical M02–M05 gate. Hosted native trace successor passed real authenticated browser; retain page112 structure/semantic HOLD, no replacement. Independent development now prioritizes M06 versioned taxonomy and M07 temporal legal applicability, not exhaustive page repair.",
+  "active_priority": "Owner frozen 4b239c06 protected cutover PASS 11 writes, zero remaining. Restart existing launcher and validate retained owner archive and workspaces without reprocessing; formal M02–M05 gates remain. Hosted native trace and newer M06/M07 changes are separate successors, not deployed.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -4626,6 +4626,22 @@
       "complete_document_scope": false,
       "numeric_admission": 0,
       "production_admission": "DENIED"
+    },
+    "owner_consolidated_cutover_20261213": {
+      "state": "SOURCE_APPLIED_PENDING_FUNCTIONAL_ACCEPTANCE",
+      "head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+      "receipt": "qualification/owner-consolidated-cutover-20261213/observed-receipt.json",
+      "receipt_commit": "873a8edef3ff0eb71a9375428d28b7ba464e2408",
+      "source_writes": 11,
+      "remaining_source_writes": 0,
+      "runtime_before_apply": "RUNTIME_STOPPED",
+      "owner_cutover": "PASS",
+      "runtime_restart": "OWNER_REQUIRED",
+      "functional_acceptance": "PENDING",
+      "native_trace_successor_included": false,
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "milestones_closed": []
     }
   },
   "security_current": {
