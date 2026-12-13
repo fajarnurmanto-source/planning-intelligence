@@ -8355,6 +8355,55 @@
         "numeric_admission": 0,
         "production_admission": "DENIED"
       }
+    },
+    "autonomous_daemon_acceptance_20261213": {
+      "date": "2026-12-13",
+      "source": "c0a4c9af211d3b874f27040aba35d7e2d625b08b",
+      "mandate_source": "9bfe65aaccc82a3f95b3c0866c4b59e56cde41ed",
+      "state": "ACCEPTANCE_CONTRACT_CORRECTED_RETEST_PENDING",
+      "prior_integrated": {
+        "run": 48189285177,
+        "job": 147912548852,
+        "conclusion": "FAILURE",
+        "pdfinfo_public_metadata_124_pages": "PASS",
+        "isolated_process_binding": "PASS",
+        "actual_upload": "PASS_TO_JOB",
+        "real_checkpoint_pages": 11,
+        "terminal_error": "KeyError: worker",
+        "terminal_payload": "NOT_CAPTURED"
+      },
+      "prior_legacy_daemon": {
+        "run": 48189285228,
+        "job": 147912548729,
+        "conclusion": "FAILURE",
+        "terminal_error": "KeyError: worker"
+      },
+      "root_cause": "Stale acceptance reader recognizes only legacy archive schema; current completedReceipt emits independent segmented archive schema when enabled. Consistent with observed log; actual terminal payload unavailable.",
+      "checks_preserved": [
+        "real 15-page public PDF derived from original",
+        "worker active and pause/resume checkpoint",
+        "exact source hash",
+        "legacy result hash and replay",
+        "segmented stream exact bytes/lines/hash/footer/counts, page coverage, evidence locator joins and persisted-derived replay"
+      ],
+      "integrated_retest": {
+        "run": 49044816516,
+        "job": 150859513755,
+        "state": "IN_PROGRESS"
+      },
+      "owner_local": {
+        "stage": "INITIALIZED_UNBORN_HEAD_REPORTED",
+        "corrected_bootstrap_receipt": "NOT_RECEIVED",
+        "provision": "NOT_VERIFIED",
+        "launcher_apply": "NOT_VERIFIED",
+        "last_http_worker_enabled": false,
+        "last_large_pdf_upload_limit_bytes": 0
+      },
+      "milestones_closed": [],
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "finish_projection": "DEPENDENCY_BASED_ONLY; integrated exact retest and owner activation/actual evidence required before M02-M05 closure; no validated calendar estimate",
+      "next": "Inspect exact CI; repair only observed failures, owner stage/provision/binder plan and protected original launcher activation when qualified; independent source-only work allowed without downstream admission."
     }
   }
 }
