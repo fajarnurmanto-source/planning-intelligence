@@ -645,7 +645,7 @@ final class UnifiedPdfPersistentCatalogue
         return $out;
     }
 
-    private function reviewUnindexedSplitTarget(array $snapshot,string $dir,array $segments,string $locator):?array
+    private function splitTargetRows(array $snapshot,string $dir,array $segments,?string $locator=null):?array
     {
         if(($snapshot['selected_scope_mode']??null)!=='CONTIGUOUS_RANGE_V1'||!($snapshot['complete_selected_scope']??false))return null;
         $rows=[];$previousPage=null;
@@ -668,11 +668,58 @@ final class UnifiedPdfPersistentCatalogue
                     ||($f['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$f['locator'])))$this->hold();
                 if($previousPage!==null&&($m['page']<$previousPage||$m['page']>$previousPage+1))return null;
                 $previousPage=$m['page'];$rows[]=$f;
-                if($f['locator']===$locator)return $this->splitTargetReview($rows,$locator);
+                if($f['locator']===$locator)return $rows;
             }
             unset($q,$db);
         }
-        return null;
+        return $locator===null?$rows:null;
+    }
+
+    private function reviewUnindexedSplitTarget(array $snapshot,string $dir,array $segments,string $locator):?array
+    {
+        $rows=$this->splitTargetRows($snapshot,$dir,$segments,$locator);
+        return $rows===null?null:$this->splitTargetReview($rows,$locator);
+    }
+
+    /** Bounded discovery across a complete selected interval, not a complete
+     * document. Any plausible unresolved row prevents a unique result. */
+    public function discoverSplitTarget(string $root,string $job,array $snapshot,string $code,int $year,string $indicator,string $unit):array
+    {
+        $result=['state'=>'HOLD_SPLIT_DISCOVERY_SCOPE','locator'=>null,'rows_examined'=>0,'matches'=>0,'unresolved'=>0,
+            'scope'=>'COMPLETE_CONTIGUOUS_SELECTED_INTERVAL_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if(($snapshot['selected_scope_mode']??null)!=='CONTIGUOUS_RANGE_V1'||!($snapshot['complete_selected_scope']??false))return $result;
+        $dir=$this->directory($root,$job);$prior=str_repeat('0',64);$segments=[];
+        foreach($snapshot['segments'] as $segment){
+            if(count($segments)>=8)return $result;
+            $verified=$this->verify($dir,$snapshot,$segment,$prior);
+            if($verified===null)$this->hold();
+            $segments[]=['segment'=>$segment,'prior'=>$prior];[, $prior]=$verified;
+        }
+        $rows=$this->splitTargetRows($snapshot,$dir,$segments);
+        if($rows===null||!$rows)return $result;
+        $result['rows_examined']=count($rows);
+        $normalize=static fn(string $v):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??''));
+        $label=$normalize($indicator);$matches=[];
+        foreach($rows as $f){
+            $cells=$f['metadata']['cells'];
+            if(count($cells)!==21){
+                // Unknown table layout cannot establish uniqueness.
+                $result['unresolved']++;continue;
+            }
+            if($normalize($cells[7])!==$label)continue;
+            $review=$this->splitTargetReview($rows,$f['locator']);
+            if(($review['state']??null)!=='SPLIT_CODE_TARGET_COMPONENT_REVIEW_REQUIRED'
+                ||!($review['value']['value_anchor']??false)||!($review['value']['indicator_anchor']??false)){
+                $result['unresolved']++;continue;
+            }
+            if($review['code']['literal']!==$code||$review['header']['year']!==$year||$review['value']['unit']!==$unit)continue;
+            $matches[]=$f['locator'];
+        }
+        $result['matches']=count($matches);
+        if($result['unresolved']>0){$result['state']='HOLD_SPLIT_DISCOVERY_UNRESOLVED';return $result;}
+        if(count($matches)!==1){$result['state']=$matches?'HOLD_SPLIT_DISCOVERY_AMBIGUOUS':'NO_SPLIT_LITERAL_MATCH';return $result;}
+        $result['state']='UNIQUE_SELECTED_INTERVAL_LITERAL_CANDIDATE';$result['locator']=$matches[0];
+        return $result;
     }
 
     public function domainCandidates(string $root,string $job,array $snapshot,string $domain,int $offset=0,int $limit=25,array $planningFilter=[]):?array
