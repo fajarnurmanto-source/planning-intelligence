@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M03/M04 targeted capability reconciliation and independent M06–M08 government knowledge; owner eight-stage post-deployment PASS, no repeat ingestion or cutover. Retain legal/numeric/production gates and unsupported structure HOLD.",
+  "active_priority": "M03 material representative scenario gaps (borderless, missing continuation header, split numeric/code, nested table, footnote, untitled annex, subtotal); reuse actual retained source and qualify only missing capabilities. M04 actual cross-document review acceptance and semantic identity holds; M06/M07 temporal contract regression passed, UI integration under qualification. No owner re-ingestion, deployment or restart required now.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -4666,6 +4666,52 @@
       ],
       "optional_enterprise": "NON_BLOCKING_LOCAL_PER_PI_LOCAL_001",
       "native_trace_successor_deployed": false,
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "m03_scenario_reconciliation_20261213": {
+      "matrix": "docs/acceptance/pi-universal-acquisition-matrix-v1.json",
+      "matrix_commit": "d7e90ee3e99e656435757b066ce72d6282315964",
+      "denominator": 25,
+      "representative_selected_evidence": 10,
+      "control_pass_real_scope_review": 7,
+      "material_scope_gaps": 8,
+      "scope": "Audit classification, not formal scenario closure; positive and negative evidence scoped",
+      "mixed_alignment": {
+        "implementation": "a322e9606d6a61868bfd7e6c18c6f8e0b53eb584",
+        "tests": "6afbcbcfd9f98dd543ef758291f31caecca45bc7",
+        "run": 49108006764,
+        "job": 151061001668,
+        "tests_passed": 4,
+        "assertions": 14,
+        "real_scope": "PENDING"
+      },
+      "same_width_header_conflict": {
+        "implementation": "535954c052717adbe36f1710bc5aef5c236d7479",
+        "tests": "2bd94008e75461559193665c8d54d609f3165e16",
+        "runs": [
+          {
+            "id": 49108193190,
+            "name": "PI PDF boundary correction",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "archive_replay_mutation": false
+      },
+      "m06_m07": {
+        "temporal_regression_run": 49107682126,
+        "linux": {
+          "tests": 72,
+          "assertions": 1167
+        },
+        "windows": {
+          "tests": 72,
+          "assertions": 1160
+        },
+        "ui": "f4994ead2d3a9910146bb750e1c7c74da2b0f781",
+        "ui_acceptance": "LATEST_PERSISTENT_REAL_PENDING"
+      },
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
