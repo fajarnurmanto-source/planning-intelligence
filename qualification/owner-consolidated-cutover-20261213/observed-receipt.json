@@ -1,0 +1,37 @@
+{
+  "schema": "PI_OWNER_CONSOLIDATED_CUTOVER_OBSERVATION_V1",
+  "observed_on": "2026-12-13",
+  "source": "OWNER_SUPPLIED_POWERSHELL_OUTPUT",
+  "head": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+  "verified_pi_processes": [
+    15792,
+    2264
+  ],
+  "stopped_pi_processes": [
+    15792,
+    2264
+  ],
+  "runtime_before_apply": {
+    "state": "RUNTIME_STOPPED",
+    "processes": []
+  },
+  "apply": {
+    "state": "SOURCE_APPLIED_PENDING_FUNCTIONAL_ACCEPTANCE",
+    "source_writes": 11,
+    "recovery": "D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\PI_CONSOLIDATED_RECOVERY_85d03860063f4537a2787c82e1830ef0",
+    "archive_activation": "SEPARATE_EXISTING_CONFIGURATION",
+    "runtime_restart": "OWNER_REQUIRED",
+    "production_admission": "DENIED"
+  },
+  "post_cutover": {
+    "state": "SOURCE_PLAN_READY_READ_ONLY",
+    "source_writes": 0,
+    "runtime_mutation": "NONE",
+    "archive_activation": "SEPARATE_EXISTING_CONFIGURATION"
+  },
+  "owner_cutover": "PASS",
+  "functional_acceptance": "PENDING",
+  "native_trace_successor_included": false,
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
