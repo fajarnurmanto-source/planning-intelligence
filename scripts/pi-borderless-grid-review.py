@@ -17,6 +17,44 @@ def norm(x):return " ".join((x or "").split())
 def reference_rows(t):
     return [[norm(x) for x in row if norm(x)] for row in t.extract() if any(norm(x) for x in row)]
 
+def selected_cell_parity(table, page):
+    """Independent native word observation inside reference-parser rectangles.
+    This is a cell text check, NOT independent discovery of the grid."""
+    refs=table.extract()
+    words=page.get_text("words")
+    if len(words)>50000 or len(table.cells)>10000 or len(words)*len(table.cells)>30000000:
+        return {"state":"CELL_PARITY_BUDGET_HOLD"}
+    if len(refs)!=len(table.rows) or any(len(row)!=len(refs[i]) for i,row in enumerate([r.cells for r in table.rows])):
+        return {"state":"CELL_PARITY_SHAPE_HOLD"}
+    records=[];ambiguous=0;assigned=set()
+    for ri,row in enumerate(table.rows):
+        for ci,box in enumerate(row.cells):
+            if box is None:
+                if norm(refs[ri][ci]):return {"state":"CELL_PARITY_MISSING_RECT_HOLD"}
+                continue
+            x0,y0,x1,y1=box
+            inside=[]
+            for wi,w in enumerate(words):
+                x=(w[0]+w[2])/2;y=(w[1]+w[3])/2
+                if not(x0<=x<x1 and y0<=y<y1):continue
+                if wi in assigned:ambiguous+=1
+                assigned.add(wi)
+                inside.append(w)
+            # Physical line/word order within the selected cell; no joining
+            # across cells and no lexical rewriting except whitespace.
+            inside.sort(key=lambda w:(w[5],w[6],w[7]))
+            native=norm(" ".join(w[4] for w in inside))
+            expected=norm(refs[ri][ci])
+            if expected or native:
+                records.append({"row":ri+1,"column":ci+1,"bbox":list(box),
+                    "exact":native==expected,"native_word_count":len(inside),
+                    "boundary_crossings":sum(w[0]<x0-1 or w[1]<y0-1 or w[2]>x1+1 or w[3]>y1+1 for w in inside)})
+    matched=sum(x["exact"] for x in records)
+    crossings=sum(x["boundary_crossings"] for x in records)
+    return {"state":"REFERENCE_GRID_NATIVE_CELL_TEXT_PARITY" if records and matched==len(records) and not ambiguous and not crossings else "REFERENCE_GRID_CELL_TEXT_REVIEW_REQUIRED",
+        "nonempty_cells":len(records),"exact_cells":matched,"ambiguous_words":ambiguous,
+        "boundary_crossings":crossings,"independent_grid_discovery":False,"records":records[:200]}
+
 def main():
     source=Path(sys.argv[1]);out=Path(sys.argv[2])
     # A second official source is admitted only against a previously observed
@@ -47,6 +85,9 @@ def main():
     with pdfplumber.open(sample) as p:
         tables=p.pages[0].crop((40,40,550,155)).find_tables(settings)
         assert len(tables)==1 and reference_rows(tables[0])==expected
+        with fitz.open(sample) as native:
+            control=selected_cell_parity(tables[0],native[0])
+            assert control["exact_cells"]==12 and not control["independent_grid_discovery"]
     actual=[];attempts=[]
     # Independent text-table finder nominates bounded rectangles, without
     # asserting they really are tables. Preserve all failed attempts.
@@ -90,6 +131,8 @@ def main():
                             "boundary_warnings":len(x["warnings"]),
                             "ordered_word_stream_equal":" ".join(v for row in nr for v in row)==" ".join(v for row in ref for v in row)})
                     attempt["alignment_diagnostics"]=diagnostics
+                    parity=selected_cell_parity(t,fp)
+                    attempt["reference_grid_native_cell_review"]={k:v for k,v in parity.items() if k!="records"}
                     attempt["state"]="DUAL_TEXT_ALIGNMENT_EXACT_SELECTED_LITERAL_CANDIDATE" if len(exact)==1 else "INDEPENDENT_ALIGNMENT_REVIEW_REQUIRED"
                     if len(exact)==1:
                         actual.append(attempt|{"candidate_rows":len(rows(exact[0])),"reference_text_rows":ref,
