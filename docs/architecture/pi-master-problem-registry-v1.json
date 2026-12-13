@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M03 material representative scenario gaps (borderless, missing continuation header, split numeric/code, nested table, footnote, untitled annex, subtotal); reuse actual retained source and qualify only missing capabilities. M04 actual cross-document review acceptance and semantic identity holds; M06/M07 temporal contract regression passed, UI integration under qualification. No owner re-ingestion, deployment or restart required now.",
+  "active_priority": "Verify corrected T09 cross-platform regression and actual two-archive M04/header-lineage qualification. Eight M03 source slices implemented; borderless actual independent match not observed; remaining real-source representative qualification and opt-in product integration, not repeated owner archive ingestion. Retain M03/M04 PARTIAL and 3/15 CLOSED.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -4714,6 +4714,64 @@
       },
       "numeric_admission": 0,
       "production_admission": "DENIED"
+    },
+    "m03_targeted_successor_20261213": {
+      "state": "EIGHT_SOURCE_SLICES_IMPLEMENTED_QUALIFICATION_INCOMPLETE",
+      "matrix_commit": "2ad11c81baa37ea332f496e05defceda61ab55fe",
+      "scenarios": [
+        "T02",
+        "T09",
+        "T11",
+        "T12",
+        "T16",
+        "T17",
+        "T21",
+        "T24"
+      ],
+      "regression": {
+        "run": 49108811708,
+        "linux": {
+          "tests": 132,
+          "assertions": 1588,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 132,
+          "assertions": 1581,
+          "skipped": 2
+        }
+      },
+      "borderless": {
+        "run": 49109149353,
+        "job": 151064651109,
+        "synthetic_cells": 12,
+        "negative_controls": 2,
+        "actual_attempts": 12,
+        "actual_exact": 0,
+        "receipt_commit": "0846eb66f1e7b8fd4ac84b9a8e2478a96174ccc6"
+      },
+      "lineage": {
+        "implementation": "092df405903a4a0a8467ac7025449258505dfbaa",
+        "regression_failure": 49109154759,
+        "cause": "MISSING_OPTIONAL_TABLE_LOCATOR_IN_LEGACY_FIXTURE",
+        "fix": "86f817cccd4d80b4ee022a73dd7a88987884222e",
+        "tests": "845fd1c9619560a834eda9853a80323145720cd2",
+        "corrected_runs": [
+          49109444670,
+          49109444690
+        ]
+      },
+      "m04": {
+        "implementation": "21bd7b73a5d8a7e08037909ef3f59b5b181d90a7",
+        "ui": "9b85605516aeb726bbce850371ef1ce06cfbc9b5",
+        "real_qualification_run": 49109216418,
+        "identity": "NOT_ESTABLISHED"
+      },
+      "owner_runtime": "UNCHANGED",
+      "new_dependencies": 0,
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "milestones_closed": []
     }
   },
   "security_current": {
