@@ -418,10 +418,11 @@ final class DocumentEvidenceArchiveController extends Controller
     public function nativeGrid(Request $r,DocumentEvidenceReplay $s,string $id)
     {
         abort_unless(in_array($r->user()->role,['analyst','reviewer','institution_admin'],true),403);
-        $v=$r->validate(['page'=>['required','integer','min:1','max:10000'],'trace'=>['sometimes','boolean'],'clip'=>['sometimes','array','size:4'],'clip.*'=>['required','numeric','min:0','max:20000']]);
+        $v=$r->validate(['page'=>['required','integer','min:1','max:10000'],'trace'=>['sometimes','boolean'],'gutters'=>['sometimes','boolean'],'clip'=>['sometimes','array','size:4'],'clip.*'=>['required','numeric','min:0','max:20000']]);
+        abort_if((bool)($v['gutters']??false)&&!isset($v['clip']),422);
         abort_if(isset($v['clip'])&&((bool)($v['trace']??false)||!array_is_list($v['clip'])||(float)$v['clip'][0]>=(float)$v['clip'][2]||(float)$v['clip'][1]>=(float)$v['clip'][3]),422);
         try{
-            $result=$s->nativeGridCandidate($this->root($r),$id,(int)$v['page'],(bool)($v['trace']??false),$v['clip']??null);
+            $result=$s->nativeGridCandidate($this->root($r),$id,(int)$v['page'],(bool)($v['trace']??false),$v['clip']??null,(bool)($v['gutters']??false));
             return response()->json($result)->header('Cache-Control','private, no-store')
                 ->header('X-Content-Type-Options','nosniff')
                 ->header('Content-Disposition','attachment; filename="native-grid-page-'.(int)$v['page'].'.json"');
