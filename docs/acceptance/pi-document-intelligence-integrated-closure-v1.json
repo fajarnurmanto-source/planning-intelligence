@@ -8924,6 +8924,155 @@
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
       },
+      "real_pair_source_acquisition_20261213": {
+        "date": "2026-12-13",
+        "state": "REAL_TWO_SELECTED_ARCHIVES_SAFE_ABSTENTION_ACCEPTED_OFFICIAL_SOURCE_PARTIAL_ACQUISITION",
+        "previous_version_source": "280b3af83ae1579aeb8b808fc92a70655e621d2f",
+        "previous_pass": [
+          49086189866,
+          49086189867,
+          49086189874,
+          49086189899,
+          49086189931,
+          49086189861
+        ],
+        "acquisition_source": "5d754cfbf329b61dca30c6061ba491d1743b57f4",
+        "acquisition_run": 49087257762,
+        "followup_source": "0d7ab7f66802c8377435d69dbfdf3d4e4d1d192b",
+        "followup_run": 49087776197,
+        "source_receipts": [
+          "qualification/nomenclature-version-discovery-20261213/first-observed-receipts.json",
+          "qualification/nomenclature-version-discovery-20261213/followup-observed-receipts.json"
+        ],
+        "inventory_observations": {
+          "instrument_count": 6,
+          "observed_pdf_count": 4,
+          "native_heading_candidate_count": 2,
+          "prior_selected_persistent_pin_count": 1,
+          "observed_2019": {
+            "sha": "3BD3B8D11E96ED566A665C46872C2E9F844321893D7455BCE0F97F2F43412FC1",
+            "pages": 2300,
+            "job": 150997166559
+          },
+          "observed_2021": {
+            "sha": "A8C687F83F781EF9DBF750830DBFC6CCE6620CA56F3F1005016BADF54F13575F",
+            "pages": 8114,
+            "job": 150995535732
+          },
+          "observed_2025": {
+            "sha": "428C06B5D483FB3AB183D95D6D083182B8CD3C819A0EA0BCDEAE08497B9DA674",
+            "pages": 3675,
+            "job": 150995535754,
+            "identity": "HOLD_NATIVE_COVER_EMPTY",
+            "followup": "HTTP_200_NON_PDF_FORMAT_HOLD_BEFORE_OCR",
+            "followup_job": 150997166868
+          },
+          "holds_2023_2026": "HTTP_404",
+          "initial_2019": "HTTP_403; independent Jambi public mirror success",
+          "rights": "NOT_ASSESSED",
+          "retention": "DISPOSABLE_RUNNER_BYTES_NOT_ARCHIVED",
+          "effective_version": "NOT_SELECTED"
+        },
+        "real_pair_source": "e25b90f777dacbae05f2520b80cb5d02656087ef",
+        "real_pair_run": 49087435023,
+        "real_pair_job": 150996090812,
+        "real_pair": {
+          "renstra_archive": "64ED9A086D823AA02418C6B9812620E5D68E4F74338764ABCB76ED903BAEC022",
+          "renja_archive": "00DECFE682B4301111D459733D0A0A7AEF4A93EF1A5B0209687250A989FA3626",
+          "renstra_selected": [
+            101
+          ],
+          "renja_selected": [
+            1,
+            50,
+            58
+          ],
+          "renstra_planning": 30,
+          "renja_fragments": 33,
+          "renja_tables": 2,
+          "renja_planning": 0,
+          "original_hashes": "MATCH",
+          "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+          "comparison_state": "ABSTAIN_NO_EXACT_LITERAL_CANDIDATE",
+          "source_raw": "45",
+          "comparison_raw": null,
+          "positive_pair_qualified": false,
+          "assertions": 59,
+          "tests": 1,
+          "scope": "disposable real CI archives, not owner or full coverage"
+        },
+        "source_integration": "09192123173579c2766b1013709aa1c9a8683d0b",
+        "source_provenance_qa": "c1ab1eed16de362e84da8c8e279a7dc19073ecc1",
+        "corrected_test": "4077b2aa5945d766a47076db2f32a7859f4c2e30",
+        "regression_failure": "49087712157 failed on both OS because clause tampering correctly threw NOMENCLATURE_SOURCE_CLAUSE_HOLD but test expected NOMENCLATURE_VERSION_ prefix. Correction asserts exact six distinct error codes; no weakening of validator.",
+        "observed_runs": [
+          {
+            "sha": "09192123173579c2766b1013709aa1c9a8683d0b",
+            "runs": [
+              {
+                "id": 49087712130,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49087712176,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49087712177,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49087712094,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49087712157,
+                "status": "completed",
+                "conclusion": "failure"
+              },
+              {
+                "id": 49087712171,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "c1ab1eed16de362e84da8c8e279a7dc19073ecc1",
+            "runs": [
+              {
+                "id": 49087954092,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49087954029,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "4077b2aa5945d766a47076db2f32a7859f4c2e30",
+            "runs": [
+              {
+                "id": 49088028896,
+                "status": "in_progress",
+                "conclusion": null
+              }
+            ]
+          }
+        ],
+        "next": "Inspect exact corrected CI and repair. Acquire lawful primary mirrors of 2023/2026 and exact 2025 PDF for bounded cover OCR; preserve denied/format holds. For Renja, implement explicit bounded contiguous selected-range contract with physical pages 50–58, verified overlap/context and distinct immutable identity from sparse jobs, and evidence-backed split code columns/indicator/unit/header binding without changing v1/v2 historical archive derivation. Real positive pair requires independent source checks, not simply registry lookup. Generic comparison browser interaction, full throughput and protected deployment remain open.",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "owner_deployment": "NOT_PERFORMED",
+        "milestones_closed": []
+      },
       "cover_identity_version_discovery_20261213": {
         "date": "2026-12-13",
         "state": "GENERIC_COMPARISON_CORRECTION_ACCEPTED_COVER_PARITY_PASS_OFFICIAL_VERSION_DISCOVERY_IMPLEMENTED",
