@@ -187,6 +187,14 @@ def main():
             glyphs=[ch for block in raw["blocks"] if block.get("type")==0
                     for line in block["lines"] for span in line["spans"] for ch in span["chars"]]
             independent_chars=page.chars
+            # Trace exposes native PDF text drawing operations, independent of
+            # structured text filtering. Preserve visibility and sequence metadata.
+            trace=[]
+            for span in fp.get_texttrace():
+                for ch in span["chars"]:
+                    trace.append({"text":chr(ch[0]),"bbox":ch[3],"type":span["type"],
+                                  "opacity":span.get("opacity",1),"seqno":span["seqno"]})
+            check(len(trace)<=100000,"TRACE_SCOPE_HOLD")
             check(len(glyphs)<=100000 and len(independent_chars)<=100000 and len(residual)<=16,"GLYPH_SCOPE_HOLD")
             for item in residual:
                 x0,y0,x1,y1=item["bbox"]
@@ -206,11 +214,26 @@ def main():
                     return Counter(c for ch in chars if ch[mode]
                                    for c in unicodedata.normalize("NFC",ch["text"]) if not c.isspace())
                 la=inventory(left,"centre_inside");ra=inventory(right,"centre_inside")
+                visible_trace=[ch for ch in trace if ch["type"]==0 and ch["opacity"]>0]
+                traced=select(visible_trace,lambda ch:ch["bbox"],"text")
+                ta=inventory(traced,"centre_inside")
+                # Preserve order independently of inventory agreement. Never
+                # synthesize spaces, punctuation or text from adjacent cells.
+                trace_boundary=[ch for ch in traced if ch["centre_inside"] and not ch["fully_contained"]]
+                trace_boundary.sort(key=lambda ch:(round(ch["bbox"][1],1),ch["bbox"][0]))
+                trace_observation={"visible_fill_glyphs_intersecting":len(traced),
+                    "centre_inventory_matches_independent":ta==ra,
+                    "trace_only_centre_characters":dict(sorted((ta-ra).items())),
+                    "independent_only_centre_characters":dict(sorted((ra-ta).items())),
+                    "boundary_glyphs":trace_boundary,
+                    "boundary_sequence":"".join(ch["text"] for ch in trace_boundary),
+                    "state":"TRACE_CANDIDATE_ONLY_REVIEW_REQUIRED"}
                 glyph_audit.append({"row":item["row"],"column":item["column"],"bbox":item["bbox"],
                     "pymupdf_intersecting_glyphs":len(left),"pdfplumber_intersecting_glyphs":len(right),
                     "pymupdf_centre_inventory":dict(sorted(la.items())),
                     "pdfplumber_centre_inventory":dict(sorted(ra.items())),
                     "centre_inventory_match":la==ra,
+                    "native_visible_fill_trace":trace_observation,
                     "pymupdf_only_centre_characters":dict(sorted((la-ra).items())),
                     "pdfplumber_only_centre_characters":dict(sorted((ra-la).items())),
                     "pymupdf_boundary_glyphs":[ch for ch in left if not ch["fully_contained"]],
