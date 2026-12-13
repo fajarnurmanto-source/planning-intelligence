@@ -10124,6 +10124,48 @@
         "production_admission": "DENIED",
         "next": "Observe exact latest CI and fix any failures; explicitly exercise carried-code scope against existing synthetic/real cases, distinguish literal cell matches from original geometry, source-row identity and indicator-pagu relation. Continue M04/M06/M08 evidence-linked hierarchy and comparison; performance benchmark and protected consolidated deployment only after qualification. No repeated owner extraction or payment."
       }
+    },
+    "native_trace_successor_20261213": {
+      "state": "HOSTED_AUTHENTICATED_BROWSER_PASS",
+      "source": "5ebe20376113da88daac504a60ea90f8f32e004b",
+      "run": 49100403424,
+      "job": 151036959328,
+      "finalization_regression_run": 49100403341,
+      "contract_run": 49100237849,
+      "receipt": "qualification/held-grid-native-text-20261213/browser-observed-receipt.json",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "page": 112,
+      "pages": 124,
+      "geometry": {
+        "reciprocal_matches": 1040,
+        "candidates": 1041,
+        "remaining": "ADJACENT_FULL_WIDTH_BANNER_CANDIDATE_SEMANTIC_ROLE_NOT_ESTABLISHED"
+      },
+      "independent_word_assignment": {
+        "unique": 3438,
+        "total": 3438
+      },
+      "recovery": {
+        "glyphs_recovered": 6,
+        "records": 2,
+        "total_trace_glyphs": 291,
+        "original_candidate_unchanged": true,
+        "negative_controls": 4
+      },
+      "browser": {
+        "six_views": true,
+        "mobile": true,
+        "unheld_page_refused": true
+      },
+      "structure_hold_retained": true,
+      "replacement_authorized": false,
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "owner_deployment": "NOT_OBSERVED",
+      "frozen_owner_package": "4b239c06d340909a56793ce823d799c5ddbbdbdf",
+      "frozen_package_trace_included": false,
+      "closure_credit": "NONE_PENDING_OWNER_ACCEPTANCE",
+      "next": "Representative capability established; defer exhaustive individual-page correction. Continue M06/M07 independently."
     }
   }
 }
