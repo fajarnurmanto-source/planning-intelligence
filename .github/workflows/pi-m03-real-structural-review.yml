@@ -53,6 +53,11 @@ jobs:
       - name: Official operational definition evidence qualification
         if: matrix.format == 'pdf'
         run: python scripts/pi-operational-definition-review.py "$RUNNER_TEMP"
+      - name: External upstream feature-bearing Office fixtures
+        if: matrix.format == 'office'
+        run: |
+          python scripts/pi-real-structural-office-review.py "$RUNNER_TEMP" POI-TABLE-FOOTNOTES 'https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/table_footnotes.docx'
+          python scripts/pi-real-structural-office-review.py "$RUNNER_TEMP" POI-DEEP-TABLE 'https://raw.githubusercontent.com/apache/poi/009b6501f2356f2e6036b38c756d3ee7a0e0d9b1/test-data/document/deep-table-cell.docx'
       - name: Admission boundary
         if: always()
         run: echo 'QA_ONLY; SOURCE_HOLDS_REMAIN_OPEN; NO_OWNER_RUNTIME_ACCESS; NO_PRODUCTION_ADMISSION'
