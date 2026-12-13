@@ -87,6 +87,24 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 echo 'PI_REAL_SELECTED_ARCHIVE='.json_encode(['case'=>$case,'archive'=>$aid,'sha'=>$pin,'selected'=>$selected,
                     'counts'=>$replay['counts'],'replay'=>$replay['replay_state']]).PHP_EOL;
             }
+            $covers=[];
+            if($range){
+                foreach($cases as $case=>[$name,$pin,$pages,$selected]){
+                    $source=$tmp.'/'.$case.'.pdf';
+                    $cover=$service->withArchiveCapacity($root,536870912,80,0,function(callable $reserve)use($jobs,$root,$source,$name,$pin,$pages){
+                        $s=$jobs->start($root,$source,$name.'-COVER',$pin,$pages,$reserve,true,[1]);$id=$s['job_id'];
+                        $s=$jobs->advance($root,$id,$reserve);
+                        self::assertSame([1],$s['observed_pages']);
+                        $jobs->advancePersistentCatalogue($root,$id,$reserve);
+                        return $jobs->advance($root,$id,$reserve);
+                    });
+                    $receipt=$jobs->independentReceipt($root,$cover['bundle_id'],true);
+                    self::assertSame($pin,$receipt['source_sha256']);
+                    self::assertSame([1],$receipt['observed_pages']);
+                    self::assertSame('EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH',$receipt['replay_state']);
+                    $covers[$case]=$cover['bundle_id'];
+                }
+            }
             $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
             $left=$archives['renstra']['bundle_id'];$right=$archives['renja']['bundle_id'];
             self::assertNotSame($left,$right);
@@ -139,6 +157,22 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 $wrong=$this->getJson($url.'&compare_locator='.rawurlencode('pdf#page=58/block=1/row=1'))->assertOk()->json('archive_comparison');
                 self::assertNull($wrong['comparison']);self::assertStringStartsWith('ABSTAIN_',$wrong['state']);
                 echo 'PI_REAL_EXPLICIT_PAIR='.json_encode($explicit,JSON_UNESCAPED_UNICODE).PHP_EOL;
+            }
+            if($range){
+                $coverPair=$this->getJson($url.'&source_cover_archive='.$covers['renstra'].'&comparison_cover_archive='.$covers['renja'])->assertOk()->json('archive_comparison');
+                self::assertSame('DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED',$coverPair['state']);
+                foreach(['source'=>'renstra','comparison'=>'renja'] as $side=>$case){
+                    self::assertSame($covers[$case],$coverPair['cover_review'][$side.'_archive']);
+                    self::assertSame('EXACT_SAME_ORIGINAL_COMPANION_ARCHIVE',$coverPair['cover_review'][$side.'_basis']);
+                    self::assertSame($cases[$case][1],$coverPair['cover_review'][$side]['source_sha256']);
+                    self::assertSame([1],$coverPair['cover_review'][$side]['observed_cover_pages']);
+                }
+                self::assertSame('NOT_ESTABLISHED',$coverPair['identity']);
+                self::assertSame('BLOCKED',$coverPair['numeric_comparison']);
+                self::assertSame(0,$coverPair['numeric_admission']);
+                $this->getJson($url.'&source_cover_archive='.$covers['renja'])->assertUnprocessable();
+                $this->getJson($url.'&source_cover_archive='.$left)->assertUnprocessable();
+                echo 'PI_REAL_COMPANION_COVER_REVIEW='.json_encode($coverPair['cover_review'],JSON_UNESCAPED_UNICODE).PHP_EOL;
             }
             $response=$this->getJson($url)->assertOk()->json();
             $c=$response['archive_comparison'];
