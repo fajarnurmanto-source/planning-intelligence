@@ -224,7 +224,11 @@ try{
     const sourceReview="document.querySelector('section[aria-label=\"Telaah literal baris sumber\"]')"
     await until(sourceReview+"?.innerText.includes('kandidat pada hasil ini cocok dengan sel literal tersimpan')",'PLANNING_ROW_LITERAL_REVIEW')
     assert.ok(await evalPage(sourceReview+".innerText.includes('bukan verifikasi visual PDF')"))
-    await evalPage(sourceReview+".querySelector('details').open=true")
+    const headerDetail="Array.from("+sourceReview+".querySelectorAll('details')).find(d=>d.querySelector('summary')?.textContent==='Telusuri sumber tahun dan jenis nilai')"
+    assert.ok(await evalPage(headerDetail+"!==undefined"),'HEADER_REVIEW_VISIBLE')
+    await evalPage(headerDetail+".open=true")
+    assert.ok(await evalPage("/Kandidat cocok dengan header|Header bertentangan|Pasangan header belum ditemukan/.test("+headerDetail+".innerText)"),'HEADER_REVIEW_STATE')
+    await evalPage("Array.from("+sourceReview+".querySelectorAll('details')).find(d=>d.querySelector('summary')?.textContent==='Lihat sel baris hasil ekstraksi').open=true")
     assert.ok(await evalPage(sourceReview+".querySelectorAll('tbody tr').length>0"))
     const reset="Array.from("+filter+".querySelectorAll('button')).find(b=>b.textContent==='Hapus saringan')"
     await evalPage(reset+".click()")

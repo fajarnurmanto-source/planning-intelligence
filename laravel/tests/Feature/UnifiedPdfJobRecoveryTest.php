@@ -350,7 +350,9 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             $id=$state['job_id'];$dir=$root.'/.pdf-job-'.$id;
             $rows=[['Kode','Indikator','2027','2027'],['','','Target','Pagu'],
                 ['2.11.11.2.01.0004','Pertama (Dokumen)','1','1000'],['','Kedua (Dokumen)','2','2000']];
-            for($i=0;$i<129;$i++)$rows[]=['','Konteks tanpa satuan','',''];
+            // Competing year in the first-five-row window must be flagged, not admitted.
+            $rows[]=['','','2028',''];
+            for($i=0;$i<128;$i++)$rows[]=['','Konteks tanpa satuan','',''];
             $rows[]=['','Di luar batas (Dokumen)','3','3000'];
             $cells=[];
             foreach($rows as $r=>$row)foreach($row as $c=>$value){
@@ -372,6 +374,11 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 self::assertCount(2,$response['checks']);
                 self::assertSame($row===3?'CURRENT_ENGINE_ANCHOR':'ENGINE_MERGED_SPAN_ANCHOR_CANDIDATE',$response['code_lineage']['state']);
                 self::assertSame('pdf#page=1/block=1/row=3',$response['code_lineage']['reference']['locator']);
+                $headers=array_column($response['header_checks'],null,'role');
+                self::assertSame('HEADER_CONFLICT_REVIEW_REQUIRED',$headers['TARGET']['state']);
+                self::assertSame('pdf#page=1/block=1/row=5',$headers['TARGET']['year_reference']['locator']);
+                self::assertSame('MATCH_CURRENT_TABLE_HEADER_CANDIDATE',$headers['PAGU']['state']);
+                self::assertSame(2027,$headers['PAGU']['year_reference']['value']);
                 foreach($response['checks'] as $check){
                     self::assertSame('CODE_LITERAL_ON_ROW',$check['code_state']);
                     self::assertSame($origin,$check['code_origin']);
