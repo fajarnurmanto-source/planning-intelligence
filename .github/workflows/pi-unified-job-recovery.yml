@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/pi-unified-job-recovery.yml'
       - 'laravel/tests/Feature/UnifiedPdfJobRecoveryTest.php'
+      - 'laravel/tests/Feature/DocumentEvidenceArchiveTest.php'
+      - 'laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php'
+      - 'laravel/public/document-evidence-archive.js'
+      - 'laravel/public/unified-workspace-evidence.js'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfJob.php'
       - 'laravel/app/Services/Pi/Development/UnifiedPdfWorker.php'
       - 'laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php'
