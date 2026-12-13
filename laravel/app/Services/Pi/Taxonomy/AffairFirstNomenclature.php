@@ -124,7 +124,8 @@ final class AffairFirstNomenclature
                 'latest_observed_number'=>$latest['number']??null,'latest_observed_document_year'=>$latest['document_year']??null,
                 'observed_pdf_count'=>count(array_filter($versions,static fn($v)=>$v['source_pdf_pin']!==null||isset($v['source_acquisition']))),
                 'native_heading_candidate_count'=>count(array_filter($versions,static fn($v)=>($v['source_acquisition']['state']??null)==='PDF_BYTES_OBSERVED_COVER_MATCH')),
-                'effective_version_selected'=>false],
+                'effective_version_selected'=>false,
+                'temporal_clause_review'=>$this->temporalClauseHints($versions,$year)],
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
             'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
@@ -540,6 +541,7 @@ final class AffairFirstNomenclature
                 }
             }
             if(isset($r['source_acquisition']))$this->assertSourceByteObservation($r['source_acquisition'],$v['observed_on'],$safe);
+            if(isset($r['ocr_clause_observation']))$this->assertOcrClauseObservation($r['ocr_clause_observation'],$v['observed_on']);
             $seen[$r['id']]=true;$priorYear=$r['document_year'];
         }
     }
@@ -582,6 +584,66 @@ final class AffairFirstNomenclature
                 ||($c['state']??null)!=='LITERAL_REVIEW_REQUIRED')
                 throw new RuntimeException('NOMENCLATURE_SOURCE_CLAUSE_HOLD');
         }
+    }
+
+    private function assertOcrClauseObservation(array $a,string $cutoff):void
+    {
+        $hash=static fn($v)=>is_string($v)&&preg_match('/\A[A-F0-9]{64}\z/D',$v)===1;
+        $url=$a['url']??null;
+        $p=is_string($url)?parse_url($url):false;
+        if(($a['schema']??null)!=='PI_NOMENCLATURE_OCR_CLAUSE_OBSERVATION_V1'
+            ||!is_array($p)||($p['scheme']??null)!=='https'||($p['host']??null)!=='dinsos.tarakankota.go.id'
+            ||isset($p['user'])||isset($p['pass'])||isset($p['port'])
+            ||!$hash($a['source_sha256']??null)||!is_int($a['run_id']??null)||$a['run_id']<1
+            ||!is_int($a['job_id']??null)||$a['job_id']<1||!is_string($a['observed_on']??null)
+            ||!$this->validDate($a['observed_on'])||$a['observed_on']>$cutoff
+            ||!is_int($a['physical_pages']??null)||$a['physical_pages']<1||$a['physical_pages']>10000
+            ||!is_int($a['bytes']??null)||$a['bytes']<5||$a['bytes']>80*1024*1024
+            ||($a['cover_identity']??null)!=='OCR_HEADING_CANDIDATE'
+            ||($a['source_scope']??null)!=='SELECTED_OCR_CLAUSES_NOT_VISUALLY_CERTIFIED'
+            ||!array_key_exists('effective_date',$a)||$a['effective_date']!==null
+            ||!array_key_exists('applicable_planning_periods',$a)||$a['applicable_planning_periods']!==null
+            ||($a['legal_applicability']??null)!=='NOT_ASSESSED'||($a['numeric_admission']??null)!==0
+            ||($a['production_admission']??null)!=='DENIED'||!is_array($a['clause_candidates']??null)
+            ||!array_is_list($a['clause_candidates'])||count($a['clause_candidates'])>20)
+            throw new RuntimeException('NOMENCLATURE_OCR_CLAUSE_HOLD');
+        foreach($a['clause_candidates'] as $c){
+            if(!is_int($c['page']??null)||$c['page']<1||$c['page']>min(4,$a['physical_pages'])
+                ||!$hash($c['text_sha256']??null)||!$hash($c['raster_sha256']??null)
+                ||!is_int($c['line_start']??null)||$c['line_start']<1||!is_int($c['line_end']??null)
+                ||$c['line_end']<$c['line_start']||$c['line_end']-$c['line_start']>10
+                ||!is_string($c['literal']??null)||trim($c['literal'])===''||mb_strlen($c['literal'])>280
+                ||($c['basis']??null)!=='OCR_NOT_VISUALLY_CERTIFIED'||($c['state']??null)!=='LITERAL_REVIEW_REQUIRED')
+                throw new RuntimeException('NOMENCLATURE_OCR_CLAUSE_HOLD');
+        }
+    }
+
+    /** Candidate temporal roles are hints, never legal applicability. */
+    private function temporalClauseHints(array $versions,int $year):array
+    {
+        $items=[];
+        foreach($versions as $v){
+            $a=$v['ocr_clause_observation']??null;
+            if($a===null)continue;
+            foreach($a['clause_candidates'] as $c){
+                $literal=mb_strtolower($c['literal']);
+                preg_match_all('/\b(?:19|20)\d{2}\b/u',$literal,$matches);
+                $years=array_values(array_unique(array_map('intval',$matches[0])));
+                $roles=[];
+                if(preg_match('/berlaku pada tanggal|mulai berlaku/u',$literal))$roles[]='EFFECTIVE_DATE_CLAUSE_HINT';
+                if(preg_match('/penganggaran daerah|penyusunan dokumen/u',$literal))$roles[]='BUDGET_PREPARATION_HINT';
+                if(preg_match('/laporan keuangan|keterbandingan|penyajian laporan|disandingkan/u',$literal))$roles[]='REPORTING_COMPARABILITY_HINT';
+                if(!$roles)$roles[]='CONTEXT_REVIEW_REQUIRED';
+                $items[]=['instrument_id'=>$v['id'],'source_sha256'=>$a['source_sha256'],'observed_on'=>$a['observed_on'],
+                    'page'=>$c['page'],'line_start'=>$c['line_start'],'line_end'=>$c['line_end'],
+                    'text_sha256'=>$c['text_sha256'],'raster_sha256'=>$c['raster_sha256'],'literal'=>$c['literal'],
+                    'year_mentions'=>$years,'requested_year_mentioned'=>in_array($year,$years,true),
+                    'role_hints'=>$roles,'state'=>'OCR_LITERAL_REVIEW_REQUIRED'];
+            }
+        }
+        return ['state'=>$items?'TEMPORAL_ROLE_HINTS_REVIEW_REQUIRED':'NO_OCR_CLAUSE_OBSERVATION',
+            'items'=>$items,'effective_date'=>null,'applicable_planning_periods'=>null,
+            'effective_version_selected'=>false,'legal_applicability'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
     private function validDate(string $value): bool
