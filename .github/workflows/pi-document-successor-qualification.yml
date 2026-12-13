@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/pi-document-successor-qualification.yml'
       - 'scripts/pi-held-native-grid-rule-review.py'
+      - 'laravel/scripts/pi-pdf-native-grid-candidate.py'
       - 'scripts/pi-document-package-parity-readonly.py'
       - 'docs/acceptance/pi-document-intelligence-integrated-closure-v1.json'
 permissions:
@@ -58,10 +59,13 @@ jobs:
           set -eu
           python -m pip install 'pymupdf==1.26.7' 'pdfplumber==0.11.8'
           curl -fsSL --retry 1 --max-time 120 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/renstra.pdf"
-          python laravel/scripts/pi-pdf-native-grid-candidate.py "$RUNNER_TEMP/renstra.pdf" 112 836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD "$RUNNER_TEMP/candidate.json"
+          python laravel/scripts/pi-pdf-native-grid-candidate.py "$RUNNER_TEMP/renstra.pdf" 112 836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD "$RUNNER_TEMP/candidate.json" --trace-review "$RUNNER_TEMP/native-trace-review.json"
           python scripts/pi-held-native-grid-rule-review.py "$RUNNER_TEMP/renstra.pdf" "$RUNNER_TEMP/candidate.json" "$RUNNER_TEMP/rule-review.json"
+          python -c 'import json,sys; x=json.load(open(sys.argv[1],encoding="utf8")); r=[r for r in x["records"] if (r["row"],r["column"])==(4,18)]; assert len(r)==1 and r[0]["trace_only_characters"]=={"a":2,"g":1,"n":2,"y":1} and not r[0]["original_only_characters"] and r[0]["ambiguous_glyphs_in_table_focus"]==0 and not x["replacement_authorized"] and x["numeric_admission"]==0 and x["production_admission"]=="DENIED"; print("PI_NATIVE_TRACE_SUPPLEMENT="+json.dumps({"state":"EXACT_SIX_GLYPH_SUPPLEMENT_MATCH","records":len(x["records"]),"row":4,"column":18,"trace_only_characters":r[0]["trace_only_characters"],"glyph_count":len(r[0]["trace_glyphs"]),"replacement_authorized":False}))' "$RUNNER_TEMP/native-trace-review.json"
       - uses: actions/upload-artifact@v4
         with:
           name: pi-held-grid-independent-rule-review
-          path: ${{ runner.temp }}/rule-review.json
+          path: |
+            ${{ runner.temp }}/rule-review.json
+            ${{ runner.temp }}/native-trace-review.json
           retention-days: 14
