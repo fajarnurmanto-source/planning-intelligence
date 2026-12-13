@@ -154,6 +154,11 @@ document.addEventListener('DOMContentLoaded',()=>{
         node('span',' · Nomenklatur: '+states[n.state],line);
         if(n.match)node('span',' · '+n.match.code+' '+n.match.label+' ('+n.match.version+'); '+(n.source_bytes_pinned?'hash sumber tercatat':'hash sumber belum tersedia'),line);
         if(n.registry_snapshot_date)node('span',' · Registri lokal '+n.registry_snapshot_date+'; bukan bukti keberlakuan hukum atau identitas dokumen.',line);
+        const vi=n.official_version_discovery;
+        if(vi?.instrument_count){
+         if(vi.effective_version_selected!==false)throw Error('version discovery');
+         node('span',' · Inventaris '+vi.instrument_count+' instrumen; '+vi.pdf_pinned_count+' sumber PDF terikat hash pada cakupan pilihan; versi teramati terakhir '+vi.latest_observed_number+' Tahun '+vi.latest_observed_document_year+' (bukan pemilihan versi berlaku).',line);
+        }
        }
        const ar=o.artifact_review;
        if(ar){

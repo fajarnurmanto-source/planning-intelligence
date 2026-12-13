@@ -21,6 +21,7 @@ final class AffairFirstNomenclature
             'affairs' => $data['affairs'],
             'nomenclature' => $data['nomenclature'],
             'sources' => $data['sources'],
+            'official_version_inventory' => $data['official_version_inventory']??null,
             'coverage' => [
                 'concurrent_affair_categories' => 32,
                 'local_observations' => count($data['nomenclature']),
@@ -107,6 +108,9 @@ final class AffairFirstNomenclature
             'code','label','level','parent_code','affair_id','year','version','status','source_url','locator','sha256'
         ]));
         $pinned=$m!==null&&is_string($m['sha256']??null)&&preg_match('/\A[a-fA-F0-9]{64}\z/D',$m['sha256'])===1;
+        $inventory=$data['official_version_inventory']??null;
+        $versions=$inventory['instruments']??[];
+        $latest=$versions?end($versions):null;
         return ['schema'=>'PI_PLANNING_PERIOD_NOMENCLATURE_REVIEW_V1',
             'state'=>$r['status'],'code'=>$code,'target_year'=>$year,
             'registry_snapshot_date'=>$snapshot,'registry_scope'=>'BOUNDED_LOCAL_YOG_OBSERVATIONS',
@@ -115,6 +119,10 @@ final class AffairFirstNomenclature
             'match_type'=>$r['match_type'],'match'=>$match,'same_year_count'=>count($r['same_year_candidates']),
             'other_year_count'=>count($r['other_year_observations']),
             'source_bytes_pinned'=>$pinned,'national_master_verified'=>false,
+            'official_version_discovery'=>['observed_on'=>$inventory['observed_on']??null,'instrument_count'=>count($versions),
+                'pdf_pinned_count'=>count(array_filter($versions,static fn($v)=>$v['source_pdf_pin']!==null)),
+                'latest_observed_number'=>$latest['number']??null,'latest_observed_document_year'=>$latest['document_year']??null,
+                'effective_version_selected'=>false],
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
             'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
@@ -468,6 +476,71 @@ final class AffairFirstNomenclature
         }
     }
 
+    /** Metadata discovery is not a verified legal timeline. The existing
+     * catalogue exposes candidates for acquisition but never chooses a version
+     * by target year or promotes an unpinned source. */
+    private function assertOfficialVersionInventory(array $data):void
+    {
+        if(!array_key_exists('official_version_inventory',$data))return;
+        $v=$data['official_version_inventory'];
+        if(!is_array($v)||($v['schema']??null)!=='PI_OFFICIAL_NOMENCLATURE_VERSION_DISCOVERY_V1'
+            ||!is_string($v['observed_on']??null)||!$this->validDate($v['observed_on'])
+            ||($v['scope']??null)!=='OFFICIAL_SOURCE_DISCOVERY_NOT_EFFECTIVE_VERSION_SELECTION'
+            ||($v['national_master_verified']??null)!==false||($v['legal_applicability']??null)!=='NOT_ASSESSED'
+            ||($v['production_admission']??null)!=='DENIED'
+            ||!is_array($v['instruments']??null)||!array_is_list($v['instruments'])
+            ||count($v['instruments'])<2||count($v['instruments'])>30)
+            throw new RuntimeException('NOMENCLATURE_VERSION_INVENTORY_HOLD');
+        $seen=[];$base=null;$priorYear=0;$ordinal=0;
+        $safe=static function(mixed $url):bool{
+            if(!is_string($url)||strlen($url)>2048||!filter_var($url,FILTER_VALIDATE_URL))return false;
+            $p=parse_url($url);
+            return is_array($p)&&($p['scheme']??null)==='https'&&!isset($p['user'],$p['pass'])&&!isset($p['port'])
+                &&!isset($p['user'])&&!isset($p['pass'])&&in_array($p['host']??'',[
+                    'bapperida.kepulauanselayarkab.go.id','bappeda.bengkaliskab.go.id',
+                    'bpkad.sumbarprov.go.id','bapperida.purworejokab.go.id','rkpd.salatiga.go.id'
+                ],true);
+        };
+        foreach($v['instruments'] as $i=>$r){
+            if(!is_array($r)||!is_string($r['id']??null)||!preg_match('/\A[A-Z0-9-]{1,80}\z/D',$r['id'])||isset($seen[$r['id']])
+                ||!is_string($r['number']??null)||!preg_match('/\A[0-9.-]{1,60}\z/D',$r['number'])
+                ||!is_int($r['document_year']??null)||$r['document_year']<$priorYear||$r['document_year']>2100
+                ||$r['document_year']>(int)substr($v['observed_on'],0,4)
+                ||!array_key_exists('effective_date',$r)||$r['effective_date']!==null
+                ||!array_key_exists('applicable_planning_periods',$r)||$r['applicable_planning_periods']!==null
+                ||($r['legal_version_selection']??null)!=='NOT_PERFORMED'
+                ||!is_array($r['source_discovery']??null)||!array_is_list($r['source_discovery'])||!$r['source_discovery']||count($r['source_discovery'])>5
+                ||!array_key_exists('source_pdf_pin',$r)||!array_key_exists('amends',$r)||!array_key_exists('amendment_ordinal',$r))
+                throw new RuntimeException('NOMENCLATURE_VERSION_ENTRY_HOLD');
+            if($i===0){
+                if($r['kind']!=='REGULATORY_FRAMEWORK'||$r['amends']!==null||$r['amendment_ordinal']!==null)
+                    throw new RuntimeException('NOMENCLATURE_VERSION_LINEAGE_HOLD');
+            }elseif($i===1){
+                if($r['kind']!=='BASE_DECISION'||$r['amends']!==null||$r['amendment_ordinal']!==0)
+                    throw new RuntimeException('NOMENCLATURE_VERSION_LINEAGE_HOLD');
+                $base=$r['id'];
+            }elseif($r['kind']!=='AMENDMENT'||$r['amends']!==$base||$r['amendment_ordinal']!==++$ordinal){
+                throw new RuntimeException('NOMENCLATURE_VERSION_LINEAGE_HOLD');
+            }
+            foreach($r['source_discovery'] as $d)
+                if(($d['kind']??null)!=='OFFICIAL_GOVERNMENT_METADATA'||!$safe($d['url']??null))
+                    throw new RuntimeException('NOMENCLATURE_VERSION_SOURCE_HOLD');
+            if(($p=$r['source_pdf_pin'])!==null){
+                if(!is_array($p)||!$safe($p['url']??null)||!is_string($p['sha256']??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$p['sha256'])
+                    ||!is_int($p['physical_pages']??null)||$p['physical_pages']<1||$p['physical_pages']>10000
+                    ||!is_array($p['selected_pages']??null)||!array_is_list($p['selected_pages'])||!$p['selected_pages']||count($p['selected_pages'])>100
+                    ||!is_int($p['qualification_run']??null)||$p['qualification_run']<1
+                    ||($p['scope']??null)!=='SELECTED_PAGE_PERSISTENT_REFERENCE_MATCH_NOT_COMPLETE_MASTER')
+                    throw new RuntimeException('NOMENCLATURE_VERSION_PIN_HOLD');
+                $pages=[];foreach($p['selected_pages'] as $page){
+                    if(!is_int($page)||$page<1||$page>$p['physical_pages']||isset($pages[$page]))throw new RuntimeException('NOMENCLATURE_VERSION_PIN_HOLD');
+                    $pages[$page]=true;
+                }
+            }
+            $seen[$r['id']]=true;$priorYear=$r['document_year'];
+        }
+    }
+
     private function validDate(string $value): bool
     {
         $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
@@ -535,6 +608,7 @@ final class AffairFirstNomenclature
             || ! is_array($data['gates'] ?? null)) {
             throw new RuntimeException('AFFAIRS_SCHEMA_INVALID');
         }
+        $this->assertOfficialVersionInventory($data);
         $groups = array_count_values(array_column($data['affairs'], 'group'));
         if (($groups['BASIC'] ?? 0) !== 6 || ($groups['NON_BASIC'] ?? 0) !== 18
             || ($groups['OPTIONAL'] ?? 0) !== 8) {

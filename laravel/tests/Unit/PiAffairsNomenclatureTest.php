@@ -139,6 +139,39 @@ final class PiAffairsNomenclatureTest extends TestCase
         }finally{unlink($path);}
     }
 
+    public function test_official_version_discovery_is_not_a_legal_effective_version(): void
+    {
+        $subject=$this->subject();$inventory=$subject->catalogue()['official_version_inventory'];
+        self::assertSame('2026-12-13',$inventory['observed_on']);
+        $rows=$inventory['instruments'];
+        self::assertSame([2019,2021,2023,2024,2025,2026],array_column($rows,'document_year'));
+        self::assertSame([1,2,3,4],array_column(array_slice($rows,2),'amendment_ordinal'));
+        foreach(array_slice($rows,2) as $r)self::assertSame($rows[1]['id'],$r['amends']);
+        foreach($rows as $r){self::assertNull($r['effective_date']);self::assertNull($r['applicable_planning_periods']);}
+        self::assertSame([112],$rows[3]['source_pdf_pin']['selected_pages']);
+        self::assertSame(2748,$rows[3]['source_pdf_pin']['physical_pages']);
+        self::assertFalse($inventory['national_master_verified']);
+        $review=$subject->reviewPlanningPeriod('2.11.11.2.01.0004',2027);
+        self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$review['state']);
+        self::assertNull($review['match']);
+        self::assertSame(['observed_on'=>'2026-12-13','instrument_count'=>6,'pdf_pinned_count'=>1,
+            'latest_observed_number'=>'900.1-861','latest_observed_document_year'=>2026,'effective_version_selected'=>false],$review['official_version_discovery']);
+        $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
+        $path=tempnam(sys_get_temp_dir(),'pi-version-');
+        try{
+            foreach(['ordinal','effective','host','page'] as $mutation){
+                $bad=$data;$rows=&$bad['official_version_inventory']['instruments'];
+                if($mutation==='ordinal')$rows[4]['amendment_ordinal']=2;
+                if($mutation==='effective')$rows[5]['effective_date']='2026-05-07';
+                if($mutation==='host')$rows[5]['source_discovery'][0]['url']='https://example.com/unverified';
+                if($mutation==='page')$rows[3]['source_pdf_pin']['selected_pages']=[2749];
+                unset($rows);file_put_contents($path,json_encode($bad,JSON_THROW_ON_ERROR));
+                try{(new AffairFirstNomenclature($path))->catalogue();self::fail('Invalid inventory accepted');}
+                catch(RuntimeException $e){self::assertStringStartsWith('NOMENCLATURE_VERSION_',$e->getMessage());}
+            }
+        }finally{unlink($path);}
+    }
+
     public function test_incremental_batch_reports_collisions_without_writing(): void
     {
         $record = [

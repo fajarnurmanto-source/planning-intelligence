@@ -1,6 +1,149 @@
 {
   "schema": "PI_AFFAIR_FIRST_NOMENCLATURE_SEED_V1",
   "snapshot_date": "2026-11-19",
+  "official_version_inventory": {
+    "schema": "PI_OFFICIAL_NOMENCLATURE_VERSION_DISCOVERY_V1",
+    "observed_on": "2026-12-13",
+    "scope": "OFFICIAL_SOURCE_DISCOVERY_NOT_EFFECTIVE_VERSION_SELECTION",
+    "instruments": [
+      {
+        "id": "PMD-90-2019",
+        "number": "90",
+        "document_year": 2019,
+        "kind": "REGULATORY_FRAMEWORK",
+        "amendment_ordinal": null,
+        "amends": null,
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null
+      },
+      {
+        "id": "KMD-050-5889-2021",
+        "number": "050-5889",
+        "document_year": 2021,
+        "kind": "BASE_DECISION",
+        "amendment_ordinal": 0,
+        "amends": null,
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          },
+          {
+            "url": "https://bappeda.bengkaliskab.go.id/web/download/produk-hukum/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null
+      },
+      {
+        "id": "KMD-1317-2023",
+        "number": "900.1.15.5-1317",
+        "document_year": 2023,
+        "kind": "AMENDMENT",
+        "amendment_ordinal": 1,
+        "amends": "KMD-050-5889-2021",
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          },
+          {
+            "url": "https://bappeda.bengkaliskab.go.id/web/download/produk-hukum/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null
+      },
+      {
+        "id": "KMD-3406-2024",
+        "number": "900.1.15.5-3406",
+        "document_year": 2024,
+        "kind": "AMENDMENT",
+        "amendment_ordinal": 2,
+        "amends": "KMD-050-5889-2021",
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          },
+          {
+            "url": "https://bpkad.sumbarprov.go.id/keputusan-menteri-dalam-negeri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": {
+          "url": "https://rkpd.salatiga.go.id/wp-content/uploads/2024/10/Kepmendagri-No-900.1.15.5-3406-Tahun-2024_476_1.pdf",
+          "sha256": "3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65",
+          "physical_pages": 2748,
+          "selected_pages": [
+            112
+          ],
+          "qualification_run": 48061081896,
+          "scope": "SELECTED_PAGE_PERSISTENT_REFERENCE_MATCH_NOT_COMPLETE_MASTER"
+        }
+      },
+      {
+        "id": "KMD-2850-2025",
+        "number": "900.1-2850",
+        "document_year": 2025,
+        "kind": "AMENDMENT",
+        "amendment_ordinal": 3,
+        "amends": "KMD-050-5889-2021",
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null
+      },
+      {
+        "id": "KMD-861-2026",
+        "number": "900.1-861",
+        "document_year": 2026,
+        "kind": "AMENDMENT",
+        "amendment_ordinal": 4,
+        "amends": "KMD-050-5889-2021",
+        "source_discovery": [
+          {
+            "url": "https://bappeda.bengkaliskab.go.id/web/download/produk-hukum/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          },
+          {
+            "url": "https://bapperida.purworejokab.go.id/sosialisasi-kepmendagri-no-9001861-tahun-2026-",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null
+      }
+    ],
+    "national_master_verified": false,
+    "legal_applicability": "NOT_ASSESSED",
+    "production_admission": "DENIED"
+  },
   "scope": "32 national concurrent affair categories and bounded observed local nomenclature; NOT complete competency or nationwide code inventory",
   "statutory_source": {
     "id": "UU23-2014-PASAL12",
