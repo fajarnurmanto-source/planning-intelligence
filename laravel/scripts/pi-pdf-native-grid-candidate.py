@@ -119,8 +119,10 @@ def trace_review(source, result):
             "records":records,"replacement_authorized":False,"numeric_admission":0,"production_admission":"DENIED"}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);p.add_argument("--trace-review",type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);p.add_argument("--trace-review",type=Path);p.add_argument("--include-trace",action="store_true");a=p.parse_args()
     result=candidate(a.source,a.page,a.sha)
+    require(not (a.include_trace and a.trace_review is not None),"TRACE_MODE_HOLD")
+    if a.include_trace:result["trace_supplement"]=trace_review(a.source,result)
     raw=json.dumps(result,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf8")
     if len(raw)>12*1024*1024:raise ValueError("NATIVE_GRID_OUTPUT_LIMIT")
     if a.trace_review is not None:
