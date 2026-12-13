@@ -257,7 +257,26 @@ final class UnifiedWorkspaceEvidence
             $orgRelation=$a===$b?'EXACT_NORMALIZED_LITERAL_HINT':
                 ($strip($a)===$strip($b)&&$strip($a)!==''?'YOGYAKARTA_CITY_SUFFIX_ONLY_HINT':'DISTINCT_LITERAL_HINTS');
         }
+        // Check each explicit title period independently against the target
+        // year. Never infer adoption, applicability, or artifact equivalence.
+        $periodReview=[];
+        foreach(['source'=>$left,'comparison'=>$right] as $side=>$target){
+            $c=$cover[$side];$hint=$c['title_period_hint']??null;
+            $ref=null;$state='INSUFFICIENT_UNIQUE_TITLE_PERIOD';
+            if(!$c['truncated']&&($hint['state']??null)==='UNIQUE_LITERAL_HINT'){
+                $candidate=$hint['candidates'][0]??null;
+                if(is_array($candidate)&&preg_match('/\A(20\d{2}):(20\d{2})\z/D',$candidate['label']??'',$m)
+                    &&(int)$m[1]<=(int)$m[2]&&(int)$m[2]-(int)$m[1]<=30){
+                    $ref=$candidate;
+                    $state=$target['year']>=(int)$m[1]&&$target['year']<=(int)$m[2]
+                        ?'TARGET_YEAR_WITHIN_LITERAL_TITLE_PERIOD':'TARGET_YEAR_OUTSIDE_LITERAL_TITLE_PERIOD';
+                }
+            }
+            $periodReview[$side]=['state'=>$state,'target_year'=>$target['year'],'reference'=>$ref];
+        }
         return ['state'=>'LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED',
+            'title_period_review'=>['source'=>$periodReview['source'],'comparison'=>$periodReview['comparison'],
+                'legal_applicability'=>'NOT_ASSESSED','version_verified'=>false],
             'organization_hint_review'=>['state'=>$orgRelation,'references'=>$orgHints,
                 'identity'=>'NOT_ESTABLISHED','crosswalk_verified'=>false],
             'literal_dimensions'=>$dimensions,
