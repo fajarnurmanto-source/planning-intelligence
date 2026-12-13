@@ -385,6 +385,23 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         self::assertSame('HOLD_CODE_LINEAGE',$method->invoke($service,[$h,$unanchored,$t],$t['locator'])['state']);
         $other=$header;$other[11]='Target 2027';$conflict=$row(50,3,$other,[11]);
         self::assertSame('HOLD_HEADER',$method->invoke($service,[$h,$conflict,$c,$t],$t['locator'])['state']);
+        $discover=new \ReflectionMethod(\App\Services\Pi\Development\UnifiedPdfPersistentCatalogue::class,'matchSplitTargetRows');
+        $initial=['state'=>'HOLD_SPLIT_DISCOVERY_SCOPE','locator'=>null,'rows_examined'=>0,'matches'=>0,'unresolved'=>0,
+            'scope'=>'COMPLETE_CONTIGUOUS_SELECTED_INTERVAL_ONLY','numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $find=static fn(array $rows)=>$discover->invoke($service,$rows,'2.11.03.2.01.0004',2026,'Jumlah kelompok','Kelompok',$initial);
+        self::assertSame('UNIQUE_SELECTED_INTERVAL_LITERAL_CANDIDATE',$find([$h,$c,$t])['state']);
+        $duplicate=$row(51,3,$target,[7,11]);
+        $ambiguous=$find([$h,$c,$t,$duplicate]);
+        self::assertSame('HOLD_SPLIT_DISCOVERY_AMBIGUOUS',$ambiguous['state']);
+        self::assertSame(2,$ambiguous['matches']);self::assertNull($ambiguous['locator']);
+        $unresolved=$find([$h,$c,$t,$row(51,3,$target,[7])]);
+        self::assertSame('HOLD_SPLIT_DISCOVERY_UNRESOLVED',$unresolved['state']);
+        self::assertSame(1,$unresolved['unresolved']);self::assertNull($unresolved['locator']);
+        $different=$target;$different[7]='Indikator berbeda';
+        self::assertSame('NO_SPLIT_LITERAL_MATCH',$find([$h,$c,$row(51,2,$different,[7,11])])['state']);
+        $unsupported=$find([$h,$c,$t,$row(51,3,['unknown layout'],[0])]);
+        self::assertSame('HOLD_SPLIT_DISCOVERY_UNRESOLVED',$unsupported['state']);
+        self::assertSame(0,$unsupported['numeric_admission']);self::assertSame('DENIED',$unsupported['production_admission']);
     }
 
     public function test_planning_row_review_distinguishes_repeated_merged_code_from_anchor():void
