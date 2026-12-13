@@ -687,6 +687,56 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         }
     }
 
+    public function test_two_independent_archives_compare_only_unique_pinned_target_literals():void
+    {
+        [$root,$source,$sha]=$this->fixture(1);$jobs=new UnifiedPdfJob;
+        $flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_PERSISTENT_CATALOGUE=true');
+            $reserve=static function(int $bytes):void{};
+            $make=function(string $name,string $file,string $hash,string $raw,bool $duplicate=false)use($jobs,$root,$reserve):string{
+                $id=$jobs->start($root,$file,$name,$hash,1,$reserve)['job_id'];
+                $rows=[['Kode','Indikator','2027','2027'],['','','Target','Pagu'],
+                    ['2.11.11.2.01.0004','Pekerjaan (Dokumen)',$raw,'1000']];
+                if($duplicate)$rows[]=['2.11.11.2.01.0004','Pekerjaan (Dokumen)',$raw,'1000'];
+                $cells=[];foreach($rows as $r=>$row)foreach($row as $c=>$text)$cells[]=['r'=>$r,'c'=>$c,'rs'=>1,'cs'=>1,'text'=>$text];
+                file_put_contents($root.'/.pdf-job-'.$id.'/batch-1.json',json_encode(['schema'=>'PI_UNIFIED_PDF_V1',
+                    'source_sha256'=>$hash,'physical_pages'=>1,'selected_pages'=>[1],
+                    'pages'=>[['page'=>1,'engine'=>'mineru','blocks'=>[['kind'=>'table','bbox'=>[0,0,1,1],
+                    'coordinate_space'=>'NORMALIZED_PAGE','continues_prev'=>false,'cells'=>$cells]]]],
+                    'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+                $jobs->advancePersistentCatalogue($root,$id,$reserve);
+                $jobs->publishSegmentedCandidate($root,$id,$reserve);
+                return $jobs->publishIndependentArchive($root,$id,$reserve)['archive_id'];
+            };
+            $left=$make('QA-LEFT',$source,$sha,'4');
+            $file=dirname($source).'/other.pdf';file_put_contents($file,file_get_contents($source)."\n% QA different original\n");
+            $hash=strtoupper(hash_file('sha256',$file));
+            $right=$make('QA-RIGHT',$file,$hash,'5');
+            $same=$make('QA-SAME-BYTES',$source,$sha,'4');
+            $duplicate=$make('QA-AMBIGUOUS',$file,$hash,'5',true);
+            config(['pi.document_evidence.enabled'=>true]);
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
+            $url='/api/document-evidence/workspace?archive='.$left.'&workspace=planning&planning_locator='.rawurlencode('pdf#page=1/block=1/row=3');
+            $pin=$this->getJson($url)->assertOk()->json('snapshot_sha256');
+            $query=$url.'&snapshot_sha256='.$pin.'&compare_column=3&compare_archive=';
+            $r=$this->getJson($query.$right)->assertOk()
+                ->assertJsonPath('archive_comparison.state','DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED')
+                ->assertJsonPath('archive_comparison.source.raw','4')->assertJsonPath('archive_comparison.comparison.raw','5')
+                ->assertJsonPath('archive_comparison.source.source_sha256',$sha)->assertJsonPath('archive_comparison.comparison.source_sha256',$hash)
+                ->assertJsonPath('archive_comparison.identity','NOT_ESTABLISHED')->assertJsonPath('archive_comparison.numeric_comparison','BLOCKED')
+                ->assertJsonPath('archive_comparison.numeric_admission',0)->assertJsonPath('archive_comparison.production_admission','DENIED')->json();
+            self::assertSame('pdf#page=1/block=1/row=3',$r['archive_comparison']['comparison']['value_reference']['locator']);
+            $this->getJson($query.$same)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_SAME_ORIGINAL_SOURCE');
+            $this->getJson($query.$duplicate)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES');
+            $this->getJson($query.$left)->assertUnprocessable();
+            $this->getJson($query.str_repeat('A',64))->assertStatus(409);
+            $this->getJson($url.'&compare_column=4&compare_archive='.$right)->assertOk()->assertJsonPath('archive_comparison.state','ABSTAIN_SOURCE_COMPONENTS_HELD');
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
+            $this->getJson($query.$right)->assertForbidden();
+        }finally{$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
+    }
+
     public function test_persistent_catalogue_indexes_only_new_segments_and_rejects_drift():void
     {
         [$root,$source,$sha]=$this->fixture();$job=new UnifiedPdfJob;

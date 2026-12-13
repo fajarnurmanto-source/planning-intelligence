@@ -22,7 +22,9 @@ final class UnifiedWorkspaceEvidence
             'planning_year'=>['sometimes','integer','min:1900','max:2200'],
             'planning_role'=>['sometimes','in:TARGET,PAGU'],
             'planning_indicator'=>['sometimes','string','min:1','max:120'],
-            'planning_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D']]);
+            'planning_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D'],
+            'compare_archive'=>['required_with:compare_column','regex:/\A[A-F0-9]{64}\z/D'],
+            'compare_column'=>['required_with:compare_archive','integer','min:1','max:200']]);
         abort_unless(config('pi.document_evidence.enabled',false)===true,503);
         abort_unless(in_array($request->user()->role,['analyst','institution_admin'],true),403);
         if(!$independent&&!UnifiedPdfPersistentCatalogue::enabled())throw new RuntimeException('PI_PERSISTENT_CATALOGUE_DISABLED');
@@ -48,6 +50,8 @@ final class UnifiedWorkspaceEvidence
         foreach(['code','year','role','indicator','locator'] as $key)if(isset($v['planning_'.$key]))
             $filter[$key]=$key==='year'?(int)$v['planning_'.$key]:$v['planning_'.$key];
         abort_if($filter&&!in_array('planning',$domains,true),422);
+        if(isset($v['compare_archive']))abort_unless($independent&&in_array('planning',$domains,true)
+            &&array_keys($filter)===['locator']&&(int)($v['offset']??0)===0&&$v['compare_archive']!==$v['archive'],422);
         $data=[];$pagination=[];$rowReview=null;$offset=(int)($v['offset']??0);$limit=(int)($v['limit']??50);
         foreach($domains as $key=>$domain){
             $r=$index->domainCandidates($root,$job,$snapshot,$domain,$offset,$limit,$domain==='planning'?$filter:[]);
@@ -59,6 +63,7 @@ final class UnifiedWorkspaceEvidence
         }
         if(in_array($workspace,['control','evaluation'],true))$data['comparison_state']='NO_VERIFIED_PLAN_REALIZATION_BINDING';
         if($workspace==='superior')$data['comparison_state']='NO_VERIFIED_CROSS_DOMAIN_BINDING';
+        $comparison=isset($v['compare_archive'])?$this->compareFocusedTarget($service,$index,$archiveRoot,$v,$snapshot,$coverage,$rowReview):null;
         if($independent)$service->independentReceipt($archiveRoot,$v['archive']);
         return ($independent?['archive_id'=>$v['archive']]:[])+['schema'=>'PI_PERSISTENT_WORKSPACE_EVIDENCE_V1','workspace'=>$workspace,
             'job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],'document_id'=>$snapshot['document_id'],
@@ -66,14 +71,79 @@ final class UnifiedWorkspaceEvidence
             'complete_document_scope'=>$snapshot['complete_document_scope'],
             'state'=>$independent?'INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES':'INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE','interpretation_version'=>2,
             'identity_state'=>in_array($workspace,['regulatory','superior'],true)?'DEFERRED_TO_ARCHIVED_IDENTITY_REVIEW':'NOT_REQUESTED',
-            'data'=>$data,'pagination'=>$pagination,'planning_filter'=>$filter,'source_row_review'=>$rowReview,'semantic_verification'=>'NOT_PERFORMED',
+            'data'=>$data,'pagination'=>$pagination,'planning_filter'=>$filter,'source_row_review'=>$rowReview,'archive_comparison'=>$comparison,'semantic_verification'=>'NOT_PERFORMED',
             'numeric_admission'=>0,'production_admission'=>'DENIED']+$coverage+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope']));
+    }
+
+    /** Explicitly selected independent archives in the authenticated tenant.
+     * A lexical target comparison is never identity, adoption or performance. */
+    private function compareFocusedTarget(UnifiedPdfJob $jobs,UnifiedPdfPersistentCatalogue $index,string $root,
+        array $v,array $snapshot,array $coverage,?array $review):array
+    {
+        $result=['schema'=>'PI_MULTI_ARCHIVE_TARGET_REVIEW_V1','state'=>'ABSTAIN_SOURCE_COMPONENTS_HELD',
+            'source_archive'=>$v['archive'],'comparison_archive'=>$v['compare_archive'],
+            'source_snapshot_sha256'=>$coverage['snapshot_sha256'],'comparison_snapshot_sha256'=>null,
+            'source'=>null,'comparison'=>null,'comparison_candidate_count'=>null,
+            'scope'=>'EXPLICIT_TWO_ARCHIVE_SELECTED_TARGET_ONLY','identity'=>'NOT_ESTABLISHED',
+            'organization_scope'=>'NOT_VERIFIED','document_stage'=>'NOT_VERIFIED','operational_definition'=>'NOT_VERIFIED',
+            'contradiction_asserted'=>false,'numeric_comparison'=>'BLOCKED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+        // Resolve both paths under the same tenant even if the source is held.
+        [$otherRoot,$otherJob,$otherSnapshot]=$jobs->independentContext($root,$v['compare_archive']);
+        $otherCoverage=$index->workspaceCoverage($otherRoot,$otherJob,$otherSnapshot);
+        if($otherCoverage===null)throw new RuntimeException('PI_COMPARE_ARCHIVE_INDEX_HOLD');
+        $result['comparison_snapshot_sha256']=$otherCoverage['snapshot_sha256'];
+        $result['coverage']=['source_complete_document_scope'=>$snapshot['complete_document_scope'],
+            'comparison_complete_document_scope'=>$otherSnapshot['complete_document_scope']];
+        if($snapshot['source_sha256']===$otherSnapshot['source_sha256']){
+            $result['state']='ABSTAIN_SAME_ORIGINAL_SOURCE';return $result;
+        }
+        $column=(int)$v['compare_column'];
+        $left=array_values(array_filter($review['object_checks']??[],static fn($o)=>$o['column']===$column));
+        if(count($left)!==1||$left[0]['state']!=='OBJECT_COMPONENT_CANDIDATE'||$left[0]['holds']
+            ||$left[0]['header_binding']['state']!=='CONSISTENT_HEADER_PAIR_CANDIDATE'
+            ||$left[0]['header_binding']['role']!=='TARGET'||$left[0]['unit_reference']===null)return $result;
+        $a=$left[0];$year=$a['header_binding']['year'];
+        $pin=static fn(array $o,array $snap):array=>['document_id'=>$snap['document_id'],'source_sha256'=>$snap['source_sha256'],
+            'code'=>$o['code'],'indicator'=>$o['indicator'],'unit'=>$o['literal_indicator_unit'],'year'=>$o['header_binding']['year'],
+            'raw'=>$o['raw'],'value_reference'=>$o['value_reference'],'code_reference'=>$o['code_reference'],
+            'indicator_reference'=>$o['indicator_reference'],'unit_reference'=>$o['unit_reference'],
+            'year_reference'=>$o['year_reference'],'role_reference'=>$o['role_reference']];
+        $result['source']=$pin($a,$snapshot);
+        $filter=['code'=>$a['code'],'year'=>$year,'role'=>'TARGET'];
+        $candidates=$index->domainCandidates($otherRoot,$otherJob,$otherSnapshot,'planning',0,50,$filter);
+        if($candidates===null||$candidates['snapshot_sha256']!==$otherCoverage['snapshot_sha256'])
+            throw new RuntimeException('PI_COMPARE_ARCHIVE_INDEX_HOLD');
+        $result['comparison_candidate_count']=$candidates['match_count'];
+        if($candidates['match_count']>50){$result['state']='ABSTAIN_COMPARISON_SCOPE_LIMIT';return $result;}
+        $normalize=static fn(string $v):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??''));
+        $matches=array_values(array_filter($candidates['records'],static fn($r)=>
+            $normalize($r['indicator'])===$normalize($a['indicator'])&&$r['unit']===$a['literal_indicator_unit']));
+        if(count($matches)!==1){
+            $result['state']=$matches?'ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES':'ABSTAIN_NO_EXACT_LITERAL_CANDIDATE';
+            return $result;
+        }
+        $match=$matches[0];
+        $focus=$index->domainCandidates($otherRoot,$otherJob,$otherSnapshot,'planning',0,50,$filter+['locator'=>$match['locator']]);
+        if($focus===null||$focus['snapshot_sha256']!==$otherCoverage['snapshot_sha256'])
+            throw new RuntimeException('PI_COMPARE_ARCHIVE_INDEX_HOLD');
+        $right=array_values(array_filter($focus['source_row_review']['object_checks']??[],static fn($o)=>$o['column']===$match['column']));
+        if(count($right)!==1||$right[0]['state']!=='OBJECT_COMPONENT_CANDIDATE'||$right[0]['holds']
+            ||$right[0]['header_binding']['state']!=='CONSISTENT_HEADER_PAIR_CANDIDATE'
+            ||$right[0]['header_binding']['role']!=='TARGET'||$right[0]['unit_reference']===null){
+            $result['state']='ABSTAIN_COMPARISON_COMPONENTS_HELD';return $result;
+        }
+        $b=$right[0];
+        $result['comparison']=$pin($b,$otherSnapshot);
+        $result['state']=$a['raw']===$b['raw']?'SAME_LITERAL_TARGET_REVIEW_REQUIRED':'DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED';
+        // A fresh integrity observation; no comparison or review is persisted.
+        $jobs->independentReceipt($root,$v['compare_archive']);
+        return $result;
     }
 
     public function read(Request $request,string $workspace):array
     {
         if($request->has('job')||$request->has('archive'))return $this->readPersistent($request,$workspace);
-        $v=$request->validate(['bundle'=>['required','string','regex:/\A[A-F0-9]{64}\z/D']]);
+        $v=$request->validate(['bundle'=>['required','string','regex:/\A[A-F0-9]{64}\z/D'],'compare_archive'=>['prohibited'],'compare_column'=>['prohibited']]);
         abort_unless(config('pi.document_evidence.enabled',false)===true,503);
         abort_unless(in_array($request->user()->role,['viewer','analyst','reviewer','institution_admin'],true),403);
         $reader=new DocumentEvidenceReplay;

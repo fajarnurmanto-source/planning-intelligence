@@ -171,6 +171,47 @@ document.addEventListener('DOMContentLoaded',()=>{
         else if(ar.status==='ABSTAIN_NO_PINNED_TARGET_MATCH')node('span',' · Belum ada observasi lintas dokumen dengan kecocokan sumber literal terikat.',line);
        }
        node('span',o.holds.length?' · Perlu telaah: '+o.holds.map(h=>holds[h]??h).join(', '):' · Komponen bukti tersedia; hubungan belum disahkan.',line);
+       if(independent&&!o.holds.length&&o.header_binding?.role==='TARGET'){
+        const selectButton=node('button','Bandingkan dengan arsip lain',line);selectButton.type='button';
+        const area=node('div',null,objects);
+        selectButton.addEventListener('click',async()=>{
+         selectButton.disabled=true;area.replaceChildren();node('p','Memuat daftar arsip tersimpan…',area);
+         try{
+          const response=await fetch('/api/document-evidence/pdf-jobs',{credentials:'same-origin',headers:{Accept:'application/json'}});
+          if(!response.ok)throw Error('inventory');const inventory=await response.json();if(g!==generation)return;
+          if(!Array.isArray(inventory.independent_archives))throw Error('inventory schema');
+          area.replaceChildren();
+          const choices=inventory.independent_archives.filter(x=>x.archive_id!==archive&&x.state==='MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED'&&/^[A-F0-9]{64}$/.test(x.archive_id));
+          if(!choices.length){node('p','Belum ada arsip segmented lain dalam daftar.',area);return;}
+          const field=node('label','Arsip pembanding ',area),select=node('select',null,field);
+          for(const x of choices){const opt=node('option',x.document_id+' · '+x.archive_id.slice(0,12),select);opt.value=x.archive_id;}
+          const compare=node('button','Telaah target',area);compare.type='button';
+          const result=node('div',null,area);
+          compare.addEventListener('click',async()=>{
+           compare.disabled=true;result.replaceChildren();node('p','Memeriksa bukti kedua arsip…',result);
+           try{
+            const selectedArchive=select.value;
+            const query={archive,workspace:view.value,planning_locator:review.locator,snapshot_sha256:b.snapshot_sha256,compare_archive:selectedArchive,compare_column:String(o.column),limit:'50'};
+            const response=await fetch('/api/document-evidence/workspace?'+new URLSearchParams(query),{credentials:'same-origin',headers:{Accept:'application/json'}});
+            if(!response.ok)throw Error('comparison');const data=await response.json();if(g!==generation)return;
+            const c=data.archive_comparison;
+            if(!c||c.schema!=='PI_MULTI_ARCHIVE_TARGET_REVIEW_V1'||c.source_archive!==archive||c.comparison_archive!==selectedArchive||c.source_snapshot_sha256!==b.snapshot_sha256||c.numeric_comparison!=='BLOCKED'||c.production_admission!=='DENIED'||c.identity!=='NOT_ESTABLISHED')throw Error('comparison schema');
+            result.replaceChildren();
+            const labels={SAME_LITERAL_TARGET_REVIEW_REQUIRED:'Literal target sama',DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED:'Literal target berbeda',ABSTAIN_SAME_ORIGINAL_SOURCE:'Kedua arsip berasal dari PDF yang sama',ABSTAIN_SOURCE_COMPONENTS_HELD:'Bukti target sumber belum memadai',ABSTAIN_COMPARISON_SCOPE_LIMIT:'Terlalu banyak kandidat pembanding; telaah lebih lanjut diperlukan',ABSTAIN_AMBIGUOUS_TARGET_CANDIDATES:'Lebih dari satu kandidat cocok; tidak dipilih otomatis',ABSTAIN_NO_EXACT_LITERAL_CANDIDATE:'Tidak ada kandidat literal yang cocok dalam cakupan terindeks',ABSTAIN_COMPARISON_COMPONENTS_HELD:'Bukti komponen pembanding belum memadai'};
+            if(!Object.hasOwn(labels,c.state))throw Error('comparison state');
+            node('p',labels[c.state]+'. Identitas OPD, tahap dokumen dan definisi operasional belum diverifikasi; tidak ada kesimpulan atau perhitungan capaian.',result);
+            for(const [id,item] of [[archive,c.source],[selectedArchive,c.comparison]])if(item){
+             node('p',item.document_id+' · '+item.year+' · '+item.raw+' '+item.unit+' · '+item.indicator,result);
+             const page=item.value_reference?.page;
+             if(Number.isInteger(page)&&page>=1&&page<=10000){const a=node('a','Periksa PDF halaman '+page,result);a.href='/api/document-evidence/'+id+'/original#page='+page;a.target='_blank';a.rel='noopener';}
+            }
+           }catch{if(g===generation){result.replaceChildren();node('p','Arsip pembanding tidak tersedia atau pemeriksaan integritas gagal. Coba kembali.',result);}}
+           finally{compare.disabled=false;}
+          });
+         }catch{if(g===generation){area.replaceChildren();node('p','Daftar arsip belum tersedia. Coba kembali.',area);}}
+         finally{selectButton.disabled=false;}
+        });
+       }
       }
      }
      node('p','Pagu tidak otomatis merupakan anggaran indikator tersebut.',section);
