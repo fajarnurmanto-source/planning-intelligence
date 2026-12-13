@@ -6,6 +6,7 @@ on:
       - '.github/workflows/pi-document-successor-qualification.yml'
       - 'scripts/pi-held-native-grid-rule-review.py'
       - 'scripts/pi-document-package-parity-readonly.py'
+      - 'docs/acceptance/pi-document-intelligence-integrated-closure-v1.json'
 permissions:
   contents: read
 jobs:
@@ -30,9 +31,9 @@ jobs:
       - name: Rehearse exact successor against recorded predecessor, not owner
         run: |
           python scripts/pi-document-package-parity-readonly.py --self-test
-          python scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --successor-hosted --hosted-rehearsal > "$RUNNER_TEMP/successor-rehearsal.json"
+          python scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --consolidated-hosted --hosted-rehearsal > "$RUNNER_TEMP/successor-rehearsal.json"
           cat "$RUNNER_TEMP/successor-rehearsal.json"
-          python scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --successor-hosted --export-package "$RUNNER_TEMP/pi-document-successor-candidate.zip" > "$RUNNER_TEMP/successor-export.json"
+          python scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --consolidated-hosted --export-package "$RUNNER_TEMP/pi-document-successor-candidate.zip" > "$RUNNER_TEMP/successor-export.json"
           cat "$RUNNER_TEMP/successor-export.json"
       - uses: actions/upload-artifact@v4
         with:
