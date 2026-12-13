@@ -92,6 +92,30 @@ final class UnifiedRealMultiArchiveTest extends TestCase
             self::assertNotSame($left,$right);
             $this->getJson('/api/document-evidence/'.$right.'?replay=1')->assertOk()
                 ->assertJsonPath('observed_pages',$range?range(50,58):[1,50,58])->assertJsonPath('complete_document_scope',false);
+            if($range){
+                $focus='/api/document-evidence/workspace?archive='.$right.'&workspace=planning&planning_locator='
+                    .rawurlencode('pdf#page=58/block=1/row=9');
+                $diagnostic=$this->getJson($focus)->assertOk()->json();
+                self::assertArrayHasKey('split_target_review',$diagnostic);
+                $review=$diagnostic['split_target_review'];
+                self::assertSame('PI_SPLIT_TARGET_REVIEW_V1',$review['schema']);
+                self::assertContains($review['state'],['HOLD_CODE_LINEAGE','SPLIT_CODE_TARGET_COMPONENT_REVIEW_REQUIRED']);
+                self::assertSame(2026,$review['header']['year']);
+                self::assertSame(12,$review['header']['column']);
+                self::assertSame('27',$review['value']['raw']);
+                self::assertSame('Kelompok',$review['value']['unit']);
+                self::assertSame(8,$review['value']['indicator']['column']);
+                self::assertSame(0,$review['numeric_admission']);
+                self::assertSame('DENIED',$review['production_admission']);
+                if($review['code']!==null){
+                    self::assertSame('2.11.11.2.01.0004',$review['code']['literal']);
+                    self::assertCount(5,$review['code']['references']);
+                }
+                self::assertSame(0,$diagnostic['pagination']['targets_and_pagu']['match_count']);
+                self::assertSame($review,$this->getJson($focus)->assertOk()->json('split_target_review'));
+                echo 'PI_REAL_SPLIT_TARGET_REVIEW='.json_encode($review,JSON_UNESCAPED_UNICODE).PHP_EOL;
+                self::assertSame('EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH',$jobs->independentReceipt($root,$right,true)['replay_state']);
+            }
             $base='/api/document-evidence/workspace?archive='.$left.'&workspace=planning';
             $selected=$this->getJson($base.'&planning_code=2.11.11.2.01.0004&planning_year=2026&planning_role=TARGET&limit=100')->assertOk()->json();
             $matches=array_values(array_filter($selected['data']['targets_and_pagu'],static fn($r)=>$r['page']===101&&$r['raw']==='45'&&$r['unit']==='Kelompok'));
