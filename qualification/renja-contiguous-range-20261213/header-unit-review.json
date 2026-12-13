@@ -1,0 +1,39 @@
+{
+  "schema": "PI_BOUNDED_HEADER_UNIT_DIAGNOSTIC_V1",
+  "input_blob_sha": "b2b7a6ec2d49d4e83d281b9c8e605ea3215c12ee",
+  "input_run": 49088655018,
+  "archive": "8A416D1841AD58777DA1EB84BF4577EF73BFEDA85E57C25922462198D38B2F4A",
+  "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+  "chain": "pdf#page=50/block=1",
+  "header": {
+    "locator": "pdf#page=50/block=1/row=2",
+    "text_sha256": "C432E61DC99207247378BF9E84FC53CA59ED92DAA33179EBA92474145122C819",
+    "column_1_based": 12,
+    "literal": "Target 2026",
+    "year": 2026,
+    "role": "TARGET"
+  },
+  "value": {
+    "locator": "pdf#page=58/block=1/row=9",
+    "text_sha256": "579AEE6428EAB93D5D03E2516C8AB493ED4651E507FF24B07BE95AB5ECBFA246",
+    "column_1_based": 12,
+    "literal": "27 Kelompok",
+    "raw": "27",
+    "unit": "Kelompok",
+    "indicator_column_1_based": 8,
+    "indicator": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat"
+  },
+  "controls": {
+    "contiguous_chain": true,
+    "matching_column": true,
+    "explicit_year_role": true,
+    "explicit_literal_unit": true,
+    "code_cells_blank": true,
+    "intervening_hierarchy_rows_available": false
+  },
+  "state": "HOLD_CODE_LINEAGE_NOT_ESTABLISHED",
+  "semantic_identity": "NOT_ESTABLISHED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "scope": "READ_ONLY_RECEIPT_DIAGNOSTIC_NOT_RUNTIME_ACCEPTANCE"
+}
