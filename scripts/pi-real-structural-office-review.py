@@ -4,7 +4,13 @@ import hashlib,json,pathlib,re,subprocess,sys,zipfile
 import xml.etree.ElementTree as ET
 root=pathlib.Path(sys.argv[1]);p=root/'bengkulu-actual.docx'
 url='https://disperindag.bengkuluprov.go.id/storage/documents/3f5WGVvjf2sMEU4YHUdqEMkWftjvbjQM9tGVptgt.docx'
-out={'source_id':'BENGKULU-PK-2025','url':url,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED','rights':'PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED'}
+source_id='BENGKULU-PK-2025'
+if len(sys.argv)==4:
+    from urllib.parse import urlsplit
+    source_id,url=sys.argv[2:4]
+    u=urlsplit(url)
+    if u.scheme!='https' or u.netloc!='assets.publishing.service.gov.uk' or not u.path.lower().endswith('.docx') or u.query or u.fragment:raise ValueError('SOURCE_ALLOWLIST_HOLD')
+out={'source_id':source_id,'url':url,'state':'EXTERNAL_SOURCE_HOLD','numeric_admission':0,'production_admission':'DENIED','rights':'PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED'}
 W='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 def sha(t):return hashlib.sha256(t.encode()).hexdigest().upper()
 try:
@@ -13,7 +19,7 @@ try:
     if r.returncode or not p.is_file():raise ValueError('EXTERNAL_SOURCE_HOLD')
     pin=hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()
     out.update(source_sha256=pin,bytes=p.stat().st_size,source_pin='OBSERVED_THIS_RUN_NOT_PRE_AUTHENTICATED')
-    if pin!='30F4BE77B7CAC0EF64A6264856ED4E930DA32C25E85A874E0530E05B4DAF5AC9':raise ValueError('OBSERVED_SOURCE_DRIFT_HOLD')
+    if source_id=='BENGKULU-PK-2025' and pin!='30F4BE77B7CAC0EF64A6264856ED4E930DA32C25E85A874E0530E05B4DAF5AC9':raise ValueError('OBSERVED_SOURCE_DRIFT_HOLD')
     ref={};notes={};nested=[];used=0
     with zipfile.ZipFile(p) as z:
         if len(z.infolist())>4096 or len(set(z.namelist()))!=len(z.namelist()):raise ValueError('ZIP_SCOPE_HOLD')
@@ -60,9 +66,10 @@ try:
                 if id not in notes:continue
                 if id in seen:raise ValueError('DUPLICATE_NOTE_HOLD')
                 seen.add(id);notes[id]['sha']=sha('\n'.join(walk(x)[0] for x in n.findall(W+'p')))
+    out.update(physical_fragments=len(ref),nested_cells=len(nested),explicit_note_ids=len(notes),table_note_references=sum('/cell=' in x for v in notes.values() for x in v['refs']))
     code='require "laravel/vendor/autoload.php"; $r=(new App\\Services\\Pi\\Development\\DocumentEvidenceCatalogue)->read("REAL-NOTES",$argv[1],$argv[2],null,true);echo json_encode($r,JSON_THROW_ON_ERROR);'
     q=subprocess.run(['php','-r',code,str(p),pin],capture_output=True,timeout=45)
-    if q.returncode or len(q.stdout)>24000000:raise ValueError('PI_ENGINE_HOLD')
+    if q.returncode or len(q.stdout)>24000000:raise ValueError('PI_ENGINE_HOLD:'+q.stderr.decode(errors='replace')[-180:])
     d=json.loads(q.stdout)
     got={x['locator']:{'sha':x['text_sha256'],'ids':(x['metadata'] if isinstance(x['metadata'],dict) else {}).get('footnote_reference_ids',[])} for x in d['records']}
     n=d['coverage']['footnote_review']['notes']
