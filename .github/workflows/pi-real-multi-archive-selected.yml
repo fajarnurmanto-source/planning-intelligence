@@ -1,0 +1,73 @@
+name: PI actual selected two-archive qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-real-multi-archive-selected.yml'
+      - 'laravel/tests/Feature/UnifiedRealMultiArchiveTest.php'
+permissions:
+  contents: read
+jobs:
+  selected:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ENV: testing
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      PI_DOCUMENT_EVIDENCE_ENABLED: 'true'
+      PI_PERSISTENT_CATALOGUE: 'true'
+      PI_UNIFIED_PDF: 'true'
+      PI_R89_CLOUD_ENABLED: 'false'
+      PI_JDIH_BPK_SEARCH_ENABLED: 'false'
+      PI_REGULATORY_AUTO_ANCESTRY_ENABLED: 'false'
+      CUDA_VISIBLE_DEVICES: ""
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      MINERU_TELEMETRY_DISABLED: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Obtain exact pinned originals before engine setup
+        run: |
+          set -eu
+          curl -fsSL --retry 1 --retry-delay 2 --max-time 90 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf' -o "$RUNNER_TEMP/renstra.pdf"
+          curl -fsSL --retry 1 --retry-delay 2 --max-time 90 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf' -o "$RUNNER_TEMP/renja.pdf"
+          echo "836241dc4e412ac0798eca3f9471f1b54a0a7a8f7b85cd7f4acdef9b30f895dd  $RUNNER_TEMP/renstra.pdf" | sha256sum -c -
+          echo "4bf584c0c53680ae2db7543ebc5b3603654951dd4c75acab82aa80aacf514901  $RUNNER_TEMP/renja.pdf" | sha256sum -c -
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the existing isolated engines
+        run: |
+          python -m pip install pymupdf==2.2 psutil requests mineru==4.3.0
+          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install docling==2.156.0
+          echo "PI_UNIFIED_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+          python -m pip freeze > "$RUNNER_TEMP/multi-archive-engine-versions.txt"
+          if ! command -v pdfinfo >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - name: Qualify the actual independent archives through existing services and API
+        working-directory: laravel
+        run: |
+          set -eu
+          mkdir -p bootstrap/cache storage/framework/{cache,sessions,views} storage/logs
+          composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+          php artisan package:discover --ansi
+          PI_REAL_MULTI_ARCHIVE_FIXTURES="$RUNNER_TEMP" php -d memory_limit=256M vendor/bin/phpunit --filter UnifiedRealMultiArchiveTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pi-real-multi-archive-engine-versions
+          path: ${{ runner.temp }}/multi-archive-engine-versions.txt
+          retention-days: 7
+          if-no-files-found: warn
