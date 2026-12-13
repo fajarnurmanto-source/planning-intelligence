@@ -8924,6 +8924,114 @@
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
       },
+      "contiguous_range_intelligence_20261213": {
+        "date": "2026-12-13",
+        "state": "CONTIGUOUS_RANGE_CORE_REGRESSION_ACCEPTED_ACTUAL_PAIR_PENDING",
+        "prior_corrected_test": "4077b2aa5945d766a47076db2f32a7859f4c2e30",
+        "prior_corrected_pass": 49088028896,
+        "core_source": "7376cc184c14f9c94dbf3cfad18f8d893231e848",
+        "core_pass": [
+          49088512135,
+          49088512167,
+          49088512144,
+          49088512207,
+          49088512202
+        ],
+        "cross_platform": {
+          "run": 49088512207,
+          "windows": {
+            "job": 150999450192,
+            "tests": 70,
+            "assertions": 1101,
+            "skipped": 2
+          },
+          "linux": {
+            "job": 150999450336,
+            "tests": 70,
+            "assertions": 1108,
+            "skipped": 1
+          }
+        },
+        "scope": "Explicit CONTIGUOUS_RANGE_V1 selected scope 2–16 consecutive physical pages; new immutable job identity, existing sparse/full identity and historic domain derivation unchanged. Fixed 8 new pages per checkpoint, overlap only within selected interval, existing boundary reconciliation; first inbound continuation cleared; mismatch breaks chain. Pinned header review up to 16 physical pages only for range, same-chain and resource limits maintained. Existing API authenticated upload PDF_UNIFIED_RANGE uses contiguous page list; no expansion of large-file intake or worker authorization. New tests compare stable/mismatched overlap, invalid ranges, sparse identity, archive replay, bounded header provenance. No semantic or numerical admission.",
+        "ui_real_source": "1bdc901ecabdf09ec66a59a1d319e3a2db5611d2",
+        "actual_range_run": 49088655018,
+        "actual_scope": "Exact original Renstra selected101; exact original Renja range50–58 in two checkpoints50–57 and58 with overlap57; compare target via existing API and log bounded structural table trace; positive pair not claimed before terminal receipt. New range UI with explicit start-end and error message; actual browser range upload interaction still unqualified.",
+        "alternate_source": "9f9e973d34fb0a5a797f60ed56cd8dc4a497ea25",
+        "alternate_run": 49088853801,
+        "alternate_scope": "Government-published candidate sources 2023 Deli Serdang PDF and Ciamis download, 2025 Mahakam Ulu download. Bounded independent qualification of exact public responses, no access bypass or assumed identity. Denpasar official 2026 listing points to Google Drive viewer with sign-in; no new acquisition or bypass; previous 2026 HOLD.",
+        "observed_runs": [
+          {
+            "sha": "7376cc184c14f9c94dbf3cfad18f8d893231e848",
+            "runs": [
+              {
+                "id": 49088512135,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49088512167,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49088512144,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49088512207,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49088512202,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "1bdc901ecabdf09ec66a59a1d319e3a2db5611d2",
+            "runs": [
+              {
+                "id": 49088655069,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49088655037,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49088655079,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49088655018,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "9f9e973d34fb0a5a797f60ed56cd8dc4a497ea25",
+            "runs": [
+              {
+                "id": 49088853801,
+                "status": "completed",
+                "conclusion": "failure"
+              }
+            ]
+          }
+        ],
+        "next": "Observe actual range run and source candidate matrix; repair failures. Use real retained table trace to design split-code columns, target+unit cell and header evidence reconstruction as a read-only candidate layer, preserving historic derivation. No positive semantic comparison until separately qualified. Qualify range UI interaction, effective clause and missing official sources, throughput and protected deployment.",
+        "owner_deployment": "NOT_PERFORMED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "milestones_closed": []
+      },
       "real_pair_source_acquisition_20261213": {
         "date": "2026-12-13",
         "state": "REAL_TWO_SELECTED_ARCHIVES_SAFE_ABSTENTION_ACCEPTED_OFFICIAL_SOURCE_PARTIAL_ACQUISITION",
