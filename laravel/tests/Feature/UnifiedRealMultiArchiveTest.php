@@ -177,6 +177,18 @@ final class UnifiedRealMultiArchiveTest extends TestCase
             $response=$this->getJson($url)->assertOk()->json();
             $c=$response['archive_comparison'];
             if($range){
+                foreach(['source'=>'renstra','comparison'=>'renja'] as $side=>$case){
+                    self::assertSame('UNIQUE_PAGE_ONE_COMPANION_CANDIDATE',$c['cover_review'][$side.'_discovery']['state']);
+                    self::assertSame(1,$c['cover_review'][$side.'_discovery']['matches']);
+                    self::assertSame($covers[$case],$c['cover_review'][$side.'_archive']);
+                    self::assertSame('AUTO_EXACT_SAME_ORIGINAL_COMPANION_ARCHIVE',$c['cover_review'][$side.'_basis']);
+                    self::assertSame($coverPair['cover_review'][$side],$c['cover_review'][$side]);
+                }
+                self::assertSame($coverPair['cover_review']['organization_label_relation'],$c['cover_review']['organization_label_relation']);
+                echo 'PI_REAL_AUTO_COVER_DISCOVERY='.json_encode($c['cover_review'],JSON_UNESCAPED_UNICODE).PHP_EOL;
+            }
+
+            if($range){
                 self::assertSame('AUTO_MATCH_COMPLETE_SELECTED_INTERVAL_ONLY',$c['scope']);
                 self::assertSame('DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED',$c['state']);
                 self::assertSame('UNIQUE_SELECTED_INTERVAL_LITERAL_CANDIDATE',$c['split_discovery']['state']);
