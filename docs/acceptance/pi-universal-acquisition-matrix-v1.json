@@ -166,6 +166,19 @@
         "evidence": "Existing whitespace/positional fallback; actual independent borderless positive not located",
         "reference_or_next": "Target unseen official borderless sample, no order-only mapping",
         "formal_acceptance": "OPEN"
+      },
+      "implementation_successor_20261213": {
+        "implementation": "ca0dc91ba0ac56d429871080b0ed109813ff0373",
+        "qualification": "01552c2b807b14e694bce4142d85eb144a623d20",
+        "run": 49109149353,
+        "job": 151064651109,
+        "synthetic_exact_cells": 12,
+        "negative_controls": 2,
+        "actual_attempts": 12,
+        "actual_independent_exact": 0,
+        "state": "CONTROL_PASS_ACTUAL_ALIGNMENT_HOLD",
+        "scope": "Opt-in CLI candidate; explicit clip, no automatic table identity or API promotion",
+        "receipt": "qualification/held-grid-native-text-20261213/borderless-observed-receipt.json"
       }
     },
     {
@@ -271,6 +284,16 @@
         "evidence": "Renja actual auto discovery selected contiguous 50–58, header p50 and target p58; selected candidate only, broader missing-header inheritance not independently established",
         "reference_or_next": "Run49091776519; qualify bounded missing-header without blind inheritance",
         "formal_acceptance": "OPEN"
+      },
+      "implementation_successor_20261213": {
+        "implementation": "092df405903a4a0a8467ac7025449258505dfbaa",
+        "compatibility_fix": "86f817cccd4d80b4ee022a73dd7a88987884222e",
+        "tests": "845fd1c9619560a834eda9853a80323145720cd2",
+        "historical_actual_run": 49091776519,
+        "new_actual_run": 49109216418,
+        "corrected_regression_run": 49109444670,
+        "state": "IMPLEMENTED_CORRECTED_REGRESSION_PENDING",
+        "scope": "Verified row locator and exact contiguous same-chain pages, header remains reference not fact"
       }
     },
     {
@@ -301,6 +324,13 @@
         "evidence": "Real Renja final selected raw 3 0 anomaly held; existing split number candidates, no independent positive exact numeric join",
         "reference_or_next": "Run47444060367; distinguish raw retention vs join",
         "formal_acceptance": "OPEN"
+      },
+      "implementation_successor_20261213": {
+        "implementation": "54f5e4fcb463a712eceab4f53e1825e77a55f618",
+        "tests": "e0ac354400b7fa9fb9a401629ac4fefbf09c7b31",
+        "run": 49108811708,
+        "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
+        "scope": "Punctuation-ended decimal fragment and next two digits; join candidate held; no amount or code promotion"
       }
     },
     {
@@ -316,6 +346,13 @@
         "evidence": "Existing multiline code reconstruction; independently scored official split-account-code positive not located",
         "reference_or_next": "Need targeted actual reference",
         "formal_acceptance": "OPEN"
+      },
+      "implementation_successor_20261213": {
+        "implementation": "54f5e4fcb463a712eceab4f53e1825e77a55f618",
+        "tests": "e0ac354400b7fa9fb9a401629ac4fefbf09c7b31",
+        "run": 49108811708,
+        "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
+        "scope": "Exclude competing decimal suffix; prior real-derived fixture retained, independent source comparison still open"
       }
     },
     {
@@ -376,6 +413,13 @@
         "evidence": "Explicit nested DOCX/HTML locators synthetic PASS; actual nested independent reference not established by merged tables alone",
         "reference_or_next": "Office run47444285085",
         "formal_acceptance": "OPEN"
+      },
+      "implementation_successor_20261213": {
+        "implementation": "0fd554f214f99727d8751a0f5bf12d6dd46784f4",
+        "tests": "02c1ed2288b8579a1b8f4c34a36c6df37c1358f5",
+        "run": 49108811708,
+        "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
+        "scope": "Parent vs nested note references independently scoped; actual nested DOCX sample open"
       }
     },
     {
@@ -391,6 +435,13 @@
         "evidence": "Main-body-only Office qualification; no independently verified table footnote association",
         "reference_or_next": "No inferred footnote binding",
         "formal_acceptance": "OPEN"
+      },
+      "implementation_successor_20261213": {
+        "implementation": "86c51d1ea91213f0fbe86a7791431d214fc3b5b9",
+        "tests": "02c1ed2288b8579a1b8f4c34a36c6df37c1358f5",
+        "run": 49108811708,
+        "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
+        "scope": "Opt-in catalogue metadata; internal relationship, unresolved ID and tamper holds; no browser workflow yet"
       }
     },
     {
@@ -451,6 +502,13 @@
         "evidence": "DocumentStructureProfile signals available; no selected independent positive untitled annex role",
         "reference_or_next": "Retain format candidate",
         "formal_acceptance": "OPEN"
+      },
+      "implementation_successor_20261213": {
+        "implementation": "25147e456d540feba2ced9c1df867f99c9adacae",
+        "tests": "5b5af18170e3f73e7d19a86eca73e26b83e33ab5",
+        "regression_run": 49109444670,
+        "state": "IMPLEMENTED_REGRESSION_PENDING",
+        "scope": "Opt-in profile, contiguous observed signals, reset at blank or fresh normative boundary; real scope pending"
       }
     },
     {
@@ -496,6 +554,14 @@
         "evidence": "Fiscal consistency implementation exists; independent actual subtotal arithmetic reference not located",
         "reference_or_next": "Numeric admission remains zero; test arithmetic consistency separately from official verdict",
         "formal_acceptance": "OPEN"
+      },
+      "implementation_successor_20261213": {
+        "implementation": "f207c4f8f273866695b63e781bfd7258db66d3fe",
+        "guard": "c304c495c8b96f73f453438d5d1867d9af039c25",
+        "tests": "49d5795eb23d15c9c743623c838e6e84f42d042e",
+        "run": 49108811708,
+        "state": "CONTROL_PASS_REAL_SCOPE_OPEN",
+        "scope": "Explicit selected same-table row interval, exact decimal arithmetic and held/merged negatives; no browser integration or fiscal approval"
       }
     },
     {
@@ -1630,6 +1696,37 @@
           ]
         }
       ]
+    },
+    "successor": {
+      "state": "ALL_EIGHT_GAPS_HAVE_SOURCE_SLICE_NOT_FULL_ACCEPTANCE",
+      "implemented_scenarios": [
+        "T02",
+        "T09",
+        "T11",
+        "T12",
+        "T16",
+        "T17",
+        "T21",
+        "T24"
+      ],
+      "regression": {
+        "run": 49108811708,
+        "linux": {
+          "tests": 132,
+          "assertions": 1588,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 132,
+          "assertions": 1581,
+          "skipped": 2
+        }
+      },
+      "subsequent_regression_failure": "Undefined table_locator in historical split-target fixture; compatibility fix 86f817cc, requalification49109444670/49109444690 pending",
+      "actual_borderless_match": 0,
+      "formal_scenario_closure": 0,
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   }
 }
