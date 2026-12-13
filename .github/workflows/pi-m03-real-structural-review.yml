@@ -6,6 +6,7 @@ on:
       - '.github/workflows/pi-m03-real-structural-review.yml'
       - 'scripts/pi-real-structural-office-review.py'
       - 'scripts/pi-real-structural-pdf-review.py'
+      - 'scripts/pi-official-docx-feature-discovery.py'
 permissions:
   contents: read
 jobs:
@@ -41,6 +42,9 @@ jobs:
           fi
       - name: Inspect selected original source scope
         run: python scripts/pi-real-structural-${{ matrix.format }}-review.py "$RUNNER_TEMP"
+      - name: Bounded independent official Office feature discovery
+        if: matrix.format == 'office'
+        run: python scripts/pi-official-docx-feature-discovery.py "$RUNNER_TEMP"
       - name: Admission boundary
         if: always()
         run: echo 'QA_ONLY; SOURCE_HOLDS_REMAIN_OPEN; NO_OWNER_RUNTIME_ACCESS; NO_PRODUCTION_ADMISSION'
