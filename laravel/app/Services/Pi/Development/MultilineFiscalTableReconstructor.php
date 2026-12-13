@@ -68,6 +68,22 @@ final class MultilineFiscalTableReconstructor
                     &&!preg_match($header,$lines[$end+1])&&!preg_match($otherCode,$lines[$end+1])){
                     $reasons[]='CONTINUATION_LIMIT_HOLD';
                 }
+                // A punctuation-ended amount followed by its short decimal
+                // fragment is a competing explanation for a two-digit suffix.
+                // Preserve both physical lines and withhold code/amount promotion.
+                $splitMoney=[];
+                for($j=0;$j+1<count($chunk);$j++){
+                    if(!preg_match('/(?<![\d.,])(-?\d{1,3}(?:\.\d{3})*,)\h*$/u',$chunk[$j],$left)
+                        ||!preg_match('/^\h*(\d{2})\h*$/u',$chunk[$j+1],$right))continue;
+                    $splitMoney[]=['first_line'=>$n+$j+1,'second_line'=>$n+$j+2,
+                        'first_line_sha256'=>strtoupper(hash('sha256',$chunk[$j])),
+                        'second_line_sha256'=>strtoupper(hash('sha256',$chunk[$j+1])),
+                        'raw_parts'=>[$left[1],$right[1]],'joined_literal_candidate'=>$left[1].$right[1],
+                        'state'=>'SPLIT_AMOUNT_REVIEW_REQUIRED'];
+                    // Never use the same two digits to complete the code.
+                    $suffixes=array_values(array_filter($suffixes,static fn($v)=>$v['line']!==$n+$j+2));
+                }
+                if($splitMoney)$reasons[]='SPLIT_AMOUNT_REVIEW_REQUIRED';
                 $code=$full?$prefix:null;
                 if(!$full){
                     if(count($suffixes)===1){$code=$prefix.$suffixes[0]['value'];}
@@ -103,14 +119,14 @@ final class MultilineFiscalTableReconstructor
                     'organization_text_candidate'=>$org,'organization_page'=>$organizationPage,'organization_line'=>$organizationLine,
                     'money_tokens'=>$money,'positional_minor_units'=>$values,'evidence'=>$evidence,
                     'state'=>$reasons?'HOLD':'ROW_SHAPE_CANDIDATE','reasons'=>$reasons,
-                    'column_semantics'=>'NOT_CERTIFIED'];
+                    'column_semantics'=>'NOT_CERTIFIED']+($splitMoney?['split_amount_candidates'=>$splitMoney]:[]);
                 foreach($reasons as $reason)$counts[$reason]=($counts[$reason]??0)+1;
             }
         }
         $n=count($records);
         return ['schema'=>'PI_RDI_MULTILINE_FISCAL_V2','pages'=>$expectedPages,'fragment_count'=>$n,
             'resolved_code_candidates'=>count(array_filter($records,static fn($r)=>$r['account_code_candidate']!==null)),
-            'positional_amount_candidates'=>count(array_filter($records,static fn($r)=>count($r['positional_minor_units'])===($amendment?3:1)&&!in_array('POSITIONAL_DELTA_MISMATCH',$r['reasons'],true)&&!in_array('NEGATIVE_ALLOCATION_HOLD',$r['reasons'],true)&&!in_array('CONTINUATION_LIMIT_HOLD',$r['reasons'],true))),
+            'positional_amount_candidates'=>count(array_filter($records,static fn($r)=>count($r['positional_minor_units'])===($amendment?3:1)&&!in_array('POSITIONAL_DELTA_MISMATCH',$r['reasons'],true)&&!in_array('NEGATIVE_ALLOCATION_HOLD',$r['reasons'],true)&&!in_array('CONTINUATION_LIMIT_HOLD',$r['reasons'],true)&&!in_array('SPLIT_AMOUNT_REVIEW_REQUIRED',$r['reasons'],true))),
             'row_shape_candidates'=>count(array_filter($records,static fn($r)=>$r['state']==='ROW_SHAPE_CANDIDATE')),
             'previous_page_scope_candidates'=>count(array_filter($records,static fn($r)=>$r['previous_page_scope_candidate']!==null)),
             'hold_reason_counts'=>(object)$counts,'records'=>$records,
