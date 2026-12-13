@@ -1,7 +1,7 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
   "as_of": "2026-12-13",
-  "audit_head": "36400b071f501de77d03248c7dd6e1089a126730",
+  "audit_head": "9847457479ef6d5fa3196a27a47d3c63b828845a",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
     "DEFECT",
@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Header conflict recovery passed; non-admitted correction binding and actual retained reference tests implemented, exact qualification pending. Continue M04/M06 semantic binding, M08 cross-document evidence, throughput and deployment gates.",
+  "active_priority": "Header reference parity passed on three actual planning rows; evidence-bound object components implemented, exact object qualification pending. Continue version-aware M06 nomenclature, M08 cross-document candidate comparison, throughput and deployment gates.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -3421,6 +3421,112 @@
         "numeric_admission": 0,
         "production_admission": "DENIED",
         "next": "Observe latest exact retained real HTTP/browser run and repair if needed; verify filter parity with exported 580 candidates, pagination, tenant/role and replay regressions. Continue M04/M06/M08 on merged-row scope and verified indicator bindings; benchmark overall inference throughput independently of batch latency, then prepare one protected owner source deployment after applicable gates."
+      },
+      "planning_object_components_20261213": {
+        "date": "2026-12-13",
+        "state": "HEADER_REAL_SCOPE_ACCEPTED_OBJECT_COMPONENT_SOURCE_IMPLEMENTED",
+        "previous_proposal": "df1d61ccdd47f99d14b3981a868ccda3e09848c4",
+        "previous_pass": [
+          49082019023,
+          49082019048,
+          49082019010,
+          49082019009,
+          49082019008
+        ],
+        "transport_recovery": "17f95e5aa36f9e788639e0d9e9d01194c8206ed4",
+        "matrix_run": 49082408587,
+        "matrix": [
+          {
+            "id": 150980166030,
+            "name": "workspace (amendment)",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 150980166220,
+            "name": "workspace (planning)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 150980166256,
+            "name": "workspace (scan)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 150980166306,
+            "name": "workspace (fiscal)",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "real_header_receipt": {
+          "job": 150980166220,
+          "focused_rows": 3,
+          "candidate_pairs": 30,
+          "correction_candidates": 0,
+          "unresolved": 0,
+          "original_geometry": "NOT_VERIFIED",
+          "tests": 45,
+          "assertions": 1278,
+          "skipped": 2
+        },
+        "object_source": "8efd66b592753a6b5f37fd31de3821baf3216597",
+        "real_reference_qa": "9847457479ef6d5fa3196a27a47d3c63b828845a",
+        "scope": "Focused row object-component review with pinned code/indicator/value/header references, literal indicator suffix unit, lexical program/activity prefixes only, explicit holds for missing origins and correction, unverified monetary unit/budget attribution; no cross-document identity or semantic admission. No new stored candidate or archive mutation.",
+        "observed_runs": [
+          {
+            "sha": "8efd66b592753a6b5f37fd31de3821baf3216597",
+            "runs": [
+              {
+                "id": 49082478209,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49082478305,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49082478197,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49082478192,
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "id": 49082478274,
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "id": 49082478218,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "sha": "9847457479ef6d5fa3196a27a47d3c63b828845a",
+            "runs": [
+              {
+                "id": 49082553993,
+                "status": "in_progress",
+                "conclusion": null
+              }
+            ]
+          }
+        ],
+        "next": "Observe exact object and real-reference workflow results, isolate any failed official fixture, repair if needed. Advance version-aware nomenclature crosswalk and evidence-bound cross-document candidate comparison; measure whole-document throughput, consolidate protected deployment after applicable gates.",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "owner_deployment": "NOT_PERFORMED",
+        "milestones_closed": []
       },
       "header_correction_binding_20261213": {
         "date": "2026-12-13",
