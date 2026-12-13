@@ -17,6 +17,22 @@ def matches(text,number,year):
     # Restrict to a heading (not a reference appearing inside the body).
     n=r"\s*".join(re.escape(c) for c in number)
     return bool(re.search(r"(?:PERATURAN|KEPUTUSAN)\s+MENTERI\s+DALAM\s+NEGERI(?:\s+REPUBLIK\s+INDONESIA)?\s+NOMOR\s+"+n+r"\s+TAHUN\s+"+str(year)+r"\b",norm(text)[:1800]))
+def clause_candidates(raw,page,digest,basis,raster_sha256=None):
+    # Capture bounded verbatim line windows, not inferred effective dates.
+    lines=raw.splitlines()
+    result=[]
+    pattern=r"\b(?:mulai berlaku|berlaku pada tanggal|ditetapkan pada tanggal|diundangkan pada tanggal|tahun anggaran|ketentuan peralihan|sejak tanggal|pada saat keputusan)\b"
+    for i,line in enumerate(lines):
+        window=" ".join(" ".join(lines[i:i+3]).split())
+        if not window or len(window)>600 or not re.search(pattern,window,re.I):continue
+        if not re.search(pattern," ".join(lines[i:i+2]),re.I):continue
+        candidate={"page":page,"text_sha256":digest,"literal":window,"line_start":i+1,"line_end":min(i+3,len(lines)),
+                   "basis":basis,"state":"LITERAL_REVIEW_REQUIRED"}
+        if raster_sha256:candidate["raster_sha256"]=raster_sha256
+        result.append(candidate)
+        if len(result)>=12:break
+    return result
+
 def probe(s,tmp):
     r={"id":s["id"],"instrument_id":s.get("instrument_id",s["id"]),"url":s["url"],"metadata_url":s["metadata_url"],
        "state":"EXTERNAL_SOURCE_HOLD","source_sha256":None,"cover_identity":"NOT_ESTABLISHED",
@@ -51,11 +67,7 @@ def probe(s,tmp):
             digest=hashlib.sha256(raw.encode("utf8")).hexdigest().upper()
             r["observed_pages"].append({"page":page,"text_sha256":digest,"nonempty":bool(raw.strip())})
             if page<=2 and matches(raw,s["number"],s["year"]):cover=True;r["cover_page"]=page
-            for line in raw.splitlines():
-                line=" ".join(line.split())
-                if not line or len(line)>280:continue
-                if re.search(r"\b(?:mulai berlaku|berlaku pada tanggal|ditetapkan pada tanggal|diundangkan pada tanggal|tahun anggaran)\b",line,re.I):
-                    if len(r["clause_candidates"])<20:r["clause_candidates"].append({"page":page,"text_sha256":digest,"literal":line,"state":"LITERAL_REVIEW_REQUIRED"})
+            r["clause_candidates"].extend(clause_candidates(raw,page,digest,"NATIVE_PDF_TEXT")[:max(0,20-len(r["clause_candidates"]))])
         with p.open("rb") as f:
             if hashlib.file_digest(f,"sha256").hexdigest().upper()!=sha:
                 r["state"]="SOURCE_CHANGED_HOLD";return r
@@ -65,7 +77,7 @@ def probe(s,tmp):
         # receives a bounded OCR fallback. Never interpret all annex pages.
         if not cover and s.get("ocr_cover_if_native_empty") and s.get("expected_sha256")==sha:
             r["ocr_cover_candidates"]=[]
-            for page in [x["page"] for x in r["observed_pages"] if x["page"]<=2 and not x["nonempty"]]:
+            for page in [x["page"] for x in r["observed_pages"] if x["page"]<=4 and not x["nonempty"]]:
                 prefix=tmp/(s["id"]+"-cover-"+str(page))
                 png=prefix.with_suffix(".png")
                 try:
@@ -74,11 +86,14 @@ def probe(s,tmp):
                     q=run(["tesseract",str(png),"stdout","-l","ind","--psm","3"],45)
                     if q.returncode or len(q.stdout)>65536:continue
                     raw=q.stdout.decode("utf8",errors="replace")
-                    hit=matches(raw,s["number"],s["year"])
+                    if "\ufffd" in raw:continue
+                    hit=page<=2 and matches(raw,s["number"],s["year"])
                     with png.open("rb") as f:image_hash=hashlib.file_digest(f,"sha256").hexdigest().upper()
                     r["ocr_cover_candidates"].append({"page":page,"raster_sha256":image_hash,"ocr_text_sha256":hashlib.sha256(q.stdout).hexdigest().upper(),
                         "heading_match":hit,"basis":"TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"})
-                    if hit:r["cover_identity"]="OCR_HEADING_CANDIDATE";r["cover_page"]=page;r["state"]="PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE";break
+                    r["clause_candidates"].extend(clause_candidates(raw,page,hashlib.sha256(q.stdout).hexdigest().upper(),"OCR_NOT_VISUALLY_CERTIFIED",image_hash)[:max(0,20-len(r["clause_candidates"]))])
+                    if hit and r["cover_identity"]!="OCR_HEADING_CANDIDATE":
+                        r["cover_identity"]="OCR_HEADING_CANDIDATE";r["cover_page"]=page;r["state"]="PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE"
                 finally:png.unlink(missing_ok=True)
             with p.open("rb") as f:
                 if hashlib.file_digest(f,"sha256").hexdigest().upper()!=sha:r["state"]="SOURCE_CHANGED_HOLD"
@@ -98,6 +113,9 @@ def main():
     assert matches("KEPUTUSAN MENTERI DALAM NEGERI NOMOR 900.1 - 861 TAHUN 2026","900.1-861",2026)
     assert not matches("Menimbang: Nomor 900.1-861 Tahun 2026","900.1-861",2026)
     assert not matches("KEPUTUSAN MENTERI DALAM NEGERI NOMOR 900.1-861 TAHUN 2025","900.1-861",2026)
+    sample=clause_candidates("Keputusan ini mulai\nberlaku pada tanggal ditetapkan.\nDitetapkan di Jakarta",3,"A"*64,"OCR_NOT_VISUALLY_CERTIFIED","B"*64)
+    assert sample and sample[0]["page"]==3 and sample[0]["raster_sha256"]=="B"*64
+    assert not clause_candidates("Daftar kode kegiatan",5,"A"*64,"NATIVE_PDF_TEXT")
     r=probe(rows[0],root)
     print("PI_NOMENCLATURE_ORIGINAL_OBSERVATION="+json.dumps(r,ensure_ascii=False),flush=True)
     (root/"nomenclature-source-receipt.json").write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf8")
