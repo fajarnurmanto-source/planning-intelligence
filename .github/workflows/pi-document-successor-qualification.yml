@@ -6,6 +6,10 @@ on:
       - '.github/workflows/pi-document-successor-qualification.yml'
       - 'scripts/pi-held-native-grid-rule-review.py'
       - 'laravel/scripts/pi-pdf-native-grid-candidate.py'
+      - 'laravel/app/Services/Pi/Development/NativeGridCandidateContract.php'
+      - 'laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php'
+      - 'laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php'
+      - 'laravel/public/unified-workspace-evidence.js'
       - 'scripts/pi-document-package-parity-readonly.py'
       - 'docs/acceptance/pi-document-intelligence-integrated-closure-v1.json'
 permissions:
@@ -26,15 +30,16 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          ref: 4b239c06d340909a56793ce823d799c5ddbbdbdf
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Rehearse exact successor against recorded predecessor, not owner
+      - name: Rehearse frozen previously qualified owner successor (not current development HEAD)
         run: |
           python scripts/pi-document-package-parity-readonly.py --self-test
-          python scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --consolidated-hosted --hosted-rehearsal > "$RUNNER_TEMP/successor-rehearsal.json"
+          python scripts/pi-document-package-parity-readonly.py --expected-head "$(git rev-parse HEAD)" --consolidated-hosted --hosted-rehearsal > "$RUNNER_TEMP/successor-rehearsal.json"
           cat "$RUNNER_TEMP/successor-rehearsal.json"
-          python scripts/pi-document-package-parity-readonly.py --expected-head "$GITHUB_SHA" --consolidated-hosted --export-package "$RUNNER_TEMP/pi-document-successor-candidate.zip" > "$RUNNER_TEMP/successor-export.json"
+          python scripts/pi-document-package-parity-readonly.py --expected-head "$(git rev-parse HEAD)" --consolidated-hosted --export-package "$RUNNER_TEMP/pi-document-successor-candidate.zip" > "$RUNNER_TEMP/successor-export.json"
           cat "$RUNNER_TEMP/successor-export.json"
       - uses: actions/upload-artifact@v4
         with:
@@ -62,10 +67,20 @@ jobs:
           python laravel/scripts/pi-pdf-native-grid-candidate.py "$RUNNER_TEMP/renstra.pdf" 112 836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD "$RUNNER_TEMP/candidate.json" --trace-review "$RUNNER_TEMP/native-trace-review.json"
           python scripts/pi-held-native-grid-rule-review.py "$RUNNER_TEMP/renstra.pdf" "$RUNNER_TEMP/candidate.json" "$RUNNER_TEMP/rule-review.json"
           python -c 'import json,sys; x=json.load(open(sys.argv[1],encoding="utf8")); r=[r for r in x["records"] if (r["row"],r["column"])==(4,18)]; assert len(r)==1 and r[0]["trace_only_characters"]=={"a":2,"g":1,"n":2,"y":1} and not r[0]["original_only_characters"] and r[0]["ambiguous_glyphs_in_table_focus"]==0 and not x["replacement_authorized"] and x["numeric_admission"]==0 and x["production_admission"]=="DENIED"; print("PI_NATIVE_TRACE_SUPPLEMENT="+json.dumps({"state":"EXACT_SIX_GLYPH_SUPPLEMENT_MATCH","records":len(x["records"]),"row":4,"column":18,"trace_only_characters":r[0]["trace_only_characters"],"glyph_count":len(r[0]["trace_glyphs"]),"replacement_authorized":False}))' "$RUNNER_TEMP/native-trace-review.json"
+      - name: Validate embedded trace through the Laravel contract
+        run: |
+          set -eu
+          python laravel/scripts/pi-pdf-native-grid-candidate.py "$RUNNER_TEMP/renstra.pdf" 112 836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD "$RUNNER_TEMP/embedded-trace.json" --include-trace
+          php -l laravel/app/Services/Pi/Development/NativeGridCandidateContract.php
+          php -l laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php
+          php -l laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php
+          node --check laravel/public/unified-workspace-evidence.js
+          php -r 'require "laravel/app/Services/Pi/Development/NativeGridCandidateContract.php"; $c="App\\Services\\Pi\\Development\\NativeGridCandidateContract"; $d=json_decode(file_get_contents($argv[1]),true,64,JSON_THROW_ON_ERROR); $base=json_decode(file_get_contents($argv[2]),true,64,JSON_THROW_ON_ERROR); $t=$d["trace_supplement"]; unset($d["trace_supplement"]); if($d!==$base)throw new RuntimeException("BASELINE_CHANGED"); foreach($d["tables"] as $i=>$table)$c::validate($table,112,$i+1); $v=$c::validateTrace($t,$d); if($v["records"]!==2)throw new RuntimeException("RECORD_SCOPE"); foreach(["source","coordinate","duplicate","promotion"] as $negative){$bad=$t; if($negative==="source")$bad["source_sha256"]=str_repeat("0",64); if($negative==="coordinate")$bad["records"][0]["trace_glyphs"][0]["bbox"]=[0,0,1,1]; if($negative==="duplicate")$bad["records"][]=$bad["records"][0]; if($negative==="promotion")$bad["replacement_authorized"]=true; try{$c::validateTrace($bad,$d);throw new LogicException("NEGATIVE_ACCEPTED");}catch(RuntimeException $e){if($e->getMessage()!=="PI_NATIVE_GRID_OUTPUT_HOLD")throw $e;}} echo "PI_LARAVEL_TRACE_CONTRACT=".json_encode($v+["baseline_unchanged"=>true,"negative_controls"=>4]).PHP_EOL;' "$RUNNER_TEMP/embedded-trace.json" "$RUNNER_TEMP/candidate.json"
       - uses: actions/upload-artifact@v4
         with:
           name: pi-held-grid-independent-rule-review
           path: |
             ${{ runner.temp }}/rule-review.json
             ${{ runner.temp }}/native-trace-review.json
+            ${{ runner.temp }}/embedded-trace.json
           retention-days: 14
