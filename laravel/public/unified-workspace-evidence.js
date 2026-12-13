@@ -280,6 +280,12 @@ document.addEventListener('DOMContentLoaded',()=>{
              if(ir.state!=='LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED'||ir.semantic_identity!=='NOT_ESTABLISHED'||ir.numeric_comparison!=='BLOCKED'||ir.numeric_admission!==0||ir.production_admission!=='DENIED'||!Array.isArray(ir.missing_semantic_evidence)||!d||d.code_literal_equal!==true||d.indicator_label_equal!==true||d.unit_literal_equal!==true||d.year_equal!==true||d.role!=='TARGET'||d.independent_originals!==true)throw Error('literal dimensions');
              const detail=node('details',null,result);node('summary','Kecocokan komponen dan batas identitas',detail);
              node('p','Kode, label indikator, satuan, tahun dan jenis nilai cocok secara literal; dokumen asli berbeda.',detail);
+             if(ir.organization_hint_review){
+              const o=ir.organization_hint_review;
+              const states={EXACT_NORMALIZED_LITERAL_HINT:'Label organisasi sama setelah normalisasi',YOGYAKARTA_CITY_SUFFIX_ONLY_HINT:'Label berbeda hanya pada akhiran Kota Yogyakarta',DISTINCT_LITERAL_HINTS:'Label organisasi berbeda',INSUFFICIENT_UNIQUE_COVER_HINTS:'Petunjuk sampul belum memadai'};
+              if(!Object.hasOwn(states,o.state)||o.identity!=='NOT_ESTABLISHED'||o.crosswalk_verified!==false)throw Error('organization hint review');
+              node('p',states[o.state]+'. Identitas organisasi dan crosswalk resmi belum terverifikasi.',detail);
+             }
              const missing={VERIFIED_ORGANIZATION_IDENTITY:'Identitas organisasi',VERIFIED_DOCUMENT_STAGE_AND_VERSION:'Tahap dan versi dokumen',VERIFIED_OPERATIONAL_DEFINITION_AND_MEASUREMENT_SCOPE:'Definisi operasional dan cakupan pengukuran',VERIFIED_RELATION_BETWEEN_PLANNING_ARTIFACTS:'Hubungan antara artefak perencanaan'};
              for(const key of ir.missing_semantic_evidence){if(!Object.hasOwn(missing,key))throw Error('identity hold');node('p','Belum terverifikasi: '+missing[key],detail);}
              const h=c.comparison_header_lineage;
