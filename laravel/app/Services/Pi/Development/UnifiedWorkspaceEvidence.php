@@ -50,8 +50,9 @@ final class UnifiedWorkspaceEvidence
         foreach(['code','year','role','indicator','locator'] as $key)if(isset($v['planning_'.$key]))
             $filter[$key]=$key==='year'?(int)$v['planning_'.$key]:$v['planning_'.$key];
         abort_if($filter&&!in_array('planning',$domains,true),422);
-        if(isset($v['compare_archive']))abort_unless($independent&&in_array('planning',$domains,true)
-            &&array_keys($filter)===['locator']&&(int)($v['offset']??0)===0&&$v['compare_archive']!==$v['archive'],422);
+        if(isset($v['compare_archive'])&&!($independent&&in_array('planning',$domains,true)
+            &&array_keys($filter)===['locator']&&(int)($v['offset']??0)===0&&$v['compare_archive']!==$v['archive']))
+            throw \Illuminate\Validation\ValidationException::withMessages(['compare_archive'=>'Pilih arsip pembanding yang berbeda dan satu baris target arsip sumber.']);
         $data=[];$pagination=[];$rowReview=null;$focusComplete=false;$offset=(int)($v['offset']??0);$limit=(int)($v['limit']??50);
         foreach($domains as $key=>$domain){
             $r=$index->domainCandidates($root,$job,$snapshot,$domain,$offset,$limit,$domain==='planning'?$filter:[]);
