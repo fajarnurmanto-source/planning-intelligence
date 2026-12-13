@@ -286,6 +286,19 @@ def protected(root):
             "CACHED_CONFIG_HOLD")
     return out
 
+def historical_match(e, actual):
+    h=e.get("historical_predecessor")
+    return bool(h and actual is not None and len(actual)==h["observed_bytes"]
+                and sha(actual)==h["observed_sha256"]
+                and parity.blob_id(actual)==h["observed_raw_git_blob"]
+                and h["historical_git_blob"] in parity.variants(actual))
+
+def transaction_classification(e, actual, target, security):
+    state=parity.classify(e,actual,target,security)
+    if e["path"] not in SECURITY and historical_match(e,actual):
+        return "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
+    return state
+
 def consolidated_diagnosis(scope, entries, pins, root):
     """Read-only fingerprints for the frozen scope; never return file contents."""
     require(scope.get("consolidated_owner_candidate") is True and len(entries)==13,
@@ -295,8 +308,8 @@ def consolidated_diagnosis(scope, entries, pins, root):
         name=e["path"]
         try:
             actual=parity.read_safe(root,name)
-            state=parity.classify(e,actual,pins[name],scope["security_owner_expected"])
-            exact=actual==pins[name] or (actual is not None and parity.blob_id(actual)==e["baseline_git_blob"])
+            state=transaction_classification(e,actual,pins[name],scope["security_owner_expected"])
+            exact=actual==pins[name] or (actual is not None and parity.blob_id(actual)==e["baseline_git_blob"]) or historical_match(e,actual)
             if name in SECURITY:
                 status=state
                 ready=state=="SECURITY_TARGET_AND_RECORDED_MATCH"
@@ -327,9 +340,9 @@ def plan(scope, entries, pins, root):
     for e in entries:
         name = e["path"]
         actual = parity.read_safe(root, name)
-        state = parity.classify(e, actual, pins[name], scope["security_owner_expected"])
+        state = transaction_classification(e, actual, pins[name], scope["security_owner_expected"])
         if consolidated and name not in SECURITY:
-            require(actual==pins[name] or (actual is not None and parity.blob_id(actual)==e["baseline_git_blob"]), "CONSOLIDATED_EXACT_BASELINE_HOLD")
+            require(actual==pins[name] or (actual is not None and parity.blob_id(actual)==e["baseline_git_blob"]) or historical_match(e,actual), "CONSOLIDATED_EXACT_BASELINE_HOLD")
         if observed:
             # Exactly observed raw bytes (including CRLF) or exact already
             # installed target. Normalized equality alone is not a write permit.
@@ -375,7 +388,7 @@ def rollback(root, recovery, head, entries, pins, stop_check):
             continue
         old = parity.read_safe(recovery/"backup", name)
         require(sha(old) == old_sha, "RECOVERY_BACKUP_PIN_HOLD")
-        state = parity.classify(e, old, pins[name], manifest["security_expected"])
+        state = transaction_classification(e, old, pins[name], manifest["security_expected"])
         require(state in ELIGIBLE, "RECOVERY_BASELINE_HOLD")
         require(actual == old or actual == pins[name], "RECOVERY_TARGET_DRIFT_HOLD")
         originals[name] = old
@@ -469,6 +482,11 @@ def self_test(repo, head, owner_successor=False, consolidated=False):
         elif e["baseline_git_blob"] is not None:
             baseline[name] = parity.git(repo,"cat-file","blob",e["baseline_git_blob"])
             require(parity.blob_id(baseline[name]) == e["baseline_git_blob"],"FIXTURE_PIN_HOLD")
+        if consolidated and e.get("historical_predecessor"):
+            h=e["historical_predecessor"]
+            raw=parity.git(repo,"cat-file","blob",h["historical_git_blob"]).replace(b"\n",b"\r\n")
+            require(historical_match(e,raw),"HISTORICAL_FIXTURE_PIN_HOLD")
+            baseline[name]=raw
         if owner_successor and name in baseline:
             b=baseline[name]
             if sha(b)!=e["observed_sha256"]:
@@ -495,6 +513,21 @@ def self_test(repo, head, owner_successor=False, consolidated=False):
             require(len(entries)==13 and len(changes)==11,"CONSOLIDATED_WRITE_COUNT_HOLD")
             diag=consolidated_diagnosis(scope,entries,pins,root)
             require(diag["ready"]==13,"CONSOLIDATED_DIAGNOSIS_BASELINE_HOLD")
+            historical=[x for x in entries if x.get("historical_predecessor")]
+            require(len(historical)==2,"HISTORICAL_FIXTURE_SCOPE_HOLD")
+            for h in historical:
+                n=h["path"]; raw=before[n]
+                require(historical_match(h,raw),"HISTORICAL_FIXTURE_BASELINE_HOLD")
+                altered=raw.replace(b"\r\n",b"\n")
+                require(altered!=raw and not historical_match(h,altered),"HISTORICAL_RAW_VARIANT_HOLD")
+                put(root,n,altered,raw)
+                try:
+                    plan(scope,entries,pins,root)
+                    raise AssertionError("HISTORICAL_RAW_DRIFT_ACCEPTED")
+                except ValueError as exc:
+                    require(str(exc)=="CONSOLIDATED_EXACT_BASELINE_HOLD","WRONG_HISTORICAL_DRIFT_HOLD")
+                put(root,n,raw,altered)
+            require(snapshot()==original,"HISTORICAL_FIXTURE_RESTORE_HOLD")
             e=next(x for x in entries if x["path"] not in SECURITY and b"\n" in before[x["path"]] and b"\r\n" not in before[x["path"]])
             n=e["path"]; raw=before[n]; crlf=raw.replace(b"\n",b"\r\n")
             put(root,n,crlf,raw)
