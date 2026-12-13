@@ -413,7 +413,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "Corrected cross-platform regression and actual nine-page contiguous header lineage plus two-archive literal review PASS. Remaining: independent real positive borderless, split amount/code, nested/footnote, untitled annex and subtotal scope; opt-in product integration where needed. M04 unresolved semantic dimensions and owner cross-document acceptance. No repeat local ingestion; M03/M04 PARTIAL, 3/15 CLOSED.",
+  "active_priority": "T21 actual 22 selected contiguous untitled annex heading-scope candidates from municipal APBD exact historical owner byte pin. Verify final DOCX supplement/clip regression and split-account independent same-cell comparison; remaining actual positive T02/T11/T12/T16/T17/T24, broader product integration and M04 semantic identity. No local changes; M03/M04 PARTIAL, 3/15 CLOSED.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -4814,6 +4814,78 @@
           "skipped": 1
         }
       }
+    },
+    "m03_product_and_real_scope_20261213": {
+      "state": "SELECTED_REAL_ANNEX_SCOPE_PASS_PRODUCT_INTEGRATION_PARTIAL",
+      "matrix_commit": "4c8ccd0ed9452828bda0f084ddc7dbc9cd593e76",
+      "receipt": "df4958df9e039d4c347ecb6388a114e22b270a79",
+      "subtotal": {
+        "api": "4d63b889796300ae808cffe67e40f5792eb89f92",
+        "ui": "170282f9c1afe9e190650648038dcee254f32749",
+        "regression": 49110598818,
+        "linux": {
+          "tests": 136,
+          "assertions": 1628,
+          "skipped": 1
+        },
+        "windows": {
+          "tests": 136,
+          "assertions": 1621,
+          "skipped": 2
+        },
+        "adaptive": {
+          "run": 49110598804,
+          "tests": 51,
+          "assertions": 881,
+          "skipped": 1
+        },
+        "actual_tables_examined": 13,
+        "actual_positive_checks": 0
+      },
+      "office": {
+        "supplement": "6aeec4f3cc818ee44e989da1821a33945e4eca70",
+        "ui": "6661ee23ff9a6b184221c887a33feb46eaf1d8a2",
+        "actual": {
+          "run": 49111150824,
+          "job": 151070984408,
+          "exact": 5,
+          "total": 5,
+          "nested": 0,
+          "notes": 0
+        }
+      },
+      "borderless": {
+        "service": "4a2129531045babaaad250664d27b30ca672e461",
+        "contract": "eb34b5483b8fa2534823c3d4da03f6a38fde1415",
+        "actual_positive": 0
+      },
+      "fiscal_source": {
+        "run": 49111150824,
+        "job": 151070984065,
+        "bpk_http": 403,
+        "jdih_http": 200,
+        "sha": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+        "physical_pages": 1596,
+        "annex_heading_page": 42,
+        "annex_candidate_pages": [
+          43,
+          64
+        ],
+        "independent_heading_scope_matches": 22,
+        "split_code_candidates": 7,
+        "split_amount_candidates": 0,
+        "independent_complete_code_hits": 0,
+        "independent_cell_review_run": 49111441330
+      },
+      "current_regression": {
+        "failure": 49111324346,
+        "cause": "DOCX controlled fixture missing reservation; production guard correctly refused",
+        "fix": "7cb68fc91c532ae0e71bc85f36476ce16b8d7952",
+        "corrected_run": 49111473629
+      },
+      "owner_runtime": "UNCHANGED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
     }
   },
   "security_current": {
