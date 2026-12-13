@@ -77,6 +77,11 @@ def main():
     assert fixture["schema"]=="PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1"
     assert len(fixture["tables"])==1
     assert rows(fixture["tables"][0])==expected,rows(fixture["tables"][0])
+    gutters=mod.candidate(sample,1,sha,[40,40,550,155],True)
+    assert gutters["strategy"]=="WHITESPACE_GUTTERS_ONLY"
+    assert len(gutters["tables"])==1 and rows(gutters["tables"][0])==expected
+    assert not gutters["tables"][0]["warnings"] and not gutters["replacement_authorized"] and gutters["numeric_admission"]==0
+
     for bad in [[-1,0,600,300],[0,0,0,300]]:
         try:mod.candidate(sample,1,sha,bad)
         except ValueError as e:assert str(e)=="BORDERLESS_CLIP_HOLD"
@@ -138,6 +143,12 @@ def main():
                         actual.append(attempt|{"candidate_rows":len(rows(exact[0])),"reference_text_rows":ref,
                             "semantic_table_identity":"NOT_ESTABLISHED"})
                 except ValueError as e:attempt["state"]="HOLD_"+str(e)
+                try:
+                    gutter=mod.candidate(source,n,pin,clip,True)
+                    g=gutter["tables"][0]
+                    attempt["gutter_review"]={"state":"GUTTER_EXACT_REFERENCE_LITERAL" if rows(g)==ref and not g["warnings"] else "GUTTER_REFERENCE_REVIEW_REQUIRED",
+                        "rows":g["rows"],"columns":g["columns"],"warnings":len(g["warnings"])}
+                except ValueError as e:attempt["gutter_review"]={"state":str(e)}
                 attempts.append(attempt)
             if actual or len(attempts)>=24:break
     result={"state":"SCOPED_CANDIDATE_QUALIFICATION","source_id":source_id,"source_sha256":pin,"synthetic_exact_cells":12,
