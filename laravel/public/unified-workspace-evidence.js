@@ -121,7 +121,11 @@ document.addEventListener('DOMContentLoaded',()=>{
       for(const check of review.header_checks){
        if(!Object.hasOwn(states,check.state)||check.semantic_relation!=='NOT_VERIFIED')throw Error('header state');
        const item=node('p','Kolom '+check.column+' · '+check.year+' · '+check.role+' — '+states[check.state],header);
-       for(const [label,ref] of [['Tahun',check.year_reference],['Jenis nilai',check.role_reference]]){
+       const refs=[['Kandidat label tahun',check.year_reference],['Kandidat label jenis nilai',check.role_reference]];
+       if(check.state==='HEADER_CONFLICT_REVIEW_REQUIRED'){
+        refs.push(['Sel yang dipakai parser sebagai tahun',check.selected_year_reference],['Sel yang dipakai parser sebagai jenis nilai',check.selected_role_reference]);
+       }
+       for(const [label,ref] of refs){
         if(!ref)continue;
         if(!Number.isInteger(ref.page)||ref.page<1||ref.page>b.physical_pages||typeof ref.locator!=='string'||!ref.locator.startsWith('pdf#page='+ref.page+'/'))throw Error('header reference');
         node('span',' · '+label+' '+ref.value+' ('+ref.locator+') ',item);

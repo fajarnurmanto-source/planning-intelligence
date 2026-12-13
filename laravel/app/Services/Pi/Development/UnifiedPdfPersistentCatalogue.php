@@ -202,7 +202,7 @@ final class UnifiedPdfPersistentCatalogue
                 $table=$first['metadata']['table_locator'];
             }
             $q=$db->prepare('SELECT '.$bounded.' FROM fragments WHERE locator=?');
-            $years=[];$roles=[];$incomplete=false;
+            $years=[];$roles=[];$credibleYears=[];$credibleRoles=[];$incomplete=false;
             for($row=1;$row<=5;$row++){
                 $locator=$table.'/row='.$row;
                 $q->execute([$locator]);$raw=$q->fetchColumn();$q->closeCursor();
@@ -226,12 +226,12 @@ final class UnifiedPdfPersistentCatalogue
                     $col=$i+1;
                     if(preg_match('/^20\d{2}$/D',trim($v))){
                         $year=(int)$v;$years[$col]=['value'=>$year,'reference'=>$reference($f),'row'=>$row,'header_like'=>$headerLike];
-                        if($headerLike)$seenYears[$col][$year]=true;
+                        if($headerLike){$seenYears[$col][$year]=true;$credibleYears[$col]=$years[$col];}
                     }
                     $role=mb_strtolower(preg_replace('/\s+/u','',trim($v)),'UTF-8');
                     if(in_array($role,['target','pagu'],true)){
                         $role=strtoupper($role);$roles[$col]=['value'=>$role,'reference'=>$reference($f),'row'=>$row,'header_like'=>$headerLike];
-                        if($headerLike)$seenRoles[$col][$role]=true;
+                        if($headerLike){$seenRoles[$col][$role]=true;$credibleRoles[$col]=$roles[$col];}
                     }
                 }
             }
@@ -250,9 +250,14 @@ final class UnifiedPdfPersistentCatalogue
                     ||($depth===0&&max($y['row'],$role['row'])>=$m['row']);
                 $state=$conflict?'HEADER_CONFLICT_REVIEW_REQUIRED':($depth===0?'MATCH_CURRENT_TABLE_HEADER_CANDIDATE':'MATCH_PRIOR_SAME_CHAIN_HEADER_CANDIDATE');
             }
+            // Expose the actual derivation selection separately from the last
+            // recognizable header label. Never silently rewrite the candidate.
+            $hy=$paired?($credibleYears[$col]??null):null;$hr=$paired?($credibleRoles[$col]??null):null;
             $result[]=['column'=>$col,'year'=>$r['year'],'role'=>$r['role'],'state'=>$state,
-                'year_reference'=>$y===null?null:$y['reference']+['value'=>$y['value']],
-                'role_reference'=>$role===null?null:$role['reference']+['value'=>$role['value']],
+                'year_reference'=>$hy===null?null:$hy['reference']+['value'=>$hy['value']],
+                'role_reference'=>$hr===null?null:$hr['reference']+['value'=>$hr['value']],
+                'selected_year_reference'=>$y===null?null:$y['reference']+['value'=>$y['value'],'header_like'=>$y['header_like']],
+                'selected_role_reference'=>$role===null?null:$role['reference']+['value'=>$role['value'],'header_like'=>$role['header_like']],
                 'basis'=>'PINNED_GRID_LABELS_NOT_ORIGINAL_GEOMETRY','semantic_relation'=>'NOT_VERIFIED'];
         }
         return $result;

@@ -377,8 +377,15 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                 $headers=array_column($response['header_checks'],null,'role');
                 self::assertSame('HEADER_CONFLICT_REVIEW_REQUIRED',$headers['TARGET']['state']);
                 self::assertSame('pdf#page=1/block=1/row=5',$headers['TARGET']['year_reference']['locator']);
-                self::assertSame('MATCH_CURRENT_TABLE_HEADER_CANDIDATE',$headers['PAGU']['state']);
+                // Legacy candidate derivation selected the four-digit data value.
+                // The read-only review must flag it and expose both sources.
+                self::assertSame('HEADER_CONFLICT_REVIEW_REQUIRED',$headers['PAGU']['state']);
+                self::assertSame(2000,$headers['PAGU']['year']);
                 self::assertSame(2027,$headers['PAGU']['year_reference']['value']);
+                self::assertSame('pdf#page=1/block=1/row=1',$headers['PAGU']['year_reference']['locator']);
+                self::assertSame(2000,$headers['PAGU']['selected_year_reference']['value']);
+                self::assertSame('pdf#page=1/block=1/row=4',$headers['PAGU']['selected_year_reference']['locator']);
+                self::assertFalse($headers['PAGU']['selected_year_reference']['header_like']);
                 foreach($response['checks'] as $check){
                     self::assertSame('CODE_LITERAL_ON_ROW',$check['code_state']);
                     self::assertSame($origin,$check['code_origin']);
