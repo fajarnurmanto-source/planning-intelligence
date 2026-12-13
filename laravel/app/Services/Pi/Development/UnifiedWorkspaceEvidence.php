@@ -240,7 +240,26 @@ final class UnifiedWorkspaceEvidence
             'independent_originals'=>$left['source_sha256']!==$right['source_sha256']];
         if(in_array(false,$dimensions,true))throw new RuntimeException('PI_COMPARE_LITERAL_DIMENSION_HOLD');
         $cover=$result['cover_review'];
+        // A jurisdiction suffix is a literal hint only, not an OPD crosswalk.
+        // Preserve both original labels and their evidence references.
+        $orgHints=[];
+        foreach(['source','comparison'] as $side){
+            $c=$cover[$side];
+            $org=$c['organization_label'];
+            $orgHints[$side]=(!$c['truncated']&&$org['state']==='UNIQUE_LITERAL_HINT')
+                ?$org['candidates'][0]:null;
+        }
+        $orgRelation='INSUFFICIENT_UNIQUE_COVER_HINTS';
+        if($orgHints['source']!==null&&$orgHints['comparison']!==null){
+            $a=$normal($orgHints['source']['label']);$b=$normal($orgHints['comparison']['label']);
+            $suffix=' kota yogyakarta';
+            $strip=static fn(string $v):string=>str_ends_with($v,$suffix)?substr($v,0,-strlen($suffix)):$v;
+            $orgRelation=$a===$b?'EXACT_NORMALIZED_LITERAL_HINT':
+                ($strip($a)===$strip($b)&&$strip($a)!==''?'YOGYAKARTA_CITY_SUFFIX_ONLY_HINT':'DISTINCT_LITERAL_HINTS');
+        }
         return ['state'=>'LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED',
+            'organization_hint_review'=>['state'=>$orgRelation,'references'=>$orgHints,
+                'identity'=>'NOT_ESTABLISHED','crosswalk_verified'=>false],
             'literal_dimensions'=>$dimensions,
             'source_scope'=>$result['coverage'],
             'organization_literal_relation'=>$cover['organization_label_relation'],
