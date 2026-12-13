@@ -109,11 +109,12 @@ final class NativeGridCandidateContract
 
     /** Bound text-alignment observation to the exact user-selected clip.
      * Engine coordinates are float32, so allow only sub-millipoint rounding. */
-    public static function validateBorderless(array $candidate,array $clip):void
+    public static function validateBorderless(array $candidate,array $clip,string $strategy='TEXT_ALIGNMENT_ONLY'):void
     {
         $expected=self::rect($clip);$observed=self::rect($candidate['selected_clip']??null);
         self::require(($candidate['schema']??null)==='PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1'
-            &&($candidate['strategy']??null)==='TEXT_ALIGNMENT_ONLY'
+            &&in_array($strategy,['TEXT_ALIGNMENT_ONLY','WHITESPACE_GUTTERS_ONLY'],true)
+            &&($candidate['strategy']??null)===$strategy
             &&($candidate['rule_absence']??null)==='NOT_ESTABLISHED'
             &&($candidate['semantic_binding']??null)==='NOT_ESTABLISHED'
             &&!isset($candidate['trace_supplement'])
