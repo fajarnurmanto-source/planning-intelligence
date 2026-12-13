@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 LIMIT=80*1024*1024
-HOSTS={"peraturan.bpk.go.id","bappeda.bengkaliskab.go.id","bpkad.padang.go.id"}
+HOSTS={"peraturan.bpk.go.id","bappeda.bengkaliskab.go.id","bpkad.padang.go.id","bapperida.jambikota.go.id"}
 def norm(s):return " ".join(s.upper().split())
 def safe(url):
     p=urlsplit(url)
@@ -18,7 +18,7 @@ def matches(text,number,year):
     n=r"\s*".join(re.escape(c) for c in number)
     return bool(re.search(r"(?:PERATURAN|KEPUTUSAN)\s+MENTERI\s+DALAM\s+NEGERI(?:\s+REPUBLIK\s+INDONESIA)?\s+NOMOR\s+"+n+r"\s+TAHUN\s+"+str(year)+r"\b",norm(text)[:1800]))
 def probe(s,tmp):
-    r={"id":s["id"],"url":s["url"],"metadata_url":s["metadata_url"],
+    r={"id":s["id"],"instrument_id":s.get("instrument_id",s["id"]),"url":s["url"],"metadata_url":s["metadata_url"],
        "state":"EXTERNAL_SOURCE_HOLD","source_sha256":None,"cover_identity":"NOT_ESTABLISHED",
        "effective_date":None,"applicable_planning_periods":None,"legal_applicability":"NOT_ASSESSED",
        "numeric_admission":0,"production_admission":"DENIED","clause_candidates":[]}
@@ -35,6 +35,8 @@ def probe(s,tmp):
                 r["state"]="SOURCE_FORMAT_HOLD";return r
         with p.open("rb") as f:sha=hashlib.file_digest(f,"sha256").hexdigest().upper()
         r.update(source_sha256=sha,bytes=p.stat().st_size)
+        if s.get("expected_sha256") and s["expected_sha256"]!=sha:
+            r["state"]="SOURCE_CHANGED_HOLD";return r
         q=run(["pdfinfo",str(p)],25)
         m=re.search(rb"(?m)^Pages:\s*(\d+)",q.stdout)
         if q.returncode or not m or not 1<=int(m[1])<=10000:
@@ -59,6 +61,27 @@ def probe(s,tmp):
                 r["state"]="SOURCE_CHANGED_HOLD";return r
         r["cover_identity"]="LITERAL_HEADING_CANDIDATE" if cover else "NOT_ESTABLISHED"
         r["state"]="PDF_BYTES_OBSERVED_COVER_MATCH" if cover else "PDF_BYTES_OBSERVED_IDENTITY_HOLD"
+        # Only an exact, already observed PDF with empty native cover text
+        # receives a bounded OCR fallback. Never interpret all annex pages.
+        if not cover and s.get("ocr_cover_if_native_empty") and s.get("expected_sha256")==sha:
+            r["ocr_cover_candidates"]=[]
+            for page in [x["page"] for x in r["observed_pages"] if x["page"]<=2 and not x["nonempty"]]:
+                prefix=tmp/(s["id"]+"-cover-"+str(page))
+                png=prefix.with_suffix(".png")
+                try:
+                    q=run(["pdftoppm","-f",str(page),"-l",str(page),"-r","180","-png","-singlefile",str(p),str(prefix)],30)
+                    if q.returncode or not png.is_file() or png.stat().st_size>16*1024*1024:continue
+                    q=run(["tesseract",str(png),"stdout","-l","ind","--psm","3"],45)
+                    if q.returncode or len(q.stdout)>65536:continue
+                    raw=q.stdout.decode("utf8",errors="replace")
+                    hit=matches(raw,s["number"],s["year"])
+                    with png.open("rb") as f:image_hash=hashlib.file_digest(f,"sha256").hexdigest().upper()
+                    r["ocr_cover_candidates"].append({"page":page,"raster_sha256":image_hash,"ocr_text_sha256":hashlib.sha256(q.stdout).hexdigest().upper(),
+                        "heading_match":hit,"basis":"TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"})
+                    if hit:r["cover_identity"]="OCR_HEADING_CANDIDATE";r["cover_page"]=page;r["state"]="PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE";break
+                finally:png.unlink(missing_ok=True)
+            with p.open("rb") as f:
+                if hashlib.file_digest(f,"sha256").hexdigest().upper()!=sha:r["state"]="SOURCE_CHANGED_HOLD"
         return r
     except (OSError,ValueError,subprocess.TimeoutExpired) as e:
         r["state"]="ACQUISITION_OR_INSPECTION_HOLD";r["error_type"]=type(e).__name__;return r
@@ -78,5 +101,5 @@ def main():
     r=probe(rows[0],root)
     print("PI_NOMENCLATURE_ORIGINAL_OBSERVATION="+json.dumps(r,ensure_ascii=False),flush=True)
     (root/"nomenclature-source-receipt.json").write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf8")
-    raise SystemExit(0 if r["state"]=="PDF_BYTES_OBSERVED_COVER_MATCH" else 1)
+    raise SystemExit(0 if r["state"] in ("PDF_BYTES_OBSERVED_COVER_MATCH","PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE") else 1)
 if __name__=="__main__":main()

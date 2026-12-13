@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        instrument: [PMD-90-2019, KMD-050-5889-2021, KMD-1317-2023, KMD-2850-2025, KMD-861-2026]
+        instrument: [PMD-90-2019-ALT, KMD-2850-2025-OCR]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,6 +27,11 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends poppler-utils
           fi
+      - name: Ensure existing bounded OCR fallback for empty native cover
+        if: matrix.instrument == 'KMD-2850-2025-OCR'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ind
       - name: Observe exact public original and bounded cover clauses
         run: python -u scripts/pi-nomenclature-source-qualification.py "${{ matrix.instrument }}"
       - uses: actions/upload-artifact@v4

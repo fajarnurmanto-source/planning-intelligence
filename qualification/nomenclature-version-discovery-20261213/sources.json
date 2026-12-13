@@ -37,6 +37,24 @@
       "year": 2026,
       "metadata_url": "https://bappeda.bengkaliskab.go.id/web/tampilkan/449/17139305681KEPMENDAGRI_NOMOR_900.1-861_TAHUN_2026.pdf",
       "url": "https://bappeda.bengkaliskab.go.id/media/file/17139305681KEPMENDAGRI_NOMOR_900.1-861_TAHUN_2026.pdf"
+    },
+    {
+      "id": "PMD-90-2019-ALT",
+      "instrument_id": "PMD-90-2019",
+      "number": "90",
+      "year": 2019,
+      "metadata_url": "https://bapperida.jambikota.go.id/dokumen/folder/permen",
+      "url": "https://bapperida.jambikota.go.id/file/download/permendagri_no.90_tahun_2019_1686530712.pdf"
+    },
+    {
+      "id": "KMD-2850-2025-OCR",
+      "number": "900.1-2850",
+      "year": 2025,
+      "metadata_url": "https://bpkad.padang.go.id/dokumen-index",
+      "url": "https://bpkad.padang.go.id/storage/dokumen/dokumen-anggaran/MltSKhHDfDKHZM1sRiFfmYM8blhgVhV6bhNqDQhL.pdf",
+      "instrument_id": "KMD-2850-2025",
+      "expected_sha256": "428C06B5D483FB3AB183D95D6D083182B8CD3C819A0EA0BCDEAE08497B9DA674",
+      "ocr_cover_if_native_empty": true
     }
   ]
 }
