@@ -2064,6 +2064,8 @@ final class DocumentEvidenceReplay
             if(!is_array($table))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
             $geometry[]=NativeGridCandidateContract::validate($table,$page,$i+1);
         }
+        $splitCellReviews=[];
+        foreach($d['tables'] as $i=>$table)$splitCellReviews[]=NativeGridCandidateContract::reviewSplitCells($table,$page,$i+1);
         $traceChecks=null;
         if($includeTrace){
             if(!is_array($d['trace_supplement']??null))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
@@ -2076,7 +2078,7 @@ final class DocumentEvidenceReplay
             'source_sha256'=>$b['source_sha256'],'physical_page'=>$page,
             'state'=>$d['tables']?'CANDIDATE_REVIEW_REQUIRED':'NO_NATIVE_GRID',
             'prior_holds'=>$holds,'observation_sha256'=>strtoupper(hash('sha256',$raw)),
-            'observation'=>$d,'geometry_checks'=>$geometry,'persistence'=>'DOWNLOADABLE_SUPPLEMENT_NOT_ARCHIVE_MUTATION',
+            'observation'=>$d,'geometry_checks'=>$geometry,'split_cell_reviews'=>$splitCellReviews,'persistence'=>'DOWNLOADABLE_SUPPLEMENT_NOT_ARCHIVE_MUTATION',
             'replacement_authorized'=>false,'numeric_admission'=>0,'production_admission'=>'DENIED']
             +($includeTrace?['trace_checks'=>$traceChecks]:[]);
     }
