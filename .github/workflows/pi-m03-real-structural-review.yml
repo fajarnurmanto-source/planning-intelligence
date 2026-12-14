@@ -10,6 +10,7 @@ on:
       - 'scripts/pi-upstream-nested-feature-review.py'
       - 'scripts/pi-official-organization-review.py'
       - 'scripts/pi-operational-definition-review.py'
+      - 'scripts/pi-planning-artifact-relation-review.py'
 permissions:
   contents: read
 jobs:
@@ -62,6 +63,9 @@ jobs:
       - name: Bounded upstream nested table feature discovery
         if: matrix.format == 'office'
         run: python scripts/pi-upstream-nested-feature-review.py "$RUNNER_TEMP"
+      - name: Pinned planning artifact relation and version qualification
+        if: matrix.format == 'pdf'
+        run: python scripts/pi-planning-artifact-relation-review.py "$RUNNER_TEMP"
       - name: Admission boundary
         if: always()
         run: echo 'QA_ONLY; SOURCE_HOLDS_REMAIN_OPEN; NO_OWNER_RUNTIME_ACCESS; NO_PRODUCTION_ADMISSION'
