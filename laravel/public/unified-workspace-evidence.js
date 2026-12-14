@@ -401,6 +401,23 @@ document.addEventListener('DOMContentLoaded',()=>{
                 }
                }
                if(rows.length)node('p',h.official_instrument_id+' · SHA-256 '+h.official_source_sha256,section);
+               if(h.temporal_clause_review){
+                const t=h.temporal_clause_review;
+                if(!['TEMPORAL_ROLE_HINTS_REVIEW_REQUIRED','NO_OCR_CLAUSE_OBSERVATION'].includes(t.state)||!Array.isArray(t.items)||t.effective_date!==null||t.applicable_planning_periods!==null||t.effective_version_selected!==false||t.legal_applicability!=='NOT_ASSESSED'||t.numeric_admission!==0||t.production_admission!=='DENIED')throw Error('temporal admission');
+                const temporal=node('details',null,section);node('summary','Telaah periode regulasi (kandidat OCR)',temporal);
+                const labels={BUDGET_PREPARATION_YEAR:'Tahun penyusunan penganggaran',REPORTING_BUDGET_YEAR:'Tahun anggaran dalam laporan',REPORT_PRESENTATION_YEAR:'Tahun penyajian laporan',UNSCOPED_COMMENCEMENT_YEAR:'Tahun mulai pemberlakuan; cakupan belum pasti'};
+                for(const item of t.items){
+                 if(item.state!=='OCR_LITERAL_REVIEW_REQUIRED'||!Array.isArray(item.role_year_hints)||typeof item.literal!=='string'||typeof item.instrument_id!=='string'||!Number.isInteger(item.page)||item.page<1||!/^[A-F0-9]{64}$/.test(item.source_sha256))throw Error('temporal provenance');
+                 if(!item.role_year_hints.length)continue;
+                 for(const hint of item.role_year_hints){
+                  if(!Object.hasOwn(labels,hint.role)||!Number.isInteger(hint.year)||hint.year<1900||hint.year>2099||hint.state!=='ADJACENT_OCR_LITERAL_HINT_ONLY'||hint.requested_year_match!==(hint.year===h.target_year))throw Error('temporal role');
+                  node('p',labels[hint.role]+' · '+hint.year+(hint.requested_year_match?' · sama dengan tahun target, bukan bukti berlaku':''),temporal);
+                 }
+                 node('p',item.instrument_id+' · halaman '+item.page+' · '+item.literal,temporal);
+                }
+                node('p','Kandidat OCR belum diverifikasi secara hukum. Tanggal berlaku dan periode yang mengikat belum ditetapkan.',temporal);
+               }
+
               }
               node('p','Registri bersama bukan dua bukti independen. Versi berlaku, keanggotaan hierarki dan identitas belum disahkan.',section);
              }
