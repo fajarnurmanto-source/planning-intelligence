@@ -525,11 +525,18 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Existing column recovery synthetic",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
-        "evidence": "Mixed row alignment recovery independently per row",
-        "reference_or_next": "Actual CI run49108006764 PASS; independent official alignment sample still required.",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Official Lumajang LKJ page47 columns10–13: four same-column CENTER/RIGHT pairs with exact independent cell literal and word/glyph geometry.",
+        "reference_or_next": "Product PlanningColumnRecovery actual transport and full formal acceptance remain OPEN.",
         "formal_acceptance": "OPEN"
+      },
+      "official_selected_successor_20261214": {
+        "run": 49215893508,
+        "receipt": "qualification/legal-annex-20261214/official-alignment-variation-receipt.json",
+        "selected_observations": 4,
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     {
@@ -2015,8 +2022,8 @@
     "denominator": 25,
     "counts": {
       "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
-      "REPRESENTATIVE_SELECTED_PASS": 21,
-      "CONTROL_PASS_REAL_SCOPE_REVIEW": 3
+      "REPRESENTATIVE_SELECTED_PASS": 22,
+      "CONTROL_PASS_REAL_SCOPE_REVIEW": 2
     },
     "owner_native_grid": "PASS_CANDIDATE_ONLY",
     "owner_post_deployment_receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
