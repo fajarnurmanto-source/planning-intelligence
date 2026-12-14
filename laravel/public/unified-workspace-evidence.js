@@ -146,6 +146,23 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
    }
    if(persistent&&Object.keys(filter).length)node('p','Saringan aktif: '+Object.values(filter).join(' · ')+'. Jumlah kandidat perencanaan mengikuti saringan; domain lain tidak disaring.',out);
+   if(persistent&&b.source_definition_catalogue){
+    const dc=b.source_definition_catalogue;
+    if(dc.scope!=='RETAINED_REFERENCE_REGISTRY_ONLY_NOT_INDEXED_PAGE_EVIDENCE'||dc.numeric_admission!==0||dc.production_admission!=='DENIED'||!Array.isArray(dc.receipts))throw Error('source definition catalogue');
+    if(dc.state==='SOURCE_PINNED_DEFINITION_RECEIPTS_AVAILABLE'){
+     const section=node('details',null,out);node('summary','Definisi operasional dan formula pada dokumen asli',section);
+     node('p','Referensi teruji pada hash dokumen yang sama; tidak menambah halaman terindeks atau mengesahkan penerapan pengukuran.',section);
+     for(const receipt of dc.receipts){
+      if(receipt.schema!=='PI_SELECTED_INDICATOR_DEFINITION_FORMULA_RECEIPT_V1'||receipt.source_sha256!==b.source_sha256||receipt.physical_pages!==b.physical_pages||!Number.isInteger(receipt.page)||receipt.page<1||receipt.page>b.physical_pages||receipt.indicator_identity!=='NOT_ESTABLISHED'||receipt.numeric_admission!==0||receipt.production_admission!=='DENIED'||!Array.isArray(receipt.observations))throw Error('source definition receipt');
+      for(const v of receipt.observations){
+       if(v.state!=='EXACT_SELECTED_DEFINITION_FORMULA_CELL_SCOPE'||v.measurement_applicability!=='NOT_ESTABLISHED'||v.indicator_identity!=='NOT_ESTABLISHED'||typeof v.indicator?.literal!=='string'||typeof v.definition?.literal!=='string'||typeof v.formula?.literal!=='string')throw Error('source definition observation');
+       node('h4',v.indicator.literal,section);node('p','Definisi: '+v.definition.literal,section);node('p','Formula: '+v.formula.literal,section);
+       node('p','Halaman fisik '+receipt.page+' · referensi registry, bukan hasil tambahan pengindeksan.',section);
+       if(independent){const link=node('a','Periksa PDF asli halaman '+receipt.page,section);link.href='/api/document-evidence/'+archive+'/original#page='+receipt.page;link.target='_blank';link.rel='noopener';}
+      }
+     }
+    }else if(!['NO_SOURCE_PINNED_DEFINITION_RECEIPTS','LOCAL_REFERENCE_UNAVAILABLE'].includes(dc.state)||dc.receipts.length)throw Error('source definition catalogue state');
+   }
    if(persistent&&b.source_row_review){
     const review=b.source_row_review;
     if(review.schema!=='PI_PLANNING_SOURCE_ROW_REVIEW_V1'||review.locator!==filter.planning_locator||review.numeric_admission!==0||review.production_admission!=='DENIED'||review.semantic_verification!=='NOT_PERFORMED'||!Array.isArray(review.cells)||review.cells.length>200||!Array.isArray(review.checks)||review.checks.length>50)throw Error('row review');
