@@ -72,6 +72,8 @@ document.addEventListener('DOMContentLoaded',()=>{
      link.href='/api/document-evidence/'+archive+'/native-grid?page='+page;link.target='_blank';link.rel='noopener';
      const trace=node('a','Unduh bukti tambahan jejak karakter halaman '+page,out);
      trace.href=link.href+'&trace=1';trace.target='_blank';trace.rel='noopener';
+     const filled=node('a','Unduh kandidat garis vektor terisi halaman '+page,out);
+     filled.href=link.href+'&filled_rules=1';filled.target='_blank';filled.rel='noopener';
     }
     node('p','Kandidat geometri tidak mengganti struktur arsip dan tidak mengesahkan relasi semantik atau angka.',out);
    }
