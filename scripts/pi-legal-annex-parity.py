@@ -85,6 +85,26 @@ for name,url,pin,pages,legal_url,number,year in cases:
                     for row in rows:out["legal_indicator_discovery"]["selected_rows"].append({"legal_page":n,**row})
                     rp.close()
                 out["legal_indicator_discovery"]["row_pages_checked"]=min(24,len(indicator_pages))
+                # Sorted page text can interleave adjacent columns. Nominate
+                # possible pages using unordered literal terms, then qualify
+                # only exact dual-parser cells in their original coordinates.
+                nominated=[];anchors=[]
+                scoped=sorted({n for c in cover_pages for n in range(c,min(c+95,len(ld))+1)})
+                for n in scoped:
+                    text=norm(ld[n-1].get_text("text")).casefold()
+                    if all(t in text for t in ("sampah","berbasis","masyarakat")) or re.search(r"2[.\s]+11[.\s]+11[.\s]+2[.\s]+01[.\s]+0004",text):
+                        nominated.append(n)
+                    if n in cover_pages:
+                        p=ref.pages[n-1];other=norm(p.extract_text());p.close()
+                        anchors.append({"page":n,"native_literal":text[:700],"independent_literal":other[:700]})
+                out["legal_indicator_discovery"].update(cover_literal_anchors=anchors,scoped_pages_examined=len(scoped),unordered_candidate_pages=nominated,unordered_selected_rows=[])
+                for n in nominated[:24]:
+                    if ld[n-1].rotation:continue
+                    rp=ref.pages[n-1]
+                    for row in selected_indicator_rows(ld[n-1],rp):
+                        out["legal_indicator_discovery"]["unordered_selected_rows"].append({"legal_page":n,**row})
+                    rp.close()
+
         confirmed=[]
         if name=="RENSTRA-2025-2029" and out["complete_scan"] and all(len(hits[n])==1 and hits[n][0]-n==1289 for n in pages):
             with fitz.open(original) as d,fitz.open(legal) as ld:
@@ -121,6 +141,17 @@ for name,url,pin,pages,legal_url,number,year in cases:
                     else:mismatched.append(n)
                     a.close();b.close()
                 out["contiguous_annex_independent_text_review"]={"pages_examined":examined,"expected_pages":interval["pages_examined"],"exact_nonempty_pages":len(matched),"both_text_empty_pages":empty,"mismatch_pages":mismatched,"complete_scope":examined==interval["pages_examined"],"references":matched,"scope":"NORMALIZED_TEXT_AND_PAGE_DIMENSIONS_ONLY","whole_document_identity":"NOT_ESTABLISHED","legal_signature":"NOT_VERIFIED"}
+        if name=="RENSTRA-2025-2029" and out.get("contiguous_annex_native_text_review"):
+            # Render only the two text-empty pages; pixel parity is not
+            # byte identity, signature validation or an authorization claim.
+            with fitz.open(original) as d,fitz.open(legal) as ld:
+                visual=[]
+                for n in out["contiguous_annex_native_text_review"].get("both_text_empty_pages",[])[:4]:
+                    a=d[n-1].get_pixmap(matrix=fitz.Matrix(1.5,1.5),colorspace=fitz.csRGB,alpha=False)
+                    b=ld[n+1288].get_pixmap(matrix=fitz.Matrix(1.5,1.5),colorspace=fitz.csRGB,alpha=False)
+                    ah=hashlib.sha256(a.samples).hexdigest().upper();bh=hashlib.sha256(b.samples).hexdigest().upper()
+                    visual.append({"opd_page":n,"legal_page":n+1289,"opd_dimensions":[a.width,a.height],"legal_dimensions":[b.width,b.height],"opd_raster_sha256":ah,"legal_raster_sha256":bh,"exact_rendered_pixels":a.width==b.width and a.height==b.height and ah==bh,"scope":"SINGLE_ENGINE_108_DPI_RGB_RENDER_ONLY"})
+                out["text_empty_page_visual_review"]=visual
         if digest(original)!=pin or digest(legal)!=legal_pin:raise ValueError("SOURCE_DRIFT_HOLD")
         out.update(state="SELECTED_ANNEX_PAGE_PARITY" if confirmed else "NO_EXACT_SELECTED_PAGE_PARITY",confirmed=confirmed)
     except (ValueError,OSError,RuntimeError,IndexError,subprocess.TimeoutExpired) as e:out["reason"]=str(e)[:160]
