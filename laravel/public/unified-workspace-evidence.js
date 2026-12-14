@@ -401,6 +401,27 @@ document.addEventListener('DOMContentLoaded',()=>{
                 }
                }
                if(rows.length)node('p',h.official_instrument_id+' · SHA-256 '+h.official_source_sha256,section);
+               if(h.version_lineage_review){
+                const v=h.version_lineage_review;
+                if(v.schema!=='PI_VERSION_LINEAGE_REVIEW_V1'||v.target_year!==h.target_year||v.effective_version_selected!==false||v.legal_applicability!=='NOT_ASSESSED'||v.numeric_admission!==0||v.production_admission!=='DENIED'||!Array.isArray(v.items)||v.items.length>30||v.state!==(v.items.length?'INVENTORY_LINEAGE_REVIEW_REQUIRED':'NO_VERSION_INVENTORY'))throw Error('version lineage scope');
+                const lineage=node('details',null,section);node('summary','Riwayat instrumen dan perubahan nomenklatur',lineage);
+                const kinds={REGULATORY_FRAMEWORK:'Kerangka regulasi',BASE_DECISION:'Keputusan dasar',AMENDMENT:'Perubahan'};
+                const evidence={SELECTED_PAGE_PIN:'Bukti halaman terpilih terikat hash',OCR_CLAUSE_CANDIDATE:'Kandidat klausul OCR',PDF_BYTES_OBSERVED_COVER_MATCH:'Kandidat identitas sampul',PDF_BYTES_OBSERVED_IDENTITY_HOLD:'Identitas PDF belum terverifikasi',METADATA_ONLY:'Metadata saja'};
+                const relations={EARLIER_DOCUMENT_YEAR:'Terbit sebelum tahun target',SAME_DOCUMENT_YEAR:'Terbit pada tahun target',LATER_DOCUMENT_YEAR:'Terbit setelah tahun target'};
+                let base=null,ordinal=0,previous=0;const ids=new Set();
+                for(const [i,item] of v.items.entries()){
+                 if(!/^[A-Z0-9-]{1,80}$/.test(item.instrument_id)||ids.has(item.instrument_id)||!/^[0-9.-]{1,60}$/.test(item.number)||!Number.isInteger(item.document_year)||item.document_year<previous||!Object.hasOwn(kinds,item.kind)||!Object.hasOwn(evidence,item.evidence_state)||item.document_year_relation!==(item.document_year<h.target_year?'EARLIER_DOCUMENT_YEAR':item.document_year===h.target_year?'SAME_DOCUMENT_YEAR':'LATER_DOCUMENT_YEAR')||item.effective_date!==null||item.applicable_planning_periods!==null||item.legal_version_selection!=='NOT_PERFORMED')throw Error('version lineage item');
+                 if(item.evidence_state==='METADATA_ONLY'?item.source_sha256!==null:!(/^[A-F0-9]{64}$/.test(item.source_sha256)))throw Error('version lineage source');
+                 if(i===0){if(item.kind!=='REGULATORY_FRAMEWORK'||item.amends!==null||item.amendment_ordinal!==null)throw Error('version framework');}
+                 else if(i===1){if(item.kind!=='BASE_DECISION'||item.amends!==null||item.amendment_ordinal!==0)throw Error('version base');base=item.instrument_id;}
+                 else if(item.kind!=='AMENDMENT'||item.amends!==base||item.amendment_ordinal!==++ordinal)throw Error('version amendment');
+                 ids.add(item.instrument_id);previous=item.document_year;
+                 node('p',item.document_year+' · '+item.number+' · '+kinds[item.kind]+(item.kind==='AMENDMENT'?' ke-'+item.amendment_ordinal+' atas '+item.amends:''),lineage);
+                 node('p',relations[item.document_year_relation]+' · '+evidence[item.evidence_state]+(item.source_sha256?' · SHA-256 '+item.source_sha256:''),lineage);
+                }
+                if(!v.items.length)node('p','Inventaris instrumen belum tersedia.',lineage);
+                node('p','Urutan perubahan berdasarkan inventaris. Tahun penerbitan bukan tanggal berlaku; belum ada pemilihan versi hukum.',lineage);
+               }
                if(h.temporal_clause_review){
                 const t=h.temporal_clause_review;
                 if(!['TEMPORAL_ROLE_HINTS_REVIEW_REQUIRED','NO_OCR_CLAUSE_OBSERVATION'].includes(t.state)||!Array.isArray(t.items)||t.effective_date!==null||t.applicable_planning_periods!==null||t.effective_version_selected!==false||t.legal_applicability!=='NOT_ASSESSED'||t.numeric_admission!==0||t.production_admission!=='DENIED')throw Error('temporal admission');
