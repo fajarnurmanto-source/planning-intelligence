@@ -299,9 +299,14 @@ def transaction_classification(e, actual, target, security):
         return "BASELINE_MATCH_REPLACEMENT_CANDIDATE"
     return state
 
+def exact_successor_baseline(e, actual, target):
+    return (actual==target or (actual is None and e["baseline_git_blob"] is None)
+            or (actual is not None and parity.blob_id(actual)==e["baseline_git_blob"])
+            or historical_match(e,actual))
+
 def consolidated_diagnosis(scope, entries, pins, root):
     """Read-only fingerprints for the frozen scope; never return file contents."""
-    require(scope.get("consolidated_owner_candidate") is True and len(entries)==13,
+    require(scope.get("consolidated_owner_candidate") is True and len(entries)==(21 if scope.get("scope")=="M03_M04_FROZEN_HOSTED_ONLY" else 13),
             "CONSOLIDATED_SCOPE_HOLD")
     rows=[]
     for e in entries:
@@ -309,7 +314,7 @@ def consolidated_diagnosis(scope, entries, pins, root):
         try:
             actual=parity.read_safe(root,name)
             state=transaction_classification(e,actual,pins[name],scope["security_owner_expected"])
-            exact=actual==pins[name] or (actual is not None and parity.blob_id(actual)==e["baseline_git_blob"]) or historical_match(e,actual)
+            exact=exact_successor_baseline(e,actual,pins[name])
             if name in SECURITY:
                 status=state
                 ready=state=="SECURITY_TARGET_AND_RECORDED_MATCH"
@@ -335,14 +340,14 @@ def plan(scope, entries, pins, root):
     before, changes = {}, []
     observed = scope.get("owner_observation") is True
     consolidated = scope.get("consolidated_owner_candidate") is True
-    expected_count = 13 if consolidated else 27 if observed else 50
+    expected_count = (21 if scope.get("scope")=="M03_M04_FROZEN_HOSTED_ONLY" else 13) if consolidated else 27 if observed else 50
     require(len(entries) == expected_count and len(pins) == expected_count, "FROZEN_SCOPE_HOLD")
     for e in entries:
         name = e["path"]
         actual = parity.read_safe(root, name)
         state = transaction_classification(e, actual, pins[name], scope["security_owner_expected"])
         if consolidated and name not in SECURITY:
-            require(actual==pins[name] or (actual is not None and parity.blob_id(actual)==e["baseline_git_blob"]) or historical_match(e,actual), "CONSOLIDATED_EXACT_BASELINE_HOLD")
+            require(exact_successor_baseline(e,actual,pins[name]), "CONSOLIDATED_EXACT_BASELINE_HOLD")
         if observed:
             # Exactly observed raw bytes (including CRLF) or exact already
             # installed target. Normalized equality alone is not a write permit.
@@ -509,7 +514,30 @@ def self_test(repo, head, owner_successor=False, consolidated=False):
         stop=lambda:None
         before,changes=plan(scope,entries,pins,root)
         require(bool(changes),"FIXTURE_EMPTY_PLAN")
-        if consolidated:
+        if consolidated=="m03-m04":
+            require(len(entries)==21 and len(changes)==19,"M03_M04_WRITE_COUNT_HOLD")
+            require(consolidated_diagnosis(scope,entries,pins,root)["ready"]==21,"M03_M04_BASELINE_HOLD")
+            additions=[e["path"] for e in entries if e["baseline_git_blob"] is None]
+            require(len(additions)==1,"M03_M04_ADDITION_SCOPE_HOLD")
+            n=additions[0];put(root,n,b"unrecognized local addition",None)
+            try:
+                plan(scope,entries,pins,root)
+                raise AssertionError("M03_M04_ADDITION_DRIFT_ACCEPTED")
+            except ValueError as exc:
+                require(str(exc)=="CONSOLIDATED_EXACT_BASELINE_HOLD","M03_M04_WRONG_DRIFT_HOLD")
+            root.joinpath(*n.split("/")).unlink()
+            require(snapshot()==original,"M03_M04_ADDITION_RESTORE_HOLD")
+            n=next(e["path"] for e in entries if e["path"] not in SECURITY and before[e["path"]] is not None and b"\n" in before[e["path"]] and b"\r\n" not in before[e["path"]])
+            raw=before[n];crlf=raw.replace(b"\n",b"\r\n");put(root,n,crlf,raw)
+            require(consolidated_diagnosis(scope,entries,pins,root)["ready"]==20,"M03_M04_CRLF_DIAGNOSIS_HOLD")
+            try:
+                plan(scope,entries,pins,root)
+                raise AssertionError("M03_M04_RAW_DRIFT_ACCEPTED")
+            except ValueError as exc:
+                require(str(exc)=="CONSOLIDATED_EXACT_BASELINE_HOLD","M03_M04_WRONG_RAW_DRIFT_HOLD")
+            put(root,n,raw,crlf)
+            require(snapshot()==original,"M03_M04_RAW_RESTORE_HOLD")
+        elif consolidated:
             require(len(entries)==13 and len(changes)==11,"CONSOLIDATED_WRITE_COUNT_HOLD")
             diag=consolidated_diagnosis(scope,entries,pins,root)
             require(diag["ready"]==13,"CONSOLIDATED_DIAGNOSIS_BASELINE_HOLD")
@@ -608,7 +636,11 @@ def main():
     action.add_argument("--apply",action="store_true")
     action.add_argument("--rollback",action="store_true")
     parser.add_argument("--authorize",default="")
+    parser.add_argument("--m03-m04-successor",action="store_true",help="Frozen 21-path successor; exact baseline and explicit authorization required")
     args=parser.parse_args()
+    if args.m03_m04_successor:
+        require(not args.owner_successor and not args.consolidated_successor,"SUCCESSOR_MODE_HOLD")
+        args.consolidated_successor="m03-m04"
     require(not (args.owner_successor and args.consolidated_successor),"SUCCESSOR_MODE_HOLD")
     repo=Path(__file__).resolve().parent.parent
     if args.self_test:
@@ -641,7 +673,8 @@ def main():
                           "runtime_mutation":"NONE","archive_activation":"SEPARATE_EXISTING_CONFIGURATION"}))
         return
     recovery=args.recovery
-    token="PI_DOCUMENT_SUCCESSOR_SOURCE_CUTOVER" if args.owner_successor or args.consolidated_successor else "PI_DOCUMENT_SOURCE_CUTOVER"
+    token=("PI_M03_M04_SOURCE_CUTOVER" if args.m03_m04_successor else
+           "PI_DOCUMENT_SUCCESSOR_SOURCE_CUTOVER" if args.owner_successor or args.consolidated_successor else "PI_DOCUMENT_SOURCE_CUTOVER")
     require(args.authorize==token and recovery is not None
             and recovery.is_absolute() and disjoint(recovery,root) and disjoint(recovery,repo)
             and parity.checked_path(recovery.parent) is not None, "EXPLICIT_AUTHORIZATION_OR_RECOVERY_HOLD")
