@@ -221,6 +221,29 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame('DINAS LINGKUNGAN HIDUP KOTA YOGYAKARTA',$org['references']['comparison']['label']);
                 self::assertSame($coverPair['identity_review']['organization_hint_review'],$org);
                 self::assertCount(4,$c['identity_review']['missing_semantic_evidence']);
+                $hierarchy=$c['identity_review']['hierarchy_review'];
+                self::assertSame('PI_PAIR_HIERARCHY_REVIEW_V1',$hierarchy['schema']);
+                self::assertSame('SHARED_REGISTRY_REVIEW_REQUIRED',$hierarchy['state']);
+                self::assertSame('2.11.11.2.01.0004',$hierarchy['code']);
+                self::assertSame(2026,$hierarchy['target_year']);
+                self::assertSame('EXACT_LOCAL_OBSERVATION',$hierarchy['registry_state']);
+                self::assertSame(1,$hierarchy['same_year_count']);
+                self::assertSame(['2.11.11.2.01.0004'],array_column($hierarchy['official_exact_rows'],'code'));
+                self::assertSame(['2.11.11','2.11.11.2.01'],array_column($hierarchy['official_prefix_rows'],'code'));
+                foreach(array_merge($hierarchy['official_exact_rows'],$hierarchy['official_prefix_rows']) as $row){
+                    self::assertSame(1475,$row['page']);
+                    self::assertSame('EXACT_DUAL_PARSER_SELECTED_ROW',$row['state']);
+                }
+                self::assertTrue($hierarchy['registry_shared_not_independent']);
+                self::assertFalse($hierarchy['effective_version_selected']);
+                self::assertFalse($hierarchy['same_year_parent_review']['substitution_authorized']);
+                self::assertSame('NOT_VERIFIED',$hierarchy['hierarchy_membership']);
+                self::assertSame('NOT_ASSESSED',$hierarchy['legal_applicability']);
+                self::assertSame('NOT_ESTABLISHED',$hierarchy['semantic_identity']);
+                self::assertSame(0,$hierarchy['numeric_admission']);
+                self::assertSame('DENIED',$hierarchy['production_admission']);
+                self::assertSame($hierarchy,$explicit['identity_review']['hierarchy_review']);
+                echo 'PI_REAL_PAIR_HIERARCHY_REVIEW='.json_encode($hierarchy,JSON_UNESCAPED_UNICODE).PHP_EOL;
                 $definitions=$c['identity_review']['operational_definition_review'];
                 self::assertSame('SOURCE_RECEIPTS_EXIST_NO_EXACT_INDICATOR',$definitions['source']['state']);
                 self::assertGreaterThan(0,$definitions['source']['source_receipt_count']);
