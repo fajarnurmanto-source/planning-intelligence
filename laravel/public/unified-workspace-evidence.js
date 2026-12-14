@@ -379,6 +379,31 @@ document.addEventListener('DOMContentLoaded',()=>{
                node('p',label+' · '+v.target_year+' · '+states[v.state]+(v.reference?' · '+v.reference.reference.literal:'')+'. Bukan bukti versi berlaku.',detail);
               }
              }
+             if(ir.hierarchy_review){
+              const h=ir.hierarchy_review;
+              if(h.schema!=='PI_PAIR_HIERARCHY_REVIEW_V1'||h.registry_shared_not_independent!==true||h.effective_version_selected!==false||h.hierarchy_membership!=='NOT_VERIFIED'||h.legal_applicability!=='NOT_ASSESSED'||h.semantic_identity!=='NOT_ESTABLISHED'||h.numeric_admission!==0||h.production_admission!=='DENIED')throw Error('hierarchy admission');
+              const section=node('details',null,detail);node('summary','Telaah hierarki dan versi nomenklatur bersama',section);
+              if(h.state==='LOCAL_REFERENCE_UNAVAILABLE')node('p','Referensi lokal belum tersedia.',section);
+              else{
+               if(h.state!=='SHARED_REGISTRY_REVIEW_REQUIRED'||h.code!==c.source.code||h.target_year!==c.source.year||!Array.isArray(h.official_exact_rows)||!Array.isArray(h.official_prefix_rows)||!Number.isInteger(h.same_year_count)||h.same_year_count<0)throw Error('hierarchy scope');
+               const states={EXACT_LOCAL_OBSERVATION:'Observasi kode lokal pada tahun target',PARENT_PREFIX_CANDIDATE:'Kandidat awalan kode saja',PREFIX_DERIVED_REVIEW_REQUIRED:'Awalan kode perlu telaah',YEAR_SCOPE_REVIEW_REQUIRED:'Tidak ada observasi pada tahun target',VERSION_SCOPE_REVIEW_REQUIRED:'Versi ganda perlu telaah',ABSTAIN_UNMAPPED:'Kode belum dipetakan'};
+               if(!Object.hasOwn(states,h.registry_state))throw Error('hierarchy registry state');
+               node('p',states[h.registry_state]+' · '+h.same_year_count+' observasi tahun target.',section);
+               const p=h.same_year_parent_review;
+               if(!p||p.hierarchy_membership!=='NOT_VERIFIED'||p.substitution_authorized!==false||!Array.isArray(p.candidates))throw Error('hierarchy parent');
+               node('p','Kandidat induk lokal: '+p.candidates.length+' (bukan pengganti kode).',section);
+               const rows=[...h.official_exact_rows,...h.official_prefix_rows];
+               if(rows.length&&(!/^[A-F0-9]{64}$/.test(h.official_source_sha256)||typeof h.official_instrument_id!=='string'))throw Error('hierarchy pin');
+               for(const [kind,items] of [['Kode tepat',h.official_exact_rows],['Awalan induk',h.official_prefix_rows]]){
+                for(const row of items){
+                 if(row.state!=='EXACT_DUAL_PARSER_SELECTED_ROW'||!Number.isInteger(row.page)||!Array.isArray(row.cells)||!row.cells.length||(kind==='Kode tepat'?row.code!==h.code:!h.code.startsWith(row.code+'.')))throw Error('hierarchy row');
+                 node('p',kind+' · '+row.code+' · '+row.cells[row.cells.length-1].literal+' · halaman '+row.page,section);
+                }
+               }
+               if(rows.length)node('p',h.official_instrument_id+' · SHA-256 '+h.official_source_sha256,section);
+              }
+              node('p','Registri bersama bukan dua bukti independen. Versi berlaku, keanggotaan hierarki dan identitas belum disahkan.',section);
+             }
              if(ir.operational_definition_review){
               const states={EXACT_LITERAL_DEFINITION_REFERENCE_REVIEW_REQUIRED:'Definisi dengan label indikator yang sama ditemukan',AMBIGUOUS_LITERAL_DEFINITION_REFERENCES:'Beberapa definisi cocok; tidak dipilih otomatis',SOURCE_RECEIPTS_EXIST_NO_EXACT_INDICATOR:'Dokumen memiliki definisi indikator lain, bukan indikator ini',NO_SOURCE_PINNED_DEFINITION_RECEIPT:'Belum ada referensi definisi untuk dokumen ini',LOCAL_REFERENCE_UNAVAILABLE:'Referensi lokal belum tersedia'};
               for(const [side,label] of [['source','Sumber'],['comparison','Pembanding']]){
