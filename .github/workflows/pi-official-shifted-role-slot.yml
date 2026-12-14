@@ -1,0 +1,36 @@
+name: PI actual shifted role slot qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-official-shifted-role-slot.yml'
+      - 'scripts/pi-official-shifted-role-slot-review.py'
+      - 'laravel/app/Services/Pi/Development/NativeGridCandidateContract.php'
+      - 'laravel/tests/Unit/NativeGridCandidateContractTest.php'
+permissions:
+  contents: read
+concurrency:
+  group: pi-official-shifted-role-slot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shifted-role:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, mbstring, zip, pdo_sqlite, sqlite3
+          coverage: none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pymupdf==1.26.7 pdfplumber==0.11.8
+      - working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - working-directory: laravel
+        run: vendor/bin/phpunit --filter NativeGridCandidateContractTest
+      - run: python scripts/pi-official-shifted-role-slot-review.py "$RUNNER_TEMP"
