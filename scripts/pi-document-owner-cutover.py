@@ -527,6 +527,20 @@ def self_test(repo, head, owner_successor=False, consolidated=False):
                 require(str(exc)=="CONSOLIDATED_EXACT_BASELINE_HOLD","M03_M04_WRONG_DRIFT_HOLD")
             root.joinpath(*n.split("/")).unlink()
             require(snapshot()==original,"M03_M04_ADDITION_RESTORE_HOLD")
+            observed=[e for e in entries if e.get("historical_predecessor")]
+            require(len(observed)==3,"M03_M04_OBSERVED_SCOPE_HOLD")
+            for e in observed:
+                n=e["path"];raw=before[n]
+                require(historical_match(e,raw),"M03_M04_OBSERVED_FIXTURE_HOLD")
+                altered=raw+b"\r\n"
+                put(root,n,altered,raw)
+                try:
+                    plan(scope,entries,pins,root)
+                    raise AssertionError("M03_M04_OBSERVED_DRIFT_ACCEPTED")
+                except ValueError as exc:
+                    require(str(exc)=="CONSOLIDATED_EXACT_BASELINE_HOLD","M03_M04_OBSERVED_WRONG_HOLD")
+                put(root,n,raw,altered)
+            require(snapshot()==original,"M03_M04_OBSERVED_RESTORE_HOLD")
             n=next(e["path"] for e in entries if e["path"] not in SECURITY and before[e["path"]] is not None and b"\n" in before[e["path"]] and b"\r\n" not in before[e["path"]])
             raw=before[n];crlf=raw.replace(b"\n",b"\r\n");put(root,n,crlf,raw)
             require(consolidated_diagnosis(scope,entries,pins,root)["ready"]==20,"M03_M04_CRLF_DIAGNOSIS_HOLD")
