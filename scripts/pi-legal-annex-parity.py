@@ -104,6 +104,37 @@ def selected_column_edge_review(page,reference,xs):
         "native_shape_counts":native_shapes,
         "header_binding":"NOT_ESTABLISHED"}
     
+def filled_rule_grid_review(page,reference):
+    """Test the shared native worker rule supplement against independent table
+    detection. Keep default reconstruction unchanged, no semantic promotion."""
+    from importlib import util
+    spec=util.spec_from_file_location("native_grid",Path(__file__).resolve().parents[1]/"laravel/scripts/pi-pdf-native-grid-candidate.py")
+    mod=util.module_from_spec(spec);spec.loader.exec_module(mod)
+    lines=mod.filled_rule_segments(page)
+    out={"state":"NO_EXACT_SELECTED_FILLED_RULE_TABLE","filled_rule_segments":len(lines),"tables":[],"numeric_admission":0,"production_admission":"DENIED"}
+    if not lines:return out
+    try:
+        tables=page.find_tables(add_lines=lines).tables[:12]
+        refs=reference.find_tables()[:12]
+        for t in tables:
+            matching=[r for r in refs if max(abs(a-b) for a,b in zip(t.bbox,r.bbox))<=2]
+            if len(matching)!=1:continue
+            rt=matching[0];a=t.extract();b=rt.extract()
+            if not a or len(a)!=len(b) or len(a)>200 or any(len(x)!=len(y) for x,y in zip(a,b)):continue
+            exact=0;physical=0;differences=0
+            for i,row in enumerate(a):
+                for j,v in enumerate(row):
+                    nb=t.rows[i].cells[j];rb=rt.rows[i].cells[j]
+                    if nb is None and rb is None:continue
+                    physical+=1
+                    if nb is None or rb is None or max(abs(x-y) for x,y in zip(nb,rb))>2 or norm(v)!=norm(b[i][j]):
+                        differences+=1;continue
+                    exact+=1
+            out["tables"].append({"bbox":list(rt.bbox),"rows":len(b),"exact_physical_cells":exact,"physical_cells":physical,"differences":differences})
+        if any(t["physical_cells"]>0 and t["differences"]==0 for t in out["tables"]):out["state"]="EXACT_SELECTED_FILLED_RULE_TABLE_MATCH"
+    except (ValueError,RuntimeError,IndexError) as e:out["reason"]=str(e)[:160]
+    return out
+
 def selected_legal_target_geometry(doc,ref):
     """Explicit physical column continuation and adjacent split-code scope.
     Selected evidence only; identical axes are not semantic or legal identity."""
@@ -136,7 +167,7 @@ def selected_legal_target_geometry(doc,ref):
                     matches.append({"row":i+1,"column":j+1,"literal":literal,"bbox":list(box)})
                 if matches:tables.append((rt,nt,rs,native,matches))
             if len(tables)!=1:
-                out["pages"].append({"page":n,"state":"TABLE_SCOPE_HOLD","candidates":len(tables),"independent_axis_review":selected_column_edge_review(p,rp,target_x)});continue
+                out["pages"].append({"page":n,"state":"TABLE_SCOPE_HOLD","candidates":len(tables),"independent_axis_review":selected_column_edge_review(p,rp,target_x),"filled_rule_grid_review":filled_rule_grid_review(p,rp)});continue
             rt,nt,rs,native,matches=tables[0]
             cols=sorted({x["column"] for x in matches})
             out["pages"].append({"page":n,"state":"EXACT_SELECTED_COLUMN_CELLS","columns":cols,"exact_cells":len(matches),"table_bbox":list(rt.bbox)})
