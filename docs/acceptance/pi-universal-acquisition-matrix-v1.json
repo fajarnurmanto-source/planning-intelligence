@@ -2040,12 +2040,12 @@
       "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
       "REPRESENTATIVE_SELECTED_PASS": 24
     },
-    "owner_native_grid": "PASS_CANDIDATE_ONLY",
-    "owner_post_deployment_receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
+    "owner_native_grid": "PASS_CANDIDATE_ONLY_LATEST_DEPLOYED",
+    "owner_post_deployment_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
     "policy": "Existing positive receipts reused only in exact scoped capability; no exhaustive corpus and no promotion based on synthetic controls; gap means evidence not located, not proof of absent code.",
     "numeric_admission": 0,
     "production_admission": "DENIED",
-    "milestone": "PARTIAL",
+    "milestone": "CLOSED_REPRESENTATIVE_CAPABILITY",
     "alignment_regression": {
       "run": 49108006764,
       "source": "6afbcbcfd9f98dd543ef758291f31caecca45bc7",
@@ -2185,7 +2185,26 @@
       "remaining_original_positive_gaps": [],
       "formal_scenario_closure": 0,
       "numeric_admission": 0,
-      "production_admission": "DENIED"
+      "production_admission": "DENIED",
+      "milestone_closure": "CLOSED_REPRESENTATIVE_CAPABILITY_ONLY",
+      "scope_boundary": "All 25 representative positive capabilities reconciled; individual exhaustive scenario full_acceptance remains OPEN; unsupported scope and negative controls unchanged."
     }
+  },
+  "m04_current_scope_reconciliation": {
+    "date": "2026-12-14",
+    "milestone": "CLOSED_REPRESENTATIVE_CAPABILITY",
+    "owner_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+    "hosted_actual_pair": 49236372174,
+    "owner_actual_pair": {
+      "source": 45,
+      "comparison": 27,
+      "unit": "Kelompok",
+      "year": 2026,
+      "scope": "LITERAL_REVIEW_ONLY"
+    },
+    "individual_full_acceptance": "OPEN",
+    "semantic_identity": "NOT_ESTABLISHED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }
