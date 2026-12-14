@@ -221,6 +221,26 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame('DINAS LINGKUNGAN HIDUP KOTA YOGYAKARTA',$org['references']['comparison']['label']);
                 self::assertSame($coverPair['identity_review']['organization_hint_review'],$org);
                 self::assertCount(4,$c['identity_review']['missing_semantic_evidence']);
+                $taxonomy=new \App\Services\Pi\Taxonomy\AffairFirstNomenclature(resource_path('pi/affairs-nomenclature-seed-r87.json'));
+                $temporal=$taxonomy->reviewPlanningPeriod('2.11.11.2.01.0004',2026)['official_version_discovery']['temporal_clause_review'];
+                $roleYears=[];
+                foreach($temporal['items'] as $item){
+                    foreach($item['role_year_hints'] as $hint){
+                        self::assertSame('ADJACENT_OCR_LITERAL_HINT_ONLY',$hint['state']);
+                        self::assertSame($hint['year']===2026,$hint['requested_year_match']);
+                        $roleYears[$hint['role']][$hint['year']]=true;
+                    }
+                }
+                self::assertSame([2024],array_keys($roleYears['BUDGET_PREPARATION_YEAR']));
+                self::assertSame([2024,2023],array_keys($roleYears['REPORTING_BUDGET_YEAR']));
+                self::assertSame([2025],array_keys($roleYears['REPORT_PRESENTATION_YEAR']));
+                self::assertSame([2026],array_keys($roleYears['UNSCOPED_COMMENCEMENT_YEAR']));
+                self::assertNull($temporal['effective_date']);
+                self::assertNull($temporal['applicable_planning_periods']);
+                self::assertFalse($temporal['effective_version_selected']);
+                self::assertSame('NOT_ASSESSED',$temporal['legal_applicability']);
+                self::assertSame(0,$temporal['numeric_admission']);
+                echo 'PI_TEMPORAL_ROLE_YEAR_HINTS='.json_encode($roleYears).PHP_EOL;
                 $hierarchy=$c['identity_review']['hierarchy_review'];
                 self::assertSame('PI_PAIR_HIERARCHY_REVIEW_V1',$hierarchy['schema']);
                 self::assertSame('SHARED_REGISTRY_REVIEW_REQUIRED',$hierarchy['state']);
