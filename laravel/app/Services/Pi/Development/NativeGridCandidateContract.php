@@ -123,6 +123,37 @@ final class NativeGridCandidateContract
         foreach($candidate['tables'] as $table)self::require(self::contains($observed,self::rect($table['bbox']??null)));
     }
 
+    /** Supplemental candidates only, using validated native word geometry.
+     * No independent parser claim, no merged cells, boundary words, or
+     * horizontal-only joins. Original words and archive remain unchanged. */
+    public static function reviewSplitCells(array $table,int $page,int $index):array
+    {
+        self::validate($table,$page,$index);
+        $out=['state'=>'NATIVE_SELECTED_SPLIT_CELL_REVIEW','table_locator'=>$table['locator'],
+            'candidates'=>[],'truncated'=>false,'independent_parser_match'=>'NOT_ASSESSED',
+            'row_binding'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $engine=new MultilineFiscalTableReconstructor;
+        foreach($table['cells'] as $cell){
+            if($cell['rs']!==1||$cell['cs']!==1||count($cell['words'])!==2)continue;
+            [$a,$b]=$cell['words'];
+            if(!$a['fully_contained']||!$b['fully_contained']||$a['block']!==$b['block']||$a['line']===$b['line'])continue;
+            // Distinct, vertically ordered lines with overlapping horizontal
+            // extents; no join across columns or disjoint text runs.
+            $ab=$a['bbox'];$bb=$b['bbox'];
+            if($ab[3]>$bb[1]+0.25||$bb[1]-$ab[3]>12
+                ||min($ab[2],$bb[2])<=max($ab[0],$bb[0]))continue;
+            if(strlen($a['text'])>100||strlen($b['text'])>8||preg_match('/\s/u',$a['text'].$b['text']))continue;
+            $raw=$a['text']."\n".$b['text'];
+            $check=$engine->reviewSplitCellLiteral($raw);
+            if($check['state']!=='SPLIT_CELL_LITERAL_REVIEW_REQUIRED')continue;
+            if(count($out['candidates'])>=128){$out['truncated']=true;break;}
+            $out['candidates'][]=['row'=>$cell['r']+1,'column'=>$cell['c']+1,'bbox'=>$cell['bbox'],
+                'source_word_indices'=>[$a['source_word_index'],$b['source_word_index']],
+                'raw_literal'=>$raw,'geometry_basis'=>'NATIVE_SINGLE_SLOT_TWO_VERTICAL_WORDS_ONLY']+$check;
+        }
+        return $out;
+    }
+
     public static function validate(array $table,int $page,int $index):array
     {
         $rows=$table['rows']??null;$cols=$table['columns']??null;
