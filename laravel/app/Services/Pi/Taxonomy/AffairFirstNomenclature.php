@@ -257,6 +257,7 @@ final class AffairFirstNomenclature
                 'observed_pdf_count'=>count(array_filter($versions,static fn($v)=>$v['source_pdf_pin']!==null||isset($v['source_acquisition']))),
                 'native_heading_candidate_count'=>count(array_filter($versions,static fn($v)=>($v['source_acquisition']['state']??null)==='PDF_BYTES_OBSERVED_COVER_MATCH')),
                 'effective_version_selected'=>false,
+                'version_lineage_review'=>$this->versionLineageReview($versions,$year),
                 'temporal_clause_review'=>$this->temporalClauseHints($versions,$year)],
             'selected_official_hierarchy_review'=>$this->officialHierarchyReview($data,$code),
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
@@ -279,6 +280,7 @@ final class AffairFirstNomenclature
             'official_exact_rows'=>$exact,'official_prefix_rows'=>$parents,
             'official_source_sha256'=>$official['source_sha256']??null,
             'official_instrument_id'=>$official['instrument_id']??null,
+            'version_lineage_review'=>$r['official_version_discovery']['version_lineage_review'],
             'temporal_clause_review'=>$r['official_version_discovery']['temporal_clause_review'],
             'registry_shared_not_independent'=>true,
             'effective_version_selected'=>false,'hierarchy_membership'=>'NOT_VERIFIED',
@@ -975,6 +977,25 @@ final class AffairFirstNomenclature
                 ||($c['basis']??null)!=='OCR_NOT_VISUALLY_CERTIFIED'||($c['state']??null)!=='LITERAL_REVIEW_REQUIRED')
                 throw new RuntimeException('NOMENCLATURE_OCR_CLAUSE_HOLD');
         }
+    }
+
+    /** Inventory lineage is not a determination of effective law. */
+    private function versionLineageReview(array $versions,int $year):array
+    {
+        $items=[];
+        foreach($versions as $v){
+            $p=$v['source_pdf_pin'];$a=$v['source_acquisition']??null;$o=$v['ocr_clause_observation']??null;
+            $items[]=['instrument_id'=>$v['id'],'number'=>$v['number'],'document_year'=>$v['document_year'],
+                'kind'=>$v['kind'],'amends'=>$v['amends'],'amendment_ordinal'=>$v['amendment_ordinal'],
+                'document_year_relation'=>$v['document_year']<$year?'EARLIER_DOCUMENT_YEAR':($v['document_year']===$year?'SAME_DOCUMENT_YEAR':'LATER_DOCUMENT_YEAR'),
+                'evidence_state'=>$p!==null?'SELECTED_PAGE_PIN':($o!==null?'OCR_CLAUSE_CANDIDATE':($a['state']??'METADATA_ONLY')),
+                'source_sha256'=>$p['sha256']??$o['source_sha256']??$a['source_sha256']??null,
+                'effective_date'=>null,'applicable_planning_periods'=>null,'legal_version_selection'=>'NOT_PERFORMED'];
+        }
+        return ['schema'=>'PI_VERSION_LINEAGE_REVIEW_V1','target_year'=>$year,
+            'state'=>$items?'INVENTORY_LINEAGE_REVIEW_REQUIRED':'NO_VERSION_INVENTORY',
+            'items'=>$items,'effective_version_selected'=>false,'legal_applicability'=>'NOT_ASSESSED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
     /** Candidate temporal roles are hints, never legal applicability. */
