@@ -274,6 +274,31 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame($c['source']['source_sha256'],$pins['RENSTRA']);
                 self::assertSame($c['comparison']['source_sha256'],$pins['RENJA']);
                 self::assertCount(1,$api['same_year_artifact_review']['comparisons']);
+                $graph=$api['relationship_review'];
+                self::assertSame('PI_SCOPED_RELATIONSHIP_REVIEW_V1',$graph['schema']);
+                self::assertSame(2,$graph['source_count']);
+                self::assertCount(3,$graph['nodes']);
+                self::assertCount(2,$graph['edges']);
+                self::assertSame('LITERAL_RELATIONSHIPS_REVIEW_REQUIRED',$graph['state']);
+                $edges=array_column($graph['edges'],null,'kind');
+                self::assertFalse($edges['SAME_YEAR_DISTINCT_SOURCE_LITERAL_REVIEW']['same_target_literal']);
+                self::assertTrue($edges['SAME_SOURCE_MULTI_PERIOD_LITERAL_REVIEW']['same_target_literal']);
+                foreach($graph['edges'] as $edge){
+                    self::assertContains($edge['from'],array_column($graph['nodes'],'node_id'));
+                    self::assertContains($edge['to'],array_column($graph['nodes'],'node_id'));
+                    self::assertSame('NOT_ESTABLISHED',$edge['semantic_identity']);
+                    self::assertSame('BLOCKED',$edge['numeric_comparison']);
+                }
+                self::assertFalse($graph['continuity_asserted']);
+                self::assertSame(0,$graph['numeric_admission']);
+                self::assertSame('DENIED',$graph['production_admission']);
+                $single=$taxonomy->reviewTimelineRelationships($api['periods'],[$pins['RENJA']]);
+                self::assertCount(1,$single['nodes']);
+                self::assertSame([],$single['edges']);
+                self::assertSame('ABSTAIN_NO_SCOPED_RELATIONSHIPS',$single['state']);
+                $absent=$taxonomy->reviewTimelineRelationships($api['periods'],[str_repeat('F',64)]);
+                self::assertSame([],$absent['nodes']);
+                self::assertSame([],$absent['edges']);
                 self::assertSame(0,$api['numeric_admission']);
                 self::assertSame('DENIED',$api['production_admission']);
                 $past=$this->getJson($url.'&timeline_years%5B%5D=2026&timeline_as_of=2026-12-05')->assertOk()->json('planning_timeline');
