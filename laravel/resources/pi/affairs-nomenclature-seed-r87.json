@@ -3069,6 +3069,59 @@
           "numeric_admission": 0,
           "production_admission": "DENIED"
         }
+      },
+      "stated_artifact_relation_evidence": {
+        "schema": "PI_STATED_PLANNING_ARTIFACT_RELATION_RECEIPT_V1",
+        "run_id": 49194961494,
+        "job_id": 151338619642,
+        "qualification_commit": "ca8d5ef3d1e99170ea90588445d406a1327c6620",
+        "observed_on": "2026-12-14",
+        "source": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+        "source_sha256_expected": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "state": "PINNED_RELATION_AND_VERSION_REVIEW",
+        "artifact_identity": "NOT_ESTABLISHED",
+        "legal_adoption": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "references": [
+          {
+            "kind": "UNFILLED_PREFACE_DATE",
+            "page": 3,
+            "literal_sha256": "1BA33C93985AAB7FB9E06ECD26D9D53073A9D77AFADB1C4F7ABBA4DE9F01CB0C",
+            "native_text_sha256": "B666415700CFEBE0621829237E65E57408F8C8E684F5CCB447659988858B3CFD",
+            "independent_text_sha256": "48343DF67881544534C7C3959BB5813D6AB6F56DC4B2FA91F82F54745FEFCB83",
+            "state": "DUAL_PARSER_LITERAL_OBSERVED"
+          },
+          {
+            "kind": "RENSTRA_REFERENCE",
+            "page": 81,
+            "literal_sha256": "3DFA8AECEA4C05AF8C94E2C64D0C12F00829A60A4C0B2990BB5EAE30AC400C64",
+            "native_text_sha256": "074F240E574D43C282FC0C96949FB72D7C840FBD33183389328911DAC732DD92",
+            "independent_text_sha256": "56D4ACCBD35A4BB18F16AA88D63B79D614E4D3A3BE681B89DA818C93561E0487",
+            "state": "DUAL_PARSER_LITERAL_OBSERVED"
+          },
+          {
+            "kind": "RKPD_REFERENCE",
+            "page": 81,
+            "literal_sha256": "913215BA2D21C01CB2FEEB341F1F1D02A259E4FE1DA603FF77B2D900B6A6592E",
+            "native_text_sha256": "074F240E574D43C282FC0C96949FB72D7C840FBD33183389328911DAC732DD92",
+            "independent_text_sha256": "56D4ACCBD35A4BB18F16AA88D63B79D614E4D3A3BE681B89DA818C93561E0487",
+            "state": "DUAL_PARSER_LITERAL_OBSERVED"
+          },
+          {
+            "kind": "YEAR_REFERENCE_REVIEW",
+            "page": 81,
+            "literal_sha256": "CFF8EEF61A85E919D955B01D284FB0FB7A0C615A6D9DBAEC6006024A49471893",
+            "native_text_sha256": "074F240E574D43C282FC0C96949FB72D7C840FBD33183389328911DAC732DD92",
+            "independent_text_sha256": "56D4ACCBD35A4BB18F16AA88D63B79D614E4D3A3BE681B89DA818C93561E0487",
+            "state": "DUAL_PARSER_LITERAL_OBSERVED"
+          }
+        ],
+        "stated_artifact_relation": "RENSTRA_AND_RKPD_REFERENCES_OBSERVED",
+        "version_warning": "UNFILLED_DOCUMENT_FIELDS_OBSERVED",
+        "target_year_warning": "PRIOR_YEAR_REFERENCE_OBSERVED",
+        "referenced_artifact_bytes_identity": "NOT_ESTABLISHED"
       }
     }
   ],
