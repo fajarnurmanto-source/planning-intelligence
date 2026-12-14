@@ -52,6 +52,40 @@ jobs:
             ${{ runner.temp }}/successor-export.json
             ${{ runner.temp }}/pi-document-successor-candidate.zip
           retention-days: 14
+  m03-m04-package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rehearse actual successor of accepted owner source (disposable only)
+        run: |
+          set -eu
+          python scripts/pi-document-package-parity-readonly.py --self-test
+          python scripts/pi-document-package-parity-readonly.py --expected-head "$(git rev-parse HEAD)" --m03-m04-hosted --hosted-rehearsal > "$RUNNER_TEMP/m03-m04-rehearsal.json"
+          cat "$RUNNER_TEMP/m03-m04-rehearsal.json"
+          python scripts/pi-document-package-parity-readonly.py --expected-head "$(git rev-parse HEAD)" --m03-m04-hosted --export-package "$RUNNER_TEMP/pi-m03-m04-successor.zip" > "$RUNNER_TEMP/m03-m04-export.json"
+          cat "$RUNNER_TEMP/m03-m04-export.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pi-m03-m04-successor-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/m03-m04-rehearsal.json
+            ${{ runner.temp }}/m03-m04-export.json
+            ${{ runner.temp }}/pi-m03-m04-successor.zip
+          retention-days: 14
   held-grid:
     runs-on: ubuntu-latest
     timeout-minutes: 10
