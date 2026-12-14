@@ -3,6 +3,7 @@ import hashlib,json,pathlib,re,subprocess,sys
 import fitz,pdfplumber
 from pdfminer.pdfparser import PDFSyntaxError
 from pdfminer.pdfexceptions import PDFException
+from pdfplumber.utils.exceptions import PdfminerException
 root=pathlib.Path(sys.argv[1])
 def norm(v):return ' '.join((v or '').split())
 def php(code,*args):
@@ -104,6 +105,10 @@ sources=[
  ('BANTUL-CALK-2024','https://ppid.bantulkab.go.id/wp-content/uploads/2025/06/CaLK-2024-audit.pdf'),
  ('ACEH-TANBUN-LK-2024','https://distanbun.acehprov.go.id/media/2025.06/2025_-_laporan_keuangan_audited_2024_tanbun1.pdf'),
  ('EKON-LK-2024','https://ppid.ekon.go.id/source/informasi/LK%20Audited%20EKON%202024_68abf6e923ace1756100329.pdf')]
+pins={
+ 'DIY-DLHK-RENJA-2023':'863F66C6A2F72A8B72063768F4CB53BC81B8FE820B3074254EF249516AA5517B',
+ 'KALTARA-DISHUB-RENSTRA':'53D91A2965AA1500510E4D3369A8D0F661833518D3E49ABCBF5552CA6C70B11F'}
+selected_results={}
 for id,url in sources:
     p=root/(id+'.pdf');out={'source_id':id,'source_url':url,'numeric_admission':0,'production_admission':'DENIED'}
     try:
@@ -111,6 +116,7 @@ for id,url in sources:
         if q.returncode:raise ValueError('ACQUISITION_HOLD')
         pin=hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()
         out['source_sha256']=pin
+        if id in pins and pin!=pins[id]:raise ValueError('PINNED_OFFICIAL_SOURCE_DRIFT_HOLD')
         with fitz.open(p) as d:
             out['physical_pages']=len(d)
             if len(d)>1600:raise ValueError('DOCUMENT_PAGE_LIMIT')
@@ -120,8 +126,16 @@ for id,url in sources:
             else:out['result']=split_amount_feature_first(p,pin,d)
         if hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()!=pin:raise ValueError('SOURCE_DRIFT_HOLD')
         out['state']='EXACT_SELECTED_SPLIT_CELL_MATCH' if out.get('selected_wrap',{}).get('matches') or out.get('result',{}).get('exact_physical_candidates') else 'NO_SELECTED_POSITIVE'
-    except (OSError,ValueError,RuntimeError,IndexError,PDFException,PDFSyntaxError,subprocess.TimeoutExpired) as e:out.update(state='HOLD',reason=('INDEPENDENT_PDF_PARSER_HOLD:' if isinstance(e,(PDFException,PDFSyntaxError)) else '')+str(e)[:160])
+    except (OSError,ValueError,RuntimeError,IndexError,PDFException,PDFSyntaxError,PdfminerException,subprocess.TimeoutExpired) as e:out.update(state='HOLD',reason=('INDEPENDENT_PDF_PARSER_HOLD:' if isinstance(e,(PDFException,PDFSyntaxError,PdfminerException)) else '')+str(e)[:160])
     finally:
         p.unlink(missing_ok=True)
         print('PI_OFFICIAL_SPLIT_AMOUNT='+json.dumps(out),flush=True)
+    if id in selected:selected_results[id]=out
     if id not in selected and out.get('state')=='EXACT_SELECTED_SPLIT_CELL_MATCH':break
+
+# A successful job requires the two pinned positive controls, not just absence of crashes.
+for id,(page,expected) in selected.items():
+    review=selected_results.get(id,{}).get('selected_wrap',{})
+    if len(review.get('matches',[]))!=len(expected) or review.get('holds'):
+        raise SystemExit('PINNED_OFFICIAL_SPLIT_CELL_ACCEPTANCE_HOLD:'+id)
+print('PI_PINNED_OFFICIAL_SPLIT_CELL_ACCEPTANCE=12/12_PASS',flush=True)
