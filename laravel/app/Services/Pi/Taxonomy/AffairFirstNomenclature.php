@@ -957,10 +957,10 @@ final class AffairFirstNomenclature
                 // year in a multi-role OCR window to every role in that window.
                 $roleYears=[];
                 foreach([
-                    'BUDGET_PREPARATION_YEAR'=> '/(?:penganggaran daerah|penyusunan dokumen penganggaran daerah)\\s+tahun anggaran\\s+((?:19|20)\\d{2})\b/u',
-                    'REPORTING_BUDGET_YEAR'=> '/laporan keuangan(?: pemerintah daerah)?\\s+tahun anggaran\\s+((?:19|20)\\d{2})\b/u',
-                    'REPORT_PRESENTATION_YEAR'=> '/disajikan pada tahun anggaran\\s+((?:19|20)\\d{2})\b/u',
-                    'UNSCOPED_COMMENCEMENT_YEAR'=> '/diberlakukan mulai dari tahun\\s+((?:19|20)\\d{2})\b/u',
+                    'BUDGET_PREPARATION_YEAR'=> '/(?:penganggaran daerah|penyusunan dokumen penganggaran daerah)\s+tahun anggaran\s+((?:19|20)\d{2})\b/u',
+                    'REPORTING_BUDGET_YEAR'=> '/laporan keuangan(?: pemerintah daerah)?\s+tahun anggaran\s+((?:19|20)\d{2})\b/u',
+                    'REPORT_PRESENTATION_YEAR'=> '/disajikan pada tahun anggaran\s+((?:19|20)\d{2})\b/u',
+                    'UNSCOPED_COMMENCEMENT_YEAR'=> '/diberlakukan mulai dari tahun\s+((?:19|20)\d{2})\b/u',
                 ] as $role=>$pattern){
                     preg_match_all($pattern,$literal,$found);
                     foreach(array_unique($found[1]) as $y)$roleYears[]=['role'=>$role,'year'=>(int)$y,
