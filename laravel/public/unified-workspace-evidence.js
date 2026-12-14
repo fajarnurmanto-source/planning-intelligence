@@ -305,6 +305,22 @@ document.addEventListener('DOMContentLoaded',()=>{
               node('p','Rujukan header '+h.header_locator+' → '+h.target_locator+'; halaman teramati '+h.observed_pages.join(', ')+'. Rujukan tidak menyalin header sebagai fakta.',detail);
              }
             }
+            if(c.narrative_review){
+             const n=c.narrative_review;
+             if(n.artifact_relation!=='NOT_VERIFIED'||n.numeric_admission!==0||n.production_admission!=='DENIED')throw Error('narrative guard');
+             const detail=node('details',null,result);node('summary','Rujukan hubungan dokumen perencanaan',detail);
+             for(const [side,id,label] of [['source',archive,'Sumber'],['comparison',selectedArchive,'Pembanding']]){
+              const v=n[side];
+              if(v?.schema!=='PI_PLANNING_NARRATIVE_REVIEW_V1'||v.artifact_identity!=='NOT_ESTABLISHED'||v.legal_adoption!=='NOT_ASSESSED'||!Array.isArray(v.references)||v.references.length>32)throw Error('narrative review');
+              node('p',label+' · '+(v.complete_document_scope?'dokumen lengkap':'cakupan arsip terpilih')+(v.truncated?' · hasil dibatasi':''),detail);
+              if(!v.references.length)node('p','Tidak ditemukan rujukan dalam cakupan pencarian; bukan bukti ketiadaan hubungan.',detail);
+              for(const ref of v.references){
+               if(!['RENSTRA_REFERENCE','RKPD_REFERENCE'].includes(ref.kind)||!Number.isInteger(ref.page)||ref.page<1||ref.page>10000||typeof ref.literal!=='string')throw Error('narrative reference');
+               const p=node('p',ref.literal+' ',detail);const link=node('a','Halaman '+ref.page,p);link.href='/api/document-evidence/'+id+'/original#page='+ref.page;link.target='_blank';link.rel='noopener';
+              }
+             }
+             node('p','Rujukan literal bukan bukti identitas artefak, versi berlaku, atau definisi pengukuran yang sama.',detail);
+            }
             if(c.cover_review){
              const detail=node('details',null,result);node('summary','Telaah petunjuk identitas halaman awal',detail);
              for(const [id,hint,label] of [[archive,c.cover_review.source,'Sumber'],[selectedArchive,c.cover_review.comparison,'Pembanding']]){
