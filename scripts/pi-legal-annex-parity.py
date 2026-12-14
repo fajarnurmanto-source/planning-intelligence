@@ -46,6 +46,40 @@ def selected_indicator_rows(page,reference):
                 results.append({"row":i+1,"indicator_column":j+1,"indicator":label,"exact_observed_cells":cells,"code_year_binding":"NOT_ESTABLISHED","numeric_admission":0})
     return results
 
+def selected_column_edge_review(page,reference,xs):
+    """Compare physical vertical strokes independently of reconstructed rows.
+    Require actual drawn segments on both sides and overlapping vertical extent.
+    This is a column geometry supplement, not an inferred header assignment."""
+    def merge(intervals):
+        out=[]
+        for lo,hi in sorted(intervals):
+            if hi-lo<1:continue
+            if out and lo<=out[-1][1]+1:out[-1][1]=max(out[-1][1],hi)
+            else:out.append([lo,hi])
+        return out
+    native={x:[] for x in xs};independent={x:[] for x in xs}
+    def add(dst,x0,y0,x1,y1):
+        if abs(x0-x1)>0.75:return
+        for x in xs:
+            if abs((x0+x1)/2-x)<=1:dst[x].append((min(y0,y1),max(y0,y1)))
+    for d in page.get_drawings():
+        if d.get("type") not in ("s","fs"):continue
+        for item in d["items"]:
+            if item[0]=="l":
+                a,b=item[1:3];add(native,a.x,a.y,b.x,b.y)
+            elif item[0]=="re":
+                r=item[1];add(native,r.x0,r.y0,r.x0,r.y1);add(native,r.x1,r.y0,r.x1,r.y1)
+    for e in reference.edges:
+        if e.get("orientation")=="v":add(independent,e["x0"],e["top"],e["x1"],e["bottom"])
+    def overlap(a,b):
+        return merge([(max(x[0],y[0]),min(x[1],y[1])) for x in a for y in b if min(x[1],y[1])>max(x[0],y[0])])
+    sides=[overlap(merge(native[x]),merge(independent[x])) for x in xs]
+    common=overlap(*sides);height=sum(b-a for a,b in common)
+    return {"state":"DUAL_PARSER_SELECTED_AXIS_STROKE_CANDIDATE" if height>=100 else "AXIS_STROKE_HOLD",
+        "x_positions":list(xs),"common_y_intervals":common,"common_vertical_extent":round(height,3),
+        "native_intervals":[merge(native[x]) for x in xs],"independent_intervals":[merge(independent[x]) for x in xs],
+        "header_binding":"NOT_ESTABLISHED"}
+    
 def selected_legal_target_geometry(doc,ref):
     """Explicit physical column continuation and adjacent split-code scope.
     Selected evidence only; identical axes are not semantic or legal identity."""
@@ -78,7 +112,7 @@ def selected_legal_target_geometry(doc,ref):
                     matches.append({"row":i+1,"column":j+1,"literal":literal,"bbox":list(box)})
                 if matches:tables.append((rt,nt,rs,native,matches))
             if len(tables)!=1:
-                out["pages"].append({"page":n,"state":"TABLE_SCOPE_HOLD","candidates":len(tables)});continue
+                out["pages"].append({"page":n,"state":"TABLE_SCOPE_HOLD","candidates":len(tables),"independent_axis_review":selected_column_edge_review(p,rp,target_x)});continue
             rt,nt,rs,native,matches=tables[0]
             cols=sorted({x["column"] for x in matches})
             out["pages"].append({"page":n,"state":"EXACT_SELECTED_COLUMN_CELLS","columns":cols,"exact_cells":len(matches),"table_bbox":list(rt.bbox)})
