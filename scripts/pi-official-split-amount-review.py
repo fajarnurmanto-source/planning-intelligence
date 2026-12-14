@@ -1,0 +1,77 @@
+"""Feature-first distinct official financial originals; exact selected physical cell parity only."""
+import hashlib,json,pathlib,re,subprocess,sys
+import fitz,pdfplumber
+root=pathlib.Path(sys.argv[1])
+def norm(v):return ' '.join((v or '').split())
+def php(code,*args):
+    p=subprocess.run(['php','-d','memory_limit=256M','-r','require "laravel/vendor/autoload.php"; '+code,'--',*map(str,args)],capture_output=True,timeout=60)
+    if p.returncode or len(p.stdout)>24000000:raise ValueError('PHP_SERVICE_HOLD')
+    return json.loads(p.stdout)
+def split_amount_feature_first(path,pin,doc):
+    """Screen the pinned original for a visible split shape before table extraction.
+    Never join based on proximity alone. Dual-parser same-cell literal evidence is mandatory."""
+    first=re.compile(r"-?\d{1,3}(?:\.\d{3})*,\Z")
+    second=re.compile(r"\d{2}\Z")
+    literal=re.compile(r"[ \t]*-?\d{1,3}(?:\.\d{3})*,[ \t]*\r?\n[ \t]*\d{2}[ \t]*\Z")
+    nominated=[];scanned=0;raw_pairs=0;exact=[];checked=0
+    for i in range(min(len(doc),1600)):
+        page=doc[i];scanned+=1
+        if page.rotation:continue
+        words=page.get_text("words")
+        if len(words)>15000:continue
+        prefixes=[w for w in words if first.fullmatch(w[4])]
+        if not prefixes:continue
+        suffixes=[w for w in words if second.fullmatch(w[4])]
+        nearby=[(a,b) for a in prefixes for b in suffixes
+                if 0<=b[1]-a[1]<=32 and b[1]-a[1]>=2 and b[0]<=a[2]+12 and b[2]>=a[0]-12]
+        if nearby:
+            raw_pairs+=len(nearby);nominated.append(i+1)
+        if len(nominated)>=24:break
+    with pdfplumber.open(path) as independent:
+        for n in nominated:
+            refs=independent.pages[n-1].find_tables()
+            for nt in doc[n-1].find_tables().tables[:12]:
+                checked+=1
+                matches=[t for t in refs if max(abs(a-b) for a,b in zip(nt.bbox,t.bbox))<=2]
+                if len(matches)!=1:continue
+                pt=matches[0];a=nt.extract();b=pt.extract()
+                if len(a)!=len(b):continue
+                for ri,row in enumerate(b):
+                    if len(row)!=len(a[ri]):continue
+                    for ci,raw in enumerate(row):
+                        if not isinstance(raw,str) or not literal.fullmatch(raw):continue
+                        other=a[ri][ci]
+                        if not isinstance(other,str) or not literal.fullmatch(other) or norm(raw)!=norm(other):continue
+                        box=pt.rows[ri].cells[ci];nbox=nt.rows[ri].cells[ci]
+                        if box is None or nbox is None or max(abs(x-y) for x,y in zip(box,nbox))>2:continue
+                        check=php('$r=(new App\\Services\\Pi\\Development\\MultilineFiscalTableReconstructor)->reviewSplitCellLiteral($argv[1]);echo json_encode($r,JSON_THROW_ON_ERROR);',raw)
+                        if check['state']!='SPLIT_CELL_LITERAL_REVIEW_REQUIRED' or check['numeric_admission']!=0 or check['production_admission']!='DENIED':continue
+                        exact.append({"page":n,"row":ri+1,"column":ci+1,"bbox":list(box),"raw_sha256":check["raw_sha256"],"state":"EXACT_DUAL_PARSER_SPLIT_CELL_CANDIDATE"})
+                        if len(exact)>=8:break
+                    if len(exact)>=8:break
+                if len(exact)>=8:break
+            if len(exact)>=8:break
+    return {"pages_screened":scanned,"maximum_pages":1600,"nominated_pages":nominated,"raw_proximity_pairs":raw_pairs,"tables_checked":checked,"exact_physical_candidates":exact,"row_binding":"NOT_ESTABLISHED","numeric_admission":0,"production_admission":"DENIED"}
+
+sources=[
+ ('BANTUL-CALK-2024','https://ppid.bantulkab.go.id/wp-content/uploads/2025/06/CaLK-2024-audit.pdf'),
+ ('ACEH-TANBUN-LK-2024','https://distanbun.acehprov.go.id/media/2025.06/2025_-_laporan_keuangan_audited_2024_tanbun1.pdf'),
+ ('EKON-LK-2024','https://ppid.ekon.go.id/source/informasi/LK%20Audited%20EKON%202024_68abf6e923ace1756100329.pdf')]
+for id,url in sources:
+    p=root/(id+'.pdf');out={'source_id':id,'source_url':url,'numeric_admission':0,'production_admission':'DENIED'}
+    try:
+        q=subprocess.run(['curl','-fsS','--proto','=https','--connect-timeout','8','--max-time','45','--max-filesize','40000000','-o',str(p),url],capture_output=True,timeout=55)
+        if q.returncode:raise ValueError('ACQUISITION_HOLD')
+        pin=hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()
+        out['source_sha256']=pin
+        with fitz.open(p) as d:
+            out['physical_pages']=len(d)
+            if len(d)>1600:raise ValueError('DOCUMENT_PAGE_LIMIT')
+            out['result']=split_amount_feature_first(p,pin,d)
+        if hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()!=pin:raise ValueError('SOURCE_DRIFT_HOLD')
+        out['state']='EXACT_SELECTED_SPLIT_CELL_MATCH' if out['result']['exact_physical_candidates'] else 'NO_SELECTED_POSITIVE'
+    except (OSError,ValueError,RuntimeError,IndexError,subprocess.TimeoutExpired) as e:out.update(state='HOLD',reason=str(e)[:160])
+    finally:
+        p.unlink(missing_ok=True)
+        print('PI_OFFICIAL_SPLIT_AMOUNT='+json.dumps(out),flush=True)
+    if out.get('state')=='EXACT_SELECTED_SPLIT_CELL_MATCH':break
