@@ -241,6 +241,26 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame('NOT_ASSESSED',$temporal['legal_applicability']);
                 self::assertSame(0,$temporal['numeric_admission']);
                 echo 'PI_TEMPORAL_ROLE_YEAR_HINTS='.json_encode($roleYears).PHP_EOL;
+                $timeline=$taxonomy->reviewPlanningTimeline('2.11.11.2.01.0004',[2028,2026,2025,2027],'2026-12-15');
+                self::assertSame([2025,2026,2027,2028],array_column($timeline['periods'],'year'));
+                self::assertSame([0,2,1,0],array_map(static fn($p)=>count($p['observations']),$timeline['periods']));
+                self::assertSame('NO_SCOPED_OBSERVATION',$timeline['periods'][0]['state']);
+                self::assertSame('NO_SCOPED_OBSERVATION',$timeline['periods'][3]['state']);
+                self::assertCount(1,$timeline['same_year_artifact_review']['comparisons']);
+                self::assertSame(2026,$timeline['same_year_artifact_review']['comparisons'][0]['year']);
+                self::assertFalse($timeline['continuity_asserted']);
+                self::assertFalse($timeline['actual_results_asserted']);
+                self::assertSame('NOT_ESTABLISHED',$timeline['semantic_identity']);
+                self::assertSame(0,$timeline['numeric_admission']);
+                self::assertSame('DENIED',$timeline['production_admission']);
+                $prior=$taxonomy->reviewPlanningTimeline('2.11.11.2.01.0004',[2026,2027],'2026-12-05');
+                self::assertSame([0,0],array_map(static fn($p)=>count($p['observations']),$prior['periods']));
+                self::assertSame([],$prior['same_year_artifact_review']['comparisons']);
+                foreach([[2026,2026],['2026'],[],range(2000,2012)] as $invalid){
+                    try{$taxonomy->reviewPlanningTimeline('2.11.11.2.01.0004',$invalid,'2026-12-15');self::fail('Invalid timeline admitted');}
+                    catch(\RuntimeException $e){self::assertSame('PI_PLANNING_TIMELINE_QUERY_HOLD',$e->getMessage());}
+                }
+                echo 'PI_PLANNING_TIMELINE_QUALIFICATION='.json_encode(['years'=>array_column($timeline['periods'],'year'),'observation_counts'=>array_map(static fn($p)=>count($p['observations']),$timeline['periods']),'cutoff_negative'=>true,'numeric_admission'=>0]).PHP_EOL;
                 $hierarchy=$c['identity_review']['hierarchy_review'];
                 self::assertSame('PI_PAIR_HIERARCHY_REVIEW_V1',$hierarchy['schema']);
                 self::assertSame('SHARED_REGISTRY_REVIEW_REQUIRED',$hierarchy['state']);
