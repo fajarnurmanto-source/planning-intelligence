@@ -554,4 +554,24 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame('NOT_ESTABLISHED',$h['cell_parity_supplement']['header_binding']);
     }
 
+    public function test_pinned_indicator_definition_formula_review_does_not_substitute_unrelated_metrics():void
+    {
+        $sha='836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD';
+        $receipt=json_decode(file_get_contents(dirname(__DIR__,3).'/qualification/legal-annex-20261214/yogyakarta-indicator-definition-formula-receipt.json'),true,128,JSON_THROW_ON_ERROR);
+        foreach($receipt['observations'] as $obs){
+            $r=$this->subject()->reviewPinnedIndicatorDefinition($sha,$obs['indicator']['literal']);
+            self::assertSame('UNIQUE_PINNED_DEFINITION_FORMULA_CANDIDATE',$r['state']);
+            self::assertCount(1,$r['matches']);
+            self::assertSame($obs,$r['matches'][0]['observation']);
+            self::assertSame(123,$r['matches'][0]['page']);
+            self::assertSame('NOT_ESTABLISHED',$r['measurement_applicability']);
+            self::assertSame(0,$r['numeric_admission']);
+        }
+        foreach([[$sha,'Jumlah Masyarakat, Kelompok Masyarakat'],[str_repeat('A',64),'Tonase pengurangan sampah'],[$sha,'Tonase sampah']] as [$source,$indicator]){
+            $r=$this->subject()->reviewPinnedIndicatorDefinition($source,$indicator);
+            self::assertSame('NO_PINNED_DEFINITION_FORMULA_MATCH',$r['state']);
+            self::assertSame([],$r['matches']);
+        }
+    }
+
 }
