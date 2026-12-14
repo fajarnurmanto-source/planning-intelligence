@@ -1,0 +1,136 @@
+{
+  "schema": "PI_LEGAL_ANNEX_SELECTED_TARGET_RECEIPT_V1",
+  "observed_on": "2026-12-14",
+  "run_id": 49200441792,
+  "job_id": 151356517553,
+  "qualification_commit": "bed5ae8f35235279f008efce5cd6b8b7ec43c09f",
+  "source_sha256": "6594EF5EDC6B439DAC4A5D19735F9B34E911980C5AA33C6B2F5EC7BE85E5938F",
+  "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf",
+  "original_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+  "original_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+  "physical_pages": 5736,
+  "selected_row": {
+    "legal_page": 2027,
+    "row": 10,
+    "indicator_column": 8,
+    "indicator": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+    "exact_observed_cells": [
+      {
+        "column": 8,
+        "literal": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+        "literal_sha256": "C4941982254B017B4652F11618D2BF68E3196024CCDB21172BEE6A34D72EC12F",
+        "bbox": [
+          220.37025774999998,
+          381.0197655000001,
+          319.99023450000004,
+          430.49026549999985
+        ]
+      },
+      {
+        "column": 12,
+        "literal": "27 Kelompok",
+        "literal_sha256": "B0EFC8F3F7D20B658A848FB4A8A0A310EE2B3D6EAD0F25BEB762EDB88E9FCB96",
+        "bbox": [
+          440.2597345000001,
+          381.0197655000001,
+          483.95975775000016,
+          430.49026549999985
+        ]
+      },
+      {
+        "column": 13,
+        "literal": "1.143.846.250,00",
+        "literal_sha256": "20EBED6847E39A73D142CB966C71D9270183B37DE948B718239B9D6BFE091A35",
+        "bbox": [
+          483.95975775000016,
+          381.0197655000001,
+          546.3602344999999,
+          430.49026549999985
+        ]
+      },
+      {
+        "column": 14,
+        "literal": "Kota Yogyakarta, Semua Kecamatan, Semua Kel/Desa",
+        "literal_sha256": "09E1F0BFE6E373949543D9AE891184EFD51C434429F2ECC2FFF5CF9B1A286ED4",
+        "bbox": [
+          546.3602344999999,
+          381.0197655000001,
+          587.4202345000001,
+          430.49026549999985
+        ]
+      },
+      {
+        "column": 15,
+        "literal": "DANA BAGI HASIL (DBH)",
+        "literal_sha256": "3D161CE936975918566CBCD3B670B7A4FFEBAD3CD79EDF2B9477AB1AEF066DF8",
+        "bbox": [
+          587.4202345000001,
+          381.0197655000001,
+          635.4202345000001,
+          430.49026549999985
+        ]
+      },
+      {
+        "column": 16,
+        "literal": "-",
+        "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112",
+        "bbox": [
+          635.4202345000001,
+          381.0197655000001,
+          713.20925775,
+          430.49026549999985
+        ]
+      },
+      {
+        "column": 17,
+        "literal": "-",
+        "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112",
+        "bbox": [
+          713.20925775,
+          381.0197655000001,
+          780.8902344999998,
+          430.49026549999985
+        ]
+      },
+      {
+        "column": 18,
+        "literal": "-",
+        "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112",
+        "bbox": [
+          780.8902344999998,
+          381.0197655000001,
+          828.4302345000002,
+          430.49026549999985
+        ]
+      },
+      {
+        "column": 20,
+        "literal": "0,00",
+        "literal_sha256": "E50F4E8C61532B65F72D1AC3E0BE3E5EEA1475531F5B9162EFC7740B53468057",
+        "bbox": [
+          879.0702345,
+          381.0197655000001,
+          941.9802344999999,
+          430.49026549999985
+        ]
+      },
+      {
+        "column": 21,
+        "literal": "DINAS LINGKUNGAN HIDUP",
+        "literal_sha256": "3A223F2ED3CF7AEC59C7764C0356420D5850E424B5AAA0A05337B6A7D6077482",
+        "bbox": [
+          941.9802344999999,
+          381.0197655000001,
+          1004.8602344999999,
+          430.49026549999985
+        ]
+      }
+    ],
+    "code_year_binding": "NOT_ESTABLISHED",
+    "numeric_admission": 0
+  },
+  "code_year_binding": "NOT_ESTABLISHED",
+  "legal_adoption": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
