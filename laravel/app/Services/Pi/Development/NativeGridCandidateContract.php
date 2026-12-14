@@ -154,6 +154,21 @@ final class NativeGridCandidateContract
         return $out;
     }
 
+    public static function validateFilledRuleMode(array $candidate,bool $requested):void
+    {
+        if(!$requested){
+            self::require(!array_key_exists('filled_rule_supplement',$candidate));
+            return;
+        }
+        $s=$candidate['filled_rule_supplement']??null;
+        self::require(is_array($s)&&($s['strategy']??null)==='THIN_FILLED_VECTOR_LINES_STRICT'
+            &&is_int($s['segment_count']??null)&&$s['segment_count']>=0&&$s['segment_count']<=10000
+            &&($s['independent_parser_match']??null)==='NOT_ASSESSED'
+            &&($s['replacement_authorized']??null)===false
+            &&!isset($candidate['selected_clip'],$candidate['trace_supplement'])
+            &&is_array($candidate['tables']??null)&&($s['segment_count']>0||$candidate['tables']===[]));
+    }
+
     public static function validate(array $table,int $page,int $index):array
     {
         $rows=$table['rows']??null;$cols=$table['columns']??null;
