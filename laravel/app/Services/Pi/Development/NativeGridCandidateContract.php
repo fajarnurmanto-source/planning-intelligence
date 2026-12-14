@@ -171,13 +171,17 @@ final class NativeGridCandidateContract
             if(!preg_match('/\A(Target|Realisasi|Capaian|Pagu|Anggaran)(?:\h*\((?:Rp|%)\))?\z/iuD',$text,$m))continue;
             $headers[$c['c']][]=['cell'=>$c,'role'=>strtoupper($m[1]),'literal'=>$text];
         }
-        $roles=[];
-        foreach($headers as $items)if(count($items)===1)$roles[$items[0]['role']]=true;
-        if(count($roles)<2)return $out;
+        $bands=[];
+        foreach($headers as $items)if(count($items)===1)$bands[$items[0]['cell']['r']][$items[0]['role']]=true;
+        $qualified=array_keys(array_filter($bands,static fn($roles)=>count($roles)>=2));
+        if(count($qualified)!==1)return $out;
+        $headerRow=$qualified[0];$headerEnd=$headerRow+1;
+        foreach($headers as $items)if(count($items)===1&&$items[0]['cell']['r']===$headerRow)
+            $headerEnd=max($headerEnd,$headerRow+$items[0]['cell']['rs']);
         foreach($table['cells'] as $c){
             if($c['rs']!==1||$c['cs']!==1||count($c['words'])!==1||count($headers[$c['c']]??[])!==1)continue;
             $h=$headers[$c['c']][0];$hc=$h['cell'];$w=$c['words'][0];
-            if($c['r']<$hc['r']+$hc['rs']||!$w['fully_contained']||strlen($w['text'])>32)continue;
+            if($hc['r']!==$headerRow||$c['r']<$headerEnd||!$w['fully_contained']||strlen($w['text'])>32)continue;
             if(!preg_match('/\A-?(?:(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?|\d+\.\d{1,2})\z/D',$w['text']))continue;
             $hb=$hc['bbox'];$cb=$c['bbox'];$wb=$w['bbox'];
             if(abs($hb[0]-$cb[0])>0.000001||abs($hb[2]-$cb[2])>0.000001)continue;
