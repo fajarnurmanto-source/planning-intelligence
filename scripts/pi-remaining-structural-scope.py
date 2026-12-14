@@ -23,6 +23,14 @@ if "--distinct-report-scope" in sys.argv:
       ("LUMAJANG-LKJ","https://sakip.lumajangkab.go.id/sakip/dlh/2026/lkj-2025-dlh-pokinpdf.pdf","41B13C4DDF9FEDD2F1FB524F7D2B217370BD4A36FA022330B0F1CF4AB52313CB",list(range(1,58))),
       ("BANTUL-LRA-2024","https://dkukmpp.bantulkab.go.id/storage/dkukmpp/document/190/LRA-2024.pdf","F90840438C9A6ED71BA3AB2FDBEC53B6E5ABD02D660416FC331D6BB327AA3B29",[1])
     ]
+if "--shifted-profile-scope" in sys.argv:
+    sources=[
+      ("YOG-EVAL-2024","https://lingkunganhidup.jogjakota.go.id/resources/download/eval-hasil-renja-2024-161.pdf",None,list(range(1,18))),
+      ("YOG-RENJA","https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf","4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",list(range(7,31))),
+      ("MAGETAN-LKJ","https://dlh.magetan.go.id/wp-content/uploads/2026/05/LKjIP-DLHP-2025.pdf",None,list(range(110,139))),
+      ("SAMARINDA-LKJ","https://dlh.samarindakota.go.id/storage/Unduhan/2026-04/29/37989f54-4383-11f1-aa5d-3868dd9db0eb.pdf",None,list(range(38,61))),
+      ("SLEMAN-LKJ","https://ipks.slemankab.go.id/storage/bukti-dukung/user-41/tahun-29/lke-1266/laporan-kinerja-instansi-pemerintah-lkjip-dlh-tahun-2025-5-20260908084015-1Z3E4x.pdf",None,list(range(31,49)))
+    ]
 def norm(v):return " ".join((v or "").split())
 def digest(v):return hashlib.sha256(v.encode()).hexdigest().upper()
 def near(a,b,tol=2):return max(abs(x-y) for x,y in zip(a,b))<=tol
@@ -143,8 +151,13 @@ def review(doc,ref,pages):
                 if len(seen_profiles)<256:seen_profiles.append((b,bp))
             prior=current
         finally:rp.close()
+    if "--shifted-profile-scope" in sys.argv:
+        out["selected_header_profiles"]=[{"page":e["page"],"table":e["reference_table"],"columns":e["columns"],"profile":p} for e,p in seen_profiles]
     return out
 
+# Compare only equal full literal signatures at corresponding physical columns
+# across independently observed originals. No continuation or equivalence claim.
+cross_profiles=[];cross_matches=[]
 for id,url,pin,pages in sources:
     path=root/(id+"-remaining.pdf");out={"source_id":id,"source_url":url,"source_sha256":pin,"numeric_admission":0,"production_admission":"DENIED"}
     try:
@@ -157,8 +170,24 @@ for id,url,pin,pages in sources:
         with fitz.open(path) as doc,pdfplumber.open(path) as ref:
             out["observations"]=review(doc,ref,pages)
         if hashlib.file_digest(path.open("rb"),"sha256").hexdigest().upper()!=observed:raise ValueError("SOURCE_DRIFT_HOLD")
+        if "--shifted-profile-scope" in sys.argv:
+            for current in out["observations"].pop("selected_header_profiles",[]):
+                current.update(source_id=id,source_sha256=observed,source_url=url)
+                for previous in cross_profiles:
+                    if previous["source_sha256"]==observed or previous["columns"]!=current["columns"]:continue
+                    p=previous["profile"];q=current["profile"]
+                    if p["signature"]!=q["signature"]:continue
+                    pc=[c for h in p["rows"] for c in h["cells"]];qc=[c for h in q["rows"] for c in h["cells"]]
+                    if len(pc)<3 or len(pc)!=len(qc):continue
+                    shifts=[max(abs(x["bbox"][k]-y["bbox"][k]) for k in (0,2)) for x,y in zip(pc,qc)]
+                    if max(shifts)>=3 and len(cross_matches)<8:
+                        cross_matches.append({"previous":previous,"current":current,"max_axis_shift":max(shifts),"scope":"INDEPENDENT_ORIGINALS_SAME_EXPLICIT_LITERAL_PROFILE_DIFFERENT_AXES","semantic_identity":"NOT_ESTABLISHED","continuation":"NOT_ESTABLISHED","numeric_admission":0,"production_admission":"DENIED"})
+                if len(cross_profiles)<1024:cross_profiles.append(current)
         out["state"]="BOUNDED_SCOPE_OBSERVED"
     except (OSError,ValueError,RuntimeError,IndexError,PdfminerException,subprocess.TimeoutExpired) as e:out.update(state="HOLD",reason=str(e)[:160])
     finally:
         path.unlink(missing_ok=True)
         print("PI_REMAINING_STRUCTURAL_SCOPE="+json.dumps(out,ensure_ascii=False),flush=True)
+
+if "--shifted-profile-scope" in sys.argv:
+    print("PI_CROSS_SOURCE_SHIFTED_PROFILE="+json.dumps({"profiles":len(cross_profiles),"matches":cross_matches,"numeric_admission":0,"production_admission":"DENIED"},ensure_ascii=False),flush=True)
