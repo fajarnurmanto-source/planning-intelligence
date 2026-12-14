@@ -46,6 +46,38 @@ def selected_indicator_rows(page,reference):
                 results.append({"row":i+1,"indicator_column":j+1,"indicator":label,"exact_observed_cells":cells,"code_year_binding":"NOT_ESTABLISHED","numeric_admission":0})
     return results
 
+def selected_legal_target_lineage(doc,ref):
+    """Exact selected cells, explicit preceding header candidates, no inferred binding."""
+    out={"state":"SELECTED_LEGAL_TARGET_COMPONENT_REVIEW","target_page":2027,"target_row":10,"target_column":12,
+         "header_scope":"PRECEDING_CONTIGUOUS_PHYSICAL_PAGES_ONLY","references":[],"code_year_binding":"NOT_ESTABLISHED",
+         "numeric_admission":0,"production_admission":"DENIED"}
+    for n in range(2019,2028):
+        page=doc[n-1];rp=ref.pages[n-1]
+        tables=rp.find_tables()[:12]
+        for ti,rt in enumerate(tables,1):
+            rows=rt.extract()
+            if len(rows)>200:continue
+            for ri,row in enumerate(rows):
+                for ci,v in enumerate(row[:100]):
+                    v=norm(v)
+                    if not v:continue
+                    if n==2027 and ri==9:
+                        kind="TARGET_ROW_CELL"
+                    elif ri<5 and (re.search(r"\b2026\b|target|indikator|kode|pagu|prakiraan",v,re.I)):
+                        kind="HEADER_LITERAL"
+                    else:continue
+                    box=rt.rows[ri].cells[ci]
+                    if box is None or len(v)>500:continue
+                    native=norm(page.get_textbox(fitz.Rect(box)))
+                    if native!=v:continue
+                    out["references"].append({"kind":kind,"page":n,"table":ti,"row":ri+1,"column":ci+1,
+                        "literal":v,"bbox":list(box),"literal_sha256":text_hash(v),"basis":"REFERENCE_CELL_NATIVE_TEXT_PARITY"})
+                    if len(out["references"])>=160:
+                        out["truncated"]=True;rp.close();return out
+        rp.close()
+    out["truncated"]=False
+    return out
+
 def indicator_reference_cells(page,reference):
     """Reference-cell native text check when table shapes differ.
     Does not assert independently discovered geometry, row binding, or code."""
@@ -102,6 +134,7 @@ for name,url,pin,pages,legal_url,number,year in cases:
                     for row in rows:out["legal_indicator_discovery"]["selected_rows"].append({"legal_page":n,**row})
                     rp.close()
                 out["legal_indicator_discovery"]["row_pages_checked"]=min(24,len(indicator_pages))
+                out["legal_target_lineage"]=selected_legal_target_lineage(ld,ref)
                 # Sorted page text can interleave adjacent columns. Nominate
                 # possible pages using unordered literal terms, then qualify
                 # only exact dual-parser cells in their original coordinates.
