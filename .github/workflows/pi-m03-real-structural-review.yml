@@ -13,6 +13,7 @@ on:
       - 'scripts/pi-operational-definition-review.py'
       - 'scripts/pi-planning-artifact-relation-review.py'
       - 'scripts/pi-legal-annex-parity.py'
+      - 'scripts/pi-official-hierarchy-review.py'
       - 'laravel/tests/Feature/UnifiedPdfJobRecoveryTest.php'
 permissions:
   contents: read
@@ -85,6 +86,9 @@ jobs:
       - name: Compare official planning annex selected page fingerprints
         if: ${{ !cancelled() && matrix.format == 'pdf' }}
         run: python scripts/pi-legal-annex-parity.py "$RUNNER_TEMP"
+      - name: Qualify independent official hierarchy scope
+        if: ${{ !cancelled() && matrix.format == 'pdf' }}
+        run: python scripts/pi-official-hierarchy-review.py "$RUNNER_TEMP"
       - name: Admission boundary
         if: always()
         run: echo 'QA_ONLY; SOURCE_HOLDS_REMAIN_OPEN; NO_OWNER_RUNTIME_ACCESS; NO_PRODUCTION_ADMISSION'
