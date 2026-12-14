@@ -20,7 +20,7 @@ def acquire(url,path,cap):
     r=subprocess.run(["curl","-fsS","--proto","=https","--connect-timeout","10","--max-time","120","--max-filesize",str(cap),"-o",str(path),url],capture_output=True,timeout=130)
     if r.returncode or not path.is_file() or path.stat().st_size>cap:raise ValueError("BOUNDED_SOURCE_ACQUISITION_HOLD_CURL_"+str(r.returncode)+"_"+r.stderr.decode(errors="replace")[:110])
 def native_text(p):return p.get_text("text",sort=True)
-indicator=re.compile(r"jumlah masyarakat,?\s+kelompok masyarakat(?: atau pihak lainnya)?\s+yang terlibat aktif dalam kegiatan pengelolaan sampah berbasis masyarakat",re.I)
+indicator=re.compile(r"jumlah masyarakat,?\s+kelompok masyarakat(?:\s+atau\s+(?:para\s+)?pihak\s+lainnya)?\s+yang terlibat aktif dalam kegiatan pengelolaan sampah berbasis masyarakat",re.I)
 def selected_indicator_rows(page,reference):
     """Literal selected row candidates, with geometry; no inherited code/year."""
     results=[]
@@ -45,6 +45,23 @@ def selected_indicator_rows(page,reference):
                     cells.append({"column":k+1,"literal":v[:300],"literal_sha256":text_hash(v),"bbox":list(rb)})
                 results.append({"row":i+1,"indicator_column":j+1,"indicator":label,"exact_observed_cells":cells,"code_year_binding":"NOT_ESTABLISHED","numeric_admission":0})
     return results
+
+def indicator_reference_cells(page,reference):
+    """Reference-cell native text check when table shapes differ.
+    Does not assert independently discovered geometry, row binding, or code."""
+    out=[]
+    for ti,table in enumerate(reference.find_tables()[:12],1):
+        rows=table.extract()
+        for ri,row in enumerate(rows[:200]):
+            for ci,label in enumerate(row[:100]):
+                label=norm(label)
+                if not indicator.search(label):continue
+                box=table.rows[ri].cells[ci]
+                if box is None:continue
+                observed=norm(page.get_textbox(fitz.Rect(box)))
+                out.append({"table":ti,"row":ri+1,"column":ci+1,"reference_bbox":list(box),"reference_literal":label,"native_literal":observed[:500],"exact_normalized_text":observed==label,"independent_grid_discovery":False,"row_binding":"NOT_ESTABLISHED","numeric_admission":0})
+                if len(out)>=16:return out
+    return out
 
 for name,url,pin,pages,legal_url,number,year in cases:
     original=root/(name+"-opd.pdf");legal=root/(name+"-legal.pdf")
@@ -97,12 +114,14 @@ for name,url,pin,pages,legal_url,number,year in cases:
                     if n in cover_pages:
                         p=ref.pages[n-1];other=norm(p.extract_text());p.close()
                         anchors.append({"page":n,"native_literal":text[:700],"independent_literal":other[:700]})
-                out["legal_indicator_discovery"].update(cover_literal_anchors=anchors,scoped_pages_examined=len(scoped),unordered_candidate_pages=nominated,unordered_selected_rows=[])
+                out["legal_indicator_discovery"].update(cover_literal_anchors=anchors,scoped_pages_examined=len(scoped),unordered_candidate_pages=nominated,unordered_selected_rows=[],reference_cell_review=[])
                 for n in nominated[:24]:
                     if ld[n-1].rotation:continue
                     rp=ref.pages[n-1]
                     for row in selected_indicator_rows(ld[n-1],rp):
                         out["legal_indicator_discovery"]["unordered_selected_rows"].append({"legal_page":n,**row})
+                    for row in indicator_reference_cells(ld[n-1],rp):
+                        out["legal_indicator_discovery"]["reference_cell_review"].append({"legal_page":n,**row})
                     rp.close()
 
         confirmed=[]
