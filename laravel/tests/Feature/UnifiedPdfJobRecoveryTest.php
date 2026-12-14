@@ -1177,7 +1177,9 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             self::assertCount(35,$t['cells']);self::assertSame([],$t['warnings']);
             self::assertSame(35,$d['geometry_checks'][0]['covered_positions']);
             $after=$jobs->independentReceipt($root,$archive,true);
-            foreach(['source_sha256','observed_pages','counts','replay_state'] as $key)self::assertSame($before[$key],$after[$key]);
+            self::assertTrue($before['complete_document_scope']);
+            self::assertSame(1,$before['physical_pages']);
+            self::assertSame($before,$after,'Archive receipt, including catalogue hashes, must remain identical');
             $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
             $this->getJson($query)->assertForbidden();
             echo 'PI_GUTTER_API_ACCEPTANCE='.json_encode(['cells'=>35,'rows'=>7,'columns'=>5,'archive_receipt_unchanged'=>true,'numeric_admission'=>0,'production_admission'=>'DENIED']).PHP_EOL;
