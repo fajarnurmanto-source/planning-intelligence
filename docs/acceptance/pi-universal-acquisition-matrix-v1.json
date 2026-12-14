@@ -196,13 +196,13 @@
         "scope": "Selected explicit coordinates and downloadable candidate; no browser interaction acceptance claimed"
       },
       "gutter_successor_20261214": {
-        "state": "EXTERNAL_KNOWN_ANSWER_35_CELL_PASS_OFFICIAL_SCOPE_OPEN",
+        "state": "EXTERNAL_AND_OFFICIAL_SELECTED_SCOPE_PASS_FULL_ACCEPTANCE_OPEN",
         "run": 49121801709,
         "source_sha256": "0624BE50E9A42DEC3334C1F109053BB33FAB29CCF617B6D1FA43A676C975055B",
         "rows": 7,
         "columns": 5,
         "exact_cells": 35,
-        "official_positive": 0,
+        "official_positive": 54,
         "product_ui": "eb4feed24ccdec891e0ca14fa3c892434c6230a0",
         "contract_regression": "6855a81ddeeab4dffa59045146b13388d1fc8a1d",
         "product_acceptance": "PASS_PINNED_EXTERNAL_API_QA",
@@ -210,7 +210,20 @@
         "api_run": 49198474450,
         "api_assertions": 23,
         "phpunit_warnings": 1,
-        "archive_receipt_unchanged": true
+        "archive_receipt_unchanged": true,
+        "official_qualification": {
+          "run": 49200796485,
+          "source": "OFFICIAL_ONS_2014_BASED_PROJECTIONS",
+          "source_sha256": "FFA5BA7DAB7905142AFD91C9DE77C5AEDA62E16428878EA18A60CA24B0C4DB66",
+          "page": 5,
+          "table": 2,
+          "rows": 9,
+          "columns": 6,
+          "exact_cells": 54,
+          "scope": "SELECTED_UNRULED_BODY_ONLY",
+          "full_table_structure": "NOT_ASSESSED",
+          "numeric_admission": 0
+        }
       }
     },
     {
