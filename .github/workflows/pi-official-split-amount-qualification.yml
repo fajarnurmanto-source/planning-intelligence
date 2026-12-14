@@ -1,0 +1,33 @@
+name: PI official split decimal qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-official-split-amount-qualification.yml'
+      - 'scripts/pi-official-split-amount-review.py'
+      - 'laravel/app/Services/Pi/Development/MultilineFiscalTableReconstructor.php'
+permissions:
+  contents: read
+concurrency:
+  group: pi-official-split-amount-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  official-split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, mbstring, zip, pdo_sqlite, sqlite3
+          coverage: none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pymupdf==1.26.7 pdfplumber==0.11.8
+      - working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - run: python scripts/pi-official-split-amount-review.py "$RUNNER_TEMP"
