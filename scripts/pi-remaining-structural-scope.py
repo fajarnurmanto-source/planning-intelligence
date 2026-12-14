@@ -13,11 +13,21 @@ sources=[
  ("DIY-DLHK","https://dlhk.jogjaprov.go.id/wp-content/uploads/2023/10/Renja-DLHK-2023_compressed_compressed.pdf","863F66C6A2F72A8B72063768F4CB53BC81B8FE820B3074254EF249516AA5517B",list(range(67,77))),
  ("KALTARA","https://e-sakip.kaltaraprov.go.id/storage/file/sakip/191-renstra-2026%2820260228130746%29.pdf","53D91A2965AA1500510E4D3369A8D0F661833518D3E49ABCBF5552CA6C70B11F",list(range(100,113)))
 ]
+# Distinct report/evaluation layouts, rather than rescanning the same
+# planning annexes. A newly discovered source is pinned for the duration
+# of its run and cannot be treated as a previously retained version.
+if "--distinct-report-scope" in sys.argv:
+    sources=[
+      ("YOG-SIM-REALIZATION","https://lingkunganhidup.jogjakota.go.id/resources/download/sim-pelaporan-dlh-2025-256.pdf",None,list(range(1,18))),
+      ("BLITAR-RENSTRA","https://sakip.blitarkota.go.id/sakip/assets/dokumen/opd/2bc7c12c6aca3211ca4362c339b473ea.pdf","686A88764C1CE987E59B9DAC9E0B1CCD630A9C7329128772DB03DB1B0AAF55F8",list(range(90,106))),
+      ("LUMAJANG-LKJ","https://sakip.lumajangkab.go.id/sakip/dlh/2026/lkj-2025-dlh-pokinpdf.pdf","41B13C4DDF9FEDD2F1FB524F7D2B217370BD4A36FA022330B0F1CF4AB52313CB",list(range(35,58))),
+      ("BANTUL-LRA-2024","https://dkukmpp.bantulkab.go.id/storage/dkukmpp/document/190/LRA-2024.pdf","F90840438C9A6ED71BA3AB2FDBEC53B6E5ABD02D660416FC331D6BB327AA3B29",[1])
+    ]
 def norm(v):return " ".join((v or "").split())
 def digest(v):return hashlib.sha256(v.encode()).hexdigest().upper()
 def near(a,b,tol=2):return max(abs(x-y) for x,y in zip(a,b))<=tol
 roles=re.compile(r"\b(?:indikator|target|realisasi|capaian|pagu|anggaran|kode|program|kegiatan|satuan)\b",re.I)
-number=re.compile(r"-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?")
+number=re.compile(r"-?(?:(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?|\d+\.\d{1,2})")
 
 def review(doc,ref,pages):
     out={"pages_examined":0,"tables":[],"repeated_header":[],"shifted_column":[],"alignment_variation":[],"landscape":[],"schema_transition":[]}
@@ -116,9 +126,13 @@ for id,url,pin,pages in sources:
     try:
         q=subprocess.run(["curl","-fsS","--proto","=https","--connect-timeout","8","--max-time","45","--max-filesize","40000000","-o",str(path),url],capture_output=True,timeout=55)
         if q.returncode:raise ValueError("ACQUISITION_HOLD")
-        if hashlib.file_digest(path.open("rb"),"sha256").hexdigest().upper()!=pin:raise ValueError("SOURCE_DRIFT_HOLD")
+        observed=hashlib.file_digest(path.open("rb"),"sha256").hexdigest().upper()
+        if pin and observed!=pin:raise ValueError("SOURCE_DRIFT_HOLD")
+        out["source_sha256"]=observed
+        out["source_pin"]="PREVIOUSLY_PINNED" if pin else "OBSERVED_THIS_RUN"
         with fitz.open(path) as doc,pdfplumber.open(path) as ref:
             out["observations"]=review(doc,ref,pages)
+        if hashlib.file_digest(path.open("rb"),"sha256").hexdigest().upper()!=observed:raise ValueError("SOURCE_DRIFT_HOLD")
         out["state"]="BOUNDED_SCOPE_OBSERVED"
     except (OSError,ValueError,RuntimeError,IndexError,PdfminerException,subprocess.TimeoutExpired) as e:out.update(state="HOLD",reason=str(e)[:160])
     finally:
