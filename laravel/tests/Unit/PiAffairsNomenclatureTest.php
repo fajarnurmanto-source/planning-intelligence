@@ -163,7 +163,29 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertNull($review['match']);
         $discovery=$review['official_version_discovery'];
         $temporal=$discovery['temporal_clause_review'];
-        unset($discovery['temporal_clause_review']);
+        $lineage=$discovery['version_lineage_review'];
+        unset($discovery['temporal_clause_review'],$discovery['version_lineage_review']);
+        self::assertSame('PI_VERSION_LINEAGE_REVIEW_V1',$lineage['schema']);
+        self::assertSame('INVENTORY_LINEAGE_REVIEW_REQUIRED',$lineage['state']);
+        self::assertSame(2027,$lineage['target_year']);
+        self::assertFalse($lineage['effective_version_selected']);
+        self::assertSame('NOT_ASSESSED',$lineage['legal_applicability']);
+        self::assertSame(0,$lineage['numeric_admission']);
+        self::assertSame('DENIED',$lineage['production_admission']);
+        self::assertSame([2019,2021,2023,2024,2025,2026],array_column($lineage['items'],'document_year'));
+        self::assertSame(['PDF_BYTES_OBSERVED_COVER_MATCH','PDF_BYTES_OBSERVED_COVER_MATCH','OCR_CLAUSE_CANDIDATE','SELECTED_PAGE_PIN','PDF_BYTES_OBSERVED_IDENTITY_HOLD','METADATA_ONLY'],array_column($lineage['items'],'evidence_state'));
+        self::assertSame([null,0,1,2,3,4],array_column($lineage['items'],'amendment_ordinal'));
+        foreach($lineage['items'] as $item){
+            self::assertSame('EARLIER_DOCUMENT_YEAR',$item['document_year_relation']);
+            self::assertNull($item['effective_date']);
+            self::assertNull($item['applicable_planning_periods']);
+            self::assertSame('NOT_PERFORMED',$item['legal_version_selection']);
+        }
+        self::assertSame('3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65',$lineage['items'][3]['source_sha256']);
+        self::assertNull($lineage['items'][5]['source_sha256']);
+        $earlier=$subject->reviewPlanningPeriod('2.11.11.2.01.0004',2024)['official_version_discovery']['version_lineage_review'];
+        self::assertSame(['EARLIER_DOCUMENT_YEAR','EARLIER_DOCUMENT_YEAR','EARLIER_DOCUMENT_YEAR','SAME_DOCUMENT_YEAR','LATER_DOCUMENT_YEAR','LATER_DOCUMENT_YEAR'],array_column($earlier['items'],'document_year_relation'));
+        self::assertFalse($earlier['effective_version_selected']);
         self::assertSame(['observed_on'=>'2026-12-13','instrument_count'=>6,'pdf_pinned_count'=>1,
             'latest_observed_number'=>'900.1-861','latest_observed_document_year'=>2026,'observed_pdf_count'=>4,'native_heading_candidate_count'=>2,'effective_version_selected'=>false],$discovery);
         self::assertSame('TEMPORAL_ROLE_HINTS_REVIEW_REQUIRED',$temporal['state']);
