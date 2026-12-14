@@ -477,6 +477,49 @@ document.addEventListener('DOMContentLoaded',()=>{
              }
              node('p','Petunjuk literal tidak membuktikan identitas, tahap final, atau pengesahan hukum.',detail);
             }
+            if(c.identity_review&&c.source&&c.comparison){
+             const timeline=node('details',null,result);node('summary','Telaah lintas periode perencanaan',timeline);
+             node('p','Pilih rentang maksimal 12 tahun. Hanya observasi registri dengan sumber yang sama persis dengan pasangan arsip ini.',timeline);
+             const form=node('form',null,timeline);
+             const first=node('input',null,node('label','Tahun awal ',form));first.type='number';first.min='2000';first.max='2100';first.required=true;first.value=String(c.source.year);
+             const last=node('input',null,node('label','Tahun akhir ',form));last.type='number';last.min='2000';last.max='2100';last.required=true;last.value=String(Math.min(2100,c.source.year+1));
+             const cutoff=node('input',null,node('label','Batas tanggal observasi ',form));cutoff.type='date';cutoff.required=true;cutoff.value=new Date().toISOString().slice(0,10);
+             const submit=node('button','Telaah periode',form);submit.type='submit';
+             const output=node('div',null,timeline);output.setAttribute('aria-live','polite');
+             form.addEventListener('submit',async event=>{
+              event.preventDefault();if(g!==generation||!timeline.isConnected)return;
+              const a=Number(first.value),z=Number(last.value),date=cutoff.value;
+              output.replaceChildren();
+              if(!Number.isInteger(a)||!Number.isInteger(z)||a<2000||z>2100||z<a||z-a>=12||!/^\d{4}-\d{2}-\d{2}$/.test(date)){node('p','Pilih 1–12 tahun yang valid dan tanggal batas observasi.',output);return;}
+              const years=Array.from({length:z-a+1},(_,i)=>a+i);
+              const q=new URLSearchParams(query);for(const year of years)q.append('timeline_years[]',String(year));q.set('timeline_as_of',date);
+              submit.disabled=true;node('p','Memeriksa observasi periode…',output);
+              try{
+               const response=await fetch('/api/document-evidence/workspace?'+q,{credentials:'same-origin',headers:{Accept:'application/json'}});
+               if(!response.ok)throw Error('timeline response');
+               const payload=await response.json();if(g!==generation||!timeline.isConnected)return;
+               const t=payload.planning_timeline,pc=payload.archive_comparison;
+               if(!pc||pc.source_archive!==archive||pc.comparison_archive!==selectedArchive||pc.source_snapshot_sha256!==c.source_snapshot_sha256||pc.comparison_snapshot_sha256!==c.comparison_snapshot_sha256||pc.source?.source_sha256!==c.source.source_sha256||pc.comparison?.source_sha256!==c.comparison.source_sha256||pc.identity!=='NOT_ESTABLISHED'||pc.numeric_admission!==0||pc.production_admission!=='DENIED')throw Error('timeline pair changed');
+               if(!t||t.schema!=='PI_PLANNING_TIMELINE_REVIEW_V1'||t.code!==c.source.code||t.as_of!==date||t.scope!=='PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY'||t.continuity_asserted!==false||t.actual_results_asserted!==false||t.legal_applicability!=='NOT_ASSESSED'||t.semantic_identity!=='NOT_ESTABLISHED'||t.numeric_comparison!=='BLOCKED'||t.numeric_admission!==0||t.production_admission!=='DENIED'||!Array.isArray(t.periods)||t.periods.length!==years.length)throw Error('timeline scope');
+               const pins=new Set([c.source.source_sha256,c.comparison.source_sha256]);
+               const fragment=document.createDocumentFragment();
+               for(const [i,p] of t.periods.entries()){
+                if(p.year!==years[i]||!Array.isArray(p.observations)||p.state!==(p.observations.length?'OBSERVED_LITERAL_REVIEW_REQUIRED':'NO_SCOPED_OBSERVATION'))throw Error('timeline period');
+                node('h4',String(p.year),fragment);
+                if(!p.observations.length)node('p','Belum ada observasi terikat sumber pada cakupan ini; bukan bukti ketiadaan target.',fragment);
+                for(const o of p.observations){
+                 const e=o.selected_literal_evidence??o.selected_region_evidence;
+                 if(!e||!pins.has(e.source_sha256)||o.code!==t.code||o.observed_on>date||e.observed_on>date||!Number.isInteger(e.page)||e.page<1||!Array.isArray(o.periods)||o.periods.length!==1||o.periods[0].year!==p.year||typeof o.periods[0].target_literal!=='string'||typeof o.unit!=='string'||typeof o.artifact_type!=='string')throw Error('timeline observation');
+                 node('p',o.artifact_type+' · '+o.periods[0].target_literal+' '+o.unit+' · kandidat literal; belum disahkan',fragment);
+                 node('p','Halaman '+e.page+' · SHA-256 '+e.source_sha256,fragment);
+                }
+               }
+               node('p','Observasi registri bukan inventaris dokumen lengkap. Tidak menetapkan keberlanjutan, realisasi, identitas, versi berlaku, atau perbandingan numerik.',fragment);
+               output.replaceChildren(fragment);
+              }catch{if(g===generation&&timeline.isConnected){output.replaceChildren();node('p','Telaah periode belum tersedia atau validasi bukti gagal. Periksa kembali pasangan arsip.',output);}}
+              finally{submit.disabled=false;}
+             });
+            }
             for(const [id,item] of [[archive,c.source],[selectedArchive,c.comparison]])if(item){
              node('p',item.document_id+' · '+item.year+' · '+item.raw+' '+item.unit+' · '+item.indicator,result);
              const page=item.value_reference?.page;
