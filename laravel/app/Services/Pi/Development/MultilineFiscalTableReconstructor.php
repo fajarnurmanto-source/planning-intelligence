@@ -18,10 +18,16 @@ final class MultilineFiscalTableReconstructor
         $out=['state'=>'SPLIT_CELL_LITERAL_HOLD','raw_sha256'=>strtoupper(hash('sha256',$raw)),
             'parts'=>[],'joined_literal_candidate'=>null,'row_binding'=>'NOT_ESTABLISHED',
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
-        if(strlen($raw)>128||!preg_match('/\A\h*(-?\d{1,3}(?:\.\d{3})*,)\h*\R\h*(\d{2})\h*\z/uD',$raw,$m))return $out;
-        if(strlen(str_replace(['-','.',','],'',$m[1].$m[2]))>15)return $out;
+        if(strlen($raw)>128||!preg_match('/\A\h*(-?\d[\d.,]*)\h*\R\h*([\d.,]+)\h*\z/uD',$raw,$m))return $out;
+        $joined=$m[1].$m[2];
+        // Locale grammar only, never infer a missing delimiter or sign.
+        // A grouped integer may wrap inside its final thousands group.
+        // A decimal may wrap anywhere, including before its comma.
+        if(!preg_match('/\A-?(?:\d{1,3}(?:\.\d{3})*,\d{2}|\d{1,3}(?:\.\d{3})+(?:,\d{2})?)\z/D',$joined))return $out;
+        if(strlen(str_replace(['-','.',','],'',$joined))>15)return $out;
         return array_replace($out,['state'=>'SPLIT_CELL_LITERAL_REVIEW_REQUIRED',
-            'parts'=>[$m[1],$m[2]],'joined_literal_candidate'=>$m[1].$m[2]]);
+            'parts'=>[$m[1],$m[2]],'joined_literal_candidate'=>$joined,
+            'literal_format'=>str_contains($joined,',')?'ID_GROUPED_OR_SHORT_DECIMAL':'ID_GROUPED_INTEGER']);
     }
 
     public function reconstruct(string $text, int $expectedPages, bool $amendment): array
