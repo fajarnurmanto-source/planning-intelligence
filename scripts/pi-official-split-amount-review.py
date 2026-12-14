@@ -54,7 +54,52 @@ def split_amount_feature_first(path,pin,doc):
             if len(exact)>=8:break
     return {"pages_screened":scanned,"maximum_pages":1600,"nominated_pages":nominated,"raw_proximity_pairs":raw_pairs,"tables_checked":checked,"exact_physical_candidates":exact,"row_binding":"NOT_ESTABLISHED","numeric_admission":0,"production_admission":"DENIED"}
 
+def selected_wrap_review(path,pin,doc,page_no,expected):
+    """Freeze visible two-line literals before parser comparison.
+    Match independent physical cells, not just page text or an inferred join."""
+    out={"page":page_no,"expected_cells":len(expected),"matches":[],"holds":[],"numeric_admission":0,"production_admission":"DENIED"}
+    if not 1<=page_no<=len(doc):raise ValueError("SELECTED_PAGE_SCOPE_HOLD")
+    def pieces(raw):
+        if not isinstance(raw,str):return None
+        parts=[p.strip() for p in raw.strip().splitlines()]
+        return tuple(parts) if len(parts)==2 and all(parts) else None
+    def cells(tables):
+        result=[]
+        for ti,t in enumerate(tables[:12],1):
+            rows=t.extract()
+            if len(rows)>200 or any(len(r)>100 for r in rows):continue
+            for ri,row in enumerate(rows):
+                for ci,v in enumerate(row):
+                    box=t.rows[ri].cells[ci]
+                    parts=pieces(v)
+                    if box is not None and parts is not None:
+                        result.append((parts,box,ti,ri+1,ci+1,v))
+        return result
+    native=cells(doc[page_no-1].find_tables().tables)
+    with pdfplumber.open(path) as pdf:
+        independent=cells(pdf.pages[page_no-1].find_tables())
+    for parts in expected:
+        parts=tuple(parts)
+        aa=[a for a in native if a[0]==parts]
+        bb=[b for b in independent if b[0]==parts]
+        pair=[(a,b) for a in aa for b in bb if max(abs(x-y) for x,y in zip(a[1],b[1]))<=2]
+        if len(pair)!=1:
+            out["holds"].append({"parts":parts,"native_count":len(aa),"independent_count":len(bb),"geometry_matches":len(pair)});continue
+        a,b=pair[0]
+        check=php('$r=(new App\\Services\\Pi\\Development\\MultilineFiscalTableReconstructor)->reviewSplitCellLiteral($argv[1]);echo json_encode($r,JSON_THROW_ON_ERROR);',b[5])
+        if check["state"]!="SPLIT_CELL_LITERAL_REVIEW_REQUIRED" or check["joined_literal_candidate"]!="".join(parts) or check["numeric_admission"]!=0 or check["production_admission"]!="DENIED":
+            out["holds"].append({"parts":parts,"reason":"ENGINE_LITERAL_HOLD"});continue
+        out["matches"].append({"parts":parts,"candidate":check["joined_literal_candidate"],"native_locator":a[2:5],"independent_locator":b[2:5],"bbox":list(b[1]),"raw_sha256":check["raw_sha256"],"row_binding":"NOT_ESTABLISHED"})
+    out["state"]="EXACT_SELECTED_VISUAL_WRAP_PARITY" if out["matches"] else "NO_SELECTED_WRAP_PARITY"
+    return out
+
+selected={
+ 'DIY-DLHK-RENJA-2023':(72,[["4.383.20","0"],["65.000.00","0"],["23.421.3","00"],["45.135.16","0.000"],["42.796.1","32.929"]]),
+ 'KALTARA-DISHUB-RENSTRA':(107,[["605.963",".019,00"],["515.000.0","00,00"],["700.000.0","00,00"],["1.050.000",".000,00"],["1.000.000",".000,00"],["96.479.6","45,00"],["75.000.000",",00"]])
+}
 sources=[
+ ('DIY-DLHK-RENJA-2023','https://dlhk.jogjaprov.go.id/wp-content/uploads/2023/10/Renja-DLHK-2023_compressed_compressed.pdf'),
+ ('KALTARA-DISHUB-RENSTRA','https://e-sakip.kaltaraprov.go.id/storage/file/sakip/191-renstra-2026%2820260228130746%29.pdf'),
  ('BANTUL-CALK-2024','https://ppid.bantulkab.go.id/wp-content/uploads/2025/06/CaLK-2024-audit.pdf'),
  ('ACEH-TANBUN-LK-2024','https://distanbun.acehprov.go.id/media/2025.06/2025_-_laporan_keuangan_audited_2024_tanbun1.pdf'),
  ('EKON-LK-2024','https://ppid.ekon.go.id/source/informasi/LK%20Audited%20EKON%202024_68abf6e923ace1756100329.pdf')]
@@ -68,11 +113,14 @@ for id,url in sources:
         with fitz.open(p) as d:
             out['physical_pages']=len(d)
             if len(d)>1600:raise ValueError('DOCUMENT_PAGE_LIMIT')
-            out['result']=split_amount_feature_first(p,pin,d)
+            if id in selected:
+                n,expected=selected[id]
+                out['selected_wrap']=selected_wrap_review(p,pin,d,n,expected)
+            else:out['result']=split_amount_feature_first(p,pin,d)
         if hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()!=pin:raise ValueError('SOURCE_DRIFT_HOLD')
-        out['state']='EXACT_SELECTED_SPLIT_CELL_MATCH' if out['result']['exact_physical_candidates'] else 'NO_SELECTED_POSITIVE'
+        out['state']='EXACT_SELECTED_SPLIT_CELL_MATCH' if out.get('selected_wrap',{}).get('matches') or out.get('result',{}).get('exact_physical_candidates') else 'NO_SELECTED_POSITIVE'
     except (OSError,ValueError,RuntimeError,IndexError,PdfminerException,subprocess.TimeoutExpired) as e:out.update(state='HOLD',reason=('INDEPENDENT_PDF_PARSER_HOLD:' if isinstance(e,PdfminerException) else '')+str(e)[:160])
     finally:
         p.unlink(missing_ok=True)
         print('PI_OFFICIAL_SPLIT_AMOUNT='+json.dumps(out),flush=True)
-    if out.get('state')=='EXACT_SELECTED_SPLIT_CELL_MATCH':break
+    if id not in selected and out.get('state')=='EXACT_SELECTED_SPLIT_CELL_MATCH':break
