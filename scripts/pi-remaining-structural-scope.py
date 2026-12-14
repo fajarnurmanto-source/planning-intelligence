@@ -18,9 +18,9 @@ sources=[
 # of its run and cannot be treated as a previously retained version.
 if "--distinct-report-scope" in sys.argv:
     sources=[
-      ("YOG-SIM-REALIZATION","https://lingkunganhidup.jogjakota.go.id/resources/download/sim-pelaporan-dlh-2025-256.pdf",None,list(range(1,18))),
-      ("BLITAR-RENSTRA","https://sakip.blitarkota.go.id/sakip/assets/dokumen/opd/2bc7c12c6aca3211ca4362c339b473ea.pdf","686A88764C1CE987E59B9DAC9E0B1CCD630A9C7329128772DB03DB1B0AAF55F8",list(range(90,106))),
-      ("LUMAJANG-LKJ","https://sakip.lumajangkab.go.id/sakip/dlh/2026/lkj-2025-dlh-pokinpdf.pdf","41B13C4DDF9FEDD2F1FB524F7D2B217370BD4A36FA022330B0F1CF4AB52313CB",list(range(35,58))),
+      ("YOG-SIM-REALIZATION","https://lingkunganhidup.jogjakota.go.id/resources/download/sim-pelaporan-dlh-2025-256.pdf","CA113A624F743478591DEB46C612CBAB33FEF8EEA745AAAC46A7FB92E3A46BE3",list(range(1,26))),
+      ("BLITAR-RENSTRA","https://sakip.blitarkota.go.id/sakip/assets/dokumen/opd/2bc7c12c6aca3211ca4362c339b473ea.pdf","686A88764C1CE987E59B9DAC9E0B1CCD630A9C7329128772DB03DB1B0AAF55F8",list(range(75,118))),
+      ("LUMAJANG-LKJ","https://sakip.lumajangkab.go.id/sakip/dlh/2026/lkj-2025-dlh-pokinpdf.pdf","41B13C4DDF9FEDD2F1FB524F7D2B217370BD4A36FA022330B0F1CF4AB52313CB",list(range(1,58))),
       ("BANTUL-LRA-2024","https://dkukmpp.bantulkab.go.id/storage/dkukmpp/document/190/LRA-2024.pdf","F90840438C9A6ED71BA3AB2FDBEC53B6E5ABD02D660416FC331D6BB327AA3B29",[1])
     ]
 def norm(v):return " ".join((v or "").split())
@@ -29,9 +29,28 @@ def near(a,b,tol=2):return max(abs(x-y) for x,y in zip(a,b))<=tol
 roles=re.compile(r"\b(?:indikator|target|realisasi|capaian|pagu|anggaran|kode|program|kegiatan|satuan)\b",re.I)
 number=re.compile(r"-?(?:(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?|\d+\.\d{1,2})")
 
+# Header labels must be short and explicit, not merely contain a role
+# somewhere inside a long indicator/body sentence.
+header_core=re.compile(r"(?:no\.?|nomor|kode|indikator(?: kinerja(?: utama)?| outcome/output)?|satuan|formulasi(?: perhitungan)?|definisi operasional|target(?: tahun(?: 20\d{2})?| kinerja)?|realisasi(?: kinerja)?|capaian(?: kinerja)?|pagu(?: indikatif| anggaran)?|anggaran|baseline(?: 20\d{2})?|lokasi|keterangan|rencana aksi|tujuan|sasaran)",re.I)
+def explicit_header(cells):
+    labels=[c["literal"] for c in cells]
+    if any(len(v)>180 or number.fullmatch(v) or re.match(r"^\d+(?:\.\d+){2,}",v) or re.search(r"\b(?:jumlah|besarnya|terlaksananya|meningkatnya|pelaksanaan)\b",v,re.I) for v in labels):return False
+    return len({v.casefold() for v in labels if header_core.fullmatch(v)})>=2
+
+def profile(entry):
+    hs=entry["headers"]
+    if not hs or hs[0]["row"]>2:return None
+    seq=[]
+    for h in hs:
+        if seq and h["row"]!=seq[-1]["row"]+1:break
+        seq.append(h)
+    # Never compare different levels of a multirow header against each other.
+    return {"rows":seq,"signature":digest(json.dumps([[c["column"],c["literal"]] for h in seq for c in h["cells"]],ensure_ascii=False,separators=(",",":"))),
+            "role_signature":[[c["column"],c["literal"].casefold()] for h in seq for c in h["cells"] if header_core.fullmatch(c["literal"])]}
+
 def review(doc,ref,pages):
     out={"pages_examined":0,"tables":[],"repeated_header":[],"shifted_column":[],"alignment_variation":[],"landscape":[],"schema_transition":[]}
-    prior=[]
+    prior=[];seen_profiles=[]
     for n in pages:
         if not 1<=n<=len(doc):continue
         p=doc[n-1];rp=ref.pages[n-1]
@@ -66,7 +85,8 @@ def review(doc,ref,pages):
                     selected=[(j,list(box),v) for r,j,box,v in exact if r==i and v]
                     if len(selected)<2 or len(selected)!=sum(bool(norm(v)) for v in row):continue
                     sig=digest(json.dumps([(j,v) for j,_,v in selected],ensure_ascii=False,separators=(",",":")))
-                    headers.append({"row":i+1,"fingerprint":sig,"cells":[{"column":j+1,"bbox":box,"literal":v} for j,box,v in selected]})
+                    h={"row":i+1,"fingerprint":sig,"cells":[{"column":j+1,"bbox":box,"literal":v} for j,box,v in selected]}
+                    if explicit_header(h["cells"]):headers.append(h)
                 entry={"page":n,"native_table":ti,"reference_table":ri,"bbox":list(q.bbox),"columns":len(b[0]),"exact_cells":len(exact),"reference_cells":len(rc),"unmatched_reference_cells":missing,"whole_partition_match":full_match,"headers":headers}
                 current.append(entry);out["tables"].append({k:v for k,v in entry.items() if k!="headers"})
                 if full_match and p.rect.width>p.rect.height and rp.width>rp.height and abs(p.rect.width-rp.width)<=2 and abs(p.rect.height-rp.height)<=2 and len(out["landscape"])<4:
@@ -101,22 +121,26 @@ def review(doc,ref,pages):
                         if any(max(abs(v["cell_bbox"][k]-values[0]["cell_bbox"][k]) for k in (0,2))>2 for v in values):continue
                     if len(variants)>=2 and len(out["alignment_variation"])<4:
                         out["alignment_variation"].append({"page":n,"table":ti,"column":j+1,"cells":list(variants.values()),"scope":"PHYSICAL_ALIGNMENT_ONLY"})
-            for a in prior:
-                for b in current:
-                    if a["page"]!=n-1:continue
-                    for h in a["headers"]:
-                        for k in b["headers"]:
-                            if h["fingerprint"]==k["fingerprint"]:
-                                if len(out["repeated_header"])<6:out["repeated_header"].append({"previous_page":a["page"],"page":n,"previous_table":a["native_table"],"table":b["native_table"],"header":k,"previous_header":h,"continuation":"NOT_ESTABLISHED"})
-                                diffs=[max(abs(c["bbox"][v]-d["bbox"][v]) for v in (0,2)) for c,d in zip(h["cells"],k["cells"])]
-                                if diffs and max(diffs)>=3 and len(out["shifted_column"])<4:
-                                    out["shifted_column"].append({"previous_page":a["page"],"page":n,"header":k,"previous_header":h,"max_axis_shift":max(diffs),"scope":"SAME_LITERAL_HEADER_DIFFERENT_PHYSICAL_AXES"})
-                            elif a["columns"]==b["columns"] and len(out["schema_transition"])<4:
-                                # Only compare equal-sized explicit header rows
-                                # whose distinct role sequences are observed.
-                                x=[tuple(roles.findall(c["literal"].lower())) for c in h["cells"]];y=[tuple(roles.findall(c["literal"].lower())) for c in k["cells"]]
-                                if x!=y and len(x)>=2 and len(y)>=2:
-                                    out["schema_transition"].append({"previous_page":a["page"],"page":n,"columns":b["columns"],"previous_header":h,"header":k,"automatic_inheritance":"DENIED","schema_identity":"NOT_ESTABLISHED"})
+            # Compare complete explicitly labelled header profiles. Require
+            # equal column count for schema change. For shift, retain same
+            # literal profile with distinct physical axes, even if separated
+            # by other pages, without asserting table continuation.
+            for b in current:
+                bp=profile(b)
+                if not bp:continue
+                for a,ap in seen_profiles:
+                    if a["columns"]!=b["columns"]:continue
+                    adjacent=a["page"]==b["page"]-1 or (a["page"]==b["page"] and a["reference_table"]+1==b["reference_table"])
+                    if ap["signature"]==bp["signature"]:
+                        ac=[c for h in ap["rows"] for c in h["cells"]];bc=[c for h in bp["rows"] for c in h["cells"]]
+                        diffs=[max(abs(x["bbox"][v]-y["bbox"][v]) for v in (0,2)) for x,y in zip(ac,bc)]
+                        if diffs and max(diffs)>=3 and len(out["shifted_column"])<4:
+                            out["shifted_column"].append({"previous_page":a["page"],"page":b["page"],"previous_table":a["reference_table"],"table":b["reference_table"],"previous_profile":ap,"profile":bp,"max_axis_shift":max(diffs),"adjacent":adjacent,"scope":"SAME_EXPLICIT_PROFILE_DIFFERENT_PHYSICAL_AXES","continuation":"NOT_ESTABLISHED"})
+                        if adjacent and len(out["repeated_header"])<6:
+                            out["repeated_header"].append({"previous_page":a["page"],"page":b["page"],"previous_profile":ap,"profile":bp,"continuation":"NOT_ESTABLISHED"})
+                    elif adjacent and ap["role_signature"]!=bp["role_signature"] and len(out["schema_transition"])<4:
+                        out["schema_transition"].append({"previous_page":a["page"],"page":b["page"],"previous_table":a["reference_table"],"table":b["reference_table"],"columns":b["columns"],"previous_profile":ap,"profile":bp,"automatic_inheritance":"DENIED","schema_identity":"NOT_ESTABLISHED"})
+                if len(seen_profiles)<256:seen_profiles.append((b,bp))
             prior=current
         finally:rp.close()
     return out
