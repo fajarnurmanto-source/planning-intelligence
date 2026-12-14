@@ -858,7 +858,7 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
                     'source_sha256'=>$hash,'physical_pages'=>1,'selected_pages'=>[1],
                     'pages'=>[['page'=>1,'engine'=>'mineru','blocks'=>[['kind'=>'table','bbox'=>[0,0,1,1],
                     'coordinate_space'=>'NORMALIZED_PAGE','continues_prev'=>false,'cells'=>$cells],
-                    ['kind'=>'text','text'=>str_contains($name,'LEFT')?"RENSTRA 2025-2029\nDINAS LINGKUNGAN HIDUP":"RANCANGAN AWAL RENJA 2027\nDINAS LINGKUNGAN HIDUP"]]]],
+                    ['kind'=>'text','text'=>str_contains($name,'LEFT')?"RENSTRA 2025-2029\nDINAS LINGKUNGAN HIDUP":"RANCANGAN AWAL RENJA 2027\nDINAS LINGKUNGAN HIDUP\nYogyakarta, .... 2027\nNomor ... Tahun 2027"]]]],
                     'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
                 $jobs->advancePersistentCatalogue($root,$id,$reserve);
                 $jobs->publishSegmentedCandidate($root,$id,$reserve);
@@ -904,6 +904,12 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
             self::assertSame('UNIQUE_LITERAL_HINT',$cover['source']['title_period_hint']['state']);
             self::assertSame('2025:2029',$cover['source']['title_period_hint']['candidates'][0]['label']);
             self::assertSame('2027:2027',$cover['comparison']['title_period_hint']['candidates'][0]['label']);
+            self::assertSame('NO_LITERAL_HINT',$cover['source']['version_warning_review']['state']);
+            $warnings=$cover['comparison']['version_warning_review'];
+            self::assertSame('MULTIPLE_LITERAL_HINTS',$warnings['state']);
+            self::assertSame(['UNFILLED_PREFACE_DATE','UNFILLED_REGULATION_NUMBER'],array_column($warnings['candidates'],'label'));
+            self::assertSame('pdf#page=1/block=2',$warnings['candidates'][0]['reference']['locator']);
+            self::assertSame('NOT_ASSESSED',$cover['comparison']['legal_adoption']);
             $period=$r['archive_comparison']['identity_review']['title_period_review'];
             self::assertSame('TARGET_YEAR_WITHIN_LITERAL_TITLE_PERIOD',$period['source']['state']);
             self::assertSame('TARGET_YEAR_WITHIN_LITERAL_TITLE_PERIOD',$period['comparison']['state']);
