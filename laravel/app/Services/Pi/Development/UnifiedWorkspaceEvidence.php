@@ -72,6 +72,20 @@ final class UnifiedWorkspaceEvidence
         if(in_array($workspace,['control','evaluation'],true))$data['comparison_state']='NO_VERIFIED_PLAN_REALIZATION_BINDING';
         if($workspace==='superior')$data['comparison_state']='NO_VERIFIED_CROSS_DOMAIN_BINDING';
         $comparison=isset($v['compare_archive'])?$this->compareFocusedTarget($service,$index,$archiveRoot,$root,$v,$snapshot,$coverage,$focusComplete?$rowReview:null):null;
+        $definitionCatalogue=null;
+        if(in_array('planning',$domains,true)){
+            $definitionCatalogue=['state'=>'NO_SOURCE_PINNED_DEFINITION_RECEIPTS','receipts'=>[],
+                'scope'=>'RETAINED_REFERENCE_REGISTRY_ONLY_NOT_INDEXED_PAGE_EVIDENCE','numeric_admission'=>0,'production_admission'=>'DENIED'];
+            try{
+                $classifier=new \App\Services\Pi\Taxonomy\AffairFirstNomenclature(resource_path('pi/affairs-nomenclature-seed-r87.json'));
+                $catalogue=$classifier->catalogue();
+                foreach($catalogue['selected_indicator_definition_formula_evidence']??[] as $receipt){
+                    if($receipt['source_sha256']!==$snapshot['source_sha256']||$receipt['physical_pages']!==$snapshot['physical_pages'])continue;
+                    $definitionCatalogue['receipts'][]=$receipt;
+                }
+                if($definitionCatalogue['receipts'])$definitionCatalogue['state']='SOURCE_PINNED_DEFINITION_RECEIPTS_AVAILABLE';
+            }catch(RuntimeException $e){$definitionCatalogue['state']='LOCAL_REFERENCE_UNAVAILABLE';}
+        }
         if($independent)$service->independentReceipt($archiveRoot,$v['archive']);
         return ($independent?['archive_id'=>$v['archive']]:[])+['schema'=>'PI_PERSISTENT_WORKSPACE_EVIDENCE_V1','workspace'=>$workspace,
             'job_id'=>$job,'source_sha256'=>$snapshot['source_sha256'],'document_id'=>$snapshot['document_id'],
@@ -79,7 +93,7 @@ final class UnifiedWorkspaceEvidence
             'complete_document_scope'=>$snapshot['complete_document_scope'],
             'state'=>$independent?'INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES':'INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE','interpretation_version'=>2,
             'identity_state'=>in_array($workspace,['regulatory','superior'],true)?'DEFERRED_TO_ARCHIVED_IDENTITY_REVIEW':'NOT_REQUESTED',
-            'data'=>$data,'pagination'=>$pagination,'planning_filter'=>$filter,'source_row_review'=>$rowReview,'archive_comparison'=>$comparison,'semantic_verification'=>'NOT_PERFORMED',
+            'data'=>$data,'pagination'=>$pagination,'planning_filter'=>$filter,'source_row_review'=>$rowReview,'archive_comparison'=>$comparison,'source_definition_catalogue'=>$definitionCatalogue,'semantic_verification'=>'NOT_PERFORMED',
             'numeric_admission'=>0,'production_admission'=>'DENIED']+($splitReview!==null?['split_target_review'=>$splitReview]:[])+$coverage+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope','selected_scope_mode']));
     }
 
