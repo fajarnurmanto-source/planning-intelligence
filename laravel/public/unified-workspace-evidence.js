@@ -261,6 +261,18 @@ document.addEventListener('DOMContentLoaded',()=>{
           if(legal){
            if(legal.state!=='DUAL_PARSER_SELECTED_LITERAL_MATCH'||legal.code_year_binding!=='NOT_ESTABLISHED'||legal.legal_adoption!=='NOT_ASSESSED'||legal.numeric_admission!==0||legal.production_admission!=='DENIED'||!Number.isInteger(legal.page)||legal.page<1||legal.page>10000)throw Error('legal annex review');
            const note=node('span',' · Lampiran penetapan: literal '+legal.literal+' pada halaman '+legal.page+'; pengikatan tahun/kode belum disahkan. ',line);
+           const cp=legal.cell_parity_supplement;
+           if(cp){
+            if(cp.schema!=='PI_LEGAL_TARGET_CELL_PARITY_SUPPLEMENT_V1'||cp.source_sha256!==legal.source_sha256||cp.numeric_admission!==0||cp.production_admission!=='DENIED'||cp.header_binding!=='NOT_ESTABLISHED'||cp.full_table_partition!=='NOT_ESTABLISHED'||cp.semantic_identity!=='NOT_ESTABLISHED'||!Array.isArray(cp.pages)||cp.pages.length!==5)throw Error('legal cell parity scope');
+            let count=0;
+            for(const p of cp.pages){
+             const q=p.cell_parity;
+             if(!Number.isInteger(p.page)||p.original_state!=='TABLE_SCOPE_HOLD'||!q||!Number.isInteger(q.reference_cells)||q.reference_cells<1||q.exact_geometry_and_literal!==q.reference_cells||q.geometry_only!==0||q.unmatched!==0||q.ambiguous!==0)throw Error('legal cell parity item');
+             count+=q.reference_cells;
+            }
+            if(cp.totals?.refs!==count||cp.totals?.exact!==count)throw Error('legal cell parity totals');
+            node('span',' · Bukti sel lampiran: '+count+'/'+count+' sel referensi cocok pada '+cp.pages.length+' halaman ('+cp.pages.map(p=>p.page).join(', ')+'). Pembagian baris dan pengikatan header masih perlu telaah.',note);
+           }
            if(legal.source_url==='https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf'){
             const link=node('a','Buka sumber',note);link.href=legal.source_url+'#page='+legal.page;link.target='_blank';link.rel='noopener';
            }
