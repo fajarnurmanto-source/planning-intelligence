@@ -83,7 +83,7 @@ jobs:
         if: matrix.format == 'pdf'
         run: python scripts/pi-planning-artifact-relation-review.py "$RUNNER_TEMP"
       - name: Compare official planning annex selected page fingerprints
-        if: matrix.format == 'pdf'
+        if: ${{ !cancelled() && matrix.format == 'pdf' }}
         run: python scripts/pi-legal-annex-parity.py "$RUNNER_TEMP"
       - name: Admission boundary
         if: always()
