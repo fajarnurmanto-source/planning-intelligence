@@ -67,10 +67,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          ref: 36823a596144c3c9762f8e6446204c62b6530a5c
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Rehearse actual successor of accepted owner source (disposable only)
+      - name: Rehearse frozen M03/M04 owner transaction (not development HEAD)
         run: |
           set -eu
           python scripts/pi-document-package-parity-readonly.py --self-test
