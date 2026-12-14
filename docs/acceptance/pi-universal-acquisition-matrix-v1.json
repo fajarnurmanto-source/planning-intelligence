@@ -205,8 +205,12 @@
         "official_positive": 0,
         "product_ui": "eb4feed24ccdec891e0ca14fa3c892434c6230a0",
         "contract_regression": "6855a81ddeeab4dffa59045146b13388d1fc8a1d",
-        "product_acceptance": "PENDING",
-        "formal_acceptance": "OPEN"
+        "product_acceptance": "PASS_PINNED_EXTERNAL_API_QA",
+        "formal_acceptance": "OPEN",
+        "api_run": 49198474450,
+        "api_assertions": 23,
+        "phpunit_warnings": 1,
+        "archive_receipt_unchanged": true
       }
     },
     {
@@ -411,6 +415,16 @@
         "run": 49121891439,
         "pages_screened": 1596,
         "nominated_pages": 0,
+        "formal_acceptance": "OPEN"
+      },
+      "physical_pdf_successor_20261214": {
+        "state": "SYNTHETIC_DUAL_PARSER_PHYSICAL_PDF_PASS",
+        "run": 49195172763,
+        "exact_cells": 10,
+        "positive_controls": 2,
+        "negative_controls": 2,
+        "official_source": false,
+        "actual_split_integer_qualification": "50eb1b9929dc9df25044b19db47fa3adbe1a9f50",
         "formal_acceptance": "OPEN"
       }
     },
