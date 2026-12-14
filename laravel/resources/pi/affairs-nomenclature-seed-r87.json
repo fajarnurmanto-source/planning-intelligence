@@ -1217,5 +1217,216 @@
         "production_admission": "DENIED"
       }
     }
-  ]
+  ],
+  "selected_official_hierarchy_evidence": {
+    "schema": "PI_SELECTED_OFFICIAL_HIERARCHY_EVIDENCE_V1",
+    "observed_on": "2026-12-14",
+    "run_id": 49200656288,
+    "job_id": 151357187172,
+    "qualification_commit": "e5e046f8b82becb8c0ec8c38b75a27eed27ec8de",
+    "source_url": "https://rkpd.salatiga.go.id/wp-content/uploads/2024/10/Kepmendagri-No-900.1.15.5-3406-Tahun-2024_476_1.pdf",
+    "source_sha256": "3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65",
+    "physical_pages": 2748,
+    "observations": [
+      {
+        "kind": "PROGRAM",
+        "code": "2.11.11",
+        "page": 1475,
+        "row": 5,
+        "cells": [
+          {
+            "column": 1,
+            "literal": "2",
+            "bbox": [
+              28.349999999999998,
+              341.900005,
+              45.849999999999994,
+              370.700005
+            ],
+            "literal_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35"
+          },
+          {
+            "column": 2,
+            "literal": "11",
+            "bbox": [
+              45.849999999999994,
+              341.900005,
+              72.85000000000001,
+              370.700005
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 3,
+            "literal": "11",
+            "bbox": [
+              72.85000000000001,
+              341.900005,
+              97.05,
+              370.700005
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 6,
+            "literal": "PROGRAM PENGELOLAAN PERSAMPAHAN",
+            "bbox": [
+              160.080005,
+              341.900005,
+              374.97001,
+              370.700005
+            ],
+            "literal_sha256": "A70CAEC0BE935799B6F4FA0F7DB1567CCC24A3CC30B376B811CA464CD2BAC106"
+          }
+        ],
+        "state": "EXACT_DUAL_PARSER_SELECTED_ROW"
+      },
+      {
+        "kind": "ACTIVITY",
+        "code": "2.11.11.2.01",
+        "page": 1475,
+        "row": 6,
+        "cells": [
+          {
+            "column": 1,
+            "literal": "2",
+            "bbox": [
+              28.349999999999998,
+              370.700005,
+              45.849999999999994,
+              399.500005
+            ],
+            "literal_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35"
+          },
+          {
+            "column": 2,
+            "literal": "11",
+            "bbox": [
+              45.849999999999994,
+              370.700005,
+              72.85000000000001,
+              399.500005
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 3,
+            "literal": "11",
+            "bbox": [
+              72.85000000000001,
+              370.700005,
+              97.05,
+              399.500005
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 4,
+            "literal": "2.01",
+            "bbox": [
+              97.05,
+              370.700005,
+              126.94999999999999,
+              399.500005
+            ],
+            "literal_sha256": "218E49716A0E9C5BE7A49DDB0FD5190A94D4BD69B5F2C4009C6A5EC045661F1E"
+          },
+          {
+            "column": 6,
+            "literal": "Pengelolaan Sampah",
+            "bbox": [
+              160.080005,
+              370.700005,
+              374.97001,
+              399.500005
+            ],
+            "literal_sha256": "369901F0DFC9FE207CEEADE448F3863AA96946DA01A6581699305AB09825B252"
+          }
+        ],
+        "state": "EXACT_DUAL_PARSER_SELECTED_ROW"
+      },
+      {
+        "kind": "SUBACTIVITY",
+        "code": "2.11.11.2.01.0004",
+        "page": 1475,
+        "row": 7,
+        "cells": [
+          {
+            "column": 1,
+            "literal": "2",
+            "bbox": [
+              28.349999999999998,
+              399.500005,
+              45.849999999999994,
+              471.63000500000004
+            ],
+            "literal_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35"
+          },
+          {
+            "column": 2,
+            "literal": "11",
+            "bbox": [
+              45.849999999999994,
+              399.500005,
+              72.85000000000001,
+              471.63000500000004
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 3,
+            "literal": "11",
+            "bbox": [
+              72.85000000000001,
+              399.500005,
+              97.05,
+              471.63000500000004
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 4,
+            "literal": "2.01",
+            "bbox": [
+              97.05,
+              399.500005,
+              126.94999999999999,
+              471.63000500000004
+            ],
+            "literal_sha256": "218E49716A0E9C5BE7A49DDB0FD5190A94D4BD69B5F2C4009C6A5EC045661F1E"
+          },
+          {
+            "column": 5,
+            "literal": "0004",
+            "bbox": [
+              126.94999999999999,
+              399.500005,
+              160.080005,
+              471.63000500000004
+            ],
+            "literal_sha256": "0591B59C1BDD9ACD2847A202DDD02C3F14F9B5A049A5707C3279C1E967745ED4"
+          },
+          {
+            "column": 6,
+            "literal": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+            "bbox": [
+              160.080005,
+              399.500005,
+              374.97001,
+              471.63000500000004
+            ],
+            "literal_sha256": "0EEB105D2FAAD45B6A317D9E8A717A1E6CF71234A78460E38F979AAA54078280"
+          }
+        ],
+        "state": "EXACT_DUAL_PARSER_SELECTED_ROW"
+      }
+    ],
+    "national_master_verified": false,
+    "hierarchy_membership": "NOT_VERIFIED",
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "instrument_id": "KMD-3406-2024",
+    "qualification_receipt": "qualification/legal-annex-20261214/official-hierarchy-receipt.json"
+  }
 }
