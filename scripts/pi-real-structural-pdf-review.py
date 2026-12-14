@@ -254,6 +254,44 @@ def split_amount_feature_first(path,pin,doc):
             if len(exact)>=8:break
     return {"pages_screened":scanned,"maximum_pages":1600,"nominated_pages":nominated,"raw_proximity_pairs":raw_pairs,"tables_checked":checked,"exact_physical_candidates":exact,"row_binding":"NOT_ESTABLISHED","numeric_admission":0,"production_admission":"DENIED"}
 
+def split_integer_renja_review(path,pin,doc):
+    """The retained Renja anomaly '3 0' is a distinct split-number case.
+    Require two independently detected cell rectangles before reporting any
+    candidate. Never infer a numeric value from a text-space difference."""
+    if pin!="4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901":raise ValueError("RENJA_SOURCE_PIN_HOLD")
+    out=[];examined=0;paired=0;missing=0
+    pattern=re.compile(r"\A3[ \t\r\n]+0\Z")
+    with pdfplumber.open(path) as ref:
+        for i in range(len(doc)):
+            page=doc[i]
+            if page.rotation:continue
+            # Include both raw spaced and compact literals; table/cell geometry
+            # below, not page text order, supplies the reference.
+            text=page.get_text("text")
+            if not re.search(r"(?<!\d)3\s*0(?!\d)",text):continue
+            for nt in page.find_tables().tables[:12]:
+                a=nt.extract()
+                for ri,row in enumerate(a):
+                    for ci,v in enumerate(row):
+                        if not isinstance(v,str) or not pattern.fullmatch(v.strip()):continue
+                        examined+=1
+                        if examined>32:raise ValueError("SPLIT_INTEGER_SCOPE_LIMIT")
+                        nb=nt.rows[ri].cells[ci]
+                        if nb is None:missing+=1;continue
+                        matches=[]
+                        for t in ref.pages[i].find_tables()[:12]:
+                            for rj,r in enumerate(t.extract()):
+                                for cj,w in enumerate(r):
+                                    rb=t.rows[rj].cells[cj]
+                                    if rb is None or not isinstance(w,str):continue
+                                    if max(abs(x-y) for x,y in zip(nb,rb))<=2:
+                                        matches.append((rj,cj,w))
+                        if len(matches)!=1:missing+=1;continue
+                        rj,cj,w=matches[0];paired+=1
+                        state="INDEPENDENT_COMPACT_LITERAL_REVIEW_REQUIRED" if w.strip()=="30" else ("BOTH_PARSERS_RETAIN_SPLIT_LITERAL" if pattern.fullmatch(w.strip()) else "INDEPENDENT_LITERAL_DIFFERENCE_HOLD")
+                        out.append({"page":i+1,"native_row":ri+1,"native_column":ci+1,"reference_row":rj+1,"reference_column":cj+1,"bbox":list(nb),"native_raw_sha256":hashlib.sha256(v.encode()).hexdigest().upper(),"independent_raw_sha256":hashlib.sha256(w.encode()).hexdigest().upper(),"state":state})
+    return {"scope":"PINNED_RENJA_3_SPACE_0_NATIVE_CELL_SCREEN","pages_screened":len(doc),"native_split_cells":examined,"unique_geometry_matches":paired,"geometry_holds":missing,"observations":out,"numeric_admission":0,"production_admission":"DENIED","row_binding":"NOT_ESTABLISHED"}
+
 def annex(path,pin,doc):
     p=root/'annex-prefix.txt';n=min(64,len(doc))
     try:
@@ -290,7 +328,7 @@ for name,url,pin,pages in sources:
         with fitz.open(p) as d,pdfplumber.open(p) as pdf:
             out['physical_pages']=len(d)
             if name=='APBD-CHANGE3-JDIH' and pin!='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA':pages=list(range(1,min(12,len(d))+1));out['selected_scope']='INDEPENDENT_FIRST_PAGES_NOT_BPK_PAGE_REFERENCE'
-            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages,intervals if name=='BANTUL-LRA-2024' else None)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d)),('split_amount_feature_first',lambda:split_amount_feature_first(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else []):
+            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages,intervals if name=='BANTUL-LRA-2024' else None)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d)),('split_amount_feature_first',lambda:split_amount_feature_first(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else [])+([('split_integer_renja',lambda:split_integer_renja_review(p,pin,d))] if name=='RENJA' else []):
                 try:
                     v=fn()
                     out[label]={'exact_selected_checks':v[0],'holds':v[1],'tables_examined':v[2],'rejection_counts':v[3]} if label=='subtotal' else v
