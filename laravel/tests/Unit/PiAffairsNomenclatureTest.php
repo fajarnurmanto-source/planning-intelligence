@@ -495,4 +495,45 @@ final class PiAffairsNomenclatureTest extends TestCase
         }finally{unlink($path);}
     }
 
+    public function test_official_hierarchy_receipt_is_scoped_and_not_an_effective_version():void
+    {
+        $base=dirname(__DIR__,3);
+        $receipt=json_decode(file_get_contents($base.'/qualification/legal-annex-20261214/official-hierarchy-receipt.json'),true,128,JSON_THROW_ON_ERROR);
+        $r=$this->subject()->reviewPlanningPeriod('2.11.11.2.01.0004',2027);
+        $h=$r['selected_official_hierarchy_review'];
+        self::assertSame($receipt['observations'],$h['observations']);
+        self::assertSame($receipt['source_sha256'],$h['source_sha256']);
+        self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$r['state']);
+        self::assertNull($r['match']);self::assertFalse($h['effective_version_selected']);
+        self::assertSame('NOT_VERIFIED',$h['hierarchy_membership']);
+        self::assertSame('NOT_ASSESSED',$h['legal_applicability']);
+        self::assertSame('DENIED',$h['production_admission']);
+        $data=json_decode(file_get_contents($base.'/laravel/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
+        $path=tempnam(sys_get_temp_dir(),'pi-official-hierarchy-');
+        try{
+            foreach(['literal','row','pin','admission'] as $mutation){
+                $bad=$data;$e=&$bad['selected_official_hierarchy_evidence'];
+                if($mutation==='literal')$e['observations'][2]['cells'][4]['literal']='0005';
+                if($mutation==='row')$e['observations'][2]['row']=8;
+                if($mutation==='pin')$e['source_sha256']=str_repeat('A',64);
+                if($mutation==='admission')$e['production_admission']='ALLOWED';
+                unset($e);file_put_contents($path,json_encode($bad,JSON_THROW_ON_ERROR));
+                try{(new AffairFirstNomenclature($path))->catalogue();self::fail('Invalid hierarchy receipt accepted');}
+                catch(RuntimeException $e){self::assertSame('OFFICIAL_HIERARCHY_LITERAL_HOLD',$e->getMessage());}
+            }
+        }finally{unlink($path);}
+    }
+    public function test_legal_annex_literal_candidate_respects_observation_cutoff():void
+    {
+        $code='2.11.11.2.01.0004';
+        $before=$this->subject()->comparePeriods($code,2026,$code,2027,'2026-12-13');
+        self::assertArrayNotHasKey('legal_annex_literal_evidence',$before['cross_document_evidence']['comparisons'][0]['observations'][1]);
+        $after=$this->subject()->comparePeriods($code,2026,$code,2027,'2026-12-14');
+        $h=$after['cross_document_evidence']['comparisons'][0]['observations'][1]['legal_annex_literal_evidence'];
+        self::assertSame('27 Kelompok',$h['literal']);
+        self::assertSame('NOT_ESTABLISHED',$h['code_year_binding']);
+        self::assertSame('NOT_ASSESSED',$h['legal_adoption']);
+        self::assertSame(0,$h['numeric_admission']);
+    }
+
 }
