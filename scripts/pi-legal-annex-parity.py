@@ -21,6 +21,54 @@ def acquire(url,path,cap):
     if r.returncode or not path.is_file() or path.stat().st_size>cap:raise ValueError("BOUNDED_SOURCE_ACQUISITION_HOLD_CURL_"+str(r.returncode)+"_"+r.stderr.decode(errors="replace")[:110])
 def native_text(p):return p.get_text("text",sort=True)
 indicator=re.compile(r"jumlah masyarakat,?\s+kelompok masyarakat(?:\s+atau\s+(?:para\s+)?pihak\s+lainnya)?\s+yang terlibat aktif dalam kegiatan pengelolaan sampah berbasis masyarakat",re.I)
+def selected_definition_annex_parity(original,legal,pin,legal_pin):
+    """Revalidate the existing independently observed definition/formula cells
+    against the pinned published annex. Selected scope only; no legal admission."""
+    receipt=json.loads(Path("qualification/legal-annex-20261214/yogyakarta-indicator-definition-formula-receipt.json").read_text(encoding="utf-8"))
+    out={"state":"SELECTED_DEFINITION_ANNEX_HOLD","original_page":123,"legal_page":1412,
+         "observations":[],"indicator_identity":"NOT_ESTABLISHED","measurement_applicability":"NOT_ESTABLISHED",
+         "legal_adoption":"NOT_ASSESSED","numeric_admission":0,"production_admission":"DENIED"}
+    if receipt.get("source_sha256")!=pin or receipt.get("page")!=123 or receipt.get("physical_pages")!=124:
+        return out
+    if legal_pin!="10FF7F1CF7353B3CF6BDABB9AA3C1BCE62639720DA894877601C2C988010F224":
+        return out
+    with fitz.open(original) as a,fitz.open(legal) as b,pdfplumber.open(original) as ar,pdfplumber.open(legal) as br:
+        if len(a)!=124 or len(b)<1412:return out
+        ap,bp=a[122],b[1411]
+        aq,bq=ar.pages[122],br.pages[1411]
+        if ap.rotation or bp.rotation or abs(aq.width-bq.width)>1 or abs(aq.height-bq.height)>1:return out
+        def exact_cells(page,reference):
+            result=[]
+            for nt in page.find_tables().tables[:12]:
+                tables=[t for t in reference.find_tables()[:12] if max(abs(x-y) for x,y in zip(nt.bbox,t.bbox))<=2]
+                if len(tables)!=1:continue
+                rt=tables[0];nr=nt.extract();rr=rt.extract()
+                if len(nr)!=len(rr) or len(rr)>200:continue
+                for i,row in enumerate(rr):
+                    if len(row)!=len(nr[i]) or len(row)>100:continue
+                    for j,v in enumerate(row):
+                        value=norm(v)
+                        if not value or value!=norm(nr[i][j]):continue
+                        x=nt.rows[i].cells[j];y=rt.rows[i].cells[j]
+                        if x is None or y is None or max(abs(u-w) for u,w in zip(x,y))>2:continue
+                        result.append((i+1,j+1,list(y),text_hash(value)))
+            return result
+        left=exact_cells(ap,aq);right=exact_cells(bp,bq)
+        for observation in receipt.get("observations",[]):
+            fields=[("indicator",observation["indicator"]),("definition",observation["definition"]),("formula",observation["formula"])]+[("header",h) for h in observation["headers"]]
+            verified=[]
+            for kind,cell in fields:
+                if text_hash(cell["literal"])!=cell["literal_sha256"]:break
+                def matches(c):
+                    return c[0]==cell["row"] and c[1]==cell["column"] and c[3]==cell["literal_sha256"] and max(abs(x-y) for x,y in zip(c[2],cell["bbox"]))<=2
+                l=[c for c in left if matches(c)];r=[c for c in right if matches(c)]
+                if len(l)!=1 or len(r)!=1:break
+                verified.append({"kind":kind,"row":cell["row"],"column":cell["column"],"literal_sha256":cell["literal_sha256"],"original_bbox":l[0][2],"legal_bbox":r[0][2]})
+            out["observations"].append({"indicator_sha256":observation["indicator"]["literal_sha256"],"expected_cells":len(fields),"exact_cells":verified,"state":"EXACT_SELECTED_ANNEX_CELL_PARITY" if len(verified)==len(fields) else "CELL_PARITY_HOLD"})
+        if out["observations"] and all(x["state"]=="EXACT_SELECTED_ANNEX_CELL_PARITY" for x in out["observations"]):
+            out["state"]="EXACT_SELECTED_DEFINITION_FORMULA_ANNEX_PARITY"
+    return out
+
 def selected_indicator_rows(page,reference):
     """Literal selected row candidates, with geometry; no inherited code/year."""
     results=[]
@@ -441,6 +489,8 @@ for name,url,pin,pages,legal_url,number,year in cases:
                     ah=hashlib.sha256(a.samples).hexdigest().upper();bh=hashlib.sha256(b.samples).hexdigest().upper()
                     visual.append({"opd_page":n,"legal_page":n+1289,"opd_dimensions":[a.width,a.height],"legal_dimensions":[b.width,b.height],"opd_raster_sha256":ah,"legal_raster_sha256":bh,"exact_rendered_pixels":a.width==b.width and a.height==b.height and ah==bh,"scope":"SINGLE_ENGINE_108_DPI_RGB_RENDER_ONLY"})
                 out["text_empty_page_visual_review"]=visual
+        if name=="RENSTRA-2025-2029":
+            out["selected_definition_annex_parity"]=selected_definition_annex_parity(original,legal,pin,legal_pin)
         if digest(original)!=pin or digest(legal)!=legal_pin:raise ValueError("SOURCE_DRIFT_HOLD")
         out.update(state="SELECTED_ANNEX_PAGE_PARITY" if confirmed else "NO_EXACT_SELECTED_PAGE_PARITY",confirmed=confirmed)
     except (ValueError,OSError,RuntimeError,IndexError,subprocess.TimeoutExpired) as e:out["reason"]=str(e)[:160]
