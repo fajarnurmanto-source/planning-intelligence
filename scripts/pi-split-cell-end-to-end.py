@@ -28,7 +28,7 @@ try:
         for ri,joined in [(1,"1.234,56"),(2,"-2.000,07"),(3,None),(4,None)]:
             raw=b[ri][1]
             code='require "laravel/vendor/autoload.php"; $r=(new App\\Services\\Pi\\Development\\MultilineFiscalTableReconstructor)->reviewSplitCellLiteral($argv[1]);echo json_encode($r,JSON_THROW_ON_ERROR);'
-            q=subprocess.run(["php","-r",code,raw],capture_output=True,timeout=20,check=True)
+            q=subprocess.run(["php","-r",code,"--",raw],capture_output=True,timeout=20,check=True)
             r=json.loads(q.stdout)
             assert r["joined_literal_candidate"]==joined and r["numeric_admission"]==0 and r["production_admission"]=="DENIED" and r["row_binding"]=="NOT_ESTABLISHED"
             assert r["state"]==("SPLIT_CELL_LITERAL_REVIEW_REQUIRED" if joined is not None else "SPLIT_CELL_LITERAL_HOLD")
