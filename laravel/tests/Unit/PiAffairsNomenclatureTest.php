@@ -473,4 +473,26 @@ final class PiAffairsNomenclatureTest extends TestCase
         } finally {if(is_file($p))unlink($p);}
     }
 
+    public function test_historical_exact_code_does_not_suppress_separate_current_parent_hint():void
+    {
+        $data=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,128,JSON_THROW_ON_ERROR);
+        $parent=array_values(array_filter($data['nomenclature'],static fn($x)=>$x['code']==='2.11.11.2.01'&&$x['year']===2026))[0]??null;
+        self::assertNotNull($parent);
+        $parent['year']=2027;$parent['version']='QA_PARENT_2027';
+        $data['nomenclature'][]=$parent;
+        $path=tempnam(sys_get_temp_dir(),'pi-parent-');
+        try{
+            file_put_contents($path,json_encode($data,JSON_THROW_ON_ERROR));
+            $r=(new AffairFirstNomenclature($path))->classify('2.11.11.2.01.0004',2027);
+            self::assertSame('YEAR_SCOPE_REVIEW_REQUIRED',$r['status']);
+            self::assertNull($r['match']);
+            self::assertSame([],$r['sectoral_discovery_candidates']);
+            $h=$r['same_year_parent_review'];
+            self::assertSame('LONGEST_PREFIX_HINT_ONLY',$h['state']);
+            self::assertSame('2.11.11.2.01',$h['candidates'][0]['code']);
+            self::assertSame('NOT_VERIFIED',$h['hierarchy_membership']);
+            self::assertFalse($h['substitution_authorized']);
+        }finally{unlink($path);}
+    }
+
 }
