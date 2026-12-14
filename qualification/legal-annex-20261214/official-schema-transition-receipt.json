@@ -1,0 +1,240 @@
+{
+  "schema": "PI_OFFICIAL_SCHEMA_TRANSITION_RECEIPT_V1",
+  "observed_on": "2026-12-14",
+  "run_id": 49217101355,
+  "job_id": 151409973701,
+  "qualification_commit": "50e3f6a16b917ea46f865889e179e1146673d7c7",
+  "source_url": "https://sakip.blitarkota.go.id/sakip/assets/dokumen/opd/2bc7c12c6aca3211ca4362c339b473ea.pdf",
+  "source_sha256": "686A88764C1CE987E59B9DAC9E0B1CCD630A9C7329128772DB03DB1B0AAF55F8",
+  "observations": [
+    {
+      "previous_page": 114,
+      "page": 115,
+      "previous_table": 1,
+      "table": 1,
+      "columns": 12,
+      "previous_profile": {
+        "rows": [
+          {
+            "row": 1,
+            "fingerprint": "4CFD3772B9A04AC5A358CE27FD77D0F254E2B572E8546EFEE91486F41849E21F",
+            "cells": [
+              {
+                "column": 1,
+                "bbox": [
+                  65.45000000000002,
+                  85.36999999999998,
+                  92.84999999999997,
+                  133.57999999999996
+                ],
+                "literal": "NO"
+              },
+              {
+                "column": 2,
+                "bbox": [
+                  92.84999999999997,
+                  85.36999999999998,
+                  175.88000000000005,
+                  133.57999999999996
+                ],
+                "literal": "KINERJA UTAMA / SASARAN STRATEGIS"
+              },
+              {
+                "column": 3,
+                "bbox": [
+                  175.88000000000005,
+                  85.36999999999998,
+                  255.57999999999998,
+                  133.57999999999996
+                ],
+                "literal": "INDIKATOR KINERJA UTAMA"
+              },
+              {
+                "column": 4,
+                "bbox": [
+                  255.57999999999998,
+                  85.36999999999998,
+                  411.1000000000002,
+                  133.57999999999996
+                ],
+                "literal": "DEFINISI OPERASIONAL"
+              },
+              {
+                "column": 5,
+                "bbox": [
+                  411.1000000000002,
+                  85.36999999999998,
+                  496.2,
+                  133.57999999999996
+                ],
+                "literal": "PENJELASAN / FORMULASI PENGHITUNGA N"
+              },
+              {
+                "column": 6,
+                "bbox": [
+                  496.2,
+                  85.36999999999998,
+                  708.92,
+                  99.87
+                ],
+                "literal": "TARGET KINERJA"
+              },
+              {
+                "column": 11,
+                "bbox": [
+                  708.92,
+                  85.36999999999998,
+                  801.1299999999997,
+                  133.57999999999996
+                ],
+                "literal": "PENANGGUNG JAWAB"
+              },
+              {
+                "column": 12,
+                "bbox": [
+                  801.1299999999997,
+                  85.36999999999998,
+                  878.9199999999998,
+                  133.57999999999996
+                ],
+                "literal": "SUMBER DATA"
+              }
+            ]
+          }
+        ],
+        "signature": "2690BE00FF08E623FB58317A796EA28535146E4CB4C35CDC9F518BF9D603C3BD",
+        "role_signature": [
+          [
+            1,
+            "no"
+          ],
+          [
+            3,
+            "indikator kinerja utama"
+          ],
+          [
+            4,
+            "definisi operasional"
+          ],
+          [
+            6,
+            "target kinerja"
+          ]
+        ]
+      },
+      "profile": {
+        "rows": [
+          {
+            "row": 1,
+            "fingerprint": "D9ABF468C718E7E9ACA0142DE7A0BED4D4A7B4462D184A4954F5488F0A549104",
+            "cells": [
+              {
+                "column": 1,
+                "bbox": [
+                  65.45000000000003,
+                  127.57999999999994,
+                  99.25,
+                  156.67000000000004
+                ],
+                "literal": "NO"
+              },
+              {
+                "column": 2,
+                "bbox": [
+                  99.25,
+                  127.57999999999994,
+                  225.57999999999996,
+                  156.67000000000004
+                ],
+                "literal": "INDIKATOR"
+              },
+              {
+                "column": 3,
+                "bbox": [
+                  225.57999999999996,
+                  127.57999999999994,
+                  352.9799999999998,
+                  156.67000000000004
+                ],
+                "literal": "DEFINISI OPERASIONAL"
+              },
+              {
+                "column": 4,
+                "bbox": [
+                  352.9799999999998,
+                  127.57999999999994,
+                  480.6000000000002,
+                  156.67000000000004
+                ],
+                "literal": "RUMUS PERHITUNGAN"
+              },
+              {
+                "column": 5,
+                "bbox": [
+                  480.6000000000002,
+                  127.57999999999994,
+                  530.8999999999997,
+                  156.67000000000004
+                ],
+                "literal": "SATUAN"
+              },
+              {
+                "column": 6,
+                "bbox": [
+                  530.8999999999997,
+                  127.57999999999994,
+                  585.1000000000003,
+                  156.67000000000004
+                ],
+                "literal": "KONDISI AWAL"
+              },
+              {
+                "column": 7,
+                "bbox": [
+                  585.1000000000003,
+                  127.57999999999994,
+                  817.2299999999997,
+                  142.17000000000004
+                ],
+                "literal": "TARGET TAHUN-KE"
+              },
+              {
+                "column": 12,
+                "bbox": [
+                  817.2299999999997,
+                  127.57999999999994,
+                  870.5299999999999,
+                  156.67000000000004
+                ],
+                "literal": "KONDISI AKHIR"
+              }
+            ]
+          }
+        ],
+        "signature": "7AFFDB56C362FE8FAAC906F0ACF787525E9857F36CB3EEBE60CD8EB0231161B2",
+        "role_signature": [
+          [
+            1,
+            "no"
+          ],
+          [
+            2,
+            "indikator"
+          ],
+          [
+            3,
+            "definisi operasional"
+          ],
+          [
+            5,
+            "satuan"
+          ]
+        ]
+      },
+      "automatic_inheritance": "DENIED",
+      "schema_identity": "NOT_ESTABLISHED"
+    }
+  ],
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
