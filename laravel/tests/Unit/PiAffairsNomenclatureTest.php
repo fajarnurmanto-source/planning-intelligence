@@ -540,6 +540,13 @@ final class PiAffairsNomenclatureTest extends TestCase
         $current=$this->subject()->reviewPinnedPlanningTarget('836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD',101,$code,2026,$h['indicator'],'Kelompok','45');
         self::assertSame('2026-12-14',$current['registry_observation_cutoff']);
         self::assertSame($h,$current['comparisons'][0]['observations'][1]['legal_annex_literal_evidence']);
+        $g=$h['selected_components'];
+        $componentReceipt=json_decode(file_get_contents(dirname(__DIR__,3).'/qualification/legal-annex-20261214/renja-target-component-receipt.json'),true,128,JSON_THROW_ON_ERROR);
+        self::assertSame($componentReceipt['geometry'],$g);
+        self::assertSame($code,$g['code_candidate']['literal']);
+        self::assertSame('NOT_ESTABLISHED',$g['physical_column_continuation']);
+        self::assertCount(5,array_filter($g['pages'],static fn($p)=>$p['state']==='TABLE_SCOPE_HOLD'));
+        self::assertSame('NOT_ESTABLISHED',$g['semantic_identity']);
     }
 
 }
