@@ -539,6 +539,42 @@ final class AffairFirstNomenclature
                 }
                 if($axisMatches!==5)$hold();
             }
+            if(isset($e['cell_parity_supplement'])){
+                $cp=$e['cell_parity_supplement'];
+                if(!is_array($cp)||($cp['schema']??null)!=='PI_LEGAL_TARGET_CELL_PARITY_SUPPLEMENT_V1'
+                    ||($cp['source_sha256']??null)!==$e['source_sha256']||($cp['source_url']??null)!==$e['source_url']
+                    ||($cp['full_table_partition']??null)!=='NOT_ESTABLISHED'
+                    ||($cp['header_binding']??null)!=='NOT_ESTABLISHED'||($cp['semantic_identity']??null)!=='NOT_ESTABLISHED'
+                    ||($cp['numeric_admission']??null)!==0||($cp['production_admission']??null)!=='DENIED'
+                    ||!is_array($cp['pages']??null)||!array_is_list($cp['pages'])||count($cp['pages'])!==5)$hold();
+                $heldPages=array_column(array_values(array_filter($g['pages'],static fn($p)=>$p['state']==='TABLE_SCOPE_HOLD')),'page');
+                $total=0;
+                foreach($cp['pages'] as $i=>$p){
+                    $q=$p['cell_parity']??null;
+                    if(($p['page']??null)!==$heldPages[$i]||($p['original_state']??null)!=='TABLE_SCOPE_HOLD'
+                        ||!is_array($q)||($p['strict_parity']??null)!==$q
+                        ||($q['native_tables']??null)!==1||($q['reference_tables']??null)!==1
+                        ||!is_int($q['reference_cells']??null)||$q['reference_cells']<1||$q['reference_cells']>10000
+                        ||($q['exact_geometry_and_literal']??null)!==$q['reference_cells']
+                        ||($q['geometry_only']??null)!==0||($q['unmatched']??null)!==0||($q['ambiguous']??null)!==0
+                        ||!is_array($q['selected_target_column']??null)||!$q['selected_target_column'])$hold();
+                    $total+=$q['reference_cells'];
+                    $seen=[];
+                    foreach($q['selected_target_column'] as $cell){
+                        if(($cell['reference_table']??null)!==1||($cell['native_table']??null)!==1
+                            ||($cell['reference_column']??null)!==$e['column']||($cell['native_column']??null)!==$e['column']
+                            ||!is_int($cell['reference_row']??null)||$cell['reference_row']<1
+                            ||!is_int($cell['native_row']??null)||$cell['native_row']<1
+                            ||isset($seen[$cell['reference_row']])
+                            ||!preg_match('/\A[A-F0-9]{64}\z/D',$cell['literal_sha256']??'')
+                            ||!is_array($cell['bbox']??null)||count($cell['bbox'])!==4)$hold();
+                        $box=$cell['bbox'];foreach($box as $v)if(!is_numeric($v)||!is_finite((float)$v))$hold();
+                        if($box[1]>=$box[3]||abs($box[0]-$g['target_literal']['bbox'][0])>1||abs($box[2]-$g['target_literal']['bbox'][2])>1)$hold();
+                        $seen[$cell['reference_row']]=true;
+                    }
+                }
+                if($total!==707||($cp['totals']??null)!==['refs'=>$total,'exact'=>$total,'unmatched'=>0,'ambiguous'=>0,'geometry_only'=>0])$hold();
+            }
         }
     }
 
