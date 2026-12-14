@@ -1,6 +1,7 @@
 """Feature-first distinct official financial originals; exact selected physical cell parity only."""
 import hashlib,json,pathlib,re,subprocess,sys
 import fitz,pdfplumber
+from pdfminer.pdfexceptions import PdfminerException
 root=pathlib.Path(sys.argv[1])
 def norm(v):return ' '.join((v or '').split())
 def php(code,*args):
@@ -70,7 +71,7 @@ for id,url in sources:
             out['result']=split_amount_feature_first(p,pin,d)
         if hashlib.file_digest(p.open('rb'),'sha256').hexdigest().upper()!=pin:raise ValueError('SOURCE_DRIFT_HOLD')
         out['state']='EXACT_SELECTED_SPLIT_CELL_MATCH' if out['result']['exact_physical_candidates'] else 'NO_SELECTED_POSITIVE'
-    except (OSError,ValueError,RuntimeError,IndexError,subprocess.TimeoutExpired) as e:out.update(state='HOLD',reason=str(e)[:160])
+    except (OSError,ValueError,RuntimeError,IndexError,PdfminerException,subprocess.TimeoutExpired) as e:out.update(state='HOLD',reason=('INDEPENDENT_PDF_PARSER_HOLD:' if isinstance(e,PdfminerException) else '')+str(e)[:160])
     finally:
         p.unlink(missing_ok=True)
         print('PI_OFFICIAL_SPLIT_AMOUNT='+json.dumps(out),flush=True)
