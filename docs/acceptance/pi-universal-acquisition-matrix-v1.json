@@ -309,11 +309,19 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Existing repeated-header guard and strict adjacent page continuation integrated; general repeated table segmentation remains open",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
-        "evidence": "Existing boundary and repeated-header guards; real Renja cross-page evidence, repeated-header-specific independent reference not isolated",
-        "reference_or_next": "Do not infer general repeated-header pass from cross-page alone",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Ten exact repeated header pairs in Renstra, DIY Renja and Kaltara Renstra; dual parser exact physical cells.",
+        "reference_or_next": "Continuation identity and full acceptance remain OPEN.",
         "formal_acceptance": "OPEN"
+      },
+      "official_selected_successor_20261214": {
+        "run": 49213845644,
+        "job": 151399575435,
+        "receipt": "qualification/legal-annex-20261214/official-header-landscape-receipt.json",
+        "selected_observations": 10,
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     {
@@ -706,11 +714,19 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Native geometry orientation flag; rotation correction open",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
-        "evidence": "Rotation fixture and owner landscape-like broad table geometry; actual rotation-aware reference not isolated",
-        "reference_or_next": "Run47451508761; no blanket landscape pass",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Thirteen landscape page/table observations across four pinned official originals, independently matched physical cells and page dimensions.",
+        "reference_or_next": "PDF /Rotate transformation and full acceptance remain OPEN.",
         "formal_acceptance": "OPEN"
+      },
+      "official_selected_successor_20261214": {
+        "run": 49213845644,
+        "job": 151399575435,
+        "receipt": "qualification/legal-annex-20261214/official-header-landscape-receipt.json",
+        "selected_observations": 13,
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     {
@@ -1999,8 +2015,8 @@
     "denominator": 25,
     "counts": {
       "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
-      "REPRESENTATIVE_SELECTED_PASS": 19,
-      "CONTROL_PASS_REAL_SCOPE_REVIEW": 5
+      "REPRESENTATIVE_SELECTED_PASS": 21,
+      "CONTROL_PASS_REAL_SCOPE_REVIEW": 3
     },
     "owner_native_grid": "PASS_CANDIDATE_ONLY",
     "owner_post_deployment_receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
