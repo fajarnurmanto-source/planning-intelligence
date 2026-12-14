@@ -20,6 +20,32 @@ def acquire(url,path,cap):
     r=subprocess.run(["curl","-fsS","--proto","=https","--connect-timeout","10","--max-time","120","--max-filesize",str(cap),"-o",str(path),url],capture_output=True,timeout=130)
     if r.returncode or not path.is_file() or path.stat().st_size>cap:raise ValueError("BOUNDED_SOURCE_ACQUISITION_HOLD_CURL_"+str(r.returncode)+"_"+r.stderr.decode(errors="replace")[:110])
 def native_text(p):return p.get_text("text",sort=True)
+indicator=re.compile(r"jumlah masyarakat,?\s+kelompok masyarakat(?: atau pihak lainnya)?\s+yang terlibat aktif dalam kegiatan pengelolaan sampah berbasis masyarakat",re.I)
+def selected_indicator_rows(page,reference):
+    """Literal selected row candidates, with geometry; no inherited code/year."""
+    results=[]
+    for nt in page.find_tables().tables[:12]:
+        matches=[t for t in reference.find_tables()[:12] if max(abs(a-b) for a,b in zip(nt.bbox,t.bbox))<=2]
+        if len(matches)!=1:continue
+        rt=matches[0];a=nt.extract();b=rt.extract()
+        if len(a)!=len(b) or len(a)>200:continue
+        for i,row in enumerate(b):
+            if len(row)!=len(a[i]) or len(row)>100:continue
+            for j,label in enumerate(row):
+                label=norm(label)
+                if not indicator.search(label) or norm(a[i][j])!=label:continue
+                box=rt.rows[i].cells[j];nbox=nt.rows[i].cells[j]
+                if box is None or nbox is None or max(abs(x-y) for x,y in zip(box,nbox))>2:continue
+                cells=[]
+                for k,v in enumerate(row):
+                    v=norm(v)
+                    if not v or norm(a[i][k])!=v:continue
+                    rb=rt.rows[i].cells[k];nb=nt.rows[i].cells[k]
+                    if rb is None or nb is None or max(abs(x-y) for x,y in zip(rb,nb))>2:continue
+                    cells.append({"column":k+1,"literal":v[:300],"literal_sha256":text_hash(v),"bbox":list(rb)})
+                results.append({"row":i+1,"indicator_column":j+1,"indicator":label,"exact_observed_cells":cells,"code_year_binding":"NOT_ESTABLISHED","numeric_admission":0})
+    return results
+
 for name,url,pin,pages,legal_url,number,year in cases:
     original=root/(name+"-opd.pdf");legal=root/(name+"-legal.pdf")
     out={"case":name,"original_url":url,"legal_url":legal_url,"state":"ACQUISITION_HOLD","whole_document_identity":"NOT_ESTABLISHED","legal_signature":"NOT_VERIFIED","measurement_scope":"NOT_ESTABLISHED","numeric_admission":0,"production_admission":"DENIED"}
@@ -38,12 +64,27 @@ for name,url,pin,pages,legal_url,number,year in cases:
             if not re.search(r"\bNOMOR\s+"+number+r"\s+TAHUN\s+2025\b",title,re.I):raise ValueError("LEGAL_HEADER_LITERAL_HOLD")
             target={i:text_hash(native_text(d[i-1])) for i in pages}
             if len(set(target.values()))!=len(target):raise ValueError("OPD_PAGE_FINGERPRINT_AMBIGUOUS")
-            reverse={v:k for k,v in target.items()};hits={i:[] for i in pages};scanned=0;started=time.monotonic()
+            reverse={v:k for k,v in target.items()};hits={i:[] for i in pages};scanned=0;started=time.monotonic();indicator_pages=[];cover_pages=[]
             for i,p in enumerate(ld):
                 if time.monotonic()-started>150:break
-                h=text_hash(native_text(p));scanned+=1
+                literal=native_text(p);h=text_hash(literal);scanned+=1
                 if h in reverse:hits[reverse[h]].append(i+1)
+                if name=="RENJA-2026":
+                    normalized=norm(literal)
+                    if indicator.search(normalized) and len(indicator_pages)<80:indicator_pages.append(i+1)
+                    if len(normalized)<700 and re.search(r"\bDINAS LINGKUNGAN HIDUP(?: KOTA YOGYAKARTA)?\b",normalized,re.I) and re.search(r"\b(?:RENJA|RENCANA KERJA)\b",normalized,re.I) and "2026" in normalized and len(cover_pages)<20:cover_pages.append(i+1)
             out.update(pages_screened=scanned,complete_scan=scanned==len(ld),native_page_candidates=hits)
+        if name=="RENJA-2026":
+            out["legal_indicator_discovery"]={"literal_candidate_pages":indicator_pages,"cover_candidate_pages":cover_pages,"complete_scan":out["complete_scan"],"selected_rows":[],"artifact_identity":"NOT_ESTABLISHED"}
+            with fitz.open(legal) as ld,pdfplumber.open(legal) as ref:
+                for n in indicator_pages[:24]:
+                    if ld[n-1].rotation:continue
+                    rp=ref.pages[n-1]
+                    if not indicator.search(norm(rp.extract_text())):rp.close();continue
+                    rows=selected_indicator_rows(ld[n-1],rp)
+                    for row in rows:out["legal_indicator_discovery"]["selected_rows"].append({"legal_page":n,**row})
+                    rp.close()
+                out["legal_indicator_discovery"]["row_pages_checked"]=min(24,len(indicator_pages))
         confirmed=[]
         if name=="RENSTRA-2025-2029" and out["complete_scan"] and all(len(hits[n])==1 and hits[n][0]-n==1289 for n in pages):
             with fitz.open(original) as d,fitz.open(legal) as ld:
