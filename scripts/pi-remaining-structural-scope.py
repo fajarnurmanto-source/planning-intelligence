@@ -34,15 +34,19 @@ def review(doc,ref,pages):
                 candidates=[(i,q) for i,q in enumerate(independent,1) if near(t.bbox,q.bbox)]
                 if len(candidates)!=1:continue
                 ri,q=candidates[0];a=t.extract();b=q.extract()
-                if not a or len(a)!=len(b) or len(a)>200 or any(len(x)!=len(y) for x,y in zip(a,b)) or sum(map(len,a))>12000:continue
-                exact=[];missing=0
-                for i,row in enumerate(a):
-                    for j,v in enumerate(row):
-                        nb=t.rows[i].cells[j];rb=q.rows[i].cells[j]
-                        if nb is None and rb is None:continue
-                        if nb is None or rb is None or not near(nb,rb) or norm(v)!=norm(b[i][j]):missing+=1;continue
-                        exact.append((i,j,rb,norm(v)))
-                if missing or not exact:continue
+                if not a or not b or max(len(a),len(b))>200 or max(sum(map(len,a)),sum(map(len,b)))>12000:continue
+                # Independently located cells may match even when partitions differ.
+                # Retain one-to-one matches; do not equate a partial table with a full one.
+                nc=[(i,j,box,norm(v)) for i,row in enumerate(a) for j,v in enumerate(row) if (box:=t.rows[i].cells[j]) is not None]
+                rc=[(i,j,box,norm(v)) for i,row in enumerate(b) for j,v in enumerate(row) if (box:=q.rows[i].cells[j]) is not None]
+                if len(nc)*len(rc)>3000000:continue
+                exact=[];missing=0;used=set()
+                for i,j,rb,v in rc:
+                    hits=[(k,x) for k,x in enumerate(nc) if near(x[2],rb) and x[3]==v]
+                    if len(hits)!=1 or hits[0][0] in used:missing+=1;continue
+                    used.add(hits[0][0]);exact.append((i,j,rb,v))
+                if not exact:continue
+                full_match=missing==0 and len(used)==len(nc) and len(a)==len(b) and all(len(x)==len(y) for x,y in zip(a,b))
                 # A header observation requires explicit labels and exact
                 # physical cells, not arbitrary equal blank or numeric rows.
                 headers=[]
@@ -50,12 +54,12 @@ def review(doc,ref,pages):
                     text=" ".join(norm(v) for v in row)
                     if len(set(x.lower() for x in roles.findall(text)))<2:continue
                     selected=[(j,list(box),v) for r,j,box,v in exact if r==i and v]
-                    if len(selected)<2:continue
+                    if len(selected)<2 or len(selected)!=sum(bool(norm(v)) for v in row):continue
                     sig=digest(json.dumps([(j,v) for j,_,v in selected],ensure_ascii=False,separators=(",",":")))
                     headers.append({"row":i+1,"fingerprint":sig,"cells":[{"column":j+1,"bbox":box,"literal":v} for j,box,v in selected]})
-                entry={"page":n,"native_table":ti,"reference_table":ri,"bbox":list(q.bbox),"columns":len(b[0]),"exact_cells":len(exact),"headers":headers}
+                entry={"page":n,"native_table":ti,"reference_table":ri,"bbox":list(q.bbox),"columns":len(b[0]),"exact_cells":len(exact),"reference_cells":len(rc),"unmatched_reference_cells":missing,"whole_partition_match":full_match,"headers":headers}
                 current.append(entry);out["tables"].append({k:v for k,v in entry.items() if k!="headers"})
-                if p.rect.width>p.rect.height and rp.width>rp.height and abs(p.rect.width-rp.width)<=2 and abs(p.rect.height-rp.height)<=2 and len(out["landscape"])<4:
+                if full_match and p.rect.width>p.rect.height and rp.width>rp.height and abs(p.rect.width-rp.width)<=2 and abs(p.rect.height-rp.height)<=2 and len(out["landscape"])<4:
                     out["landscape"].append({"page":n,"table":ti,"page_dimensions":[p.rect.width,p.rect.height],"reference_dimensions":[rp.width,rp.height],"rotation":p.rotation,"exact_cells":len(exact),"scope":"NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"})
                 # Alignment: compare tight word/glyph extents for a single
                 # literal within the same independently observed cell.
@@ -80,7 +84,11 @@ def review(doc,ref,pages):
                     m=mode(nb)
                     if m and m==mode(rb):
                         align.setdefault(j,{}).setdefault(m,{"row":i+1,"column":j+1,"literal_sha256":digest(v),"cell_bbox":list(box),"native_text_bbox":list(nb),"reference_text_bbox":rb,"alignment":m})
+                # Use equal physical x extents, not a parser's column index alone.
                 for j,variants in align.items():
+                    if len(variants)>=2:
+                        values=list(variants.values())
+                        if any(max(abs(v["cell_bbox"][k]-values[0]["cell_bbox"][k]) for k in (0,2))>2 for v in values):continue
                     if len(variants)>=2 and len(out["alignment_variation"])<4:
                         out["alignment_variation"].append({"page":n,"table":ti,"column":j+1,"cells":list(variants.values()),"scope":"PHYSICAL_ALIGNMENT_ONLY"})
             for a in prior:
