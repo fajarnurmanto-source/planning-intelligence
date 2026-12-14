@@ -485,6 +485,45 @@ final class AffairFirstNomenclature
         return $result;
     }
 
+    /** Bounded, explicit multi-period inventory. Reuse the existing artifact
+     * comparator and observation cutoff. Missing years remain missing; no
+     * interpolation, cross-jurisdiction joins or automatic continuity.
+     */
+    public function reviewPlanningTimeline(string $code,array $years,string $asOf):array
+    {
+        if(!preg_match('/\A\d\.\d{2}\.\d{2}\.\d\.\d{2}\.\d{4}\z/D',$code)
+            ||!$this->validDate($asOf)||!array_is_list($years)||count($years)<1||count($years)>12)
+            throw new RuntimeException('PI_PLANNING_TIMELINE_QUERY_HOLD');
+        foreach($years as $year)if(!is_int($year)||$year<2000||$year>2100)
+            throw new RuntimeException('PI_PLANNING_TIMELINE_QUERY_HOLD');
+        if(count(array_unique($years))!==count($years))
+            throw new RuntimeException('PI_PLANNING_TIMELINE_QUERY_HOLD');
+        sort($years,SORT_NUMERIC);
+        $rows=$this->load()['planning_observations']??[];
+        $periods=[];$scopes=[];
+        foreach($years as $year){
+            $observations=[];
+            foreach($rows as $row){
+                if($row['code']!==$code||$row['observed_on']>$asOf)continue;
+                foreach($row['periods'] as $period){
+                    if($period['year']!==$year)continue;
+                    $copy=$row;$copy['periods']=[$period];
+                    $observations[]=$this->scopeSelectedLiteralEvidence($copy,$asOf);
+                }
+            }
+            $periods[]=['year'=>$year,'state'=>$observations?'OBSERVED_LITERAL_REVIEW_REQUIRED':'NO_SCOPED_OBSERVATION',
+                'observations'=>$observations];
+            $scopes[]=['TIMELINE',$code,$year];
+        }
+        $pairs=$this->compareArtifactScopes(['status'=>'ABSTAIN_NO_SCOPED_ARTIFACT_PAIR','comparisons'=>[]],$rows,$scopes,$asOf);
+        return ['schema'=>'PI_PLANNING_TIMELINE_REVIEW_V1','code'=>$code,'as_of'=>$asOf,
+            'scope'=>'BOUNDED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY',
+            'periods'=>$periods,'same_year_artifact_review'=>$pairs,
+            'continuity_asserted'=>false,'actual_results_asserted'=>false,'legal_applicability'=>'NOT_ASSESSED',
+            'semantic_identity'=>'NOT_ESTABLISHED','numeric_comparison'=>'BLOCKED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     /** Attach a current registry comparison only after the focused target
      * matches independently qualified literal evidence from the same bytes.
      * No historical cutoff, arithmetic, effective-version or identity claim. */
