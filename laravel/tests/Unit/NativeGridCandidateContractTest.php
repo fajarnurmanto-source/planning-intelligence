@@ -118,4 +118,41 @@ final class NativeGridCandidateContractTest extends TestCase
         }
     }
 
+    public function test_split_number_candidate_is_bound_to_two_contained_vertical_words():void
+    {
+        $t=['locator'=>'pdf#page=112/native-grid=1','structure_state'=>'NATIVE_GEOMETRY_CANDIDATE_REVIEW_REQUIRED',
+            'rows'=>1,'columns'=>1,'bbox'=>[0,0,40,30],'native_words_total'=>2,'assigned_words'=>2,
+            'outside_word_indices'=>[],'warnings'=>[],'cells'=>[
+                ['r'=>0,'c'=>0,'rs'=>1,'cs'=>1,'bbox'=>[0,0,40,30],'words'=>[
+                    ['source_word_index'=>0,'text'=>'1.234,','bbox'=>[2,2,24,8],'block'=>0,'line'=>0,'word'=>0,'fully_contained'=>true],
+                    ['source_word_index'=>1,'text'=>'56','bbox'=>[2,10,12,16],'block'=>0,'line'=>1,'word'=>0,'fully_contained'=>true],
+                ]]
+            ]];
+        $r=NativeGridCandidateContract::reviewSplitCells($t,112,1);
+        self::assertCount(1,$r['candidates']);
+        $c=$r['candidates'][0];
+        self::assertSame("1.234,\n56",$c['raw_literal']);
+        self::assertSame('1.234,56',$c['joined_literal_candidate']);
+        self::assertSame([0,1],$c['source_word_indices']);
+        self::assertSame('NOT_ASSESSED',$r['independent_parser_match']);
+        self::assertSame('NOT_ESTABLISHED',$c['row_binding']);
+        self::assertSame(0,$c['numeric_admission']);
+        self::assertSame('DENIED',$c['production_admission']);
+        foreach(['same-line','other-block','disjoint','bad-suffix','crossing','merged'] as $mutation){
+            $bad=$t;$w=&$bad['cells'][0]['words'][1];
+            if($mutation==='same-line')$w['line']=0;
+            if($mutation==='other-block')$w['block']=1;
+            if($mutation==='disjoint')$w['bbox']=[26,10,36,16];
+            if($mutation==='bad-suffix')$w['text']='5';
+            if($mutation==='crossing'){$w['bbox']=[-1,10,12,16];$w['fully_contained']=false;$bad['warnings']=[['word_index'=>1,'reason'=>'WORD_BBOX_CROSSES_CELL']];}
+            if($mutation==='merged'){$bad['columns']=2;$bad['cells'][0]['cs']=2;
+                // A second row supplies the internal column edge.
+                $bad['rows']=2;$bad['bbox']=[0,0,40,40];
+                $bad['cells'][]=['r'=>1,'c'=>0,'rs'=>1,'cs'=>1,'bbox'=>[0,30,20,40],'words'=>[]];
+                $bad['cells'][]=['r'=>1,'c'=>1,'rs'=>1,'cs'=>1,'bbox'=>[20,30,40,40],'words'=>[]];}
+            unset($w);
+            self::assertSame([],NativeGridCandidateContract::reviewSplitCells($bad,112,1)['candidates'],$mutation);
+        }
+    }
+
 }
