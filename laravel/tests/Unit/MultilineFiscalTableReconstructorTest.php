@@ -71,7 +71,7 @@ final class MultilineFiscalTableReconstructorTest extends TestCase
     public function test_physical_split_cell_preserves_exact_parts_and_refuses_ambiguous_fragments():void
     {
         $engine=new MultilineFiscalTableReconstructor;
-        foreach(["1.234,\n56"=>'1.234,56',"-2.000,\r\n07"=>'-2.000,07',"0,\n00"=>'0,00'] as $raw=>$joined){
+        foreach(["1.234,\n56"=>'1.234,56',"-2.000,\r\n07"=>'-2.000,07',"0,\n00"=>'0,00',"65.000.00\n0"=>'65.000.000',"4.383.20\n0"=>'4.383.200',"605.963\n.019,00"=>'605.963.019,00',"75.000.000\n,00"=>'75.000.000,00',"515.000.0\n00,00"=>'515.000.000,00'] as $raw=>$joined){
             $r=$engine->reviewSplitCellLiteral($raw);
             self::assertSame('SPLIT_CELL_LITERAL_REVIEW_REQUIRED',$r['state']);
             self::assertSame($joined,$r['joined_literal_candidate']);
