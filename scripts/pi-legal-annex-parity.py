@@ -104,6 +104,43 @@ def selected_column_edge_review(page,reference,xs):
         "native_shape_counts":native_shapes,
         "header_binding":"NOT_ESTABLISHED"}
     
+def independent_selected_cell_parity(native_tables,reference_tables):
+    """Compare uniquely overlapping rectangles even when whole-table row
+    partitions differ. Preserve unmatched and ambiguous cells explicitly."""
+    out={"native_tables":len(native_tables),"reference_tables":len(reference_tables),
+         "reference_cells":0,"exact_geometry_and_literal":0,"geometry_only":0,
+         "unmatched":0,"ambiguous":0,"selected_target_column":[]}
+    native=[]
+    for ti,t in enumerate(native_tables,1):
+        rows=t.extract()
+        if not rows or len(rows)>200:continue
+        for ri,row in enumerate(rows):
+            for ci,v in enumerate(row):
+                box=t.rows[ri].cells[ci]
+                if box is not None:native.append((box,norm(v),ti,ri+1,ci+1))
+    if len(native)>12000:return out|{"state":"CELL_SCOPE_LIMIT_HOLD"}
+    for ti,t in enumerate(reference_tables,1):
+        rows=t.extract()
+        if not rows or len(rows)>200:continue
+        for ri,row in enumerate(rows):
+            for ci,v in enumerate(row):
+                box=t.rows[ri].cells[ci]
+                if box is None:continue
+                out["reference_cells"]+=1
+                if out["reference_cells"]*max(1,len(native))>12000000:return out|{"state":"LOOKUP_LIMIT_HOLD"}
+                matches=[n for n in native if max(abs(x-y) for x,y in zip(n[0],box))<=1.5]
+                if not matches:out["unmatched"]+=1;continue
+                if len(matches)!=1:out["ambiguous"]+=1;continue
+                nb,nv,nt,nr,nc=matches[0];literal=norm(v)
+                if nv!=literal:out["geometry_only"]+=1;continue
+                out["exact_geometry_and_literal"]+=1
+                if abs(box[0]-440.2597345)<=1 and abs(box[2]-483.95975775)<=1 and literal:
+                    out["selected_target_column"].append({"reference_table":ti,"reference_row":ri+1,"reference_column":ci+1,
+                        "native_table":nt,"native_row":nr,"native_column":nc,"bbox":list(box),
+                        "literal_sha256":hashlib.sha256(literal.encode()).hexdigest().upper()})
+    out["state"]="SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+    return out
+
 def filled_rule_grid_review(page,reference):
     """Test the shared native worker rule supplement against independent table
     detection. Keep default reconstruction unchanged, no semantic promotion."""
@@ -116,6 +153,11 @@ def filled_rule_grid_review(page,reference):
     try:
         tables=page.find_tables(add_lines=lines).tables[:12]
         refs=reference.find_tables()[:12]
+        out["default_supplement_cell_parity"]=independent_selected_cell_parity(tables,refs)
+        # Explicit line-only candidate; compare local cell geometry without
+        # assuming the complete row/column partition is identical.
+        strict=page.find_tables(strategy="lines_strict",add_lines=lines).tables[:12]
+        out["strict_supplement_cell_parity"]=independent_selected_cell_parity(strict,refs)
         for t in tables:
             matching=[r for r in refs if max(abs(a-b) for a,b in zip(t.bbox,r.bbox))<=2]
             if len(matching)!=1:continue
