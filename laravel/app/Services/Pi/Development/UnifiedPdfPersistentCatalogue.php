@@ -317,6 +317,16 @@ final class UnifiedPdfPersistentCatalogue
                 }
                 $nomenclature=$periodReviews[$key];
             }
+            // Definition lookup is source-and-label scoped independently
+            // of target numeric admission. A suffix may be removed only
+            // when the literal unit has already been anchored.
+            $definitionReview=null;
+            if($check['indicator_origin']==='ENGINE_ANCHOR_ON_ROW'){
+                $definitionLabel=$unitRef!==null?trim(preg_replace('/\([^()]+\)\s*$/u','',$label)??''):$label;
+                try{$definitionReview=$classifier->reviewPinnedIndicatorDefinition($sourceSha,$definitionLabel);}
+                catch(RuntimeException $e){$definitionReview=['schema'=>'PI_PINNED_INDICATOR_DEFINITION_REVIEW_V1','state'=>'LOCAL_REFERENCE_UNAVAILABLE','matches'=>[],
+                    'indicator_identity'=>'NOT_ESTABLISHED','measurement_applicability'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];}
+            }
             $artifactReview=null;
             if(!$holds&&$unitRef!==null&&$binding['role']==='TARGET'){
                 $indicatorText=trim(preg_replace('/\([^()]+\)\s*$/u','',$label)??'');
@@ -327,7 +337,7 @@ final class UnifiedPdfPersistentCatalogue
                 'code'=>$code,'code_reference'=>$codeRef,'hierarchy'=>$hierarchy,'indicator'=>$label,
                 'indicator_reference'=>$check['indicator_origin']==='ENGINE_ANCHOR_ON_ROW'?$base+['column'=>2]:null,
                 'literal_indicator_unit'=>$literalUnit,'historical_unit'=>$r['unit'],'unit_state'=>$unitState,'unit_reference'=>$unitRef,
-                'historical_year'=>$r['year'],'historical_role'=>$r['role'],'header_binding'=>$binding,'nomenclature_review'=>$nomenclature,'artifact_review'=>$artifactReview,
+                'historical_year'=>$r['year'],'historical_role'=>$r['role'],'header_binding'=>$binding,'nomenclature_review'=>$nomenclature,'artifact_review'=>$artifactReview,'definition_review'=>$definitionReview,
                 'year_reference'=>$header['year_reference'],'role_reference'=>$header['role_reference'],
                 'raw'=>$r['raw'],'value_reference'=>$check['value_origin']==='ENGINE_ANCHOR_ON_ROW'?$base+['column'=>$r['column']]:null,
                 'holds'=>$holds,'semantic_relation'=>'NOT_VERIFIED','cross_document_identity'=>'NOT_ESTABLISHED',
