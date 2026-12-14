@@ -57,7 +57,7 @@ final class DocumentEvidenceCatalogue
             'source_sha256'=>$sha,'fragment_count'=>count($r['records']),
             'coverage'=>['scope'=>'SELECTED_SUPPORTED_DOM_TABLES_ONLY','table_holds'=>$r['table_holds'],
                 'non_table_content'=>'NOT_CATALOGUED','active_content'=>'NOT_EXECUTED',
-                'complete_document_scope'=>false],
+                'complete_document_scope'=>false,'table_footnote_review'=>(new HtmlTableFootnoteReview)->review($path,$sha)],
             'source_rights'=>'NOT_ASSESSED','semantic_verification'=>'NOT_PERFORMED',
             'numeric_admission'=>0,'production_admission'=>'DENIED','records'=>$r['records']];
         $this->search($c,'integrity-check',1);
