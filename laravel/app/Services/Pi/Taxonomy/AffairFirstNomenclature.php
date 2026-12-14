@@ -526,6 +526,55 @@ final class AffairFirstNomenclature
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
+    /** Build a bounded relationship review over already-scoped documentary
+     * observations. No assumption that matching literals establish identity.
+     * All admitted nodes require a selected evidence source pin.
+     */
+    public function reviewTimelineRelationships(array $periods,array $pins):array
+    {
+        if(!array_is_list($pins)||count($pins)<1||count($pins)>12||count(array_unique($pins))!==count($pins)
+            ||!array_is_list($periods)||count($periods)>12)throw new RuntimeException('PI_RELATIONSHIP_SCOPE_HOLD');
+        foreach($pins as $pin)if(!is_string($pin)||!preg_match('/\A[A-F0-9]{64}\z/D',$pin))
+            throw new RuntimeException('PI_RELATIONSHIP_SCOPE_HOLD');
+        $nodes=[];$seen=[];
+        foreach($periods as $p){
+            foreach($p['observations'] as $o){
+                $e=$o['selected_literal_evidence']??$o['selected_region_evidence']??null;
+                if($e===null||!in_array($e['source_sha256'],$pins,true))continue;
+                $period=$o['periods'][0]??null;
+                if(count($o['periods'])!==1||$period['year']!==$p['year']||count($nodes)>=100)
+                    throw new RuntimeException('PI_RELATIONSHIP_SCOPE_HOLD');
+                $id=hash('sha256',json_encode([$e['source_sha256'],$o['id'],$p['year']],JSON_THROW_ON_ERROR));
+                if(isset($seen[$id]))throw new RuntimeException('PI_RELATIONSHIP_SCOPE_HOLD');
+                $seen[$id]=true;
+                $nodes[]=['node_id'=>$id,'observation_id'=>$o['id'],'source_sha256'=>$e['source_sha256'],
+                    'page'=>$e['page'],'artifact_type'=>$o['artifact_type'],'year'=>$p['year'],
+                    'jurisdiction_id'=>$o['jurisdiction_id'],'organization_label'=>$o['organization_label'],
+                    'code'=>$o['code'],'indicator_text'=>$o['indicator_text'],'unit'=>$o['unit'],
+                    'target_literal'=>$period['target_literal']];
+            }
+        }
+        $edges=[];$normalize=static fn(string $v):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??''));
+        foreach($nodes as $i=>$a)foreach(array_slice($nodes,$i+1) as $b){
+            if($a['jurisdiction_id']!==$b['jurisdiction_id']||$a['organization_label']!==$b['organization_label']
+                ||$a['code']!==$b['code']||$normalize($a['indicator_text'])!==$normalize($b['indicator_text'])
+                ||$normalize($a['unit'])!==$normalize($b['unit']))continue;
+            if($a['year']===$b['year']&&$a['source_sha256']!==$b['source_sha256'])
+                $kind='SAME_YEAR_DISTINCT_SOURCE_LITERAL_REVIEW';
+            elseif($a['year']!==$b['year']&&$a['source_sha256']===$b['source_sha256']&&$a['observation_id']===$b['observation_id'])
+                $kind='SAME_SOURCE_MULTI_PERIOD_LITERAL_REVIEW';
+            else continue;
+            $edges[]=['from'=>$a['node_id'],'to'=>$b['node_id'],'kind'=>$kind,
+                'same_target_literal'=>$a['target_literal']===$b['target_literal'],
+                'semantic_identity'=>'NOT_ESTABLISHED','numeric_comparison'=>'BLOCKED'];
+        }
+        return ['schema'=>'PI_SCOPED_RELATIONSHIP_REVIEW_V1','nodes'=>$nodes,'edges'=>$edges,
+            'state'=>$edges?'LITERAL_RELATIONSHIPS_REVIEW_REQUIRED':'ABSTAIN_NO_SCOPED_RELATIONSHIPS',
+            'source_count'=>count(array_unique(array_column($nodes,'source_sha256'))),
+            'continuity_asserted'=>false,'legal_applicability'=>'NOT_ASSESSED','semantic_identity'=>'NOT_ESTABLISHED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     /** Attach a current registry comparison only after the focused target
      * matches independently qualified literal evidence from the same bytes.
      * No historical cutoff, arithmetic, effective-version or identity claim. */
