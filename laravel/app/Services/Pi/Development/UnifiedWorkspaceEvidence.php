@@ -23,7 +23,7 @@ final class UnifiedWorkspaceEvidence
             'planning_role'=>['sometimes','in:TARGET,PAGU'],
             'planning_indicator'=>['sometimes','string','min:1','max:120'],
             'planning_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D'],
-            'timeline_years'=>['sometimes','array','min:1','max:12'],
+            'timeline_years'=>['required_with:timeline_as_of','array','list','min:1','max:12'],
             'timeline_years.*'=>['required','integer','min:2000','max:2100','distinct'],
             'timeline_as_of'=>['required_with:timeline_years','date_format:Y-m-d'],
             'compare_archive'=>['required_with:compare_column','regex:/\A[A-F0-9]{64}\z/D'],
@@ -377,7 +377,7 @@ final class UnifiedWorkspaceEvidence
     public function read(Request $request,string $workspace):array
     {
         if($request->has('job')||$request->has('archive'))return $this->readPersistent($request,$workspace);
-        $v=$request->validate(['bundle'=>['required','string','regex:/\A[A-F0-9]{64}\z/D'],'compare_archive'=>['prohibited'],'compare_column'=>['prohibited']]);
+        $v=$request->validate(['bundle'=>['required','string','regex:/\A[A-F0-9]{64}\z/D'],'compare_archive'=>['prohibited'],'compare_column'=>['prohibited'],'timeline_years'=>['prohibited'],'timeline_as_of'=>['prohibited']]);
         abort_unless(config('pi.document_evidence.enabled',false)===true,503);
         abort_unless(in_array($request->user()->role,['viewer','analyst','reviewer','institution_admin'],true),403);
         $reader=new DocumentEvidenceReplay;
