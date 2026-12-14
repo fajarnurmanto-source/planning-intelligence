@@ -52,7 +52,8 @@ def filled_rule_segments(page,clip=None):
             require(len(segments)<=10000,"FILLED_RULE_SEGMENT_LIMIT")
     return sorted(segments)
 
-def candidate(source,page_no,expected_sha,borderless_clip=None,gutter=False):
+def candidate(source,page_no,expected_sha,borderless_clip=None,gutter=False,filled_rules=False):
+    require(not filled_rules or (borderless_clip is None and not gutter),"FILLED_RULE_MODE_HOLD")
     require(source.is_file() and not source.is_symlink() and source.stat().st_size<=80*1024*1024,"SOURCE_PATH_OR_SIZE_HOLD")
     require(re.fullmatch(r"[A-F0-9]{64}",expected_sha) is not None and sha(source)==expected_sha,"SOURCE_HASH_MISMATCH")
     with fitz.open(source) as doc:
@@ -68,6 +69,10 @@ def candidate(source,page_no,expected_sha,borderless_clip=None,gutter=False):
                 rects=[(xs[c],ys[r],xs[c+1],ys[r+1]) for r in range(len(ys)-1) for c in range(len(xs)-1)]
                 tables=[SimpleNamespace(cells=rects,row_count=len(ys)-1,col_count=len(xs)-1,bbox=tuple(clip))]
             else:tables=page.find_tables(clip=clip,strategy="text",min_words_vertical=3,min_words_horizontal=2).tables
+        elif filled_rules:
+            require(page.rotation==0,"FILLED_RULE_ROTATION_HOLD")
+            lines=filled_rule_segments(page)
+            tables=page.find_tables(add_lines=lines,strategy="lines_strict").tables if lines else []
         else:tables=page.find_tables().tables
         words=page.get_text("words")
         require(len(words)<=50000 and len(tables)<=20,"NATIVE_GRID_LIMIT")
@@ -118,6 +123,8 @@ def candidate(source,page_no,expected_sha,borderless_clip=None,gutter=False):
           "coordinate_space":"PYMUPDF_PAGE_POINTS","engine_version":fitz.VersionBind,"tables":results,"numeric_admission":0,"production_admission":"DENIED","replacement_authorized":False}
         if borderless_clip is not None:
             result.update(schema="PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1",selected_clip=list(clip),strategy="WHITESPACE_GUTTERS_ONLY" if gutter else "TEXT_ALIGNMENT_ONLY",rule_absence="NOT_ESTABLISHED",semantic_binding="NOT_ESTABLISHED")
+        if filled_rules:
+            result["filled_rule_supplement"]={"strategy":"THIN_FILLED_VECTOR_LINES_STRICT","segment_count":len(lines),"independent_parser_match":"NOT_ASSESSED","replacement_authorized":False}
         return result
 def trace_review(source, result):
     """Supplemental trace evidence for boundary-warning cells only.
@@ -178,10 +185,11 @@ def trace_review(source, result):
             "records":records,"replacement_authorized":False,"numeric_admission":0,"production_admission":"DENIED"}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);p.add_argument("--trace-review",type=Path);p.add_argument("--include-trace",action="store_true");p.add_argument("--borderless-clip",type=float,nargs=4);p.add_argument("--borderless-gutters",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("source",type=Path);p.add_argument("page",type=int);p.add_argument("sha");p.add_argument("out",type=Path);p.add_argument("--trace-review",type=Path);p.add_argument("--include-trace",action="store_true");p.add_argument("--borderless-clip",type=float,nargs=4);p.add_argument("--borderless-gutters",action="store_true");p.add_argument("--filled-rules",action="store_true");a=p.parse_args()
     require(a.borderless_clip is None or (a.trace_review is None and not a.include_trace),"BORDERLESS_TRACE_MODE_HOLD")
     require(not a.borderless_gutters or a.borderless_clip is not None,"GUTTER_CLIP_REQUIRED")
-    result=candidate(a.source,a.page,a.sha,a.borderless_clip,a.borderless_gutters)
+    require(not a.filled_rules or (not a.include_trace and a.trace_review is None and a.borderless_clip is None and not a.borderless_gutters),"FILLED_RULE_MODE_HOLD")
+    result=candidate(a.source,a.page,a.sha,a.borderless_clip,a.borderless_gutters,a.filled_rules)
     require(not (a.include_trace and a.trace_review is not None),"TRACE_MODE_HOLD")
     if a.include_trace:result["trace_supplement"]=trace_review(a.source,result)
     require(str(a.out)=="-" or a.out.resolve()!=a.source.resolve(),"OUTPUT_SOURCE_PATH_HOLD")
