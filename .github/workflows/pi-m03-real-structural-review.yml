@@ -55,6 +55,7 @@ jobs:
           export PI_GUTTER_API_FIXTURE="$RUNNER_TEMP/gutter-api.pdf"
           export PI_NATIVE_GRID_PYTHON="$(command -v python)"
           cd laravel
+          mkdir -p bootstrap/cache storage/framework/{cache,sessions,views} storage/logs
           php artisan test --filter=test_actual_gutter_worker_through_archive_api_preserves_receipt
       - name: Physical PDF split decimal positive and negative controls
         if: matrix.format == 'pdf'
