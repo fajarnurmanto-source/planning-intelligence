@@ -824,11 +824,19 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Header fingerprint guard in cross-page; schema transition generalization open",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
-        "evidence": "Boundary negative controls and differing 13/6-col p100/p102 subframes; schema transition with equal column count still needs selected positive/negative",
-        "reference_or_next": "Run47619427822; no automatic header inheritance",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Pinned Blitar Renstra pp114–115: two independently matched explicit top header profiles, both 12 columns, differing role and physical axes. Reject body rows and comparisons between header levels.",
+        "reference_or_next": "Automatic header inheritance denied; full product acceptance remains OPEN.",
         "formal_acceptance": "OPEN"
+      },
+      "official_selected_successor_20261214": {
+        "run": 49217101355,
+        "job": 151409973701,
+        "receipt": "qualification/legal-annex-20261214/official-schema-transition-receipt.json",
+        "selected_observations": 1,
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     {
@@ -2022,8 +2030,8 @@
     "denominator": 25,
     "counts": {
       "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
-      "REPRESENTATIVE_SELECTED_PASS": 22,
-      "CONTROL_PASS_REAL_SCOPE_REVIEW": 2
+      "REPRESENTATIVE_SELECTED_PASS": 23,
+      "CONTROL_PASS_REAL_SCOPE_REVIEW": 1
     },
     "owner_native_grid": "PASS_CANDIDATE_ONLY",
     "owner_post_deployment_receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
