@@ -299,9 +299,14 @@ final class UnifiedWorkspaceEvidence
         // Definitions are evidence only for their exact original and indicator.
         // A related activity's tonnage definition must not be attributed to a
         // subactivity measured in groups merely because both concern waste.
+        $hierarchyReview=['schema'=>'PI_PAIR_HIERARCHY_REVIEW_V1','state'=>'LOCAL_REFERENCE_UNAVAILABLE',
+            'registry_shared_not_independent'=>true,'effective_version_selected'=>false,
+            'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
+            'semantic_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
         $definitionReview=[];
         try{
             $classifier=new \App\Services\Pi\Taxonomy\AffairFirstNomenclature(resource_path('pi/affairs-nomenclature-seed-r87.json'));
+            $hierarchyReview=$classifier->reviewPairHierarchy($left['code'],$left['year'])+['state'=>'SHARED_REGISTRY_REVIEW_REQUIRED'];
             $receipts=$classifier->catalogue()['selected_indicator_definition_formula_evidence']??[];
             foreach(['source'=>$left,'comparison'=>$right] as $side=>$target){
                 $sameSource=0;$exact=[];
@@ -325,6 +330,7 @@ final class UnifiedWorkspaceEvidence
                 'source_receipt_count'=>0,'exact_matches'=>0,'reference'=>null,'measurement_scope'=>'NOT_ESTABLISHED'];
         }
         return ['state'=>'LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED',
+            'hierarchy_review'=>$hierarchyReview,
             'operational_definition_review'=>$definitionReview,
             'title_period_review'=>['source'=>$periodReview['source'],'comparison'=>$periodReview['comparison'],
                 'legal_applicability'=>'NOT_ASSESSED','version_verified'=>false],
