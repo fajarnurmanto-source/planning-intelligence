@@ -12,7 +12,7 @@ sources=[
 def sha(p):
     with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest().upper()
 def php(code,*args):
-    p=subprocess.run(['php','-d','memory_limit=256M','-r','require "laravel/vendor/autoload.php"; '+code,*map(str,args)],capture_output=True,timeout=60)
+    p=subprocess.run(['php','-d','memory_limit=256M','-r','require "laravel/vendor/autoload.php"; '+code,'--',*map(str,args)],capture_output=True,timeout=60)
     if p.returncode or len(p.stdout)>24_000_000:raise ValueError('PHP_SERVICE_HOLD')
     return json.loads(p.stdout)
 def norm(v):return ' '.join((v or '').split())
