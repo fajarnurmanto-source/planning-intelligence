@@ -505,6 +505,12 @@ document.addEventListener('DOMContentLoaded',()=>{
              const first=node('input',null,node('label','Tahun awal ',form));first.type='number';first.min='2000';first.max='2100';first.required=true;first.value=String(c.source.year);
              const last=node('input',null,node('label','Tahun akhir ',form));last.type='number';last.min='2000';last.max='2100';last.required=true;last.value=String(Math.min(2100,c.source.year+1));
              const cutoff=node('input',null,node('label','Batas tanggal observasi ',form));cutoff.type='date';cutoff.required=true;cutoff.value=new Date().toISOString().slice(0,10);
+             const extras=node('select',null,node('label','Arsip tambahan (opsional, maksimal 4) ',form));extras.multiple=true;extras.size=3;
+             for(const x of choices.filter(x=>x.archive_id!==selectedArchive)){
+              const opt=node('option',x.document_id+' · '+x.archive_id.slice(0,12),extras);opt.value=x.archive_id;
+             }
+             extras.disabled=extras.options.length===0;
+             node('p','Arsip tambahan harus memiliki sumber asli berbeda dan target literal yang cocok dengan komponen sumber fokus. Arsip tanpa kecocokan ditolak.',form);
              const submit=node('button','Telaah periode',form);submit.type='submit';
              const output=node('div',null,timeline);output.setAttribute('aria-live','polite');
              form.addEventListener('submit',async event=>{
@@ -513,7 +519,10 @@ document.addEventListener('DOMContentLoaded',()=>{
               output.replaceChildren();
               if(!Number.isInteger(a)||!Number.isInteger(z)||a<2000||z>2100||z<a||z-a>=12||!/^\d{4}-\d{2}-\d{2}$/.test(date)){node('p','Pilih 1–12 tahun yang valid dan tanggal batas observasi.',output);return;}
               const years=Array.from({length:z-a+1},(_,i)=>a+i);
+              const additional=Array.from(extras.selectedOptions,x=>x.value);
+              if(additional.length>4||new Set(additional).size!==additional.length||additional.some(id=>!choices.some(x=>x.archive_id===id)||id===archive||id===selectedArchive)){node('p','Pilih maksimal empat arsip tambahan berbeda.',output);return;}
               const q=new URLSearchParams(query);for(const year of years)q.append('timeline_years[]',String(year));q.set('timeline_as_of',date);
+              for(const id of additional)q.append('timeline_additional_archives[]',id);
               submit.disabled=true;node('p','Memeriksa observasi periode…',output);
               try{
                const response=await fetch('/api/document-evidence/workspace?'+q,{credentials:'same-origin',headers:{Accept:'application/json'}});
@@ -521,9 +530,18 @@ document.addEventListener('DOMContentLoaded',()=>{
                const payload=await response.json();if(g!==generation||!timeline.isConnected)return;
                const t=payload.planning_timeline,pc=payload.archive_comparison;
                if(!pc||pc.source_archive!==archive||pc.comparison_archive!==selectedArchive||pc.source_snapshot_sha256!==c.source_snapshot_sha256||pc.comparison_snapshot_sha256!==c.comparison_snapshot_sha256||pc.source?.source_sha256!==c.source.source_sha256||pc.comparison?.source_sha256!==c.comparison.source_sha256||pc.identity!=='NOT_ESTABLISHED'||pc.numeric_admission!==0||pc.production_admission!=='DENIED')throw Error('timeline pair changed');
-               if(!t||t.schema!=='PI_PLANNING_TIMELINE_REVIEW_V1'||t.code!==c.source.code||t.as_of!==date||t.scope!=='PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY'||t.continuity_asserted!==false||t.actual_results_asserted!==false||t.legal_applicability!=='NOT_ASSESSED'||t.semantic_identity!=='NOT_ESTABLISHED'||t.numeric_comparison!=='BLOCKED'||t.numeric_admission!==0||t.production_admission!=='DENIED'||!Array.isArray(t.periods)||t.periods.length!==years.length)throw Error('timeline scope');
-               const pins=new Set([c.source.source_sha256,c.comparison.source_sha256]);
+               if(!t||t.schema!=='PI_PLANNING_TIMELINE_REVIEW_V1'||t.code!==c.source.code||t.as_of!==date||t.scope!==(additional.length?'MULTI_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY':'PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY')||t.continuity_asserted!==false||t.actual_results_asserted!==false||t.legal_applicability!=='NOT_ASSESSED'||t.semantic_identity!=='NOT_ESTABLISHED'||t.numeric_comparison!=='BLOCKED'||t.numeric_admission!==0||t.production_admission!=='DENIED'||!Array.isArray(t.periods)||t.periods.length!==years.length)throw Error('timeline scope');
+               const expectedIds=[archive,selectedArchive,...additional],sources=t.relationship_sources;
+               if(!Array.isArray(sources)||sources.length!==expectedIds.length)throw Error('timeline source list');
+               const pins=new Set();
+               for(const [i,source] of sources.entries()){
+                if(source.archive_id!==expectedIds[i]||!/^[A-F0-9]{64}$/.test(source.source_sha256)||pins.has(source.source_sha256)||!/^[A-F0-9]{64}$/.test(source.snapshot_sha256))throw Error('timeline source pin');
+                if(i===0){if(source.state!=='FOCUSED_SOURCE_LITERAL_REVIEW'||source.source_sha256!==c.source.source_sha256||source.snapshot_sha256!==c.source_snapshot_sha256)throw Error('timeline focused source');}
+                else if(!['SAME_LITERAL_TARGET_REVIEW_REQUIRED','DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED'].includes(source.state)||(i===1&&(source.source_sha256!==c.comparison.source_sha256||source.snapshot_sha256!==c.comparison_snapshot_sha256)))throw Error('timeline comparison source');
+                pins.add(source.source_sha256);
+               }
                const fragment=document.createDocumentFragment();
+               node('p',sources.length+' arsip berbeda sumber lolos telaah komponen literal. Observasi registri dapat tersedia hanya untuk sebagian sumber.',fragment);
                for(const [i,p] of t.periods.entries()){
                 if(p.year!==years[i]||!Array.isArray(p.observations)||p.state!==(p.observations.length?'OBSERVED_LITERAL_REVIEW_REQUIRED':'NO_SCOPED_OBSERVATION'))throw Error('timeline period');
                 node('h4',String(p.year),fragment);
