@@ -155,4 +155,25 @@ final class NativeGridCandidateContractTest extends TestCase
         }
     }
 
+    public function test_filled_rule_mode_requires_explicit_nonpromoting_observation():void
+    {
+        $d=['tables'=>[$this->table()],'filled_rule_supplement'=>[
+            'strategy'=>'THIN_FILLED_VECTOR_LINES_STRICT','segment_count'=>12,
+            'independent_parser_match'=>'NOT_ASSESSED','replacement_authorized'=>false]];
+        NativeGridCandidateContract::validateFilledRuleMode($d,true);
+        self::assertSame(4,NativeGridCandidateContract::validate($d['tables'][0],112,1)['covered_positions']);
+        foreach(['unsolicited','missing','trace','clip','promotion','zero-segments','limit'] as $case){
+            $bad=$d;$requested=true;
+            if($case==='unsolicited')$requested=false;
+            if($case==='missing')unset($bad['filled_rule_supplement']);
+            if($case==='trace')$bad['trace_supplement']=[];
+            if($case==='clip')$bad['selected_clip']=[0,0,20,20];
+            if($case==='promotion')$bad['filled_rule_supplement']['independent_parser_match']='VERIFIED';
+            if($case==='zero-segments')$bad['filled_rule_supplement']['segment_count']=0;
+            if($case==='limit')$bad['filled_rule_supplement']['segment_count']=10001;
+            try{NativeGridCandidateContract::validateFilledRuleMode($bad,$requested);self::fail('Unexpected mode accepted: '.$case);}
+            catch(RuntimeException $e){self::assertSame('PI_NATIVE_GRID_OUTPUT_HOLD',$e->getMessage());}
+        }
+    }
+
 }
