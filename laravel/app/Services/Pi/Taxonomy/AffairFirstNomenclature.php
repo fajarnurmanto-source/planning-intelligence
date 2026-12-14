@@ -51,8 +51,15 @@ final class AffairFirstNomenclature
             if ($item['code'] === $code) $exactRows[]=$item;
             elseif (str_starts_with($code,$item['code'].'.')) $prefixRows[]=$item;
         }
+        // A historical exact code blocks substitution by a parent. Expose
+        // same-year parent hints separately rather than inventing continuity.
         $pool=$exactRows ?: $prefixRows;
         $matchType=$exactRows?'EXACT':($prefixRows?'PREFIX':'NONE');
+        $parentHints=array_values(array_filter($prefixRows,static fn($item)=>$item['year']===$year));
+        if($parentHints){
+            $longest=max(array_map(static fn($item)=>strlen($item['code']),$parentHints));
+            $parentHints=array_values(array_filter($parentHints,static fn($item)=>strlen($item['code'])===$longest));
+        }
         $sameYear=array_values(array_filter($pool,static fn($item)=>$item['year']===$year));
         if ($matchType==='PREFIX' && $sameYear) {
             $length=max(array_map(static fn($item)=>strlen($item['code']),$sameYear));
@@ -61,7 +68,7 @@ final class AffairFirstNomenclature
         $sort=static function(array $a,array $b):int {
             return [$a['year'],$a['version'],$a['code']] <=> [$b['year'],$b['version'],$b['code']];
         };
-        usort($sameYear,$sort);usort($pool,$sort);
+        usort($sameYear,$sort);usort($pool,$sort);usort($parentHints,$sort);
         $match=count($sameYear)===1?$sameYear[0]:null;
         $status= !$pool?'ABSTAIN_UNMAPPED':(!$sameYear?'YEAR_SCOPE_REVIEW_REQUIRED':
             (count($sameYear)>1?'VERSION_SCOPE_REVIEW_REQUIRED':
@@ -83,6 +90,8 @@ final class AffairFirstNomenclature
             'code' => $code, 'document_year' => $year, 'status' => $status,
             'match_type' => $matchType,
             'same_year_candidates' => $sameYear,
+            'same_year_parent_review'=>['state'=>count($parentHints)===1?'LONGEST_PREFIX_HINT_ONLY':($parentHints?'AMBIGUOUS_LONGEST_PREFIX_HINTS':'NO_SAME_YEAR_PARENT_HINT'),
+                'candidates'=>$parentHints,'hierarchy_membership'=>'NOT_VERIFIED','substitution_authorized'=>false],
             'other_year_observations' => array_values(array_filter($pool,static fn($item)=>$item['year']!==$year)),
             'match' => $match, 'sectoral_discovery_candidates' => $sectoral,
             'national_master_verified' => false, 'authority' => 'NOT_ASSESSED',
