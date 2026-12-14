@@ -1,0 +1,25 @@
+name: PI remaining five structural scope qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-remaining-structural-scope.yml'
+      - 'scripts/pi-remaining-structural-scope.py'
+permissions:
+  contents: read
+concurrency:
+  group: pi-remaining-structural-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  official-scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pymupdf==1.26.7 pdfplumber==0.11.8
+      - run: python scripts/pi-remaining-structural-scope.py "$RUNNER_TEMP"
