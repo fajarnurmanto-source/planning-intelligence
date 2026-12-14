@@ -1,0 +1,403 @@
+{
+  "schema": "PI_OFFICIAL_SPLIT_NUMBER_RECEIPT_V1",
+  "observed_on": "2026-12-14",
+  "run_id": 49213254832,
+  "job_id": 151397669180,
+  "qualification_commit": "1cd9efdff6ec104251fc65c4e86adc39b82c828e",
+  "selected": [
+    {
+      "source_id": "DIY-DLHK-RENJA-2023",
+      "source_url": "https://dlhk.jogjaprov.go.id/wp-content/uploads/2023/10/Renja-DLHK-2023_compressed_compressed.pdf",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "source_sha256": "863F66C6A2F72A8B72063768F4CB53BC81B8FE820B3074254EF249516AA5517B",
+      "physical_pages": 140,
+      "selected_wrap": {
+        "page": 72,
+        "expected_cells": 5,
+        "matches": [
+          {
+            "parts": [
+              "4.383.20",
+              "0"
+            ],
+            "candidate": "4.383.200",
+            "native_locator": [
+              1,
+              3,
+              19
+            ],
+            "independent_locator": [
+              1,
+              3,
+              19
+            ],
+            "bbox": [
+              683.739995,
+              176.33959760000005,
+              728.739995,
+              257.2042721568628
+            ],
+            "raw_sha256": "83F206D3B06F0C97329EF9A139E64D742FB95F80A78BB1A683EF148F057C2CE9",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "65.000.00",
+              "0"
+            ],
+            "candidate": "65.000.000",
+            "native_locator": [
+              1,
+              18,
+              10
+            ],
+            "independent_locator": [
+              1,
+              18,
+              10
+            ],
+            "bbox": [
+              382.73000249999996,
+              349.50656897959215,
+              430.4895783333333,
+              417.5031976000002
+            ],
+            "raw_sha256": "08407F096B55D296E00806C4397FFCEAA8DF536A12926C304680B0D05674ED65",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "23.421.3",
+              "00"
+            ],
+            "candidate": "23.421.300",
+            "native_locator": [
+              1,
+              18,
+              19
+            ],
+            "independent_locator": [
+              1,
+              18,
+              19
+            ],
+            "bbox": [
+              683.739995,
+              349.50656897959215,
+              728.739995,
+              417.5031976000002
+            ],
+            "raw_sha256": "C25FB25651AC77B711EA1B8550A14B1679CC88BF0670793A7FAE4C2D51A5C9EC",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "45.135.16",
+              "0.000"
+            ],
+            "candidate": "45.135.160.000",
+            "native_locator": [
+              1,
+              19,
+              10
+            ],
+            "independent_locator": [
+              1,
+              19,
+              10
+            ],
+            "bbox": [
+              382.73000249999996,
+              417.5031976000002,
+              430.4895783333333,
+              463.8115757894736
+            ],
+            "raw_sha256": "274BE9D54AE7C36961A2DFE84A7C5F9D27447D889B974E4C7C9008C4DB7671AD",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "42.796.1",
+              "32.929"
+            ],
+            "candidate": "42.796.132.929",
+            "native_locator": [
+              1,
+              19,
+              19
+            ],
+            "independent_locator": [
+              1,
+              19,
+              19
+            ],
+            "bbox": [
+              683.739995,
+              417.5031976000002,
+              728.739995,
+              463.8115757894736
+            ],
+            "raw_sha256": "6E5953A551E47E91CE3700A1A5F6B23C4EDD53DCC61B75758CBBA06B2FF19151",
+            "row_binding": "NOT_ESTABLISHED"
+          }
+        ],
+        "holds": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "state": "EXACT_SELECTED_VISUAL_WRAP_PARITY"
+      },
+      "state": "EXACT_SELECTED_SPLIT_CELL_MATCH"
+    },
+    {
+      "source_id": "KALTARA-DISHUB-RENSTRA",
+      "source_url": "https://e-sakip.kaltaraprov.go.id/storage/file/sakip/191-renstra-2026%2820260228130746%29.pdf",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "source_sha256": "53D91A2965AA1500510E4D3369A8D0F661833518D3E49ABCBF5552CA6C70B11F",
+      "physical_pages": 188,
+      "selected_wrap": {
+        "page": 107,
+        "expected_cells": 7,
+        "matches": [
+          {
+            "parts": [
+              "605.963",
+              ".019,00"
+            ],
+            "candidate": "605.963.019,00",
+            "native_locator": [
+              1,
+              6,
+              19
+            ],
+            "independent_locator": [
+              1,
+              6,
+              19
+            ],
+            "bbox": [
+              354.4722781818182,
+              172.24937375000007,
+              411.2334588461538,
+              243.44075330188656
+            ],
+            "raw_sha256": "E77182DE339230AAF817B5A4A629267A3C2326F3EB50D92EBB144C6A42D0A50C",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "515.000.0",
+              "00,00"
+            ],
+            "candidate": "515.000.000,00",
+            "native_locator": [
+              1,
+              6,
+              26
+            ],
+            "independent_locator": [
+              1,
+              6,
+              26
+            ],
+            "bbox": [
+              454.3011336363637,
+              172.24937375000007,
+              523.2542199999999,
+              243.44075330188656
+            ],
+            "raw_sha256": "211BEE6A0D48B046B05139031B1AC89343086333D4F0AC5A3CC3CCA7C7D00563",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "700.000.0",
+              "00,00"
+            ],
+            "candidate": "700.000.000,00",
+            "native_locator": [
+              1,
+              6,
+              33
+            ],
+            "independent_locator": [
+              1,
+              6,
+              33
+            ],
+            "bbox": [
+              566.328869090909,
+              172.24937375000007,
+              632.8838353846152,
+              243.44075330188656
+            ],
+            "raw_sha256": "BCE13BB4E2D349887436446D99F05C0448EA441FB8518FF7EC7E5D7FD86BEDB6",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "1.050.000",
+              ".000,00"
+            ],
+            "candidate": "1.050.000.000,00",
+            "native_locator": [
+              1,
+              6,
+              40
+            ],
+            "independent_locator": [
+              1,
+              6,
+              40
+            ],
+            "bbox": [
+              675.9511418181818,
+              172.24937375000007,
+              742.5042199999999,
+              243.44075330188656
+            ],
+            "raw_sha256": "00D0FBEDD973CA9F910D05AF310B1A71A0A4F04ECC0684AB097B79EB3058E928",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "1.000.000",
+              ".000,00"
+            ],
+            "candidate": "1.000.000.000,00",
+            "native_locator": [
+              1,
+              6,
+              47
+            ],
+            "independent_locator": [
+              1,
+              6,
+              47
+            ],
+            "bbox": [
+              785.5499890909091,
+              172.24937375000007,
+              852.1144528571425,
+              243.44075330188656
+            ],
+            "raw_sha256": "2F209724D777B6EE948188966DC99AC560AE59AC635FBBEFA2DAD132E3C9FA20",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "96.479.6",
+              "45,00"
+            ],
+            "candidate": "96.479.645,00",
+            "native_locator": [
+              1,
+              26,
+              19
+            ],
+            "independent_locator": [
+              1,
+              26,
+              19
+            ],
+            "bbox": [
+              354.4722781818182,
+              408.6504282608694,
+              411.2334588461538,
+              511.175005
+            ],
+            "raw_sha256": "08DBACCA6BF4B08B71C6221353B9FD96682552DD295C2C1DD196A3DB79EE8A72",
+            "row_binding": "NOT_ESTABLISHED"
+          },
+          {
+            "parts": [
+              "75.000.000",
+              ",00"
+            ],
+            "candidate": "75.000.000,00",
+            "native_locator": [
+              1,
+              26,
+              26
+            ],
+            "independent_locator": [
+              1,
+              26,
+              26
+            ],
+            "bbox": [
+              454.3011336363637,
+              408.6504282608694,
+              523.2542199999999,
+              511.175005
+            ],
+            "raw_sha256": "84C2C339B5E2D9E6DA53634F5DB92E84457238A9A562855EF5767DA72225D5ED",
+            "row_binding": "NOT_ESTABLISHED"
+          }
+        ],
+        "holds": [],
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "state": "EXACT_SELECTED_VISUAL_WRAP_PARITY"
+      },
+      "state": "EXACT_SELECTED_SPLIT_CELL_MATCH"
+    }
+  ],
+  "other_source_outcomes": [
+    {
+      "source_id": "BANTUL-CALK-2024",
+      "source_url": "https://ppid.bantulkab.go.id/wp-content/uploads/2025/06/CaLK-2024-audit.pdf",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "source_sha256": "5B375EB8E893157078C4DBFCBFAB7367A949C7B8E294EB69A46FF3A7CDFD17D4",
+      "physical_pages": 333,
+      "result": {
+        "pages_screened": 333,
+        "maximum_pages": 1600,
+        "nominated_pages": [],
+        "raw_proximity_pairs": 0,
+        "tables_checked": 0,
+        "exact_physical_candidates": [],
+        "row_binding": "NOT_ESTABLISHED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "state": "NO_SELECTED_POSITIVE"
+    },
+    {
+      "source_id": "ACEH-TANBUN-LK-2024",
+      "source_url": "https://distanbun.acehprov.go.id/media/2025.06/2025_-_laporan_keuangan_audited_2024_tanbun1.pdf",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "source_sha256": "94BE14AA4B785907638D1DE98B1B0C08DDC600A1F7891F744C3DB80867B9BFFB",
+      "physical_pages": 95,
+      "result": {
+        "pages_screened": 95,
+        "maximum_pages": 1600,
+        "nominated_pages": [],
+        "raw_proximity_pairs": 0,
+        "tables_checked": 0,
+        "exact_physical_candidates": [],
+        "row_binding": "NOT_ESTABLISHED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "state": "NO_SELECTED_POSITIVE"
+    },
+    {
+      "source_id": "EKON-LK-2024",
+      "source_url": "https://ppid.ekon.go.id/source/informasi/LK%20Audited%20EKON%202024_68abf6e923ace1756100329.pdf",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "source_sha256": "386791628FDBA531BED5D49C32501FAF49A43ED020951CE383B221FFC7CE960C",
+      "physical_pages": 4,
+      "state": "HOLD",
+      "reason": "INDEPENDENT_PDF_PARSER_HOLD:No /Root object! - Is this really a PDF?"
+    }
+  ],
+  "exact_cells": 12,
+  "semantic_identity": "NOT_ESTABLISHED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
