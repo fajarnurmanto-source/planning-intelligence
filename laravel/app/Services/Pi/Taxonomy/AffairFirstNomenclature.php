@@ -415,7 +415,7 @@ final class AffairFirstNomenclature
         $matches=[];$cutoff=null;
         foreach($rows as $row){
             $e=$row['selected_literal_evidence']??null;
-            $date=max($row['observed_on'],$e['observed_on']??$row['observed_on'],$row['selected_region_evidence']['observed_on']??$row['observed_on']);
+            $date=max($row['observed_on'],$e['observed_on']??$row['observed_on'],$row['selected_region_evidence']['observed_on']??$row['observed_on'],$row['legal_annex_literal_evidence']['observed_on']??$row['observed_on']);
             if($cutoff===null||$date>$cutoff)$cutoff=$date;
             if($e===null||$e['source_sha256']!==$sha||$e['page']!==$page||$row['code']!==$code
                 ||$normalize($row['indicator_text'])!==$normalize($indicator)||$row['unit']!==$unit)continue;
