@@ -6,6 +6,7 @@ on:
       - '.github/workflows/pi-m03-real-structural-review.yml'
       - 'scripts/pi-real-structural-office-review.py'
       - 'scripts/pi-real-structural-pdf-review.py'
+      - 'scripts/pi-split-cell-end-to-end.py'
       - 'scripts/pi-official-docx-feature-discovery.py'
       - 'scripts/pi-upstream-nested-feature-review.py'
       - 'scripts/pi-official-organization-review.py'
@@ -44,6 +45,9 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends poppler-utils
           fi
+      - name: Physical PDF split decimal positive and negative controls
+        if: matrix.format == 'pdf'
+        run: python scripts/pi-split-cell-end-to-end.py "$RUNNER_TEMP"
       - name: Inspect selected original source scope
         run: python scripts/pi-real-structural-${{ matrix.format }}-review.py "$RUNNER_TEMP"
       - name: Bounded independent official Office feature discovery
