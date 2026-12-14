@@ -1,0 +1,238 @@
+{
+  "schema": "PI_OFFICIAL_ALIGNMENT_VARIATION_RECEIPT_V1",
+  "observed_on": "2026-12-14",
+  "run_id": 49215893508,
+  "job_id": 151406151264,
+  "qualification_commit": "7891382f0f3cc57bb72b9f74e6fe40a548410cc3",
+  "source_url": "https://sakip.lumajangkab.go.id/sakip/dlh/2026/lkj-2025-dlh-pokinpdf.pdf",
+  "source_sha256": "41B13C4DDF9FEDD2F1FB524F7D2B217370BD4A36FA022330B0F1CF4AB52313CB",
+  "observations": [
+    {
+      "page": 47,
+      "table": 1,
+      "column": 10,
+      "cells": [
+        {
+          "row": 2,
+          "column": 10,
+          "literal_sha256": "5313E5BF17148DE844FF74BE3663D47C6E361CA469B30A36337701233C89A15E",
+          "cell_bbox": [
+            637.54998,
+            65.8300000000001,
+            665.75001,
+            77.23000000000008
+          ],
+          "native_text_bbox": [
+            646.1500244140625,
+            68.88683319091797,
+            658.18603515625,
+            74.24583435058594
+          ],
+          "reference_text_bbox": [
+            646.15,
+            69.64580000000001,
+            658.1859999999999,
+            74.24580000000003
+          ],
+          "alignment": "CENTER"
+        },
+        {
+          "row": 5,
+          "column": 10,
+          "literal_sha256": "2D1AE404DBCE9FD07DCF71B10C587A7E60FBE16A6D40E306B16F25E0A9A7A734",
+          "cell_bbox": [
+            637.54998,
+            111.82000000000005,
+            665.75001,
+            169.25000500000004
+          ],
+          "native_text_bbox": [
+            650.5499877929688,
+            112.48680877685547,
+            663.2045288085938,
+            117.85501098632812
+          ],
+          "reference_text_bbox": [
+            650.55,
+            113.25500000000005,
+            663.2045999999999,
+            117.85500000000008
+          ],
+          "alignment": "RIGHT"
+        }
+      ],
+      "scope": "PHYSICAL_ALIGNMENT_ONLY"
+    },
+    {
+      "page": 47,
+      "table": 1,
+      "column": 11,
+      "cells": [
+        {
+          "row": 2,
+          "column": 11,
+          "literal_sha256": "6AE9E4D22C4670B9140FC378214B3274FB3F64D16058717F974515000680B24C",
+          "cell_bbox": [
+            665.75001,
+            65.8300000000001,
+            693.97998,
+            77.23000000000008
+          ],
+          "native_text_bbox": [
+            674.3800048828125,
+            68.88683319091797,
+            686.416015625,
+            74.24583435058594
+          ],
+          "reference_text_bbox": [
+            674.38,
+            69.64580000000001,
+            686.4159999999999,
+            74.24580000000003
+          ],
+          "alignment": "CENTER"
+        },
+        {
+          "row": 5,
+          "column": 11,
+          "literal_sha256": "3D1BF40885A9C2BF145906DB87AEB17E1874FA854B9F0E1257268AF0DA045820",
+          "cell_bbox": [
+            665.75001,
+            111.82000000000005,
+            693.97998,
+            169.25000500000004
+          ],
+          "native_text_bbox": [
+            678.780029296875,
+            112.48680877685547,
+            691.4345703125,
+            117.85501098632812
+          ],
+          "reference_text_bbox": [
+            678.78,
+            113.25500000000005,
+            691.4345999999999,
+            117.85500000000008
+          ],
+          "alignment": "RIGHT"
+        }
+      ],
+      "scope": "PHYSICAL_ALIGNMENT_ONLY"
+    },
+    {
+      "page": 47,
+      "table": 1,
+      "column": 12,
+      "cells": [
+        {
+          "row": 2,
+          "column": 12,
+          "literal_sha256": "8F0F97E140E126A4404A09EB1E14A53B7C742701C4290A5D1702D14DAEC22EE8",
+          "cell_bbox": [
+            693.97998,
+            65.8300000000001,
+            722.17998,
+            77.23000000000008
+          ],
+          "native_text_bbox": [
+            702.5800170898438,
+            68.88683319091797,
+            714.6160278320312,
+            74.24583435058594
+          ],
+          "reference_text_bbox": [
+            702.58,
+            69.64580000000001,
+            714.616,
+            74.24580000000003
+          ],
+          "alignment": "CENTER"
+        },
+        {
+          "row": 5,
+          "column": 12,
+          "literal_sha256": "E90CDF71E6AA33D25D728AEF5CB472C60869AF5FAD1A89944DD6F561678C0D39",
+          "cell_bbox": [
+            693.97998,
+            111.82000000000005,
+            722.17998,
+            169.25000500000004
+          ],
+          "native_text_bbox": [
+            706.969970703125,
+            112.48680877685547,
+            719.62451171875,
+            117.85501098632812
+          ],
+          "reference_text_bbox": [
+            706.97,
+            113.25500000000005,
+            719.6246,
+            117.85500000000008
+          ],
+          "alignment": "RIGHT"
+        }
+      ],
+      "scope": "PHYSICAL_ALIGNMENT_ONLY"
+    },
+    {
+      "page": 47,
+      "table": 1,
+      "column": 13,
+      "cells": [
+        {
+          "row": 2,
+          "column": 13,
+          "literal_sha256": "8E1F192FE25AD49BE764C3F55C68BEB32F7AA66F85344E026B76CFAAA1D3D88A",
+          "cell_bbox": [
+            722.17998,
+            65.8300000000001,
+            750.37001,
+            77.23000000000008
+          ],
+          "native_text_bbox": [
+            730.780029296875,
+            68.88683319091797,
+            742.8160400390625,
+            74.24583435058594
+          ],
+          "reference_text_bbox": [
+            730.78,
+            69.64580000000001,
+            742.8159999999999,
+            74.24580000000003
+          ],
+          "alignment": "CENTER"
+        },
+        {
+          "row": 5,
+          "column": 13,
+          "literal_sha256": "820DC0C0322925138406F572F37952B30F423CBA6180AF926E549C9C065B9A74",
+          "cell_bbox": [
+            722.17998,
+            111.82000000000005,
+            750.37001,
+            169.25000500000004
+          ],
+          "native_text_bbox": [
+            735.1699829101562,
+            112.48680877685547,
+            747.8245239257812,
+            117.85501098632812
+          ],
+          "reference_text_bbox": [
+            735.17,
+            113.25500000000005,
+            747.8245999999999,
+            117.85500000000008
+          ],
+          "alignment": "RIGHT"
+        }
+      ],
+      "scope": "PHYSICAL_ALIGNMENT_ONLY"
+    }
+  ],
+  "scope": "PHYSICAL_ALIGNMENT_ONLY",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
