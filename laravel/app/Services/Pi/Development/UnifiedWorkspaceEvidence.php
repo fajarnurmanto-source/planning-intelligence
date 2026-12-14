@@ -100,6 +100,7 @@ final class UnifiedWorkspaceEvidence
             $timeline['same_year_artifact_review']['status']=$timeline['same_year_artifact_review']['comparisons']
                 ?'SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED':'ABSTAIN_NO_SCOPED_ARTIFACT_PAIR';
             $timeline['scope']='PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY';
+            $timeline['relationship_review']=$classifier->reviewTimelineRelationships($timeline['periods'],$pins);
         }
         $definitionCatalogue=null;
         if(in_array('planning',$domains,true)){
