@@ -1,0 +1,369 @@
+{
+  "schema": "PI_OFFICIAL_SHIFTED_ROLE_SLOT_RECEIPT_V1",
+  "run_id": 49225728851,
+  "job_id": 151437558602,
+  "qualification_commit": "9b827bc796a50eb03db41b8924193ae451c0fd25",
+  "observed_on": "2026-12-14",
+  "source_id": "LUMAJANG-LKJ",
+  "source_url": "https://sakip.lumajangkab.go.id/sakip/dlh/2026/lkj-2025-dlh-pokinpdf.pdf",
+  "source_sha256": "41B13C4DDF9FEDD2F1FB524F7D2B217370BD4A36FA022330B0F1CF4AB52313CB",
+  "matches": [
+    {
+      "page": 37,
+      "candidate": {
+        "row": 2,
+        "column": 7,
+        "role_literal": "TARGET",
+        "header_row": 1,
+        "header_row_span": 1,
+        "header_literal": "Target",
+        "header_bbox": [
+          463.5399932861328,
+          538.9633246527778,
+          505.8000030517578,
+          570.9100341796875
+        ],
+        "header_text_x": [
+          470.739990234375,
+          498.3160095214844
+        ],
+        "cell_bbox": [
+          463.5399932861328,
+          570.9100341796875,
+          505.8000030517578,
+          634.780029296875
+        ],
+        "literal": "72,94",
+        "literal_sha256": "66F9F7A2E905D245CF4D4A27F565EF4C77A857147600088995FF67CCFFD03273",
+        "word_bbox": [
+          468.70001220703125,
+          571.6162109375,
+          493.6597595214844,
+          582.7216186523438
+        ],
+        "horizontal_center_shift_points": -3.348114013671875,
+        "source_word_index": 165,
+        "geometry_basis": "EXACT_SINGLE_COLUMN_SLOT_NOT_TEXT_ALIGNMENT",
+        "semantic_binding": "NOT_ESTABLISHED"
+      },
+      "independent_header_row": 1,
+      "independent_body_row": 2,
+      "independent_column": 7,
+      "independent_shift_points": -3.3481199999999944,
+      "state": "EXACT_SELECTED_ROLE_SLOT_TEXT_SHIFT"
+    },
+    {
+      "page": 37,
+      "candidate": {
+        "row": 2,
+        "column": 8,
+        "role_literal": "REALISASI",
+        "header_row": 1,
+        "header_row_span": 1,
+        "header_literal": "Realisasi",
+        "header_bbox": [
+          505.8000030517578,
+          538.9633246527778,
+          558.047998046875,
+          570.9100341796875
+        ],
+        "header_text_x": [
+          512.280029296875,
+          551.34912109375
+        ],
+        "cell_bbox": [
+          505.8000030517578,
+          570.9100341796875,
+          558.047998046875,
+          634.780029296875
+        ],
+        "literal": "75,6",
+        "literal_sha256": "8B5EFBC5965D7BDCDFCE99C0D36E72FB4A738432F2AEAADFE6E8F9FCD11226E9",
+        "word_bbox": [
+          510.9599914550781,
+          571.6162109375,
+          530.288818359375,
+          582.7216186523438
+        ],
+        "horizontal_center_shift_points": -11.190170288085938,
+        "source_word_index": 166,
+        "geometry_basis": "EXACT_SINGLE_COLUMN_SLOT_NOT_TEXT_ALIGNMENT",
+        "semantic_binding": "NOT_ESTABLISHED"
+      },
+      "independent_header_row": 1,
+      "independent_body_row": 2,
+      "independent_column": 8,
+      "independent_shift_points": -11.190119999999979,
+      "state": "EXACT_SELECTED_ROLE_SLOT_TEXT_SHIFT"
+    },
+    {
+      "page": 37,
+      "candidate": {
+        "row": 3,
+        "column": 8,
+        "role_literal": "REALISASI",
+        "header_row": 1,
+        "header_row_span": 1,
+        "header_literal": "Realisasi",
+        "header_bbox": [
+          505.8000030517578,
+          538.9633246527778,
+          558.047998046875,
+          570.9100341796875
+        ],
+        "header_text_x": [
+          512.280029296875,
+          551.34912109375
+        ],
+        "cell_bbox": [
+          505.8000030517578,
+          634.780029296875,
+          558.047998046875,
+          856.800048828125
+        ],
+        "literal": "76,92",
+        "literal_sha256": "446907BE3149AD3B9D97A75737DD4D7265A88E239C676E352F9C363E6271F7FD",
+        "word_bbox": [
+          510.9599914550781,
+          635.39501953125,
+          533.5770263671875,
+          645.4300537109375
+        ],
+        "horizontal_center_shift_points": -9.546066284179688,
+        "source_word_index": 237,
+        "geometry_basis": "EXACT_SINGLE_COLUMN_SLOT_NOT_TEXT_ALIGNMENT",
+        "semantic_binding": "NOT_ESTABLISHED"
+      },
+      "independent_header_row": 1,
+      "independent_body_row": 3,
+      "independent_column": 8,
+      "independent_shift_points": -9.545999999999935,
+      "state": "EXACT_SELECTED_ROLE_SLOT_TEXT_SHIFT"
+    },
+    {
+      "page": 37,
+      "candidate": {
+        "row": 4,
+        "column": 8,
+        "role_literal": "REALISASI",
+        "header_row": 1,
+        "header_row_span": 1,
+        "header_literal": "Realisasi",
+        "header_bbox": [
+          505.8000030517578,
+          538.9633246527778,
+          558.047998046875,
+          570.9100341796875
+        ],
+        "header_text_x": [
+          512.280029296875,
+          551.34912109375
+        ],
+        "cell_bbox": [
+          505.8000030517578,
+          856.800048828125,
+          558.047998046875,
+          880.7067192925347
+        ],
+        "literal": "64,10",
+        "literal_sha256": "B8ECC9E80138BB11D147D79285A14118BC02C601DB0FC675F52BB1FD93CCD79F",
+        "word_bbox": [
+          510.9599914550781,
+          857.4150390625,
+          533.5770263671875,
+          867.4500732421875
+        ],
+        "horizontal_center_shift_points": -9.546066284179688,
+        "source_word_index": 249,
+        "geometry_basis": "EXACT_SINGLE_COLUMN_SLOT_NOT_TEXT_ALIGNMENT",
+        "semantic_binding": "NOT_ESTABLISHED"
+      },
+      "independent_header_row": 1,
+      "independent_body_row": 4,
+      "independent_column": 8,
+      "independent_shift_points": -9.545999999999935,
+      "state": "EXACT_SELECTED_ROLE_SLOT_TEXT_SHIFT"
+    },
+    {
+      "page": 38,
+      "candidate": {
+        "row": 3,
+        "column": 8,
+        "role_literal": "REALISASI",
+        "header_row": 1,
+        "header_row_span": 1,
+        "header_literal": "Realisasi",
+        "header_bbox": [
+          505.8000030517578,
+          54.09339057074653,
+          558.047998046875,
+          86.0400390625
+        ],
+        "header_text_x": [
+          512.280029296875,
+          551.34912109375
+        ],
+        "cell_bbox": [
+          505.8000030517578,
+          128.780029296875,
+          558.047998046875,
+          487.9900207519531
+        ],
+        "literal": "63,6",
+        "literal_sha256": "160B0DF0C90233D0F6FD3D8C301E28F5D84D4468844485D1AA38578A1FE99193",
+        "word_bbox": [
+          510.9599914550781,
+          129.39503479003906,
+          528.5280151367188,
+          139.43003845214844
+        ],
+        "horizontal_center_shift_points": -12.070571899414062,
+        "source_word_index": 89,
+        "geometry_basis": "EXACT_SINGLE_COLUMN_SLOT_NOT_TEXT_ALIGNMENT",
+        "semantic_binding": "NOT_ESTABLISHED"
+      },
+      "independent_header_row": 1,
+      "independent_body_row": 3,
+      "independent_column": 8,
+      "independent_shift_points": -12.070499999999925,
+      "state": "EXACT_SELECTED_ROLE_SLOT_TEXT_SHIFT"
+    },
+    {
+      "page": 38,
+      "candidate": {
+        "row": 4,
+        "column": 8,
+        "role_literal": "REALISASI",
+        "header_row": 1,
+        "header_row_span": 1,
+        "header_literal": "Realisasi",
+        "header_bbox": [
+          505.8000030517578,
+          54.09339057074653,
+          558.047998046875,
+          86.0400390625
+        ],
+        "header_text_x": [
+          512.280029296875,
+          551.34912109375
+        ],
+        "cell_bbox": [
+          505.8000030517578,
+          487.9900207519531,
+          558.047998046875,
+          836.7866753472222
+        ],
+        "literal": "63,6",
+        "literal_sha256": "160B0DF0C90233D0F6FD3D8C301E28F5D84D4468844485D1AA38578A1FE99193",
+        "word_bbox": [
+          510.9599914550781,
+          488.60504150390625,
+          528.5280151367188,
+          498.6400451660156
+        ],
+        "horizontal_center_shift_points": -12.070571899414062,
+        "source_word_index": 163,
+        "geometry_basis": "EXACT_SINGLE_COLUMN_SLOT_NOT_TEXT_ALIGNMENT",
+        "semantic_binding": "NOT_ESTABLISHED"
+      },
+      "independent_header_row": 1,
+      "independent_body_row": 4,
+      "independent_column": 8,
+      "independent_shift_points": -12.070499999999925,
+      "state": "EXACT_SELECTED_ROLE_SLOT_TEXT_SHIFT"
+    },
+    {
+      "page": 53,
+      "candidate": {
+        "row": 5,
+        "column": 9,
+        "role_literal": "PAGU",
+        "header_row": 3,
+        "header_row_span": 1,
+        "header_literal": "PAGU",
+        "header_bbox": [
+          404.3999786376953,
+          62.720001220703125,
+          443.20001220703125,
+          71.13003540039062
+        ],
+        "header_text_x": [
+          419.29998779296875,
+          429.0143737792969
+        ],
+        "cell_bbox": [
+          404.3999786376953,
+          75.31997680664062,
+          443.20001220703125,
+          113.33001708984375
+        ],
+        "literal": "59.703.250",
+        "literal_sha256": "709C7EE986E61C6526E14FCBB95486EFBF06E21484BB0FDBA75C33CE1406D16B",
+        "word_bbox": [
+          421.5,
+          76.0172348022461,
+          440.7848815917969,
+          79.98503112792969
+        ],
+        "horizontal_center_shift_points": 6.985260009765625,
+        "source_word_index": 121,
+        "geometry_basis": "EXACT_SINGLE_COLUMN_SLOT_NOT_TEXT_ALIGNMENT",
+        "semantic_binding": "NOT_ESTABLISHED"
+      },
+      "independent_header_row": 3,
+      "independent_body_row": 5,
+      "independent_column": 9,
+      "independent_shift_points": 6.98520000000002,
+      "state": "EXACT_SELECTED_ROLE_SLOT_TEXT_SHIFT"
+    },
+    {
+      "page": 53,
+      "candidate": {
+        "row": 10,
+        "column": 9,
+        "role_literal": "PAGU",
+        "header_row": 3,
+        "header_row_span": 1,
+        "header_literal": "PAGU",
+        "header_bbox": [
+          404.3999786376953,
+          62.720001220703125,
+          443.20001220703125,
+          71.13003540039062
+        ],
+        "header_text_x": [
+          419.29998779296875,
+          429.0143737792969
+        ],
+        "cell_bbox": [
+          404.3999786376953,
+          282.80003356933594,
+          443.20001220703125,
+          342.02001953125
+        ],
+        "literal": "6.776.022.172",
+        "literal_sha256": "B7703FB4C5A588F4BA594D6C953D55F6D0A7AE3EF7056E2DB0A5D36C18C2DA7F",
+        "word_bbox": [
+          415.29998779296875,
+          283.2972106933594,
+          440.9325866699219,
+          287.2582092285156
+        ],
+        "horizontal_center_shift_points": 3.9591064453125,
+        "source_word_index": 518,
+        "geometry_basis": "EXACT_SINGLE_COLUMN_SLOT_NOT_TEXT_ALIGNMENT",
+        "semantic_binding": "NOT_ESTABLISHED"
+      },
+      "independent_header_row": 3,
+      "independent_body_row": 10,
+      "independent_column": 9,
+      "independent_shift_points": 3.959100000000035,
+      "state": "EXACT_SELECTED_ROLE_SLOT_TEXT_SHIFT"
+    }
+  ],
+  "holds": [],
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "state": "EXACT_SELECTED_ROLE_SLOT_TEXT_SHIFT",
+  "whole_schema_identity": "NOT_ESTABLISHED"
+}
