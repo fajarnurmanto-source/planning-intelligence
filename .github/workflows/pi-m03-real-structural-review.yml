@@ -70,7 +70,9 @@ jobs:
         run: python scripts/pi-real-structural-${{ matrix.format }}-review.py "$RUNNER_TEMP"
       - name: Bounded independent official Office feature discovery
         if: matrix.format == 'office'
-        run: python scripts/pi-official-docx-feature-discovery.py "$RUNNER_TEMP"
+        run: |
+          python scripts/pi-official-docx-feature-discovery.py "$RUNNER_TEMP"
+          python scripts/pi-official-docx-feature-discovery.py "$RUNNER_TEMP" --table-notes
       - name: Official organization evidence qualification
         if: matrix.format == 'pdf'
         run: python scripts/pi-official-organization-review.py "$RUNNER_TEMP"
