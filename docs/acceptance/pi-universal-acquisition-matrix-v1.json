@@ -522,11 +522,23 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Vector semantic candidate distinguishes explicit empty cell, dash meaning unresolved, and explicit zero lexeme; no imputation",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
-        "evidence": "Explicit zero fixture PASS; dash/blank held, real Renja anomaly preserved",
-        "reference_or_next": "Run47455168438; actual independent missingness denominator needed",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Exact physical single-slot blank Renstra p95 r5 c1, zero and dash Renja p50 r5 c20 and r8 c19; Bantul blank and zero independently corroborated.",
+        "reference_or_next": "Run49202118968; semantic missingness classification and broader controls remain open.",
         "formal_acceptance": "OPEN"
+      },
+      "official_missingness_successor_20261214": {
+        "run": 49202118968,
+        "job": 151361890223,
+        "exact_kinds": [
+          "BLANK",
+          "ZERO",
+          "DASH"
+        ],
+        "semantic_value": "NOT_ESTABLISHED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     {
@@ -687,11 +699,24 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "DocumentStructureProfile existing; vector header ambiguity holds",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
-        "evidence": "78 actual Renstra tables; no independent same-page multiple-table boundary denominator in latest receipt",
-        "reference_or_next": "Owner final receipt; verify distinct same-page tables",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Renstra p106 47+65 and p107 59+145 exact physical cells across four independently separated tables; all page tables matched.",
+        "reference_or_next": "Run49202118968; full product and unseen broader scope remain open.",
         "formal_acceptance": "OPEN"
+      },
+      "official_multitable_successor_20261214": {
+        "run": 49202118968,
+        "job": 151361890223,
+        "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "pages": [
+          106,
+          107
+        ],
+        "exact_tables": 4,
+        "exact_cells": 316,
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     {
@@ -1952,8 +1977,8 @@
     "denominator": 25,
     "counts": {
       "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
-      "REPRESENTATIVE_SELECTED_PASS": 15,
-      "CONTROL_PASS_REAL_SCOPE_REVIEW": 7,
+      "REPRESENTATIVE_SELECTED_PASS": 17,
+      "CONTROL_PASS_REAL_SCOPE_REVIEW": 5,
       "GAP_SPLIT_NUMERIC": 1,
       "GAP_FOOTNOTE_SCOPE": 1
     },
