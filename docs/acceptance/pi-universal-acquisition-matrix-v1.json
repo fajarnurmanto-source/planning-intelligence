@@ -161,10 +161,10 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "AdaptivePlanningTableEvidence and numbered geometry candidates; broader borderless tables open",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "GAP_REAL_SCOPE",
-        "evidence": "Existing whitespace/positional fallback; actual independent borderless positive not located",
-        "reference_or_next": "Target unseen official borderless sample, no order-only mapping",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Official ONS selected unruled table body 54/54 exact; external archive API 35/35 cells, 23 assertions, unchanged receipt (49200796485,49198474450).",
+        "reference_or_next": "Full-table/header scope and broader independent controls remain OPEN.",
         "formal_acceptance": "OPEN"
       },
       "implementation_successor_20261213": {
@@ -324,10 +324,10 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "No general missing-header inheritance",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "GAP_MISSING_HEADER_SCOPE",
-        "evidence": "Renja actual auto discovery selected contiguous 50–58, header p50 and target p58; selected candidate only, broader missing-header inheritance not independently established",
-        "reference_or_next": "Run49091776519; qualify bounded missing-header without blind inheritance",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Actual selected contiguous header reference PASS (49109216418), legal Renja 4/9 physical grid matches with 5 explicit holds (49201876695).",
+        "reference_or_next": "Do not infer header inheritance across held pages.",
         "formal_acceptance": "OPEN"
       },
       "implementation_successor_20261213": {
@@ -382,10 +382,10 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Existing multiline fiscal reconstruction and locale token guards",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
+        "as_of": "2026-12-14",
         "state": "GAP_SPLIT_NUMERIC",
-        "evidence": "Real Renja final selected raw 3 0 anomaly held; existing split number candidates, no independent positive exact numeric join",
-        "reference_or_next": "Run47444060367; distinguish raw retention vs join",
+        "evidence": "Physical synthetic PDF 10 exact cells, 2 positive/2 negative (49195172763); actual 1596-page screen no nominated split decimal (49121891439); Renja 82-page split integer screen no native cell (49198645169).",
+        "reference_or_next": "Independent real split-number positive remains OPEN.",
         "formal_acceptance": "OPEN"
       },
       "implementation_successor_20261213": {
@@ -449,10 +449,10 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Existing split-code vector and multiline fiscal candidates",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "GAP_SPLIT_CODE",
-        "evidence": "Existing multiline code reconstruction; independently scored official split-account-code positive not located",
-        "reference_or_next": "Need targeted actual reference",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "7/7 actual independently matched split-account-code cells and row references (49111441330).",
+        "reference_or_next": "No semantic identity or numeric admission.",
         "formal_acceptance": "OPEN"
       },
       "implementation_successor_20261213": {
@@ -537,10 +537,10 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "DOCX/XLSX/HTML explicit spans and nesting (DOCX/HTML), conflict guards implemented and regression PASS; actual complex merged/nested corpus OPEN.",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "GAP_NESTED_REAL_SCOPE",
-        "evidence": "Explicit nested DOCX/HTML locators synthetic PASS; actual nested independent reference not established by merged tables alone",
-        "reference_or_next": "Office run47444285085",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "24/24 nested cells and 53/53 fragments from two official UK DOCX originals (49202218712); external deep negative retained.",
+        "reference_or_next": "Full acceptance and rights assessment remain OPEN.",
         "formal_acceptance": "OPEN"
       },
       "implementation_successor_20261213": {
@@ -615,10 +615,10 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Office reader excludes header/footnote; cross-format footnote scope open",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
+        "as_of": "2026-12-14",
         "state": "GAP_FOOTNOTE_SCOPE",
-        "evidence": "Main-body-only Office qualification; no independently verified table footnote association",
-        "reference_or_next": "No inferred footnote binding",
+        "evidence": "36/36 actual body-note IDs and one exact upstream table note; 26 official DOCX screened, no official table note positive (49202218712).",
+        "reference_or_next": "Seek official table-footnote feature; no inference from ordinary footnote.",
         "formal_acceptance": "OPEN"
       },
       "implementation_successor_20261213": {
@@ -717,10 +717,10 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "DocumentStructureProfile existing",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "GAP_UNTITLED_ANNEX",
-        "evidence": "DocumentStructureProfile signals available; no selected independent positive untitled annex role",
-        "reference_or_next": "Retain format candidate",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "22/22 selected untitled annex heading-presence/absence references (49111150824).",
+        "reference_or_next": "Legal membership not established.",
         "formal_acceptance": "OPEN"
       },
       "implementation_successor_20261213": {
@@ -784,10 +784,10 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Existing FiscalRecordReconstruction; independent gold/open",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "GAP_SUBTOTAL_REFERENCE",
-        "evidence": "Fiscal consistency implementation exists; independent actual subtotal arithmetic reference not located",
-        "reference_or_next": "Numeric admission remains zero; test arithmetic consistency separately from official verdict",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "3/3 official Bantul selected subtotal arithmetic checks; 7 components, exact difference 0 (49119540774).",
+        "reference_or_next": "Hierarchy and fiscal admission remain held.",
         "formal_acceptance": "OPEN"
       },
       "implementation_successor_20261213": {
@@ -1948,20 +1948,14 @@
     }
   },
   "m03_current_scope_reconciliation": {
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "denominator": 25,
     "counts": {
       "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
-      "GAP_REAL_SCOPE": 1,
-      "REPRESENTATIVE_SELECTED_PASS": 9,
+      "REPRESENTATIVE_SELECTED_PASS": 15,
       "CONTROL_PASS_REAL_SCOPE_REVIEW": 7,
-      "GAP_MISSING_HEADER_SCOPE": 1,
       "GAP_SPLIT_NUMERIC": 1,
-      "GAP_SPLIT_CODE": 1,
-      "GAP_NESTED_REAL_SCOPE": 1,
-      "GAP_FOOTNOTE_SCOPE": 1,
-      "GAP_UNTITLED_ANNEX": 1,
-      "GAP_SUBTOTAL_REFERENCE": 1
+      "GAP_FOOTNOTE_SCOPE": 1
     },
     "owner_native_grid": "PASS_CANDIDATE_ONLY",
     "owner_post_deployment_receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
@@ -2100,6 +2094,16 @@
         "T17_BODY_NOTE"
       ],
       "formal_milestone": "PARTIAL",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    },
+    "reconciliation_20261214": {
+      "scope": "REPRESENTATIVE_SELECTED_CAPABILITY_EVIDENCE_NOT_FORMAL_SCENARIO_CLOSURE",
+      "remaining_original_positive_gaps": [
+        "T11",
+        "T17"
+      ],
+      "formal_scenario_closure": 0,
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
