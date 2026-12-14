@@ -510,11 +510,19 @@
       "full_acceptance": "OPEN",
       "latest_source_observation": "Existing column recovery synthetic",
       "current_scope_reconciliation": {
-        "as_of": "2026-12-13",
-        "state": "CONTROL_PASS_REAL_SCOPE_REVIEW",
-        "evidence": "Per-row right-edge/centered alternative with incomplete and conflict holds",
-        "reference_or_next": "Actual CI run49108006764 PASS; independent official alignment sample still required.",
+        "as_of": "2026-12-14",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Actual official Lumajang report: eight independently matched explicit role header/body physical column slots with horizontal text center shifts of at least 3 points; real worker and PHP alternative to text alignment, run49225728851 SUCCESS.",
+        "reference_or_next": "Scope is shifted text within independently matched physical role slots, not whole-grid displacement or general multirow-header continuation. Full formal acceptance and owner runtime remain OPEN.",
         "formal_acceptance": "OPEN"
+      },
+      "official_selected_successor_20261214": {
+        "run": 49225728851,
+        "job": 151437558602,
+        "receipt": "qualification/legal-annex-20261214/official-shifted-role-slot-receipt.json",
+        "selected_observations": 8,
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     {
@@ -2030,8 +2038,7 @@
     "denominator": 25,
     "counts": {
       "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
-      "REPRESENTATIVE_SELECTED_PASS": 23,
-      "CONTROL_PASS_REAL_SCOPE_REVIEW": 1
+      "REPRESENTATIVE_SELECTED_PASS": 24
     },
     "owner_native_grid": "PASS_CANDIDATE_ONLY",
     "owner_post_deployment_receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
