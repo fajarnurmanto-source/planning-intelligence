@@ -1195,6 +1195,26 @@
         ],
         "numeric_admission": 0,
         "production_admission": "DENIED"
+      },
+      "legal_annex_literal_evidence": {
+        "schema": "PI_LEGAL_ANNEX_LITERAL_CANDIDATE_V1",
+        "state": "DUAL_PARSER_SELECTED_LITERAL_MATCH",
+        "observed_on": "2026-12-14",
+        "source_sha256": "6594EF5EDC6B439DAC4A5D19735F9B34E911980C5AA33C6B2F5EC7BE85E5938F",
+        "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf",
+        "original_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "page": 2027,
+        "row": 10,
+        "column": 12,
+        "candidate_year": 2026,
+        "literal": "27 Kelompok",
+        "literal_sha256": "B0EFC8F3F7D20B658A848FB4A8A0A310EE2B3D6EAD0F25BEB762EDB88E9FCB96",
+        "indicator": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+        "qualification_receipt": "qualification/legal-annex-20261214/renja-selected-target-receipt.json",
+        "code_year_binding": "NOT_ESTABLISHED",
+        "legal_adoption": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     }
   ]
