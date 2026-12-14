@@ -23,6 +23,9 @@ final class UnifiedWorkspaceEvidence
             'planning_role'=>['sometimes','in:TARGET,PAGU'],
             'planning_indicator'=>['sometimes','string','min:1','max:120'],
             'planning_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D'],
+            'timeline_years'=>['sometimes','array','min:1','max:12'],
+            'timeline_years.*'=>['required','integer','min:2000','max:2100','distinct'],
+            'timeline_as_of'=>['required_with:timeline_years','date_format:Y-m-d'],
             'compare_archive'=>['required_with:compare_column','regex:/\A[A-F0-9]{64}\z/D'],
             'compare_column'=>['required_with:compare_archive','integer','min:1','max:200'],
             'source_cover_archive'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D'],
@@ -72,6 +75,32 @@ final class UnifiedWorkspaceEvidence
         if(in_array($workspace,['control','evaluation'],true))$data['comparison_state']='NO_VERIFIED_PLAN_REALIZATION_BINDING';
         if($workspace==='superior')$data['comparison_state']='NO_VERIFIED_CROSS_DOMAIN_BINDING';
         $comparison=isset($v['compare_archive'])?$this->compareFocusedTarget($service,$index,$archiveRoot,$root,$v,$snapshot,$coverage,$focusComplete?$rowReview:null):null;
+        $timeline=null;
+        if(isset($v['timeline_years'])||isset($v['timeline_as_of'])){
+            abort_unless(isset($v['timeline_years'],$v['timeline_as_of'])&&$independent&&
+                in_array('planning',$domains,true)&&isset($comparison['source']['code'],$comparison['identity_review'])
+                &&$comparison['identity_review']['state']==='LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED',422);
+            $classifier=new \App\Services\Pi\Taxonomy\AffairFirstNomenclature(resource_path('pi/affairs-nomenclature-seed-r87.json'));
+            $timeline=$classifier->reviewPlanningTimeline($comparison['source']['code'],
+                array_map('intval',$v['timeline_years']),$v['timeline_as_of']);
+            // The reference registry is shared, not the tenant archive itself.
+            // Expose only the current pair's exact original-source observations.
+            $pins=[$comparison['source']['source_sha256'],$comparison['comparison']['source_sha256']];
+            foreach($timeline['periods'] as &$period){
+                $period['observations']=array_values(array_filter($period['observations'],static fn($o)=>
+                    in_array($o['selected_literal_evidence']['source_sha256']??null,$pins,true)));
+                $period['state']=$period['observations']?'OBSERVED_LITERAL_REVIEW_REQUIRED':'NO_SCOPED_OBSERVATION';
+            }
+            unset($period);
+            $timeline['same_year_artifact_review']['comparisons']=array_values(array_filter(
+                $timeline['same_year_artifact_review']['comparisons'],static function($p)use($pins){
+                    foreach($p['observations'] as $o)if(!in_array($o['selected_literal_evidence']['source_sha256']??null,$pins,true))return false;
+                    return true;
+                }));
+            $timeline['same_year_artifact_review']['status']=$timeline['same_year_artifact_review']['comparisons']
+                ?'SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED':'ABSTAIN_NO_SCOPED_ARTIFACT_PAIR';
+            $timeline['scope']='PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY';
+        }
         $definitionCatalogue=null;
         if(in_array('planning',$domains,true)){
             $definitionCatalogue=['state'=>'NO_SOURCE_PINNED_DEFINITION_RECEIPTS','receipts'=>[],
@@ -93,7 +122,7 @@ final class UnifiedWorkspaceEvidence
             'complete_document_scope'=>$snapshot['complete_document_scope'],
             'state'=>$independent?'INDEPENDENT_SEGMENTED_EVIDENCE_CANDIDATES':'INDEXED_PREFIX_CANDIDATES_NOT_FINAL_ARCHIVE','interpretation_version'=>2,
             'identity_state'=>in_array($workspace,['regulatory','superior'],true)?'DEFERRED_TO_ARCHIVED_IDENTITY_REVIEW':'NOT_REQUESTED',
-            'data'=>$data,'pagination'=>$pagination,'planning_filter'=>$filter,'source_row_review'=>$rowReview,'archive_comparison'=>$comparison,'source_definition_catalogue'=>$definitionCatalogue,'semantic_verification'=>'NOT_PERFORMED',
+            'data'=>$data,'pagination'=>$pagination,'planning_filter'=>$filter,'source_row_review'=>$rowReview,'archive_comparison'=>$comparison,'planning_timeline'=>$timeline,'source_definition_catalogue'=>$definitionCatalogue,'semantic_verification'=>'NOT_PERFORMED',
             'numeric_admission'=>0,'production_admission'=>'DENIED']+($splitReview!==null?['split_target_review'=>$splitReview]:[])+$coverage+array_intersect_key($snapshot,array_flip(['selected_pages','target_pages','observed_pages','complete_selected_scope','selected_scope_mode']));
     }
 
