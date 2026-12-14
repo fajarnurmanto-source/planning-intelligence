@@ -264,6 +264,15 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 $timelineQuery='&timeline_years%5B%5D=2025&timeline_years%5B%5D=2026&timeline_years%5B%5D=2027&timeline_years%5B%5D=2028&timeline_as_of=2026-12-15';
                 $api=$this->getJson($url.$timelineQuery)->assertOk()->json('planning_timeline');
                 self::assertSame('PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY',$api['scope']);
+                self::assertSame([$left,$right],array_column($api['relationship_sources'],'archive_id'));
+                self::assertSame([$c['source']['source_sha256'],$c['comparison']['source_sha256']],array_column($api['relationship_sources'],'source_sha256'));
+                self::assertSame([$c['source_snapshot_sha256'],$c['comparison_snapshot_sha256']],array_column($api['relationship_sources'],'snapshot_sha256'));
+                $extraKey='&timeline_additional_archives%5B%5D=';
+                $this->getJson($url.$timelineQuery.$extraKey.$left)->assertUnprocessable();
+                $this->getJson($url.$timelineQuery.$extraKey.$right)->assertUnprocessable();
+                $this->getJson($url.$timelineQuery.$extraKey.$covers['renja'].$extraKey.$covers['renja'])->assertUnprocessable();
+                $this->getJson($url.$extraKey.$covers['renja'])->assertUnprocessable();
+                $this->getJson($url.$timelineQuery.$extraKey.$covers['renstra'])->assertUnprocessable();
                 self::assertSame([2025,2026,2027,2028],array_column($api['periods'],'year'));
                 self::assertSame([0,2,1,0],array_map(static fn($p)=>count($p['observations']),$api['periods']));
                 $pins=[];
