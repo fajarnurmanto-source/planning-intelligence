@@ -248,6 +248,7 @@ final class AffairFirstNomenclature
             'temporal_basis'=>'TARGET_YEAR_LOOKUP_NOT_DOCUMENT_YEAR_OR_LEGAL_VALIDITY',
             'document_jurisdiction'=>'NOT_VERIFIED','historical_knowledge_cutoff'=>'NOT_ASSESSED',
             'match_type'=>$r['match_type'],'match'=>$match,'same_year_count'=>count($r['same_year_candidates']),
+            'same_year_parent_review'=>$r['same_year_parent_review'],
             'other_year_count'=>count($r['other_year_observations']),
             'source_bytes_pinned'=>$pinned,'national_master_verified'=>false,
             'official_version_discovery'=>['observed_on'=>$inventory['observed_on']??null,'instrument_count'=>count($versions),
@@ -260,6 +261,28 @@ final class AffairFirstNomenclature
             'selected_official_hierarchy_review'=>$this->officialHierarchyReview($data,$code),
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
             'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    /** Same-code documentary hierarchy review for an actual planning pair.
+     * A shared registry observation is not independent corroboration.
+     */
+    public function reviewPairHierarchy(string $code,int $year):array
+    {
+        $r=$this->reviewPlanningPeriod($code,$year);
+        $official=$r['selected_official_hierarchy_review'];
+        $rows=$official['observations'];
+        $exact=array_values(array_filter($rows,static fn(array $v):bool=>$v['code']===$code));
+        $parents=array_values(array_filter($rows,static fn(array $v):bool=>$v['code']!==$code));
+        return ['schema'=>'PI_PAIR_HIERARCHY_REVIEW_V1','code'=>$code,'target_year'=>$year,
+            'registry_state'=>$r['state'],'same_year_count'=>$r['same_year_count'],
+            'same_year_parent_review'=>$r['same_year_parent_review'],
+            'official_exact_rows'=>$exact,'official_prefix_rows'=>$parents,
+            'official_source_sha256'=>$official['source_sha256']??null,
+            'official_instrument_id'=>$official['instrument_id']??null,
+            'registry_shared_not_independent'=>true,
+            'effective_version_selected'=>false,'hierarchy_membership'=>'NOT_VERIFIED',
+            'legal_applicability'=>'NOT_ASSESSED','semantic_identity'=>'NOT_ESTABLISHED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
     /**
