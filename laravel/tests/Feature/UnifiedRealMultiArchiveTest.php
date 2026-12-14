@@ -261,6 +261,26 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                     catch(\RuntimeException $e){self::assertSame('PI_PLANNING_TIMELINE_QUERY_HOLD',$e->getMessage());}
                 }
                 echo 'PI_PLANNING_TIMELINE_QUALIFICATION='.json_encode(['years'=>array_column($timeline['periods'],'year'),'observation_counts'=>array_map(static fn($p)=>count($p['observations']),$timeline['periods']),'cutoff_negative'=>true,'numeric_admission'=>0]).PHP_EOL;
+                $timelineQuery='&timeline_years%5B%5D=2025&timeline_years%5B%5D=2026&timeline_years%5B%5D=2027&timeline_years%5B%5D=2028&timeline_as_of=2026-12-15';
+                $api=$this->getJson($url.$timelineQuery)->assertOk()->json('planning_timeline');
+                self::assertSame('PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY',$api['scope']);
+                self::assertSame([2025,2026,2027,2028],array_column($api['periods'],'year'));
+                self::assertSame([0,2,1,0],array_map(static fn($p)=>count($p['observations']),$api['periods']));
+                $pins=[];
+                foreach($api['periods'][1]['observations'] as $observation){
+                    $e=$observation['selected_literal_evidence']??$observation['selected_region_evidence'];
+                    $pins[$observation['artifact_type']]=$e['source_sha256'];
+                }
+                self::assertSame($c['source']['source_sha256'],$pins['RENSTRA']);
+                self::assertSame($c['comparison']['source_sha256'],$pins['RENJA']);
+                self::assertCount(1,$api['same_year_artifact_review']['comparisons']);
+                self::assertSame(0,$api['numeric_admission']);
+                self::assertSame('DENIED',$api['production_admission']);
+                $past=$this->getJson($url.'&timeline_years%5B%5D=2026&timeline_as_of=2026-12-05')->assertOk()->json('planning_timeline');
+                self::assertSame([],$past['periods'][0]['observations']);
+                $this->getJson($url.'&timeline_years%5B%5D=2026&timeline_years%5B%5D=2026&timeline_as_of=2026-12-15')->assertUnprocessable();
+                $this->getJson($url.'&timeline_years%5B%5D=2026')->assertUnprocessable();
+                echo 'PI_REAL_TIMELINE_API_QUALIFICATION='.json_encode(['counts'=>array_map(static fn($p)=>count($p['observations']),$api['periods']),'pins'=>$pins,'numeric_admission'=>0]).PHP_EOL;
                 $hierarchy=$c['identity_review']['hierarchy_review'];
                 self::assertSame('PI_PAIR_HIERARCHY_REVIEW_V1',$hierarchy['schema']);
                 self::assertSame('SHARED_REGISTRY_REVIEW_REQUIRED',$hierarchy['state']);
