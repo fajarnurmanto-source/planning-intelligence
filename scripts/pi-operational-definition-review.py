@@ -2,6 +2,7 @@
 import hashlib,json,re,subprocess,sys
 from pathlib import Path
 import fitz,pdfplumber
+from pdfplumber.utils.exceptions import PdfminerException
 root=Path(sys.argv[1])
 sources=[
  ("YOG-RENSTRA","https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf","836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",list(range(117,125)),"YOGYAKARTA"),
@@ -55,6 +56,7 @@ for name,url,pin,pages,jurisdiction in sources:
         with p.open("rb") as f:
             if hashlib.file_digest(f,"sha256").hexdigest().upper()!=observed:raise ValueError("SOURCE_DRIFT")
         out.update(state="EXACT_SELECTED_DEFINITION_CELL_CANDIDATE" if matches else "NO_SELECTED_DEFINITION_CELL_MATCH",references=matches,selected_pages=pages)
+    except PdfminerException as e:out.update(state='INDEPENDENT_PDF_PARSER_HOLD',reason=str(e)[:160])
     except (OSError,ValueError,RuntimeError,IndexError,subprocess.TimeoutExpired) as e:out["reason"]=str(e)[:160]
     finally:
         p.unlink(missing_ok=True)
