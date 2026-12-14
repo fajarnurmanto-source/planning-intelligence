@@ -165,7 +165,7 @@ final class NativeGridCandidateContract
             &&is_int($s['segment_count']??null)&&$s['segment_count']>=0&&$s['segment_count']<=10000
             &&($s['independent_parser_match']??null)==='NOT_ASSESSED'
             &&($s['replacement_authorized']??null)===false
-            &&!isset($candidate['selected_clip'],$candidate['trace_supplement'])
+            &&!array_key_exists('selected_clip',$candidate)&&!array_key_exists('trace_supplement',$candidate)
             &&is_array($candidate['tables']??null)&&($s['segment_count']>0||$candidate['tables']===[]));
     }
 
