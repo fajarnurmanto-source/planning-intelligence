@@ -7,6 +7,7 @@ on:
       - 'scripts/pi-held-native-grid-rule-review.py'
       - 'scripts/pi-borderless-grid-review.py'
       - 'scripts/pi-external-gutter-qualification.py'
+      - 'scripts/pi-official-gutter-qualification.py'
       - 'laravel/scripts/pi-pdf-native-grid-candidate.py'
       - 'laravel/app/Services/Pi/Development/NativeGridCandidateContract.php'
       - 'laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php'
@@ -87,6 +88,8 @@ jobs:
           done
       - name: Qualify independent external 35-cell gutter fixture
         run: python scripts/pi-external-gutter-qualification.py "$RUNNER_TEMP"
+      - name: Qualify official unruled statistical table body
+        run: python scripts/pi-official-gutter-qualification.py "$RUNNER_TEMP"
       - name: Qualify distinct pinned official sources
         run: |
           set -eu
