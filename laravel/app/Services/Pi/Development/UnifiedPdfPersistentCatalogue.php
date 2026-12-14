@@ -525,6 +525,47 @@ final class UnifiedPdfPersistentCatalogue
             'structural_coverage'=>$count>0?'PARTIAL_REVIEW_REQUIRED':'NOT_INDEPENDENTLY_VERIFIED'];
     }
 
+    /** Narrative references are a distinct evidence domain, not proof of an
+     * adopted artifact or an operational definition. Search verified segments
+     * only and retain physical locator and content hash for every observation. */
+    public function planningNarrativeReview(string $root,string $job,array $snapshot):array
+    {
+        $out=['schema'=>'PI_PLANNING_NARRATIVE_REVIEW_V1','source_sha256'=>$snapshot['source_sha256'],
+            'complete_document_scope'=>$snapshot['complete_document_scope'],'query_limits'=>['per_query'=>16,'records'=>32],
+            'truncated'=>false,'references'=>[],'artifact_identity'=>'NOT_ESTABLISHED','legal_adoption'=>'NOT_ASSESSED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $queries=[
+            ['RENSTRA_REFERENCE','berpedoman pada renstra','~\bberpedoman\s+pada\s+Renstra\s+[^\r\n.;]{3,140}?\b20\d{2}\s*[-–—]\s*20\d{2}\b~iu'],
+            ['RKPD_REFERENCE','berpedoman pada rkpd','~\bberpedoman\s+pada\s+RKPD\s+[^\r\n.;]{3,140}?\b20\d{2}\b~iu'],
+        ];
+        foreach($queries as [$kind,$query,$pattern]){
+            $found=$this->search($root,$job,$snapshot,$query,16);
+            if($found===null)$this->hold();
+            if($found['match_count']>$found['returned_count'])$out['truncated']=true;
+            foreach($found['records'] as $r){
+                if(($r['kind']??null)!=='pdf_engine_text')continue;
+                $text=$r['text']??null;$loc=$r['locator']??null;
+                if(!is_string($text)||strlen($text)>65536||!is_string($loc)
+                    ||!preg_match('~\Apdf#page=([1-9]\d*)/block=[1-9]\d*\z~D',$loc,$m)
+                    ||($r['metadata']['page']??null)!==(int)$m[1]
+                    ||($r['text_sha256']??null)!==strtoupper(hash('sha256',$text))
+                    ||($r['evidence_id']??null)!==strtoupper(hash('sha256',$snapshot['source_sha256']."\0".$loc)))$this->hold();
+                if(PdfCoordinateEvidence::encodingSignals($text))continue;
+                $normalized=trim(preg_replace('/\s+/u',' ',$text)??'');
+                $n=preg_match_all($pattern,$normalized,$matches);
+                if($n===false||$n>4){$out['truncated']=true;continue;}
+                foreach($matches[0] as $literal){
+                    if(count($out['references'])>=32){$out['truncated']=true;break;}
+                    $out['references'][]=['kind'=>$kind,'literal'=>$literal,'page'=>(int)$m[1],
+                        'locator'=>$loc,'evidence_id'=>$r['evidence_id'],'text_sha256'=>$r['text_sha256'],
+                        'literal_sha256'=>strtoupper(hash('sha256',$literal))];
+                }
+            }
+        }
+        $out['state']=$out['references']?'LITERAL_RELATION_REVIEW_REQUIRED':'NO_SELECTED_LITERAL_RELATION';
+        return $out;
+    }
+
     /** Read only bounded pinned text fragments on physical cover pages.
      * Never use table cells, filenames, user labels or out-of-scope pages. */
     public function planningCoverReview(string $root,string $job,array $snapshot):array
