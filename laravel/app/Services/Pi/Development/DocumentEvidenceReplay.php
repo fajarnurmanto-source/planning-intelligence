@@ -1988,8 +1988,9 @@ final class DocumentEvidenceReplay
             'semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
-    public function nativeGridCandidate(string $root,string $id,int $page,bool $includeTrace=false,?array $borderlessClip=null,bool $gutters=false):array
+    public function nativeGridCandidate(string $root,string $id,int $page,bool $includeTrace=false,?array $borderlessClip=null,bool $gutters=false,bool $filledRules=false):array
     {
+        if($filledRules&&($includeTrace||$borderlessClip!==null||$gutters))throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
         if($gutters&&$borderlessClip===null)throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
         if($borderlessClip!==null){
             if($includeTrace||!array_is_list($borderlessClip)||count($borderlessClip)!==4)
@@ -2039,6 +2040,7 @@ final class DocumentEvidenceReplay
             if($includeTrace)$command[]='--include-trace';
             if($borderlessClip!==null){$command[]='--borderless-clip';foreach($borderlessClip as $n)$command[]=(string)$n;}
             if($gutters)$command[]='--borderless-gutters';
+            if($filledRules)$command[]='--filled-rules';
             $this->boundedWorkerOutput($command,45,65536);
             clearstatcache(true,$out);
             if(is_link($out)||!is_file($out)||filesize($out)>12*1024*1024)
@@ -2059,6 +2061,7 @@ final class DocumentEvidenceReplay
         if($borderlessClip!==null){
             NativeGridCandidateContract::validateBorderless($d,$borderlessClip,$gutters?'WHITESPACE_GUTTERS_ONLY':'TEXT_ALIGNMENT_ONLY');
         }elseif(isset($d['selected_clip'])||isset($d['strategy']))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
+        NativeGridCandidateContract::validateFilledRuleMode($d,$filledRules);
         $geometry=[];
         foreach($d['tables'] as $i=>$table){
             if(!is_array($table))throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
