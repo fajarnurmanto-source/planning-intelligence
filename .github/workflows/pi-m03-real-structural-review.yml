@@ -17,6 +17,11 @@ on:
       - 'laravel/tests/Feature/UnifiedPdfJobRecoveryTest.php'
 permissions:
   contents: read
+# Keep only the newest qualification of the cumulative development branch.
+# Completed receipts remain immutable; superseded runs do not consume more QA capacity.
+concurrency:
+  group: pi-m03-bounded-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   real-scope:
     strategy:
