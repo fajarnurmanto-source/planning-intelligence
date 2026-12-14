@@ -1214,7 +1214,250 @@
         "code_year_binding": "NOT_ESTABLISHED",
         "legal_adoption": "NOT_ASSESSED",
         "numeric_admission": 0,
-        "production_admission": "DENIED"
+        "production_admission": "DENIED",
+        "selected_components": {
+          "state": "SELECTED_CONTIGUOUS_COLUMN_REVIEW_REQUIRED",
+          "pages": [
+            {
+              "page": 2019,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 5,
+              "table_bbox": [
+                42.24023449999999,
+                152.9297655,
+                1004.8602344999999,
+                417.25976549999996
+              ]
+            },
+            {
+              "page": 2020,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2021,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 6,
+              "table_bbox": [
+                42.24023449999999,
+                72.25976550000001,
+                1004.8602344999999,
+                434.81076550000006
+              ]
+            },
+            {
+              "page": 2022,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2023,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2024,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2025,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 7,
+              "table_bbox": [
+                42.24023449999999,
+                72.25976550000001,
+                1004.8602344999999,
+                439.37024224999993
+              ]
+            },
+            {
+              "page": 2026,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2027,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 7,
+              "table_bbox": [
+                42.24023449999999,
+                72.25976550000001,
+                1004.8602344999999,
+                446.08976549999994
+              ]
+            }
+          ],
+          "code_cells": [
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 2,
+              "literal": "2",
+              "bbox": [
+                60.503734500000014,
+                365.41976549999987,
+                74.66423450000002,
+                381.0197655000001
+              ]
+            },
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 3,
+              "literal": "11",
+              "bbox": [
+                74.66423450000002,
+                365.41976549999987,
+                92.18373450000001,
+                381.0197655000001
+              ]
+            },
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 4,
+              "literal": "11",
+              "bbox": [
+                92.18373450000001,
+                365.41976549999987,
+                109.70025774999999,
+                381.0197655000001
+              ]
+            },
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 5,
+              "literal": "2.01",
+              "bbox": [
+                109.70025774999999,
+                365.41976549999987,
+                131.77923449999997,
+                381.0197655000001
+              ]
+            },
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 6,
+              "literal": "0004",
+              "bbox": [
+                131.77923449999997,
+                365.41976549999987,
+                156.01973450000008,
+                381.0197655000001
+              ]
+            }
+          ],
+          "code_candidate": {
+            "literal": "2.11.11.2.01.0004",
+            "references": [
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 2,
+                "literal": "2",
+                "bbox": [
+                  60.503734500000014,
+                  365.41976549999987,
+                  74.66423450000002,
+                  381.0197655000001
+                ]
+              },
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 3,
+                "literal": "11",
+                "bbox": [
+                  74.66423450000002,
+                  365.41976549999987,
+                  92.18373450000001,
+                  381.0197655000001
+                ]
+              },
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 4,
+                "literal": "11",
+                "bbox": [
+                  92.18373450000001,
+                  365.41976549999987,
+                  109.70025774999999,
+                  381.0197655000001
+                ]
+              },
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 5,
+                "literal": "2.01",
+                "bbox": [
+                  109.70025774999999,
+                  365.41976549999987,
+                  131.77923449999997,
+                  381.0197655000001
+                ]
+              },
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 6,
+                "literal": "0004",
+                "bbox": [
+                  131.77923449999997,
+                  365.41976549999987,
+                  156.01973450000008,
+                  381.0197655000001
+                ]
+              }
+            ],
+            "binding": "ADJACENT_ROW_REVIEW_REQUIRED"
+          },
+          "header_year_role": {
+            "page": 2019,
+            "row": 2,
+            "column": 12,
+            "literal": "Target 2026",
+            "bbox": [
+              440.2597345000001,
+              168.31076549999992,
+              483.95975775000016,
+              202.62974224999994
+            ]
+          },
+          "target_literal": {
+            "page": 2027,
+            "row": 10,
+            "column": 12,
+            "literal": "27 Kelompok",
+            "bbox": [
+              440.2597345000001,
+              381.0197655000001,
+              483.95975775000016,
+              430.49026549999985
+            ]
+          },
+          "physical_column_continuation": "NOT_ESTABLISHED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "semantic_identity": "NOT_ESTABLISHED"
+        },
+        "component_receipt": "qualification/legal-annex-20261214/renja-target-component-receipt.json"
       }
     }
   ],
