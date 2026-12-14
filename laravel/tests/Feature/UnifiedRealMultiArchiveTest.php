@@ -280,6 +280,11 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame([],$past['periods'][0]['observations']);
                 $this->getJson($url.'&timeline_years%5B%5D=2026&timeline_years%5B%5D=2026&timeline_as_of=2026-12-15')->assertUnprocessable();
                 $this->getJson($url.'&timeline_years%5B%5D=2026')->assertUnprocessable();
+                $this->getJson($url.'&timeline_as_of=2026-12-15')->assertUnprocessable();
+                $this->getJson($url.'&timeline_years%5Bnamed%5D=2026&timeline_as_of=2026-12-15')->assertUnprocessable();
+                $this->getJson($url.'&timeline_years%5B2%5D=2026&timeline_as_of=2026-12-15')->assertUnprocessable();
+                $this->getJson($url.'&timeline_years%5B%5D=1999&timeline_as_of=2026-12-15')->assertUnprocessable();
+                $this->getJson($url.'&timeline_years%5B%5D=2026&timeline_as_of=2026-02-30')->assertUnprocessable();
                 echo 'PI_REAL_TIMELINE_API_QUALIFICATION='.json_encode(['counts'=>array_map(static fn($p)=>count($p['observations']),$api['periods']),'pins'=>$pins,'numeric_admission'=>0]).PHP_EOL;
                 $hierarchy=$c['identity_review']['hierarchy_review'];
                 self::assertSame('PI_PAIR_HIERARCHY_REVIEW_V1',$hierarchy['schema']);
