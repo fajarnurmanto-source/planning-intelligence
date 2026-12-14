@@ -221,6 +221,16 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame('DINAS LINGKUNGAN HIDUP KOTA YOGYAKARTA',$org['references']['comparison']['label']);
                 self::assertSame($coverPair['identity_review']['organization_hint_review'],$org);
                 self::assertCount(4,$c['identity_review']['missing_semantic_evidence']);
+                $definitions=$c['identity_review']['operational_definition_review'];
+                self::assertSame('SOURCE_RECEIPTS_EXIST_NO_EXACT_INDICATOR',$definitions['source']['state']);
+                self::assertGreaterThan(0,$definitions['source']['source_receipt_count']);
+                self::assertSame(0,$definitions['source']['exact_matches']);
+                self::assertNull($definitions['source']['reference']);
+                self::assertSame('NO_SOURCE_PINNED_DEFINITION_RECEIPT',$definitions['comparison']['state']);
+                self::assertNull($definitions['comparison']['reference']);
+                foreach($definitions as $definition)self::assertSame('NOT_ESTABLISHED',$definition['measurement_scope']);
+                self::assertSame($definitions,$explicit['identity_review']['operational_definition_review']);
+                echo 'PI_REAL_SOURCE_BOUND_DEFINITION_REVIEW='.json_encode($definitions,JSON_UNESCAPED_UNICODE).PHP_EOL;
                 self::assertSame('BLOCKED',$c['identity_review']['numeric_comparison']);
                 echo 'PI_REAL_LITERAL_IDENTITY_REVIEW='.json_encode($c['identity_review'],JSON_UNESCAPED_UNICODE).PHP_EOL;
                 echo 'PI_REAL_HEADER_LINEAGE='.json_encode($c['comparison_header_lineage'],JSON_UNESCAPED_UNICODE).PHP_EOL;
