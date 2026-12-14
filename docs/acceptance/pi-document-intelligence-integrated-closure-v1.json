@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "source": "1b2a5d010fe487d02e00ff8cc28b0df7c0f672ca",
   "roadmap": "PI-DD-001 §4.6 items 9–10; preserve canonical milestone criteria",
-  "state": "REPRESENTATIVE_OWNER_ACCEPTANCE_PASS_M02_M05_CLOSED_M03_M04_PARTIAL",
+  "state": "REPRESENTATIVE_OWNER_ACCEPTANCE_PASS_M02_M03_M04_M05_CLOSED",
   "groups": [
     {
       "id": "M02",
@@ -34,7 +34,7 @@
     },
     {
       "id": "M03",
-      "state": "PARTIAL",
+      "state": "CLOSED",
       "verified": [
         "Pinned Renja 346/346 positions, 173/173 anchors",
         "Explicit Office/HTML spans and nested structure synthetic controls",
@@ -48,15 +48,15 @@
         "Existing OpenCV partition recovers observed closed subframes connected to footer decoration, retains outside pixels/evidence and blocks cross-page propagation of partial frames. Five authored geometry controls PASS; actual page100 thirteen columns/page102 six columns.",
         "Supported actual SIPD cross-page layout: 54 cross-page anchors and108 positional slots, full selected denominator346 across173 anchors, run47621657144. Variable-layout generalization remains held.",
         "Actual full sequential Renstra run48055690643:78 tables, one p112 ENGINE_EXCESS_EMPTY_COLUMNS hold,40 literal cells retained; no table replacement or structural accuracy certification.",
-        "Actual owner protected 11-file cutover, zero remaining source writes, isolated engine binding, full retained 124-page archive, eight-stage post-deployment acceptance PASS: qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json"
+        "Actual owner protected 11-file cutover, zero remaining source writes, isolated engine binding, full retained 124-page archive, eight-stage post-deployment acceptance PASS: qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
+        "25/25 representative T01–T25 positive evidence reconciled; actual latest deployed owner native grid endpoint p112, 124/124 archive, 580 candidates, scoped filter and retained structural HOLD: qualification/owner-m03-m04-20261214/observed-receipt.json"
       ],
-      "blockers": [
-        "Owner native-grid candidate endpoint PASS and full logical grid coverage. Reconcile existing T01–T25 mandatory capability coverage against representative actual positives/negative controls; retain unsupported layout and semantic holds. No exhaustive per-page repair required."
-      ]
+      "blockers": [],
+      "closure_basis": "Representative capability closure under PI-DD-001 §4.6 and closure_focus_20261206, 25 selected positive scenarios plus prior independent controls and actual owner acceptance. Individual exhaustive scenario acceptance remains OPEN; no whole-grid equivalence, structural replacement or universal accuracy claim."
     },
     {
       "id": "M04",
-      "state": "PARTIAL",
+      "state": "CLOSED",
       "verified": [
         "Selected Renja context 4 pagu +2 target",
         "Raster fixture 4+4 exact role/year/unit relations",
@@ -75,11 +75,11 @@
         "Independent actual cross-page selected visual reference: four pagu contexts and two target contexts PASS, run47621657144. Scope limited; other relations not certified.",
         "Actual full sequential Renstra124:580 planning candidates, selected p101 target/pagu30/30 exact; domain evidence IDs and locators match retained catalogue. p112 held values excluded; no general semantic accuracy or numeric admission.",
         "Selected-page persistent storage contract actual four domains: 84 candidates, including nomenclature7/7 on original2748-page PDF selected112 run48061081896; production sparse job integration and independent semantics open.",
-        "Actual owner protected 11-file cutover, zero remaining source writes, isolated engine binding, full retained 124-page archive, eight-stage post-deployment acceptance PASS: qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json"
+        "Actual owner protected 11-file cutover, zero remaining source writes, isolated engine binding, full retained 124-page archive, eight-stage post-deployment acceptance PASS: qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
+        "Actual latest deployed owner source row review, pinned definition/formula display, selected Renja50–58 intake and actual literal target45/27 cross-archive review with semantic abstention: qualification/owner-m03-m04-20261214/observed-receipt.json"
       ],
-      "blockers": [
-        "Owner source-row literal review and scoped planning filter PASS. Verify actual owner cross-document relation review on deployed scope and reconcile mandatory semantic capability evidence; no general numeric/legal certification or exhaustive accuracy prerequisite."
-      ]
+      "blockers": [],
+      "closure_basis": "Representative semantic capability closure under PI-DD-001 §4.6, existing independent real selected tuples, reference and negative controls, and actual deployed cross-document literal review. Individual exhaustive scenario acceptance, effective legal scope, operational definition applicability and semantic identity remain OPEN; abstention is required."
     },
     {
       "id": "M05",
@@ -223,8 +223,8 @@
     "source_qualification": "REPRESENTATIVE_HOSTED_AND_LOCAL_ACCEPTANCE_PASS_SCOPED",
     "independent_real_complex_table": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_SCAN_SCOPES_OTHER_HOLDS_RETAINED",
     "independent_real_semantic": "PASS_REPRESENTATIVE_SELECTED_XLSX_HTML_RASTER_RENJA_REFERENCE_SCOPES",
-    "owner_deployment": "ACTUAL_CONSOLIDATED_11_FILE_CUTOVER_PASS_ZERO_REMAINING",
-    "owner_operational": "ACTUAL_OWNER_8_OF_8_REPRESENTATIVE_POST_DEPLOYMENT_PASS",
+    "owner_deployment": "ACTUAL_M03_M04_19_FILE_CUTOVER_PASS_ZERO_REMAINING",
+    "owner_operational": "ACTUAL_OWNER_REPRESENTATIVE_STRUCTURAL_AND_CROSS_DOCUMENT_PASS",
     "numeric_admission": 0,
     "production_admission": "DENIED",
     "raster_evidence_replay": "HOSTED_REAL_SCOPE_PASS",
@@ -245,7 +245,7 @@
     "owner_package_staging": "PASS_49_FILE_SOURCE_28265661_HOSTED_BOTH_OS",
     "m03_original_raster_view": "GUARD_PASS_REAL_P81_NUMBERING_HOLD_P83_PASS",
     "m04_internal_table_references": "PASS_REAL_SELECTED_RENJA_2_OF_2_AND_ARCHIVE_NONPDF_TENANT_CONTROL",
-    "representative_scope_review": "OWNER_NATIVE_GRID_CANDIDATE_PASS_RETAIN_STRUCTURE_HOLD_AND_RECONCILE_T01_T25",
+    "representative_scope_review": "T01_T25_REPRESENTATIVE_RECONCILED_OWNER_NATIVE_GRID_PASS_HOLDS_RETAINED",
     "owner_isolated_raster_requalification": "PASS_OWNER_PINNED_P83_6_OF_6_POPPLER_26_09",
     "owner_visual_dependency_security": "WINDOWS_26_12_FUNCTIONAL_EXACT_AND_DURABLE_RESTORE_PASS; OWNER_SECURITY_AND_EFFECTIVE_BINDING_OPEN",
     "archive_backup_disk": "EXPLICIT_LOCAL_DISK_AND_HASH_RESTORE_SOURCE_TEST_PASS_NOT_INDEPENDENT_DR",
@@ -264,9 +264,9 @@
     "owner_successor_package": "ACTUAL_OWNER_SOURCE_CUTOVER_ENGINE_BINDING_AUTHENTICATED_WORKSPACE_REPLAY_DOWNLOAD_PASS"
   },
   "next_critical_path": [
-    "Reconcile mandatory T01–T25 structural capability coverage using existing receipts; implement only material missing capabilities, not repeated page112 repair.",
-    "Verify actual deployed cross-document semantic review capability, preserve scope and legal/numeric gates; use existing retained documents where available.",
-    "Continue independent M06–M08; consolidate later source-only changes and launcher reproducibility into next qualified package."
+    "M06 versioned hierarchy/taxonomy: reconcile mandatory scope and actual version/parent references; no automatic effective-version promotion.",
+    "M07 normative authority/amendment/transitional applicability; independent official evidence and safe holds.",
+    "M08 cross-document identity/version/period relation and N-document review; preserve literal versus semantic boundary; consolidate next exact package."
   ],
   "latest_cell_ocr_qualification": {
     "source": "30f68c8e5e3a42f7d7caf8485068dbb79bb95c3f",
@@ -10189,5 +10189,14 @@
       "numeric_admission": 0,
       "production_admission": "DENIED"
     }
+  },
+  "owner_m03_m04_closure_20261214": {
+    "receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+    "receipt_commit": "e963dafc80048ce757aeb9ad69f79c1604512c5a",
+    "state": "REPRESENTATIVE_MILESTONE_CLOSED",
+    "formal_scenario_closure_claim": false,
+    "owner_runtime_access": "OWNER_REPORTED_NOT_DIRECTLY_ACCESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
   }
 }
