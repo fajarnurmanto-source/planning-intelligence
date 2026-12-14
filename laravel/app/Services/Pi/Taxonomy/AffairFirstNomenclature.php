@@ -279,6 +279,7 @@ final class AffairFirstNomenclature
             'official_exact_rows'=>$exact,'official_prefix_rows'=>$parents,
             'official_source_sha256'=>$official['source_sha256']??null,
             'official_instrument_id'=>$official['instrument_id']??null,
+            'temporal_clause_review'=>$r['official_version_discovery']['temporal_clause_review'],
             'registry_shared_not_independent'=>true,
             'effective_version_selected'=>false,'hierarchy_membership'=>'NOT_VERIFIED',
             'legal_applicability'=>'NOT_ASSESSED','semantic_identity'=>'NOT_ESTABLISHED',
