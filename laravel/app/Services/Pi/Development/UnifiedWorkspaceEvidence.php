@@ -296,7 +296,36 @@ final class UnifiedWorkspaceEvidence
             }
             $periodReview[$side]=['state'=>$state,'target_year'=>$target['year'],'reference'=>$ref];
         }
+        // Definitions are evidence only for their exact original and indicator.
+        // A related activity's tonnage definition must not be attributed to a
+        // subactivity measured in groups merely because both concern waste.
+        $definitionReview=[];
+        try{
+            $classifier=new \App\Services\Pi\Taxonomy\AffairFirstNomenclature(resource_path('pi/affairs-nomenclature-seed-r87.json'));
+            $receipts=$classifier->catalogue()['selected_indicator_definition_formula_evidence']??[];
+            foreach(['source'=>$left,'comparison'=>$right] as $side=>$target){
+                $sameSource=0;$exact=[];
+                foreach($receipts as $receipt){
+                    if(($receipt['source_sha256']??null)!==$target['source_sha256'])continue;
+                    ++$sameSource;
+                    foreach($receipt['observations']??[] as $observation){
+                        $literal=$observation['indicator']['literal']??null;
+                        if(!is_string($literal)||$normal($literal)!==$normal($label($target['indicator'])))continue;
+                        $exact[]=['source_sha256'=>$receipt['source_sha256'],'page'=>$receipt['page'],
+                            'observation'=>$observation];
+                    }
+                }
+                $definitionReview[$side]=['state'=>count($exact)===1?'EXACT_LITERAL_DEFINITION_REFERENCE_REVIEW_REQUIRED':
+                    (count($exact)>1?'AMBIGUOUS_LITERAL_DEFINITION_REFERENCES':($sameSource?'SOURCE_RECEIPTS_EXIST_NO_EXACT_INDICATOR':'NO_SOURCE_PINNED_DEFINITION_RECEIPT')),
+                    'source_receipt_count'=>$sameSource,'exact_matches'=>count($exact),
+                    'reference'=>count($exact)===1?$exact[0]:null,'measurement_scope'=>'NOT_ESTABLISHED'];
+            }
+        }catch(RuntimeException $e){
+            foreach(['source','comparison'] as $side)$definitionReview[$side]=['state'=>'LOCAL_REFERENCE_UNAVAILABLE',
+                'source_receipt_count'=>0,'exact_matches'=>0,'reference'=>null,'measurement_scope'=>'NOT_ESTABLISHED'];
+        }
         return ['state'=>'LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED',
+            'operational_definition_review'=>$definitionReview,
             'title_period_review'=>['source'=>$periodReview['source'],'comparison'=>$periodReview['comparison'],
                 'legal_applicability'=>'NOT_ASSESSED','version_verified'=>false],
             'organization_hint_review'=>['state'=>$orgRelation,'references'=>$orgHints,
