@@ -534,6 +534,12 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame('NOT_ESTABLISHED',$h['code_year_binding']);
         self::assertSame('NOT_ASSESSED',$h['legal_adoption']);
         self::assertSame(0,$h['numeric_admission']);
+        $receipt=json_decode(file_get_contents(dirname(__DIR__,3).'/qualification/legal-annex-20261214/renja-selected-target-receipt.json'),true,128,JSON_THROW_ON_ERROR);
+        self::assertSame($receipt['source_sha256'],$h['source_sha256']);
+        self::assertSame($receipt['selected_row']['legal_page'],$h['page']);
+        $current=$this->subject()->reviewPinnedPlanningTarget('836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD',101,$code,2026,$h['indicator'],'Kelompok','45');
+        self::assertSame('2026-12-14',$current['registry_observation_cutoff']);
+        self::assertSame($h,$current['comparisons'][0]['observations'][1]['legal_annex_literal_evidence']);
     }
 
 }
