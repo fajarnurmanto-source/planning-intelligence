@@ -192,6 +192,37 @@ def consolidated_scope(repo, head, policy):
     return {**policy,"counts":{"total":len(entries)},"entries":entries}
 
 
+def m03_m04_scope(repo, head, security_expected):
+    """Frozen successor of the actual December 13 owner cutover.
+    Reuse existing hosted rehearsal/export; never mutate an owner root."""
+    base="4b239c06d340909a56793ce823d799c5ddbbdbdf"
+    source="3dd77b4703f785a1c0b836bc9cc9dc644f8788ba"
+    paths=["laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php","laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php","laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php","laravel/app/Services/Pi/Development/DocumentStructureProfile.php","laravel/app/Services/Pi/Development/FiscalRecordReconstruction.php","laravel/app/Services/Pi/Development/HtmlTableFootnoteReview.php","laravel/app/Services/Pi/Development/MultilineFiscalTableReconstructor.php","laravel/app/Services/Pi/Development/NativeGridCandidateContract.php","laravel/app/Services/Pi/Development/OfficeDocumentEvidence.php","laravel/app/Services/Pi/Development/PlanningColumnRecovery.php","laravel/app/Services/Pi/Development/UnifiedPdfJob.php","laravel/app/Services/Pi/Development/UnifiedPdfPersistentCatalogue.php","laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php","laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php","laravel/public/document-evidence-archive.js","laravel/public/unified-workspace-evidence.js","laravel/resources/pi/affairs-nomenclature-seed-r87.json","laravel/routes/web.php","laravel/scripts/pi-pdf-native-grid-candidate.py"]
+    security={"laravel/composer.json","laravel/composer.lock"}
+    require(git(repo,"merge-base",base,source).decode().strip()==base
+            and git(repo,"merge-base",source,head).decode().strip()==source,"M03_M04_ANCESTRY_HOLD")
+    changed=git(repo,"diff","--name-only",base,source,"--","laravel/app","laravel/public","laravel/resources","laravel/config","laravel/routes","laravel/database","laravel/bootstrap","laravel/scripts","laravel/composer.json","laravel/composer.lock").decode().splitlines()
+    require(set(changed)==set(paths) and len(changed)==len(paths),"M03_M04_DIFF_SCOPE_HOLD")
+    entries=[]
+    for name in sorted(set(paths)|security):
+        require(valid_relative(name) or name in SUCCESSOR_ADAPTERS,"M03_M04_PATH_HOLD")
+        old_tree=git(repo,"ls-tree",base,"--",name).decode().strip()
+        old=old_tree.split("\\t")[0].split()[-1] if old_tree else None
+        target=git(repo,"rev-parse",source+":"+name).decode().strip()
+        require(git(repo,"rev-parse",head+":"+name).decode().strip()==target,"M03_M04_TARGET_DRIFT_HOLD")
+        b=git(repo,"cat-file","blob",target)
+        require(blob_id(b)==target and len(b)<=MAX_FILE,"M03_M04_BLOB_HOLD")
+        if name in security:
+            key="composer_json_sha256" if name.endswith(".json") else "composer_lock_sha256"
+            require(old==target and hashlib.sha256(b).hexdigest()==security_expected[key],"M03_M04_SECURITY_HOLD")
+        else:
+            require(old!=target,"M03_M04_UNCHANGED_PATH_HOLD")
+        entries.append({"path":name,"baseline_reference":base,"baseline_git_blob":old,"target_git_blob":target,"target_bytes":len(b)})
+    return {"source_candidate":source,"baseline_reference":base,"product_paths":paths,
+            "security_owner_expected":security_expected,"counts":{"total":len(entries)},"entries":entries,
+            "deployment":"NOT_AUTHORIZED","scope":"M03_M04_FROZEN_HOSTED_ONLY"}
+
+
 def inspect_candidate(repo, expected_head, successor=False, owner_successor=False, consolidated=False):
     require(HEX40.fullmatch(expected_head) is not None, "HEAD_PIN_HOLD")
     require(git(repo, "rev-parse", "HEAD").decode().strip() == expected_head, "HEAD_MISMATCH_HOLD")
@@ -204,10 +235,11 @@ def inspect_candidate(repo, expected_head, successor=False, owner_successor=Fals
     scope = (census["owner_observed_scope"] if owner_successor else
              census["hosted_rehearsal_scope"] if successor else matrix["owner_package_source_scope"])
     if consolidated:
-        scope=consolidated_scope(repo,expected_head,census["consolidated_successor_policy"])
+        scope=(m03_m04_scope(repo,expected_head,census["consolidated_successor_policy"]["security_owner_expected"])
+               if consolidated=="m03-m04" else consolidated_scope(repo,expected_head,census["consolidated_successor_policy"]))
         scope["consolidated_owner_candidate"]=True
         scope["owner_root"]=census["owner_observed_scope"]["owner_root"]
-    entries = validate_entries(scope, successor or owner_successor)
+    entries = validate_entries(scope, successor or owner_successor or consolidated=="m03-m04")
     if owner_successor:
         require(scope.get("owner_observation") is True and len(entries) == 27, "OWNER_OBSERVED_SCOPE_HOLD")
         for e in entries:
@@ -634,7 +666,11 @@ def main():
     p.add_argument("--hosted-rehearsal", action="store_true",
                    help="Exact source staging and rollback in disposable hosted CI only")
     p.add_argument("--consolidated-hosted", action="store_true", help="Frozen consolidated product scope, hosted rehearsal/export only")
+    p.add_argument("--m03-m04-hosted", action="store_true", help="Frozen M03 M04 successor hosted rehearsal/export only")
     args = p.parse_args()
+    if args.m03_m04_hosted:
+        if args.consolidated_hosted or args.successor_hosted:p.error("choose one scope")
+        args.consolidated_hosted="m03-m04"
     if args.self_test:
         self_test()
         return 0
