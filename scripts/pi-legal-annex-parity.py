@@ -56,6 +56,21 @@ for name,url,pin,pages,legal_url,number,year in cases:
                     confirmed.append({"opd_page":n,"legal_page":targets[0],"native_text_sha256":target[n],"independent_text_sha256":h1,"state":"EXACT_SELECTED_DUAL_PARSER_PAGE_TEXT_PARITY"})
                 # Release page caches for this bounded query.
                 a.close();b.close()
+            # Full interval verification is separately bounded and only
+            # follows an exact consistent offset, never a fuzzy page match.
+            interval=out.get("contiguous_annex_native_text_review")
+            if interval and interval["exact_nonempty_pages"]==interval["pages_examined"]:
+                matched=[];mismatched=[];examined=0;started=time.monotonic()
+                for n in range(1,interval["pages_examined"]+1):
+                    if time.monotonic()-started>120:break
+                    a=d.pages[n-1];b=ld.pages[n+interval["offset"]-1]
+                    h1=text_hash(a.extract_text());h2=text_hash(b.extract_text())
+                    examined+=1
+                    if h1==h2 and h1!=text_hash("") and abs(a.width-b.width)<=1 and abs(a.height-b.height)<=1:
+                        matched.append({"opd_page":n,"legal_page":n+interval["offset"],"independent_text_sha256":h1})
+                    else:mismatched.append(n)
+                    a.close();b.close()
+                out["contiguous_annex_independent_text_review"]={"pages_examined":examined,"expected_pages":interval["pages_examined"],"exact_nonempty_pages":len(matched),"mismatch_pages":mismatched,"complete_scope":examined==interval["pages_examined"],"references":matched,"scope":"NORMALIZED_TEXT_AND_PAGE_DIMENSIONS_ONLY","whole_document_identity":"NOT_ESTABLISHED","legal_signature":"NOT_VERIFIED"}
         if digest(original)!=pin or digest(legal)!=legal_pin:raise ValueError("SOURCE_DRIFT_HOLD")
         out.update(state="SELECTED_ANNEX_PAGE_PARITY" if confirmed else "NO_EXACT_SELECTED_PAGE_PARITY",confirmed=confirmed)
     except (ValueError,OSError,RuntimeError,IndexError,subprocess.TimeoutExpired) as e:out["reason"]=str(e)[:160]
