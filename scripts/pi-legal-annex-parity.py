@@ -62,13 +62,36 @@ def selected_column_edge_review(page,reference,xs):
         if abs(x0-x1)>0.75:return
         for x in xs:
             if abs((x0+x1)/2-x)<=1:dst[x].append((min(y0,y1),max(y0,y1)))
+    native_shapes={"stroked":0,"thin_filled_rectangle":0,"thin_filled_path":0}
     for d in page.get_drawings():
-        if d.get("type") not in ("s","fs"):continue
+        mode=d.get("type")
+        if mode not in ("s","fs","f"):continue
+        # Spreadsheet PDF writers frequently draw rules as narrow filled
+        # rectangles rather than stroked lines. Do not accept broad fills.
+        if mode in ("f","fs") and d.get("fill") is not None and d.get("fill_opacity",1)>0:
+            rect=d["rect"]
+            if 0<rect.width<=2 and rect.height>=1:
+                # Restrict to linear / rectangular paths, excluding curves.
+                if d["items"] and all(item[0] in ("l","re","qu") for item in d["items"]):
+                    center=(rect.x0+rect.x1)/2
+                    add(native,center,rect.y0,center,rect.y1)
+                    native_shapes["thin_filled_path"]+=1
+            for item in d["items"]:
+                if item[0]!="re":continue
+                rect=item[1]
+                if 0<rect.width<=2 and rect.height>=1:
+                    center=(rect.x0+rect.x1)/2
+                    add(native,center,rect.y0,center,rect.y1)
+                    native_shapes["thin_filled_rectangle"]+=1
+        if mode not in ("s","fs"):continue
+        if d.get("stroke_opacity",1)<=0:continue
         for item in d["items"]:
             if item[0]=="l":
                 a,b=item[1:3];add(native,a.x,a.y,b.x,b.y)
+                native_shapes["stroked"]+=1
             elif item[0]=="re":
                 r=item[1];add(native,r.x0,r.y0,r.x0,r.y1);add(native,r.x1,r.y0,r.x1,r.y1)
+                native_shapes["stroked"]+=1
     for e in reference.edges:
         if e.get("orientation")=="v":add(independent,e["x0"],e["top"],e["x1"],e["bottom"])
     def overlap(a,b):
@@ -78,6 +101,7 @@ def selected_column_edge_review(page,reference,xs):
     return {"state":"DUAL_PARSER_SELECTED_AXIS_STROKE_CANDIDATE" if height>=100 else "AXIS_STROKE_HOLD",
         "x_positions":list(xs),"common_y_intervals":common,"common_vertical_extent":round(height,3),
         "native_intervals":[merge(native[x]) for x in xs],"independent_intervals":[merge(independent[x]) for x in xs],
+        "native_shape_counts":native_shapes,
         "header_binding":"NOT_ESTABLISHED"}
     
 def selected_legal_target_geometry(doc,ref):
