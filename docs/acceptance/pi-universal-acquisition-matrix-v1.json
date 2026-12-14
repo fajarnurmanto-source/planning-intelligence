@@ -582,6 +582,29 @@
         "max_depth": 2,
         "deep_negative_run": 49119352582,
         "formal_acceptance": "OPEN"
+      },
+      "official_nested_successor_20261214": {
+        "state": "OFFICIAL_SELECTED_NESTED_XML_PARITY_PASS",
+        "run": 49202218712,
+        "job": 151362218605,
+        "sources": [
+          {
+            "id": "UK-RESTART-4",
+            "sha256": "32AA1ED051B87CD0DF059904E6C72A81DCC707E3C654779B0E235284BAEAEEBF",
+            "exact_fragments": 29,
+            "exact_nested_cells": 12
+          },
+          {
+            "id": "UK-RESTART-5",
+            "sha256": "5113028D25C70D39DCEE07DAAE013782FD1EB8CCFD759F0B058918B20EFA14F7",
+            "exact_fragments": 24,
+            "exact_nested_cells": 12
+          }
+        ],
+        "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+        "formal_acceptance": "OPEN",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     {
