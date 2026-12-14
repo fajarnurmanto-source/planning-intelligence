@@ -1,0 +1,36 @@
+name: PI explicit HTML table footnote qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-html-table-footnote-qualification.yml'
+      - 'scripts/pi-official-html-table-footnotes.py'
+      - 'laravel/app/Services/Pi/Development/HtmlTableFootnoteReview.php'
+      - 'laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php'
+      - 'laravel/tests/Unit/HtmlTableFootnoteReviewTest.php'
+permissions:
+  contents: read
+concurrency:
+  group: pi-html-table-notes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  html-note:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, mbstring, zip, pdo_sqlite, sqlite3
+          coverage: none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - working-directory: laravel
+        run: composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
+      - working-directory: laravel
+        run: vendor/bin/phpunit --filter HtmlTableFootnoteReviewTest
+      - run: python scripts/pi-official-html-table-footnotes.py "$RUNNER_TEMP"
