@@ -31,6 +31,27 @@ def whitespace_boundaries(words,clip):
     require(all(sum(cc==c for r,cc in occupied)>=2 for c in range(len(xs)-1)),"GUTTER_SPARSE_COLUMN_HOLD")
     return xs,ys
 
+def filled_rule_segments(page,clip=None):
+    """Explicit filled-rule supplement, not a replacement of native geometry.
+    Thin linear paths only; no raster inference, broad fill, or extrapolation."""
+    segments=set()
+    bounds=page.rect if clip is None else fitz.Rect(clip)
+    for drawing in page.get_drawings():
+        if drawing.get("type") not in ("f","fs") or drawing.get("fill") is None or drawing.get("fill_opacity",1)<=0:continue
+        rects=[item[1] for item in drawing["items"] if item[0]=="re"]
+        if not rects and drawing["items"] and all(item[0] in ("l","qu") for item in drawing["items"]):
+            rects=[drawing["rect"]]
+        for rect in rects:
+            if not bounds.contains(rect):continue
+            if 0<rect.width<=2 and rect.height>=5:
+                x=(rect.x0+rect.x1)/2;a=(x,rect.y0);b=(x,rect.y1)
+            elif 0<rect.height<=2 and rect.width>=5:
+                y=(rect.y0+rect.y1)/2;a=(rect.x0,y);b=(rect.x1,y)
+            else:continue
+            segments.add((tuple(round(v,3) for v in a),tuple(round(v,3) for v in b)))
+            require(len(segments)<=10000,"FILLED_RULE_SEGMENT_LIMIT")
+    return sorted(segments)
+
 def candidate(source,page_no,expected_sha,borderless_clip=None,gutter=False):
     require(source.is_file() and not source.is_symlink() and source.stat().st_size<=80*1024*1024,"SOURCE_PATH_OR_SIZE_HOLD")
     require(re.fullmatch(r"[A-F0-9]{64}",expected_sha) is not None and sha(source)==expected_sha,"SOURCE_HASH_MISMATCH")
