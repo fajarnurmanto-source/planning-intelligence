@@ -1,0 +1,89 @@
+{
+  "schema": "PI_OWNER_M03_M04_REPRESENTATIVE_ACCEPTANCE_V1",
+  "observed_on": "2026-12-14",
+  "basis": "OWNER_SUPPLIED_POWERSHELL_OUTPUT_SCREENSHOTS_AND_NATIVE_GRID_JSON",
+  "deployed_transaction_head": "36823a596144c3c9762f8e6446204c62b6530a5c",
+  "frozen_product_head": "3dd77b4703f785a1c0b836bc9cc9dc644f8788ba",
+  "cutover": {
+    "baseline_ready": 21,
+    "scope": 21,
+    "writes": 19,
+    "remaining_writes": 0,
+    "state": "PASS",
+    "recovery_created": true,
+    "composer_verify_only": true
+  },
+  "runtime": {
+    "http": 200,
+    "listener": "127.0.0.1:8820",
+    "laravel": "13.44.1",
+    "state": "PASS"
+  },
+  "owner_structural": {
+    "archive": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8",
+    "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+    "physical_pages": 124,
+    "indexed_pages": 124,
+    "planning_candidates": 580,
+    "filtered_candidates": 1,
+    "native_grid": {
+      "page": 112,
+      "engine": "PyMuPDF 1.26.7",
+      "rows": 22,
+      "columns": 50,
+      "state": "CANDIDATE_REVIEW_REQUIRED",
+      "endpoint": "PASS",
+      "original_hold_retained": true
+    }
+  },
+  "owner_semantic": {
+    "source_row_page": 101,
+    "row_literal_matches": 10,
+    "definition_formula_display_page": 123,
+    "definition_formula_display_count": 2,
+    "comparison": {
+      "source_document": "Renstra-DLH-Kota-Yk-2026",
+      "comparison_document": "Renja-DLH-Kota-Yk-2026",
+      "comparison_source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+      "comparison_selected_pages": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58
+      ],
+      "comparison_fragments": 105,
+      "code": "2.11.11.2.01.0004",
+      "year": 2026,
+      "role": "TARGET",
+      "unit": "Kelompok",
+      "source_literal": "45",
+      "comparison_literal": "27",
+      "source_page": 101,
+      "comparison_page": 58,
+      "state": "DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED",
+      "semantic_identity": "NOT_ESTABLISHED",
+      "scope": "REPRESENTATIVE_SELECTED",
+      "observed_via": "OWNER_SCREENSHOT",
+      "raw_http_payload": "NOT_COLLECTED"
+    }
+  },
+  "qualification": {
+    "transaction_run": 49289260286,
+    "package_run": 49239268173,
+    "real_pair_run": 49236372174,
+    "structural_review_run": 49235960340,
+    "regression_run": 49236886439
+  },
+  "limitations": [
+    "Owner screenshots and terminal output are observed evidence, not independent access to live runtime.",
+    "Full scenario acceptance and all-table literal accuracy not certified; unsupported structures retained as HOLD.",
+    "No semantic identity, legal adoption, numerical admission, nationwide acquisition or production certification."
+  ],
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
