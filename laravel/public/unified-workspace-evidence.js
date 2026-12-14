@@ -296,6 +296,14 @@ document.addEventListener('DOMContentLoaded',()=>{
           const e=obs.selected_literal_evidence??obs.selected_region_evidence;
           const scope=obs.selected_region_evidence?'hash + wilayah pilihan; header dirujuk manual':e?'hash + literal terpilih':'observasi visual belum terikat hash';
           node('span',' · '+obs.artifact_type+': '+obs.selected_period.target_literal+' '+obs.unit+' ('+obs.locator+'; tahap '+obs.artifact_stage+'; '+scope+')',line);
+          const rel=obs.stated_artifact_relation_evidence;
+          if(rel){
+           if(rel.schema!=='PI_STATED_PLANNING_ARTIFACT_RELATION_RECEIPT_V1'||rel.source_sha256!==obs.selected_region_evidence?.source_sha256||rel.stated_artifact_relation!=='RENSTRA_AND_RKPD_REFERENCES_OBSERVED'||rel.version_warning!=='UNFILLED_DOCUMENT_FIELDS_OBSERVED'||rel.referenced_artifact_bytes_identity!=='NOT_ESTABLISHED'||rel.numeric_admission!==0||rel.production_admission!=='DENIED'||!Array.isArray(rel.references)||rel.references.length!==4)throw Error('stated relation evidence');
+           const note=node('span',' · Renja menyebut Renstra dan RKPD (halaman 81); isian tanggal pengantar belum lengkap (halaman 3). Identitas versi dan dokumen rujukan belum disahkan. ',line);
+           if(rel.source==='https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf'){
+            const link=node('a','Buka rujukan',note);link.href=rel.source+'#page=81';link.target='_blank';link.rel='noopener';
+           }
+          }
           const legal=obs.legal_annex_literal_evidence;
           if(legal){
            if(legal.state!=='DUAL_PARSER_SELECTED_LITERAL_MATCH'||legal.code_year_binding!=='NOT_ESTABLISHED'||legal.legal_adoption!=='NOT_ASSESSED'||legal.numeric_admission!==0||legal.production_admission!=='DENIED'||!Number.isInteger(legal.page)||legal.page<1||legal.page>10000)throw Error('legal annex review');
