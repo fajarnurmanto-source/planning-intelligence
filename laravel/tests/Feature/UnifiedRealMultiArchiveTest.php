@@ -140,6 +140,15 @@ final class UnifiedRealMultiArchiveTest extends TestCase
             }
             $base='/api/document-evidence/workspace?archive='.$left.'&workspace=planning';
             $selected=$this->getJson($base.'&planning_code=2.11.11.2.01.0004&planning_year=2026&planning_role=TARGET&limit=100')->assertOk()->json();
+            $defs=$selected['source_definition_catalogue'];
+            self::assertSame('SOURCE_PINNED_DEFINITION_RECEIPTS_AVAILABLE',$defs['state']);
+            self::assertSame('RETAINED_REFERENCE_REGISTRY_ONLY_NOT_INDEXED_PAGE_EVIDENCE',$defs['scope']);
+            self::assertCount(1,$defs['receipts']);
+            self::assertSame($cases['renstra'][1],$defs['receipts'][0]['source_sha256']);
+            self::assertSame(123,$defs['receipts'][0]['page']);
+            self::assertCount(2,$defs['receipts'][0]['observations']);
+            self::assertFalse($selected['complete_document_scope']);
+            self::assertSame(0,$defs['numeric_admission']);
             $matches=array_values(array_filter($selected['data']['targets_and_pagu'],static fn($r)=>$r['page']===101&&$r['raw']==='45'&&$r['unit']==='Kelompok'));
             self::assertCount(1,$matches,'Known independent Renstra target literal missing or ambiguous in new engine run');
             $m=$matches[0];
