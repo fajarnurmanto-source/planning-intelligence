@@ -154,6 +154,49 @@ final class NativeGridCandidateContract
         return $out;
     }
 
+    /** Physical slot fallback for a numeric literal whose horizontal text
+     * placement differs from an explicit role header. No inferred year,
+     * unit, merged body cell, semantic binding or numeric admission. */
+    public static function reviewShiftedRoleSlots(array $table,int $page,int $index):array
+    {
+        self::validate($table,$page,$index);
+        $out=['state'=>'SELECTED_PHYSICAL_ROLE_SLOT_REVIEW','table_locator'=>$table['locator'],
+            'candidates'=>[],'truncated'=>false,'independent_parser_match'=>'NOT_ASSESSED',
+            'header_binding'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $headers=[];
+        foreach($table['cells'] as $c){
+            if($c['r']>=5||$c['cs']!==1||!$c['words'])continue;
+            if(in_array(false,array_column($c['words'],'fully_contained'),true))continue;
+            $text=implode(' ',array_column($c['words'],'text'));
+            if(!preg_match('/\A(Target|Realisasi|Capaian|Pagu|Anggaran)(?:\h*\((?:Rp|%)\))?\z/iuD',$text,$m))continue;
+            $headers[$c['c']][]=['cell'=>$c,'role'=>strtoupper($m[1]),'literal'=>$text];
+        }
+        $roles=[];
+        foreach($headers as $items)if(count($items)===1)$roles[$items[0]['role']]=true;
+        if(count($roles)<2)return $out;
+        foreach($table['cells'] as $c){
+            if($c['rs']!==1||$c['cs']!==1||count($c['words'])!==1||count($headers[$c['c']]??[])!==1)continue;
+            $h=$headers[$c['c']][0];$hc=$h['cell'];$w=$c['words'][0];
+            if($c['r']<$hc['r']+$hc['rs']||!$w['fully_contained']||strlen($w['text'])>32)continue;
+            if(!preg_match('/\A-?(?:(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?|\d+\.\d{1,2})\z/D',$w['text']))continue;
+            $hb=$hc['bbox'];$cb=$c['bbox'];$wb=$w['bbox'];
+            if(abs($hb[0]-$cb[0])>0.000001||abs($hb[2]-$cb[2])>0.000001)continue;
+            $left=min(array_map(static fn($x)=>$x['bbox'][0],$hc['words']));
+            $right=max(array_map(static fn($x)=>$x['bbox'][2],$hc['words']));
+            $shift=(($wb[0]+$wb[2])-($left+$right))/2;
+            if(abs($shift)<3)continue;
+            if(count($out['candidates'])>=128){$out['truncated']=true;break;}
+            $out['candidates'][]=['row'=>$c['r']+1,'column'=>$c['c']+1,'role_literal'=>$h['role'],
+                'header_row'=>$hc['r']+1,'header_row_span'=>$hc['rs'],'header_literal'=>$h['literal'],
+                'header_bbox'=>$hb,'header_text_x'=>[$left,$right],
+                'cell_bbox'=>$cb,'literal'=>$w['text'],'literal_sha256'=>strtoupper(hash('sha256',$w['text'])),
+                'word_bbox'=>$wb,'horizontal_center_shift_points'=>$shift,
+                'source_word_index'=>$w['source_word_index'],'geometry_basis'=>'EXACT_SINGLE_COLUMN_SLOT_NOT_TEXT_ALIGNMENT',
+                'semantic_binding'=>'NOT_ESTABLISHED'];
+        }
+        return $out;
+    }
+
     public static function validateFilledRuleMode(array $candidate,bool $requested):void
     {
         if(!$requested){
