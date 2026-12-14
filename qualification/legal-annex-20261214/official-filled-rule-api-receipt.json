@@ -1,0 +1,20 @@
+{
+  "schema": "PI_OFFICIAL_FILLED_RULE_API_RECEIPT_V1",
+  "run_id": 49217600331,
+  "job_id": 151411552062,
+  "qualification_commit": "79af7c13f1a7e3c0cc5d9e2d9d6bca4cca4f6cdd",
+  "observed_on": "2026-12-14",
+  "source_id": "RENJA",
+  "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+  "sha": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+  "physical_pages": 82,
+  "page": 50,
+  "tables": 1,
+  "cells": 185,
+  "exact_selected_nonempty_cells": 113,
+  "segments": 467,
+  "archive_receipt_unchanged": true,
+  "prior_hold": "CONTROLLED_QA_OBSERVATION",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
