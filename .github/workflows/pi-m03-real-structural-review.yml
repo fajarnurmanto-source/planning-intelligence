@@ -13,6 +13,7 @@ on:
       - 'scripts/pi-operational-definition-review.py'
       - 'scripts/pi-planning-artifact-relation-review.py'
       - 'scripts/pi-legal-annex-parity.py'
+      - 'laravel/tests/Feature/UnifiedPdfJobRecoveryTest.php'
 permissions:
   contents: read
 jobs:
@@ -46,6 +47,15 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends poppler-utils
           fi
+      - name: Actual gutter worker through archive API
+        if: matrix.format == 'pdf'
+        run: |
+          set -eu
+          curl -fsS --proto '=https' --max-time 30 --max-filesize 2000000 'https://pdfplumber.dev/samples/borderless-table.pdf' -o "$RUNNER_TEMP/gutter-api.pdf"
+          export PI_GUTTER_API_FIXTURE="$RUNNER_TEMP/gutter-api.pdf"
+          export PI_NATIVE_GRID_PYTHON="$(command -v python)"
+          cd laravel
+          php artisan test --filter=test_actual_gutter_worker_through_archive_api_preserves_receipt
       - name: Physical PDF split decimal positive and negative controls
         if: matrix.format == 'pdf'
         run: python scripts/pi-split-cell-end-to-end.py "$RUNNER_TEMP"
