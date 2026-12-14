@@ -46,6 +46,66 @@ def selected_indicator_rows(page,reference):
                 results.append({"row":i+1,"indicator_column":j+1,"indicator":label,"exact_observed_cells":cells,"code_year_binding":"NOT_ESTABLISHED","numeric_admission":0})
     return results
 
+def selected_legal_target_geometry(doc,ref):
+    """Explicit physical column continuation and adjacent split-code scope.
+    Selected evidence only; identical axes are not semantic or legal identity."""
+    out={"state":"SELECTED_CONTIGUOUS_COLUMN_REVIEW_REQUIRED","pages":[],"code_cells":[],"code_candidate":None,
+         "header_year_role":None,"target_literal":None,"physical_column_continuation":"NOT_ESTABLISHED",
+         "numeric_admission":0,"production_admission":"DENIED","semantic_identity":"NOT_ESTABLISHED"}
+    target_x=(440.2597345,483.95975775)
+    def column_match(box):
+        return box is not None and abs(box[0]-target_x[0])<=1 and abs(box[2]-target_x[1])<=1
+    for n in range(2019,2028):
+        p=doc[n-1];rp=ref.pages[n-1]
+        try:
+            tables=[]
+            for rt in rp.find_tables()[:12]:
+                rs=rt.extract()
+                if not rs or len(rs)>200:continue
+                selected=[(i,j,box) for i,row in enumerate(rt.rows) for j,box in enumerate(row.cells) if column_match(box)]
+                if not selected:continue
+                ntables=[t for t in p.find_tables().tables[:12] if max(abs(a-b) for a,b in zip(t.bbox,rt.bbox))<=2]
+                if len(ntables)!=1:continue
+                nt=ntables[0];native=nt.extract()
+                if len(native)!=len(rs):continue
+                matches=[]
+                for i,j,box in selected:
+                    if i>=len(native) or j>=len(native[i]) or j>=len(rs[i]):continue
+                    nb=nt.rows[i].cells[j]
+                    if nb is None or max(abs(a-b) for a,b in zip(nb,box))>2:continue
+                    literal=norm(rs[i][j])
+                    if not literal or norm(native[i][j])!=literal:continue
+                    matches.append({"row":i+1,"column":j+1,"literal":literal,"bbox":list(box)})
+                if matches:tables.append((rt,nt,rs,native,matches))
+            if len(tables)!=1:
+                out["pages"].append({"page":n,"state":"TABLE_SCOPE_HOLD","candidates":len(tables)});continue
+            rt,nt,rs,native,matches=tables[0]
+            cols=sorted({x["column"] for x in matches})
+            out["pages"].append({"page":n,"state":"EXACT_SELECTED_COLUMN_CELLS","columns":cols,"exact_cells":len(matches),"table_bbox":list(rt.bbox)})
+            if n==2019:
+                header=[x for x in matches if x["literal"]=="Target 2026"]
+                if len(header)==1:out["header_year_role"]={"page":n,**header[0]}
+            if n==2027:
+                target=[x for x in matches if x["literal"]=="27 Kelompok" and x["row"]==10]
+                if len(target)==1:out["target_literal"]={"page":n,**target[0]}
+                # Code fragments are physically immediately above the known
+                # indicator row in the split-row layout. Do not search other rows.
+                for i in [8,9]:
+                    if i>=len(rs) or len(rs[i])!=len(native[i]):continue
+                    values=[];pins=[]
+                    for j in range(min(7,len(rs[i]))):
+                        literal=norm(rs[i][j])
+                        if not re.fullmatch(r"\d+(?:\.\d+)*",literal) or norm(native[i][j])!=literal:continue
+                        rb=rt.rows[i].cells[j];nb=nt.rows[i].cells[j]
+                        if rb is None or nb is None or max(abs(x-y) for x,y in zip(rb,nb))>2:continue
+                        values.append(literal);pins.append({"page":n,"row":i+1,"column":j+1,"literal":literal,"bbox":list(rb)})
+                    out["code_cells"].extend(pins)
+                    if values==["2","11","11","2.01","0004"]:out["code_candidate"]={"literal":"2.11.11.2.01.0004","references":pins,"binding":"ADJACENT_ROW_REVIEW_REQUIRED"}
+        finally:rp.close()
+    if len(out["pages"])==9 and all(x["state"]=="EXACT_SELECTED_COLUMN_CELLS" and x["columns"]==[12] for x in out["pages"]) and out["header_year_role"] and out["target_literal"]:
+        out["physical_column_continuation"]="EXACT_SELECTED_AXIS_AND_COLUMN_OBSERVATIONS_ALL_NINE_PAGES"
+    return out
+
 def selected_legal_target_lineage(doc,ref):
     """Exact selected cells, explicit preceding header candidates, no inferred binding."""
     out={"state":"SELECTED_LEGAL_TARGET_COMPONENT_REVIEW","target_page":2027,"target_row":10,"target_column":12,
@@ -135,6 +195,7 @@ for name,url,pin,pages,legal_url,number,year in cases:
                     rp.close()
                 out["legal_indicator_discovery"]["row_pages_checked"]=min(24,len(indicator_pages))
                 out["legal_target_lineage"]=selected_legal_target_lineage(ld,ref)
+                out["legal_target_geometry"]=selected_legal_target_geometry(ld,ref)
                 # Sorted page text can interleave adjacent columns. Nominate
                 # possible pages using unordered literal terms, then qualify
                 # only exact dual-parser cells in their original coordinates.
