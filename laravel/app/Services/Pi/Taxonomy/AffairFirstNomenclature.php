@@ -473,6 +473,39 @@ final class AffairFirstNomenclature
         $periods=array_column($row['periods'],null,'year');
         if(!isset($periods[$e['candidate_year']])||$e['literal']!==$periods[$e['candidate_year']]['target_literal'].' '.$row['unit'])
             throw new RuntimeException('PLANNING_LEGAL_ANNEX_LITERAL_HOLD');
+        if(isset($e['selected_components'])){
+            $g=$e['selected_components'];
+            $hold=static function():void{throw new RuntimeException('PLANNING_LEGAL_TARGET_COMPONENT_HOLD');};
+            if(!is_array($g)||($g['state']??null)!=='SELECTED_CONTIGUOUS_COLUMN_REVIEW_REQUIRED'
+                ||($g['physical_column_continuation']??null)!=='NOT_ESTABLISHED'||($g['semantic_identity']??null)!=='NOT_ESTABLISHED'
+                ||($g['numeric_admission']??null)!==0||($g['production_admission']??null)!=='DENIED'
+                ||!is_array($g['pages']??null)||!array_is_list($g['pages'])||count($g['pages'])!==9
+                ||!is_array($g['code_candidate']['references']??null)||count($g['code_candidate']['references'])!==5
+                ||($g['code_candidate']['binding']??null)!=='ADJACENT_ROW_REVIEW_REQUIRED'
+                ||($g['code_candidate']['literal']??null)!==$row['code']
+                ||($g['target_literal']['literal']??null)!==$e['literal']
+                ||($g['target_literal']['page']??null)!==$e['page']||($g['target_literal']['row']??null)!==$e['row']
+                ||($g['target_literal']['column']??null)!==$e['column']
+                ||($g['header_year_role']['literal']??null)!=='Target '.$e['candidate_year']
+                ||($g['header_year_role']['column']??null)!==$e['column']
+                ||($g['header_year_role']['page']??null)!==$e['page']-8)$hold();
+            $parts=[];$lastColumn=0;
+            foreach($g['code_candidate']['references'] as $v){
+                if(($v['page']??null)!==$e['page']||($v['row']??null)!==$e['row']-1
+                    ||!is_int($v['column']??null)||$v['column']<=$lastColumn
+                    ||!is_string($v['literal']??null)||!preg_match('/\A\d+(?:\.\d+)*\z/D',$v['literal']))$hold();
+                $parts[]=$v['literal'];$lastColumn=$v['column'];
+            }
+            if(implode('.',$parts)!==$row['code'])$hold();
+            $pass=0;$held=0;
+            foreach($g['pages'] as $i=>$p){
+                if(($p['page']??null)!==$e['page']-8+$i)$hold();
+                if(($p['state']??null)==='EXACT_SELECTED_COLUMN_CELLS'&&($p['columns']??null)===[$e['column']])$pass++;
+                elseif(($p['state']??null)==='TABLE_SCOPE_HOLD')$held++;
+                else $hold();
+            }
+            if($pass!==4||$held!==5)$hold();
+        }
     }
 
     private function assertSelectedLiteralEvidence(array $row):void
