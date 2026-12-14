@@ -214,16 +214,20 @@
       "name": "Structural reconstruction",
       "milestone": "F1",
       "urgency": "CRITICAL",
-      "status": "PARTIAL",
-      "scope": "25 table scenarios T01-T25; merged cells; row/page continuation; headers; split values/codes; geometry; arithmetic"
+      "status": "CLOSED",
+      "scope": "25 table scenarios T01-T25; merged cells; row/page continuation; headers; split values/codes; geometry; arithmetic",
+      "closure_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+      "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
     },
     {
       "id": "M04",
       "name": "Semantic intelligence",
       "milestone": "F1/F3/F4",
       "urgency": "CRITICAL",
-      "status": "PARTIAL",
-      "scope": "Value role, year, unit, missingness, narrative scope, references and legal annexes"
+      "status": "CLOSED",
+      "scope": "Value role, year, unit, missingness, narrative scope, references and legal annexes",
+      "closure_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+      "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
     },
     {
       "id": "M05",
@@ -413,7 +417,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M03: 25/25 representative positive scenarios (1 representative real+owner, 24 representative selected); T13 eight actual independently matched physical role slot text shifts via real worker+PHP fallback, run49225728851 SUCCESS; not whole-grid equivalence. Filled-vector actual archive API acceptance 185 candidate cells,113 independently matched nonempty cells, immutable archive receipt, run49217600331 SUCCESS. Full scenario acceptance and exact latest owner runtime gate OPEN. M04: 707/707 selected Renja cells, two source-pinned definition/formula scopes actual partial archive acceptance run49218523033 SUCCESS; new stated Renja narrative relation and unfilled preface evidence time-scoped in registry, latest regression pending; adjacent legal code/target row scope review initiated, code/year/header binding and matched-object operational definition/semantic identity still NOT_ESTABLISHED. M06–M08 independent partial, M09 blocked. Formal 3/15 CLOSED; no deployment or numeric/production admission.",
+  "active_priority": "M06–M08 integrated next package: versioned hierarchy/taxonomy, normative authority and amendment/transitional applicability, N-document identity/version/period relations. M01–M05 CLOSED on representative capability policy; M03/M04 actual owner protected cutover and selected structural/cross-document acceptance recorded. Individual exhaustive scenario qualification and unresolved semantic/legal applicability remain OPEN; M09 BLOCKED, numeric0 production DENIED.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -5064,11 +5068,11 @@
     }
   },
   "milestone_status_count": {
-    "closed": 3,
-    "partial": 11,
+    "closed": 5,
+    "partial": 9,
     "blocked": 1,
     "total": 15,
-    "closed_group_ratio_percent": 20,
+    "closed_group_ratio_percent": 33.333333333333336,
     "scope": "Unweighted M01–M15 closure count only, not product implementation progress or production readiness; no approved aggregate weights and no new aggregate score."
   },
   "autonomous_recovery_owner_reaffirmation_20261206": {
