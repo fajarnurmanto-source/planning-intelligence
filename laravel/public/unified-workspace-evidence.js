@@ -535,6 +535,32 @@ document.addEventListener('DOMContentLoaded',()=>{
                  node('p','Halaman '+e.page+' · SHA-256 '+e.source_sha256,fragment);
                 }
                }
+               const graph=t.relationship_review;
+               if(!graph||graph.schema!=='PI_SCOPED_RELATIONSHIP_REVIEW_V1'||graph.continuity_asserted!==false||graph.legal_applicability!=='NOT_ASSESSED'||graph.semantic_identity!=='NOT_ESTABLISHED'||graph.numeric_admission!==0||graph.production_admission!=='DENIED'||!Array.isArray(graph.nodes)||graph.nodes.length>100||!Array.isArray(graph.edges)||graph.edges.length>4950||graph.state!==(graph.edges.length?'LITERAL_RELATIONSHIPS_REVIEW_REQUIRED':'ABSTAIN_NO_SCOPED_RELATIONSHIPS'))throw Error('relationship scope');
+               const refs=new Map(),seen=new Set(),sourcePins=new Set();
+               const observations=t.periods.flatMap(p=>p.observations.map(o=>({o,year:p.year,e:o.selected_literal_evidence??o.selected_region_evidence})));
+               if(graph.nodes.length!==observations.length)throw Error('relationship coverage');
+               for(const n of graph.nodes){
+                const matches=observations.filter(({o,year,e})=>o.id===n.observation_id&&year===n.year&&e.source_sha256===n.source_sha256);
+                if(!/^[a-f0-9]{64}$/.test(n.node_id)||refs.has(n.node_id)||matches.length!==1||!pins.has(n.source_sha256))throw Error('relationship node');
+                const {o,e}=matches[0],key=JSON.stringify([n.source_sha256,n.observation_id,n.year]);
+                if(seen.has(key)||n.page!==e.page||n.artifact_type!==o.artifact_type||n.code!==o.code||n.jurisdiction_id!==o.jurisdiction_id||n.organization_label!==o.organization_label||n.indicator_text!==o.indicator_text||n.unit!==o.unit||n.target_literal!==o.periods[0].target_literal)throw Error('relationship evidence');
+                seen.add(key);refs.set(n.node_id,n);sourcePins.add(n.source_sha256);
+               }
+               if(graph.source_count!==sourcePins.size)throw Error('relationship source count');
+               const rel=node('details',null,fragment);node('summary','Relasi kandidat antardokumen dan periode ('+graph.edges.length+')',rel);
+               node('p',graph.source_count+' sumber · '+refs.size+' observasi terikat bukti',rel);
+               const edgeKeys=new Set(),norm=v=>v.trim().replace(/\s+/gu,' ').toLowerCase();
+               for(const edge of graph.edges){
+                const a=refs.get(edge.from),b=refs.get(edge.to),key=[edge.from,edge.to].sort().join(':');
+                if(!a||!b||a===b||edgeKeys.has(key)||a.code!==b.code||a.jurisdiction_id!==b.jurisdiction_id||a.organization_label!==b.organization_label||norm(a.indicator_text)!==norm(b.indicator_text)||norm(a.unit)!==norm(b.unit)||edge.semantic_identity!=='NOT_ESTABLISHED'||edge.numeric_comparison!=='BLOCKED'||edge.same_target_literal!==(a.target_literal===b.target_literal))throw Error('relationship edge');
+                const kind=a.year===b.year&&a.source_sha256!==b.source_sha256?'SAME_YEAR_DISTINCT_SOURCE_LITERAL_REVIEW':a.year!==b.year&&a.source_sha256===b.source_sha256&&a.observation_id===b.observation_id?'SAME_SOURCE_MULTI_PERIOD_LITERAL_REVIEW':null;
+                if(!kind||edge.kind!==kind)throw Error('relationship kind');
+                edgeKeys.add(key);
+                node('p',a.artifact_type+' '+a.year+' ('+a.target_literal+' '+a.unit+') ↔ '+b.artifact_type+' '+b.year+' ('+b.target_literal+' '+b.unit+')',rel);
+                node('p',(kind==='SAME_YEAR_DISTINCT_SOURCE_LITERAL_REVIEW'?'Tahun sama, sumber berbeda':'Sumber sama, periode berbeda')+' · '+(edge.same_target_literal?'Literal sama':'Literal berbeda')+' · perlu telaah',rel);
+               }
+               if(!graph.edges.length)node('p','Tidak ada relasi kandidat dalam cakupan sumber terpilih.',rel);
                node('p','Observasi registri bukan inventaris dokumen lengkap. Tidak menetapkan keberlanjutan, realisasi, identitas, versi berlaku, atau perbandingan numerik.',fragment);
                output.replaceChildren(fragment);
               }catch{if(g===generation&&timeline.isConnected){output.replaceChildren();node('p','Telaah periode belum tersedia atau validasi bukti gagal. Periksa kembali pasangan arsip.',output);}}
