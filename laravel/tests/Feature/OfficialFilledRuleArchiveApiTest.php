@@ -46,6 +46,10 @@ final class OfficialFilledRuleArchiveApiTest extends TestCase
             $this->getJson($url.'&trace=1')->assertUnprocessable();
             $this->getJson($url.'&gutters=1')->assertUnprocessable();
             $this->getJson($url.'&clip[]=1&clip[]=1&clip[]=10&clip[]=10')->assertUnprocessable();
+            // Respect the existing three-request rate limit; advance only
+            // the isolated test clock, never alter production middleware.
+            $this->getJson($url)->assertStatus(429);
+            $this->travel(2)->minutes();
             $d=$this->getJson($url)->assertOk()
                 ->assertJsonPath('source_sha256',$sha)
                 ->assertJsonPath('physical_page',$page)
@@ -61,6 +65,6 @@ final class OfficialFilledRuleArchiveApiTest extends TestCase
             $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
             $this->getJson($url)->assertForbidden();
             echo 'PI_OFFICIAL_FILLED_RULE_API_ACCEPTANCE='.json_encode($receipt+['archive_receipt_unchanged'=>true,'prior_hold'=>'CONTROLLED_QA_OBSERVATION','numeric_admission'=>0,'production_admission'=>'DENIED']).PHP_EOL;
-        }finally{$prior===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$prior);}
+        }finally{$this->travelBack();$prior===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$prior);}
     }
 }
