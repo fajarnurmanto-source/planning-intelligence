@@ -177,6 +177,50 @@ def filled_rule_grid_review(page,reference):
     except (ValueError,RuntimeError,IndexError) as e:out["reason"]=str(e)[:160]
     return out
 
+def selected_adjacent_code_scope(page,reference):
+    """Review the physical code/label row and following indicator row.
+    Blank cells and an adjacent row do not establish semantic identity."""
+    out={"page":2027,"state":"ADJACENT_CODE_SCOPE_HOLD","rows":[],"code_row":9,"indicator_row":10,
+         "code_binding":"NOT_ESTABLISHED","numeric_admission":0,"production_admission":"DENIED"}
+    pairs=[]
+    for rt in reference.find_tables()[:12]:
+        rs=rt.extract()
+        if len(rs)<11 or len(rs)>200 or len(rs[9])<21 or norm(rs[9][11])!="27 Kelompok":continue
+        native=[t for t in page.find_tables().tables[:12] if max(abs(a-b) for a,b in zip(t.bbox,rt.bbox))<=2]
+        if len(native)!=1:continue
+        nt=native[0];ns=nt.extract()
+        if len(ns)!=len(rs) or any(len(x)!=len(y) for x,y in zip(ns,rs)):continue
+        pairs.append((rt,nt,rs,ns))
+    if len(pairs)!=1:return out
+    rt,nt,rs,ns=pairs[0]
+    for i in [7,8,9,10]:
+        row={"row":i+1,"cells":[],"unmatched":[],"missing_slots":[]}
+        for j in range(len(rs[i])):
+            rb=rt.rows[i].cells[j];nb=nt.rows[i].cells[j]
+            if rb is None and nb is None:
+                row["missing_slots"].append(j+1);continue
+            v=norm(rs[i][j])
+            if rb is None or nb is None or max(abs(x-y) for x,y in zip(rb,nb))>2 or norm(ns[i][j])!=v:
+                row["unmatched"].append(j+1);continue
+            row["cells"].append({"column":j+1,"bbox":list(rb),"literal":v,"literal_sha256":text_hash(v)})
+        out["rows"].append(row)
+    def cell(row,col):
+        return next((c for c in out["rows"][row-8]["cells"] if c["column"]==col),None)
+    code=[cell(9,j) for j in range(2,7)]
+    target=cell(10,12);indicator=cell(10,8)
+    if not all(code) or not target or not indicator or [c["literal"] for c in code]!=["2","11","11","2.01","0004"]:return out
+    prefix=[cell(10,j) for j in range(2,7)]
+    # Record actual physical row boundary and all intervening slots. Require
+    # two independent observations of blank prefix cells or explicitly
+    # missing merged slots; never silently propagate a code over a boundary.
+    out["boundary"]={"code_bottom":code[-1]["bbox"][3],"indicator_top":indicator["bbox"][1],
+        "target_top":target["bbox"][1],"code_to_indicator_gap":indicator["bbox"][1]-code[-1]["bbox"][3],
+        "following_prefix_slots":[{"column":j,"state":"EXACT_BLANK_CELL" if c and not c["literal"] else "EXACT_NONEMPTY_CELL" if c else "MISSING_OR_UNMATCHED_SLOT"} for j,c in zip(range(2,7),prefix)],
+        "physical_merged_code_span":"NOT_ESTABLISHED"}
+    if any(r["unmatched"] for r in out["rows"]):return out
+    out["state"]="EXACT_SELECTED_ADJACENT_ROWS_REVIEW_REQUIRED"
+    return out
+
 def selected_legal_target_geometry(doc,ref):
     """Explicit physical column continuation and adjacent split-code scope.
     Selected evidence only; identical axes are not semantic or legal identity."""
@@ -217,6 +261,7 @@ def selected_legal_target_geometry(doc,ref):
                 header=[x for x in matches if x["literal"]=="Target 2026"]
                 if len(header)==1:out["header_year_role"]={"page":n,**header[0]}
             if n==2027:
+                out["adjacent_code_scope"]=selected_adjacent_code_scope(p,rp)
                 target=[x for x in matches if x["literal"]=="27 Kelompok" and x["row"]==10]
                 if len(target)==1:out["target_literal"]={"page":n,**target[0]}
                 # Code fragments are physically immediately above the known
