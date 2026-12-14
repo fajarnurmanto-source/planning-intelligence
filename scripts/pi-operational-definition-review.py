@@ -35,6 +35,50 @@ def review(native,independent):
                     if len(boxes)!=3:continue
                     out.append({"header_row":hi+1,"row":ri+1,"indicator_column":li+1,"definition_column":ci+1,"indicator":label,"definition":definition,"definition_sha256":sha(definition),"physical_boxes":boxes})
     return out
+def selected_definition_formula(page,reference):
+    """Exact independent cells with shared vertical coverage, including
+    merged definition cells. Do not equate activity and subactivity metrics."""
+    names={"tonase pengurangan sampah","tonase penanganan sampah"}
+    out=[]
+    for t in page.find_tables().tables[:12]:
+        refs=[q for q in reference.find_tables()[:12] if max(abs(a-b) for a,b in zip(t.bbox,q.bbox))<=2]
+        if len(refs)!=1:continue
+        q=refs[0]
+        def cells(table):
+            rows=table.extract()
+            if len(rows)>200 or sum(map(len,rows))>12000:return []
+            return [(ri+1,ci+1,box,norm(v)) for ri,row in enumerate(rows) for ci,v in enumerate(row)
+                    if (box:=table.rows[ri].cells[ci]) is not None and norm(v)]
+        a=cells(t);b=cells(q)
+        if len(a)*len(b)>3000000:continue
+        exact=[]
+        for cell in b:
+            matches=[x for x in a if x[3]==cell[3] and max(abs(v-w) for v,w in zip(x[2],cell[2]))<=2]
+            if len(matches)==1:exact.append(cell)
+        def header(field):
+            return [c for c in exact if c[0]<=4 and c[3].casefold()==field]
+        indicators=header("indikator kinerja");definitions=header("definisi operasional");formulas=header("formula perhitungan")
+        for label in exact:
+            if label[3].casefold() not in names:continue
+            for ih in indicators:
+                if abs(label[2][0]-ih[2][0])>2 or abs(label[2][2]-ih[2][2])>2:continue
+                dh=[h for h in definitions if abs(h[2][0]-ih[2][2])<=2]
+                if len(dh)!=1:continue
+                dh=dh[0]
+                fh=[h for h in formulas if abs(h[2][0]-dh[2][2])<=2]
+                if len(fh)!=1:continue
+                fh=fh[0]
+                defs=[c for c in exact if len(c[3])>=12 and abs(c[2][0]-dh[2][0])<=2 and abs(c[2][2]-dh[2][2])<=2
+                      and abs(c[2][1]-label[2][1])<=2 and abs(c[2][3]-label[2][3])<=2]
+                fs=[c for c in exact if len(c[3])>=12 and abs(c[2][0]-fh[2][0])<=2 and abs(c[2][2]-fh[2][2])<=2
+                    and abs(c[2][1]-label[2][1])<=2 and c[2][3]<=label[2][3]+2 and re.match(r"jumlah sampah",c[3],re.I)]
+                if len(defs)!=1 or len(fs)!=1:continue
+                def record(c):return {"row":c[0],"column":c[1],"bbox":list(c[2]),"literal_sha256":sha(c[3]),"literal":c[3]}
+                out.append({"indicator":record(label),"definition":record(defs[0]),"formula":record(fs[0]),
+                    "headers":[record(ih),record(dh),record(fh)],"state":"EXACT_SELECTED_DEFINITION_FORMULA_CELL_SCOPE",
+                    "indicator_identity":"NOT_ESTABLISHED","measurement_applicability":"NOT_ESTABLISHED"})
+    return out
+
 for name,url,pin,pages,jurisdiction in sources:
     p=root/(name+"-definition.pdf")
     out={"source":name,"url":url,"jurisdiction":jurisdiction,"state":"ACQUISITION_HOLD","definition_binding":"NOT_ESTABLISHED","numeric_admission":0,"production_admission":"DENIED"}
@@ -47,6 +91,7 @@ for name,url,pin,pages,jurisdiction in sources:
         matches=[]
         with fitz.open(p) as d,pdfplumber.open(p) as ref:
             out["physical_pages"]=len(d)
+            if name=="YOG-RENSTRA":out["selected_activity_definition_formula"]=selected_definition_formula(d[122],ref.pages[122])
             for n in pages:
                 if not 1<=n<=len(d) or d[n-1].rotation:continue
                 for t in d[n-1].find_tables().tables[:12]:
