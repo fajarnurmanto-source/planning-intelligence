@@ -1,0 +1,54 @@
+{
+  "schema": "PI_OFFICIAL_HTML_TABLE_FOOTNOTE_RECEIPT_V1",
+  "observed_on": "2026-12-14",
+  "run_id": 49205338492,
+  "job_id": 151372203936,
+  "qualification_commit": "1103c430512bfe809a8fd7ab9154df39f5922385",
+  "source": "https://www.gov.uk/government/publications/dsit-research-and-development-plans-to-2029-to-2030/dsit-research-and-development-rd-plans-to-20292030",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "scope": "OFFICIAL_HTML_ONLY_NOT_DOCX",
+  "source_sha256": "8570A3889563776C483C96557088FD04CF05E78B1E99E7BB4BDD8FAC71C46737",
+  "independent_references": 9,
+  "product_references": 9,
+  "holds": 0,
+  "reference_pairs": [
+    [
+      "fn:4",
+      "fnref:4"
+    ],
+    [
+      "fn:5",
+      "fnref:5"
+    ],
+    [
+      "fn:6",
+      "fnref:6"
+    ],
+    [
+      "fn:7",
+      "fnref:7"
+    ],
+    [
+      "fn:8",
+      "fnref:8"
+    ],
+    [
+      "fn:9",
+      "fnref:9"
+    ],
+    [
+      "fn:10",
+      "fnref:10"
+    ],
+    [
+      "fn:11",
+      "fnref:11"
+    ],
+    [
+      "fn:12",
+      "fnref:12"
+    ]
+  ],
+  "state": "EXACT_OFFICIAL_HTML_TABLE_FOOTNOTE_REFERENCE_PASS"
+}
