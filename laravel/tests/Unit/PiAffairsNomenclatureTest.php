@@ -547,6 +547,11 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame('NOT_ESTABLISHED',$g['physical_column_continuation']);
         self::assertCount(5,array_filter($g['pages'],static fn($p)=>$p['state']==='TABLE_SCOPE_HOLD'));
         self::assertSame('NOT_ESTABLISHED',$g['semantic_identity']);
+        $cellReceipt=json_decode(file_get_contents(dirname(__DIR__,3).'/qualification/legal-annex-20261214/renja-target-cell-parity-supplement.json'),true,128,JSON_THROW_ON_ERROR);
+        self::assertSame($cellReceipt,$h['cell_parity_supplement']);
+        self::assertSame(707,$h['cell_parity_supplement']['totals']['exact']);
+        self::assertSame(0,$h['cell_parity_supplement']['totals']['unmatched']);
+        self::assertSame('NOT_ESTABLISHED',$h['cell_parity_supplement']['header_binding']);
     }
 
 }
