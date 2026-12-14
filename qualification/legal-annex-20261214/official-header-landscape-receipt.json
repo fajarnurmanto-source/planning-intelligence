@@ -1,0 +1,1986 @@
+{
+  "schema": "PI_OFFICIAL_REMAINING_STRUCTURAL_RECEIPT_V1",
+  "run_id": 49213845644,
+  "job_id": 151399575435,
+  "qualification_commit": "83cb49f2718d0215265d57750aa6dc12e60c29ea",
+  "observed_on": "2026-12-14",
+  "sources": [
+    {
+      "source_id": "RENJA",
+      "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+      "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+      "observations": {
+        "repeated_header": [],
+        "landscape": [
+          {
+            "page": 50,
+            "table": 1,
+            "page_dimensions": [
+              1008,
+              612
+            ],
+            "reference_dimensions": [
+              1008,
+              612
+            ],
+            "rotation": 0,
+            "exact_cells": 185,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          }
+        ]
+      },
+      "state": "BOUNDED_SCOPE_OBSERVED"
+    },
+    {
+      "source_id": "RENSTRA",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+      "observations": {
+        "repeated_header": [
+          {
+            "previous_page": 90,
+            "page": 91,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.99020408163261,
+                    83.38000000000001,
+                    147.2646875000001,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.2646875000001,
+                    83.38000000000001,
+                    237.74375265625005,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74375265625005,
+                    83.38000000000001,
+                    280.7940934848485,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.7940934848485,
+                    83.38000000000001,
+                    755.7399948484847,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399948484847,
+                    83.38000000000001,
+                    822.8446821874999,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8446821874999,
+                    83.38000000000001,
+                    878.603258367347,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.985882352941175,
+                    83.38000000000001,
+                    147.2663636363637,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.2663636363637,
+                    83.38000000000001,
+                    237.74545727272726,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74545727272726,
+                    83.38000000000001,
+                    280.7965243478261,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.7965243478261,
+                    83.38000000000001,
+                    755.7399947826085,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399947826085,
+                    83.38000000000001,
+                    822.8463581818178,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8463581818178,
+                    83.38000000000001,
+                    878.6046988235298,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          },
+          {
+            "previous_page": 91,
+            "page": 92,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.987999999999985,
+                    83.38000000000001,
+                    147.26553846153854,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.26553846153854,
+                    83.38000000000001,
+                    237.7446180769231,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.7446180769231,
+                    83.38000000000001,
+                    280.79533592592594,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.79533592592594,
+                    83.38000000000001,
+                    755.7399948148146,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399948148146,
+                    83.38000000000001,
+                    822.8455330769228,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8455330769228,
+                    83.38000000000001,
+                    878.6039930000004,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.99020408163261,
+                    83.38000000000001,
+                    147.2646875000001,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.2646875000001,
+                    83.38000000000001,
+                    237.74375265625005,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74375265625005,
+                    83.38000000000001,
+                    280.7940934848485,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.7940934848485,
+                    83.38000000000001,
+                    755.7399948484847,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399948484847,
+                    83.38000000000001,
+                    822.8446821874999,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8446821874999,
+                    83.38000000000001,
+                    878.603258367347,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          },
+          {
+            "previous_page": 92,
+            "page": 93,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.989565217391274,
+                    83.38000000000001,
+                    147.26493333333343,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.26493333333343,
+                    83.38000000000001,
+                    237.74400266666672,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74400266666672,
+                    83.38000000000001,
+                    280.7944541935484,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.7944541935484,
+                    83.38000000000001,
+                    755.7399948387095,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399948387095,
+                    83.38000000000001,
+                    822.8449279999999,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8449279999999,
+                    83.38000000000001,
+                    878.6034713043481,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.987999999999985,
+                    83.38000000000001,
+                    147.26553846153854,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.26553846153854,
+                    83.38000000000001,
+                    237.7446180769231,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.7446180769231,
+                    83.38000000000001,
+                    280.79533592592594,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.79533592592594,
+                    83.38000000000001,
+                    755.7399948148146,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399948148146,
+                    83.38000000000001,
+                    822.8455330769228,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8455330769228,
+                    83.38000000000001,
+                    878.6039930000004,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          },
+          {
+            "previous_page": 93,
+            "page": 94,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.989565217391274,
+                    83.38000000000001,
+                    147.26493333333343,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.26493333333343,
+                    83.38000000000001,
+                    237.74400266666672,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74400266666672,
+                    83.38000000000001,
+                    280.7944541935484,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.7944541935484,
+                    83.38000000000001,
+                    755.7399948387095,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399948387095,
+                    83.38000000000001,
+                    822.8449279999999,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8449279999999,
+                    83.38000000000001,
+                    878.6034713043481,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.989565217391274,
+                    83.38000000000001,
+                    147.26493333333343,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.26493333333343,
+                    83.38000000000001,
+                    237.74400266666672,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74400266666672,
+                    83.38000000000001,
+                    280.7944541935484,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.7944541935484,
+                    83.38000000000001,
+                    755.7399948387095,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399948387095,
+                    83.38000000000001,
+                    822.8449279999999,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8449279999999,
+                    83.38000000000001,
+                    878.6034713043481,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          },
+          {
+            "previous_page": 94,
+            "page": 95,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.987027027027025,
+                    83.38000000000001,
+                    147.26591666666675,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.26591666666675,
+                    83.38000000000001,
+                    237.74500270833335,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74500270833335,
+                    83.38000000000001,
+                    280.7958826,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.7958826,
+                    83.38000000000001,
+                    755.7399947999999,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399947999999,
+                    83.38000000000001,
+                    822.8459112499996,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8459112499996,
+                    83.38000000000001,
+                    878.6043172972978,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.989565217391274,
+                    83.38000000000001,
+                    147.26493333333343,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.26493333333343,
+                    83.38000000000001,
+                    237.74400266666672,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74400266666672,
+                    83.38000000000001,
+                    280.7944541935484,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.7944541935484,
+                    83.38000000000001,
+                    755.7399948387095,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399948387095,
+                    83.38000000000001,
+                    822.8449279999999,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8449279999999,
+                    83.38000000000001,
+                    878.6034713043481,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          },
+          {
+            "previous_page": 95,
+            "page": 96,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.98451612903226,
+                    83.38000000000001,
+                    147.26690000000005,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.26690000000005,
+                    83.38000000000001,
+                    237.74600274999997,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74600274999997,
+                    83.38000000000001,
+                    280.79728833333337,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.79728833333337,
+                    83.38000000000001,
+                    755.7399947619048,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399947619048,
+                    83.38000000000001,
+                    822.8468944999995,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8468944999995,
+                    83.38000000000001,
+                    878.6051541935487,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 1,
+              "fingerprint": "ED940E4DB8EACAD8F6A5ED5232E3EC4E38FA23C082A774A95ABDBF4B03634C1C",
+              "cells": [
+                {
+                  "column": 1,
+                  "bbox": [
+                    56.987027027027025,
+                    83.38000000000001,
+                    147.26591666666675,
+                    134.6074981250001
+                  ],
+                  "literal": "BIDANG URUSAN / PROGRAM / OUTCOME / KEGIATAN / SUBKEGIATAN OUTPUT"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    147.26591666666675,
+                    83.38000000000001,
+                    237.74500270833335,
+                    134.6074981250001
+                  ],
+                  "literal": "INDIKATOR OUTCOME / OUTPUT"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    237.74500270833335,
+                    83.38000000000001,
+                    280.7958826,
+                    134.6074981250001
+                  ],
+                  "literal": "BASELIN E TAHUN 2024"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    280.7958826,
+                    83.38000000000001,
+                    755.7399947999999,
+                    100.46631578947367
+                  ],
+                  "literal": "TARGET DAN PAGU INDIKATIF TAHUN"
+                },
+                {
+                  "column": 40,
+                  "bbox": [
+                    755.7399947999999,
+                    83.38000000000001,
+                    822.8459112499996,
+                    134.6074981250001
+                  ],
+                  "literal": "PERANGKAT DAERAH"
+                },
+                {
+                  "column": 43,
+                  "bbox": [
+                    822.8459112499996,
+                    83.38000000000001,
+                    878.6043172972978,
+                    134.6074981250001
+                  ],
+                  "literal": "KETERANGA N"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          }
+        ],
+        "landscape": [
+          {
+            "page": 90,
+            "table": 1,
+            "page_dimensions": [
+              935.52001953125,
+              609.5999755859375
+            ],
+            "reference_dimensions": [
+              935.52,
+              609.6
+            ],
+            "rotation": 0,
+            "exact_cells": 220,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          },
+          {
+            "page": 91,
+            "table": 1,
+            "page_dimensions": [
+              935.52001953125,
+              609.5999755859375
+            ],
+            "reference_dimensions": [
+              935.52,
+              609.6
+            ],
+            "rotation": 0,
+            "exact_cells": 324,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          },
+          {
+            "page": 92,
+            "table": 1,
+            "page_dimensions": [
+              935.52001953125,
+              609.5999755859375
+            ],
+            "reference_dimensions": [
+              935.52,
+              609.6
+            ],
+            "rotation": 0,
+            "exact_cells": 257,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          },
+          {
+            "page": 93,
+            "table": 1,
+            "page_dimensions": [
+              935.52001953125,
+              609.5999755859375
+            ],
+            "reference_dimensions": [
+              935.52,
+              609.6
+            ],
+            "rotation": 0,
+            "exact_cells": 337,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          }
+        ]
+      },
+      "state": "BOUNDED_SCOPE_OBSERVED"
+    },
+    {
+      "source_id": "DIY-DLHK",
+      "source_sha256": "863F66C6A2F72A8B72063768F4CB53BC81B8FE820B3074254EF249516AA5517B",
+      "source_url": "https://dlhk.jogjaprov.go.id/wp-content/uploads/2023/10/Renja-DLHK-2023_compressed_compressed.pdf",
+      "observations": {
+        "repeated_header": [
+          {
+            "previous_page": 71,
+            "page": 72,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 2,
+              "fingerprint": "108446BBEA19312BFB51722CC627AD2960EDDE79BD2F8E7BDBC1973731CE9100",
+              "cells": [
+                {
+                  "column": 2,
+                  "bbox": [
+                    129.6313043478261,
+                    100.9257826086957,
+                    208.7,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 5,
+                  "bbox": [
+                    208.7,
+                    100.9257826086957,
+                    255.5,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 6,
+                  "bbox": [
+                    255.5,
+                    100.9257826086957,
+                    337.7285025,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 9,
+                  "bbox": [
+                    337.7285025,
+                    100.9257826086957,
+                    382.73000249999996,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    382.73000249999996,
+                    100.9257826086957,
+                    430.4895783333333,
+                    176.33959760000005
+                  ],
+                  "literal": "Pagu Indikatif"
+                },
+                {
+                  "column": 11,
+                  "bbox": [
+                    430.4895783333333,
+                    100.9257826086957,
+                    509.68478478260874,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 14,
+                  "bbox": [
+                    509.68478478260874,
+                    100.9257826086957,
+                    556.5099950000001,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 15,
+                  "bbox": [
+                    556.5099950000001,
+                    100.9257826086957,
+                    638.7384950000001,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 18,
+                  "bbox": [
+                    638.7384950000001,
+                    100.9257826086957,
+                    683.739995,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 19,
+                  "bbox": [
+                    683.739995,
+                    100.9257826086957,
+                    728.739995,
+                    176.33959760000005
+                  ],
+                  "literal": "Kebutuh an Dana"
+                },
+                {
+                  "column": 20,
+                  "bbox": [
+                    728.739995,
+                    100.9257826086957,
+                    756.6200133333333,
+                    176.33959760000005
+                  ],
+                  "literal": "Cat atan Pent ing"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 2,
+              "fingerprint": "108446BBEA19312BFB51722CC627AD2960EDDE79BD2F8E7BDBC1973731CE9100",
+              "cells": [
+                {
+                  "column": 2,
+                  "bbox": [
+                    129.6313043478261,
+                    100.9257826086957,
+                    208.7,
+                    176.32899749999999
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 5,
+                  "bbox": [
+                    208.7,
+                    100.9257826086957,
+                    255.5,
+                    176.32899749999999
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 6,
+                  "bbox": [
+                    255.5,
+                    100.9257826086957,
+                    337.7285025,
+                    176.32899749999999
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 9,
+                  "bbox": [
+                    337.7285025,
+                    100.9257826086957,
+                    382.73000249999996,
+                    176.32899749999999
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    382.73000249999996,
+                    100.9257826086957,
+                    430.4895783333333,
+                    176.32899749999999
+                  ],
+                  "literal": "Pagu Indikatif"
+                },
+                {
+                  "column": 11,
+                  "bbox": [
+                    430.4895783333333,
+                    100.9257826086957,
+                    509.68478478260874,
+                    176.32899749999999
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 14,
+                  "bbox": [
+                    509.68478478260874,
+                    100.9257826086957,
+                    556.5099950000001,
+                    176.32899749999999
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 15,
+                  "bbox": [
+                    556.5099950000001,
+                    100.9257826086957,
+                    638.7384950000001,
+                    176.32899749999999
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 18,
+                  "bbox": [
+                    638.7384950000001,
+                    100.9257826086957,
+                    683.739995,
+                    176.32899749999999
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 19,
+                  "bbox": [
+                    683.739995,
+                    100.9257826086957,
+                    728.739995,
+                    176.32899749999999
+                  ],
+                  "literal": "Kebutuh an Dana"
+                },
+                {
+                  "column": 20,
+                  "bbox": [
+                    728.739995,
+                    100.9257826086957,
+                    756.6200133333333,
+                    176.32899749999999
+                  ],
+                  "literal": "Cat atan Pent ing"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          },
+          {
+            "previous_page": 72,
+            "page": 73,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 2,
+              "fingerprint": "108446BBEA19312BFB51722CC627AD2960EDDE79BD2F8E7BDBC1973731CE9100",
+              "cells": [
+                {
+                  "column": 2,
+                  "bbox": [
+                    129.6313043478261,
+                    100.9257826086957,
+                    208.7,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 5,
+                  "bbox": [
+                    208.7,
+                    100.9257826086957,
+                    255.5,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 6,
+                  "bbox": [
+                    255.5,
+                    100.9257826086957,
+                    337.7285025,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 9,
+                  "bbox": [
+                    337.7285025,
+                    100.9257826086957,
+                    382.73000249999996,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    382.73000249999996,
+                    100.9257826086957,
+                    430.4895783333333,
+                    176.33959760000005
+                  ],
+                  "literal": "Pagu Indikatif"
+                },
+                {
+                  "column": 11,
+                  "bbox": [
+                    430.4895783333333,
+                    100.9257826086957,
+                    509.68478478260874,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 14,
+                  "bbox": [
+                    509.68478478260874,
+                    100.9257826086957,
+                    556.5099950000001,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 15,
+                  "bbox": [
+                    556.5099950000001,
+                    100.9257826086957,
+                    638.7384950000001,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 18,
+                  "bbox": [
+                    638.7384950000001,
+                    100.9257826086957,
+                    683.739995,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 19,
+                  "bbox": [
+                    683.739995,
+                    100.9257826086957,
+                    728.739995,
+                    176.33959760000005
+                  ],
+                  "literal": "Kebutuh an Dana"
+                },
+                {
+                  "column": 20,
+                  "bbox": [
+                    728.739995,
+                    100.9257826086957,
+                    756.6200133333333,
+                    176.33959760000005
+                  ],
+                  "literal": "Cat atan Pent ing"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 2,
+              "fingerprint": "108446BBEA19312BFB51722CC627AD2960EDDE79BD2F8E7BDBC1973731CE9100",
+              "cells": [
+                {
+                  "column": 2,
+                  "bbox": [
+                    129.6313043478261,
+                    100.9257826086957,
+                    208.7,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 5,
+                  "bbox": [
+                    208.7,
+                    100.9257826086957,
+                    255.5,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 6,
+                  "bbox": [
+                    255.5,
+                    100.9257826086957,
+                    337.7285025,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 9,
+                  "bbox": [
+                    337.7285025,
+                    100.9257826086957,
+                    382.73000249999996,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    382.73000249999996,
+                    100.9257826086957,
+                    430.4895783333333,
+                    176.33959760000005
+                  ],
+                  "literal": "Pagu Indikatif"
+                },
+                {
+                  "column": 11,
+                  "bbox": [
+                    430.4895783333333,
+                    100.9257826086957,
+                    509.68478478260874,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 14,
+                  "bbox": [
+                    509.68478478260874,
+                    100.9257826086957,
+                    556.5099950000001,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 15,
+                  "bbox": [
+                    556.5099950000001,
+                    100.9257826086957,
+                    638.7384950000001,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 18,
+                  "bbox": [
+                    638.7384950000001,
+                    100.9257826086957,
+                    683.739995,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 19,
+                  "bbox": [
+                    683.739995,
+                    100.9257826086957,
+                    728.739995,
+                    176.33959760000005
+                  ],
+                  "literal": "Kebutuh an Dana"
+                },
+                {
+                  "column": 20,
+                  "bbox": [
+                    728.739995,
+                    100.9257826086957,
+                    756.6200133333333,
+                    176.33959760000005
+                  ],
+                  "literal": "Cat atan Pent ing"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          },
+          {
+            "previous_page": 73,
+            "page": 74,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 2,
+              "fingerprint": "108446BBEA19312BFB51722CC627AD2960EDDE79BD2F8E7BDBC1973731CE9100",
+              "cells": [
+                {
+                  "column": 2,
+                  "bbox": [
+                    129.62864516129036,
+                    100.9257826086957,
+                    208.69999999999996,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 5,
+                  "bbox": [
+                    208.69999999999996,
+                    100.9257826086957,
+                    255.5,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 6,
+                  "bbox": [
+                    255.5,
+                    100.9257826086957,
+                    337.7285025,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 9,
+                  "bbox": [
+                    337.7285025,
+                    100.9257826086957,
+                    382.7300024999999,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    382.7300024999999,
+                    100.9257826086957,
+                    430.48968249999996,
+                    176.33959760000005
+                  ],
+                  "literal": "Pagu Indikatif"
+                },
+                {
+                  "column": 11,
+                  "bbox": [
+                    430.48968249999996,
+                    100.9257826086957,
+                    509.66058290322576,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 14,
+                  "bbox": [
+                    509.66058290322576,
+                    100.9257826086957,
+                    556.5099950000001,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 15,
+                  "bbox": [
+                    556.5099950000001,
+                    100.9257826086957,
+                    638.7384950000002,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 18,
+                  "bbox": [
+                    638.7384950000002,
+                    100.9257826086957,
+                    683.7399949999999,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 19,
+                  "bbox": [
+                    683.7399949999999,
+                    100.9257826086957,
+                    728.739995,
+                    176.33959760000005
+                  ],
+                  "literal": "Kebutuh an Dana"
+                },
+                {
+                  "column": 20,
+                  "bbox": [
+                    728.739995,
+                    100.9257826086957,
+                    756.6200133333333,
+                    176.33959760000005
+                  ],
+                  "literal": "Cat atan Pent ing"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 2,
+              "fingerprint": "108446BBEA19312BFB51722CC627AD2960EDDE79BD2F8E7BDBC1973731CE9100",
+              "cells": [
+                {
+                  "column": 2,
+                  "bbox": [
+                    129.6313043478261,
+                    100.9257826086957,
+                    208.7,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 5,
+                  "bbox": [
+                    208.7,
+                    100.9257826086957,
+                    255.5,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 6,
+                  "bbox": [
+                    255.5,
+                    100.9257826086957,
+                    337.7285025,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 9,
+                  "bbox": [
+                    337.7285025,
+                    100.9257826086957,
+                    382.73000249999996,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    382.73000249999996,
+                    100.9257826086957,
+                    430.4895783333333,
+                    176.33959760000005
+                  ],
+                  "literal": "Pagu Indikatif"
+                },
+                {
+                  "column": 11,
+                  "bbox": [
+                    430.4895783333333,
+                    100.9257826086957,
+                    509.68478478260874,
+                    176.33959760000005
+                  ],
+                  "literal": "Program/Kegiatan /Subkegiatan"
+                },
+                {
+                  "column": 14,
+                  "bbox": [
+                    509.68478478260874,
+                    100.9257826086957,
+                    556.5099950000001,
+                    176.33959760000005
+                  ],
+                  "literal": "Lokasi"
+                },
+                {
+                  "column": 15,
+                  "bbox": [
+                    556.5099950000001,
+                    100.9257826086957,
+                    638.7384950000001,
+                    176.33959760000005
+                  ],
+                  "literal": "Indikator Kinerja Program/Kegiatan"
+                },
+                {
+                  "column": 18,
+                  "bbox": [
+                    638.7384950000001,
+                    100.9257826086957,
+                    683.739995,
+                    176.33959760000005
+                  ],
+                  "literal": "Target Capaian Kinerja"
+                },
+                {
+                  "column": 19,
+                  "bbox": [
+                    683.739995,
+                    100.9257826086957,
+                    728.739995,
+                    176.33959760000005
+                  ],
+                  "literal": "Kebutuh an Dana"
+                },
+                {
+                  "column": 20,
+                  "bbox": [
+                    728.739995,
+                    100.9257826086957,
+                    756.6200133333333,
+                    176.33959760000005
+                  ],
+                  "literal": "Cat atan Pent ing"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          }
+        ],
+        "landscape": [
+          {
+            "page": 69,
+            "table": 1,
+            "page_dimensions": [
+              841.9199829101562,
+              595.3200073242188
+            ],
+            "reference_dimensions": [
+              841.92,
+              595.32
+            ],
+            "rotation": 0,
+            "exact_cells": 98,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          },
+          {
+            "page": 70,
+            "table": 1,
+            "page_dimensions": [
+              841.9199829101562,
+              595.3200073242188
+            ],
+            "reference_dimensions": [
+              841.92,
+              595.32
+            ],
+            "rotation": 0,
+            "exact_cells": 107,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          },
+          {
+            "page": 71,
+            "table": 1,
+            "page_dimensions": [
+              841.9199829101562,
+              595.3200073242188
+            ],
+            "reference_dimensions": [
+              841.92,
+              595.32
+            ],
+            "rotation": 0,
+            "exact_cells": 99,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          },
+          {
+            "page": 72,
+            "table": 1,
+            "page_dimensions": [
+              841.9199829101562,
+              595.3200073242188
+            ],
+            "reference_dimensions": [
+              841.92,
+              595.32
+            ],
+            "rotation": 0,
+            "exact_cells": 97,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          }
+        ]
+      },
+      "state": "BOUNDED_SCOPE_OBSERVED"
+    },
+    {
+      "source_id": "KALTARA",
+      "source_sha256": "53D91A2965AA1500510E4D3369A8D0F661833518D3E49ABCBF5552CA6C70B11F",
+      "source_url": "https://e-sakip.kaltaraprov.go.id/storage/file/sakip/191-renstra-2026%2820260228130746%29.pdf",
+      "observations": {
+        "repeated_header": [
+          {
+            "previous_page": 103,
+            "page": 104,
+            "previous_table": 1,
+            "table": 1,
+            "header": {
+              "row": 1,
+              "fingerprint": "F1AF0ACCBBD119CF843C2EEC906993848D0FB2056B18D1B6CC986947EDB64B45",
+              "cells": [
+                {
+                  "column": 2,
+                  "bbox": [
+                    34,
+                    72.4575,
+                    108.425,
+                    85.41999999999996
+                  ],
+                  "literal": "NSPK DAN"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    113.78916666666667,
+                    72.4575,
+                    204.98416333333333,
+                    137.17800319999992
+                  ],
+                  "literal": "TUJUAN"
+                },
+                {
+                  "column": 5,
+                  "bbox": [
+                    204.98416333333333,
+                    72.4575,
+                    296.48999666666657,
+                    137.17800319999992
+                  ],
+                  "literal": "SASARAN"
+                },
+                {
+                  "column": 6,
+                  "bbox": [
+                    296.48999666666657,
+                    72.4575,
+                    393.822340625,
+                    137.17800319999992
+                  ],
+                  "literal": "OUTCOME"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    393.822340625,
+                    72.4575,
+                    555.9057538461537,
+                    137.17800319999992
+                  ],
+                  "literal": "OUTPUT"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    555.9057538461537,
+                    72.4575,
+                    708.7269307692306,
+                    137.17800319999992
+                  ],
+                  "literal": "INDIKATOR"
+                },
+                {
+                  "column": 13,
+                  "bbox": [
+                    708.7269307692306,
+                    72.4575,
+                    870.733853846154,
+                    137.17800319999992
+                  ],
+                  "literal": "PROGRAM/ KEGIATAN/ SUB KEGIATAN"
+                },
+                {
+                  "column": 14,
+                  "bbox": [
+                    870.733853846154,
+                    72.4575,
+                    907.1278086956519,
+                    137.17800319999992
+                  ],
+                  "literal": "KET"
+                }
+              ]
+            },
+            "previous_header": {
+              "row": 1,
+              "fingerprint": "F1AF0ACCBBD119CF843C2EEC906993848D0FB2056B18D1B6CC986947EDB64B45",
+              "cells": [
+                {
+                  "column": 2,
+                  "bbox": [
+                    34,
+                    72.4575,
+                    108.425,
+                    85.41999999999996
+                  ],
+                  "literal": "NSPK DAN"
+                },
+                {
+                  "column": 4,
+                  "bbox": [
+                    113.78916666666667,
+                    72.4575,
+                    204.98416333333333,
+                    137.17800319999992
+                  ],
+                  "literal": "TUJUAN"
+                },
+                {
+                  "column": 5,
+                  "bbox": [
+                    204.98416333333333,
+                    72.4575,
+                    296.44047190476186,
+                    137.17800319999992
+                  ],
+                  "literal": "SASARAN"
+                },
+                {
+                  "column": 6,
+                  "bbox": [
+                    296.44047190476186,
+                    72.4575,
+                    393.86291291666674,
+                    137.17800319999992
+                  ],
+                  "literal": "OUTCOME"
+                },
+                {
+                  "column": 7,
+                  "bbox": [
+                    393.86291291666674,
+                    72.4575,
+                    555.8976784615384,
+                    137.17800319999992
+                  ],
+                  "literal": "OUTPUT"
+                },
+                {
+                  "column": 10,
+                  "bbox": [
+                    555.8976784615384,
+                    72.4575,
+                    708.7192376923075,
+                    137.17800319999992
+                  ],
+                  "literal": "INDIKATOR"
+                },
+                {
+                  "column": 13,
+                  "bbox": [
+                    708.7192376923075,
+                    72.4575,
+                    870.7184684615386,
+                    137.17800319999992
+                  ],
+                  "literal": "PROGRAM/ KEGIATAN/ SUB KEGIATAN"
+                },
+                {
+                  "column": 14,
+                  "bbox": [
+                    870.7184684615386,
+                    72.4575,
+                    907.1072563636363,
+                    137.17800319999992
+                  ],
+                  "literal": "KET"
+                }
+              ]
+            },
+            "continuation": "NOT_ESTABLISHED"
+          }
+        ],
+        "landscape": [
+          {
+            "page": 100,
+            "table": 1,
+            "page_dimensions": [
+              935.4000244140625,
+              609.4000244140625
+            ],
+            "reference_dimensions": [
+              935.4,
+              609.4
+            ],
+            "rotation": 0,
+            "exact_cells": 73,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          },
+          {
+            "page": 101,
+            "table": 1,
+            "page_dimensions": [
+              935.4000244140625,
+              609.4000244140625
+            ],
+            "reference_dimensions": [
+              935.4,
+              609.4
+            ],
+            "rotation": 0,
+            "exact_cells": 80,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          },
+          {
+            "page": 102,
+            "table": 1,
+            "page_dimensions": [
+              935.4000244140625,
+              609.4000244140625
+            ],
+            "reference_dimensions": [
+              935.4,
+              609.4
+            ],
+            "rotation": 0,
+            "exact_cells": 88,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          },
+          {
+            "page": 103,
+            "table": 1,
+            "page_dimensions": [
+              935.4000244140625,
+              609.4000244140625
+            ],
+            "reference_dimensions": [
+              935.4,
+              609.4
+            ],
+            "rotation": 0,
+            "exact_cells": 72,
+            "scope": "NATIVE_LANDSCAPE_PAGE_NOT_ROTATED_PAGE"
+          }
+        ]
+      },
+      "state": "BOUNDED_SCOPE_OBSERVED"
+    }
+  ],
+  "repeated_header_pairs": 10,
+  "landscape_tables": 13,
+  "formal_acceptance": "OPEN",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
