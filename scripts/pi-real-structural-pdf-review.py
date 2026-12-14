@@ -292,6 +292,60 @@ def split_integer_renja_review(path,pin,doc):
                         out.append({"page":i+1,"native_row":ri+1,"native_column":ci+1,"reference_row":rj+1,"reference_column":cj+1,"bbox":list(nb),"native_raw_sha256":hashlib.sha256(v.encode()).hexdigest().upper(),"independent_raw_sha256":hashlib.sha256(w.encode()).hexdigest().upper(),"state":state})
     return {"scope":"PINNED_RENJA_3_SPACE_0_NATIVE_CELL_SCREEN","pages_screened":len(doc),"native_split_cells":examined,"unique_geometry_matches":paired,"geometry_holds":missing,"observations":out,"numeric_admission":0,"production_admission":"DENIED","row_binding":"NOT_ESTABLISHED"}
 
+def exact_layout_scope(doc,pdf,pages):
+    """Independent same-page table separation and explicit blank/zero/dash.
+    A blank is recorded only for a physical nonmerged cell with no overlapping
+    native or reference glyphs; it is never interpreted as numeric zero."""
+    import itertools
+    out={"pages_examined":0,"multiple_table_pages":[],"selected_missingness":{"BLANK":None,"ZERO":None,"DASH":None},
+         "scope":"SELECTED_INDEPENDENT_PHYSICAL_CELLS_AND_TABLE_BOUNDARIES","numeric_admission":0,"production_admission":"DENIED"}
+    for n in pages:
+        if not 1<=n<=len(doc):continue
+        p=doc[n-1];rp=pdf.pages[n-1]
+        if p.rotation:continue
+        out["pages_examined"]+=1
+        try:
+            nt=p.find_tables().tables[:12];rt=rp.find_tables()[:12]
+            matched=[]
+            for t in nt:
+                refs=[(i,x) for i,x in enumerate(rt) if max(abs(a-b) for a,b in zip(t.bbox,x.bbox))<=2]
+                if len(refs)!=1:continue
+                i,q=refs[0];a=t.extract();b=q.extract()
+                if len(a)!=len(b) or len(a)>200 or not a or any(len(x)!=len(y) for x,y in zip(a,b)):continue
+                if sum(map(len,a))>12000:continue
+                exact=0;physical=0
+                for ri,row in enumerate(a):
+                    for ci,v in enumerate(row):
+                        rb=q.rows[ri].cells[ci];nb=t.rows[ri].cells[ci]
+                        if rb is None or nb is None:continue
+                        physical+=1
+                        if max(abs(x-y) for x,y in zip(rb,nb))>2 or norm(v)!=norm(b[ri][ci]):continue
+                        exact+=1;literal=norm(v)
+                        kind="BLANK" if literal=="" else "ZERO" if literal in ("0","0,00","0.00") else "DASH" if literal in ("-","–","—") else None
+                        if kind is None or out["selected_missingness"][kind] is not None or ri==0:continue
+                        # Establish exact single logical slot (not a merged
+                        # anchor) using both grid edge sets.
+                        def one_slot(table,box):
+                            xs=sorted({round(z,2) for c in table.cells for z in (c[0],c[2])})
+                            ys=sorted({round(z,2) for c in table.cells for z in (c[1],c[3])})
+                            x0,y0,x1,y1=map(lambda v:round(v,2),box)
+                            return xs.index(x1)-xs.index(x0)==1 and ys.index(y1)-ys.index(y0)==1
+                        if not one_slot(t,nb) or not one_slot(q,rb):continue
+                        if kind=="BLANK":
+                            def intersect(g,box):return min(g[2],box[2])-max(g[0],box[0])>0.1 and min(g[3],box[3])-max(g[1],box[1])>0.1
+                            if any(intersect(w[:4],nb) for w in p.get_text("words")):continue
+                            if any(intersect((c["x0"],c["top"],c["x1"],c["bottom"]),rb) for c in rp.chars):continue
+                        out["selected_missingness"][kind]={"page":n,"row":ri+1,"column":ci+1,"bbox":list(rb),"literal":literal,"state":"EXACT_PHYSICAL_LITERAL_ONLY","semantic_value":"NOT_ESTABLISHED"}
+                if exact and physical==exact:matched.append({"reference_index":i,"bbox":list(q.bbox),"exact_physical_cells":exact})
+            if len(matched)>=2 and len({x["reference_index"] for x in matched})==len(matched):
+                def disjoint(a,b):
+                    a=a["bbox"];b=b["bbox"]
+                    return a[2]<=b[0] or b[2]<=a[0] or a[3]<=b[1] or b[3]<=a[1]
+                if all(disjoint(a,b) for a,b in itertools.combinations(matched,2)):
+                    out["multiple_table_pages"].append({"page":n,"independent_tables":matched,"state":"EXACT_DISJOINT_SELECTED_TABLES","all_page_tables_matched":len(matched)==len(nt)==len(rt)})
+        finally:rp.close()
+    return out
+
 def annex(path,pin,doc):
     p=root/'annex-prefix.txt';n=min(64,len(doc))
     try:
@@ -309,7 +363,7 @@ def annex(path,pin,doc):
 # A separate official municipal edition, not a bypass of the BPK refusal.
 # Treat new bytes as a distinct observed source, not the pinned BPK edition.
 sources.append(('APBD-CHANGE3-JDIH','https://jdih.jogjakota.go.id/asset/naskah/2026pw3405012.pdf',None,[561]+list(range(42,65))+list(range(574,598))))
-sources.append(('BANTUL-LRA-2024','https://dkukmpp.bantulkab.go.id/storage/dkukmpp/document/190/LRA-2024.pdf',None,[1]))
+sources.append(('BANTUL-LRA-2024','https://dkukmpp.bantulkab.go.id/storage/dkukmpp/document/190/LRA-2024.pdf','F90840438C9A6ED71BA3AB2FDBEC53B6E5ABD02D660416FC331D6BB327AA3B29',[1]))
 intervals={'jumlah pendapatan asli daerah':['retribusi daerah','lain-lain pad yang sah'],
            'jumlah belanja operasi':['belanja pegawai','belanja barang dan jasa','belanja hibah'],
            'jumlah belanja modal':['belanja modal peralatan dan mesin','belanja modal gedung dan bangunan']}
@@ -328,7 +382,7 @@ for name,url,pin,pages in sources:
         with fitz.open(p) as d,pdfplumber.open(p) as pdf:
             out['physical_pages']=len(d)
             if name=='APBD-CHANGE3-JDIH' and pin!='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA':pages=list(range(1,min(12,len(d))+1));out['selected_scope']='INDEPENDENT_FIRST_PAGES_NOT_BPK_PAGE_REFERENCE'
-            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages,intervals if name=='BANTUL-LRA-2024' else None)),('annex',lambda:annex(p,pin,d))]+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d)),('split_amount_feature_first',lambda:split_amount_feature_first(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else [])+([('split_integer_renja',lambda:split_integer_renja_review(p,pin,d))] if name=='RENJA' else []):
+            for label,fn in [('subtotal',lambda:selected_subtotals(p,pin,d,pdf,pages,intervals if name=='BANTUL-LRA-2024' else None)),('annex',lambda:annex(p,pin,d))]+([('layout_scope',lambda:exact_layout_scope(d,pdf,list(range(95,113)) if name=='RENSTRA' else pages))] if name in ('RENSTRA','RENJA','BANTUL-LRA-2024') else [])+([('fiscal',lambda:fiscal(p,pin,d)),('split_amount_window',lambda:split_amount_scope(p,pin,d)),('split_amount_feature_first',lambda:split_amount_feature_first(p,pin,d))] if pin=='4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA' else [])+([('split_integer_renja',lambda:split_integer_renja_review(p,pin,d))] if name=='RENJA' else []):
                 try:
                     v=fn()
                     out[label]={'exact_selected_checks':v[0],'holds':v[1],'tables_examined':v[2],'rejection_counts':v[3]} if label=='subtotal' else v
