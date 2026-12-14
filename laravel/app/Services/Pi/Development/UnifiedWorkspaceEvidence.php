@@ -197,6 +197,10 @@ final class UnifiedWorkspaceEvidence
             $result['state']=$a['raw']===$split['value']['raw']?'SAME_LITERAL_TARGET_REVIEW_REQUIRED':'DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED';
             $result['comparison_header_lineage']=$split['header_lineage']??null;
             $result['identity_review']=$this->literalPairIdentityReview($result);
+        $result['narrative_review']=[
+            'source'=>$index->planningNarrativeReview($sourceRoot,$snapshot['job_id'],$snapshot),
+            'comparison'=>$index->planningNarrativeReview($otherRoot,$otherJob,$otherSnapshot),
+            'artifact_relation'=>'NOT_VERIFIED','numeric_admission'=>0,'production_admission'=>'DENIED'];
             $jobs->independentReceipt($root,$v['compare_archive']);
             return $result;
         }
@@ -221,6 +225,10 @@ final class UnifiedWorkspaceEvidence
         $result['comparison']=$pin($b,$otherSnapshot);
         $result['state']=$a['raw']===$b['raw']?'SAME_LITERAL_TARGET_REVIEW_REQUIRED':'DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED';
         $result['identity_review']=$this->literalPairIdentityReview($result);
+        $result['narrative_review']=[
+            'source'=>$index->planningNarrativeReview($sourceRoot,$snapshot['job_id'],$snapshot),
+            'comparison'=>$index->planningNarrativeReview($otherRoot,$otherJob,$otherSnapshot),
+            'artifact_relation'=>'NOT_VERIFIED','numeric_admission'=>0,'production_admission'=>'DENIED'];
         // A fresh integrity observation; no comparison or review is persisted.
         $jobs->independentReceipt($root,$v['compare_archive']);
         return $result;
