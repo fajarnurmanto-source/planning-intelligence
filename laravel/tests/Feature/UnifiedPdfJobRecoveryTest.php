@@ -1138,4 +1138,50 @@ final class UnifiedPdfJobRecoveryTest extends TestCase
         self::assertSame('RETAINED_OBSERVATION_REPLAY_MATCH',(new DocumentEvidenceReplay)->inspectDocument($root,$r['bundle_id'],true)['state']);
         self::assertSame($sha,strtoupper(hash_file('sha256',$source)));
     }
+    public function test_actual_gutter_worker_through_archive_api_preserves_receipt():void
+    {
+        $input=getenv('PI_GUTTER_API_FIXTURE');
+        if(!$input)$this->markTestSkipped('Requires pinned external QA PDF and real native worker');
+        self::assertSame('true',getenv('GITHUB_ACTIONS'));
+        self::assertSame('testing',app()->environment());
+        self::assertTrue(is_file($input)&&!is_link($input)&&filesize($input)<=2000000);
+        $sha='0624BE50E9A42DEC3334C1F109053BB33FAB29CCF617B6D1FA43A676C975055B';
+        self::assertSame($sha,strtoupper(hash_file('sha256',$input)));
+        [$root,$source]=$this->fixture(1);
+        self::assertTrue(copy($input,$source));
+        $jobs=new UnifiedPdfJob;$flag=getenv('PI_PERSISTENT_CATALOGUE');
+        try{
+            putenv('PI_PERSISTENT_CATALOGUE=true');
+            $reserve=static function(int $bytes):void{};
+            $id=$jobs->start($root,$source,'QA-GUTTER-API',$sha,1,$reserve)['job_id'];
+            file_put_contents($root.'/.pdf-job-'.$id.'/batch-1.json',json_encode([
+                'schema'=>'PI_UNIFIED_PDF_V1','source_sha256'=>$sha,'physical_pages'=>1,'selected_pages'=>[1],
+                'pages'=>[['page'=>1,'engine'=>'mineru','blocks'=>[['kind'=>'text','text'=>'Controlled prior archive observation for API transport QA']]]],
+                'engines'=>['mineru'=>'4.3.0'],'resource_advisories'=>[]],JSON_THROW_ON_ERROR));
+            $jobs->advancePersistentCatalogue($root,$id,$reserve);
+            $jobs->publishSegmentedCandidate($root,$id,$reserve);
+            $archive=$jobs->publishIndependentArchive($root,$id,$reserve)['archive_id'];
+            $before=$jobs->independentReceipt($root,$archive,true);
+            config(['pi.document_evidence.enabled'=>true]);
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'institution_admin']));
+            $url='/api/document-evidence/'.$archive.'/native-grid?page=1&gutters=1';
+            $this->getJson($url)->assertUnprocessable();
+            $query=$url.'&clip[]=50&clip[]=118&clip[]=590&clip[]=250';
+            $this->getJson($query.'&trace=1')->assertUnprocessable();
+            $d=$this->getJson($query)->assertOk()->assertJsonPath('schema','PI_NATIVE_BORDERLESS_GRID_SUPPLEMENT_V1')
+                ->assertJsonPath('source_sha256',$sha)->assertJsonPath('observation.strategy','WHITESPACE_GUTTERS_ONLY')
+                ->assertJsonPath('numeric_admission',0)->assertJsonPath('production_admission','DENIED')
+                ->assertJsonPath('replacement_authorized',false)->json();
+            $t=$d['observation']['tables'][0];
+            self::assertSame(7,$t['rows']);self::assertSame(5,$t['columns']);
+            self::assertCount(35,$t['cells']);self::assertSame([],$t['warnings']);
+            self::assertSame(35,$d['geometry_checks'][0]['covered_positions']);
+            $after=$jobs->independentReceipt($root,$archive,true);
+            foreach(['source_sha256','observed_pages','counts','replay_state'] as $key)self::assertSame($before[$key],$after[$key]);
+            $this->actingAs(User::factory()->create(['tenant_id'=>'ID-DIY-YOG','role'=>'viewer']));
+            $this->getJson($query)->assertForbidden();
+            echo 'PI_GUTTER_API_ACCEPTANCE='.json_encode(['cells'=>35,'rows'=>7,'columns'=>5,'archive_receipt_unchanged'=>true,'numeric_admission'=>0,'production_admission'=>'DENIED']).PHP_EOL;
+        }finally{$flag===false?putenv('PI_PERSISTENT_CATALOGUE'):putenv('PI_PERSISTENT_CATALOGUE='.$flag);}
+    }
+
 }
