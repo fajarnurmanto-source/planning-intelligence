@@ -213,6 +213,21 @@ document.addEventListener('DOMContentLoaded',()=>{
         node('span',' · Nomenklatur: '+states[n.state],line);
         if(n.match)node('span',' · '+n.match.code+' '+n.match.label+' ('+n.match.version+'); '+(n.source_bytes_pinned?'hash sumber tercatat':'hash sumber belum tersedia'),line);
         if(n.registry_snapshot_date)node('span',' · Registri lokal '+n.registry_snapshot_date+'; bukan bukti keberlakuan hukum atau identitas dokumen.',line);
+        const hierarchy=n.selected_official_hierarchy_review;
+        if(hierarchy){
+         if(hierarchy.effective_version_selected!==false||hierarchy.hierarchy_membership!=='NOT_VERIFIED'||hierarchy.legal_applicability!=='NOT_ASSESSED'||hierarchy.numeric_admission!==0||hierarchy.production_admission!=='DENIED'||!Array.isArray(hierarchy.observations)||hierarchy.observations.length>3)throw Error('official hierarchy review');
+         if(hierarchy.observations.length){
+          const panel=node('details',null,objects);node('summary','Bukti hierarki resmi terpilih — '+hierarchy.instrument_id,panel);
+          for(const h of hierarchy.observations){
+           if(h.state!=='EXACT_DUAL_PARSER_SELECTED_ROW'||!Array.isArray(h.cells)||!h.cells.length||!Number.isInteger(h.page)||!Number.isInteger(h.row))throw Error('official hierarchy reference');
+           node('p',h.code+' · '+h.cells[h.cells.length-1].literal+' · Halaman '+h.page+', baris '+h.row,panel);
+          }
+          if(hierarchy.source_url==='https://rkpd.salatiga.go.id/wp-content/uploads/2024/10/Kepmendagri-No-900.1.15.5-3406-Tahun-2024_476_1.pdf'){
+           const link=node('a','Lihat dokumen sumber resmi',panel);link.href=hierarchy.source_url+'#page='+hierarchy.observations[0].page;link.target='_blank';link.rel='noopener';
+          }
+          node('p','Bukti literal hierarki; versi efektif pada tahun tujuan dan keanggotaan hierarki belum disahkan.',panel);
+         }
+        }
         const vi=n.official_version_discovery;
         if(vi?.instrument_count){
          if(vi.effective_version_selected!==false)throw Error('version discovery');
@@ -242,6 +257,14 @@ document.addEventListener('DOMContentLoaded',()=>{
           const e=obs.selected_literal_evidence??obs.selected_region_evidence;
           const scope=obs.selected_region_evidence?'hash + wilayah pilihan; header dirujuk manual':e?'hash + literal terpilih':'observasi visual belum terikat hash';
           node('span',' · '+obs.artifact_type+': '+obs.selected_period.target_literal+' '+obs.unit+' ('+obs.locator+'; tahap '+obs.artifact_stage+'; '+scope+')',line);
+          const legal=obs.legal_annex_literal_evidence;
+          if(legal){
+           if(legal.state!=='DUAL_PARSER_SELECTED_LITERAL_MATCH'||legal.code_year_binding!=='NOT_ESTABLISHED'||legal.legal_adoption!=='NOT_ASSESSED'||legal.numeric_admission!==0||legal.production_admission!=='DENIED'||!Number.isInteger(legal.page)||legal.page<1||legal.page>10000)throw Error('legal annex review');
+           const note=node('span',' · Lampiran penetapan: literal '+legal.literal+' pada halaman '+legal.page+'; pengikatan tahun/kode belum disahkan. ',line);
+           if(legal.source_url==='https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf'){
+            const link=node('a','Buka sumber',note);link.href=legal.source_url+'#page='+legal.page;link.target='_blank';link.rel='noopener';
+           }
+          }
          }
         }
         else if(ar.status==='ABSTAIN_NO_PINNED_TARGET_MATCH')node('span',' · Belum ada observasi lintas dokumen dengan kecocokan sumber literal terikat.',line);
