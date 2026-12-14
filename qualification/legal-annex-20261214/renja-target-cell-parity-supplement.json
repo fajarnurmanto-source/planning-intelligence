@@ -1,0 +1,973 @@
+{
+  "schema": "PI_LEGAL_TARGET_CELL_PARITY_SUPPLEMENT_V1",
+  "run_id": 49205654864,
+  "job_id": 151373287741,
+  "qualification_commit": "f1c8eb842e0061fa49a5f12fa2fa1d572dd53de8",
+  "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf",
+  "source_sha256": "6594EF5EDC6B439DAC4A5D19735F9B34E911980C5AA33C6B2F5EC7BE85E5938F",
+  "observed_on": "2026-12-14",
+  "pages": [
+    {
+      "page": 2020,
+      "original_state": "TABLE_SCOPE_HOLD",
+      "cell_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 161,
+        "exact_geometry_and_literal": 161,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 2,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 3,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              136.84976550000005,
+              483.95975775000016,
+              184.87024225000005
+            ],
+            "literal_sha256": "D8124880CB69A0E17F55B06CE1A247F1141733CCE340C7A2708BF41CA6BD905D"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 5,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 6,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              227.14076550000001,
+              483.95975775000016,
+              274.6602654999998
+            ],
+            "literal_sha256": "70DEA809DD1E6E38ECB7D1BAD1802E86C956B75245DA1C8E20DD08E730B30A89"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 7,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 8,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              290.2792655000002,
+              483.95975775000016,
+              337.56076549999983
+            ],
+            "literal_sha256": "C6AA402166518CB36D3158D5C32A300B3FE9D001F3FED15017DB5AF793D52654"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 9,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 10,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              359.17976550000003,
+              483.95975775000016,
+              410.06076549999983
+            ],
+            "literal_sha256": "B410BCF3D19AC73385F39CE9A5CFF115D02F9FCFFCAC907ED9142792259F4B91"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 11,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 12,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              425.45024225000003,
+              483.95975775000016,
+              448.00976550000007
+            ],
+            "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      },
+      "strict_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 161,
+        "exact_geometry_and_literal": 161,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 2,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 3,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              136.84976550000005,
+              483.95975775000016,
+              184.87024225000005
+            ],
+            "literal_sha256": "D8124880CB69A0E17F55B06CE1A247F1141733CCE340C7A2708BF41CA6BD905D"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 5,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 6,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              227.14076550000001,
+              483.95975775000016,
+              274.6602654999998
+            ],
+            "literal_sha256": "70DEA809DD1E6E38ECB7D1BAD1802E86C956B75245DA1C8E20DD08E730B30A89"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 7,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 8,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              290.2792655000002,
+              483.95975775000016,
+              337.56076549999983
+            ],
+            "literal_sha256": "C6AA402166518CB36D3158D5C32A300B3FE9D001F3FED15017DB5AF793D52654"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 9,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 10,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              359.17976550000003,
+              483.95975775000016,
+              410.06076549999983
+            ],
+            "literal_sha256": "B410BCF3D19AC73385F39CE9A5CFF115D02F9FCFFCAC907ED9142792259F4B91"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 11,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 12,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              425.45024225000003,
+              483.95975775000016,
+              448.00976550000007
+            ],
+            "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      }
+    },
+    {
+      "page": 2022,
+      "original_state": "TABLE_SCOPE_HOLD",
+      "cell_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 140,
+        "exact_geometry_and_literal": 140,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 2,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 3,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              136.84976550000005,
+              483.9597577500001,
+              180.54974224999984
+            ],
+            "literal_sha256": "ACF2E72531B2292D3A6868FE0B4561EA6B5FD7296AB8A496EDC0D157D70F0CE5"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 4,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 5,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              195.91026549999987,
+              483.9597577500001,
+              243.22076549999997
+            ],
+            "literal_sha256": "1013B3E4CF249AA2E888841B55FF07A570E257F5F9ED457E262E9E459D6DCA7E"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 6,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 7,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              258.8202654999997,
+              483.9597577500001,
+              306.3592655000001
+            ],
+            "literal_sha256": "0FDA9C33AAC0C385FC551FAFF8BB24E19811D56F44462DA8C068F0A6259EBB9F"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 7,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 8,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              306.3592655000001,
+              483.9597577500001,
+              337.56076549999983
+            ],
+            "literal_sha256": "6E133D7BF13C3975F6498BFDE5BE9A07572785D282A32AF353CA6484C2B6A2AB"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 9,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 10,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              352.91976549999987,
+              483.9597577500001,
+              401.1797655
+            ],
+            "literal_sha256": "24296D612F88E8E8378DA0032615F9EDC678BC8F2F284953A0BDAC5ACCB1FE92"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      },
+      "strict_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 140,
+        "exact_geometry_and_literal": 140,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 2,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 3,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              136.84976550000005,
+              483.9597577500001,
+              180.54974224999984
+            ],
+            "literal_sha256": "ACF2E72531B2292D3A6868FE0B4561EA6B5FD7296AB8A496EDC0D157D70F0CE5"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 4,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 5,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              195.91026549999987,
+              483.9597577500001,
+              243.22076549999997
+            ],
+            "literal_sha256": "1013B3E4CF249AA2E888841B55FF07A570E257F5F9ED457E262E9E459D6DCA7E"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 6,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 7,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              258.8202654999997,
+              483.9597577500001,
+              306.3592655000001
+            ],
+            "literal_sha256": "0FDA9C33AAC0C385FC551FAFF8BB24E19811D56F44462DA8C068F0A6259EBB9F"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 7,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 8,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              306.3592655000001,
+              483.9597577500001,
+              337.56076549999983
+            ],
+            "literal_sha256": "6E133D7BF13C3975F6498BFDE5BE9A07572785D282A32AF353CA6484C2B6A2AB"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 9,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 10,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              352.91976549999987,
+              483.9597577500001,
+              401.1797655
+            ],
+            "literal_sha256": "24296D612F88E8E8378DA0032615F9EDC678BC8F2F284953A0BDAC5ACCB1FE92"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      }
+    },
+    {
+      "page": 2023,
+      "original_state": "TABLE_SCOPE_HOLD",
+      "cell_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 154,
+        "exact_geometry_and_literal": 154,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 2,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 3,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              136.84976550000005,
+              483.95975775000016,
+              184.87024225000005
+            ],
+            "literal_sha256": "24296D612F88E8E8378DA0032615F9EDC678BC8F2F284953A0BDAC5ACCB1FE92"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 3,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 4,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              184.87024225000005,
+              483.95975775000016,
+              224.98026550000006
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 5,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 6,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              240.58026549999983,
+              483.95975775000016,
+              288.33976549999994
+            ],
+            "literal_sha256": "01F8B1EBAB84972CB4188F15B3534C387CC6348D440F91D5FB8ACCA3BD79C633"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 7,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 8,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              303.7207654999998,
+              483.95975775000016,
+              350.99976549999985
+            ],
+            "literal_sha256": "01F8B1EBAB84972CB4188F15B3534C387CC6348D440F91D5FB8ACCA3BD79C633"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 8,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 9,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              350.99976549999985,
+              483.95975775000016,
+              382.9392655000001
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 9,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 10,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              382.9392655000001,
+              483.95975775000016,
+              425.68926550000003
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      },
+      "strict_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 154,
+        "exact_geometry_and_literal": 154,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 2,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 3,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              136.84976550000005,
+              483.95975775000016,
+              184.87024225000005
+            ],
+            "literal_sha256": "24296D612F88E8E8378DA0032615F9EDC678BC8F2F284953A0BDAC5ACCB1FE92"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 3,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 4,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              184.87024225000005,
+              483.95975775000016,
+              224.98026550000006
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 5,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 6,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              240.58026549999983,
+              483.95975775000016,
+              288.33976549999994
+            ],
+            "literal_sha256": "01F8B1EBAB84972CB4188F15B3534C387CC6348D440F91D5FB8ACCA3BD79C633"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 7,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 8,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              303.7207654999998,
+              483.95975775000016,
+              350.99976549999985
+            ],
+            "literal_sha256": "01F8B1EBAB84972CB4188F15B3534C387CC6348D440F91D5FB8ACCA3BD79C633"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 8,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 9,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              350.99976549999985,
+              483.95975775000016,
+              382.9392655000001
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 9,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 10,
+            "native_column": 12,
+            "bbox": [
+              440.2597345000001,
+              382.9392655000001,
+              483.95975775000016,
+              425.68926550000003
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      }
+    },
+    {
+      "page": 2024,
+      "original_state": "TABLE_SCOPE_HOLD",
+      "cell_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 161,
+        "exact_geometry_and_literal": 161,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 1,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 2,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              121.24976550000002,
+              483.95975775000016,
+              162.3107655000001
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 3,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 4,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              177.66976549999987,
+              483.95975775000016,
+              225.45974224999992
+            ],
+            "literal_sha256": "FAE6F717405BD618AA68726DB3DFC3FAEB9A0D73B4A05DDE65E4D343EBBBE9F5"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 4,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 5,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              225.45974224999992,
+              483.95975775000016,
+              279.4597422499999
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 5,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 6,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              279.4597422499999,
+              483.95975775000016,
+              320.04024224999995
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 7,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 8,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              335.4002654999999,
+              483.95975775000016,
+              387.74026549999974
+            ],
+            "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 8,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 9,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              387.74026549999974,
+              483.95975775000016,
+              416.2997422500001
+            ],
+            "literal_sha256": "1013B3E4CF249AA2E888841B55FF07A570E257F5F9ED457E262E9E459D6DCA7E"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 9,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 10,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              416.2997422500001,
+              483.95975775000016,
+              452.0897655000001
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      },
+      "strict_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 161,
+        "exact_geometry_and_literal": 161,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 1,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 2,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              121.24976550000002,
+              483.95975775000016,
+              162.3107655000001
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 3,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 4,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              177.66976549999987,
+              483.95975775000016,
+              225.45974224999992
+            ],
+            "literal_sha256": "FAE6F717405BD618AA68726DB3DFC3FAEB9A0D73B4A05DDE65E4D343EBBBE9F5"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 4,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 5,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              225.45974224999992,
+              483.95975775000016,
+              279.4597422499999
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 5,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 6,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              279.4597422499999,
+              483.95975775000016,
+              320.04024224999995
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 7,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 8,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              335.4002654999999,
+              483.95975775000016,
+              387.74026549999974
+            ],
+            "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 8,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 9,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              387.74026549999974,
+              483.95975775000016,
+              416.2997422500001
+            ],
+            "literal_sha256": "1013B3E4CF249AA2E888841B55FF07A570E257F5F9ED457E262E9E459D6DCA7E"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 9,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 10,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000015,
+              416.2997422500001,
+              483.95975775000016,
+              452.0897655000001
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      }
+    },
+    {
+      "page": 2026,
+      "original_state": "TABLE_SCOPE_HOLD",
+      "cell_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 91,
+        "exact_geometry_and_literal": 91,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 1,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 2,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000004,
+              98.68976549999991,
+              483.95975775000005,
+              190.87024225000005
+            ],
+            "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 2,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 3,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000004,
+              190.87024225000005,
+              483.95975775000005,
+              267.70024225
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 3,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 4,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000004,
+              267.70024225,
+              483.95975775000005,
+              346.4392655000001
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 5,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 6,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000004,
+              362.0607654999998,
+              483.95975775000005,
+              458.8107654999999
+            ],
+            "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      },
+      "strict_parity": {
+        "native_tables": 1,
+        "reference_tables": 1,
+        "reference_cells": 91,
+        "exact_geometry_and_literal": 91,
+        "geometry_only": 0,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "selected_target_column": [
+          {
+            "reference_table": 1,
+            "reference_row": 1,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 2,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000004,
+              98.68976549999991,
+              483.95975775000005,
+              190.87024225000005
+            ],
+            "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 2,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 3,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000004,
+              190.87024225000005,
+              483.95975775000005,
+              267.70024225
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 3,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 4,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000004,
+              267.70024225,
+              483.95975775000005,
+              346.4392655000001
+            ],
+            "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+          },
+          {
+            "reference_table": 1,
+            "reference_row": 5,
+            "reference_column": 12,
+            "native_table": 1,
+            "native_row": 6,
+            "native_column": 12,
+            "bbox": [
+              440.25973450000004,
+              362.0607654999998,
+              483.95975775000005,
+              458.8107654999999
+            ],
+            "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+          }
+        ],
+        "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+      }
+    }
+  ],
+  "totals": {
+    "refs": 707,
+    "exact": 707,
+    "unmatched": 0,
+    "ambiguous": 0,
+    "geometry_only": 0
+  },
+  "full_table_partition": "NOT_ESTABLISHED",
+  "header_binding": "NOT_ESTABLISHED",
+  "semantic_identity": "NOT_ESTABLISHED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
