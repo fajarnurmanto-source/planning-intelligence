@@ -552,6 +552,12 @@ final class PiAffairsNomenclatureTest extends TestCase
         self::assertSame(707,$h['cell_parity_supplement']['totals']['exact']);
         self::assertSame(0,$h['cell_parity_supplement']['totals']['unmatched']);
         self::assertSame('NOT_ESTABLISHED',$h['cell_parity_supplement']['header_binding']);
+        self::assertArrayNotHasKey('stated_artifact_relation_evidence',$before['cross_document_evidence']['comparisons'][0]['observations'][1]);
+        $relation=json_decode(file_get_contents(dirname(__DIR__,3).'/qualification/legal-annex-20261214/renja-stated-artifact-relation-receipt.json'),true,128,JSON_THROW_ON_ERROR);
+        self::assertSame($relation,$after['cross_document_evidence']['comparisons'][0]['observations'][1]['stated_artifact_relation_evidence']);
+        self::assertSame($relation,$current['comparisons'][0]['observations'][1]['stated_artifact_relation_evidence']);
+        self::assertSame('NOT_ESTABLISHED',$relation['referenced_artifact_bytes_identity']);
+        self::assertSame('UNFILLED_DOCUMENT_FIELDS_OBSERVED',$relation['version_warning']);
     }
 
     public function test_pinned_indicator_definition_formula_review_does_not_substitute_unrelated_metrics():void
