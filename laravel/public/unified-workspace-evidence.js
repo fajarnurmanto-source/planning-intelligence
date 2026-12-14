@@ -248,6 +248,26 @@ document.addEventListener('DOMContentLoaded',()=>{
          }
         }
        }
+       const def=o.definition_review;
+       if(def){
+        if(def.schema!=='PI_PINNED_INDICATOR_DEFINITION_REVIEW_V1'||def.indicator_identity!=='NOT_ESTABLISHED'||def.measurement_applicability!=='NOT_ESTABLISHED'||def.numeric_admission!==0||def.production_admission!=='DENIED'||!Array.isArray(def.matches))throw Error('definition review');
+        if(def.state==='UNIQUE_PINNED_DEFINITION_FORMULA_CANDIDATE'){
+         if(def.matches.length!==1)throw Error('definition match');
+         const m=def.matches[0],v=m.observation;
+         if(m.source_sha256!==b.source_sha256||!Number.isInteger(m.page)||m.page<1||m.page>b.physical_pages||v?.state!=='EXACT_SELECTED_DEFINITION_FORMULA_CELL_SCOPE'||v?.indicator_identity!=='NOT_ESTABLISHED'||v?.measurement_applicability!=='NOT_ESTABLISHED')throw Error('definition source scope');
+         for(const k of ['indicator','definition','formula']){
+          const c=v[k];if(typeof c?.literal!=='string'||!/^[A-F0-9]{64}$/.test(c.literal_sha256)||!Number.isInteger(c.row)||!Number.isInteger(c.column))throw Error('definition cell');
+         }
+         const details=node('details',null,line);node('summary','Definisi dan formula pada sumber asli · halaman '+m.page,details);
+         node('p','Indikator: '+v.indicator.literal,details);
+         node('p','Definisi: '+v.definition.literal,details);
+         node('p','Formula: '+v.formula.literal,details);
+         node('p','Kecocokan label dan hash sumber saja; penerapan pengukuran dan identitas lintas dokumen belum disahkan.',details);
+        }else if(def.state==='NO_PINNED_DEFINITION_FORMULA_MATCH'&&!def.matches.length)node('span',' · Definisi/formula terikat sumber belum ditemukan.',line);
+        else if(def.state==='LOCAL_REFERENCE_UNAVAILABLE'&&!def.matches.length)node('span',' · Referensi definisi tidak tersedia.',line);
+        else if(def.state==='AMBIGUOUS_PINNED_DEFINITION_CANDIDATES'&&def.matches.length>1)node('span',' · Definisi ambigu; perlu telaah.',line);
+        else throw Error('definition state');
+       }
        const ar=o.artifact_review;
        if(ar){
         if(ar.numeric_comparison!=='BLOCKED'||ar.production_admission!=='DENIED'||!Array.isArray(ar.comparisons))throw Error('artifact review');
