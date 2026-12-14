@@ -628,9 +628,9 @@
       "latest_source_observation": "Office reader excludes header/footnote; cross-format footnote scope open",
       "current_scope_reconciliation": {
         "as_of": "2026-12-14",
-        "state": "GAP_FOOTNOTE_SCOPE",
-        "evidence": "36/36 actual body-note IDs and one exact upstream table note; 26 official DOCX screened, no official table note positive (49202218712).",
-        "reference_or_next": "Seek official table-footnote feature; no inference from ordinary footnote.",
+        "state": "REPRESENTATIVE_SELECTED_PASS",
+        "evidence": "Official HTML 9/9 explicit reciprocal table-footnote references (49205338492); actual DOCX body notes 36/36; external DOCX table note 1/1.",
+        "reference_or_next": "Official DOCX table note and broader semantic applicability remain OPEN; no automatic relation inferred.",
         "formal_acceptance": "OPEN"
       },
       "implementation_successor_20261213": {
@@ -674,6 +674,18 @@
         "exact_note_ids": 1,
         "table_note_references": 1,
         "formal_acceptance": "OPEN"
+      },
+      "official_html_successor_20261214": {
+        "run": 49205338492,
+        "job": 151372203936,
+        "receipt": "qualification/legal-annex-20261214/official-html-table-footnote-receipt.json",
+        "source_sha256": "8570A3889563776C483C96557088FD04CF05E78B1E99E7BB4BDD8FAC71C46737",
+        "exact_references": 9,
+        "holds": 0,
+        "scope": "HTML_ONLY_NOT_DOCX",
+        "formal_acceptance": "OPEN",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
       }
     },
     {
@@ -1977,10 +1989,9 @@
     "denominator": 25,
     "counts": {
       "REPRESENTATIVE_REAL_AND_OWNER_PASS": 1,
-      "REPRESENTATIVE_SELECTED_PASS": 17,
+      "REPRESENTATIVE_SELECTED_PASS": 18,
       "CONTROL_PASS_REAL_SCOPE_REVIEW": 5,
-      "GAP_SPLIT_NUMERIC": 1,
-      "GAP_FOOTNOTE_SCOPE": 1
+      "GAP_SPLIT_NUMERIC": 1
     },
     "owner_native_grid": "PASS_CANDIDATE_ONLY",
     "owner_post_deployment_receipt": "qualification/owner-consolidated-cutover-20261213/final-post-deployment-observed-receipt.json",
@@ -2125,8 +2136,7 @@
     "reconciliation_20261214": {
       "scope": "REPRESENTATIVE_SELECTED_CAPABILITY_EVIDENCE_NOT_FORMAL_SCENARIO_CLOSURE",
       "remaining_original_positive_gaps": [
-        "T11",
-        "T17"
+        "T11"
       ],
       "formal_scenario_closure": 0,
       "numeric_admission": 0,
