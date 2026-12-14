@@ -13,7 +13,12 @@ publications=[
  ('UK-PLAYBOOK','https://www.gov.uk/government/publications/the-sourcing-and-consultancy-playbooks'),
  ('UK-NSIP','https://www.gov.uk/guidance/nationally-significant-infrastructure-projects-advice-on-the-preparation-and-submission-of-application-documents'),
  ('UK-CANVASS','https://www.gov.uk/government/consultations/proposals-for-the-reform-of-the-annual-canvass'),
- ('UK-NSI-FORMS','https://www.gov.uk/government/publications/national-security-and-investment-notification-service-mandatory-voluntary-and-retrospective-forms')]
+ ('UK-NSI-FORMS','https://www.gov.uk/government/publications/national-security-and-investment-notification-service-mandatory-voluntary-and-retrospective-forms'),
+ ('UK-MPM-FRAMEWORK','https://www.gov.uk/government/publications/managing-public-money-framework-documents'),
+ ('UK-GREEN-BOOK','https://www.gov.uk/government/publications/the-green-book-templates-and-support-material'),
+ ('UK-DFE-RESEARCH','https://www.gov.uk/government/publications/research-reports-guide-and-template'),
+ ('UK-GIGABIT','https://www.gov.uk/government/publications/project-gigabit-supporting-document-templates'),
+ ('UK-RESTART','https://www.gov.uk/government/publications/restart-provider-guidance')]
 class Links(HTMLParser):
     def __init__(self):super().__init__();self.urls=[]
     def handle_starttag(self,tag,attrs):
