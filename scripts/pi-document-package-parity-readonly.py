@@ -218,6 +218,18 @@ def m03_m04_scope(repo, head, security_expected):
         else:
             require(old!=target,"M03_M04_UNCHANGED_PATH_HOLD")
         entries.append({"path":name,"baseline_reference":base,"baseline_git_blob":old,"target_git_blob":target,"target_bytes":len(b)})
+    # Actual owner read-only observation 2026-12-14: exact raw CRLF pins.
+    observed=[["DocumentStructureProfile.php","b44cdd0dad22980a8449655bc174933dbdec4c74","936689f43564edc89ebc19deb793dfb27f0273d3","9378ade0a88b728ef0d826f32b87f332df4c5a69d77e0ef5d821c95710957bae",5292],["FiscalRecordReconstruction.php","ce3eed1128e94c8b9cc37d9f3978564b0fe2aea5","282cf479fd9107d0f643b3c87b166df45733ff15","fa49250980871af4682dc8684ae8cbda33421037efdcddca1de790702e6f99ce",6046],["MultilineFiscalTableReconstructor.php","b43a210cd814df758a8f4f354d9b7736a7343c5f","f28891227166fbd34f9a374a76fc026c484dbf52","28ad8cd2f28d857f0991169354cd58f2ffd2d5ba1af430cf618ccc618f14631d",8057]]
+    for name,old,raw_blob,raw_sha,size in observed:
+        full="laravel/app/Services/Pi/Development/"+name
+        matches=[e for e in entries if e["path"]==full]
+        require(len(matches)==1 and matches[0]["baseline_git_blob"]==old,"M03_M04_OBSERVED_BASELINE_HOLD")
+        b=git(repo,"cat-file","blob",old)
+        require(blob_id(b)==old and b"\r" not in b and b"\0" not in b,"M03_M04_OBSERVED_TEXT_HOLD")
+        b.decode("utf8",errors="strict")
+        raw=b.replace(b"\n",b"\r\n")
+        require(len(raw)==size and blob_id(raw)==raw_blob and hashlib.sha256(raw).hexdigest()==raw_sha,"M03_M04_OBSERVED_RAW_PIN_HOLD")
+        matches[0]["historical_predecessor"]={"historical_git_blob":old,"observed_raw_git_blob":raw_blob,"observed_sha256":raw_sha,"observed_bytes":size,"historical_reference":base}
     return {"source_candidate":source,"baseline_reference":base,"product_paths":paths,
             "security_owner_expected":security_expected,"counts":{"total":len(entries)},"entries":entries,
             "deployment":"NOT_AUTHORIZED","scope":"M03_M04_FROZEN_HOSTED_ONLY"}
