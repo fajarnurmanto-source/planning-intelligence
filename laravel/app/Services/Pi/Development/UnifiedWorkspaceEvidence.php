@@ -23,9 +23,11 @@ final class UnifiedWorkspaceEvidence
             'planning_role'=>['sometimes','in:TARGET,PAGU'],
             'planning_indicator'=>['sometimes','string','min:1','max:120'],
             'planning_locator'=>['sometimes','string','regex:~\Apdf#page=[1-9]\d{0,4}/block=[1-9]\d{0,5}/row=[1-9]\d{0,4}\z~D'],
-            'timeline_years'=>['required_with:timeline_as_of','array','list','min:1','max:12'],
+            'timeline_years'=>['required_with:timeline_as_of,timeline_additional_archives','array','list','min:1','max:12'],
             'timeline_years.*'=>['required','integer','min:2000','max:2100','distinct'],
-            'timeline_as_of'=>['required_with:timeline_years','date_format:Y-m-d'],
+            'timeline_as_of'=>['required_with:timeline_years,timeline_additional_archives','date_format:Y-m-d'],
+            'timeline_additional_archives'=>['sometimes','array','list','min:1','max:4'],
+            'timeline_additional_archives.*'=>['required','string','distinct','regex:/\A[A-F0-9]{64}\z/D'],
             'compare_archive'=>['required_with:compare_column','regex:/\A[A-F0-9]{64}\z/D'],
             'compare_column'=>['required_with:compare_archive','integer','min:1','max:200'],
             'source_cover_archive'=>['sometimes','regex:/\A[A-F0-9]{64}\z/D'],
@@ -84,8 +86,33 @@ final class UnifiedWorkspaceEvidence
             $timeline=$classifier->reviewPlanningTimeline($comparison['source']['code'],
                 array_map('intval',$v['timeline_years']),$v['timeline_as_of']);
             // The reference registry is shared, not the tenant archive itself.
-            // Expose only the current pair's exact original-source observations.
+            // Each optional archive must independently pass the same literal
+            // target review against the focused source. No archive discovery,
+            // cover reuse from another original, or silent partial inclusion.
             $pins=[$comparison['source']['source_sha256'],$comparison['comparison']['source_sha256']];
+            $additional=$v['timeline_additional_archives']??[];
+            abort_if(array_intersect($additional,[$v['archive'],$v['compare_archive']]),422);
+            $relationshipSources=[
+                ['archive_id'=>$v['archive'],'source_sha256'=>$pins[0],'snapshot_sha256'=>$comparison['source_snapshot_sha256'],
+                    'state'=>'FOCUSED_SOURCE_LITERAL_REVIEW'],
+                ['archive_id'=>$v['compare_archive'],'source_sha256'=>$pins[1],'snapshot_sha256'=>$comparison['comparison_snapshot_sha256'],
+                    'state'=>$comparison['state']]
+            ];
+            foreach($additional as $id){
+                $extraRequest=$v;
+                unset($extraRequest['compare_locator'],$extraRequest['comparison_cover_archive']);
+                $extraRequest['compare_archive']=$id;
+                $extra=$this->compareFocusedTarget($service,$index,$archiveRoot,$root,$extraRequest,$snapshot,$coverage,$focusComplete?$rowReview:null);
+                if(($extra['identity_review']['state']??null)!=='LITERAL_DIMENSIONS_MATCH_SEMANTIC_IDENTITY_REVIEW_REQUIRED'
+                    ||!in_array($extra['state'],['SAME_LITERAL_TARGET_REVIEW_REQUIRED','DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED'],true)
+                    ||($extra['source']['source_sha256']??null)!==$pins[0]
+                    ||in_array($extra['comparison']['source_sha256']??null,$pins,true))
+                    throw \Illuminate\Validation\ValidationException::withMessages(['timeline_additional_archives'=>'Setiap arsip tambahan harus berbeda sumber dan memiliki kecocokan komponen target literal dengan sumber fokus.']);
+                $pins[]=$extra['comparison']['source_sha256'];
+                $relationshipSources[]=['archive_id'=>$id,'source_sha256'=>$extra['comparison']['source_sha256'],
+                    'snapshot_sha256'=>$extra['comparison_snapshot_sha256'],'state'=>$extra['state']];
+            }
+            $timeline['relationship_sources']=$relationshipSources;
             foreach($timeline['periods'] as &$period){
                 $period['observations']=array_values(array_filter($period['observations'],static fn($o)=>
                     in_array($o['selected_literal_evidence']['source_sha256']??$o['selected_region_evidence']['source_sha256']??null,$pins,true)));
@@ -99,7 +126,7 @@ final class UnifiedWorkspaceEvidence
                 }));
             $timeline['same_year_artifact_review']['status']=$timeline['same_year_artifact_review']['comparisons']
                 ?'SCOPED_ARTIFACT_COMPARISON_REVIEW_REQUIRED':'ABSTAIN_NO_SCOPED_ARTIFACT_PAIR';
-            $timeline['scope']='PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY';
+            $timeline['scope']=$additional?'MULTI_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY':'PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY';
             $timeline['relationship_review']=$classifier->reviewTimelineRelationships($timeline['periods'],$pins);
         }
         $definitionCatalogue=null;
@@ -378,7 +405,7 @@ final class UnifiedWorkspaceEvidence
     public function read(Request $request,string $workspace):array
     {
         if($request->has('job')||$request->has('archive'))return $this->readPersistent($request,$workspace);
-        $v=$request->validate(['bundle'=>['required','string','regex:/\A[A-F0-9]{64}\z/D'],'compare_archive'=>['prohibited'],'compare_column'=>['prohibited'],'timeline_years'=>['prohibited'],'timeline_as_of'=>['prohibited']]);
+        $v=$request->validate(['bundle'=>['required','string','regex:/\A[A-F0-9]{64}\z/D'],'compare_archive'=>['prohibited'],'compare_column'=>['prohibited'],'timeline_years'=>['prohibited'],'timeline_as_of'=>['prohibited'],'timeline_additional_archives'=>['prohibited']]);
         abort_unless(config('pi.document_evidence.enabled',false)===true,503);
         abort_unless(in_array($request->user()->role,['viewer','analyst','reviewer','institution_admin'],true),403);
         $reader=new DocumentEvidenceReplay;
