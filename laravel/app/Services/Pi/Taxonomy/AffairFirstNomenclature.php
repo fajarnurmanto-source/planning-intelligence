@@ -953,11 +953,25 @@ final class AffairFirstNomenclature
                 if(preg_match('/penganggaran daerah|penyusunan dokumen/u',$literal))$roles[]='BUDGET_PREPARATION_HINT';
                 if(preg_match('/laporan keuangan|keterbandingan|penyajian laporan|disandingkan/u',$literal))$roles[]='REPORTING_COMPARABILITY_HINT';
                 if(!$roles)$roles[]='CONTEXT_REVIEW_REQUIRED';
+                // Bind only explicit adjacent year expressions, never every
+                // year in a multi-role OCR window to every role in that window.
+                $roleYears=[];
+                foreach([
+                    'BUDGET_PREPARATION_YEAR'=> '/(?:penganggaran daerah|penyusunan dokumen penganggaran daerah)\\s+tahun anggaran\\s+((?:19|20)\\d{2})\b/u',
+                    'REPORTING_BUDGET_YEAR'=> '/laporan keuangan(?: pemerintah daerah)?\\s+tahun anggaran\\s+((?:19|20)\\d{2})\b/u',
+                    'REPORT_PRESENTATION_YEAR'=> '/disajikan pada tahun anggaran\\s+((?:19|20)\\d{2})\b/u',
+                    'UNSCOPED_COMMENCEMENT_YEAR'=> '/diberlakukan mulai dari tahun\\s+((?:19|20)\\d{2})\b/u',
+                ] as $role=>$pattern){
+                    preg_match_all($pattern,$literal,$found);
+                    foreach(array_unique($found[1]) as $y)$roleYears[]=['role'=>$role,'year'=>(int)$y,
+                        'requested_year_match'=>(int)$y===$year,'state'=>'ADJACENT_OCR_LITERAL_HINT_ONLY'];
+                }
+
                 $items[]=['instrument_id'=>$v['id'],'source_sha256'=>$a['source_sha256'],'observed_on'=>$a['observed_on'],
                     'page'=>$c['page'],'line_start'=>$c['line_start'],'line_end'=>$c['line_end'],
                     'text_sha256'=>$c['text_sha256'],'raster_sha256'=>$c['raster_sha256'],'literal'=>$c['literal'],
                     'year_mentions'=>$years,'requested_year_mentioned'=>in_array($year,$years,true),
-                    'role_hints'=>$roles,'state'=>'OCR_LITERAL_REVIEW_REQUIRED'];
+                    'role_hints'=>$roles,'role_year_hints'=>$roleYears,'state'=>'OCR_LITERAL_REVIEW_REQUIRED'];
             }
         }
         return ['state'=>$items?'TEMPORAL_ROLE_HINTS_REVIEW_REQUIRED':'NO_OCR_CLAUSE_OBSERVATION',
