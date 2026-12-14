@@ -52,6 +52,16 @@ def preflight(url):
             return {'state':'FEATURE_NOMINATED' if nested or table_notes else 'NO_SELECTED_FEATURE','source_sha256':pin,'bytes':len(raw),'nested_tables':nested,'table_note_refs':table_notes}
     except (ValueError,KeyError,zipfile.BadZipFile,ET.ParseError) as e:
         return {'state':'PREFLIGHT_FORMAT_HOLD','source_sha256':pin,'reason':str(e)[:120]}
+# Prioritize actual research and technical indicator documents for T17.
+# These are named publication indexes, not a generic crawl.
+if '--table-notes' in sys.argv:
+    publications=[
+      ('UK-EVAL-INDICATORS','https://www.gov.uk/government/publications/evaluation-task-force-output-and-outcome-indicators-march-2025'),
+      ('UK-RESEARCH-IMPACT','https://www.gov.uk/government/publications/research-impact-framework'),
+      ('UK-BODY-EVIDENCE','https://www.gov.uk/government/publications/body-confidence-a-rapid-evidence-assessment-of-the-literature'),
+      ('UK-DATA-CONSULT','https://www.gov.uk/government/consultations/better-use-of-data-in-government'),
+      ('UK-IA-TEMPLATE','https://www.gov.uk/government/publications/impact-assessment-template-for-government-policies'),
+      ('UK-ROUTEMAP','https://www.gov.uk/government/publications/project-routemap-templates')]
 observations=[];started=time.monotonic();screened=0;preflight_bytes=0
 
 for source,page in publications:
@@ -67,6 +77,7 @@ for source,page in publications:
         screened+=1;preflight_bytes+=receipt.get('bytes',0)
         print('PI_DOCX_FEATURE_PREFLIGHT='+json.dumps({'publication':page,'url':url,**receipt}),flush=True)
         if receipt['state']!='FEATURE_NOMINATED':continue
+        if '--table-notes' in sys.argv and not receipt.get('table_note_refs'):continue
         q=subprocess.run([sys.executable,'scripts/pi-real-structural-office-review.py',str(root),source+'-'+str(i),url],capture_output=True,timeout=100)
         lines=q.stdout.decode('utf8',errors='replace').splitlines()
         line=next((l for l in lines if l.startswith('PI_REAL_NESTED_FOOTNOTE_REVIEW=')),None)
@@ -75,5 +86,6 @@ for source,page in publications:
             if d.get('source_sha256')!=receipt.get('source_sha256'):d['state']='PREFLIGHT_SOURCE_DRIFT_HOLD';d['nested_cells']=0;d['table_note_references']=0
         else:d={'source_id':source+'-'+str(i),'publication_url':page,'url':url,'state':'PROCESS_HOLD','process_exit':q.returncode}
         observations.append(d);print('PI_DOCX_DISCOVERY='+json.dumps(d,ensure_ascii=False),flush=True)
+    if '--table-notes' in sys.argv and any(x.get('table_note_references',0)>0 and x.get('explicit_note_ids')==x.get('exact_note_ids') and x.get('state','').startswith('EXACT_') for x in observations):break
     if any(x.get('nested_cells',0)>0 and x.get('nested_cells')==x.get('exact_nested_cells') and x.get('state','').startswith('EXACT_') for x in observations) and any(x.get('table_note_references',0)>0 and x.get('explicit_note_ids')==x.get('exact_note_ids') and x.get('state','').startswith('EXACT_') for x in observations):break
 print('PI_DOCX_DISCOVERY_SUMMARY='+json.dumps({'preflight_screened':screened,'preflight_bytes':preflight_bytes,'attempts':len(observations),'nested_feature_positive':sum(x.get('nested_cells',0)>0 and x.get('nested_cells')==x.get('exact_nested_cells') and x.get('state','').startswith('EXACT_') for x in observations),'table_note_positive':sum(x.get('table_note_references',0)>0 and x.get('explicit_note_ids')==x.get('exact_note_ids') and x.get('state','').startswith('EXACT_') for x in observations),'numeric_admission':0,'production_admission':'DENIED'}),flush=True)
