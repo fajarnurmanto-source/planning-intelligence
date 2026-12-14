@@ -379,6 +379,23 @@ document.addEventListener('DOMContentLoaded',()=>{
                node('p',label+' · '+v.target_year+' · '+states[v.state]+(v.reference?' · '+v.reference.reference.literal:'')+'. Bukan bukti versi berlaku.',detail);
               }
              }
+             if(ir.operational_definition_review){
+              const states={EXACT_LITERAL_DEFINITION_REFERENCE_REVIEW_REQUIRED:'Definisi dengan label indikator yang sama ditemukan',AMBIGUOUS_LITERAL_DEFINITION_REFERENCES:'Beberapa definisi cocok; tidak dipilih otomatis',SOURCE_RECEIPTS_EXIST_NO_EXACT_INDICATOR:'Dokumen memiliki definisi indikator lain, bukan indikator ini',NO_SOURCE_PINNED_DEFINITION_RECEIPT:'Belum ada referensi definisi untuk dokumen ini',LOCAL_REFERENCE_UNAVAILABLE:'Referensi lokal belum tersedia'};
+              for(const [side,label] of [['source','Sumber'],['comparison','Pembanding']]){
+               const v=ir.operational_definition_review[side];
+               if(!v||!Object.hasOwn(states,v.state)||v.measurement_scope!=='NOT_ESTABLISHED'||!Number.isInteger(v.exact_matches)||v.exact_matches<0||!Number.isInteger(v.source_receipt_count)||v.source_receipt_count<0)throw Error('definition review');
+               const positive=v.state==='EXACT_LITERAL_DEFINITION_REFERENCE_REVIEW_REQUIRED';
+               if(positive!==(v.exact_matches===1)||positive!==(v.reference!==null)|| (v.state==='AMBIGUOUS_LITERAL_DEFINITION_REFERENCES')!==(v.exact_matches>1))throw Error('definition match count');
+               node('p',label+' · '+states[v.state]+'. Cakupan pengukuran belum terverifikasi.',detail);
+               if(positive){
+                const ref=v.reference,obs=ref.observation;
+                if(ref.source_sha256!==c[side]?.source_sha256||!Number.isInteger(ref.page)||ref.page<1||!obs||typeof obs.indicator?.literal!=='string'||typeof obs.definition?.literal!=='string'||typeof obs.formula?.literal!=='string')throw Error('definition reference');
+                node('p',obs.indicator.literal+' · halaman '+ref.page,detail);
+                node('p','Definisi: '+obs.definition.literal,detail);
+                node('p','Formula: '+obs.formula.literal,detail);
+               }
+              }
+             }
              const missing={VERIFIED_ORGANIZATION_IDENTITY:'Identitas organisasi',VERIFIED_DOCUMENT_STAGE_AND_VERSION:'Tahap dan versi dokumen',VERIFIED_OPERATIONAL_DEFINITION_AND_MEASUREMENT_SCOPE:'Definisi operasional dan cakupan pengukuran',VERIFIED_RELATION_BETWEEN_PLANNING_ARTIFACTS:'Hubungan antara artefak perencanaan'};
              for(const key of ir.missing_semantic_evidence){if(!Object.hasOwn(missing,key))throw Error('identity hold');node('p','Belum terverifikasi: '+missing[key],detail);}
              const h=c.comparison_header_lineage;
