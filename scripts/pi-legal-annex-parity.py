@@ -12,8 +12,8 @@ def digest(p):
     with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest().upper()
 def text_hash(s):return hashlib.sha256(" ".join((s or "").split()).encode()).hexdigest().upper()
 def acquire(url,path,cap):
-    r=subprocess.run(["curl","-fsS","--proto","=https","--connect-timeout","10","--max-time","90","--max-filesize",str(cap),"-o",str(path),url],capture_output=True,timeout=100)
-    if r.returncode or not path.is_file() or path.stat().st_size>cap:raise ValueError("BOUNDED_SOURCE_ACQUISITION_HOLD")
+    r=subprocess.run(["curl","-fsS","--proto","=https","--connect-timeout","10","--max-time","120","--max-filesize",str(cap),"-o",str(path),url],capture_output=True,timeout=130)
+    if r.returncode or not path.is_file() or path.stat().st_size>cap:raise ValueError("BOUNDED_SOURCE_ACQUISITION_HOLD_CURL_"+str(r.returncode)+"_"+r.stderr.decode(errors="replace")[:110])
 def native_text(p):return p.get_text("text",sort=True)
 for name,url,pin,pages,legal_url,number,year in cases:
     original=root/(name+"-opd.pdf");legal=root/(name+"-legal.pdf")
@@ -22,10 +22,11 @@ for name,url,pin,pages,legal_url,number,year in cases:
         acquire(url,original,20*1024*1024)
         if digest(original)!=pin:raise ValueError("OPD_SOURCE_PIN_HOLD")
         out["original_sha256"]=pin
-        acquire(legal_url,legal,80*1024*1024)
-        legal_pin=digest(legal);out["legal_sha256"]=legal_pin
+        acquire(legal_url,legal,160*1024*1024)
+        legal_pin=digest(legal);out["legal_sha256"]=legal_pin;out["legal_bytes"]=legal.stat().st_size
+        if name=="RENSTRA-2025-2029" and legal_pin!="10FF7F1CF7353B3CF6BDABB9AA3C1BCE62639720DA894877601C2C988010F224":raise ValueError("LEGAL_SOURCE_PIN_DRIFT_HOLD")
         with fitz.open(original) as d,fitz.open(legal) as ld:
-            if not 1<=len(ld)<=5000:raise ValueError("LEGAL_PAGE_SCOPE_HOLD")
+            if not 1<=len(ld)<=12000:raise ValueError("LEGAL_PAGE_SCOPE_HOLD")
             out["legal_physical_pages"]=len(ld)
             title=" ".join(ld[0].get_text().split())
             if not re.search(r"\bNOMOR\s+"+number+r"\s+TAHUN\s+2025\b",title,re.I):raise ValueError("LEGAL_HEADER_LITERAL_HOLD")
@@ -38,6 +39,14 @@ for name,url,pin,pages,legal_url,number,year in cases:
                 if h in reverse:hits[reverse[h]].append(i+1)
             out.update(pages_screened=scanned,complete_scan=scanned==len(ld),native_page_candidates=hits)
         confirmed=[]
+        if name=="RENSTRA-2025-2029" and out["complete_scan"] and all(len(hits[n])==1 and hits[n][0]-n==1289 for n in pages):
+            with fitz.open(original) as d,fitz.open(legal) as ld:
+                count=len(d);pairs=[]
+                if count==124 and 1289+count<=len(ld):
+                    for n in range(1,count+1):
+                        h=text_hash(native_text(d[n-1]));other=text_hash(native_text(ld[n+1288]))
+                        if h==other and h!=text_hash(""):pairs.append(n)
+                    out["contiguous_annex_native_text_review"]={"pages_examined":count,"exact_nonempty_pages":len(pairs),"mismatch_pages":[n for n in range(1,count+1) if n not in pairs],"offset":1289,"whole_document_identity":"NOT_ESTABLISHED"}
         with pdfplumber.open(original) as d,pdfplumber.open(legal) as ld:
             for n,targets in hits.items():
                 if len(targets)!=1:continue
