@@ -12,6 +12,7 @@ on:
       - 'scripts/pi-official-organization-review.py'
       - 'scripts/pi-operational-definition-review.py'
       - 'scripts/pi-planning-artifact-relation-review.py'
+      - 'scripts/pi-legal-annex-parity.py'
 permissions:
   contents: read
 jobs:
@@ -21,7 +22,7 @@ jobs:
       matrix:
         format: [office, pdf]
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,6 +71,9 @@ jobs:
       - name: Pinned planning artifact relation and version qualification
         if: matrix.format == 'pdf'
         run: python scripts/pi-planning-artifact-relation-review.py "$RUNNER_TEMP"
+      - name: Compare official planning annex selected page fingerprints
+        if: matrix.format == 'pdf'
+        run: python scripts/pi-legal-annex-parity.py "$RUNNER_TEMP"
       - name: Admission boundary
         if: always()
         run: echo 'QA_ONLY; SOURCE_HOLDS_REMAIN_OPEN; NO_OWNER_RUNTIME_ACCESS; NO_PRODUCTION_ADMISSION'
