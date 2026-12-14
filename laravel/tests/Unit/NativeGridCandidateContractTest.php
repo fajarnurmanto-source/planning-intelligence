@@ -176,4 +176,31 @@ final class NativeGridCandidateContractTest extends TestCase
         }
     }
 
+    public function test_shifted_physical_role_slots_keep_literal_position_without_semantic_admission():void
+    {
+        $t=['locator'=>'pdf#page=112/native-grid=1','structure_state'=>'NATIVE_GEOMETRY_CANDIDATE_REVIEW_REQUIRED',
+            'rows'=>2,'columns'=>2,'bbox'=>[0,0,80,40],'native_words_total'=>4,'assigned_words'=>4,
+            'outside_word_indices'=>[],'warnings'=>[],'cells'=>[]];
+        foreach([['Target',[3,2,21,8]],['Realisasi',[43,2,67,8]],['27',[29,22,37,28]],['42',[69,22,77,28]]] as $i=>[$text,$bbox]){
+            $row=intdiv($i,2);$col=$i%2;
+            $t['cells'][]=['r'=>$row,'c'=>$col,'rs'=>1,'cs'=>1,'bbox'=>[$col*40,$row*20,($col+1)*40,($row+1)*20],
+                'words'=>[['source_word_index'=>$i,'text'=>$text,'bbox'=>$bbox,'block'=>$row,'line'=>0,'word'=>$col,'fully_contained'=>true]]];
+        }
+        $r=NativeGridCandidateContract::reviewShiftedRoleSlots($t,112,1);
+        self::assertCount(2,$r['candidates']);
+        self::assertSame(['TARGET','REALISASI'],array_column($r['candidates'],'role_literal'));
+        self::assertSame(['27','42'],array_column($r['candidates'],'literal'));
+        self::assertSame('NOT_ESTABLISHED',$r['header_binding']);
+        self::assertSame(0,$r['numeric_admission']);
+        foreach(['same_role','unknown_header','non_numeric','not_shifted'] as $case){
+            $bad=$t;
+            if($case==='same_role')$bad['cells'][1]['words'][0]['text']='Target';
+            if($case==='unknown_header')$bad['cells'][1]['words'][0]['text']='Keterangan';
+            if($case==='non_numeric')$bad['cells'][2]['words'][0]['text']='27 kelompok';
+            if($case==='not_shifted')$bad['cells'][2]['words'][0]['bbox']=[8,22,16,28];
+            $v=NativeGridCandidateContract::reviewShiftedRoleSlots($bad,112,1);
+            self::assertCount(in_array($case,['same_role','unknown_header'],true)?0:1,$v['candidates']);
+        }
+    }
+
 }
