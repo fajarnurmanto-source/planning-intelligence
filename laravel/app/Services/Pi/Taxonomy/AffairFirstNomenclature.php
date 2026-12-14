@@ -22,6 +22,7 @@ final class AffairFirstNomenclature
             'nomenclature' => $data['nomenclature'],
             'sources' => $data['sources'],
             'official_version_inventory' => $data['official_version_inventory']??null,
+            'selected_indicator_definition_formula_evidence' => $data['selected_indicator_definition_formula_evidence']??[],
             'coverage' => [
                 'concurrent_affair_categories' => 32,
                 'local_observations' => count($data['nomenclature']),
@@ -30,6 +31,70 @@ final class AffairFirstNomenclature
             ],
             'gates' => $data['gates'],
         ];
+    }
+
+    /** Match the exact pinned source and full normalized indicator label.
+     * This is not a cross-jurisdiction definition or an indicator crosswalk. */
+    public function reviewPinnedIndicatorDefinition(string $sha,string $indicator):array
+    {
+        if(!preg_match('/\A[A-F0-9]{64}\z/D',$sha)||strlen($indicator)>2000||!preg_match('//u',$indicator))
+            throw new RuntimeException('PI_INDICATOR_DEFINITION_QUERY_HOLD');
+        $norm=static fn(string $s):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$s)??''));
+        $matches=[];
+        foreach($this->load()['selected_indicator_definition_formula_evidence']??[] as $receipt){
+            if($receipt['source_sha256']!==$sha)continue;
+            foreach($receipt['observations'] as $obs){
+                if($norm($obs['indicator']['literal'])!==$norm($indicator))continue;
+                $matches[]=['source_sha256'=>$sha,'source_url'=>$receipt['source_url'],'page'=>$receipt['page'],'jurisdiction'=>$receipt['jurisdiction'],'observation'=>$obs];
+            }
+        }
+        return ['schema'=>'PI_PINNED_INDICATOR_DEFINITION_REVIEW_V1',
+            'state'=>count($matches)===1?'UNIQUE_PINNED_DEFINITION_FORMULA_CANDIDATE':($matches?'AMBIGUOUS_PINNED_DEFINITION_CANDIDATES':'NO_PINNED_DEFINITION_FORMULA_MATCH'),
+            'matches'=>$matches,'indicator_identity'=>'NOT_ESTABLISHED','measurement_applicability'=>'NOT_ESTABLISHED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
+    private function assertIndicatorDefinitionFormulaEvidence(array $data):void
+    {
+        $items=$data['selected_indicator_definition_formula_evidence']??[];
+        $hold=static function():never{throw new RuntimeException('PI_INDICATOR_DEFINITION_FORMULA_EVIDENCE_HOLD');};
+        if(!is_array($items)||!array_is_list($items)||count($items)>32)$hold();
+        $seen=[];
+        $cell=static function(mixed $c)use($hold):array{
+            if(!is_array($c)||!is_int($c['row']??null)||$c['row']<1||$c['row']>10000
+                ||!is_int($c['column']??null)||$c['column']<1||$c['column']>200
+                ||!is_string($c['literal']??null)||trim($c['literal'])===''||strlen($c['literal'])>4000
+                ||($c['literal_sha256']??null)!==strtoupper(hash('sha256',$c['literal']))
+                ||!is_array($c['bbox']??null)||!array_is_list($c['bbox'])||count($c['bbox'])!==4)$hold();
+            $b=$c['bbox'];foreach($b as $v)if(!is_numeric($v)||!is_finite((float)$v))$hold();
+            if($b[0]>=$b[2]||$b[1]>=$b[3])$hold();
+            return $b;
+        };
+        foreach($items as $r){
+            if(!is_array($r)||($r['schema']??null)!=='PI_SELECTED_INDICATOR_DEFINITION_FORMULA_RECEIPT_V1'
+                ||!preg_match('/\A[A-F0-9]{64}\z/D',$r['source_sha256']??'')
+                ||!$this->safeSource($r['source_url']??null)||($r['jurisdiction']??null)!=='YOGYAKARTA'
+                ||!is_int($r['physical_pages']??null)||!is_int($r['page']??null)||$r['page']<1||$r['page']>$r['physical_pages']
+                ||!is_string($r['observed_on']??null)||!$this->validDate($r['observed_on'])
+                ||($r['indicator_identity']??null)!=='NOT_ESTABLISHED'||($r['numeric_admission']??null)!==0||($r['production_admission']??null)!=='DENIED'
+                ||!is_array($r['observations']??null)||!array_is_list($r['observations'])||!$r['observations']||count($r['observations'])>32)$hold();
+            foreach($r['observations'] as $o){
+                if(($o['state']??null)!=='EXACT_SELECTED_DEFINITION_FORMULA_CELL_SCOPE'
+                    ||($o['indicator_identity']??null)!=='NOT_ESTABLISHED'||($o['measurement_applicability']??null)!=='NOT_ESTABLISHED'
+                    ||!is_array($o['headers']??null)||count($o['headers'])!==3)$hold();
+                $i=$cell($o['indicator']??null);$def=$cell($o['definition']??null);$f=$cell($o['formula']??null);
+                foreach(['Indikator Kinerja','Definisi Operasional','Formula Perhitungan'] as $j=>$name){
+                    $h=$o['headers'][$j];$hb=$cell($h);
+                    $body=[$i,$def,$f][$j];
+                    if($h['literal']!==$name||$h['row']>=[$o['indicator'],$o['definition'],$o['formula']][$j]['row']
+                        ||abs($hb[0]-$body[0])>2||abs($hb[2]-$body[2])>2)$hold();
+                }
+                if(abs($i[2]-$def[0])>2||abs($def[2]-$f[0])>2||abs($i[1]-$def[1])>2
+                    ||abs($i[3]-$def[3])>2||abs($i[1]-$f[1])>2||$f[3]>$i[3]+2)$hold();
+                $k=$r['source_sha256'].'|'.$r['page'].'|'.$o['indicator']['row'].'|'.$o['indicator']['column'];
+                if(isset($seen[$k]))$hold();$seen[$k]=true;
+            }
+        }
     }
 
     /** @return array<string, mixed> */
@@ -913,6 +978,7 @@ final class AffairFirstNomenclature
         }
         $this->assertOfficialVersionInventory($data);
         $this->assertOfficialHierarchyEvidence($data);
+        $this->assertIndicatorDefinitionFormulaEvidence($data);
         $groups = array_count_values(array_column($data['affairs'], 'group'));
         if (($groups['BASIC'] ?? 0) !== 6 || ($groups['NON_BASIC'] ?? 0) !== 18
             || ($groups['OPTIONAL'] ?? 0) !== 8) {
