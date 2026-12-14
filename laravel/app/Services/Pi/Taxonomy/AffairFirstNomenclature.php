@@ -386,7 +386,35 @@ final class AffairFirstNomenclature
             $e['periods']=array_values(array_filter($e['periods'],static fn($p)=>in_array($p['year'],$years,true)));
             if($e['periods'])$row[$key]=$e;
         }
+        $legal=$row['legal_annex_literal_evidence']??null;unset($row['legal_annex_literal_evidence']);
+        // The matching literal is only a candidate, not a legal target/year binding.
+        if($legal!==null&&$legal['observed_on']<=$asOf&&in_array($legal['candidate_year'],$years,true))
+            $row['legal_annex_literal_evidence']=$legal;
         return $row;
+    }
+
+    private function assertLegalAnnexLiteralEvidence(array $row):void
+    {
+        if(!array_key_exists('legal_annex_literal_evidence',$row))return;
+        $e=$row['legal_annex_literal_evidence'];
+        if(!is_array($e)||$row['artifact_type']!=='RENJA'||($e['schema']??null)!=='PI_LEGAL_ANNEX_LITERAL_CANDIDATE_V1'
+            ||($e['state']??null)!=='DUAL_PARSER_SELECTED_LITERAL_MATCH'
+            ||!is_string($e['observed_on']??null)||!$this->validDate($e['observed_on'])||$e['observed_on']<$row['observed_on']
+            ||($e['original_sha256']??null)!==($row['selected_region_evidence']['source_sha256']??null)
+            ||!is_string($e['source_sha256']??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$e['source_sha256'])
+            ||$e['source_sha256']===$e['original_sha256']||!$this->safeSource($e['source_url']??null)
+            ||!is_int($e['page']??null)||$e['page']<1||$e['page']>10000
+            ||!is_int($e['row']??null)||$e['row']<1||!is_int($e['column']??null)||$e['column']<1
+            ||!is_int($e['candidate_year']??null)||!is_string($e['literal']??null)
+            ||($e['indicator']??null)!==$row['indicator_text']
+            ||!is_string($e['literal_sha256']??null)||$e['literal_sha256']!==strtoupper(hash('sha256',$e['literal']))
+            ||!is_string($e['qualification_receipt']??null)||!preg_match('~\Aqualification/[a-z0-9-]+/[a-z0-9-]+\.json\z~D',$e['qualification_receipt'])
+            ||($e['code_year_binding']??null)!=='NOT_ESTABLISHED'||($e['legal_adoption']??null)!=='NOT_ASSESSED'
+            ||($e['numeric_admission']??null)!==0||($e['production_admission']??null)!=='DENIED')
+            throw new RuntimeException('PLANNING_LEGAL_ANNEX_LITERAL_HOLD');
+        $periods=array_column($row['periods'],null,'year');
+        if(!isset($periods[$e['candidate_year']])||$e['literal']!==$periods[$e['candidate_year']]['target_literal'].' '.$row['unit'])
+            throw new RuntimeException('PLANNING_LEGAL_ANNEX_LITERAL_HOLD');
     }
 
     private function assertSelectedLiteralEvidence(array $row):void
@@ -798,6 +826,7 @@ final class AffairFirstNomenclature
             }
             $this->assertSelectedLiteralEvidence($row);
             $this->assertSelectedRegionEvidence($row);
+            $this->assertLegalAnnexLiteralEvidence($row);
         }
         foreach ($data['sectoral_triggers'] as $trigger) {
             if (! isset($ids[$trigger['affair_id'] ?? ''])) {
