@@ -207,7 +207,7 @@ def m03_m04_scope(repo, head, security_expected):
     for name in sorted(set(paths)|security):
         require(valid_relative(name) or name in SUCCESSOR_ADAPTERS,"M03_M04_PATH_HOLD")
         old_tree=git(repo,"ls-tree",base,"--",name).decode().strip()
-        old=old_tree.split("\\t")[0].split()[-1] if old_tree else None
+        old=old_tree.split("\t")[0].split()[-1] if old_tree else None
         target=git(repo,"rev-parse",source+":"+name).decode().strip()
         require(git(repo,"rev-parse",head+":"+name).decode().strip()==target,"M03_M04_TARGET_DRIFT_HOLD")
         b=git(repo,"cat-file","blob",target)
