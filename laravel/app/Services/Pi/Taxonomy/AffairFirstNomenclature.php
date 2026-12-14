@@ -480,7 +480,7 @@ final class AffairFirstNomenclature
         $matches=[];$cutoff=null;
         foreach($rows as $row){
             $e=$row['selected_literal_evidence']??null;
-            $date=max($row['observed_on'],$e['observed_on']??$row['observed_on'],$row['selected_region_evidence']['observed_on']??$row['observed_on'],$row['legal_annex_literal_evidence']['observed_on']??$row['observed_on']);
+            $date=max($row['observed_on'],$e['observed_on']??$row['observed_on'],$row['selected_region_evidence']['observed_on']??$row['observed_on'],$row['legal_annex_literal_evidence']['observed_on']??$row['observed_on'],$row['stated_artifact_relation_evidence']['observed_on']??$row['observed_on']);
             if($cutoff===null||$date>$cutoff)$cutoff=$date;
             if($e===null||$e['source_sha256']!==$sha||$e['page']!==$page||$row['code']!==$code
                 ||$normalize($row['indicator_text'])!==$normalize($indicator)||$row['unit']!==$unit)continue;
@@ -513,7 +513,40 @@ final class AffairFirstNomenclature
         // The matching literal is only a candidate, not a legal target/year binding.
         if($legal!==null&&$legal['observed_on']<=$asOf&&in_array($legal['candidate_year'],$years,true))
             $row['legal_annex_literal_evidence']=$legal;
+        $relation=$row['stated_artifact_relation_evidence']??null;unset($row['stated_artifact_relation_evidence']);
+        if($relation!==null&&$relation['observed_on']<=$asOf)$row['stated_artifact_relation_evidence']=$relation;
         return $row;
+    }
+
+    private function assertStatedArtifactRelationEvidence(array $row):void
+    {
+        if(!array_key_exists('stated_artifact_relation_evidence',$row))return;
+        $e=$row['stated_artifact_relation_evidence'];
+        $hold=static function():never{throw new RuntimeException('PI_STATED_ARTIFACT_RELATION_EVIDENCE_HOLD');};
+        if(!is_array($e)||$row['artifact_type']!=='RENJA'||($e['schema']??null)!=='PI_STATED_PLANNING_ARTIFACT_RELATION_RECEIPT_V1'
+            ||($e['source']??null)!==$row['source_url']||($e['source_sha256']??null)!==($row['selected_region_evidence']['source_sha256']??null)
+            ||($e['source_sha256_expected']??null)!==$e['source_sha256']
+            ||!is_string($e['observed_on']??null)||!$this->validDate($e['observed_on'])||$e['observed_on']<$row['observed_on']
+            ||($e['state']??null)!=='PINNED_RELATION_AND_VERSION_REVIEW'
+            ||($e['stated_artifact_relation']??null)!=='RENSTRA_AND_RKPD_REFERENCES_OBSERVED'
+            ||($e['version_warning']??null)!=='UNFILLED_DOCUMENT_FIELDS_OBSERVED'
+            ||($e['target_year_warning']??null)!=='PRIOR_YEAR_REFERENCE_OBSERVED'
+            ||($e['referenced_artifact_bytes_identity']??null)!=='NOT_ESTABLISHED'
+            ||($e['artifact_identity']??null)!=='NOT_ESTABLISHED'||($e['legal_adoption']??null)!=='NOT_ASSESSED'
+            ||($e['numeric_admission']??null)!==0||($e['production_admission']??null)!=='DENIED'
+            ||!is_array($e['references']??null)||!array_is_list($e['references'])||count($e['references'])!==4)$hold();
+        $pages=['UNFILLED_PREFACE_DATE'=>3,'RENSTRA_REFERENCE'=>81,'RKPD_REFERENCE'=>81,'YEAR_REFERENCE_REVIEW'=>81];
+        $seen=[];$pageHashes=[];
+        foreach($e['references'] as $ref){
+            $k=$ref['kind']??null;
+            if(!is_string($k)||!isset($pages[$k])||isset($seen[$k])||($ref['page']??null)!==$pages[$k]
+                ||($ref['state']??null)!=='DUAL_PARSER_LITERAL_OBSERVED')$hold();
+            foreach(['literal_sha256','native_text_sha256','independent_text_sha256'] as $h)
+                if(!is_string($ref[$h]??null)||!preg_match('/\A[A-F0-9]{64}\z/D',$ref[$h]))$hold();
+            $pair=[$ref['native_text_sha256'],$ref['independent_text_sha256']];
+            if(isset($pageHashes[$ref['page']])&&$pageHashes[$ref['page']]!==$pair)$hold();
+            $pageHashes[$ref['page']]=$pair;$seen[$k]=true;
+        }
     }
 
     private function assertLegalAnnexLiteralEvidence(array $row):void
@@ -1055,6 +1088,7 @@ final class AffairFirstNomenclature
             $this->assertSelectedLiteralEvidence($row);
             $this->assertSelectedRegionEvidence($row);
             $this->assertLegalAnnexLiteralEvidence($row);
+            $this->assertStatedArtifactRelationEvidence($row);
         }
         foreach ($data['sectoral_triggers'] as $trigger) {
             if (! isset($ids[$trigger['affair_id'] ?? ''])) {
