@@ -88,13 +88,13 @@ final class UnifiedWorkspaceEvidence
             $pins=[$comparison['source']['source_sha256'],$comparison['comparison']['source_sha256']];
             foreach($timeline['periods'] as &$period){
                 $period['observations']=array_values(array_filter($period['observations'],static fn($o)=>
-                    in_array($o['selected_literal_evidence']['source_sha256']??null,$pins,true)));
+                    in_array($o['selected_literal_evidence']['source_sha256']??$o['selected_region_evidence']['source_sha256']??null,$pins,true)));
                 $period['state']=$period['observations']?'OBSERVED_LITERAL_REVIEW_REQUIRED':'NO_SCOPED_OBSERVATION';
             }
             unset($period);
             $timeline['same_year_artifact_review']['comparisons']=array_values(array_filter(
                 $timeline['same_year_artifact_review']['comparisons'],static function($p)use($pins){
-                    foreach($p['observations'] as $o)if(!in_array($o['selected_literal_evidence']['source_sha256']??null,$pins,true))return false;
+                    foreach($p['observations'] as $o)if(!in_array($o['selected_literal_evidence']['source_sha256']??$o['selected_region_evidence']['source_sha256']??null,$pins,true))return false;
                     return true;
                 }));
             $timeline['same_year_artifact_review']['status']=$timeline['same_year_artifact_review']['comparisons']
