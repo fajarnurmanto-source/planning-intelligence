@@ -99,6 +99,63 @@ final class AffairFirstNomenclature
         ];
     }
 
+    /** Official selected rows are a documentary hierarchy candidate, not an
+     * effective-year resolution. Never infer national coverage or substitute
+     * a historical instrument for the target year's nomenclature. */
+    private function officialHierarchyReview(array $data,string $code):array
+    {
+        $out=['state'=>'NO_SELECTED_OFFICIAL_HIERARCHY_MATCH','observations'=>[],
+            'effective_version_selected'=>false,'hierarchy_membership'=>'NOT_VERIFIED',
+            'national_master_verified'=>false,'legal_applicability'=>'NOT_ASSESSED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        $e=$data['selected_official_hierarchy_evidence']??null;
+        if($e===null)return $out;
+        $matches=array_values(array_filter($e['observations'],static fn($r)=>$r['code']===$code||str_starts_with($code,$r['code'].'.')));
+        if(!$matches)return $out;
+        return array_replace($out,['state'=>'EXACT_SELECTED_OFFICIAL_HIERARCHY_LITERAL_REVIEW_REQUIRED',
+            'source_url'=>$e['source_url'],'source_sha256'=>$e['source_sha256'],'instrument_id'=>$e['instrument_id'],
+            'observed_on'=>$e['observed_on'],'qualification_receipt'=>$e['qualification_receipt'],'observations'=>$matches]);
+    }
+
+    private function assertOfficialHierarchyEvidence(array $data):void
+    {
+        if(!array_key_exists('selected_official_hierarchy_evidence',$data))return;
+        $e=$data['selected_official_hierarchy_evidence'];
+        $hold=static function():void{throw new RuntimeException('OFFICIAL_HIERARCHY_LITERAL_HOLD');};
+        if(!is_array($e)||($e['schema']??null)!=='PI_SELECTED_OFFICIAL_HIERARCHY_EVIDENCE_V1'
+            ||!is_string($e['observed_on']??null)||!$this->validDate($e['observed_on'])
+            ||!is_string($e['qualification_receipt']??null)||!preg_match('~\Aqualification/[a-z0-9-]+/[a-z0-9-]+\.json\z~D',$e['qualification_receipt'])
+            ||($e['national_master_verified']??null)!==false||($e['hierarchy_membership']??null)!=='NOT_VERIFIED'
+            ||($e['legal_applicability']??null)!=='NOT_ASSESSED'||($e['numeric_admission']??null)!==0||($e['production_admission']??null)!=='DENIED'
+            ||!is_array($e['observations']??null)||!array_is_list($e['observations'])||count($e['observations'])!==3)$hold();
+        $instruments=array_values(array_filter($data['official_version_inventory']['instruments']??[],static fn($v)=>$v['id']===($e['instrument_id']??null)));
+        $pin=$instruments[0]['source_pdf_pin']??null;
+        if(count($instruments)!==1||!is_array($pin)||($e['source_url']??null)!==$pin['url']||($e['source_sha256']??null)!==$pin['sha256'])$hold();
+        $previous=null;$page=null;$lastRow=null;
+        foreach($e['observations'] as $i=>$r){
+            if(!is_array($r)||($r['kind']??null)!==['PROGRAM','ACTIVITY','SUBACTIVITY'][$i]
+                ||($r['state']??null)!=='EXACT_DUAL_PARSER_SELECTED_ROW'||!is_int($r['page']??null)||$r['page']<1||$r['page']>$pin['physical_pages']
+                ||!is_int($r['row']??null)||$r['row']<1||!is_string($r['code']??null)
+                ||!is_array($r['cells']??null)||!array_is_list($r['cells'])||count($r['cells'])!==$i+4)$hold();
+            if($previous!==null&&(!str_starts_with($r['code'],$previous.'.')||$r['page']!==$page||$r['row']!==$lastRow+1))$hold();
+            $parts=[];$lastCol=0;
+            foreach($r['cells'] as $j=>$c){
+                if(!is_int($c['column']??null)||$c['column']<=$lastCol||!is_string($c['literal']??null)||trim($c['literal'])===''
+                    ||($c['literal_sha256']??null)!==strtoupper(hash('sha256',$c['literal']))
+                    ||!is_array($c['bbox']??null)||count($c['bbox'])!==4)$hold();
+                foreach($c['bbox'] as $v)if(!is_int($v)&&!is_float($v))$hold();
+                if($c['bbox'][0]>=$c['bbox'][2]||$c['bbox'][1]>=$c['bbox'][3])$hold();
+                if($j<count($r['cells'])-1){
+                    if(!preg_match('/\A\d+(?:\.\d+)*\z/D',$c['literal']))$hold();
+                    $parts[]=$c['literal'];
+                }
+                $lastCol=$c['column'];
+            }
+            if(implode('.',$parts)!==$r['code'])$hold();
+            $previous=$r['code'];$page=$r['page'];$lastRow=$r['row'];
+        }
+    }
+
     /** Compare a planning target year to the existing local reference
      * registry. This is not the document issue year, a PIT reconstruction,
      * or a legal determination of an effective nomenclature version. */
@@ -135,6 +192,7 @@ final class AffairFirstNomenclature
                 'native_heading_candidate_count'=>count(array_filter($versions,static fn($v)=>($v['source_acquisition']['state']??null)==='PDF_BYTES_OBSERVED_COVER_MATCH')),
                 'effective_version_selected'=>false,
                 'temporal_clause_review'=>$this->temporalClauseHints($versions,$year)],
+            'selected_official_hierarchy_review'=>$this->officialHierarchyReview($data,$code),
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
             'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
@@ -751,6 +809,7 @@ final class AffairFirstNomenclature
             throw new RuntimeException('AFFAIRS_SCHEMA_INVALID');
         }
         $this->assertOfficialVersionInventory($data);
+        $this->assertOfficialHierarchyEvidence($data);
         $groups = array_count_values(array_column($data['affairs'], 'group'));
         if (($groups['BASIC'] ?? 0) !== 6 || ($groups['NON_BASIC'] ?? 0) !== 18
             || ($groups['OPTIONAL'] ?? 0) !== 8) {
