@@ -505,6 +505,40 @@ final class AffairFirstNomenclature
                 else $hold();
             }
             if($pass!==4||$held!==5)$hold();
+            if(isset($e['axis_supplement'])){
+                $axis=$e['axis_supplement'];
+                if(!is_array($axis)||($axis['schema']??null)!=='PI_LEGAL_TARGET_AXIS_SUPPLEMENT_RECEIPT_V1'
+                    ||($axis['source_sha256']??null)!==$e['source_sha256']||($axis['source_url']??null)!==$e['source_url']
+                    ||($axis['header_binding']??null)!=='NOT_ESTABLISHED'||($axis['semantic_identity']??null)!=='NOT_ESTABLISHED'
+                    ||($axis['numeric_admission']??null)!==0||($axis['production_admission']??null)!=='DENIED'
+                    ||!is_array($axis['selected_pages']??null)||count($axis['selected_pages'])!==9)$hold();
+                $axisMatches=0;
+                foreach($axis['selected_pages'] as $i=>$p){
+                    $prior=$g['pages'][$i];
+                    if(($p['page']??null)!==$prior['page']||($p['state']??null)!==$prior['state'])$hold();
+                    if($p['state']==='EXACT_SELECTED_COLUMN_CELLS'){
+                        if(($p['columns']??null)!==$prior['columns']||($p['exact_cells']??null)!==$prior['exact_cells'])$hold();
+                        continue;
+                    }
+                    $v=$p['independent_axis_review']??null;
+                    if(!is_array($v)||($v['state']??null)!=='DUAL_PARSER_SELECTED_AXIS_STROKE_CANDIDATE'
+                        ||($v['header_binding']??null)!=='NOT_ESTABLISHED'
+                        ||!is_numeric($v['common_vertical_extent']??null)||$v['common_vertical_extent']<100
+                        ||!is_array($v['x_positions']??null)||count($v['x_positions'])!==2
+                        ||!is_array($v['common_y_intervals']??null)||!$v['common_y_intervals'])$hold();
+                    $xs=$v['x_positions'];$box=$g['target_literal']['bbox'];
+                    if(abs($xs[0]-$box[0])>1||abs($xs[1]-$box[2])>1)$hold();
+                    $sum=0;$end=null;
+                    foreach($v['common_y_intervals'] as $interval){
+                        if(!is_array($interval)||count($interval)!==2||!is_numeric($interval[0])||!is_numeric($interval[1])
+                            ||$interval[1]<=$interval[0]||($end!==null&&$interval[0]<$end))$hold();
+                        $sum+=$interval[1]-$interval[0];$end=$interval[1];
+                    }
+                    if(abs($sum-$v['common_vertical_extent'])>0.01)$hold();
+                    $axisMatches++;
+                }
+                if($axisMatches!==5)$hold();
+            }
         }
     }
 
