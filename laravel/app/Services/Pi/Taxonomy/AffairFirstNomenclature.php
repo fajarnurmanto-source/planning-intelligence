@@ -262,6 +262,7 @@ final class AffairFirstNomenclature
             'official_implementation_context'=>$this->implementationContextReview($data,$year),
             'regulatory_transition_context'=>$this->transitionContextReview($data,$year),
             'selected_861_annex_row_review'=>$this->selected861AnnexRowReview($data,$code),
+            'selected_861_ministry_provenance'=>$this->ministry861ByteReview($data),
             'selected_official_hierarchy_review'=>$this->officialHierarchyReview($data,$code),
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
             'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -287,6 +288,7 @@ final class AffairFirstNomenclature
             'official_implementation_context'=>$r['official_implementation_context'],
             'regulatory_transition_context'=>$r['regulatory_transition_context'],
             'selected_861_annex_row_review'=>$r['selected_861_annex_row_review'],
+            'selected_861_ministry_provenance'=>$r['selected_861_ministry_provenance'],
             'temporal_clause_review'=>$r['official_version_discovery']['temporal_clause_review'],
             'registry_shared_not_independent'=>true,
             'effective_version_selected'=>false,'hierarchy_membership'=>'NOT_VERIFIED',
@@ -1144,6 +1146,42 @@ final class AffairFirstNomenclature
         }
     }
 
+    private function assert861MinistryByteProvenance(array $data):void
+    {
+        if(!array_key_exists('selected_861_ministry_byte_provenance',$data))return;
+        $r=$data['selected_861_ministry_byte_provenance'];
+        $pin='B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD';
+        $hold=static function():never{throw new RuntimeException('PI_861_MINISTRY_PROVENANCE_HOLD');};
+        if(!is_array($r)||($r['schema']??null)!=='PI_861_MINISTRY_BYTE_PROVENANCE_V1'
+            ||($r['instrument_id']??null)!=='KMD-861-2026'
+            ||($r['source_url']??null)!=='https://sipd-ri.kemendagri.go.id/assets/media/manual/Kepmendagri%20No%20900.1-861%20Tahun%202026%20tentang%20Perubahan%20Keempat%20Kepmendagri%20050-5889%20Tahun%202021.pdf'
+            ||($r['metadata_url']??null)!=='https://bappelitbangda.bulukumbakab.go.id/lampiran-peraturan'
+            ||($r['source_sha256']??null)!==$pin||($r['compared_public_copy_sha256']??null)!==$pin
+            ||($r['exact_public_copy_byte_match']??null)!==true
+            ||($r['physical_pages']??null)!==2684||($r['bytes']??null)!==10375591||($r['http']??null)!=='200'
+            ||($r['cover_identity']??null)!=='OCR_HEADING_CANDIDATE'||($r['cover_page']??null)!==1
+            ||($r['observed_on']??null)!=='2026-12-15'||($r['workflow_run']??null)!==49447806776
+            ||($r['workflow_job']??null)!==152213402378
+            ||($r['signature_authentication']??null)!=='NOT_PERFORMED'||($r['legal_applicability']??null)!=='NOT_ASSESSED'
+            ||($r['numeric_admission']??null)!==0||($r['production_admission']??null)!=='DENIED'
+            ||($data['selected_861_annex_row_evidence']['source_sha256']??null)!==$pin
+            ||($r['cover_evidence']??null)!==[
+                'page'=>1,'raster_sha256'=>'9E3666D9D17636AB503DEBCB5445C6D427AD1838989C7C048DF9A6E958BFAEAE',
+                'ocr_text_sha256'=>'3521C6D8C1E97F99E587B717B08FFA57EEB88E21A27F763A0121FC0AEB7E9B37',
+                'heading_match'=>true,'basis'=>'TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED'])$hold();
+    }
+
+    private function ministry861ByteReview(array $data):array
+    {
+        $r=$data['selected_861_ministry_byte_provenance']??null;
+        return ['schema'=>'PI_861_MINISTRY_BYTE_REVIEW_V1',
+            'state'=>$r?'MINISTRY_DOMAIN_EXACT_BYTE_MATCH_OCR_HEADING_REVIEW_REQUIRED':'NO_MINISTRY_BYTE_RECEIPT',
+            'receipt'=>$r,'same_original_not_independent'=>true,
+            'signature_authentication'=>'NOT_PERFORMED','effective_version_selected'=>false,
+            'legal_applicability'=>'NOT_ASSESSED','deactivation_status'=>'NOT_VERIFIED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     private function selected861AnnexRowReview(array $data,string $code):array
     {
         $r=$data['selected_861_annex_row_evidence']??null;
@@ -1325,6 +1363,7 @@ final class AffairFirstNomenclature
         $this->assertOfficialImplementationContext($data);
         $this->assertRegulatoryTransitionContext($data);
         $this->assertSelected861AnnexRow($data);
+        $this->assert861MinistryByteProvenance($data);
         $this->assertOfficialHierarchyEvidence($data);
         $this->assertIndicatorDefinitionFormulaEvidence($data);
         $groups = array_count_values(array_column($data['affairs'], 'group'));
