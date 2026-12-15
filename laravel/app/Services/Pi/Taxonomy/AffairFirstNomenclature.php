@@ -259,6 +259,7 @@ final class AffairFirstNomenclature
                 'effective_version_selected'=>false,
                 'version_lineage_review'=>$this->versionLineageReview($versions,$year),
                 'temporal_clause_review'=>$this->temporalClauseHints($versions,$year)],
+            'official_implementation_context'=>$this->implementationContextReview($data,$year),
             'selected_official_hierarchy_review'=>$this->officialHierarchyReview($data,$code),
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
             'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -281,6 +282,7 @@ final class AffairFirstNomenclature
             'official_source_sha256'=>$official['source_sha256']??null,
             'official_instrument_id'=>$official['instrument_id']??null,
             'version_lineage_review'=>$r['official_version_discovery']['version_lineage_review'],
+            'official_implementation_context'=>$r['official_implementation_context'],
             'temporal_clause_review'=>$r['official_version_discovery']['temporal_clause_review'],
             'registry_shared_not_independent'=>true,
             'effective_version_selected'=>false,'hierarchy_membership'=>'NOT_VERIFIED',
@@ -1029,6 +1031,54 @@ final class AffairFirstNomenclature
     }
 
     /** Inventory lineage is not a determination of effective law. */
+    private function assertOfficialImplementationContext(array $data):void
+    {
+        if(!array_key_exists('official_implementation_context',$data))return;
+        $c=$data['official_implementation_context'];
+        $hold=static function():never{throw new RuntimeException('PI_OFFICIAL_IMPLEMENTATION_CONTEXT_HOLD');};
+        if(!is_array($c)||($c['schema']??null)!=='PI_OFFICIAL_IMPLEMENTATION_CONTEXT_V1'
+            ||!is_string($c['observed_on']??null)||!$this->validDate($c['observed_on'])
+            ||($c['state']??null)!=='SECONDARY_OFFICIAL_CONTEXT_REVIEW_REQUIRED'
+            ||($c['primary_text_verified']??null)!==false||($c['effective_version_selected']??null)!==false
+            ||($c['legal_applicability']??null)!=='NOT_ASSESSED'||($c['numeric_admission']??null)!==0
+            ||($c['production_admission']??null)!=='DENIED'||!is_array($c['items']??null)
+            ||!array_is_list($c['items'])||count($c['items'])!==3)$hold();
+        $spec=[
+            'REPORTED_EFFECTIVE_DATE'=>['https://simfoni.kaltimprov.go.id/berita-dan-informasi/perhitungan-mandatory-spending-belanja-pegawai-daerah','REGIONAL_FINANCE_EXPLANATION'],
+            'REPORTED_PLANNING_IMPLEMENTATION_YEAR'=>['https://bapperida.purworejokab.go.id/sosialisasi-kepmendagri-no-9001861-tahun-2026-','SOCIALIZATION_PLANNING_AND_BUDGETING'],
+            'OFFICIAL_DOWNLOAD_REFERRAL'=>['https://bpkad.denpasarkota.go.id/page/portal-penyusunan-rka','PUBLIC_LINK_ONLY_BYTES_NOT_ACQUIRED']
+        ];
+        $seen=[];
+        foreach($c['items'] as $item){
+            $kind=$item['kind']??null;
+            if(!is_string($kind)||!isset($spec[$kind])||isset($seen[$kind])
+                ||($item['instrument_id']??null)!=='KMD-861-2026'
+                ||($item['source_url']??null)!==$spec[$kind][0]||($item['scope']??null)!==$spec[$kind][1]
+                ||!array_key_exists('reported_date',$item)||!array_key_exists('reported_year',$item))$hold();
+            if($kind==='REPORTED_EFFECTIVE_DATE'){
+                if($item['reported_date']!=='2026-05-07'||$item['reported_year']!==null||isset($item['download_url']))$hold();
+            }elseif($kind==='REPORTED_PLANNING_IMPLEMENTATION_YEAR'){
+                if($item['reported_date']!==null||$item['reported_year']!==2027||isset($item['download_url']))$hold();
+            }elseif($item['reported_date']!==null||$item['reported_year']!==null
+                ||($item['download_url']??null)!=='https://drive.google.com/file/d/1Sx7K3AAC245CFEpj1Kl0K34XlRVhP9Ee/view?usp=drive_link')$hold();
+            $seen[$kind]=true;
+        }
+        if(!in_array('KMD-861-2026',array_column($data['official_version_inventory']['instruments']??[],'id'),true))$hold();
+    }
+
+    private function implementationContextReview(array $data,int $year):array
+    {
+        $c=$data['official_implementation_context']??null;
+        $items=$c['items']??[];
+        foreach($items as &$item)$item['requested_year_match']=$item['reported_year']===null?null:$item['reported_year']===$year;
+        unset($item);
+        return ['schema'=>'PI_OFFICIAL_IMPLEMENTATION_CONTEXT_REVIEW_V1','target_year'=>$year,
+            'observed_on'=>$c['observed_on']??null,'items'=>$items,
+            'state'=>$items?'SECONDARY_OFFICIAL_CONTEXT_REVIEW_REQUIRED':'NO_OFFICIAL_CONTEXT_OBSERVED',
+            'primary_text_verified'=>false,'effective_version_selected'=>false,
+            'legal_applicability'=>'NOT_ASSESSED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     private function versionLineageReview(array $versions,int $year):array
     {
         $items=[];
@@ -1157,6 +1207,7 @@ final class AffairFirstNomenclature
             throw new RuntimeException('AFFAIRS_SCHEMA_INVALID');
         }
         $this->assertOfficialVersionInventory($data);
+        $this->assertOfficialImplementationContext($data);
         $this->assertOfficialHierarchyEvidence($data);
         $this->assertIndicatorDefinitionFormulaEvidence($data);
         $groups = array_count_values(array_column($data['affairs'], 'group'));
