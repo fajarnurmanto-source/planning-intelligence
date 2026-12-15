@@ -100,6 +100,45 @@ def probe(s,tmp):
                     r["ocr_cover_candidates"].append({"page":page,"raster_sha256":image_hash,"ocr_text_sha256":hashlib.sha256(q.stdout).hexdigest().upper(),
                         "heading_match":hit,"basis":"TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"})
                     r["clause_candidates"].extend(clause_candidates(raw,page,hashlib.sha256(q.stdout).hexdigest().upper(),"OCR_NOT_VISUALLY_CERTIFIED",image_hash)[:max(0,20-len(r["clause_candidates"]))])
+                    if public_copy:
+                        # Preserve limited OCR diagnostics rather than relaxing the
+                        # heading matcher or treating a body mention as identity.
+                        if page<=2:
+                            r.setdefault("public_copy_heading_diagnostics",[]).append({
+                                "page":page,"basis":"TESSERACT_IND_180_DPI_PSM3",
+                                "literal_prefix":" ".join(raw.split())[:600],
+                                "raster_sha256":image_hash,
+                                "ocr_text_sha256":hashlib.sha256(q.stdout).hexdigest().upper(),
+                                "heading_match":hit})
+                            if not hit:
+                                alt=run(["tesseract",str(png),"stdout","-l","ind","--psm","6"],45)
+                                if not alt.returncode and len(alt.stdout)<=65536:
+                                    alt_text=alt.stdout.decode("utf8",errors="replace")
+                                    if "\ufffd" not in alt_text:
+                                        alt_hit=matches(alt_text,s["number"],s["year"])
+                                        r["public_copy_heading_diagnostics"].append({
+                                            "page":page,"basis":"TESSERACT_IND_180_DPI_PSM6",
+                                            "literal_prefix":" ".join(alt_text.split())[:600],
+                                            "raster_sha256":image_hash,
+                                            "ocr_text_sha256":hashlib.sha256(alt.stdout).hexdigest().upper(),
+                                            "heading_match":alt_hit})
+                                        if alt_hit:
+                                            r["cover_identity"]="OCR_HEADING_CANDIDATE";r["cover_page"]=page
+                                            r["state"]="PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE"
+                        if page in (4,5):
+                            role_pattern=r"penonaktifan|perencanaan|penganggaran|pelaporan|penyajian laporan|ditetapkan|7\s+Mei\s+2026"
+                            lines=raw.splitlines()
+                            for i,line in enumerate(lines):
+                                if not re.search(role_pattern,line,re.I):continue
+                                literal=" ".join(" ".join(lines[max(0,i-1):i+3]).split())
+                                if not literal or len(literal)>600:continue
+                                items=r.setdefault("public_copy_transition_diagnostics",[])
+                                if len(items)>=24:break
+                                if any(x["page"]==page and x["literal"]==literal for x in items):continue
+                                items.append({"page":page,"literal":literal,"line_start":max(0,i-1)+1,
+                                    "line_end":min(i+3,len(lines)),"raster_sha256":image_hash,
+                                    "ocr_text_sha256":hashlib.sha256(q.stdout).hexdigest().upper(),
+                                    "state":"LITERAL_REVIEW_REQUIRED"})
                     if hit and r["cover_identity"]!="OCR_HEADING_CANDIDATE":
                         r["cover_identity"]="OCR_HEADING_CANDIDATE";r["cover_page"]=page;r["state"]="PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE"
                 finally:png.unlink(missing_ok=True)
