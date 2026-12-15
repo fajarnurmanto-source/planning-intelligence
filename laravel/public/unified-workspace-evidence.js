@@ -450,6 +450,30 @@ document.addEventListener('DOMContentLoaded',()=>{
                 }
                 node('p','Konteks pemerintah sekunder, bukan klausul hukum primer. Tidak menetapkan versi berlaku atau keterikatan tahun target.',detail);
                }
+               if(h.selected_861_annex_row_review){
+                const a=h.selected_861_annex_row_review;
+                if(a.schema!=='PI_SELECTED_861_ANNEX_ROW_REVIEW_V1'||a.code!==h.code||a.registry_shared_not_independent!==true||a.effective_version_selected!==false||a.primary_text_verified!==false||a.annex_code_membership!=='NOT_VERIFIED'||a.deactivation_status!=='NOT_VERIFIED'||a.legal_applicability!=='NOT_ASSESSED'||a.semantic_identity!=='NOT_ESTABLISHED'||a.numeric_admission!==0||a.production_admission!=='DENIED')throw Error('861 annex scope');
+                if(a.state==='NO_SELECTED_PUBLIC_COPY_ROW_MATCH'){
+                 if(a.receipt!==null)throw Error('861 annex absent');
+                }else{
+                 const r=a.receipt;
+                 if(a.state!=='EXACT_PUBLIC_COPY_ROW_LITERAL_PARITY_REVIEW_REQUIRED'||!r||r.schema!=='PI_861_ANNEX_ROW_REVIEW_V1'||r.state!=='EXACT_SELECTED_ROW_LITERAL_PARITY_REVIEW_REQUIRED'||r.target_code!==h.code||r.source_provenance!=='PUBLIC_COPY_NOT_AUTHENTICATED'||r.source_sha256!=='B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD'||r.page!==1675||r.primary_text_verified!==false||r.deactivation_status!=='NOT_VERIFIED'||r.legal_applicability!=='NOT_ASSESSED'||r.numeric_admission!==0||r.production_admission!=='DENIED'||!Array.isArray(r.rows)||r.rows.length!==1)throw Error('861 annex receipt');
+                 const row=r.rows[0];
+                 if(row.table!==1||row.row!==3||row.all_cells_exact!==true||!Array.isArray(row.cells)||row.cells.length!==9||row.cells.slice(0,5).map(x=>x.native_literal).join('.')!==h.code)throw Error('861 annex row');
+                 for(const [i,cell] of row.cells.entries()){
+                  if(cell.column!==i+1||cell.state!=='EXACT_LITERAL_PARITY'||typeof cell.native_literal!=='string'||cell.native_literal!==cell.poppler_literal||!/^[A-F0-9]{64}$/.test(cell.native_sha256)||cell.native_sha256!==cell.poppler_sha256||!Array.isArray(cell.bbox)||cell.bbox.length!==4||cell.bbox.some(n=>!Number.isFinite(n))||cell.bbox[0]>=cell.bbox[2]||cell.bbox[1]>=cell.bbox[3])throw Error('861 annex cell');
+                 }
+                 const annex=node('details',null,section);node('summary','Baris lampiran 861/2026 — 9/9 sel cocok',annex);
+                 node('p',h.code+' · '+row.cells[5].native_literal,annex);
+                 node('p','Kinerja: '+row.cells[6].native_literal,annex);
+                 node('p','Indikator: '+row.cells[7].native_literal,annex);
+                 node('p','Satuan: '+row.cells[8].native_literal,annex);
+                 node('p','Halaman fisik 1675 · SHA-256 '+r.source_sha256,annex);
+                 if(r.source_url!=='https://samsatwamena.id/download.php?id=19')throw Error('861 annex source');
+                 const link=node('a','Periksa salinan publik halaman 1675',annex);link.href=r.source_url+'#page=1675';link.target='_blank';link.rel='noopener';
+                 node('p','Paritas literal dua parser pada baris terpilih. Salinan belum terautentikasi; status penonaktifan, versi berlaku, dan identitas indikator belum ditetapkan.',annex);
+                }
+               }
                if(h.regulatory_transition_context){
                 const t=h.regulatory_transition_context;
                 if(t.schema!=='PI_REGULATORY_TRANSITION_CONTEXT_REVIEW_V1'||t.target_year!==h.target_year||t.source_sha256!==null||t.primary_text_verified!==false||t.annex_code_membership!=='NOT_VERIFIED'||t.effective_version_selected!==false||t.legal_applicability!=='NOT_ASSESSED'||t.numeric_admission!==0||t.production_admission!=='DENIED'||!Array.isArray(t.items)||t.state!==(t.items.length?'PUBLIC_COPY_VISUAL_REVIEW_NOT_BYTE_PINNED':'NO_TRANSITION_CONTEXT_OBSERVED'))throw Error('regulatory transition scope');
