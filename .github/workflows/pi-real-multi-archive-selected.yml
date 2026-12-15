@@ -44,6 +44,8 @@ jobs:
           curl -fsSL --retry 1 --retry-delay 2 --max-time 90 --max-filesize 20971520 'https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf' -o "$RUNNER_TEMP/renja.pdf"
           echo "836241dc4e412ac0798eca3f9471f1b54a0a7a8f7b85cd7f4acdef9b30f895dd  $RUNNER_TEMP/renstra.pdf" | sha256sum -c -
           echo "4bf584c0c53680ae2db7543ebc5b3603654951dd4c75acab82aa80aacf514901  $RUNNER_TEMP/renja.pdf" | sha256sum -c -
+          curl -fsSL --retry 1 --retry-delay 2 --max-time 90 --max-filesize 20971520 'https://jdih.jogjakota.go.id/asset/naskah/2025pw3405034.pdf' -o "$RUNNER_TEMP/rkpd.pdf"
+          echo "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90  $RUNNER_TEMP/rkpd.pdf" | sha256sum -c -
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -65,7 +67,7 @@ jobs:
           mkdir -p bootstrap/cache storage/framework/{cache,sessions,views} storage/logs
           composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
           php artisan package:discover --ansi
-          PI_REAL_MULTI_ARCHIVE_BROWSER_REPLAY=true PI_REAL_MULTI_ARCHIVE_FIXTURES="$RUNNER_TEMP" php -d memory_limit=256M vendor/bin/phpunit --filter UnifiedRealMultiArchiveTest
+          PI_REAL_THIRD_ARCHIVE=true PI_REAL_MULTI_ARCHIVE_BROWSER_REPLAY=true PI_REAL_MULTI_ARCHIVE_FIXTURES="$RUNNER_TEMP" php -d memory_limit=256M vendor/bin/phpunit --filter UnifiedRealMultiArchiveTest
       - name: Replay qualified public-document responses in isolated browser
         env:
           PI_R93_CI_ORIGIN: http://127.0.0.1:19893
