@@ -268,11 +268,11 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame([$c['source']['source_sha256'],$c['comparison']['source_sha256']],array_column($api['relationship_sources'],'source_sha256'));
                 self::assertSame([$c['source_snapshot_sha256'],$c['comparison_snapshot_sha256']],array_column($api['relationship_sources'],'snapshot_sha256'));
                 $extraKey='&timeline_additional_archives%5B%5D=';
-                $this->getJson($url.$timelineQuery.$extraKey.$left)->assertUnprocessable();
-                $this->getJson($url.$timelineQuery.$extraKey.$right)->assertUnprocessable();
+                $this->getJson($url.$timelineQuery.$extraKey.$left)->assertUnprocessable()->assertJsonValidationErrors('timeline_additional_archives');
+                $this->getJson($url.$timelineQuery.$extraKey.$right)->assertUnprocessable()->assertJsonValidationErrors('timeline_additional_archives');
                 $this->getJson($url.$timelineQuery.$extraKey.$covers['renja'].$extraKey.$covers['renja'])->assertUnprocessable();
                 $this->getJson($url.$extraKey.$covers['renja'])->assertUnprocessable();
-                $this->getJson($url.$timelineQuery.$extraKey.$covers['renstra'])->assertUnprocessable();
+                $this->getJson($url.$timelineQuery.$extraKey.$covers['renstra'])->assertUnprocessable()->assertJsonValidationErrors('timeline_additional_archives');
                 self::assertSame([2025,2026,2027,2028],array_column($api['periods'],'year'));
                 self::assertSame([0,2,1,0],array_map(static fn($p)=>count($p['observations']),$api['periods']));
                 $pins=[];
