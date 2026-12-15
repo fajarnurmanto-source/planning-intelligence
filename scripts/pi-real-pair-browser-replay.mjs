@@ -71,14 +71,21 @@ const server=createServer((req,res)=>{
  if(u.pathname==='/unified-workspace-evidence.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});return res.end(source)}
  if(u.pathname==='/api/document-evidence/pdf-jobs')return json(200,{independent_archives:[
   {archive_id:fixture.comparison_archive,document_id:'QA actual Renja',state:'MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED'},
-  {archive_id:fixture.additional_archive,document_id:'QA same-original cover',state:'MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED'}]})
+  {archive_id:fixture.additional_archive,document_id:'QA same-original cover',state:'MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED'},
+  ...(fixture.third_archive?[{archive_id:fixture.third_archive,document_id:'QA actual RKPD',state:'MANIFEST_PIN_VERIFIED_BACKING_NOT_YET_CHECKED'}]:[])]})
  if(u.pathname!=='/api/document-evidence/workspace')return json(404,{})
  if(q.get('archive')!==fixture.source_archive||q.get('workspace')!=='planning')return json(422,{})
  if(q.has('compare_archive')){
   if(q.get('compare_archive')!==fixture.comparison_archive||q.get('compare_column')!==String(fixture.column)||q.get('planning_locator')!==fixture.locator||q.get('snapshot_sha256')!==fixture.focused.snapshot_sha256)return json(422,{})
   if(q.has('timeline_years[]')){
    timelineRequests++
-   if(q.has('timeline_additional_archives[]')){additionalRequests++;return json(422,{errors:{timeline_additional_archives:['Same original']}})}
+   if(q.has('timeline_additional_archives[]')){
+    additionalRequests++;
+    const selected=q.getAll('timeline_additional_archives[]');
+    if(fixture.third_archive&&selected.length===1&&selected[0]===fixture.third_archive&&q.get('timeline_as_of')===fixture.third_timeline.as_of&&JSON.stringify(q.getAll('timeline_years[]').map(Number))===JSON.stringify(fixture.third_timeline.periods.map(p=>p.year)))
+     return json(200,{...fixture.focused,planning_timeline:fixture.third_timeline})
+    return json(422,{errors:{timeline_additional_archives:['Same original']}})
+   }
    const years=q.getAll('timeline_years[]').map(Number),date=q.get('timeline_as_of')
    const t=structuredClone(date==='2026-12-05'?fixture.past:fixture.timeline)
    if(JSON.stringify(years)!==JSON.stringify(t.periods.map(p=>p.year))||date!==t.as_of)return json(422,{})
@@ -219,8 +226,22 @@ try{
   await evalPage(form+".querySelector('select').selectedIndex=-1;"+form+".requestSubmit()")
   await until('!!('+relation+')','PAIR_REPLAY_RECOVERED')
   assert.equal(timelineRequests,4)
+  let positiveThreeSourceReplay=false
+  if(fixture.third_archive){
+   assert.equal(fixture.third_timeline.relationship_sources.length,3)
+   await evalPage(form+".querySelector('select').value="+JSON.stringify(fixture.third_archive)+";"+form+".requestSubmit()")
+   await until(timeline+".innerText.includes('3 arsip berbeda sumber lolos telaah komponen literal')",'POSITIVE_THREE_SOURCE_REPLAY')
+   const thirdText=await evalPage(timeline+'.innerText')
+   assert.match(thirdText,/QA-REAL-RKPD-2026-SELECTED/)
+   assert.match(thirdText,/45 Kelompok/)
+   assert.match(thirdText,/Kandidat literal arsip yang sedang ditelaah/)
+   assert.ok(await evalPage("Array.from("+timeline+".querySelectorAll('a')).some(a=>a.href.endsWith("+JSON.stringify('/'+fixture.third_archive+'/original#page=572')+"))"))
+   assert.equal(additionalRequests,2)
+   assert.equal(timelineRequests,5)
+   positiveThreeSourceReplay=true
+  }
   assert.equal(externalRequests,0)
-  console.log('PI_REAL_PAIR_BROWSER_REPLAY='+JSON.stringify({state:'PASS',basis:'actual authenticated API responses replayed in isolated browser, not live backend browser login',hierarchy:true,lineage:true,regulatory_transition:true,timeline:true,edges:2,tamper_rejected:true,additional_rejection_replayed:true,recovery:true}))
+  console.log('PI_REAL_PAIR_BROWSER_REPLAY='+JSON.stringify({state:'PASS',basis:'actual authenticated API responses replayed in isolated browser, not live backend browser login',hierarchy:true,lineage:true,regulatory_transition:true,timeline:true,edges:2,tamper_rejected:true,additional_rejection_replayed:true,recovery:true,positive_three_source_replay:positiveThreeSourceReplay}))
 } finally {
   try{ws?.close()}catch{}
   try{spawned?.kill('SIGTERM')}catch{}
