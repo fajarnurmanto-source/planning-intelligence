@@ -1,0 +1,102 @@
+{
+  "schema": "PI_M06_M08_FROZEN_SUCCESSOR_QUALIFICATION_V1",
+  "observed_on": "2026-12-15",
+  "source_candidate": "c7f468c797fc7546ff57a5375d95ac3a8c200b0a",
+  "state": "HOSTED_PRODUCT_QUALIFIED_OWNER_ACCEPTANCE_PENDING",
+  "regression_runs": [
+    49442890387,
+    49442890367,
+    49442890420,
+    49442890380,
+    49442890552,
+    49442890302
+  ],
+  "receipts": [
+    {
+      "run": 49442955512,
+      "job": 152196783741,
+      "marker": "PI_REAL_THIRD_ARCHIVE_QUALIFICATION=",
+      "receipt": {
+        "archive_id": "B3BEF7688407A523BA300E75025D3D124E0531902C1F3BB880176604E68E7166",
+        "source_sha256": "56397218C338B0C44915141D58E5733B653B466BC5F54C78C06372C1D5C68E90",
+        "pages": [
+          570,
+          571,
+          572,
+          573
+        ],
+        "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+        "planning_matches": 0,
+        "pair_state": "SAME_LITERAL_TARGET_REVIEW_REQUIRED",
+        "positive_three_source_admission": true,
+        "combined_http": 200,
+        "semantic_identity": "NOT_ESTABLISHED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      }
+    },
+    {
+      "run": 49442955512,
+      "job": 152196783741,
+      "marker": "PI_REAL_PAIR_BROWSER_REPLAY=",
+      "receipt": {
+        "state": "PASS",
+        "basis": "actual authenticated API responses replayed in isolated browser, not live backend browser login",
+        "hierarchy": true,
+        "lineage": true,
+        "regulatory_transition": true,
+        "timeline": true,
+        "edges": 2,
+        "tamper_rejected": true,
+        "additional_rejection_replayed": true,
+        "recovery": true,
+        "positive_three_source_replay": true
+      }
+    },
+    {
+      "run": 49443190352,
+      "job": 152197547132,
+      "marker": "PI_M06_M08_HOSTED_REHEARSAL=",
+      "receipt": {
+        "schema": "PI_M06_M08_HOSTED_REHEARSAL_V1",
+        "state": "HOSTED_SOURCE_REHEARSAL_PASS",
+        "source_candidate": "c7f468c797fc7546ff57a5375d95ac3a8c200b0a",
+        "baseline_reference": "3dd77b4703f785a1c0b836bc9cc9dc644f8788ba",
+        "source_writes": 4,
+        "rollback_writes": 4,
+        "protected_composer_unchanged": true,
+        "synthetic_protected_sentinels_unchanged": true,
+        "drift_rejected": true,
+        "owner_runtime": "NOT_ACCESSED",
+        "deployment": "NOT_AUTHORIZED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      }
+    },
+    {
+      "run": 49443190352,
+      "job": 152197547551,
+      "marker": "PI_M06_M08_HOSTED_REHEARSAL=",
+      "receipt": {
+        "schema": "PI_M06_M08_HOSTED_REHEARSAL_V1",
+        "state": "HOSTED_SOURCE_REHEARSAL_PASS",
+        "source_candidate": "c7f468c797fc7546ff57a5375d95ac3a8c200b0a",
+        "baseline_reference": "3dd77b4703f785a1c0b836bc9cc9dc644f8788ba",
+        "source_writes": 4,
+        "rollback_writes": 4,
+        "protected_composer_unchanged": true,
+        "synthetic_protected_sentinels_unchanged": true,
+        "drift_rejected": true,
+        "owner_runtime": "NOT_ACCESSED",
+        "deployment": "NOT_AUTHORIZED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      }
+    }
+  ],
+  "owner_runtime_mutation": "NONE",
+  "deployment": "NOT_AUTHORIZED",
+  "legal_applicability": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
