@@ -159,7 +159,7 @@ final class PiAffairsNomenclatureTest extends TestCase
             self::assertSame('DENIED',$review['production_admission']);
             self::assertSame($review,$subject->reviewPairHierarchy('2.11.11.2.01.0004',$year)['regulatory_transition_context']);
         }
-        $data=$subject->catalogue();
+        $data=json_decode(file_get_contents(dirname(__DIR__, 2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,512,JSON_THROW_ON_ERROR);
         $data['selected_regulatory_transition_context']['qualification']['annex_code_membership']='VERIFIED';
         $path=tempnam(sys_get_temp_dir(),'pi-transition-');
         try{
