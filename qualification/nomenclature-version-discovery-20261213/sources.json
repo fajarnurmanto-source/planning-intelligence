@@ -123,7 +123,9 @@
       "number": "900.1-861",
       "year": 2026,
       "metadata_url": "https://bappelitbangda.bulukumbakab.go.id/lampiran-peraturan",
-      "url": "https://sipd-ri.kemendagri.go.id/assets/media/manual/Kepmendagri%20No%20900.1-861%20Tahun%202026%20tentang%20Perubahan%20Keempat%20Kepmendagri%20050-5889%20Tahun%202021.pdf"
+      "url": "https://sipd-ri.kemendagri.go.id/assets/media/manual/Kepmendagri%20No%20900.1-861%20Tahun%202026%20tentang%20Perubahan%20Keempat%20Kepmendagri%20050-5889%20Tahun%202021.pdf",
+      "expected_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+      "ocr_cover_if_native_empty": true
     }
   ]
 }
