@@ -139,6 +139,42 @@ final class PiAffairsNomenclatureTest extends TestCase
         }finally{unlink($path);}
     }
 
+    public function test_public_copy_annex_row_parity_is_code_scoped_and_never_admits_legal_status(): void
+    {
+        $subject=$this->subject();
+        $review=$subject->reviewPairHierarchy('2.11.11.2.01.0004',2026)['selected_861_annex_row_review'];
+        self::assertSame('PI_SELECTED_861_ANNEX_ROW_REVIEW_V1',$review['schema']);
+        self::assertSame('EXACT_PUBLIC_COPY_ROW_LITERAL_PARITY_REVIEW_REQUIRED',$review['state']);
+        self::assertSame(1675,$review['receipt']['page']);
+        $cells=$review['receipt']['rows'][0]['cells'];
+        self::assertCount(9,$cells);
+        self::assertSame('2.11.11.2.01.0004',implode('.',array_column(array_slice($cells,0,5),'native_literal')));
+        self::assertSame('Kelompok',$cells[8]['native_literal']);
+        self::assertSame($review,$subject->reviewPairHierarchy('2.11.11.2.01.0004',2027)['selected_861_annex_row_review']);
+        self::assertSame('NOT_VERIFIED',$review['deactivation_status']);
+        self::assertFalse($review['primary_text_verified']);
+        self::assertFalse($review['effective_version_selected']);
+        self::assertSame('NOT_ASSESSED',$review['legal_applicability']);
+        self::assertSame(0,$review['numeric_admission']);
+        self::assertSame('DENIED',$review['production_admission']);
+        $absent=$subject->reviewPairHierarchy('2.11.11.2.01.0005',2026)['selected_861_annex_row_review'];
+        self::assertSame('NO_SELECTED_PUBLIC_COPY_ROW_MATCH',$absent['state']);
+        self::assertNull($absent['receipt']);
+        $seed=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,512,JSON_THROW_ON_ERROR);
+        foreach(['promote','tamper_cell','tamper_bbox'] as $mode){
+            $bad=$seed;
+            if($mode==='promote')$bad['selected_861_annex_row_evidence']['deactivation_status']='VERIFIED';
+            elseif($mode==='tamper_cell')$bad['selected_861_annex_row_evidence']['rows'][0]['cells'][8]['poppler_literal']='Orang';
+            else $bad['selected_861_annex_row_evidence']['rows'][0]['cells'][8]['bbox'][0]=1;
+            $path=tempnam(sys_get_temp_dir(),'pi-861-row-');
+            try{
+                file_put_contents($path,json_encode($bad,JSON_THROW_ON_ERROR));
+                try{(new AffairFirstNomenclature($path))->catalogue();self::fail('Invalid receipt admitted');}
+                catch(RuntimeException $e){self::assertSame('PI_SELECTED_861_ANNEX_ROW_HOLD',$e->getMessage());}
+            }finally{unlink($path);}
+        }
+    }
+
     public function test_transition_context_preserves_document_role_and_never_promotes_legal_applicability(): void
     {
         $subject=$this->subject();
