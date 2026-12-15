@@ -267,6 +267,9 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 self::assertSame([$left,$right],array_column($api['relationship_sources'],'archive_id'));
                 self::assertSame([$c['source']['source_sha256'],$c['comparison']['source_sha256']],array_column($api['relationship_sources'],'source_sha256'));
                 self::assertSame([$c['source_snapshot_sha256'],$c['comparison_snapshot_sha256']],array_column($api['relationship_sources'],'snapshot_sha256'));
+                self::assertSame('CURRENT_ARCHIVE_LITERAL_REVIEW_NOT_HISTORICAL_REGISTRY',$api['relationship_source_scope']);
+                self::assertSame(['45','27'],array_map(static fn($v)=>$v['literal_target']['raw'],$api['relationship_sources']));
+                self::assertSame([101,58],array_map(static fn($v)=>$v['literal_target']['value_reference']['page'],$api['relationship_sources']));
                 $extraKey='&timeline_additional_archives%5B%5D=';
                 $this->getJson($url.$timelineQuery.$extraKey.$left)->assertUnprocessable()->assertJsonValidationErrors('timeline_additional_archives');
                 $this->getJson($url.$timelineQuery.$extraKey.$right)->assertUnprocessable()->assertJsonValidationErrors('timeline_additional_archives');
@@ -427,6 +430,17 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                     self::assertSame('DENIED',$review['production_admission']);
                     // The RKPD is not yet in the selected-evidence registry.
                     self::assertSame(2,$review['relationship_review']['source_count']);
+                    self::assertSame('CURRENT_ARCHIVE_LITERAL_REVIEW_NOT_HISTORICAL_REGISTRY',$review['relationship_source_scope']);
+                    self::assertSame(['45','27','45'],array_map(static fn($v)=>$v['literal_target']['raw'],$review['relationship_sources']));
+                    self::assertSame([101,58,572],array_map(static fn($v)=>$v['literal_target']['value_reference']['page'],$review['relationship_sources']));
+                    self::assertSame($thirdPair['comparison']['indicator'],$review['relationship_sources'][2]['literal_target']['indicator']);
+                    if(getenv('PI_REAL_MULTI_ARCHIVE_BROWSER_REPLAY')==='true'){
+                        $file=$tmp.'/pi-real-pair-browser-replay.json';
+                        $browserFixture=json_decode(file_get_contents($file),true,512,JSON_THROW_ON_ERROR);
+                        $browserFixture['third_archive']=$thirdId;
+                        $browserFixture['third_timeline']=$review;
+                        self::assertGreaterThan(0,file_put_contents($file,json_encode($browserFixture,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),LOCK_EX));
+                    }
                 }else{
                     self::assertStringStartsWith('ABSTAIN_',$thirdPair['state']);
                     $combined->assertUnprocessable()->assertJsonValidationErrors('timeline_additional_archives');
