@@ -1,6 +1,34 @@
 {
   "schema": "PI_AFFAIR_FIRST_NOMENCLATURE_SEED_V1",
   "snapshot_date": "2026-11-19",
+  "selected_861_ministry_byte_provenance": {
+    "schema": "PI_861_MINISTRY_BYTE_PROVENANCE_V1",
+    "instrument_id": "KMD-861-2026",
+    "source_url": "https://sipd-ri.kemendagri.go.id/assets/media/manual/Kepmendagri%20No%20900.1-861%20Tahun%202026%20tentang%20Perubahan%20Keempat%20Kepmendagri%20050-5889%20Tahun%202021.pdf",
+    "metadata_url": "https://bappelitbangda.bulukumbakab.go.id/lampiran-peraturan",
+    "source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+    "compared_public_copy_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+    "exact_public_copy_byte_match": true,
+    "physical_pages": 2684,
+    "bytes": 10375591,
+    "http": "200",
+    "cover_identity": "OCR_HEADING_CANDIDATE",
+    "cover_page": 1,
+    "cover_evidence": {
+      "page": 1,
+      "raster_sha256": "9E3666D9D17636AB503DEBCB5445C6D427AD1838989C7C048DF9A6E958BFAEAE",
+      "ocr_text_sha256": "3521C6D8C1E97F99E587B717B08FFA57EEB88E21A27F763A0121FC0AEB7E9B37",
+      "heading_match": true,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    },
+    "observed_on": "2026-12-15",
+    "workflow_run": 49447806776,
+    "workflow_job": 152213402378,
+    "signature_authentication": "NOT_PERFORMED",
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
   "selected_861_annex_row_evidence": {
     "schema": "PI_861_ANNEX_ROW_REVIEW_V1",
     "instrument_id": "KMD-861-2026",
