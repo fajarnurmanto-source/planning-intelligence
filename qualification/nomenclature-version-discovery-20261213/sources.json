@@ -105,6 +105,15 @@
       "url": "https://dinsos.tarakankota.go.id/wp-content/uploads/2024/03/Kepmendagri_Nomor_900.1.15.5-1317_Tahun_2023.pdf",
       "expected_sha256": "34EE6F830FFBA6F6B3039EDC8706B5529AFA0E1429594938F54E7AFDA83B6561",
       "ocr_cover_if_native_empty": true
+    },
+    {
+      "id": "KMD-861-2026-WAMENA-PUBLIC-COPY",
+      "instrument_id": "KMD-861-2026",
+      "number": "900.1-861",
+      "year": 2026,
+      "metadata_url": "https://samsatwamena.id/?page=peraturan",
+      "url": "https://samsatwamena.id/download.php?id=19",
+      "source_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED"
     }
   ]
 }
