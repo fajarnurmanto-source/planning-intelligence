@@ -1,0 +1,336 @@
+{
+  "id": "KMD-861-2026-WAMENA-PUBLIC-COPY",
+  "instrument_id": "KMD-861-2026",
+  "url": "https://samsatwamena.id/download.php?id=19",
+  "metadata_url": "https://samsatwamena.id/?page=peraturan",
+  "state": "PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE",
+  "source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+  "cover_identity": "OCR_HEADING_CANDIDATE",
+  "effective_date": null,
+  "applicable_planning_periods": null,
+  "legal_applicability": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "clause_candidates": [
+    {
+      "page": 4,
+      "text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "literal": "keuangan daerah diberlakukan untuk penyusunan dokumen penganggaran daerah tahun anggaran 2026 dan 2027 sebagaimana terlampir, dan",
+      "line_start": 57,
+      "line_end": 59,
+      "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+      "state": "LITERAL_REVIEW_REQUIRED",
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476"
+    },
+    {
+      "page": 4,
+      "text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "literal": "penganggaran daerah tahun anggaran 2026 dan 2027 sebagaimana terlampir, dan",
+      "line_start": 58,
+      "line_end": 60,
+      "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+      "state": "LITERAL_REVIEW_REQUIRED",
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476"
+    },
+    {
+      "page": 5,
+      "text_sha256": "206C7920A843DC4D7BB9093375F6B18907202B2D76CD9C993B1CEB23F042573F",
+      "literal": "KEENAM : Keputusan Menteri Dalam Negeri ini berlaku pada tanggal",
+      "line_start": 2,
+      "line_end": 4,
+      "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+      "state": "LITERAL_REVIEW_REQUIRED",
+      "raster_sha256": "3635D4DA566E4C571A41B6A1C29DDC76B027400F76FB00B831F2F02472B7D142"
+    },
+    {
+      "page": 5,
+      "text_sha256": "206C7920A843DC4D7BB9093375F6B18907202B2D76CD9C993B1CEB23F042573F",
+      "literal": "KEENAM : Keputusan Menteri Dalam Negeri ini berlaku pada tanggal ditetapkan.",
+      "line_start": 3,
+      "line_end": 5,
+      "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+      "state": "LITERAL_REVIEW_REQUIRED",
+      "raster_sha256": "3635D4DA566E4C571A41B6A1C29DDC76B027400F76FB00B831F2F02472B7D142"
+    }
+  ],
+  "source_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED",
+  "primary_text_verified": false,
+  "annex_code_membership": "NOT_VERIFIED",
+  "curl_exit": 0,
+  "http": "200",
+  "bytes": 10375591,
+  "physical_pages": 2684,
+  "observed_pages": [
+    {
+      "page": 1,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 2,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 3,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 4,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 5,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 6,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 7,
+      "text_sha256": "56BE2594E92ED205765F91A7393F08591F54CC184162D291D055E48962F50DC7",
+      "nonempty": true
+    },
+    {
+      "page": 8,
+      "text_sha256": "C3B8BAC9EE8519F6246660B5FF02AB6AEAC7AE9EA69F9685B76AE8C87D511B7F",
+      "nonempty": true
+    }
+  ],
+  "ocr_cover_candidates": [
+    {
+      "page": 1,
+      "raster_sha256": "9E3666D9D17636AB503DEBCB5445C6D427AD1838989C7C048DF9A6E958BFAEAE",
+      "ocr_text_sha256": "3521C6D8C1E97F99E587B717B08FFA57EEB88E21A27F763A0121FC0AEB7E9B37",
+      "heading_match": true,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    },
+    {
+      "page": 2,
+      "raster_sha256": "1078129EE15939714C186ABCEB3CE59BE8028F9A8A82098A7A24A7BE4E99EB58",
+      "ocr_text_sha256": "8883B217B8330AC8FA06D86C517A9C691FDE1EEAE1C197137BC1BB793D19A388",
+      "heading_match": false,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    },
+    {
+      "page": 3,
+      "raster_sha256": "45EE12A166F77995E574D3D8D4663E43C7AB1B2956A04825EC8521F64121DE40",
+      "ocr_text_sha256": "5089B06A51F81C290A05F62C302DD7C2EF99CE04AF18C74099E132C6676FFA4C",
+      "heading_match": false,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    },
+    {
+      "page": 4,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "heading_match": false,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    },
+    {
+      "page": 5,
+      "raster_sha256": "3635D4DA566E4C571A41B6A1C29DDC76B027400F76FB00B831F2F02472B7D142",
+      "ocr_text_sha256": "206C7920A843DC4D7BB9093375F6B18907202B2D76CD9C993B1CEB23F042573F",
+      "heading_match": false,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    }
+  ],
+  "public_copy_heading_diagnostics": [
+    {
+      "page": 1,
+      "basis": "TESSERACT_IND_180_DPI_PSM3",
+      "literal_prefix": "SALINAN MENTERI DALAM NEGERI REPUBLIK INDONESIA KEPUTUSAN MENTERI DALAM NEGERI NOMOR 900.1 — 861 TAHUN 2026 TENTANG PERUBAHAN KEEMPAT ATAS KEPUTUSAN MENTERI DALAM NEGERI NOMOR 050-5889 TAHUN 2021 TENTANG HASIL VERIFIKASI, VALIDASI, DAN INVENTARISASI PEMUTAKHIRAN KLASIFIKASI, KODEFIKASI, DAN NOMENKLATUR PERENCANAAN PEMBANGUNAN DAN KEUANGAN DAERAH MENTERI DALAM NEGERI, Menimbang : a. bahwa untuk melaksanakan ketentuan Pasal 6 dan Lampiran Huruf A angka 4 Peraturan Menteri Dalam Negeri Nomor 90 Tahun 2019 tentang Klasifikasi, Kodefikasi, dan Nomenklatur Perencanaan Pembangunan dan Keuangan Daerah",
+      "raster_sha256": "9E3666D9D17636AB503DEBCB5445C6D427AD1838989C7C048DF9A6E958BFAEAE",
+      "ocr_text_sha256": "3521C6D8C1E97F99E587B717B08FFA57EEB88E21A27F763A0121FC0AEB7E9B37",
+      "heading_match": true
+    },
+    {
+      "page": 2,
+      "basis": "TESSERACT_IND_180_DPI_PSM3",
+      "literal_prefix": "Mengingat -2- bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a, huruf b, dan huruf c perlu menetapkan Perubahan Keempat Atas Keputusan Menteri Dalam Negeri Nomor 050-5889 Tahun 2021 Tentang Hasil Verifikasi, Validasi, dan Inventarisasi Pemutakhiran Klasifikasi, Kodefikasi, dan Nomenklatur Perencanaan Pembangunan dan Keuangan Daerah, Undang-Undang Nomor 39 Tahun 2008 tentang Kementerian Negara (Lembaran Negara Republik Indonesia Tahun 2008 Nomor 166, Tambahan Lembaran Negara Republik Indonesia Nomor 4916), sebagaimana telah diubah dengan Undang- Undang Nomor 61 Tahun 2024 tenta",
+      "raster_sha256": "1078129EE15939714C186ABCEB3CE59BE8028F9A8A82098A7A24A7BE4E99EB58",
+      "ocr_text_sha256": "8883B217B8330AC8FA06D86C517A9C691FDE1EEAE1C197137BC1BB793D19A388",
+      "heading_match": false
+    },
+    {
+      "page": 2,
+      "basis": "TESSERACT_IND_180_DPI_PSM6",
+      "literal_prefix": "-2- . d. bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a, huruf b, dan huruf c perlu menetapkan Perubahan Keempat Atas Keputusan Menteri Dalam Negeri Nomor 050-5889 Tahun 2021 Tentang Hasil Verifikasi, Validasi, dan Inventarisasi Pemutakhiran Klasifikasi, Kodefikasi, dan Nomenklatur Perencanaan Pembangunan dan Keuangan Daerah, Mengingat 1 1. Undang-Undang Nomor 39 Tahun 2008 tentang Kementerian Negara (Lembaran Negara Republik Indonesia Tahun 2008 Nomor 166, Tambahan Lembaran Negara Republik Indonesia | Nomor 4916), sebagaimana telah diubah dengan Undang- Undang Nomor 61 Tahu",
+      "raster_sha256": "1078129EE15939714C186ABCEB3CE59BE8028F9A8A82098A7A24A7BE4E99EB58",
+      "ocr_text_sha256": "689638B7D5D0D364698425A97996C5A288F066B394227B09AA294DB2E47524E9",
+      "heading_match": false
+    }
+  ],
+  "cover_page": 1,
+  "public_copy_transition_diagnostics": [
+    {
+      "page": 4,
+      "literal": "DAN INVENTARISASI PEMUTAKHIRAN KLASIFIKASI, KODEFIKASI, DAN NOMENKLATUR PERENCANAAN PEMBANGUNAN DAN KEUANGAN DAERAH.",
+      "line_start": 20,
+      "line_end": 23,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "Inventarisasi Pemutakhiran Klasifikasi, Kodefikasi, dan Nomenklatur Perencanaan Pembangunan dan Keuangan Daerah sebagaimana tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Keputusan Menteri ini.",
+      "line_start": 25,
+      "line_end": 28,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "penambahan klasifikasi, kodefikasi, dan nomenklatur keuangan daerah serta penonaktifan klasifikasi, kodefikasi, dan nomenklatur perencanaan pembangunan dan keuangan daerah.",
+      "line_start": 33,
+      "line_end": 36,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "daerah serta penonaktifan klasifikasi, kodefikasi, dan nomenklatur perencanaan pembangunan dan keuangan daerah. Pemutakhiran sebagaimana dimaksud pada Diktum KEDUA",
+      "line_start": 34,
+      "line_end": 37,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "dilakukan melalui penyesuaian klasifikasi, kodefikasi, dan nomenklatur perencanaan pembangunan dan keuangan daerah yang telah dibakukan secara terpusat di Kementerian Dalam Negeri bersama dengan Kementerian/Lembaga terkait sesuai",
+      "line_start": 38,
+      "line_end": 41,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "Khusus terkait dengan penonaktifan klasifikasi, kodefikasi, dan nomenklatur perencanaan pembangunan dan keuangan daerah",
+      "line_start": 44,
+      "line_end": 47,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "nomenklatur perencanaan pembangunan dan keuangan daerah sebagaimana dimaksud pada Diktum KEDUA, berlaku ketentuan:",
+      "line_start": 46,
+      "line_end": 49,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "a. penonaktifan klasifikasi, kodefikasi, dan nomenklatur perencanaan pembangunan diberlakukan dari penyusunan dokumen perencanaan pembangunan daerah tahun 2026",
+      "line_start": 50,
+      "line_end": 53,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "a. penonaktifan klasifikasi, kodefikasi, dan nomenklatur perencanaan pembangunan diberlakukan dari penyusunan dokumen perencanaan pembangunan daerah tahun 2026 sebagaimana terlampir,",
+      "line_start": 51,
+      "line_end": 54,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "perencanaan pembangunan diberlakukan dari penyusunan dokumen perencanaan pembangunan daerah tahun 2026 sebagaimana terlampir,",
+      "line_start": 52,
+      "line_end": 55,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "b. penonaktifan klasifikasi, kodefikasi, dan nomenklatur keuangan daerah diberlakukan untuk penyusunan dokumen penganggaran daerah tahun anggaran 2026 dan 2027",
+      "line_start": 55,
+      "line_end": 58,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "keuangan daerah diberlakukan untuk penyusunan dokumen penganggaran daerah tahun anggaran 2026 dan 2027 sebagaimana terlampir, dan",
+      "line_start": 57,
+      "line_end": 60,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "c. untuk keterbandingan laporan keuangan pemerintah daerah penonaktifan klasifikasi, kodefikasi, dan nomenklatur keuangan daerah diberlakukan untuk penyusunan laporan keuangan tahun 2027 dan 2028 sebagaimana terlampir.",
+      "line_start": 61,
+      "line_end": 64,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "nomenklatur perencanaan pembangunan dan keuangan daerah dalam Sistem Informasi Pemerintahan Daerah, yang selanjutnya diakomodir dalam perubahan Lampiran Peraturan Menteri Dalam",
+      "line_start": 69,
+      "line_end": 72,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 4,
+      "literal": "Negeri Nomor 90 Tahun 2019 tentang Klasifikasi, Kodefikasi, dan Nomenklatur Perencanaan Pembangunan dan Keuangan Daerah.",
+      "line_start": 73,
+      "line_end": 74,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 5,
+      "literal": "ditetapkan. Ditetapkan di Jakarta",
+      "line_start": 4,
+      "line_end": 7,
+      "raster_sha256": "3635D4DA566E4C571A41B6A1C29DDC76B027400F76FB00B831F2F02472B7D142",
+      "ocr_text_sha256": "206C7920A843DC4D7BB9093375F6B18907202B2D76CD9C993B1CEB23F042573F",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 5,
+      "literal": "Ditetapkan di Jakarta pada tanggal 7 Mei 2026 MENTERI DALAM NEGERI,",
+      "line_start": 6,
+      "line_end": 9,
+      "raster_sha256": "3635D4DA566E4C571A41B6A1C29DDC76B027400F76FB00B831F2F02472B7D142",
+      "ocr_text_sha256": "206C7920A843DC4D7BB9093375F6B18907202B2D76CD9C993B1CEB23F042573F",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    },
+    {
+      "page": 5,
+      "literal": "31. Menteri Agraria dan Tata Ruang/Kepala Badan Pertanahan Nasional, 32. Menteri Perencanaan Pembangunan Nasional/Badan Perencanaan Pembangunan Nasional,",
+      "line_start": 48,
+      "line_end": 51,
+      "raster_sha256": "3635D4DA566E4C571A41B6A1C29DDC76B027400F76FB00B831F2F02472B7D142",
+      "ocr_text_sha256": "206C7920A843DC4D7BB9093375F6B18907202B2D76CD9C993B1CEB23F042573F",
+      "state": "LITERAL_REVIEW_REQUIRED"
+    }
+  ],
+  "workflow_run": 49442147496,
+  "workflow_job": 152194022919,
+  "observed_on": "2026-12-15"
+}
