@@ -15,7 +15,9 @@ def run(args,timeout):
     return subprocess.run(args,capture_output=True,timeout=timeout,check=False)
 def matches(text,number,year):
     # Restrict to a heading (not a reference appearing inside the body).
-    n=r"\s*".join(re.escape(c) for c in number)
+    # Printed en/em dash and Unicode minus are punctuation variants of the
+    # literal instrument-number separator, not fuzzy digit substitutions.
+    n=r"\s*".join(r"[-\u2010\u2011\u2012\u2013\u2014\u2212]" if c=="-" else re.escape(c) for c in number)
     return bool(re.search(r"(?:PERATURAN|KEPUTUSAN)\s+MENTERI\s+DALAM\s+NEGERI(?:\s+REPUBLIK\s+INDONESIA)?\s+NOMOR\s+"+n+r"\s+TAHUN\s+"+str(year)+r"\b",norm(text)[:1800]))
 def clause_candidates(raw,page,digest,basis,raster_sha256=None):
     # Capture bounded verbatim line windows, not inferred effective dates.
@@ -158,6 +160,10 @@ def main():
     # Small built-in negative/positive heading regression; no false match
     # on a document merely citing the target instrument in its body.
     assert matches("KEPUTUSAN MENTERI DALAM NEGERI NOMOR 900.1 - 861 TAHUN 2026","900.1-861",2026)
+    assert matches("SALINAN KEPUTUSAN MENTERI DALAM NEGERI NOMOR 900.1 — 861 TAHUN 2026","900.1-861",2026)
+    assert not matches("KEPUTUSAN MENTERI DALAM NEGERI NOMOR 900.1 — 681 TAHUN 2026","900.1-861",2026)
+    assert not matches("KEPUTUSAN MENTERI DALAM NEGERI NOMOR 900.1 / 861 TAHUN 2026","900.1-861",2026)
+    assert not matches("Menimbang: Nomor 900.1 — 861 Tahun 2026","900.1-861",2026)
     assert not matches("Menimbang: Nomor 900.1-861 Tahun 2026","900.1-861",2026)
     assert not matches("KEPUTUSAN MENTERI DALAM NEGERI NOMOR 900.1-861 TAHUN 2025","900.1-861",2026)
     sample=clause_candidates("Keputusan ini mulai\nberlaku pada tanggal ditetapkan.\nDitetapkan di Jakarta",3,"A"*64,"OCR_NOT_VISUALLY_CERTIFIED","B"*64)
