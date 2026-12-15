@@ -260,6 +260,7 @@ final class AffairFirstNomenclature
                 'version_lineage_review'=>$this->versionLineageReview($versions,$year),
                 'temporal_clause_review'=>$this->temporalClauseHints($versions,$year)],
             'official_implementation_context'=>$this->implementationContextReview($data,$year),
+            'regulatory_transition_context'=>$this->transitionContextReview($data,$year),
             'selected_official_hierarchy_review'=>$this->officialHierarchyReview($data,$code),
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
             'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -283,6 +284,7 @@ final class AffairFirstNomenclature
             'official_instrument_id'=>$official['instrument_id']??null,
             'version_lineage_review'=>$r['official_version_discovery']['version_lineage_review'],
             'official_implementation_context'=>$r['official_implementation_context'],
+            'regulatory_transition_context'=>$r['regulatory_transition_context'],
             'temporal_clause_review'=>$r['official_version_discovery']['temporal_clause_review'],
             'registry_shared_not_independent'=>true,
             'effective_version_selected'=>false,'hierarchy_membership'=>'NOT_VERIFIED',
@@ -1066,6 +1068,62 @@ final class AffairFirstNomenclature
         if(!in_array('KMD-861-2026',array_column($data['official_version_inventory']['instruments']??[],'id'),true))$hold();
     }
 
+    /** This receipt records a bounded visual reading of an unauthenticated
+     * public copy. Its year references are not a code-level applicability rule.
+     * Only the retained observation shape is admitted; no legal promotion.
+     */
+    private function assertRegulatoryTransitionContext(array $data):void
+    {
+        if(!array_key_exists('selected_regulatory_transition_context',$data))return;
+        $c=$data['selected_regulatory_transition_context'];
+        $hold=static function():never{throw new RuntimeException('PI_REGULATORY_TRANSITION_CONTEXT_HOLD');};
+        if(!is_array($c)||($c['schema']??null)!=='PI_REGULATORY_VISUAL_CLAUSE_REVIEW_V1'
+            ||($c['observed_on']??null)!=='2026-12-15'
+            ||($c['instrument_id']??null)!=='KMD-861-2026'
+            ||($c['state']??null)!=='PUBLIC_COPY_VISUAL_REVIEW_NOT_BYTE_PINNED'
+            ||($c['source_url']??null)!=='https://samsatwamena.id/download.php?id=19'
+            ||($c['official_referral']??null)!=='https://bappeda.bengkaliskab.go.id/web/download/produk-hukum'
+            ||($c['official_download_candidate']??null)!=='https://bappeda.bengkaliskab.go.id/web/unduh/449/17139305681KEPMENDAGRI_NOMOR_900.1-861_TAHUN_2026.pdf'
+            ||!array_key_exists('source_sha256',$c)||$c['source_sha256']!==null)$hold();
+        $expected=[
+            ['page'=>4,'clause'=>'KEEMPAT a','role'=>'PLANNING_DEACTIVATION','year_from'=>2026,'year_to'=>null,'annex_binding_required'=>true],
+            ['page'=>4,'clause'=>'KEEMPAT b','role'=>'BUDGET_DEACTIVATION','years'=>[2026,2027],'annex_binding_required'=>true],
+            ['page'=>4,'clause'=>'KEEMPAT c','role'=>'REPORTING_DEACTIVATION','years'=>[2027,2028],'annex_binding_required'=>true],
+            ['page'=>5,'clause'=>'KEENAM','role'=>'COMMENCEMENT_AT_STIPULATION','reported_date'=>'2026-05-07']
+        ];
+        $qualification=['visual_pages'=>[4,5],'official_download_bytes_verified'=>false,
+            'copy_provenance'=>'PUBLIC_COPY_NOT_AUTHENTICATED','annex_code_membership'=>'NOT_VERIFIED',
+            'effective_version_selected'=>false,'legal_applicability'=>'NOT_ASSESSED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+        if(($c['observations']??null)!==$expected||($c['qualification']??null)!==$qualification
+            ||!in_array('KMD-861-2026',array_column($data['official_version_inventory']['instruments']??[],'id'),true))$hold();
+    }
+
+    private function transitionContextReview(array $data,int $year):array
+    {
+        $c=$data['selected_regulatory_transition_context']??null;
+        $items=$c['observations']??[];
+        foreach($items as &$item){
+            // Range/explicit-year correspondence is only a review hint. In
+            // particular a reporting calendar year is not a budget year.
+            $item['requested_year_mention_match']=match($item['role']){
+                'PLANNING_DEACTIVATION'=>$year >= $item['year_from'],
+                'BUDGET_DEACTIVATION','REPORTING_DEACTIVATION'=>in_array($year,$item['years'],true),
+                default=>null
+            };
+            $item['year_relation_state']='ROLE_SPECIFIC_LITERAL_CONTEXT_ONLY';
+        }
+        unset($item);
+        return ['schema'=>'PI_REGULATORY_TRANSITION_CONTEXT_REVIEW_V1','target_year'=>$year,
+            'instrument_id'=>$c['instrument_id']??null,'observed_on'=>$c['observed_on']??null,
+            'source_url'=>$c['source_url']??null,'official_referral'=>$c['official_referral']??null,
+            'source_sha256'=>null,'items'=>$items,
+            'state'=>$items?'PUBLIC_COPY_VISUAL_REVIEW_NOT_BYTE_PINNED':'NO_TRANSITION_CONTEXT_OBSERVED',
+            'primary_text_verified'=>false,'annex_code_membership'=>'NOT_VERIFIED',
+            'effective_version_selected'=>false,'legal_applicability'=>'NOT_ASSESSED',
+            'numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     private function implementationContextReview(array $data,int $year):array
     {
         $c=$data['official_implementation_context']??null;
@@ -1208,6 +1266,7 @@ final class AffairFirstNomenclature
         }
         $this->assertOfficialVersionInventory($data);
         $this->assertOfficialImplementationContext($data);
+        $this->assertRegulatoryTransitionContext($data);
         $this->assertOfficialHierarchyEvidence($data);
         $this->assertIndicatorDefinitionFormulaEvidence($data);
         $groups = array_count_values(array_column($data['affairs'], 'group'));
