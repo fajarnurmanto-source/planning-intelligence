@@ -28,9 +28,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Exact M03 M04 successor protected transaction rollback
+      - name: Exact M06 M08 successor protected transaction rollback
         run: |
-          python scripts/pi-document-owner-cutover.py --expected-head "$GITHUB_SHA" --m03-m04-successor --self-test
+          python scripts/pi-document-owner-cutover.py --expected-head "$GITHUB_SHA" --m06-m08-successor --self-test
+      - name: Exact M03 M04 successor protected transaction rollback (frozen checkout)
+        run: |
+          set -eu
+          git checkout --detach 36823a596144c3c9762f8e6446204c62b6530a5c
+          python scripts/pi-document-owner-cutover.py --expected-head "$(git rev-parse HEAD)" --m03-m04-successor --self-test
       - name: Historical frozen transaction regression (separate checkout)
         run: |
           set -eu
