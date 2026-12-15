@@ -450,6 +450,23 @@ document.addEventListener('DOMContentLoaded',()=>{
                 }
                 node('p','Konteks pemerintah sekunder, bukan klausul hukum primer. Tidak menetapkan versi berlaku atau keterikatan tahun target.',detail);
                }
+               if(h.selected_861_ministry_provenance){
+                const p=h.selected_861_ministry_provenance;
+                if(p.schema!=='PI_861_MINISTRY_BYTE_REVIEW_V1'||p.same_original_not_independent!==true||p.signature_authentication!=='NOT_PERFORMED'||p.effective_version_selected!==false||p.legal_applicability!=='NOT_ASSESSED'||p.deactivation_status!=='NOT_VERIFIED'||p.numeric_admission!==0||p.production_admission!=='DENIED')throw Error('861 Ministry provenance scope');
+                if(p.state==='NO_MINISTRY_BYTE_RECEIPT'){
+                 if(p.receipt!==null)throw Error('861 Ministry absent');
+                }else{
+                 const r=p.receipt;
+                 const url='https://sipd-ri.kemendagri.go.id/assets/media/manual/Kepmendagri%20No%20900.1-861%20Tahun%202026%20tentang%20Perubahan%20Keempat%20Kepmendagri%20050-5889%20Tahun%202021.pdf';
+                 if(p.state!=='MINISTRY_DOMAIN_EXACT_BYTE_MATCH_OCR_HEADING_REVIEW_REQUIRED'||!r||r.schema!=='PI_861_MINISTRY_BYTE_PROVENANCE_V1'||r.instrument_id!=='KMD-861-2026'||r.source_url!==url||r.source_sha256!=='B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD'||r.compared_public_copy_sha256!==r.source_sha256||r.exact_public_copy_byte_match!==true||r.cover_identity!=='OCR_HEADING_CANDIDATE'||r.cover_page!==1||r.cover_evidence?.heading_match!==true||r.physical_pages!==2684||r.signature_authentication!=='NOT_PERFORMED'||r.legal_applicability!=='NOT_ASSESSED'||r.numeric_admission!==0||r.production_admission!=='DENIED')throw Error('861 Ministry receipt');
+                 if(h.selected_861_annex_row_review?.receipt&&h.selected_861_annex_row_review.receipt.source_sha256!==r.source_sha256)throw Error('861 Ministry annex mismatch');
+                 const detail=node('details',null,section);node('summary','Sumber Kemendagri 861/2026 — byte identik',detail);
+                 node('p','PDF domain SIPD Kemendagri · 2684 halaman · SHA-256 '+r.source_sha256,detail);
+                 node('p','Kandidat judul OCR halaman 1 cocok. File identik dengan salinan yang ditelaah; bukan sumber dokumen independen tambahan.',detail);
+                 const link=node('a','Buka PDF pada SIPD Kemendagri',detail);link.href=url;link.target='_blank';link.rel='noopener';
+                 node('p','Autentikasi tanda tangan belum dilakukan. Versi berlaku, status penonaktifan, dan keberlakuan hukum tetap belum ditetapkan.',detail);
+                }
+               }
                if(h.selected_861_annex_row_review){
                 const a=h.selected_861_annex_row_review;
                 if(a.schema!=='PI_SELECTED_861_ANNEX_ROW_REVIEW_V1'||a.code!==h.code||a.registry_shared_not_independent!==true||a.effective_version_selected!==false||a.primary_text_verified!==false||a.annex_code_membership!=='NOT_VERIFIED'||a.deactivation_status!=='NOT_VERIFIED'||a.legal_applicability!=='NOT_ASSESSED'||a.semantic_identity!=='NOT_ESTABLISHED'||a.numeric_admission!==0||a.production_admission!=='DENIED')throw Error('861 annex scope');
