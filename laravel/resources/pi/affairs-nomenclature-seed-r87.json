@@ -1,6 +1,43 @@
 {
   "schema": "PI_AFFAIR_FIRST_NOMENCLATURE_SEED_V1",
   "snapshot_date": "2026-11-19",
+  "official_implementation_context": {
+    "schema": "PI_OFFICIAL_IMPLEMENTATION_CONTEXT_V1",
+    "observed_on": "2026-12-15",
+    "state": "SECONDARY_OFFICIAL_CONTEXT_REVIEW_REQUIRED",
+    "items": [
+      {
+        "instrument_id": "KMD-861-2026",
+        "kind": "REPORTED_EFFECTIVE_DATE",
+        "source_url": "https://simfoni.kaltimprov.go.id/berita-dan-informasi/perhitungan-mandatory-spending-belanja-pegawai-daerah",
+        "reported_date": "2026-05-07",
+        "reported_year": null,
+        "scope": "REGIONAL_FINANCE_EXPLANATION"
+      },
+      {
+        "instrument_id": "KMD-861-2026",
+        "kind": "REPORTED_PLANNING_IMPLEMENTATION_YEAR",
+        "source_url": "https://bapperida.purworejokab.go.id/sosialisasi-kepmendagri-no-9001861-tahun-2026-",
+        "reported_date": null,
+        "reported_year": 2027,
+        "scope": "SOCIALIZATION_PLANNING_AND_BUDGETING"
+      },
+      {
+        "instrument_id": "KMD-861-2026",
+        "kind": "OFFICIAL_DOWNLOAD_REFERRAL",
+        "source_url": "https://bpkad.denpasarkota.go.id/page/portal-penyusunan-rka",
+        "download_url": "https://drive.google.com/file/d/1Sx7K3AAC245CFEpj1Kl0K34XlRVhP9Ee/view?usp=drive_link",
+        "reported_date": null,
+        "reported_year": null,
+        "scope": "PUBLIC_LINK_ONLY_BYTES_NOT_ACQUIRED"
+      }
+    ],
+    "primary_text_verified": false,
+    "effective_version_selected": false,
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
   "official_version_inventory": {
     "schema": "PI_OFFICIAL_NOMENCLATURE_VERSION_DISCOVERY_V1",
     "observed_on": "2026-12-13",
