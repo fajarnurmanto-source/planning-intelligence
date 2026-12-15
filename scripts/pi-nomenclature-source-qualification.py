@@ -40,7 +40,15 @@ def probe(s,tmp):
        "numeric_admission":0,"production_admission":"DENIED","clause_candidates":[]}
     p=tmp/(s["id"]+".pdf")
     try:
-        if not safe(s["url"]) or not safe(s["metadata_url"]):raise ValueError("SOURCE_SCOPE")
+        # Explicit exact public-copy exception, not a government-domain or
+        # authenticated original claim. No redirects or access workarounds.
+        public_copy=(s.get("id")=="KMD-861-2026-WAMENA-PUBLIC-COPY"
+                     and s.get("instrument_id")=="KMD-861-2026"
+                     and s["url"]=="https://samsatwamena.id/download.php?id=19"
+                     and s["metadata_url"]=="https://samsatwamena.id/?page=peraturan"
+                     and s.get("source_provenance")=="PUBLIC_COPY_NOT_AUTHENTICATED")
+        if not public_copy and (not safe(s["url"]) or not safe(s["metadata_url"])):raise ValueError("SOURCE_SCOPE")
+        if public_copy:r.update(source_provenance="PUBLIC_COPY_NOT_AUTHENTICATED",primary_text_verified=False,annex_code_membership="NOT_VERIFIED")
         q=run(["curl","--fail","--silent","--show-error","--proto","=https",
                "--connect-timeout","10","--max-time","120","--max-filesize",str(LIMIT),
                "--output",str(p),"--write-out","%{http_code}",s["url"]],125)
