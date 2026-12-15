@@ -585,16 +585,33 @@ document.addEventListener('DOMContentLoaded',()=>{
                if(!pc||pc.source_archive!==archive||pc.comparison_archive!==selectedArchive||pc.source_snapshot_sha256!==c.source_snapshot_sha256||pc.comparison_snapshot_sha256!==c.comparison_snapshot_sha256||pc.source?.source_sha256!==c.source.source_sha256||pc.comparison?.source_sha256!==c.comparison.source_sha256||pc.identity!=='NOT_ESTABLISHED'||pc.numeric_admission!==0||pc.production_admission!=='DENIED')throw Error('timeline pair changed');
                if(!t||t.schema!=='PI_PLANNING_TIMELINE_REVIEW_V1'||t.code!==c.source.code||t.as_of!==date||t.scope!==(additional.length?'MULTI_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY':'PAIR_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY')||t.continuity_asserted!==false||t.actual_results_asserted!==false||t.legal_applicability!=='NOT_ASSESSED'||t.semantic_identity!=='NOT_ESTABLISHED'||t.numeric_comparison!=='BLOCKED'||t.numeric_admission!==0||t.production_admission!=='DENIED'||!Array.isArray(t.periods)||t.periods.length!==years.length)throw Error('timeline scope');
                const expectedIds=[archive,selectedArchive,...additional],sources=t.relationship_sources;
-               if(!Array.isArray(sources)||sources.length!==expectedIds.length)throw Error('timeline source list');
+               if(t.relationship_source_scope!=='CURRENT_ARCHIVE_LITERAL_REVIEW_NOT_HISTORICAL_REGISTRY'||!Array.isArray(sources)||sources.length!==expectedIds.length)throw Error('timeline source list');
                const pins=new Set();
                for(const [i,source] of sources.entries()){
                 if(source.archive_id!==expectedIds[i]||!/^[A-F0-9]{64}$/.test(source.source_sha256)||pins.has(source.source_sha256)||!/^[A-F0-9]{64}$/.test(source.snapshot_sha256))throw Error('timeline source pin');
                 if(i===0){if(source.state!=='FOCUSED_SOURCE_LITERAL_REVIEW'||source.source_sha256!==c.source.source_sha256||source.snapshot_sha256!==c.source_snapshot_sha256)throw Error('timeline focused source');}
                 else if(!['SAME_LITERAL_TARGET_REVIEW_REQUIRED','DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED'].includes(source.state)||(i===1&&(source.source_sha256!==c.comparison.source_sha256||source.snapshot_sha256!==c.comparison_snapshot_sha256)))throw Error('timeline comparison source');
+                const literal=source.literal_target;
+                if(!literal||literal.code!==t.code||literal.year!==c.source.year||literal.unit!==c.source.unit||typeof literal.raw!=='string'||typeof literal.indicator!=='string'||typeof literal.document_id!=='string'||!Number.isInteger(literal.value_reference?.page)||literal.value_reference.page<1)throw Error('timeline archive literal');
+                if(i===0||i===1){
+                 const original=i===0?c.source:c.comparison;
+                 if(['document_id','code','indicator','unit','year','raw'].some(k=>literal[k]!==original[k])||JSON.stringify(literal.value_reference)!==JSON.stringify(original.value_reference))throw Error('timeline archive literal changed');
+                }
+                if(i>0&&((source.state==='SAME_LITERAL_TARGET_REVIEW_REQUIRED')!==(literal.raw===c.source.raw)))throw Error('timeline archive state');
                 pins.add(source.source_sha256);
                }
                const fragment=document.createDocumentFragment();
                node('p',sources.length+' arsip berbeda sumber lolos telaah komponen literal. Observasi registri dapat tersedia hanya untuk sebagian sumber.',fragment);
+               node('h4','Kandidat literal arsip yang sedang ditelaah',fragment);
+               node('p','Kandidat arsip saat ini tidak mewakili registri historis pada tanggal batas observasi yang dipilih.',fragment);
+               for(const source of sources){
+                const literal=source.literal_target;
+                node('p',literal.document_id+' · '+literal.year+' · '+literal.raw+' '+literal.unit+' · kandidat literal',fragment);
+                const link=node('a','Periksa PDF halaman '+literal.value_reference.page,fragment);
+                link.href='/api/document-evidence/'+source.archive_id+'/original#page='+literal.value_reference.page;
+                link.target='_blank';link.rel='noopener';
+               }
+               node('h4','Observasi registri pada batas tanggal terpilih',fragment);
                for(const [i,p] of t.periods.entries()){
                 if(p.year!==years[i]||!Array.isArray(p.observations)||p.state!==(p.observations.length?'OBSERVED_LITERAL_REVIEW_REQUIRED':'NO_SCOPED_OBSERVATION'))throw Error('timeline period');
                 node('h4',String(p.year),fragment);
