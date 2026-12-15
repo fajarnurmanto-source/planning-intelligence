@@ -304,9 +304,12 @@ def exact_successor_baseline(e, actual, target):
             or (actual is not None and parity.blob_id(actual)==e["baseline_git_blob"])
             or historical_match(e,actual))
 
+def consolidated_count(scope):
+    return {"M03_M04_FROZEN_HOSTED_ONLY":21,"M06_M08_FROZEN_SOURCE_SUCCESSOR":6}.get(scope.get("scope"),13)
+
 def consolidated_diagnosis(scope, entries, pins, root):
     """Read-only fingerprints for the frozen scope; never return file contents."""
-    require(scope.get("consolidated_owner_candidate") is True and len(entries)==(21 if scope.get("scope")=="M03_M04_FROZEN_HOSTED_ONLY" else 13),
+    require(scope.get("consolidated_owner_candidate") is True and len(entries)==consolidated_count(scope),
             "CONSOLIDATED_SCOPE_HOLD")
     rows=[]
     for e in entries:
@@ -340,7 +343,7 @@ def plan(scope, entries, pins, root):
     before, changes = {}, []
     observed = scope.get("owner_observation") is True
     consolidated = scope.get("consolidated_owner_candidate") is True
-    expected_count = (21 if scope.get("scope")=="M03_M04_FROZEN_HOSTED_ONLY" else 13) if consolidated else 27 if observed else 50
+    expected_count = consolidated_count(scope) if consolidated else 27 if observed else 50
     require(len(entries) == expected_count and len(pins) == expected_count, "FROZEN_SCOPE_HOLD")
     for e in entries:
         name = e["path"]
@@ -551,6 +554,19 @@ def self_test(repo, head, owner_successor=False, consolidated=False):
                 require(str(exc)=="CONSOLIDATED_EXACT_BASELINE_HOLD","M03_M04_WRONG_RAW_DRIFT_HOLD")
             put(root,n,raw,crlf)
             require(snapshot()==original,"M03_M04_RAW_RESTORE_HOLD")
+        elif consolidated=="m06-m08":
+            require(len(entries)==6 and len(changes)==4,"M06_M08_WRITE_COUNT_HOLD")
+            require(consolidated_diagnosis(scope,entries,pins,root)["ready"]==6,"M06_M08_BASELINE_HOLD")
+            n=changes[0];raw=before[n];altered=raw+b"\n"
+            put(root,n,altered,raw)
+            require(consolidated_diagnosis(scope,entries,pins,root)["ready"]==5,"M06_M08_DRIFT_DIAGNOSIS_HOLD")
+            try:
+                plan(scope,entries,pins,root)
+                raise AssertionError("M06_M08_DRIFT_ACCEPTED")
+            except ValueError as exc:
+                require(str(exc)=="CONSOLIDATED_EXACT_BASELINE_HOLD","M06_M08_WRONG_DRIFT_HOLD")
+            put(root,n,raw,altered)
+            require(snapshot()==original,"M06_M08_DRIFT_RESTORE_HOLD")
         elif consolidated:
             require(len(entries)==13 and len(changes)==11,"CONSOLIDATED_WRITE_COUNT_HOLD")
             diag=consolidated_diagnosis(scope,entries,pins,root)
@@ -651,10 +667,11 @@ def main():
     action.add_argument("--rollback",action="store_true")
     parser.add_argument("--authorize",default="")
     parser.add_argument("--m03-m04-successor",action="store_true",help="Frozen 21-path successor; exact baseline and explicit authorization required")
+    parser.add_argument("--m06-m08-successor",action="store_true",help="Frozen six-path successor, four source writes; exact baseline and explicit authorization required")
     args=parser.parse_args()
-    if args.m03_m04_successor:
-        require(not args.owner_successor and not args.consolidated_successor,"SUCCESSOR_MODE_HOLD")
-        args.consolidated_successor="m03-m04"
+    if args.m03_m04_successor or args.m06_m08_successor:
+        require(not args.owner_successor and not args.consolidated_successor and not (args.m03_m04_successor and args.m06_m08_successor),"SUCCESSOR_MODE_HOLD")
+        args.consolidated_successor="m06-m08" if args.m06_m08_successor else "m03-m04"
     require(not (args.owner_successor and args.consolidated_successor),"SUCCESSOR_MODE_HOLD")
     repo=Path(__file__).resolve().parent.parent
     if args.self_test:
@@ -687,7 +704,8 @@ def main():
                           "runtime_mutation":"NONE","archive_activation":"SEPARATE_EXISTING_CONFIGURATION"}))
         return
     recovery=args.recovery
-    token=("PI_M03_M04_SOURCE_CUTOVER" if args.m03_m04_successor else
+    token=("PI_M06_M08_SOURCE_CUTOVER" if args.m06_m08_successor else
+           "PI_M03_M04_SOURCE_CUTOVER" if args.m03_m04_successor else
            "PI_DOCUMENT_SUCCESSOR_SOURCE_CUTOVER" if args.owner_successor or args.consolidated_successor else "PI_DOCUMENT_SOURCE_CUTOVER")
     require(args.authorize==token and recovery is not None
             and recovery.is_absolute() and disjoint(recovery,root) and disjoint(recovery,repo)
