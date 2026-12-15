@@ -1,0 +1,34 @@
+{
+  "schema": "PI_THIRD_PLANNING_SOURCE_LOCATOR_REVIEW_V1",
+  "artifact_type": "RKPD",
+  "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405034.pdf",
+  "metadata_url": "https://jdih.jogjakota.go.id/home/produk_hukum/detail/3758",
+  "target_year": 2026,
+  "target_code": "2.11.11.2.01.0004",
+  "state": "PDF_BYTES_OBSERVED_LOCATOR_REVIEW_REQUIRED",
+  "source_sha256": "56397218C338B0C44915141D58E5733B653B466BC5F54C78C06372C1D5C68E90",
+  "physical_pages": 856,
+  "pages_scanned": 856,
+  "candidate_pages": [
+    {
+      "page": 572,
+      "code_literal_candidate": true,
+      "label_literal_candidate": true,
+      "indicator_literal_candidate": false,
+      "native_text_sha256": "6FF7FC9532C08A68F5770418C5A006BED38E70D4CB90280813BE2AEBE24D9287",
+      "state": "PAGE_LOCATOR_REVIEW_REQUIRED"
+    }
+  ],
+  "scan_complete": true,
+  "semantic_identity": "NOT_ESTABLISHED",
+  "target_binding": "NOT_VERIFIED",
+  "legal_applicability": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "curl_exit": 0,
+  "http": "200",
+  "bytes": 13522996,
+  "workflow_run": 49439408525,
+  "workflow_job": 152184660862,
+  "observed_on": "2026-12-15"
+}
