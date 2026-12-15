@@ -237,13 +237,13 @@ def m03_m04_scope(repo, head, security_expected):
 
 def m06_m08_scope(repo, head, security_expected):
     """Exact four-file successor of the owner-accepted M03/M04 product."""
-    manifest_path="qualification/m06-m08-successor-20261215/source-scope-candidate.json"
+    manifest_path="qualification/m06-m08-successor-20261215/source-scope-ministry-candidate.json"
     raw=read_safe(repo,manifest_path)
     require(raw is not None and git(repo,"rev-parse",head+":"+manifest_path).decode().strip() in variants(raw),
             "M06_M08_MANIFEST_PIN_HOLD")
     m=json.loads(raw)
     base="3dd77b4703f785a1c0b836bc9cc9dc644f8788ba"
-    source="c7f468c797fc7546ff57a5375d95ac3a8c200b0a"
+    source="7fb7936b1af6df199041e0a4d00f0e1fbe5a2d3d"
     paths={"laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php",
            "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php",
            "laravel/public/unified-workspace-evidence.js",
