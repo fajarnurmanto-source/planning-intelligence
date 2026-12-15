@@ -113,7 +113,9 @@
       "year": 2026,
       "metadata_url": "https://samsatwamena.id/?page=peraturan",
       "url": "https://samsatwamena.id/download.php?id=19",
-      "source_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED"
+      "source_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED",
+      "expected_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+      "ocr_cover_if_native_empty": true
     }
   ]
 }
