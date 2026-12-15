@@ -93,11 +93,15 @@ final class UnifiedWorkspaceEvidence
             $additional=$v['timeline_additional_archives']??[];
             if(array_intersect($additional,[$v['archive'],$v['compare_archive']]))
                 throw \Illuminate\Validation\ValidationException::withMessages(['timeline_additional_archives'=>'Arsip sumber dan pembanding tidak boleh dipilih kembali.']);
+            // Current validated archive candidates are not historical registry
+            // observations. Keep the two scopes separate, even at an old cutoff.
+            $literalTarget=static fn(array $x):array=>array_intersect_key($x,array_flip(
+                ['document_id','code','indicator','unit','year','raw','value_reference']));
             $relationshipSources=[
                 ['archive_id'=>$v['archive'],'source_sha256'=>$pins[0],'snapshot_sha256'=>$comparison['source_snapshot_sha256'],
-                    'state'=>'FOCUSED_SOURCE_LITERAL_REVIEW'],
+                    'state'=>'FOCUSED_SOURCE_LITERAL_REVIEW','literal_target'=>$literalTarget($comparison['source'])],
                 ['archive_id'=>$v['compare_archive'],'source_sha256'=>$pins[1],'snapshot_sha256'=>$comparison['comparison_snapshot_sha256'],
-                    'state'=>$comparison['state']]
+                    'state'=>$comparison['state'],'literal_target'=>$literalTarget($comparison['comparison'])]
             ];
             foreach($additional as $id){
                 [,,$extraSnapshot]=$service->independentContext($archiveRoot,$id);
@@ -114,9 +118,10 @@ final class UnifiedWorkspaceEvidence
                     throw \Illuminate\Validation\ValidationException::withMessages(['timeline_additional_archives'=>'Setiap arsip tambahan harus berbeda sumber dan memiliki kecocokan komponen target literal dengan sumber fokus.']);
                 $pins[]=$extra['comparison']['source_sha256'];
                 $relationshipSources[]=['archive_id'=>$id,'source_sha256'=>$extra['comparison']['source_sha256'],
-                    'snapshot_sha256'=>$extra['comparison_snapshot_sha256'],'state'=>$extra['state']];
+                    'snapshot_sha256'=>$extra['comparison_snapshot_sha256'],'state'=>$extra['state'],'literal_target'=>$literalTarget($extra['comparison'])];
             }
             $timeline['relationship_sources']=$relationshipSources;
+            $timeline['relationship_source_scope']='CURRENT_ARCHIVE_LITERAL_REVIEW_NOT_HISTORICAL_REGISTRY';
             foreach($timeline['periods'] as &$period){
                 $period['observations']=array_values(array_filter($period['observations'],static fn($o)=>
                     in_array($o['selected_literal_evidence']['source_sha256']??$o['selected_region_evidence']['source_sha256']??null,$pins,true)));
