@@ -194,11 +194,13 @@ try{
   const timeline=detail('Telaah lintas periode perencanaan')
   await until('!!('+timeline+')','PAIR_REPLAY_TIMELINE')
   assert.match(await evalPage(out+'.textContent'),/Literal target berbeda/)
-  for(const label of ['Telaah hierarki dan versi nomenklatur bersama','Riwayat instrumen dan perubahan nomenklatur','Konteks resmi penerapan nomenklatur','Klausul transisi menurut jenis dokumen (belum terautentikasi)']){
+  for(const label of ['Telaah hierarki dan versi nomenklatur bersama','Riwayat instrumen dan perubahan nomenklatur','Konteks resmi penerapan nomenklatur','Klausul transisi menurut jenis dokumen (belum terautentikasi)','Baris lampiran 861/2026 — 9/9 sel cocok']){
    const d=detail(label)
    assert.ok(await evalPage('!!('+d+')'),'MISSING_'+label)
    await evalPage(d+'.open=true')
   }
+  assert.match(await evalPage(out+'.textContent'),/Halaman fisik 1675/)
+  assert.match(await evalPage(out+'.textContent'),/Paritas literal dua parser pada baris terpilih/)
   assert.match(await evalPage(out+'.textContent'),/Perencanaan: mulai 2026/)
   assert.match(await evalPage(out+'.textContent'),/Penganggaran: 2026 dan 2027/)
   assert.match(await evalPage(out+'.textContent'),/Pelaporan: 2027 dan 2028/)
