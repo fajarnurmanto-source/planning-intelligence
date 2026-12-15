@@ -1,0 +1,59 @@
+{
+  "schema": "PI_REGULATORY_VISUAL_CLAUSE_REVIEW_V1",
+  "observed_on": "2026-12-15",
+  "instrument_id": "KMD-861-2026",
+  "state": "PUBLIC_COPY_VISUAL_REVIEW_NOT_BYTE_PINNED",
+  "source_url": "https://samsatwamena.id/download.php?id=19",
+  "official_referral": "https://bappeda.bengkaliskab.go.id/web/download/produk-hukum",
+  "official_download_candidate": "https://bappeda.bengkaliskab.go.id/web/unduh/449/17139305681KEPMENDAGRI_NOMOR_900.1-861_TAHUN_2026.pdf",
+  "source_sha256": null,
+  "observations": [
+    {
+      "page": 4,
+      "clause": "KEEMPAT a",
+      "role": "PLANNING_DEACTIVATION",
+      "year_from": 2026,
+      "year_to": null,
+      "annex_binding_required": true
+    },
+    {
+      "page": 4,
+      "clause": "KEEMPAT b",
+      "role": "BUDGET_DEACTIVATION",
+      "years": [
+        2026,
+        2027
+      ],
+      "annex_binding_required": true
+    },
+    {
+      "page": 4,
+      "clause": "KEEMPAT c",
+      "role": "REPORTING_DEACTIVATION",
+      "years": [
+        2027,
+        2028
+      ],
+      "annex_binding_required": true
+    },
+    {
+      "page": 5,
+      "clause": "KEENAM",
+      "role": "COMMENCEMENT_AT_STIPULATION",
+      "reported_date": "2026-05-07"
+    }
+  ],
+  "qualification": {
+    "visual_pages": [
+      4,
+      5
+    ],
+    "official_download_bytes_verified": false,
+    "copy_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED",
+    "annex_code_membership": "NOT_VERIFIED",
+    "effective_version_selected": false,
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  }
+}
