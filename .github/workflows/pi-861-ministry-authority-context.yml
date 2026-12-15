@@ -1,0 +1,32 @@
+name: PI 861 Ministry authority context review
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-861-ministry-authority-context.yml'
+      - 'scripts/pi-861-ministry-authority-context.py'
+permissions:
+  contents: read
+jobs:
+  authority-context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ensure existing native PDF utilities
+        run: |
+          if ! command -v pdfsig >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - name: Inspect exact-hash Ministry PDF signature presence and selected annex context
+        run: python -u scripts/pi-861-ministry-authority-context.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pi-861-ministry-authority-context
+          path: ${{ runner.temp }}/pi-861-ministry-authority-context.json
+          retention-days: 14
+          if-no-files-found: error
