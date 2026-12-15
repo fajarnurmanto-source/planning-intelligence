@@ -235,6 +235,52 @@ def m03_m04_scope(repo, head, security_expected):
             "deployment":"NOT_AUTHORIZED","scope":"M03_M04_FROZEN_HOSTED_ONLY"}
 
 
+def m06_m08_scope(repo, head, security_expected):
+    """Exact four-file successor of the owner-accepted M03/M04 product."""
+    manifest_path="qualification/m06-m08-successor-20261215/source-scope-candidate.json"
+    raw=read_safe(repo,manifest_path)
+    require(raw is not None and blob_id(raw)==git(repo,"rev-parse",head+":"+manifest_path).decode().strip(),
+            "M06_M08_MANIFEST_PIN_HOLD")
+    m=json.loads(raw)
+    base="3dd77b4703f785a1c0b836bc9cc9dc644f8788ba"
+    source="c7f468c797fc7546ff57a5375d95ac3a8c200b0a"
+    paths={"laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php",
+           "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php",
+           "laravel/public/unified-workspace-evidence.js",
+           "laravel/resources/pi/affairs-nomenclature-seed-r87.json"}
+    security={"laravel/composer.json","laravel/composer.lock"}
+    require(m["schema"]=="PI_M06_M08_SUCCESSOR_SCOPE_CANDIDATE_V1"
+            and m["baseline_reference"]==base and m["source_candidate"]==source
+            and m["deployment"]=="NOT_AUTHORIZED" and m["numeric_admission"]==0
+            and m["production_admission"]=="DENIED","M06_M08_MANIFEST_SCOPE_HOLD")
+    require(git(repo,"merge-base",base,source).decode().strip()==base
+            and git(repo,"merge-base",source,head).decode().strip()==source,"M06_M08_ANCESTRY_HOLD")
+    changed=git(repo,"diff","--name-only",base,source,"--","laravel/app","laravel/public","laravel/resources",
+        "laravel/config","laravel/routes","laravel/database","laravel/bootstrap","laravel/scripts",
+        "laravel/composer.json","laravel/composer.lock").decode().splitlines()
+    require(set(changed)==paths and len(changed)==4,"M06_M08_DIFF_SCOPE_HOLD")
+    require(len(m["entries"])==6 and {e["path"] for e in m["entries"]}==paths|security,"M06_M08_ENTRY_SCOPE_HOLD")
+    entries=[]
+    for e in sorted(m["entries"],key=lambda x:x["path"]):
+        name=e["path"]
+        old=git(repo,"rev-parse",base+":"+name).decode().strip()
+        target=git(repo,"rev-parse",source+":"+name).decode().strip()
+        require(old==e["baseline_git_blob"] and target==e["target_git_blob"]
+                and git(repo,"rev-parse",head+":"+name).decode().strip()==target,"M06_M08_TARGET_PIN_HOLD")
+        b=git(repo,"cat-file","blob",target)
+        require(blob_id(b)==target and len(b)<=MAX_FILE,"M06_M08_BLOB_HOLD")
+        if name in security:
+            key="composer_json_sha256" if name.endswith(".json") else "composer_lock_sha256"
+            require(old==target and hashlib.sha256(b).hexdigest()==security_expected[key],"M06_M08_SECURITY_HOLD")
+        else:
+            require(old!=target,"M06_M08_UNCHANGED_PATH_HOLD")
+        entries.append({"path":name,"baseline_reference":base,"baseline_git_blob":old,
+                        "target_git_blob":target,"target_bytes":len(b)})
+    return {"source_candidate":source,"baseline_reference":base,"product_paths":sorted(paths),
+            "security_owner_expected":security_expected,"counts":{"total":6},"entries":entries,
+            "deployment":"NOT_AUTHORIZED","scope":"M06_M08_FROZEN_SOURCE_SUCCESSOR"}
+
+
 def inspect_candidate(repo, expected_head, successor=False, owner_successor=False, consolidated=False):
     require(HEX40.fullmatch(expected_head) is not None, "HEAD_PIN_HOLD")
     require(git(repo, "rev-parse", "HEAD").decode().strip() == expected_head, "HEAD_MISMATCH_HOLD")
@@ -247,8 +293,10 @@ def inspect_candidate(repo, expected_head, successor=False, owner_successor=Fals
     scope = (census["owner_observed_scope"] if owner_successor else
              census["hosted_rehearsal_scope"] if successor else matrix["owner_package_source_scope"])
     if consolidated:
-        scope=(m03_m04_scope(repo,expected_head,census["consolidated_successor_policy"]["security_owner_expected"])
-               if consolidated=="m03-m04" else consolidated_scope(repo,expected_head,census["consolidated_successor_policy"]))
+        security=census["consolidated_successor_policy"]["security_owner_expected"]
+        scope=(m03_m04_scope(repo,expected_head,security) if consolidated=="m03-m04" else
+               m06_m08_scope(repo,expected_head,security) if consolidated=="m06-m08" else
+               consolidated_scope(repo,expected_head,census["consolidated_successor_policy"]))
         scope["consolidated_owner_candidate"]=True
         scope["owner_root"]=census["owner_observed_scope"]["owner_root"]
     entries = validate_entries(scope, successor or owner_successor or consolidated=="m03-m04")
