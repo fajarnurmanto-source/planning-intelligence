@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/pi-real-multi-archive-selected.yml'
       - 'laravel/tests/Feature/UnifiedRealMultiArchiveTest.php'
+      - 'scripts/pi-real-pair-browser-replay.mjs'
 permissions:
   contents: read
 jobs:
@@ -64,7 +65,15 @@ jobs:
           mkdir -p bootstrap/cache storage/framework/{cache,sessions,views} storage/logs
           composer --no-plugins --no-scripts install --prefer-dist --no-interaction --no-progress
           php artisan package:discover --ansi
-          PI_REAL_MULTI_ARCHIVE_FIXTURES="$RUNNER_TEMP" php -d memory_limit=256M vendor/bin/phpunit --filter UnifiedRealMultiArchiveTest
+          PI_REAL_MULTI_ARCHIVE_BROWSER_REPLAY=true PI_REAL_MULTI_ARCHIVE_FIXTURES="$RUNNER_TEMP" php -d memory_limit=256M vendor/bin/phpunit --filter UnifiedRealMultiArchiveTest
+      - name: Replay qualified public-document responses in isolated browser
+        env:
+          PI_R93_CI_ORIGIN: http://127.0.0.1:19893
+        run: |
+          set -eu
+          node --check scripts/pi-real-pair-browser-replay.mjs
+          node --check laravel/public/unified-workspace-evidence.js
+          node scripts/pi-real-pair-browser-replay.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
