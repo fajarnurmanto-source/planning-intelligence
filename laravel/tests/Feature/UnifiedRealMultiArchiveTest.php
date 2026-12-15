@@ -382,6 +382,62 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 if(!$range){self::assertSame(58,$c['comparison']['year_reference']['page']);self::assertSame(58,$c['comparison']['role_reference']['page']);}
                 else{self::assertContains($c['comparison']['year_reference']['page'],range(50,58));self::assertContains($c['comparison']['role_reference']['page'],range(50,58));}
             }else self::assertNull($c['comparison']);
+            if($range&&getenv('PI_REAL_THIRD_ARCHIVE')==='true'){
+                $thirdPin='56397218C338B0C44915141D58E5733B653B466BC5F54C78C06372C1D5C68E90';
+                $thirdSource=$tmp.'/rkpd.pdf';
+                self::assertFileExists($thirdSource);
+                self::assertFalse(is_link($thirdSource));
+                self::assertSame($thirdPin,strtoupper(hash_file('sha256',$thirdSource)));
+                $selectedPages=range(570,573);
+                $third=$service->withArchiveCapacity($root,536870912,80,0,function(callable $reserve)use($jobs,$root,$thirdSource,$thirdPin,$selectedPages){
+                    $s=$jobs->start($root,$thirdSource,'QA-REAL-RKPD-2026-SELECTED',$thirdPin,856,$reserve,true,$selectedPages,true);
+                    $id=$s['job_id'];
+                    $s=$jobs->advance($root,$id,$reserve);
+                    self::assertSame($selectedPages,$s['observed_pages']);
+                    self::assertSame(4,$jobs->advancePersistentCatalogue($root,$id,$reserve)['indexed_pages']);
+                    return $jobs->advance($root,$id,$reserve);
+                });
+                $thirdId=$third['bundle_id'];
+                self::assertNotContains($thirdId,[$left,$right]);
+                $receipt=$jobs->independentReceipt($root,$thirdId,true);
+                self::assertSame($thirdPin,$receipt['source_sha256']);
+                self::assertSame($selectedPages,$receipt['observed_pages']);
+                self::assertSame('EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH',$receipt['replay_state']);
+                self::assertFalse($receipt['complete_document_scope']);
+                self::assertSame(0,$receipt['numeric_admission']);
+                self::assertSame('DENIED',$receipt['production_admission']);
+                $thirdBase='/api/document-evidence/workspace?archive='.$thirdId.'&workspace=planning';
+                $thirdWorkspace=$this->getJson($thirdBase.'&planning_code=2.11.11.2.01.0004&planning_year=2026&limit=50')->assertOk()->json();
+                self::assertSame($thirdPin,$thirdWorkspace['source_sha256']);
+                self::assertSame(0,$thirdWorkspace['numeric_admission']);
+                $thirdPair=$this->getJson(str_replace('compare_archive='.$right,'compare_archive='.$thirdId,$url))->assertOk()->json('archive_comparison');
+                self::assertSame('NOT_ESTABLISHED',$thirdPair['identity']);
+                self::assertSame('BLOCKED',$thirdPair['numeric_comparison']);
+                self::assertSame(0,$thirdPair['numeric_admission']);
+                self::assertSame('DENIED',$thirdPair['production_admission']);
+                $positive=in_array($thirdPair['state'],['SAME_LITERAL_TARGET_REVIEW_REQUIRED','DIFFERENT_LITERAL_TARGET_REVIEW_REQUIRED'],true);
+                $combined=$this->getJson($url.$timelineQuery.'&timeline_additional_archives%5B%5D='.$thirdId);
+                if($positive){
+                    $combined->assertOk();
+                    $review=$combined->json('planning_timeline');
+                    self::assertSame('MULTI_SOURCE_PINNED_LOCAL_REGISTRY_NOT_COMPLETE_DOCUMENT_INVENTORY',$review['scope']);
+                    self::assertSame([$left,$right,$thirdId],array_column($review['relationship_sources'],'archive_id'));
+                    self::assertSame([$c['source']['source_sha256'],$c['comparison']['source_sha256'],$thirdPin],array_column($review['relationship_sources'],'source_sha256'));
+                    self::assertSame(0,$review['numeric_admission']);
+                    self::assertSame('DENIED',$review['production_admission']);
+                    // The RKPD is not yet in the selected-evidence registry.
+                    self::assertSame(2,$review['relationship_review']['source_count']);
+                }else{
+                    self::assertStringStartsWith('ABSTAIN_',$thirdPair['state']);
+                    $combined->assertUnprocessable()->assertJsonValidationErrors('timeline_additional_archives');
+                }
+                echo 'PI_REAL_THIRD_ARCHIVE_QUALIFICATION='.json_encode([
+                    'archive_id'=>$thirdId,'source_sha256'=>$thirdPin,'pages'=>$selectedPages,
+                    'replay'=>$receipt['replay_state'],'planning_matches'=>$thirdWorkspace['pagination']['targets_and_pagu']['match_count'],
+                    'pair_state'=>$thirdPair['state'],'positive_three_source_admission'=>$positive,
+                    'combined_http'=>$combined->getStatusCode(),'semantic_identity'=>'NOT_ESTABLISHED',
+                    'numeric_admission'=>0,'production_admission'=>'DENIED'],JSON_UNESCAPED_UNICODE).PHP_EOL;
+            }
             self::assertFalse($c['contradiction_asserted']);
             echo 'PI_REAL_MULTI_ARCHIVE_REVIEW='.json_encode(['state'=>$c['state'],'archives'=>[$left,$right],
                 'source_raw'=>$c['source']['raw']??null,'comparison_raw'=>$c['comparison']['raw']??null,
