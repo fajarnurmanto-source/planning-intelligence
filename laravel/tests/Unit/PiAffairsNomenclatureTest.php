@@ -139,6 +139,37 @@ final class PiAffairsNomenclatureTest extends TestCase
         }finally{unlink($path);}
     }
 
+    public function test_transition_context_preserves_document_role_and_never_promotes_legal_applicability(): void
+    {
+        $subject=$this->subject();
+        foreach([2025=>[false,false,false,null],2026=>[true,true,false,null],2027=>[true,true,true,null],2028=>[true,false,true,null],2029=>[true,false,false,null]] as $year=>$matches){
+            $review=$subject->reviewPlanningPeriod('2.11.11.2.01.0004',$year)['regulatory_transition_context'];
+            self::assertSame('PI_REGULATORY_TRANSITION_CONTEXT_REVIEW_V1',$review['schema']);
+            self::assertSame($year,$review['target_year']);
+            self::assertSame('PUBLIC_COPY_VISUAL_REVIEW_NOT_BYTE_PINNED',$review['state']);
+            self::assertSame($matches,array_column($review['items'],'requested_year_mention_match'));
+            self::assertSame([4,4,4,5],array_column($review['items'],'page'));
+            self::assertSame(['PLANNING_DEACTIVATION','BUDGET_DEACTIVATION','REPORTING_DEACTIVATION','COMMENCEMENT_AT_STIPULATION'],array_column($review['items'],'role'));
+            self::assertNull($review['source_sha256']);
+            self::assertFalse($review['primary_text_verified']);
+            self::assertSame('NOT_VERIFIED',$review['annex_code_membership']);
+            self::assertFalse($review['effective_version_selected']);
+            self::assertSame('NOT_ASSESSED',$review['legal_applicability']);
+            self::assertSame(0,$review['numeric_admission']);
+            self::assertSame('DENIED',$review['production_admission']);
+            self::assertSame($review,$subject->reviewPairHierarchy('2.11.11.2.01.0004',$year)['regulatory_transition_context']);
+        }
+        $data=$subject->catalogue();
+        $data['selected_regulatory_transition_context']['qualification']['annex_code_membership']='VERIFIED';
+        $path=tempnam(sys_get_temp_dir(),'pi-transition-');
+        try{
+            file_put_contents($path,json_encode($data,JSON_THROW_ON_ERROR));
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('PI_REGULATORY_TRANSITION_CONTEXT_HOLD');
+            (new \App\Services\Pi\Taxonomy\AffairFirstNomenclature($path))->catalogue();
+        }finally{unlink($path);}
+    }
+
     public function test_official_version_discovery_is_not_a_legal_effective_version(): void
     {
         $subject=$this->subject();$inventory=$subject->catalogue()['official_version_inventory'];
