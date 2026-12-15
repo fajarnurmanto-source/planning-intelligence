@@ -1,5 +1,7 @@
 # M06–M08 protected source successor — owner acceptance
 
+> **Superseded for new owner actions.** The commands below remain a historical runbook for the prior qualified product c7f468c. The updated Ministry-provenance product 7fb7936b1af6df199041e0a4d00f0e1fbe5a2d3d is now the active successor candidate, frozen in qualification/m06-m08-successor-20261215/source-scope-ministry-candidate.json. Do not apply either package from this historical guide; a new exact-tool-head runbook follows complete qualification. No owner baseline or deployment authorization inferred.
+
 Frozen product: c7f468c797fc7546ff57a5375d95ac3a8c200b0a.
 Qualified transaction tool: 63e7e21a9dc35b11729b88c13be5e7a55d6643cc.
 Previous owner-accepted product: 3dd77b4703f785a1c0b836bc9cc9dc644f8788ba.
