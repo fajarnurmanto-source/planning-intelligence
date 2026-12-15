@@ -1,0 +1,32 @@
+name: PI RKPD third-source locator qualification
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-rkpd-third-source-locator.yml'
+      - 'scripts/pi-rkpd-third-source-locator.py'
+permissions:
+  contents: read
+jobs:
+  locator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ensure existing native PDF tools
+        run: |
+          if ! command -v pdfinfo >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - name: Observe public RKPD bytes and bounded candidate page locators
+        run: python -u scripts/pi-rkpd-third-source-locator.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pi-rkpd-2026-locator-receipt
+          path: ${{ runner.temp }}/pi-rkpd-2026-locator-receipt.json
+          retention-days: 14
+          if-no-files-found: error
