@@ -1,0 +1,52 @@
+{
+  "schema": "PI_M06_M08_SUCCESSOR_SCOPE_CANDIDATE_V1",
+  "observed_on": "2026-12-15",
+  "state": "SOURCE_SCOPE_CANDIDATE_NOT_DEPLOYABLE",
+  "baseline_reference": "3dd77b4703f785a1c0b836bc9cc9dc644f8788ba",
+  "source_candidate": "c7f468c797fc7546ff57a5375d95ac3a8c200b0a",
+  "product_file_count": 4,
+  "protected_unchanged_count": 2,
+  "entries": [
+    {
+      "path": "laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php",
+      "baseline_git_blob": "fd9e5cb8d9199c5ef9c3f847551ac392105f11ce",
+      "target_git_blob": "23bc374303d8aac5fbd08d8e193f4b444325a4fe",
+      "action": "REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/app/Services/Pi/Taxonomy/AffairFirstNomenclature.php",
+      "baseline_git_blob": "80e0df85975426fb9015c2d41001c26e3879b4e2",
+      "target_git_blob": "9d891941064285962d0a8f9497d40a9098f3fcd8",
+      "action": "REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/public/unified-workspace-evidence.js",
+      "baseline_git_blob": "2e88d9e22fee8f36edfba745a241c834cf07b697",
+      "target_git_blob": "7f84966f41a6eb918157f0c4897db723e5d256bb",
+      "action": "REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/resources/pi/affairs-nomenclature-seed-r87.json",
+      "baseline_git_blob": "6b00dde38ebf3acc4fa9b544b3d08e59310a15b7",
+      "target_git_blob": "8890311b7cd360e75e0e0ff8a5cdaec036feca7e",
+      "action": "REPLACEMENT_CANDIDATE"
+    },
+    {
+      "path": "laravel/composer.json",
+      "baseline_git_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+      "target_git_blob": "470a703804ab2c36e06ca5669bc635e66f4e788e",
+      "action": "PROTECTED_UNCHANGED"
+    },
+    {
+      "path": "laravel/composer.lock",
+      "baseline_git_blob": "6a63e13021a0ae46aa70c8356e268cc819618a8f",
+      "target_git_blob": "6a63e13021a0ae46aa70c8356e268cc819618a8f",
+      "action": "PROTECTED_UNCHANGED"
+    }
+  ],
+  "qualification": "LATEST_EXACT_PRODUCT_ACCEPTANCE_PENDING",
+  "owner_runtime_mutation": "NONE",
+  "deployment": "NOT_AUTHORIZED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
