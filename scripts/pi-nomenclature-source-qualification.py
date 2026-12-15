@@ -85,7 +85,7 @@ def probe(s,tmp):
         # receives a bounded OCR fallback. Never interpret all annex pages.
         if not cover and s.get("ocr_cover_if_native_empty") and s.get("expected_sha256")==sha:
             r["ocr_cover_candidates"]=[]
-            for page in [x["page"] for x in r["observed_pages"] if x["page"]<=4 and not x["nonempty"]]:
+            for page in [x["page"] for x in r["observed_pages"] if x["page"]<=(5 if public_copy else 4) and not x["nonempty"]]:
                 prefix=tmp/(s["id"]+"-cover-"+str(page))
                 png=prefix.with_suffix(".png")
                 try:
