@@ -183,6 +183,20 @@ final class PiAffairsNomenclatureTest extends TestCase
         }
         self::assertSame('3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65',$lineage['items'][3]['source_sha256']);
         self::assertNull($lineage['items'][5]['source_sha256']);
+        $context=$review['official_implementation_context'];
+        self::assertSame('PI_OFFICIAL_IMPLEMENTATION_CONTEXT_REVIEW_V1',$context['schema']);
+        self::assertSame('2026-12-15',$context['observed_on']);
+        self::assertSame('SECONDARY_OFFICIAL_CONTEXT_REVIEW_REQUIRED',$context['state']);
+        self::assertSame([null,true,null],array_column($context['items'],'requested_year_match'));
+        self::assertSame('2026-05-07',$context['items'][0]['reported_date']);
+        self::assertSame(2027,$context['items'][1]['reported_year']);
+        self::assertFalse($context['primary_text_verified']);
+        self::assertFalse($context['effective_version_selected']);
+        self::assertSame('NOT_ASSESSED',$context['legal_applicability']);
+        self::assertSame(0,$context['numeric_admission']);
+        self::assertSame('DENIED',$context['production_admission']);
+        $context2026=$subject->reviewPairHierarchy('2.11.11.2.01.0004',2026)['official_implementation_context'];
+        self::assertSame([null,false,null],array_column($context2026['items'],'requested_year_match'));
         $earlier=$subject->reviewPlanningPeriod('2.11.11.2.01.0004',2024)['official_version_discovery']['version_lineage_review'];
         self::assertSame(['EARLIER_DOCUMENT_YEAR','EARLIER_DOCUMENT_YEAR','EARLIER_DOCUMENT_YEAR','SAME_DOCUMENT_YEAR','LATER_DOCUMENT_YEAR','LATER_DOCUMENT_YEAR'],array_column($earlier['items'],'document_year_relation'));
         self::assertFalse($earlier['effective_version_selected']);
