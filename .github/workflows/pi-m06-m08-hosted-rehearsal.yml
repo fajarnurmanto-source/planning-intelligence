@@ -1,0 +1,35 @@
+name: PI M06 M08 exact hosted successor rehearsal
+on:
+  push:
+    branches: [codex/pi-document-engine-comparison-20261207]
+    paths:
+      - '.github/workflows/pi-m06-m08-hosted-rehearsal.yml'
+      - 'scripts/pi-m06-m08-hosted-rehearsal.py'
+      - 'qualification/m06-m08-successor-20261215/source-scope-candidate.json'
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rehearse source-only replacement and rollback
+        run: python scripts/pi-m06-m08-hosted-rehearsal.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pi-m06-m08-hosted-rehearsal-${{ matrix.os }}
+          path: ${{ runner.temp }}/pi-m06-m08-hosted-rehearsal.json
+          retention-days: 14
+          if-no-files-found: error
