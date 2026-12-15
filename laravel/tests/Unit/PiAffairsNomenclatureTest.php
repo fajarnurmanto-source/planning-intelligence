@@ -139,6 +139,34 @@ final class PiAffairsNomenclatureTest extends TestCase
         }finally{unlink($path);}
     }
 
+    public function test_ministry_byte_provenance_is_exact_but_not_independent_or_legal_admission(): void
+    {
+        $subject=$this->subject();
+        $review=$subject->reviewPairHierarchy('2.11.11.2.01.0004',2026)['selected_861_ministry_provenance'];
+        self::assertSame('PI_861_MINISTRY_BYTE_REVIEW_V1',$review['schema']);
+        self::assertSame('MINISTRY_DOMAIN_EXACT_BYTE_MATCH_OCR_HEADING_REVIEW_REQUIRED',$review['state']);
+        self::assertTrue($review['same_original_not_independent']);
+        self::assertTrue($review['receipt']['exact_public_copy_byte_match']);
+        self::assertSame($review['receipt']['source_sha256'],$review['receipt']['compared_public_copy_sha256']);
+        self::assertSame('NOT_PERFORMED',$review['signature_authentication']);
+        self::assertFalse($review['effective_version_selected']);
+        self::assertSame('NOT_ASSESSED',$review['legal_applicability']);
+        self::assertSame('NOT_VERIFIED',$review['deactivation_status']);
+        self::assertSame(0,$review['numeric_admission']);
+        self::assertSame('DENIED',$review['production_admission']);
+        $seed=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/pi/affairs-nomenclature-seed-r87.json'),true,512,JSON_THROW_ON_ERROR);
+        foreach(['source_sha256'=>str_repeat('A',64),'signature_authentication'=>'VERIFIED','exact_public_copy_byte_match'=>false] as $key=>$value){
+            $bad=$seed;
+            $bad['selected_861_ministry_byte_provenance'][$key]=$value;
+            $path=tempnam(sys_get_temp_dir(),'pi-861-ministry-');
+            try{
+                file_put_contents($path,json_encode($bad,JSON_THROW_ON_ERROR));
+                try{(new AffairFirstNomenclature($path))->catalogue();self::fail('Invalid provenance admitted');}
+                catch(RuntimeException $e){self::assertSame('PI_861_MINISTRY_PROVENANCE_HOLD',$e->getMessage());}
+            }finally{unlink($path);}
+        }
+    }
+
     public function test_public_copy_annex_row_parity_is_code_scoped_and_never_admits_legal_status(): void
     {
         $subject=$this->subject();
