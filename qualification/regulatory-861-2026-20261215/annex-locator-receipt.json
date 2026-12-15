@@ -1,0 +1,61 @@
+{
+  "schema": "PI_861_PUBLIC_COPY_ANNEX_LOCATOR_V1",
+  "instrument_id": "KMD-861-2026",
+  "source_url": "https://samsatwamena.id/download.php?id=19",
+  "source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+  "source_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED",
+  "target_code": "2.11.11.2.01.0004",
+  "physical_pages": 2684,
+  "pages_scanned": 2679,
+  "empty_native_pages": 2,
+  "candidate_page_count": 1,
+  "candidates": [
+    {
+      "page": 1675,
+      "code_literal_candidate": true,
+      "label_literal_candidate": false,
+      "native_text_sha256": "66605D7C0E44468C4FAC9E87B83717EB8C9CEFAAC943AA6679EC8A9C0C38CB7E",
+      "windows": [
+        {
+          "line_start": 20,
+          "line_end": 23,
+          "literal": "Kelompok Masyarakat atau Peningkatan Peran Serta Kesadaran, Kepedulian, dan Para Pihak Lainnya yang 2 11 11 2.01 0004 Masyarakat dalam Peran Aktif Masyarakat dan Kelompok",
+          "status_word_candidate": false
+        },
+        {
+          "line_start": 21,
+          "line_end": 24,
+          "literal": "Peningkatan Peran Serta Kesadaran, Kepedulian, dan Para Pihak Lainnya yang 2 11 11 2.01 0004 Masyarakat dalam Peran Aktif Masyarakat dan Kelompok Terlibat Aktif dalam Kegiatan",
+          "status_word_candidate": false
+        },
+        {
+          "line_start": 22,
+          "line_end": 25,
+          "literal": "Para Pihak Lainnya yang 2 11 11 2.01 0004 Masyarakat dalam Peran Aktif Masyarakat dan Kelompok Terlibat Aktif dalam Kegiatan Pengelolaan Persampahan Para Pihak Lainnya dalam",
+          "status_word_candidate": false
+        },
+        {
+          "line_start": 23,
+          "line_end": 26,
+          "literal": "2 11 11 2.01 0004 Masyarakat dalam Peran Aktif Masyarakat dan Kelompok Terlibat Aktif dalam Kegiatan Pengelolaan Persampahan Para Pihak Lainnya dalam Pengelolaan Sampah Berbasis",
+          "status_word_candidate": false
+        }
+      ],
+      "state": "PAGE_LOCATOR_ONLY_NOT_ANNEX_ROW_BINDING"
+    }
+  ],
+  "scan_complete": true,
+  "candidate_list_truncated": false,
+  "state": "EXACT_PUBLIC_COPY_NATIVE_LOCATOR_REVIEW_REQUIRED",
+  "annex_code_membership": "NOT_VERIFIED",
+  "deactivation_status": "NOT_VERIFIED",
+  "primary_text_verified": false,
+  "legal_applicability": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "curl_exit": 0,
+  "http": "200",
+  "workflow_run": 49442261726,
+  "workflow_job": 152194410370,
+  "observed_on": "2026-12-15"
+}
