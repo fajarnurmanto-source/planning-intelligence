@@ -3,7 +3,7 @@ import hashlib,importlib.util,json,os,tempfile
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-MANIFEST="qualification/m06-m08-successor-20261215/source-scope-candidate.json"
+MANIFEST="qualification/m06-m08-successor-20261215/source-scope-ministry-candidate.json"
 spec=importlib.util.spec_from_file_location("cutover",ROOT/"scripts/pi-document-owner-cutover.py")
 cutover=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cutover)
@@ -28,7 +28,7 @@ def main():
         and manifest["production_admission"]=="DENIED","MANIFEST_SCOPE_HOLD")
     base,source=manifest["baseline_reference"],manifest["source_candidate"]
     require(base=="3dd77b4703f785a1c0b836bc9cc9dc644f8788ba"
-        and source=="c7f468c797fc7546ff57a5375d95ac3a8c200b0a","FROZEN_REF_HOLD")
+        and source=="7fb7936b1af6df199041e0a4d00f0e1fbe5a2d3d","FROZEN_REF_HOLD")
     head=parity.git(ROOT,"rev-parse","HEAD").decode().strip()
     require(parity.git(ROOT,"merge-base",base,source).decode().strip()==base
         and parity.git(ROOT,"merge-base",source,head).decode().strip()==source,"ANCESTRY_HOLD")
