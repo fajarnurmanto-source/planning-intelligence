@@ -91,7 +91,8 @@ final class UnifiedWorkspaceEvidence
             // cover reuse from another original, or silent partial inclusion.
             $pins=[$comparison['source']['source_sha256'],$comparison['comparison']['source_sha256']];
             $additional=$v['timeline_additional_archives']??[];
-            abort_if(array_intersect($additional,[$v['archive'],$v['compare_archive']]),422);
+            if(array_intersect($additional,[$v['archive'],$v['compare_archive']]))
+                throw \Illuminate\Validation\ValidationException::withMessages(['timeline_additional_archives'=>'Arsip sumber dan pembanding tidak boleh dipilih kembali.']);
             $relationshipSources=[
                 ['archive_id'=>$v['archive'],'source_sha256'=>$pins[0],'snapshot_sha256'=>$comparison['source_snapshot_sha256'],
                     'state'=>'FOCUSED_SOURCE_LITERAL_REVIEW'],
@@ -99,6 +100,9 @@ final class UnifiedWorkspaceEvidence
                     'state'=>$comparison['state']]
             ];
             foreach($additional as $id){
+                [,,$extraSnapshot]=$service->independentContext($archiveRoot,$id);
+                if(in_array($extraSnapshot['source_sha256'],$pins,true))
+                    throw \Illuminate\Validation\ValidationException::withMessages(['timeline_additional_archives'=>'Arsip tambahan harus berasal dari dokumen asli yang berbeda.']);
                 $extraRequest=$v;
                 unset($extraRequest['compare_locator'],$extraRequest['comparison_cover_archive']);
                 $extraRequest['compare_archive']=$id;
