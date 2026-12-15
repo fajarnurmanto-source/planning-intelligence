@@ -319,6 +319,15 @@ final class UnifiedRealMultiArchiveTest extends TestCase
                 $this->getJson($url.'&timeline_years%5B2%5D=2026&timeline_as_of=2026-12-15')->assertUnprocessable();
                 $this->getJson($url.'&timeline_years%5B%5D=1999&timeline_as_of=2026-12-15')->assertUnprocessable();
                 $this->getJson($url.'&timeline_years%5B%5D=2026&timeline_as_of=2026-02-30')->assertUnprocessable();
+                // Isolated browser replay uses only public-document response data.
+                // No account, session, token, local owner archive or PDF is exported.
+                if(getenv('PI_REAL_MULTI_ARCHIVE_BROWSER_REPLAY')==='true'){
+                    $fixture=['schema'=>'PI_REAL_PAIR_BROWSER_REPLAY_V1','source_archive'=>$left,'comparison_archive'=>$right,
+                        'column'=>$m['column'],'locator'=>$m['locator'],'initial'=>$selected,'focused'=>$response,
+                        'timeline'=>$api,'past'=>$past,'additional_archive'=>$covers['renstra']];
+                    $written=file_put_contents($tmp.'/pi-real-pair-browser-replay.json',json_encode($fixture,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),LOCK_EX);
+                    self::assertGreaterThan(0,$written);
+                }
                 echo 'PI_REAL_TIMELINE_API_QUALIFICATION='.json_encode(['counts'=>array_map(static fn($p)=>count($p['observations']),$api['periods']),'pins'=>$pins,'numeric_admission'=>0]).PHP_EOL;
                 $hierarchy=$c['identity_review']['hierarchy_review'];
                 self::assertSame('PI_PAIR_HIERARCHY_REVIEW_V1',$hierarchy['schema']);
