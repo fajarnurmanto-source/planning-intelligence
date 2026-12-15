@@ -1,0 +1,122 @@
+{
+  "id": "KMD-861-2026-SIPD",
+  "instrument_id": "KMD-861-2026",
+  "url": "https://sipd-ri.kemendagri.go.id/assets/media/manual/Kepmendagri%20No%20900.1-861%20Tahun%202026%20tentang%20Perubahan%20Keempat%20Kepmendagri%20050-5889%20Tahun%202021.pdf",
+  "metadata_url": "https://bappelitbangda.bulukumbakab.go.id/lampiran-peraturan",
+  "state": "PDF_BYTES_OBSERVED_OCR_HEADING_CANDIDATE",
+  "source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+  "cover_identity": "OCR_HEADING_CANDIDATE",
+  "effective_date": null,
+  "applicable_planning_periods": null,
+  "legal_applicability": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "clause_candidates": [
+    {
+      "page": 4,
+      "text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "literal": "keuangan daerah diberlakukan untuk penyusunan dokumen penganggaran daerah tahun anggaran 2026 dan 2027 sebagaimana terlampir, dan",
+      "line_start": 57,
+      "line_end": 59,
+      "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+      "state": "LITERAL_REVIEW_REQUIRED",
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476"
+    },
+    {
+      "page": 4,
+      "text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "literal": "penganggaran daerah tahun anggaran 2026 dan 2027 sebagaimana terlampir, dan",
+      "line_start": 58,
+      "line_end": 60,
+      "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+      "state": "LITERAL_REVIEW_REQUIRED",
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476"
+    }
+  ],
+  "source_provenance": "MINISTRY_DOMAIN_REFERRAL_CANDIDATE",
+  "primary_text_verified": false,
+  "annex_code_membership": "NOT_VERIFIED",
+  "compared_public_copy_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+  "curl_exit": 0,
+  "http": "200",
+  "bytes": 10375591,
+  "exact_public_copy_byte_match": true,
+  "physical_pages": 2684,
+  "observed_pages": [
+    {
+      "page": 1,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 2,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 3,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 4,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 5,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 6,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 7,
+      "text_sha256": "56BE2594E92ED205765F91A7393F08591F54CC184162D291D055E48962F50DC7",
+      "nonempty": true
+    },
+    {
+      "page": 8,
+      "text_sha256": "C3B8BAC9EE8519F6246660B5FF02AB6AEAC7AE9EA69F9685B76AE8C87D511B7F",
+      "nonempty": true
+    }
+  ],
+  "ocr_cover_candidates": [
+    {
+      "page": 1,
+      "raster_sha256": "9E3666D9D17636AB503DEBCB5445C6D427AD1838989C7C048DF9A6E958BFAEAE",
+      "ocr_text_sha256": "3521C6D8C1E97F99E587B717B08FFA57EEB88E21A27F763A0121FC0AEB7E9B37",
+      "heading_match": true,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    },
+    {
+      "page": 2,
+      "raster_sha256": "1078129EE15939714C186ABCEB3CE59BE8028F9A8A82098A7A24A7BE4E99EB58",
+      "ocr_text_sha256": "8883B217B8330AC8FA06D86C517A9C691FDE1EEAE1C197137BC1BB793D19A388",
+      "heading_match": false,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    },
+    {
+      "page": 3,
+      "raster_sha256": "45EE12A166F77995E574D3D8D4663E43C7AB1B2956A04825EC8521F64121DE40",
+      "ocr_text_sha256": "5089B06A51F81C290A05F62C302DD7C2EF99CE04AF18C74099E132C6676FFA4C",
+      "heading_match": false,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    },
+    {
+      "page": 4,
+      "raster_sha256": "C200174AA567965351080311072C044255D85432FB1F5BC4239DF9D7A011E476",
+      "ocr_text_sha256": "05D8C652EC08AD4F9A0840085A220C01CB703A2DFCCAF22AD517DFD6F42ED45B",
+      "heading_match": false,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    }
+  ],
+  "cover_page": 1,
+  "workflow_run": 49447806776,
+  "workflow_job": 152213402378,
+  "observed_on": "2026-12-15",
+  "signature_authentication": "NOT_PERFORMED"
+}
