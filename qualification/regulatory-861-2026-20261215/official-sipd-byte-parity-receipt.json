@@ -1,0 +1,72 @@
+{
+  "id": "KMD-861-2026-SIPD",
+  "instrument_id": "KMD-861-2026",
+  "url": "https://sipd-ri.kemendagri.go.id/assets/media/manual/Kepmendagri%20No%20900.1-861%20Tahun%202026%20tentang%20Perubahan%20Keempat%20Kepmendagri%20050-5889%20Tahun%202021.pdf",
+  "metadata_url": "https://bappelitbangda.bulukumbakab.go.id/lampiran-peraturan",
+  "state": "PDF_BYTES_OBSERVED_IDENTITY_HOLD",
+  "source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+  "cover_identity": "NOT_ESTABLISHED",
+  "effective_date": null,
+  "applicable_planning_periods": null,
+  "legal_applicability": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "clause_candidates": [],
+  "source_provenance": "MINISTRY_DOMAIN_REFERRAL_CANDIDATE",
+  "primary_text_verified": false,
+  "annex_code_membership": "NOT_VERIFIED",
+  "compared_public_copy_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+  "curl_exit": 0,
+  "http": "200",
+  "bytes": 10375591,
+  "exact_public_copy_byte_match": true,
+  "physical_pages": 2684,
+  "observed_pages": [
+    {
+      "page": 1,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 2,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 3,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 4,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 5,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 6,
+      "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+      "nonempty": false
+    },
+    {
+      "page": 7,
+      "text_sha256": "56BE2594E92ED205765F91A7393F08591F54CC184162D291D055E48962F50DC7",
+      "nonempty": true
+    },
+    {
+      "page": 8,
+      "text_sha256": "C3B8BAC9EE8519F6246660B5FF02AB6AEAC7AE9EA69F9685B76AE8C87D511B7F",
+      "nonempty": true
+    }
+  ],
+  "workflow_run": 49447492142,
+  "workflow_job": 152212328440,
+  "observed_on": "2026-12-15",
+  "linked_exact_byte_ocr_workflow": 49442147496,
+  "linked_exact_byte_annex_workflow": 49442528833,
+  "signature_authentication": "NOT_PERFORMED"
+}
