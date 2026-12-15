@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/pi-m06-m08-hosted-rehearsal.yml'
       - 'scripts/pi-m06-m08-hosted-rehearsal.py'
-      - 'qualification/m06-m08-successor-20261215/source-scope-candidate.json'
+      - 'qualification/m06-m08-successor-20261215/source-scope-ministry-candidate.json'
 permissions:
   contents: read
 jobs:
