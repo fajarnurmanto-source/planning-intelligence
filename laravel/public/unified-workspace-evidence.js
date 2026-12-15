@@ -450,6 +450,31 @@ document.addEventListener('DOMContentLoaded',()=>{
                 }
                 node('p','Konteks pemerintah sekunder, bukan klausul hukum primer. Tidak menetapkan versi berlaku atau keterikatan tahun target.',detail);
                }
+               if(h.regulatory_transition_context){
+                const t=h.regulatory_transition_context;
+                if(t.schema!=='PI_REGULATORY_TRANSITION_CONTEXT_REVIEW_V1'||t.target_year!==h.target_year||t.source_sha256!==null||t.primary_text_verified!==false||t.annex_code_membership!=='NOT_VERIFIED'||t.effective_version_selected!==false||t.legal_applicability!=='NOT_ASSESSED'||t.numeric_admission!==0||t.production_admission!=='DENIED'||!Array.isArray(t.items)||t.state!==(t.items.length?'PUBLIC_COPY_VISUAL_REVIEW_NOT_BYTE_PINNED':'NO_TRANSITION_CONTEXT_OBSERVED'))throw Error('regulatory transition scope');
+                const transition=node('details',null,section);node('summary','Klausul transisi menurut jenis dokumen (belum terautentikasi)',transition);
+                if(t.items.length){
+                 if(t.instrument_id!=='KMD-861-2026'||t.observed_on!=='2026-12-15'||t.source_url!=='https://samsatwamena.id/download.php?id=19'||t.official_referral!=='https://bappeda.bengkaliskab.go.id/web/download/produk-hukum'||t.items.length!==4)throw Error('regulatory transition provenance');
+                 const specs=[
+                  ['PLANNING_DEACTIVATION','KEEMPAT a',4,'Perencanaan: mulai 2026',h.target_year>=2026],
+                  ['BUDGET_DEACTIVATION','KEEMPAT b',4,'Penganggaran: 2026 dan 2027',[2026,2027].includes(h.target_year)],
+                  ['REPORTING_DEACTIVATION','KEEMPAT c',4,'Pelaporan: 2027 dan 2028',[2027,2028].includes(h.target_year)],
+                  ['COMMENCEMENT_AT_STIPULATION','KEENAM',5,'Tanggal penetapan yang terbaca: 7 Mei 2026',null]
+                 ];
+                 for(const [i,item] of t.items.entries()){
+                  const [role,clause,page,label,match]=specs[i];
+                  if(item.role!==role||item.clause!==clause||item.page!==page||item.requested_year_mention_match!==match||item.year_relation_state!=='ROLE_SPECIFIC_LITERAL_CONTEXT_ONLY')throw Error('regulatory transition item');
+                  if(i===0&&(item.year_from!==2026||item.year_to!==null||item.annex_binding_required!==true))throw Error('planning transition');
+                  if(i===1&&(JSON.stringify(item.years)!=='[2026,2027]'||item.annex_binding_required!==true))throw Error('budget transition');
+                  if(i===2&&(JSON.stringify(item.years)!=='[2027,2028]'||item.annex_binding_required!==true))throw Error('reporting transition');
+                  if(i===3&&item.reported_date!=='2026-05-07')throw Error('commencement transition');
+                  node('p',clause+' · halaman '+page+' · '+label+(match===true?' · tahun target tercakup dalam petunjuk literal':match===false?' · tahun target tidak tercakup dalam petunjuk literal':''),transition);
+                 }
+                 const link=node('a','Rujukan resmi Bappeda Bengkalis',transition);link.href=t.official_referral;link.target='_blank';link.rel='noopener';
+                }else node('p','Konteks transisi belum tersedia.',transition);
+                node('p','Khusus konteks penonaktifan dalam lampiran; tidak membuktikan bahwa kode target termasuk lampiran. Salinan publik belum terikat hash atau terautentikasi. Tidak menetapkan keberlakuan hukum.',transition);
+               }
                if(h.temporal_clause_review){
                 const t=h.temporal_clause_review;
                 if(!['TEMPORAL_ROLE_HINTS_REVIEW_REQUIRED','NO_OCR_CLAUSE_OBSERVATION'].includes(t.state)||!Array.isArray(t.items)||t.effective_date!==null||t.applicable_planning_periods!==null||t.effective_version_selected!==false||t.legal_applicability!=='NOT_ASSESSED'||t.numeric_admission!==0||t.production_admission!=='DENIED')throw Error('temporal admission');
