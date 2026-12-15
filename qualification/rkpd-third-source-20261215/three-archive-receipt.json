@@ -1,0 +1,21 @@
+{
+  "archive_id": "B3BEF7688407A523BA300E75025D3D124E0531902C1F3BB880176604E68E7166",
+  "source_sha256": "56397218C338B0C44915141D58E5733B653B466BC5F54C78C06372C1D5C68E90",
+  "pages": [
+    570,
+    571,
+    572,
+    573
+  ],
+  "replay": "EXACT_PERSISTED_AND_DERIVED_STREAM_MATCH",
+  "planning_matches": 0,
+  "pair_state": "SAME_LITERAL_TARGET_REVIEW_REQUIRED",
+  "positive_three_source_admission": true,
+  "combined_http": 200,
+  "semantic_identity": "NOT_ESTABLISHED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "workflow_run": 49441465016,
+  "workflow_job": 152191698671,
+  "observed_on": "2026-12-15"
+}
