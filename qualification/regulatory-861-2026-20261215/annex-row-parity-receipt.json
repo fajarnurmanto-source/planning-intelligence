@@ -1,0 +1,184 @@
+{
+  "schema": "PI_861_ANNEX_ROW_REVIEW_V1",
+  "instrument_id": "KMD-861-2026",
+  "source_url": "https://samsatwamena.id/download.php?id=19",
+  "source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+  "source_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED",
+  "page": 1675,
+  "target_code": "2.11.11.2.01.0004",
+  "state": "EXACT_SELECTED_ROW_LITERAL_PARITY_REVIEW_REQUIRED",
+  "rows": [
+    {
+      "table": 1,
+      "row": 3,
+      "cells": [
+        {
+          "column": 1,
+          "bbox": [
+            52.62,
+            199.895,
+            82.175,
+            297.425
+          ],
+          "native_literal": "2",
+          "poppler_literal": "2",
+          "native_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35",
+          "poppler_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35",
+          "state": "EXACT_LITERAL_PARITY"
+        },
+        {
+          "column": 2,
+          "bbox": [
+            82.175,
+            199.895,
+            122.375,
+            297.425
+          ],
+          "native_literal": "11",
+          "poppler_literal": "11",
+          "native_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8",
+          "poppler_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8",
+          "state": "EXACT_LITERAL_PARITY"
+        },
+        {
+          "column": 3,
+          "bbox": [
+            122.375,
+            199.895,
+            145.775,
+            297.425
+          ],
+          "native_literal": "11",
+          "poppler_literal": "11",
+          "native_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8",
+          "poppler_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8",
+          "state": "EXACT_LITERAL_PARITY"
+        },
+        {
+          "column": 4,
+          "bbox": [
+            145.775,
+            199.895,
+            181.905,
+            297.425
+          ],
+          "native_literal": "2.01",
+          "poppler_literal": "2.01",
+          "native_sha256": "218E49716A0E9C5BE7A49DDB0FD5190A94D4BD69B5F2C4009C6A5EC045661F1E",
+          "poppler_sha256": "218E49716A0E9C5BE7A49DDB0FD5190A94D4BD69B5F2C4009C6A5EC045661F1E",
+          "state": "EXACT_LITERAL_PARITY"
+        },
+        {
+          "column": 5,
+          "bbox": [
+            181.905,
+            199.895,
+            217.005,
+            297.425
+          ],
+          "native_literal": "0004",
+          "poppler_literal": "0004",
+          "native_sha256": "0591B59C1BDD9ACD2847A202DDD02C3F14F9B5A049A5707C3279C1E967745ED4",
+          "poppler_sha256": "0591B59C1BDD9ACD2847A202DDD02C3F14F9B5A049A5707C3279C1E967745ED4",
+          "state": "EXACT_LITERAL_PARITY"
+        },
+        {
+          "column": 6,
+          "bbox": [
+            217.005,
+            199.895,
+            401.295,
+            297.425
+          ],
+          "native_literal": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+          "poppler_literal": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+          "native_sha256": "0EEB105D2FAAD45B6A317D9E8A717A1E6CF71234A78460E38F979AAA54078280",
+          "poppler_sha256": "0EEB105D2FAAD45B6A317D9E8A717A1E6CF71234A78460E38F979AAA54078280",
+          "state": "EXACT_LITERAL_PARITY"
+        },
+        {
+          "column": 7,
+          "bbox": [
+            401.295,
+            199.895,
+            585.625,
+            297.425
+          ],
+          "native_literal": "Meningkatnya Pemahaman, Kesadaran, Kepedulian, dan Peran Aktif Masyarakat dan Para Pihak Lainnya dalam Pengelolaan Sampah",
+          "poppler_literal": "Meningkatnya Pemahaman, Kesadaran, Kepedulian, dan Peran Aktif Masyarakat dan Para Pihak Lainnya dalam Pengelolaan Sampah",
+          "native_sha256": "256DFABEAB625D4A70C6890D4B554BF28439CA8083312A0F06943368FA9788DB",
+          "poppler_sha256": "256DFABEAB625D4A70C6890D4B554BF28439CA8083312A0F06943368FA9788DB",
+          "state": "EXACT_LITERAL_PARITY"
+        },
+        {
+          "column": 8,
+          "bbox": [
+            585.625,
+            199.895,
+            769.945,
+            297.425
+          ],
+          "native_literal": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+          "poppler_literal": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+          "native_sha256": "C4941982254B017B4652F11618D2BF68E3196024CCDB21172BEE6A34D72EC12F",
+          "poppler_sha256": "C4941982254B017B4652F11618D2BF68E3196024CCDB21172BEE6A34D72EC12F",
+          "state": "EXACT_LITERAL_PARITY"
+        },
+        {
+          "column": 9,
+          "bbox": [
+            769.945,
+            199.895,
+            882.09,
+            297.425
+          ],
+          "native_literal": "Kelompok",
+          "poppler_literal": "Kelompok",
+          "native_sha256": "A768012DB146B5D89DCCDFBBE9EEB597A8C1C49956EA1B36096F5BC397602F6B",
+          "poppler_sha256": "A768012DB146B5D89DCCDFBBE9EEB597A8C1C49956EA1B36096F5BC397602F6B",
+          "state": "EXACT_LITERAL_PARITY"
+        }
+      ],
+      "header_candidates": [
+        [
+          "KODE",
+          "",
+          "",
+          "",
+          "",
+          "NOMENKLATUR URUSAN KABUPATEN/KOTA",
+          "KINERJA",
+          "INDIKATOR",
+          "SATUAN"
+        ],
+        [
+          "URUSAN / UNSUR",
+          "BIDANG URUSAN/ BIDANG UNSUR",
+          "PROGRAM",
+          "KEGIATAN",
+          "SUB KEGIATAN",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "all_cells_exact": true
+    }
+  ],
+  "primary_text_verified": false,
+  "annex_code_membership": "NOT_VERIFIED",
+  "deactivation_status": "NOT_VERIFIED",
+  "legal_applicability": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "curl_exit": 0,
+  "http": "200",
+  "physical_pages": 2684,
+  "page_rotation": 0,
+  "second_parser_word_count": 151,
+  "table_count": 1,
+  "workflow_run": 49442528833,
+  "workflow_job": 152195315213,
+  "observed_on": "2026-12-15"
+}
