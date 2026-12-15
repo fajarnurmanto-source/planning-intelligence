@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 LIMIT=80*1024*1024
-HOSTS={"peraturan.bpk.go.id","bappeda.bengkaliskab.go.id","bpkad.padang.go.id","bapperida.jambikota.go.id","dinkes.deliserdangkab.go.id","bpbd.ciamiskab.go.id","prokopim.mahakamulukab.go.id","dinsos.tarakankota.go.id"}
+HOSTS={"sipd-ri.kemendagri.go.id","bappelitbangda.bulukumbakab.go.id","peraturan.bpk.go.id","bappeda.bengkaliskab.go.id","bpkad.padang.go.id","bapperida.jambikota.go.id","dinkes.deliserdangkab.go.id","bpbd.ciamiskab.go.id","prokopim.mahakamulukab.go.id","dinsos.tarakankota.go.id"}
 def norm(s):return " ".join(s.upper().split())
 def safe(url):
     p=urlsplit(url)
@@ -51,6 +51,10 @@ def probe(s,tmp):
                      and s.get("source_provenance")=="PUBLIC_COPY_NOT_AUTHENTICATED")
         if not public_copy and (not safe(s["url"]) or not safe(s["metadata_url"])):raise ValueError("SOURCE_SCOPE")
         if public_copy:r.update(source_provenance="PUBLIC_COPY_NOT_AUTHENTICATED",primary_text_verified=False,annex_code_membership="NOT_VERIFIED")
+        if s.get("id")=="KMD-861-2026-SIPD":
+            r.update(source_provenance="MINISTRY_DOMAIN_REFERRAL_CANDIDATE",
+                     primary_text_verified=False,annex_code_membership="NOT_VERIFIED",
+                     compared_public_copy_sha256="B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD")
         q=run(["curl","--fail","--silent","--show-error","--proto","=https",
                "--connect-timeout","10","--max-time","120","--max-filesize",str(LIMIT),
                "--output",str(p),"--write-out","%{http_code}",s["url"]],125)
@@ -61,6 +65,8 @@ def probe(s,tmp):
                 r["state"]="SOURCE_FORMAT_HOLD";return r
         with p.open("rb") as f:sha=hashlib.file_digest(f,"sha256").hexdigest().upper()
         r.update(source_sha256=sha,bytes=p.stat().st_size)
+        if "compared_public_copy_sha256" in r:
+            r["exact_public_copy_byte_match"]=sha==r["compared_public_copy_sha256"]
         if s.get("expected_sha256") and s["expected_sha256"]!=sha:
             r["state"]="SOURCE_CHANGED_HOLD";return r
         q=run(["pdfinfo",str(p)],25)
