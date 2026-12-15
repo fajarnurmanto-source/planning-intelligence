@@ -422,6 +422,34 @@ document.addEventListener('DOMContentLoaded',()=>{
                 if(!v.items.length)node('p','Inventaris instrumen belum tersedia.',lineage);
                 node('p','Urutan perubahan berdasarkan inventaris. Tahun penerbitan bukan tanggal berlaku; belum ada pemilihan versi hukum.',lineage);
                }
+               if(h.official_implementation_context){
+                const c=h.official_implementation_context;
+                if(c.schema!=='PI_OFFICIAL_IMPLEMENTATION_CONTEXT_REVIEW_V1'||c.target_year!==h.target_year||c.primary_text_verified!==false||c.effective_version_selected!==false||c.legal_applicability!=='NOT_ASSESSED'||c.numeric_admission!==0||c.production_admission!=='DENIED'||!Array.isArray(c.items)||c.state!==(c.items.length?'SECONDARY_OFFICIAL_CONTEXT_REVIEW_REQUIRED':'NO_OFFICIAL_CONTEXT_OBSERVED'))throw Error('implementation context scope');
+                const detail=node('details',null,section);node('summary','Konteks resmi penerapan nomenklatur',detail);
+                const allowed={
+                 REPORTED_EFFECTIVE_DATE:['https://simfoni.kaltimprov.go.id/berita-dan-informasi/perhitungan-mandatory-spending-belanja-pegawai-daerah','BPKAD Kalimantan Timur'],
+                 REPORTED_PLANNING_IMPLEMENTATION_YEAR:['https://bapperida.purworejokab.go.id/sosialisasi-kepmendagri-no-9001861-tahun-2026-','Bapperida Purworejo'],
+                 OFFICIAL_DOWNLOAD_REFERRAL:['https://bpkad.denpasarkota.go.id/page/portal-penyusunan-rka','BPKAD Denpasar']
+                };
+                if(c.items.length!==0&&c.items.length!==3)throw Error('implementation context count');
+                const seen=new Set();
+                for(const item of c.items){
+                 if(!Object.hasOwn(allowed,item.kind)||seen.has(item.kind)||item.instrument_id!=='KMD-861-2026'||item.source_url!==allowed[item.kind][0])throw Error('implementation context source');
+                 seen.add(item.kind);let label;
+                 if(item.kind==='REPORTED_EFFECTIVE_DATE'){
+                  if(item.reported_date!=='2026-05-07'||item.reported_year!==null||item.requested_year_match!==null)throw Error('reported date');
+                  label='Tanggal berlaku yang diberitakan: '+item.reported_date;
+                 }else if(item.kind==='REPORTED_PLANNING_IMPLEMENTATION_YEAR'){
+                  if(item.reported_date!==null||item.reported_year!==2027||item.requested_year_match!==(h.target_year===2027))throw Error('reported year');
+                  label='Tahun penyusunan dokumen yang disebut dalam sosialisasi: '+item.reported_year+(item.requested_year_match?' (sama dengan tahun target)':'');
+                 }else{
+                  if(item.reported_date!==null||item.reported_year!==null||item.requested_year_match!==null)throw Error('referral');
+                  label='Rujukan unduhan publik; byte dokumen belum diperoleh';
+                 }
+                 const line=node('p',label+' · ',detail);const link=node('a',allowed[item.kind][1],line);link.href=allowed[item.kind][0];link.target='_blank';link.rel='noopener';
+                }
+                node('p','Konteks pemerintah sekunder, bukan klausul hukum primer. Tidak menetapkan versi berlaku atau keterikatan tahun target.',detail);
+               }
                if(h.temporal_clause_review){
                 const t=h.temporal_clause_review;
                 if(!['TEMPORAL_ROLE_HINTS_REVIEW_REQUIRED','NO_OCR_CLAUSE_OBSERVATION'].includes(t.state)||!Array.isArray(t.items)||t.effective_date!==null||t.applicable_planning_periods!==null||t.effective_version_selected!==false||t.legal_applicability!=='NOT_ASSESSED'||t.numeric_admission!==0||t.production_admission!=='DENIED')throw Error('temporal admission');
