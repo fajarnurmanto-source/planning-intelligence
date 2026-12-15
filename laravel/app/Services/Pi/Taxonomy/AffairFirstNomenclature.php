@@ -261,6 +261,7 @@ final class AffairFirstNomenclature
                 'temporal_clause_review'=>$this->temporalClauseHints($versions,$year)],
             'official_implementation_context'=>$this->implementationContextReview($data,$year),
             'regulatory_transition_context'=>$this->transitionContextReview($data,$year),
+            'selected_861_annex_row_review'=>$this->selected861AnnexRowReview($data,$code),
             'selected_official_hierarchy_review'=>$this->officialHierarchyReview($data,$code),
             'hierarchy_membership'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
             'cross_document_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
@@ -285,6 +286,7 @@ final class AffairFirstNomenclature
             'version_lineage_review'=>$r['official_version_discovery']['version_lineage_review'],
             'official_implementation_context'=>$r['official_implementation_context'],
             'regulatory_transition_context'=>$r['regulatory_transition_context'],
+            'selected_861_annex_row_review'=>$r['selected_861_annex_row_review'],
             'temporal_clause_review'=>$r['official_version_discovery']['temporal_clause_review'],
             'registry_shared_not_independent'=>true,
             'effective_version_selected'=>false,'hierarchy_membership'=>'NOT_VERIFIED',
@@ -1099,6 +1101,61 @@ final class AffairFirstNomenclature
             ||!in_array('KMD-861-2026',array_column($data['official_version_inventory']['instruments']??[],'id'),true))$hold();
     }
 
+    private function assertSelected861AnnexRow(array $data):void
+    {
+        if(!array_key_exists('selected_861_annex_row_evidence',$data))return;
+        $r=$data['selected_861_annex_row_evidence'];
+        $hold=static function():never{throw new RuntimeException('PI_SELECTED_861_ANNEX_ROW_HOLD');};
+        if(!is_array($r)||($r['schema']??null)!=='PI_861_ANNEX_ROW_REVIEW_V1'
+            ||($r['instrument_id']??null)!=='KMD-861-2026'
+            ||($r['source_url']??null)!=='https://samsatwamena.id/download.php?id=19'
+            ||($r['source_sha256']??null)!=='B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD'
+            ||($r['source_provenance']??null)!=='PUBLIC_COPY_NOT_AUTHENTICATED'
+            ||($r['page']??null)!==1675||($r['physical_pages']??null)!==2684||($r['page_rotation']??null)!==0
+            ||($r['target_code']??null)!=='2.11.11.2.01.0004'
+            ||($r['state']??null)!=='EXACT_SELECTED_ROW_LITERAL_PARITY_REVIEW_REQUIRED'
+            ||($r['primary_text_verified']??null)!==false||($r['annex_code_membership']??null)!=='NOT_VERIFIED'
+            ||($r['deactivation_status']??null)!=='NOT_VERIFIED'||($r['legal_applicability']??null)!=='NOT_ASSESSED'
+            ||($r['numeric_admission']??null)!==0||($r['production_admission']??null)!=='DENIED'
+            ||($r['workflow_run']??null)!==49442528833||($r['workflow_job']??null)!==152195315213
+            ||($r['observed_on']??null)!=='2026-12-15'||($r['http']??null)!=='200'||($r['curl_exit']??null)!==0
+            ||!isset($data['selected_regulatory_transition_context'])
+            ||!is_array($r['rows']??null)||!array_is_list($r['rows'])||count($r['rows'])!==1)$hold();
+        $row=$r['rows'][0];
+        if(!is_array($row)||($row['table']??null)!==1||($row['row']??null)!==3||($row['all_cells_exact']??null)!==true
+            ||!is_array($row['cells']??null)||!array_is_list($row['cells'])||count($row['cells'])!==9
+            ||($row['header_candidates']??null)!==[
+                ['KODE','','','','','NOMENKLATUR URUSAN KABUPATEN/KOTA','KINERJA','INDIKATOR','SATUAN'],
+                ['URUSAN / UNSUR','BIDANG URUSAN/ BIDANG UNSUR','PROGRAM','KEGIATAN','SUB KEGIATAN','','','','']])$hold();
+        $expected=['2','11','11','2.01','0004',
+            'Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan',
+            'Meningkatnya Pemahaman, Kesadaran, Kepedulian, dan Peran Aktif Masyarakat dan Para Pihak Lainnya dalam Pengelolaan Sampah',
+            'Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat','Kelompok'];
+        $prior=null;
+        foreach($row['cells'] as $i=>$cell){
+            $literal=$expected[$i];$hash=strtoupper(hash('sha256',$literal));
+            if(!is_array($cell)||($cell['column']??null)!==$i+1||($cell['state']??null)!=='EXACT_LITERAL_PARITY'
+                ||($cell['native_literal']??null)!==$literal||($cell['poppler_literal']??null)!==$literal
+                ||($cell['native_sha256']??null)!==$hash||($cell['poppler_sha256']??null)!==$hash
+                ||!is_array($cell['bbox']??null)||!array_is_list($cell['bbox'])||count($cell['bbox'])!==4)$hold();
+            $b=$cell['bbox'];foreach($b as $v)if((!is_int($v)&&!is_float($v))||!is_finite((float)$v)||$v<0||$v>20000)$hold();
+            if($b[0]>=$b[2]||$b[1]>=$b[3]||($prior!==null&&($prior[2]!==$b[0]||$prior[1]!==$b[1]||$prior[3]!==$b[3])))$hold();
+            $prior=$b;
+        }
+    }
+
+    private function selected861AnnexRowReview(array $data,string $code):array
+    {
+        $r=$data['selected_861_annex_row_evidence']??null;
+        $match=$r!==null&&$r['target_code']===$code;
+        return ['schema'=>'PI_SELECTED_861_ANNEX_ROW_REVIEW_V1','code'=>$code,
+            'state'=>$match?'EXACT_PUBLIC_COPY_ROW_LITERAL_PARITY_REVIEW_REQUIRED':'NO_SELECTED_PUBLIC_COPY_ROW_MATCH',
+            'receipt'=>$match?$r:null,'registry_shared_not_independent'=>true,
+            'effective_version_selected'=>false,'primary_text_verified'=>false,'annex_code_membership'=>'NOT_VERIFIED',
+            'deactivation_status'=>'NOT_VERIFIED','legal_applicability'=>'NOT_ASSESSED',
+            'semantic_identity'=>'NOT_ESTABLISHED','numeric_admission'=>0,'production_admission'=>'DENIED'];
+    }
+
     private function transitionContextReview(array $data,int $year):array
     {
         $c=$data['selected_regulatory_transition_context']??null;
@@ -1267,6 +1324,7 @@ final class AffairFirstNomenclature
         $this->assertOfficialVersionInventory($data);
         $this->assertOfficialImplementationContext($data);
         $this->assertRegulatoryTransitionContext($data);
+        $this->assertSelected861AnnexRow($data);
         $this->assertOfficialHierarchyEvidence($data);
         $this->assertIndicatorDefinitionFormulaEvidence($data);
         $groups = array_count_values(array_column($data['affairs'], 'group'));
