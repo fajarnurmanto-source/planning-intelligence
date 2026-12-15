@@ -194,11 +194,14 @@ try{
   const timeline=detail('Telaah lintas periode perencanaan')
   await until('!!('+timeline+')','PAIR_REPLAY_TIMELINE')
   assert.match(await evalPage(out+'.textContent'),/Literal target berbeda/)
-  for(const label of ['Telaah hierarki dan versi nomenklatur bersama','Riwayat instrumen dan perubahan nomenklatur','Konteks resmi penerapan nomenklatur','Klausul transisi menurut jenis dokumen (belum terautentikasi)','Baris lampiran 861/2026 — 9/9 sel cocok']){
+  for(const label of ['Telaah hierarki dan versi nomenklatur bersama','Riwayat instrumen dan perubahan nomenklatur','Konteks resmi penerapan nomenklatur','Klausul transisi menurut jenis dokumen (belum terautentikasi)','Baris lampiran 861/2026 — 9/9 sel cocok','Sumber Kemendagri 861/2026 — byte identik']){
    const d=detail(label)
    assert.ok(await evalPage('!!('+d+')'),'MISSING_'+label)
    await evalPage(d+'.open=true')
   }
+  assert.match(await evalPage(out+'.textContent'),/PDF domain SIPD Kemendagri/)
+  assert.match(await evalPage(out+'.textContent'),/bukan sumber dokumen independen tambahan/)
+  assert.ok(await evalPage("Array.from("+out+".querySelectorAll('a')).some(a=>a.href.startsWith('https://sipd-ri.kemendagri.go.id/assets/media/manual/'))"))
   assert.match(await evalPage(out+'.textContent'),/Halaman fisik 1675/)
   assert.match(await evalPage(out+'.textContent'),/Paritas literal dua parser pada baris terpilih/)
   assert.match(await evalPage(out+'.textContent'),/Perencanaan: mulai 2026/)
