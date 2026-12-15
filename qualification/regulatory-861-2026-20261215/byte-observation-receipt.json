@@ -1,0 +1,35 @@
+{
+  "schema": "PI_REGULATORY_PUBLIC_COPY_BYTE_OBSERVATION_V1",
+  "observed_on": "2026-12-15",
+  "instrument_id": "KMD-861-2026",
+  "source_url": "https://samsatwamena.id/download.php?id=19",
+  "metadata_url": "https://samsatwamena.id/?page=peraturan",
+  "workflow_run": 49439248845,
+  "workflow_job": 152184118464,
+  "state": "PDF_BYTES_OBSERVED_IDENTITY_HOLD",
+  "http": 200,
+  "curl_exit": 0,
+  "source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+  "bytes": 10375591,
+  "physical_pages": 2684,
+  "empty_native_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "nonempty_native_pages": [
+    7,
+    8
+  ],
+  "source_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED",
+  "primary_text_verified": false,
+  "annex_code_membership": "NOT_VERIFIED",
+  "official_referral_http": 403,
+  "official_referral_job": 152184118131,
+  "legal_applicability": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
