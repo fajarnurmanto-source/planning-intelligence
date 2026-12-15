@@ -1,0 +1,38 @@
+{
+  "schema": "PI_M06_M08_OWNER_TRANSACTION_QUALIFICATION_V1",
+  "observed_on": "2026-12-15",
+  "state": "HOSTED_TRANSACTION_QUALIFIED_OWNER_BASELINE_NOT_OBSERVED",
+  "source_candidate": "c7f468c797fc7546ff57a5375d95ac3a8c200b0a",
+  "transaction_tool_head": "63e7e21a9dc35b11729b88c13be5e7a55d6643cc",
+  "baseline_reference": "3dd77b4703f785a1c0b836bc9cc9dc644f8788ba",
+  "workflow_run": 49447229095,
+  "jobs": [
+    {
+      "os": "windows-latest",
+      "job": 152211447064
+    },
+    {
+      "os": "ubuntu-latest",
+      "job": 152211447562
+    }
+  ],
+  "scope": 6,
+  "writes": 4,
+  "rollback_boundaries": [
+    1,
+    2,
+    4
+  ],
+  "unknown_drift_refused": true,
+  "historical_regressions": {
+    "m03_m04_scope": 21,
+    "m03_m04_writes": 19,
+    "prior_scope": 13,
+    "prior_writes": 11
+  },
+  "read_only_baseline_required": true,
+  "owner_runtime": "NOT_ACCESSED",
+  "deployment": "NOT_AUTHORIZED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED"
+}
