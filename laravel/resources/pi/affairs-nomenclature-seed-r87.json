@@ -1,0 +1,4998 @@
+{
+  "schema": "PI_AFFAIR_FIRST_NOMENCLATURE_SEED_V1",
+  "snapshot_date": "2026-11-19",
+  "selected_gki_document_binding_visual": {
+    "schema": "PI_GKI_DOCUMENT_BINDING_VISUAL_V1",
+    "scope_code": "2.11.11.2.01.0004",
+    "year": 2026,
+    "jurisdiction": "ID-DIY-YOG",
+    "reviewed_on": "2026-12-17",
+    "receipt_name": "PI_M07_document_binding_1797509107265140700.json",
+    "receipt_sha256": "F4B820A2101FD9684C1BC02CB28F1829C31C2DD7725DBDCE8A3408732AC336D1",
+    "bundle_sha256": "5E0B48693B9F04242DDF3B070B4FCBBC41C933126DBD0485E5C031EC76C44C01",
+    "basis": "OWNER_HASH_PINNED_PDF_RENDER_REVIEW_13_JPEG_HASHES_MATCH",
+    "documents": [
+      {
+        "artifact": "RENSTRA",
+        "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "archive": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "date_role": "PREFACE_DATE",
+        "date_literal": "15 September 2025",
+        "date_precision": "DAY",
+        "date_visual": {
+          "page": 2,
+          "jpeg_sha256": "2B4DCCE784FC2740292E8D29FBAF27E001B6CCF283F4F85FF203F739E9437DD3"
+        },
+        "target_visual": {
+          "page": 101,
+          "jpeg_sha256": "3B6F149A11774FA2DE3339D9BB3C25A75863E6DFC4ECA11B0F5CEF75A08A798B"
+        },
+        "target_raw": "45",
+        "unit": "Kelompok",
+        "target_role": "2026_TARGET_HEADER_VISUALLY_CONFIRMED",
+        "adoption_date": null,
+        "references": []
+      },
+      {
+        "artifact": "RENJA",
+        "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "archive": "83D38D727566B1E066AB0A1D776D2A44109E42CCDBD314ED2BB601AB3810EBE6",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+        "date_role": "PREFACE_YEAR_WITH_UNFILLED_DAY_MONTH",
+        "date_literal": "2025 (hari dan bulan kosong)",
+        "date_precision": "YEAR",
+        "date_visual": {
+          "page": 3,
+          "jpeg_sha256": "A53C72EEBBC35EA948E8D833B3EC4C161CABEFF31BEB915B5DE824ECC94A30F1"
+        },
+        "target_visual": {
+          "page": 58,
+          "jpeg_sha256": "D818E93F3E32F194806EE7ECEA9B6F5B3856711B8CF65A4FF7C3C426CBD2EABE"
+        },
+        "target_raw": "27",
+        "unit": "Kelompok",
+        "target_role": "SELECTED_ROW_LITERAL_COLUMN_HEADER_NOT_IN_RENDER",
+        "adoption_date": null,
+        "references": [
+          {
+            "literal": "900.1.15.5-3406 Tahun 2024",
+            "visual": {
+              "page": 3,
+              "jpeg_sha256": "A53C72EEBBC35EA948E8D833B3EC4C161CABEFF31BEB915B5DE824ECC94A30F1"
+            }
+          },
+          {
+            "literal": "900.1.15.5-1317 Tahun 2024",
+            "visual": {
+              "page": 7,
+              "jpeg_sha256": "58FD0AAC0F0F1E4766F6525A0AE113AEB1056B154A44DA325164817B20C9876F"
+            }
+          }
+        ]
+      }
+    ],
+    "annex_observations": [
+      {
+        "instrument": "Perwali 47/2025",
+        "source_sha256": "10FF7F1CF7353B3CF6BDABB9AA3C1BCE62639720DA894877601C2C988010F224",
+        "url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405047.pdf",
+        "instrument_date_literal": "2025-09-15",
+        "date_basis": "OWNER_HEADER_TEXT_CONTROL_NOT_ADOPTION_OF_ORIGINAL",
+        "visual": {
+          "page": 1390,
+          "jpeg_sha256": "963A04A3338AE823609FE63E6735FA9C59191F068545938B442A7ACE1B3F951B"
+        },
+        "relation": "EXACT_SELECTED_PAGE_TEXT_AND_VISUAL_MATCH",
+        "matches_document": "RENSTRA",
+        "target_raw": "45",
+        "target_role": "TARGET_2026",
+        "unit": "Kelompok",
+        "annual_before_raw": null,
+        "annual_after_raw": null,
+        "amount_observations": [
+          {
+            "role": "PAGU_INDIKATIF_2026",
+            "raw": "1.404.846.250"
+          }
+        ]
+      },
+      {
+        "instrument": "Perwali 42/2025",
+        "source_sha256": "6594EF5EDC6B439DAC4A5D19735F9B34E911980C5AA33C6B2F5EC7BE85E5938F",
+        "url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf",
+        "instrument_date_literal": "2025-08-07",
+        "date_basis": "OWNER_HEADER_TEXT_CONTROL_NOT_ADOPTION_OF_ORIGINAL",
+        "visual": {
+          "page": 2027,
+          "jpeg_sha256": "01B697C21D4DD4FDC2ECA2B87546E033EDB0D7177E23BEE517516944BF805492"
+        },
+        "relation": "EXACT_SELECTED_ROW_TEXT_AND_VISUAL_MATCH",
+        "matches_document": "RENJA",
+        "target_raw": "27",
+        "target_role": "SELECTED_ROW_LITERAL_COLUMN_HEADER_NOT_IN_RENDER",
+        "unit": "Kelompok",
+        "annual_before_raw": null,
+        "annual_after_raw": null,
+        "amount_observations": [
+          {
+            "role": "ROW_AMOUNT_COLUMN_HEADER_NOT_IN_RENDER",
+            "raw": "1.143.846.250,00"
+          }
+        ]
+      },
+      {
+        "instrument": "Perwali 42/2025",
+        "source_sha256": "6594EF5EDC6B439DAC4A5D19735F9B34E911980C5AA33C6B2F5EC7BE85E5938F",
+        "url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf",
+        "instrument_date_literal": "2025-08-07",
+        "date_basis": "OWNER_HEADER_TEXT_CONTROL_NOT_ADOPTION_OF_ORIGINAL",
+        "visual": {
+          "page": 2058,
+          "jpeg_sha256": "7E2C6688AE4437C3EF3BC401841B3467EA3393589CB3C49EFFE87FCC7D0C8CAE"
+        },
+        "relation": "DISTINCT_TABLE_OBSERVATION_SAME_CODE_DO_NOT_MERGE",
+        "matches_document": null,
+        "target_raw": "45",
+        "target_role": "ROW_LITERAL_COLUMN_HEADER_NOT_IN_RENDER",
+        "unit": "Kelompok",
+        "annual_before_raw": null,
+        "annual_after_raw": null,
+        "amount_observations": [
+          {
+            "role": "ROW_AMOUNT_COLUMN_HEADER_NOT_IN_RENDER",
+            "raw": "1.404.846.250,00"
+          },
+          {
+            "role": "OTHER_ROW_AMOUNT_COLUMN_HEADER_NOT_IN_RENDER",
+            "raw": "1.143.846.250,00"
+          }
+        ]
+      },
+      {
+        "instrument": "Kepwal 304/2026",
+        "source_sha256": "8E716BCDFEEAC0060FECB10346A6D3C907C8D77637AD5AB4C27ED2F69B96D3AD",
+        "url": "https://jdih.jogjakota.go.id/asset/naskah/2026kw3405304.pdf",
+        "instrument_date_literal": "2026-08-27",
+        "date_basis": "OWNER_HEADER_TEXT_CONTROL_NOT_ADOPTION_OF_ORIGINAL",
+        "visual": {
+          "page": 929,
+          "jpeg_sha256": "DF9089F946351D7F6B1486498A8736FF4793430FA26218D1F9D6ABF503CC51DF"
+        },
+        "narrative_visual": {
+          "page": 916,
+          "jpeg_sha256": "B8FCCF4C9B07C3CD1E3FBDE8B8E61DC330C04D642FE3DA4C14A5C681C54066D9"
+        },
+        "relation": "SPLIT_SUFFIX_VISUAL_ROW_ROLE_CONFIRMED_NO_ANNUAL_TARGET",
+        "matches_document": null,
+        "target_raw": "45",
+        "target_role": "TARGET_AKHIR_PERIODE_RENSTRA_OPD",
+        "unit": "Kelompok",
+        "annual_before_raw": null,
+        "annual_after_raw": null,
+        "annual_cell_basis": "BOTH_2026_TARGET_CELLS_VISUALLY_BLANK_NOT_ZERO",
+        "amount_observations": [
+          {
+            "role": "RKPD_2026",
+            "raw": "1.404.846.250"
+          },
+          {
+            "role": "APBD_2026",
+            "raw": "1,020,366,250"
+          },
+          {
+            "role": "RKPD_PERUBAHAN_2026",
+            "raw": "1,014,941,250"
+          }
+        ]
+      }
+    ],
+    "normative_root": {
+      "instrument": "Permendagri 90/2019",
+      "source_sha256": "B76974E6FFB8DB0A6B54F594C045F374B98A98790003DF531393CCD2F231FAAC",
+      "url": "https://peraturan.bpk.go.id/Download/228128/Permendagri%20Nomor%2090%20Tahun%202019.pdf",
+      "visuals": [
+        {
+          "page": 6,
+          "jpeg_sha256": "C93F9BBE9E42426EE82AFA20E48DE019067EC662488FC8E1094ED46E6C8E0EC5"
+        },
+        {
+          "page": 7,
+          "jpeg_sha256": "56916ED8E70D79EBA3DD582D65D8A512870587C6AA30E121938142CD7045C4D9"
+        },
+        {
+          "page": 8,
+          "jpeg_sha256": "193C89A8B3D929FD6F915BE8370CC695F38E6130063C5483DBDC13AB61015CF1"
+        }
+      ],
+      "visual_confirmed": [
+        "Pasal 6",
+        "Pasal 7",
+        "Pasal 8",
+        "Pasal 9",
+        "Pasal 10"
+      ],
+      "effective_date_literal": "2020-01-01",
+      "enactment_date_literal": "2019-10-18",
+      "promulgation_date_literal": "2019-11-12",
+      "signature_authentication": "NOT_PERFORMED"
+    },
+    "legal_adoption": "NOT_ESTABLISHED",
+    "document_cutoff": null,
+    "legal_applicability": "NOT_ASSESSED",
+    "semantic_identity": "NOT_ESTABLISHED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "selected_gki_document_temporal_observations": {
+    "schema": "PI_GKI_DOCUMENT_TEMPORAL_OBSERVATIONS_V1",
+    "observed_on": "2026-12-16",
+    "basis": "LIVE_OFFICIAL_PDF_VISUAL_NOT_BYTE_MATCHED_TO_LOCAL_ARCHIVE",
+    "documents": [
+      {
+        "artifact": "RENSTRA",
+        "expected_archive_source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "date_page": 2,
+        "date_role": "PREFACE_DATE",
+        "precision": "DAY",
+        "earliest": "2025-09-15",
+        "latest": "2025-09-15",
+        "literal": "Yogyakarta, 15 September 2025",
+        "references": []
+      },
+      {
+        "artifact": "RENJA",
+        "expected_archive_source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+        "date_page": 3,
+        "date_role": "PREFACE_YEAR_WITH_UNFILLED_DAY_MONTH",
+        "precision": "YEAR",
+        "earliest": "2025-01-01",
+        "latest": "2025-12-31",
+        "literal": "Yogyakarta, … 2025",
+        "references": [
+          {
+            "page": 3,
+            "instrument_literal": "900.1.15.5-3406 Tahun 2024",
+            "ordinal_literal": "Perubahan Kedua"
+          },
+          {
+            "page": 7,
+            "instrument_literal": "900.1.15.5-1317 Tahun 2024",
+            "ordinal_literal": "Perubahan Kedua"
+          }
+        ]
+      }
+    ],
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "selected_nomenclature_normative_root": {
+    "schema": "PI_NOMENCLATURE_NORMATIVE_ROOT_V1",
+    "observed_on": "2026-12-16",
+    "instrument": "Permendagri 90/2019",
+    "metadata_url": "https://peraturan.bpk.go.id/Details/139075/permendagri-no-90-tahun-2019",
+    "text_url": "https://peraturan.bpk.go.id/Download/228128/Permendagri%20Nomor%2090%20Tahun%202019.pdf",
+    "alternate_text_url": "https://stunting.go.id/wp-content/uploads/2021/02/Permendagri-No-90-Tahun-2019-Klasifikasi-Kodefikasi-dan-Nomenklatur.pdf",
+    "basis": "OFFICIAL_INDEXED_PDF_TEXT_AND_METADATA_NOT_BYTE_OR_VISUAL_VERIFIED",
+    "effective_date": "2020-01-01",
+    "provisions": [
+      {
+        "article": "2(2)",
+        "page": 3,
+        "meaning": "Klasifikasi digunakan sepanjang tahap perencanaan dan pengelolaan keuangan daerah; daftar tahapan berlanjut pada halaman 4."
+      },
+      {
+        "article": "3(4)",
+        "page": 4,
+        "meaning": "Klasifikasi organisasi mengikuti susunan perangkat daerah."
+      },
+      {
+        "article": "3(7)",
+        "page": 5,
+        "meaning": "Rekening memiliki enam jenjang kode dari akun hingga subrincian objek."
+      },
+      {
+        "article": "4(2)",
+        "page": 5,
+        "meaning": "Nomenklatur menjadi acuan baku penyusunan dokumen daerah."
+      },
+      {
+        "article": "6(1)-(2)",
+        "page": 6,
+        "meaning": "Menteri memutakhirkan nomenklatur melalui verifikasi dan validasi berdasarkan usulan, perubahan kebijakan atau peraturan."
+      },
+      {
+        "article": "7(1)",
+        "page": 6,
+        "meaning": "Tim pemutakhiran dibentuk dengan keputusan Menteri."
+      },
+      {
+        "article": "8",
+        "page": 6,
+        "meaning": "Penyesuaian bertahap terhadap nomenklatur rencana jangka menengah yang ditetapkan sebelumnya; lanjutan pada halaman 7."
+      },
+      {
+        "article": "10",
+        "page": 7,
+        "meaning": "Tanggal mulai berlaku 1 Januari 2020."
+      }
+    ],
+    "linked_instrument": "KMD-861-2026",
+    "linked_instrument_basis": "MENIMBANG_A_REFERS_TO_PASAL_6_AND_LAMPIRAN_A_4_VISUAL_P1",
+    "signature_authentication": "NOT_PERFORMED",
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "selected_fiscal_organization_context": {
+    "schema": "PI_GKI_OPD_CONTEXT_RECONCILED_V1",
+    "scope_code": "2.11.11.2.01.0004",
+    "year": 2026,
+    "jurisdiction": "ID-DIY-YOG",
+    "organization_code": "2.11.0.00.0.00.01.0000",
+    "basis": "OWNER_REPORTED_HASH_PINNED_TEXT_LAYER_CONTEXT_NOT_PDF_GEOMETRY",
+    "source_receipt": "PI_GKI_OPD_context_v2_1797353935631708800.json",
+    "source_paste_sha256": "1724eca4c888dc59496aff4f299e8099030ffd16c633b63b23a56a396775d964",
+    "versions": [
+      {
+        "instrument": "PERWALI74_2025",
+        "archive": "11872792020C4D46559756BA613B35AE01BC569AE8BCDD5F52CC2F858F06287F",
+        "source_sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+        "headers": [
+          {
+            "page": 376,
+            "line": 49,
+            "literal": "Organisasi            : 2.11.0.00.0.00.01.0000 Dinas Lingkungan Hidup",
+            "line_sha256": "EBA18692EA1928A3A5C89E69E87EF434DE4F7808B8BA5710926E6B4ED0DC23C4",
+            "kind": "EXPLICIT_ORGANIZATION_HEADER",
+            "role": "Organisasi",
+            "codes": [
+              "2.11.0.00.0.00.01.0000"
+            ],
+            "dlh": true,
+            "label": "2.11.0.00.0.00.01.0000 Dinas Lingkungan Hidup"
+          },
+          {
+            "page": 376,
+            "line": 51,
+            "literal": "Unit Organisasi       : 2.11.0.00.0.00.01.0000 Dinas Lingkungan Hidup",
+            "line_sha256": "6FD565C1333AE2C74520C1290D6040F40D753744E78054030B8A0FDF032C785A",
+            "kind": "EXPLICIT_ORGANIZATION_HEADER",
+            "role": "Unit Organisasi",
+            "codes": [
+              "2.11.0.00.0.00.01.0000"
+            ],
+            "dlh": true,
+            "label": "2.11.0.00.0.00.01.0000 Dinas Lingkungan Hidup"
+          }
+        ],
+        "target_page": 384,
+        "target_line": 61,
+        "section_end": [
+          385,
+          11
+        ],
+        "source_prefix": [
+          1,
+          386
+        ],
+        "rows": [
+          {
+            "code": "5.1.02.01.001.00025",
+            "page": 384,
+            "text_sha256": "D40B2FF96498F56C61FA09AB179C8B5CAB9511565AE8287BD6C931E067D07B60"
+          },
+          {
+            "code": "5.1.02.01.001.00026",
+            "page": 384,
+            "text_sha256": "F052EF8AB7FC294A030FD1407DF98FED18C4D3730F95FC5F909F65EE3E400C7F"
+          },
+          {
+            "code": "5.1.02.01.001.00052",
+            "page": 384,
+            "text_sha256": "70F02E2F16AC689429D6E6B723B545FF1BA025D4B0C4C2440B4E8E73D35936CB"
+          },
+          {
+            "code": "5.1.02.02.001.00086",
+            "page": 384,
+            "text_sha256": "24D11211795C93E532B10869DB1FFEF452397B8547A1774E14B51FB433E418D3"
+          },
+          {
+            "code": "5.1.02.02.009.00013",
+            "page": 385,
+            "text_sha256": "74765F96FB1AF90A1AE2A2DF718BF243807F23CADFF5543B4EDDC851AFFC4FA7"
+          },
+          {
+            "code": "5.1.02.05.002.00001",
+            "page": 385,
+            "text_sha256": "5056108FDCD269C7B0C9FF50607AE4A3527F082B116B040B8B50676CD87E478E"
+          }
+        ],
+        "no_intervening_recognized_organization_marker": true,
+        "prior_page_text_pin": "PASS"
+      },
+      {
+        "instrument": "PERWALI12_2026",
+        "archive": "BD0C8E334104AC062A39EC5BFF743FC12FCF08D935B212B34FBA356F4930CD20",
+        "source_sha256": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+        "headers": [
+          {
+            "page": 539,
+            "line": 53,
+            "literal": "Organisasi           : 2.11.0.00.0.00.01.0000 Dinas Lingkungan Hidup",
+            "line_sha256": "766B2B2868AD64301BEFFAC2792185E8B2DA5B956BA2AC30D6BDB6D351132717",
+            "kind": "EXPLICIT_ORGANIZATION_HEADER",
+            "role": "Organisasi",
+            "codes": [
+              "2.11.0.00.0.00.01.0000"
+            ],
+            "dlh": true,
+            "label": "2.11.0.00.0.00.01.0000 Dinas Lingkungan Hidup"
+          },
+          {
+            "page": 539,
+            "line": 55,
+            "literal": "Unit Organisasi      : 2.11.0.00.0.00.01.0000 Dinas Lingkungan Hidup",
+            "line_sha256": "653DCF9161F91C734B359E99684C92948CEDAA4968D17F50666692BD7A22E35B",
+            "kind": "EXPLICIT_ORGANIZATION_HEADER",
+            "role": "Unit Organisasi",
+            "codes": [
+              "2.11.0.00.0.00.01.0000"
+            ],
+            "dlh": true,
+            "label": "2.11.0.00.0.00.01.0000 Dinas Lingkungan Hidup"
+          }
+        ],
+        "target_page": 561,
+        "target_line": 17,
+        "section_end": [
+          561,
+          83
+        ],
+        "source_prefix": [
+          1,
+          563
+        ],
+        "rows": [
+          {
+            "code": "5.1.02.01.001.00025",
+            "page": 561,
+            "text_sha256": "B7F9E08F965052495DCA3E10D484DA8A5DABB35101CA8A4E77FA4584E5CB566D"
+          },
+          {
+            "code": "5.1.02.01.001.00026",
+            "page": 561,
+            "text_sha256": "A3B9F22751FA3354CBC928EA6CCFF80158D22D8A6CA61C38BEF4D8926B99738A"
+          },
+          {
+            "code": "5.1.02.01.001.00052",
+            "page": 561,
+            "text_sha256": "6C8C9CE426DAE0C11C442DE630CA9CE660485DDA20FED4346124CD9110573372"
+          },
+          {
+            "code": "5.1.02.02.001.00086",
+            "page": 561,
+            "text_sha256": "125DB3B27F901002C9C29193C065BF4A357ADC4F86B8333CC9CF41337DF6BEF6"
+          },
+          {
+            "code": "5.1.02.02.009.00013",
+            "page": 561,
+            "text_sha256": "71B9BB5707BE7796F1681D5148A4FE15F337996516377633DEEA4A0A04A59E1A"
+          },
+          {
+            "code": "5.1.02.05.002.00001",
+            "page": 561,
+            "text_sha256": "B5A107C236A8A2BA359384A6238272FE7C0CF913FC61A31C2C1CE72BE586747C"
+          }
+        ],
+        "no_intervening_recognized_organization_marker": true,
+        "prior_page_text_pin": "PASS"
+      }
+    ],
+    "numeric_admission": 0,
+    "legal_applicability": "NOT_ASSESSED",
+    "semantic_identity": "NOT_ESTABLISHED",
+    "production_admission": "DENIED"
+  },
+  "selected_scoped_authority_crosswalk": {
+    "schema": "PI_GKI_SCOPED_AUTHORITY_EVIDENCE_V1",
+    "observed_on": "2026-12-15",
+    "jurisdiction": "ID-DIY-YOG",
+    "scope_code": "2.11.11.2.01.0004",
+    "year": 2026,
+    "planning": {
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+      "archive": "963AE3415C420E4E805A5C322A29246810D3FB6EC76320F4441C75DDE05230A8",
+      "target_page": 101,
+      "hierarchy_page": 105,
+      "organization_page": 13,
+      "source_basis": "PRIOR_OWNER_HASH_AND_LIVE_PAGE_REVIEW_NOT_REHASHED",
+      "organization": "Dinas Lingkungan Hidup Kota Yogyakarta",
+      "indicator_unit": "Kelompok",
+      "indicator": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+      "artifact": "RENSTRA"
+    },
+    "provisions": [
+      {
+        "id": "UU23_212_4",
+        "instrument": "UU 23/2014",
+        "locator": "Pasal 212 ayat (4)",
+        "url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+        "basis": "OFFICIAL_HTML_ORIGINAL_VERSION",
+        "meaning": "Pengaturan rincian organisasi dan tugas perangkat daerah melalui Perkada.",
+        "page": null
+      },
+      {
+        "id": "PP18_4",
+        "instrument": "PP 18/2016",
+        "locator": "Pasal 4",
+        "url": "https://peraturan.bpk.go.id/Download/27237/PP%20Nomor%2018%20Tahun%202016.pdf",
+        "basis": "OFFICIAL_PDF_PAGE_TEXT_OBSERVED_NOT_BYTE_PINNED",
+        "meaning": "Perkada menetapkan kedudukan, susunan, tugas, fungsi dan tata kerja perangkat daerah.",
+        "page": 6
+      },
+      {
+        "id": "PW37_48_49_50",
+        "instrument": "Perwali Yogyakarta 37/2023",
+        "locator": "Pasal 48–50",
+        "url": "https://jdih.jogjakota.go.id/asset/naskah/2023pw3405037.pdf",
+        "basis": "OFFICIAL_PDF_VISUAL_NOT_BYTE_PINNED",
+        "meaning": "DLH mempunyai bidang pengelolaan persampahan dan tugas serta fungsi lingkungan hidup.",
+        "page": 18
+      },
+      {
+        "id": "PW37_102",
+        "instrument": "Perwali Yogyakarta 37/2023",
+        "locator": "Pasal 102 huruf j",
+        "url": "https://jdih.jogjakota.go.id/asset/naskah/2023pw3405037.pdf",
+        "basis": "OFFICIAL_PDF_VISUAL_NOT_BYTE_PINNED",
+        "meaning": "Pencabutan Perwali 104/2021; penutup daftar pada halaman 37.",
+        "page": 36
+      },
+      {
+        "id": "PW37_103",
+        "instrument": "Perwali Yogyakarta 37/2023",
+        "locator": "Pasal 103",
+        "url": "https://jdih.jogjakota.go.id/asset/naskah/2023pw3405037.pdf",
+        "basis": "OFFICIAL_PDF_VISUAL_NOT_BYTE_PINNED",
+        "meaning": "Tanggal berlaku tertulis 1 Januari 2023; penetapan dan pengundangan 27 April 2023.",
+        "page": 37
+      },
+      {
+        "id": "PW17_I",
+        "instrument": "Perwali Yogyakarta 17/2024",
+        "locator": "Pasal I",
+        "url": "https://jdih.jogjakota.go.id/asset/naskah/2024pw3405017.pdf",
+        "basis": "OFFICIAL_PDF_VISUAL_NOT_BYTE_PINNED",
+        "meaning": "Perubahan terbatas Lampiran I angka I dan VII serta Lampiran III angka V; tidak menyebut Pasal 48–50 atau Lampiran X.",
+        "page": 2
+      },
+      {
+        "id": "PW17_II",
+        "instrument": "Perwali Yogyakarta 17/2024",
+        "locator": "Pasal II",
+        "url": "https://jdih.jogjakota.go.id/asset/naskah/2024pw3405017.pdf",
+        "basis": "OFFICIAL_PDF_VISUAL_NOT_BYTE_PINNED",
+        "meaning": "Mulai berlaku pada pengundangan 7 Februari 2024.",
+        "page": 3
+      },
+      {
+        "id": "PM90_METADATA",
+        "instrument": "Permendagri 90/2019",
+        "locator": "Metadata JDIH BPK",
+        "url": "https://peraturan.bpk.go.id/Details/139075/permendagri-no-90-tahun-2019",
+        "basis": "OFFICIAL_METADATA_ONLY_PDF_ACCESS_HOLD",
+        "meaning": "Tercatat berlaku 1 Januari 2020; teks primer Pasal 6 belum diverifikasi.",
+        "page": null
+      },
+      {
+        "id": "UU23_272_273_277",
+        "instrument": "UU 23/2014",
+        "locator": "Pasal 272, 273, 277",
+        "url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+        "basis": "OFFICIAL_HTML_ORIGINAL_VERSION",
+        "meaning": "Renstra dan Renja perangkat daerah serta pendelegasian tata cara perencanaan kepada Peraturan Menteri. Rantai perubahan UU belum diverifikasi seluruhnya.",
+        "page": null
+      },
+      {
+        "id": "PM86_13",
+        "instrument": "Permendagri 86/2017",
+        "locator": "Pasal 13 ayat (1) dan (2)",
+        "url": "https://peraturan.bpk.go.id/Download/372669/Permendagri%20Nomor%2086%20Tahun%202017.pdf",
+        "basis": "OFFICIAL_PDF_VISUAL_NOT_BYTE_PINNED",
+        "meaning": "Renstra berpedoman pada RPJMD; Renja berpedoman pada Renstra dan RKPD.",
+        "page": 16
+      },
+      {
+        "id": "PM86_15",
+        "instrument": "Permendagri 86/2017",
+        "locator": "Pasal 15 ayat (1)",
+        "url": "https://peraturan.bpk.go.id/Download/372669/Permendagri%20Nomor%2086%20Tahun%202017.pdf",
+        "basis": "OFFICIAL_PDF_VISUAL_NOT_BYTE_PINNED",
+        "meaning": "Perangkat daerah menyusun Renstra dan Renja.",
+        "page": 17
+      }
+    ],
+    "fiscal": [
+      {
+        "instrument": "PERWALI74_2025",
+        "source_sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+        "heading_page": 384,
+        "state": "PRIOR_OWNER_RECONCILIATION_SELECTED_SECTION",
+        "rows": [
+          {
+            "code": "5.1.02.01.001.00025",
+            "page": 384,
+            "text_sha256": "D40B2FF96498F56C61FA09AB179C8B5CAB9511565AE8287BD6C931E067D07B60"
+          },
+          {
+            "code": "5.1.02.01.001.00026",
+            "page": 384,
+            "text_sha256": "F052EF8AB7FC294A030FD1407DF98FED18C4D3730F95FC5F909F65EE3E400C7F"
+          },
+          {
+            "code": "5.1.02.01.001.00052",
+            "page": 384,
+            "text_sha256": "70F02E2F16AC689429D6E6B723B545FF1BA025D4B0C4C2440B4E8E73D35936CB"
+          },
+          {
+            "code": "5.1.02.02.001.00086",
+            "page": 384,
+            "text_sha256": "24D11211795C93E532B10869DB1FFEF452397B8547A1774E14B51FB433E418D3"
+          },
+          {
+            "code": "5.1.02.02.009.00013",
+            "page": 385,
+            "text_sha256": "74765F96FB1AF90A1AE2A2DF718BF243807F23CADFF5543B4EDDC851AFFC4FA7"
+          },
+          {
+            "code": "5.1.02.05.002.00001",
+            "page": 385,
+            "text_sha256": "5056108FDCD269C7B0C9FF50607AE4A3527F082B116B040B8B50676CD87E478E"
+          }
+        ],
+        "archive": "11872792020C4D46559756BA613B35AE01BC569AE8BCDD5F52CC2F858F06287F"
+      },
+      {
+        "instrument": "PERWALI12_2026",
+        "source_sha256": "4E5194E6987468E30406911B277BACCA73506B3BF93BE413C0C19784AE3825EA",
+        "heading_page": 561,
+        "state": "PRIOR_OWNER_RECONCILIATION_SELECTED_SECTION",
+        "rows": [
+          {
+            "code": "5.1.02.01.001.00025",
+            "page": 561,
+            "text_sha256": "B7F9E08F965052495DCA3E10D484DA8A5DABB35101CA8A4E77FA4584E5CB566D"
+          },
+          {
+            "code": "5.1.02.01.001.00026",
+            "page": 561,
+            "text_sha256": "A3B9F22751FA3354CBC928EA6CCFF80158D22D8A6CA61C38BEF4D8926B99738A"
+          },
+          {
+            "code": "5.1.02.01.001.00052",
+            "page": 561,
+            "text_sha256": "6C8C9CE426DAE0C11C442DE630CA9CE660485DDA20FED4346124CD9110573372"
+          },
+          {
+            "code": "5.1.02.02.001.00086",
+            "page": 561,
+            "text_sha256": "125DB3B27F901002C9C29193C065BF4A357ADC4F86B8333CC9CF41337DF6BEF6"
+          },
+          {
+            "code": "5.1.02.02.009.00013",
+            "page": 561,
+            "text_sha256": "71B9BB5707BE7796F1681D5148A4FE15F337996516377633DEEA4A0A04A59E1A"
+          },
+          {
+            "code": "5.1.02.05.002.00001",
+            "page": 561,
+            "text_sha256": "B5A107C236A8A2BA359384A6238272FE7C0CF913FC61A31C2C1CE72BE586747C"
+          }
+        ],
+        "archive": "BD0C8E334104AC062A39EC5BFF743FC12FCF08D935B212B34FBA356F4930CD20"
+      }
+    ],
+    "fiscal_basis": "PRIOR_OWNER_RECEIPT_NOT_LIVE_REPLAY_NO_OPD_BINDING",
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "comparators": [
+      {
+        "artifact": "RENJA",
+        "sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "page": 58,
+        "archive": "83D38D727566B1E066AB0A1D776D2A44109E42CCDBD314ED2BB601AB3810EBE6"
+      },
+      {
+        "artifact": "RKPD",
+        "sha256": "56397218C338B0C44915141D58E5733B653B466BC5F54C78C06372C1D5C68E90",
+        "page": 572,
+        "archive": "066BA2A79D949D2E3114A7E1FCAA41948D431F39FC40FE69602A929B9DC60874"
+      }
+    ]
+  },
+  "selected_861_primary_visual_context": {
+    "schema": "PI_861_PRIMARY_VISUAL_CONTEXT_V1",
+    "instrument_id": "KMD-861-2026",
+    "source_url": "https://sipd-ri.kemendagri.go.id/assets/media/manual/Kepmendagri%20No%20900.1-861%20Tahun%202026%20tentang%20Perubahan%20Keempat%20Kepmendagri%20050-5889%20Tahun%202021.pdf",
+    "previous_hosted_source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+    "hash_basis": "PRIOR_HOSTED_PIN_NOT_REHASHED_IN_VISUAL_REVIEW",
+    "observed_on": "2026-12-15",
+    "visual_pages": [
+      1,
+      4,
+      5,
+      6,
+      1674,
+      1675
+    ],
+    "declared_effective_date": "2026-05-07",
+    "authority_reference": "Permendagri 90/2019 Pasal 6 dan Lampiran Huruf A angka 4 (Menimbang a)",
+    "authority_page": 1,
+    "effective_date_page": 5,
+    "copy_mark_page": 6,
+    "copy_mark": "SALINAN_BERTANDA_PENGESAHAN_TERLIHAT",
+    "signature_authentication": "NOT_PERFORMED",
+    "transition_page": 4,
+    "transition_scope": "DEACTIVATION_ONLY_IF_ANNEX_BINDS_CODE",
+    "transition": {
+      "planning_from": 2026,
+      "budget_years": [
+        2026,
+        2027
+      ],
+      "reporting_years": [
+        2027,
+        2028
+      ]
+    },
+    "hierarchy": {
+      "program_code": "2.11.11",
+      "program_label": "Program Pengelolaan Persampahan",
+      "activity_code": "2.11.11.2.01",
+      "activity_label": "Pengelolaan Sampah",
+      "parent_page": 1674,
+      "subactivity_code": "2.11.11.2.01.0004",
+      "subactivity_label": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+      "unit": "Kelompok",
+      "subactivity_page": 1675,
+      "section": "UPDATE_ANNEX_NOT_DEACTIVATION_LIST"
+    },
+    "planning_deactivation_example": {
+      "code": "1.01.02.2.01.0002",
+      "label": "Penambahan Ruang Kelas Baru",
+      "page": 2562,
+      "jurisdiction_level": "KABUPATEN_KOTA",
+      "annex_section": "II.C",
+      "role": "PLANNING",
+      "from_year": 2026
+    },
+    "authority_metadata": {
+      "instrument": "Permendagri 90/2019",
+      "url": "https://peraturan.bpk.go.id/Details/139075/permendagri-no-90-tahun-2019",
+      "declared_effective_date": "2020-01-01",
+      "basis": "OFFICIAL_METADATA_NOT_FULL_PROVISION_VERIFICATION"
+    },
+    "code_deactivation_status": "NOT_VERIFIED",
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "selected_annual_policy_source_evidence": {
+    "schema": "PI_ANNUAL_POLICY_SOURCE_EVIDENCE_V1",
+    "observed_on": "2026-12-17",
+    "coverage": "FOUR_SELECTED_OFFICIAL_PUBLIC_COPIES_NOT_EXHAUSTIVE",
+    "documents": [
+      {
+        "id": "RKPD2026",
+        "family": "RKPD",
+        "target_year": 2026,
+        "instrument": "Permendagri 10/2025",
+        "publication_year": 2025,
+        "number": 10,
+        "stage": "PUBLISHED_COPY",
+        "issue_date": "2025-06-23",
+        "promulgation_date": "2025-06-23",
+        "declared_effective_date": "2025-06-23",
+        "effective_basis": "PRINTED_CLAUSE_AND_PROMULGATION_DATE_NOT_APPLICABILITY",
+        "observed_on": "2026-12-17",
+        "metadata_url": "https://peraturan.bpk.go.id/Details/321470/permendagri-no-10-tahun-2025",
+        "source_url": "https://peraturan.bpk.go.id/Download/383215/Permendagri%20Nomor%2010%20Tahun%202025.pdf",
+        "sha256": "31ca28ddfa4ca837e8209a6c72f82159fb88ae7f3e82a2a3c83fd23524660274",
+        "bytes": 2630845,
+        "pages": 133,
+        "signature_authentication": "NOT_PERFORMED",
+        "date_metadata_note": "PRINTED_DATE_TEXT_OBSERVED",
+        "cover": {
+          "page": 1,
+          "normalized_text_sha256": "aff3c6a8028bf5629dd632651b61b0c6762b6321e86935a5b49533ed20bb90c8",
+          "marker": "NOMOR 10 TAHUN 2025"
+        },
+        "issue": {
+          "page": 12,
+          "normalized_text_sha256": "7918d567c11f1dc4f37aab8eb7f6fea3bc9f6c0fe3faacfd3bc6d911085891b6",
+          "marker": "23 Juni 2025"
+        },
+        "promulgation": {
+          "page": 12,
+          "normalized_text_sha256": "7918d567c11f1dc4f37aab8eb7f6fea3bc9f6c0fe3faacfd3bc6d911085891b6",
+          "marker": "23 Juni 2025"
+        },
+        "effect": {
+          "page": 11,
+          "normalized_text_sha256": "959a9ceb6dd213163d52a340259cb8524b9635a5be10f70c101590e81110c160",
+          "marker": "mulai berlaku"
+        },
+        "annex": {
+          "page": 13,
+          "normalized_text_sha256": "0d222ffae42214a7986e9c2c13a81bfdf50d5c58d33ed7e2ad0a300d70e072e3",
+          "marker": "LAMPIRAN"
+        },
+        "clauses": [
+          {
+            "topic": "RPJMD_BASIS",
+            "locator": "Pasal 2 ayat (1)",
+            "meaning": "Berpedoman visi, misi dan program kepala daerah terpilih dalam RPJMD 2025–2029.",
+            "witness": {
+              "page": 4,
+              "normalized_text_sha256": "f8af8d4bf074c7b152c608ebdb695167d42c6a3eb39a669caf361e9ea9a04a8b",
+              "marker": "RPJMD 2025-2029"
+            }
+          },
+          {
+            "topic": "RENJA_BASIS",
+            "locator": "Pasal 3 ayat (1)",
+            "meaning": "RKPD menjadi pedoman bagi Renja perangkat daerah.",
+            "witness": {
+              "page": 5,
+              "normalized_text_sha256": "aef59aa9b66ea139253f2e1576e3710a16a9446ec94c2186d1e684eca758f07b",
+              "marker": "menjadi pedoman penyusunan Renja Perangkat"
+            }
+          },
+          {
+            "topic": "NOMENCLATURE",
+            "locator": "Pasal 3 ayat (3)",
+            "meaning": "Program, kegiatan dan subkegiatan merujuk ketentuan nomenklatur.",
+            "witness": {
+              "page": 5,
+              "normalized_text_sha256": "aef59aa9b66ea139253f2e1576e3710a16a9446ec94c2186d1e684eca758f07b",
+              "marker": "klasifikasi, kodefikasi dan nomenklatur"
+            }
+          },
+          {
+            "topic": "PROVINCE_DIY_EXCEPTION",
+            "locator": "Pasal 2 ayat (6)",
+            "meaning": "Khusus Provinsi DIY, rujukan RPJMD 2022–2027; jangan perluas ke Kota Yogyakarta.",
+            "witness": {
+              "page": 5,
+              "normalized_text_sha256": "aef59aa9b66ea139253f2e1576e3710a16a9446ec94c2186d1e684eca758f07b",
+              "marker": "berpedoman pada RPJMD Tahun 2022-2027"
+            }
+          },
+          {
+            "topic": "ANNEX_SCOPE",
+            "locator": "Lampiran I, pendahuluan",
+            "meaning": "Lampiran membahas komponen substansi rencana, termasuk indikator dan pagu indikatif.",
+            "witness": {
+              "page": 13,
+              "normalized_text_sha256": "0d222ffae42214a7986e9c2c13a81bfdf50d5c58d33ed7e2ad0a300d70e072e3",
+              "marker": "indikator kinerja, pagu indikatif"
+            }
+          }
+        ]
+      },
+      {
+        "id": "RKPD2027",
+        "family": "RKPD",
+        "target_year": 2027,
+        "instrument": "Permendagri 14/2026",
+        "publication_year": 2026,
+        "number": 14,
+        "stage": "PUBLISHED_COPY",
+        "issue_date": "2026-06-11",
+        "promulgation_date": "2026-06-17",
+        "declared_effective_date": "2026-06-17",
+        "effective_basis": "PRINTED_CLAUSE_AND_PROMULGATION_DATE_NOT_APPLICABILITY",
+        "observed_on": "2026-12-17",
+        "metadata_url": "https://peraturan.bpk.go.id/Details/357698/permendagri-no-14-tahun-2026-pedoman-penyusunan-rencana-kerja-pemerintah-daerah",
+        "source_url": "https://peraturan.bpk.go.id/Download/421769/permendagri_no_14_tahun_2026.pdf",
+        "sha256": "6175d5dfdeaff3bebbc16d32b1a8b3612624b733459c72647535bf08388778cb",
+        "bytes": 1439306,
+        "pages": 116,
+        "signature_authentication": "NOT_PERFORMED",
+        "date_metadata_note": "PRINTED_DATE_TEXT_OBSERVED",
+        "cover": {
+          "page": 1,
+          "normalized_text_sha256": "922cfd275c01571df627f82b69a8f5419e76858919de404cf8d05df4a09ea3f9",
+          "marker": "NOMOR 14 TAHUN 2026"
+        },
+        "issue": {
+          "page": 14,
+          "normalized_text_sha256": "78ba527c7b70cfa67389f80c3662a9c878159f0f57cb63b6b750347fa76d81fe",
+          "marker": "11 Juni 2026"
+        },
+        "promulgation": {
+          "page": 14,
+          "normalized_text_sha256": "78ba527c7b70cfa67389f80c3662a9c878159f0f57cb63b6b750347fa76d81fe",
+          "marker": "17 Juni 2026"
+        },
+        "effect": {
+          "page": 13,
+          "normalized_text_sha256": "e0381633056a9416a92e53cd5c328e1f026e9855a55112550cd256a8236a30c6",
+          "marker": "mulai berlaku"
+        },
+        "annex": {
+          "page": 15,
+          "normalized_text_sha256": "64f072b0e592c83efb348da84315452f9f80caf7bcb831f34e0c6b99fb48249c",
+          "marker": "LAMPIRAN"
+        },
+        "clauses": [
+          {
+            "topic": "RPJMD_BASIS",
+            "locator": "Pasal 2 ayat (1)",
+            "meaning": "Rujukan RPJMD 2025–2029 dan evaluasi hasil RKPD 2025.",
+            "witness": {
+              "page": 4,
+              "normalized_text_sha256": "5189e80f21057bfca863b849a41e876334033f06999695911f02085fbc415006",
+              "marker": "berdasarkan evaluasi terhadap hasil RKPD Tahun 2025"
+            }
+          },
+          {
+            "topic": "RENJA_BASIS",
+            "locator": "Pasal 2 ayat (3)",
+            "meaning": "RKPD menjadi pedoman bagi Renja perangkat daerah.",
+            "witness": {
+              "page": 5,
+              "normalized_text_sha256": "cd23b56a5334ff5fdb34fbd460205a14c925be706d180b9da9203d7bbf7a6f01",
+              "marker": "menjadi pedoman penyusunan Renja Perangkat Daerah"
+            }
+          },
+          {
+            "topic": "NOMENCLATURE",
+            "locator": "Pasal 3 ayat (1)",
+            "meaning": "Program, kegiatan dan subkegiatan merujuk ketentuan nomenklatur.",
+            "witness": {
+              "page": 5,
+              "normalized_text_sha256": "cd23b56a5334ff5fdb34fbd460205a14c925be706d180b9da9203d7bbf7a6f01",
+              "marker": "klasifikasi, kodefikasi dan nomenklatur"
+            }
+          },
+          {
+            "topic": "PROVINCE_DIY_EXCEPTION",
+            "locator": "Pasal 2 ayat (4)",
+            "meaning": "Khusus Provinsi DIY, rujukan RPJMD 2022–2027; jangan perluas ke Kota Yogyakarta.",
+            "witness": {
+              "page": 5,
+              "normalized_text_sha256": "cd23b56a5334ff5fdb34fbd460205a14c925be706d180b9da9203d7bbf7a6f01",
+              "marker": "berpedoman pada RPJMD Tahun 2022-2027"
+            }
+          },
+          {
+            "topic": "ANNEX_SCOPE",
+            "locator": "Lampiran I, pendahuluan",
+            "meaning": "Lampiran mencakup sistematika RKPD/Renja, perubahan dan fasilitasi.",
+            "witness": {
+              "page": 15,
+              "normalized_text_sha256": "64f072b0e592c83efb348da84315452f9f80caf7bcb831f34e0c6b99fb48249c",
+              "marker": "SISTEMATIKA RKPD DAN RENJA PERANGKAT DAERAH"
+            }
+          },
+          {
+            "topic": "EVALUATION_FEEDBACK",
+            "locator": "Pasal 5 ayat (1)",
+            "meaning": "Evaluasi hasil RKPD 2025 menghasilkan rekomendasi output/outcome dan pencapaian sasaran.",
+            "witness": {
+              "page": 6,
+              "normalized_text_sha256": "82a7bdd6845eded0ae2f52ca2b4fcd80949a2ee39f05ea62e067fcb63aa81a55",
+              "marker": "efektifitas output dalam pencapaian outcome"
+            }
+          }
+        ]
+      },
+      {
+        "id": "APBD2026",
+        "family": "APBD",
+        "target_year": 2026,
+        "instrument": "Permendagri 14/2025",
+        "publication_year": 2025,
+        "number": 14,
+        "stage": "PUBLISHED_COPY",
+        "issue_date": "2025-09-17",
+        "promulgation_date": "2025-09-30",
+        "declared_effective_date": "2025-09-30",
+        "effective_basis": "PRINTED_CLAUSE_AND_PROMULGATION_DATE_NOT_APPLICABILITY",
+        "observed_on": "2026-12-17",
+        "metadata_url": "https://peraturan.bpk.go.id/Details/331189/permendagri-no-14-tahun-2025",
+        "source_url": "https://peraturan.bpk.go.id/Download/393217/Permendagri%20No.%2014%20Tahun%202025.pdf",
+        "sha256": "113adaeb8436987cef99333e8bbda48e66f289f9db61137f1c05b855e4f8b205",
+        "bytes": 6482512,
+        "pages": 316,
+        "signature_authentication": "NOT_PERFORMED",
+        "date_metadata_note": "PRINTED_DATE_TEXT_OBSERVED",
+        "cover": {
+          "page": 1,
+          "normalized_text_sha256": "f2108a6ce35dfdab989731f9694d257cae8ff744716d2271db8cd972d57ca26c",
+          "marker": "NOMOR 14 TAHUN 2025"
+        },
+        "issue": {
+          "page": 4,
+          "normalized_text_sha256": "25e942b2e5628fa721fc9b27820a81a95dbce4d84c67da3d8d5a4e8a7a70a18d",
+          "marker": "17 September 2025"
+        },
+        "promulgation": {
+          "page": 4,
+          "normalized_text_sha256": "25e942b2e5628fa721fc9b27820a81a95dbce4d84c67da3d8d5a4e8a7a70a18d",
+          "marker": "30 September 2025"
+        },
+        "effect": {
+          "page": 3,
+          "normalized_text_sha256": "732e75fc693bc88f581cbb82ac4b5e6a5fb6f4b7343070d6688c19651e3e8b1a",
+          "marker": "mulai berlaku"
+        },
+        "annex": {
+          "page": 5,
+          "normalized_text_sha256": "3e93e618acf32f9cc4569e3d1de8e8718596575bedf0d8613fcdf22073b537f5",
+          "marker": "LAMPIRAN"
+        },
+        "clauses": [
+          {
+            "topic": "ANNUAL_GUIDANCE",
+            "locator": "Pasal 2 ayat (1)",
+            "meaning": "APBD tahun anggaran 2026 menggunakan pedoman tahun anggaran 2026.",
+            "witness": {
+              "page": 2,
+              "normalized_text_sha256": "f0e41e4132c96d930677db827b0657193a016e277be81cb20b2ca77badc13ae2",
+              "marker": "Pedoman Penyusunan APBD Tahun Anggaran 2026"
+            }
+          },
+          {
+            "topic": "RKPD_ALIGNMENT",
+            "locator": "Pasal 3 ayat (1)",
+            "meaning": "KUA/PPAS dan target kinerja diselaraskan dengan kebijakan makro/fiskal serta kegiatan RKPD.",
+            "witness": {
+              "page": 3,
+              "normalized_text_sha256": "732e75fc693bc88f581cbb82ac4b5e6a5fb6f4b7343070d6688c19651e3e8b1a",
+              "marker": "kegiatan dan subkegiatan yang tercantum dalam rencana kerja"
+            }
+          },
+          {
+            "topic": "THEMATIC_TAGGING",
+            "locator": "Pasal 3 ayat (3)",
+            "meaning": "Perhatikan pengaturan penandaan melalui SIPD-RI.",
+            "witness": {
+              "page": 3,
+              "normalized_text_sha256": "732e75fc693bc88f581cbb82ac4b5e6a5fb6f4b7343070d6688c19651e3e8b1a",
+              "marker": "penandaan yang diformulasikan melalui SIPD-RI"
+            }
+          },
+          {
+            "topic": "ANNEX_SCOPE",
+            "locator": "Lampiran I",
+            "meaning": "Lampiran menguraikan sinkronisasi daerah dengan pemerintah pusat.",
+            "witness": {
+              "page": 5,
+              "normalized_text_sha256": "3e93e618acf32f9cc4569e3d1de8e8718596575bedf0d8613fcdf22073b537f5",
+              "marker": "SINKRONISASI KEBIJAKAN PEMERINTAH DAERAH"
+            }
+          }
+        ]
+      },
+      {
+        "id": "APBD2027",
+        "family": "APBD",
+        "target_year": 2027,
+        "instrument": "Permendagri 17/2026",
+        "publication_year": 2026,
+        "number": 17,
+        "stage": "PUBLISHED_COPY",
+        "issue_date": "2026-08-27",
+        "promulgation_date": "2026-08-31",
+        "declared_effective_date": "2026-08-31",
+        "effective_basis": "PRINTED_CLAUSE_AND_PROMULGATION_DATE_NOT_APPLICABILITY",
+        "observed_on": "2026-12-17",
+        "metadata_url": "https://jdih.pasuruankota.go.id/PublicPage/ProdukHukum/detail/67v50d86c5ca4.59317676",
+        "source_url": "https://bpbd.kalbarprov.go.id/files/PERMENDAGRI%20NOMOR%2017%20TAHUN%202026%20TTG%20PEDOMAN%20PENYUSUNAN%20APBD%202027.pdf",
+        "sha256": "1000d0b3b5b04e09ddb8ae08f0575be9e491447096f3ab1a303b78875dc6df0e",
+        "bytes": 1411670,
+        "pages": 308,
+        "signature_authentication": "NOT_PERFORMED",
+        "date_metadata_note": "SECONDARY_METADATA_CONFLICT_PRINTED_PAGE_VISUALLY_REVIEWED",
+        "cover": {
+          "page": 1,
+          "normalized_text_sha256": "4230a87d940bdde793e45dcd79da1e66d777443759358fb1dc36064eaabb912a",
+          "marker": "NOMOR 17 TAHUN 2026"
+        },
+        "issue": {
+          "page": 7,
+          "normalized_text_sha256": "e5724180a460d6f204124ca813221294a4afc0dd50e65119e902427dc9009127",
+          "marker": "27 Agustus 2026"
+        },
+        "promulgation": {
+          "page": 7,
+          "normalized_text_sha256": "e5724180a460d6f204124ca813221294a4afc0dd50e65119e902427dc9009127",
+          "marker": "31 Agustus 2026"
+        },
+        "effect": {
+          "page": 6,
+          "normalized_text_sha256": "46f6e49dc6e868722e7f2ae4cb6da5bc6aa25b0f1eb428ade32bf2622135ecbc",
+          "marker": "mulai berlaku"
+        },
+        "annex": {
+          "page": 8,
+          "normalized_text_sha256": "035b0c2efe3602afc1d0f5c6f5a7eef514ca2e8c5981329885382d5f12d7584f",
+          "marker": "LAMPIRAN"
+        },
+        "clauses": [
+          {
+            "topic": "ANNUAL_GUIDANCE",
+            "locator": "Pasal 2 ayat (1)",
+            "meaning": "APBD tahun anggaran 2027 menggunakan pedoman tahun anggaran 2027.",
+            "witness": {
+              "page": 2,
+              "normalized_text_sha256": "d5f036384d2ab59cbd6306ce8278f4a787b3a4bdbe56fd5d45595cd98e437dea",
+              "marker": "Pedoman Penyusunan APBD Tahun Anggaran 2027"
+            }
+          },
+          {
+            "topic": "RKPD_ALIGNMENT",
+            "locator": "Pasal 3 ayat (1)",
+            "meaning": "Sinkronisasi merujuk RPJMD 2025–2029, KEM PPKF 2027, dan RKPD 2027.",
+            "witness": {
+              "page": 3,
+              "normalized_text_sha256": "5eaac7656e3ea5a2184c9abd91fc3c310a35d1006a0cb96851fd582a67afb8df",
+              "marker": "kerangka ekonomi makro dan pokok-pokok kebijakan fiskal tahun 2027"
+            }
+          },
+          {
+            "topic": "THEMATIC_TAGGING",
+            "locator": "Pasal 6 ayat (1)–(2)",
+            "meaning": "Penandaan tematik disusun berbasis bukti dan diformulasikan melalui SIPD.",
+            "witness": {
+              "page": 4,
+              "normalized_text_sha256": "174071b1355388ed49ab27c5cbaa5e86d8bace5fb39aeaf68d787bb733907180",
+              "marker": "disusun berbasis bukti dengan melibatkan"
+            }
+          },
+          {
+            "topic": "ANNEX_SCOPE",
+            "locator": "Lampiran 1",
+            "meaning": "Lampiran menempatkan RKP 2027, KEM PPKF dan karakteristik/kemampuan daerah dalam sinkronisasi.",
+            "witness": {
+              "page": 8,
+              "normalized_text_sha256": "035b0c2efe3602afc1d0f5c6f5a7eef514ca2e8c5981329885382d5f12d7584f",
+              "marker": "serta mempertimbangkan karakteristik dan kemampuan keuangan daerah"
+            }
+          }
+        ]
+      }
+    ],
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "selected_861_ministry_byte_provenance": {
+    "schema": "PI_861_MINISTRY_BYTE_PROVENANCE_V1",
+    "instrument_id": "KMD-861-2026",
+    "source_url": "https://sipd-ri.kemendagri.go.id/assets/media/manual/Kepmendagri%20No%20900.1-861%20Tahun%202026%20tentang%20Perubahan%20Keempat%20Kepmendagri%20050-5889%20Tahun%202021.pdf",
+    "metadata_url": "https://bappelitbangda.bulukumbakab.go.id/lampiran-peraturan",
+    "source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+    "compared_public_copy_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+    "exact_public_copy_byte_match": true,
+    "physical_pages": 2684,
+    "bytes": 10375591,
+    "http": "200",
+    "cover_identity": "OCR_HEADING_CANDIDATE",
+    "cover_page": 1,
+    "cover_evidence": {
+      "page": 1,
+      "raster_sha256": "9E3666D9D17636AB503DEBCB5445C6D427AD1838989C7C048DF9A6E958BFAEAE",
+      "ocr_text_sha256": "3521C6D8C1E97F99E587B717B08FFA57EEB88E21A27F763A0121FC0AEB7E9B37",
+      "heading_match": true,
+      "basis": "TESSERACT_IND_180_DPI_NOT_VISUALLY_CERTIFIED"
+    },
+    "observed_on": "2026-12-15",
+    "workflow_run": 49447806776,
+    "workflow_job": 152213402378,
+    "signature_authentication": "NOT_PERFORMED",
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "selected_861_annex_row_evidence": {
+    "schema": "PI_861_ANNEX_ROW_REVIEW_V1",
+    "instrument_id": "KMD-861-2026",
+    "source_url": "https://samsatwamena.id/download.php?id=19",
+    "source_sha256": "B27725B155A97797549059329FD9E0D46A4EA0578A89B58DBEEF72E2595C0CAD",
+    "source_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED",
+    "page": 1675,
+    "target_code": "2.11.11.2.01.0004",
+    "state": "EXACT_SELECTED_ROW_LITERAL_PARITY_REVIEW_REQUIRED",
+    "rows": [
+      {
+        "table": 1,
+        "row": 3,
+        "cells": [
+          {
+            "column": 1,
+            "bbox": [
+              52.62,
+              199.895,
+              82.175,
+              297.425
+            ],
+            "native_literal": "2",
+            "poppler_literal": "2",
+            "native_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35",
+            "poppler_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35",
+            "state": "EXACT_LITERAL_PARITY"
+          },
+          {
+            "column": 2,
+            "bbox": [
+              82.175,
+              199.895,
+              122.375,
+              297.425
+            ],
+            "native_literal": "11",
+            "poppler_literal": "11",
+            "native_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8",
+            "poppler_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8",
+            "state": "EXACT_LITERAL_PARITY"
+          },
+          {
+            "column": 3,
+            "bbox": [
+              122.375,
+              199.895,
+              145.775,
+              297.425
+            ],
+            "native_literal": "11",
+            "poppler_literal": "11",
+            "native_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8",
+            "poppler_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8",
+            "state": "EXACT_LITERAL_PARITY"
+          },
+          {
+            "column": 4,
+            "bbox": [
+              145.775,
+              199.895,
+              181.905,
+              297.425
+            ],
+            "native_literal": "2.01",
+            "poppler_literal": "2.01",
+            "native_sha256": "218E49716A0E9C5BE7A49DDB0FD5190A94D4BD69B5F2C4009C6A5EC045661F1E",
+            "poppler_sha256": "218E49716A0E9C5BE7A49DDB0FD5190A94D4BD69B5F2C4009C6A5EC045661F1E",
+            "state": "EXACT_LITERAL_PARITY"
+          },
+          {
+            "column": 5,
+            "bbox": [
+              181.905,
+              199.895,
+              217.005,
+              297.425
+            ],
+            "native_literal": "0004",
+            "poppler_literal": "0004",
+            "native_sha256": "0591B59C1BDD9ACD2847A202DDD02C3F14F9B5A049A5707C3279C1E967745ED4",
+            "poppler_sha256": "0591B59C1BDD9ACD2847A202DDD02C3F14F9B5A049A5707C3279C1E967745ED4",
+            "state": "EXACT_LITERAL_PARITY"
+          },
+          {
+            "column": 6,
+            "bbox": [
+              217.005,
+              199.895,
+              401.295,
+              297.425
+            ],
+            "native_literal": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+            "poppler_literal": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+            "native_sha256": "0EEB105D2FAAD45B6A317D9E8A717A1E6CF71234A78460E38F979AAA54078280",
+            "poppler_sha256": "0EEB105D2FAAD45B6A317D9E8A717A1E6CF71234A78460E38F979AAA54078280",
+            "state": "EXACT_LITERAL_PARITY"
+          },
+          {
+            "column": 7,
+            "bbox": [
+              401.295,
+              199.895,
+              585.625,
+              297.425
+            ],
+            "native_literal": "Meningkatnya Pemahaman, Kesadaran, Kepedulian, dan Peran Aktif Masyarakat dan Para Pihak Lainnya dalam Pengelolaan Sampah",
+            "poppler_literal": "Meningkatnya Pemahaman, Kesadaran, Kepedulian, dan Peran Aktif Masyarakat dan Para Pihak Lainnya dalam Pengelolaan Sampah",
+            "native_sha256": "256DFABEAB625D4A70C6890D4B554BF28439CA8083312A0F06943368FA9788DB",
+            "poppler_sha256": "256DFABEAB625D4A70C6890D4B554BF28439CA8083312A0F06943368FA9788DB",
+            "state": "EXACT_LITERAL_PARITY"
+          },
+          {
+            "column": 8,
+            "bbox": [
+              585.625,
+              199.895,
+              769.945,
+              297.425
+            ],
+            "native_literal": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+            "poppler_literal": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+            "native_sha256": "C4941982254B017B4652F11618D2BF68E3196024CCDB21172BEE6A34D72EC12F",
+            "poppler_sha256": "C4941982254B017B4652F11618D2BF68E3196024CCDB21172BEE6A34D72EC12F",
+            "state": "EXACT_LITERAL_PARITY"
+          },
+          {
+            "column": 9,
+            "bbox": [
+              769.945,
+              199.895,
+              882.09,
+              297.425
+            ],
+            "native_literal": "Kelompok",
+            "poppler_literal": "Kelompok",
+            "native_sha256": "A768012DB146B5D89DCCDFBBE9EEB597A8C1C49956EA1B36096F5BC397602F6B",
+            "poppler_sha256": "A768012DB146B5D89DCCDFBBE9EEB597A8C1C49956EA1B36096F5BC397602F6B",
+            "state": "EXACT_LITERAL_PARITY"
+          }
+        ],
+        "header_candidates": [
+          [
+            "KODE",
+            "",
+            "",
+            "",
+            "",
+            "NOMENKLATUR URUSAN KABUPATEN/KOTA",
+            "KINERJA",
+            "INDIKATOR",
+            "SATUAN"
+          ],
+          [
+            "URUSAN / UNSUR",
+            "BIDANG URUSAN/ BIDANG UNSUR",
+            "PROGRAM",
+            "KEGIATAN",
+            "SUB KEGIATAN",
+            "",
+            "",
+            "",
+            ""
+          ]
+        ],
+        "all_cells_exact": true
+      }
+    ],
+    "primary_text_verified": false,
+    "annex_code_membership": "NOT_VERIFIED",
+    "deactivation_status": "NOT_VERIFIED",
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "curl_exit": 0,
+    "http": "200",
+    "physical_pages": 2684,
+    "page_rotation": 0,
+    "second_parser_word_count": 151,
+    "table_count": 1,
+    "workflow_run": 49442528833,
+    "workflow_job": 152195315213,
+    "observed_on": "2026-12-15"
+  },
+  "selected_regulatory_transition_context": {
+    "schema": "PI_REGULATORY_VISUAL_CLAUSE_REVIEW_V1",
+    "observed_on": "2026-12-15",
+    "instrument_id": "KMD-861-2026",
+    "state": "PUBLIC_COPY_VISUAL_REVIEW_NOT_BYTE_PINNED",
+    "source_url": "https://samsatwamena.id/download.php?id=19",
+    "official_referral": "https://bappeda.bengkaliskab.go.id/web/download/produk-hukum",
+    "official_download_candidate": "https://bappeda.bengkaliskab.go.id/web/unduh/449/17139305681KEPMENDAGRI_NOMOR_900.1-861_TAHUN_2026.pdf",
+    "source_sha256": null,
+    "observations": [
+      {
+        "page": 4,
+        "clause": "KEEMPAT a",
+        "role": "PLANNING_DEACTIVATION",
+        "year_from": 2026,
+        "year_to": null,
+        "annex_binding_required": true
+      },
+      {
+        "page": 4,
+        "clause": "KEEMPAT b",
+        "role": "BUDGET_DEACTIVATION",
+        "years": [
+          2026,
+          2027
+        ],
+        "annex_binding_required": true
+      },
+      {
+        "page": 4,
+        "clause": "KEEMPAT c",
+        "role": "REPORTING_DEACTIVATION",
+        "years": [
+          2027,
+          2028
+        ],
+        "annex_binding_required": true
+      },
+      {
+        "page": 5,
+        "clause": "KEENAM",
+        "role": "COMMENCEMENT_AT_STIPULATION",
+        "reported_date": "2026-05-07"
+      }
+    ],
+    "qualification": {
+      "visual_pages": [
+        4,
+        5
+      ],
+      "official_download_bytes_verified": false,
+      "copy_provenance": "PUBLIC_COPY_NOT_AUTHENTICATED",
+      "annex_code_membership": "NOT_VERIFIED",
+      "effective_version_selected": false,
+      "legal_applicability": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  },
+  "official_implementation_context": {
+    "schema": "PI_OFFICIAL_IMPLEMENTATION_CONTEXT_V1",
+    "observed_on": "2026-12-15",
+    "state": "SECONDARY_OFFICIAL_CONTEXT_REVIEW_REQUIRED",
+    "items": [
+      {
+        "instrument_id": "KMD-861-2026",
+        "kind": "REPORTED_EFFECTIVE_DATE",
+        "source_url": "https://simfoni.kaltimprov.go.id/berita-dan-informasi/perhitungan-mandatory-spending-belanja-pegawai-daerah",
+        "reported_date": "2026-05-07",
+        "reported_year": null,
+        "scope": "REGIONAL_FINANCE_EXPLANATION"
+      },
+      {
+        "instrument_id": "KMD-861-2026",
+        "kind": "REPORTED_PLANNING_IMPLEMENTATION_YEAR",
+        "source_url": "https://bapperida.purworejokab.go.id/sosialisasi-kepmendagri-no-9001861-tahun-2026-",
+        "reported_date": null,
+        "reported_year": 2027,
+        "scope": "SOCIALIZATION_PLANNING_AND_BUDGETING"
+      },
+      {
+        "instrument_id": "KMD-861-2026",
+        "kind": "OFFICIAL_DOWNLOAD_REFERRAL",
+        "source_url": "https://bpkad.denpasarkota.go.id/page/portal-penyusunan-rka",
+        "download_url": "https://drive.google.com/file/d/1Sx7K3AAC245CFEpj1Kl0K34XlRVhP9Ee/view?usp=drive_link",
+        "reported_date": null,
+        "reported_year": null,
+        "scope": "PUBLIC_LINK_ONLY_BYTES_NOT_ACQUIRED"
+      }
+    ],
+    "primary_text_verified": false,
+    "effective_version_selected": false,
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED"
+  },
+  "official_version_inventory": {
+    "schema": "PI_OFFICIAL_NOMENCLATURE_VERSION_DISCOVERY_V1",
+    "observed_on": "2026-12-13",
+    "scope": "OFFICIAL_SOURCE_DISCOVERY_NOT_EFFECTIVE_VERSION_SELECTION",
+    "instruments": [
+      {
+        "id": "PMD-90-2019",
+        "number": "90",
+        "document_year": 2019,
+        "kind": "REGULATORY_FRAMEWORK",
+        "amendment_ordinal": null,
+        "amends": null,
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null,
+        "source_acquisition": {
+          "schema": "PI_NOMENCLATURE_BYTE_OBSERVATION_V1",
+          "observed_on": "2026-12-13",
+          "run_id": 49087776197,
+          "job_id": 150997166559,
+          "state": "PDF_BYTES_OBSERVED_COVER_MATCH",
+          "url": "https://bapperida.jambikota.go.id/file/download/permendagri_no.90_tahun_2019_1686530712.pdf",
+          "source_sha256": "3BD3B8D11E96ED566A665C46872C2E9F844321893D7455BCE0F97F2F43412FC1",
+          "bytes": 21028378,
+          "physical_pages": 2300,
+          "cover_identity": "LITERAL_HEADING_CANDIDATE",
+          "cover_page": 1,
+          "observed_pages": [
+            {
+              "page": 1,
+              "text_sha256": "DB4986751EEAE1BBF10C948285D10C6913401FFE076A62E16FC3624451971028",
+              "nonempty": true
+            },
+            {
+              "page": 2,
+              "text_sha256": "7D6AA510D9993FB5DD960266235CFE9897EFA7C19762D5876A828C5A23AE6DB3",
+              "nonempty": true
+            },
+            {
+              "page": 3,
+              "text_sha256": "56ED22F5CAF76A4B22A1D25B96FA611BC81D38828CD2CE3DA141B77488AD0769",
+              "nonempty": true
+            },
+            {
+              "page": 4,
+              "text_sha256": "F2D3F70A5349547346791BDCE3DB95F8C0E5572F4B2723EF27BE5AACC5D7B6ED",
+              "nonempty": true
+            },
+            {
+              "page": 5,
+              "text_sha256": "4655C706DD2D9BA2260672A88523625441FB67AAF421578BDD13B0C6D361D3C2",
+              "nonempty": true
+            },
+            {
+              "page": 6,
+              "text_sha256": "FD49749FB8ED6A695E0E14A149DA8D22335E4BD4AB4752D69DFDA1E0BB35A9A9",
+              "nonempty": true
+            },
+            {
+              "page": 7,
+              "text_sha256": "C97CE22150BE3CCB5614445006CDBF604CC435D5C32090835AE96A2DBCA93A02",
+              "nonempty": true
+            },
+            {
+              "page": 8,
+              "text_sha256": "A4B03A4EAF333B937346C470FD4BCCE5EBF23D7AF20483260DC3AE01784C3268",
+              "nonempty": true
+            }
+          ],
+          "clause_candidates": [
+            {
+              "page": 5,
+              "text_sha256": "4655C706DD2D9BA2260672A88523625441FB67AAF421578BDD13B0C6D361D3C2",
+              "literal": "laporan operasional tahun anggaran 2021, Pemerintah Daerah",
+              "state": "LITERAL_REVIEW_REQUIRED"
+            },
+            {
+              "page": 6,
+              "text_sha256": "FD49749FB8ED6A695E0E14A149DA8D22335E4BD4AB4752D69DFDA1E0BB35A9A9",
+              "literal": "ditetapkan sebelum Peraturan Menteri in: mulai berlaku tetap",
+              "state": "LITERAL_REVIEW_REQUIRED"
+            },
+            {
+              "page": 7,
+              "text_sha256": "C97CE22150BE3CCB5614445006CDBF604CC435D5C32090835AE96A2DBCA93A02",
+              "literal": "Pada saat Peraturan Menteri ini mulai berlaku, Lampi:an III",
+              "state": "LITERAL_REVIEW_REQUIRED"
+            },
+            {
+              "page": 7,
+              "text_sha256": "C97CE22150BE3CCB5614445006CDBF604CC435D5C32090835AE96A2DBCA93A02",
+              "literal": "Peraturan Menteri ini mulai berlaku pada tanggal 1 Januari",
+              "state": "LITERAL_REVIEW_REQUIRED"
+            }
+          ],
+          "original_retention": "DISPOSABLE_RUNNER_BYTES_NOT_ARCHIVED",
+          "rights": "NOT_ASSESSED",
+          "effective_date": null,
+          "applicable_planning_periods": null,
+          "production_admission": "DENIED"
+        }
+      },
+      {
+        "id": "KMD-050-5889-2021",
+        "number": "050-5889",
+        "document_year": 2021,
+        "kind": "BASE_DECISION",
+        "amendment_ordinal": 0,
+        "amends": null,
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          },
+          {
+            "url": "https://bappeda.bengkaliskab.go.id/web/download/produk-hukum/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null,
+        "source_acquisition": {
+          "schema": "PI_NOMENCLATURE_BYTE_OBSERVATION_V1",
+          "observed_on": "2026-12-13",
+          "run_id": 49087257762,
+          "job_id": 150995535732,
+          "state": "PDF_BYTES_OBSERVED_COVER_MATCH",
+          "url": "https://bappeda.bengkaliskab.go.id/media/file/3331708207Kepmendagri-050-5889-Tahun-2021.pdf",
+          "source_sha256": "A8C687F83F781EF9DBF750830DBFC6CCE6620CA56F3F1005016BADF54F13575F",
+          "bytes": 43918340,
+          "physical_pages": 8114,
+          "cover_identity": "LITERAL_HEADING_CANDIDATE",
+          "cover_page": 1,
+          "observed_pages": [
+            {
+              "page": 1,
+              "text_sha256": "A4CFCFA1109188EBD3F8654FB8F43B5D970B359BD2899FC7A459A70E0D5D06C0",
+              "nonempty": true
+            },
+            {
+              "page": 2,
+              "text_sha256": "035BD7B862DFF280A2CA86B4105C7A3A448ACF3367824FFDE3A7F1145BFA0D77",
+              "nonempty": true
+            },
+            {
+              "page": 3,
+              "text_sha256": "5F3EEB9F7C1B6ED3D4BBD853E5D74FC08631BC4C5EB7EDD2B65F432512680149",
+              "nonempty": true
+            },
+            {
+              "page": 4,
+              "text_sha256": "2A8A1E94CDB3DFD06FAA558DBEAA578FBB1A76E889C1F0B91F636A67A5E839B8",
+              "nonempty": true
+            },
+            {
+              "page": 5,
+              "text_sha256": "ADFD307933256A69D2F6FF75EE050BBEED5C2148732E06B52106C134E7A7492C",
+              "nonempty": true
+            },
+            {
+              "page": 6,
+              "text_sha256": "D2B046454435D4276880F160F7AC0D7DC7C27D5C4D536545A3788A4AB97C9BA5",
+              "nonempty": true
+            },
+            {
+              "page": 7,
+              "text_sha256": "D4F017BF7B723042B89373706C90A1E150808589C179DFA9E5DC3513776378C1",
+              "nonempty": true
+            },
+            {
+              "page": 8,
+              "text_sha256": "0011B9731F49C938DD1D9EEE12261695A7D209F824191D55D614443A2FC8A6F9",
+              "nonempty": true
+            }
+          ],
+          "clause_candidates": [
+            {
+              "page": 4,
+              "text_sha256": "2A8A1E94CDB3DFD06FAA558DBEAA578FBB1A76E889C1F0B91F636A67A5E839B8",
+              "literal": "KEDUA Keputusan Menteri ini mulai berlaku pada tanggal ditetapkan",
+              "state": "LITERAL_REVIEW_REQUIRED"
+            }
+          ],
+          "original_retention": "DISPOSABLE_RUNNER_BYTES_NOT_ARCHIVED",
+          "rights": "NOT_ASSESSED",
+          "effective_date": null,
+          "applicable_planning_periods": null,
+          "production_admission": "DENIED"
+        }
+      },
+      {
+        "id": "KMD-1317-2023",
+        "number": "900.1.15.5-1317",
+        "document_year": 2023,
+        "kind": "AMENDMENT",
+        "amendment_ordinal": 1,
+        "amends": "KMD-050-5889-2021",
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          },
+          {
+            "url": "https://bappeda.bengkaliskab.go.id/web/download/produk-hukum/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null,
+        "ocr_clause_observation": {
+          "schema": "PI_NOMENCLATURE_OCR_CLAUSE_OBSERVATION_V1",
+          "observed_on": "2026-12-13",
+          "run_id": 49093981554,
+          "job_id": 151016625554,
+          "source_sha256": "34EE6F830FFBA6F6B3039EDC8706B5529AFA0E1429594938F54E7AFDA83B6561",
+          "url": "https://dinsos.tarakankota.go.id/wp-content/uploads/2024/03/Kepmendagri_Nomor_900.1.15.5-1317_Tahun_2023.pdf",
+          "physical_pages": 3284,
+          "bytes": 15041031,
+          "cover_identity": "OCR_HEADING_CANDIDATE",
+          "clause_candidates": [
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "daerah diberlakukan mulai dari penyusunan dokumen penganggaran daerah tahun anggaran 2024, dan",
+              "line_start": 39,
+              "line_end": 41,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "penganggaran daerah tahun anggaran 2024, dan c. Untuk keterbandingan laporan keuangan pemerintah daerah",
+              "line_start": 40,
+              "line_end": 42,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "daerah diberlakukan mulai dari tahun 2026 sehingga penyajian laporan keuangan tahun anggaran 2024 yang disajikan pada tahun anggaran 2025 tetap dapat disandingkan dengan laporan",
+              "line_start": 44,
+              "line_end": 46,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "laporan keuangan tahun anggaran 2024 yang disajikan pada tahun anggaran 2025 tetap dapat disandingkan dengan laporan",
+              "line_start": 45,
+              "line_end": 47,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "tahun anggaran 2025 tetap dapat disandingkan dengan laporan keuangan pemerintah daerah tahun anggaran 2023.",
+              "line_start": 46,
+              "line_end": 48,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "keuangan pemerintah daerah tahun anggaran 2023.",
+              "line_start": 47,
+              "line_end": 49,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 3,
+              "text_sha256": "ADFACDA49A9F25F6A05E9FF47170E0E8841C598ED1A27E5C42E7FD24D706C5B0",
+              "literal": "keuangan pemerintah daerah tahun anggaran 2023. Hasil pemutakhiran sebagaimana dimaksud pada Diktum KESATU",
+              "line_start": 48,
+              "line_end": 50,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "FCE60AF01FD334A8D95EC94CD6519A760D7C37F10F4A1E559F954959574D17CA"
+            },
+            {
+              "page": 4,
+              "text_sha256": "23F39A3A0171B8BD356F855FC7B6AFFBEA832ABEB4A61C22A9D1FFFD98C2C432",
+              "literal": "KEENAM : Keputusan Menteri Dalam Negeri ini berlaku pada tanggal",
+              "line_start": 2,
+              "line_end": 4,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "4AE96356B229A7C41D7ED47F2ADE31EB4DF0D6692B3624B23495DAFEC1CA3620"
+            },
+            {
+              "page": 4,
+              "text_sha256": "23F39A3A0171B8BD356F855FC7B6AFFBEA832ABEB4A61C22A9D1FFFD98C2C432",
+              "literal": "KEENAM : Keputusan Menteri Dalam Negeri ini berlaku pada tanggal ditetapkan, apabila dikemudian hari terdapat kekeliruan akan",
+              "line_start": 3,
+              "line_end": 5,
+              "basis": "OCR_NOT_VISUALLY_CERTIFIED",
+              "state": "LITERAL_REVIEW_REQUIRED",
+              "raster_sha256": "4AE96356B229A7C41D7ED47F2ADE31EB4DF0D6692B3624B23495DAFEC1CA3620"
+            }
+          ],
+          "source_scope": "SELECTED_OCR_CLAUSES_NOT_VISUALLY_CERTIFIED",
+          "effective_date": null,
+          "applicable_planning_periods": null,
+          "legal_applicability": "NOT_ASSESSED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED"
+        }
+      },
+      {
+        "id": "KMD-3406-2024",
+        "number": "900.1.15.5-3406",
+        "document_year": 2024,
+        "kind": "AMENDMENT",
+        "amendment_ordinal": 2,
+        "amends": "KMD-050-5889-2021",
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          },
+          {
+            "url": "https://bpkad.sumbarprov.go.id/keputusan-menteri-dalam-negeri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": {
+          "url": "https://rkpd.salatiga.go.id/wp-content/uploads/2024/10/Kepmendagri-No-900.1.15.5-3406-Tahun-2024_476_1.pdf",
+          "sha256": "3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65",
+          "physical_pages": 2748,
+          "selected_pages": [
+            112
+          ],
+          "qualification_run": 48061081896,
+          "scope": "SELECTED_PAGE_PERSISTENT_REFERENCE_MATCH_NOT_COMPLETE_MASTER"
+        }
+      },
+      {
+        "id": "KMD-2850-2025",
+        "number": "900.1-2850",
+        "document_year": 2025,
+        "kind": "AMENDMENT",
+        "amendment_ordinal": 3,
+        "amends": "KMD-050-5889-2021",
+        "source_discovery": [
+          {
+            "url": "https://bapperida.kepulauanselayarkab.go.id/ppid/peraturan-menteri/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null,
+        "source_acquisition": {
+          "schema": "PI_NOMENCLATURE_BYTE_OBSERVATION_V1",
+          "observed_on": "2026-12-13",
+          "run_id": 49087257762,
+          "job_id": 150995535754,
+          "state": "PDF_BYTES_OBSERVED_IDENTITY_HOLD",
+          "url": "https://bpkad.padang.go.id/storage/dokumen/dokumen-anggaran/MltSKhHDfDKHZM1sRiFfmYM8blhgVhV6bhNqDQhL.pdf",
+          "source_sha256": "428C06B5D483FB3AB183D95D6D083182B8CD3C819A0EA0BCDEAE08497B9DA674",
+          "bytes": 21095332,
+          "physical_pages": 3675,
+          "cover_identity": "NOT_ESTABLISHED",
+          "cover_page": null,
+          "observed_pages": [
+            {
+              "page": 1,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 2,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 3,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 4,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 5,
+              "text_sha256": "EF6CBD2161EAEA7943CE8693B9824D23D1793FFB1C0FCA05B600D3899B44C977",
+              "nonempty": false
+            },
+            {
+              "page": 6,
+              "text_sha256": "EF3D426F30ED9B22C77F0A377A3DC469D495FEF4FD53C68B7B049FA30B799FC6",
+              "nonempty": true
+            },
+            {
+              "page": 7,
+              "text_sha256": "31966F46F0EB6C722AFF4B50B688721883154FA59333E84A1F22C9E18BEEFF44",
+              "nonempty": true
+            },
+            {
+              "page": 8,
+              "text_sha256": "C5F38CB15D0C0F2A556BC62E0FDD1FF3B34A637AFC48142C1C1ED53C5474B9A4",
+              "nonempty": true
+            }
+          ],
+          "clause_candidates": [],
+          "original_retention": "DISPOSABLE_RUNNER_BYTES_NOT_ARCHIVED",
+          "rights": "NOT_ASSESSED",
+          "effective_date": null,
+          "applicable_planning_periods": null,
+          "production_admission": "DENIED"
+        }
+      },
+      {
+        "id": "KMD-861-2026",
+        "number": "900.1-861",
+        "document_year": 2026,
+        "kind": "AMENDMENT",
+        "amendment_ordinal": 4,
+        "amends": "KMD-050-5889-2021",
+        "source_discovery": [
+          {
+            "url": "https://bappeda.bengkaliskab.go.id/web/download/produk-hukum/",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          },
+          {
+            "url": "https://bapperida.purworejokab.go.id/sosialisasi-kepmendagri-no-9001861-tahun-2026-",
+            "kind": "OFFICIAL_GOVERNMENT_METADATA"
+          }
+        ],
+        "effective_date": null,
+        "applicable_planning_periods": null,
+        "legal_version_selection": "NOT_PERFORMED",
+        "source_pdf_pin": null
+      }
+    ],
+    "national_master_verified": false,
+    "legal_applicability": "NOT_ASSESSED",
+    "production_admission": "DENIED"
+  },
+  "scope": "32 national concurrent affair categories and bounded observed local nomenclature; NOT complete competency or nationwide code inventory",
+  "statutory_source": {
+    "id": "UU23-2014-PASAL12",
+    "url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+    "amendments": "REVIEW_REQUIRED"
+  },
+  "affairs": [
+    {
+      "id": "CONC-BASIC-01",
+      "group": "BASIC",
+      "label": "pendidikan",
+      "provision": "UU 23/2014 Pasal 12 ayat (1) huruf a",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-BASIC-02",
+      "group": "BASIC",
+      "label": "kesehatan",
+      "provision": "UU 23/2014 Pasal 12 ayat (1) huruf b",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-BASIC-03",
+      "group": "BASIC",
+      "label": "pekerjaan umum dan penataan ruang",
+      "provision": "UU 23/2014 Pasal 12 ayat (1) huruf c",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-BASIC-04",
+      "group": "BASIC",
+      "label": "perumahan rakyat dan kawasan permukiman",
+      "provision": "UU 23/2014 Pasal 12 ayat (1) huruf d",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-BASIC-05",
+      "group": "BASIC",
+      "label": "ketenteraman, ketertiban umum, dan pelindungan masyarakat",
+      "provision": "UU 23/2014 Pasal 12 ayat (1) huruf e",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-BASIC-06",
+      "group": "BASIC",
+      "label": "sosial",
+      "provision": "UU 23/2014 Pasal 12 ayat (1) huruf f",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-01",
+      "group": "NON_BASIC",
+      "label": "tenaga kerja",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf a",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-02",
+      "group": "NON_BASIC",
+      "label": "pemberdayaan perempuan dan pelindungan anak",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf b",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-03",
+      "group": "NON_BASIC",
+      "label": "pangan",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf c",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-04",
+      "group": "NON_BASIC",
+      "label": "pertanahan",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf d",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-05",
+      "group": "NON_BASIC",
+      "label": "lingkungan hidup",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf e",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-06",
+      "group": "NON_BASIC",
+      "label": "administrasi kependudukan dan pencatatan sipil",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf f",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-07",
+      "group": "NON_BASIC",
+      "label": "pemberdayaan masyarakat dan Desa",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf g",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-08",
+      "group": "NON_BASIC",
+      "label": "pengendalian penduduk dan keluarga berencana",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf h",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-09",
+      "group": "NON_BASIC",
+      "label": "perhubungan",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf i",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-10",
+      "group": "NON_BASIC",
+      "label": "komunikasi dan informatika",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf j",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-11",
+      "group": "NON_BASIC",
+      "label": "koperasi, usaha kecil, dan menengah",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf k",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-12",
+      "group": "NON_BASIC",
+      "label": "penanaman modal",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf l",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-13",
+      "group": "NON_BASIC",
+      "label": "kepemudaan dan olah raga",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf m",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-14",
+      "group": "NON_BASIC",
+      "label": "statistik",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf n",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-15",
+      "group": "NON_BASIC",
+      "label": "persandian",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf o",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-16",
+      "group": "NON_BASIC",
+      "label": "kebudayaan",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf p",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-17",
+      "group": "NON_BASIC",
+      "label": "perpustakaan",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf q",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-NON_BASIC-18",
+      "group": "NON_BASIC",
+      "label": "kearsipan",
+      "provision": "UU 23/2014 Pasal 12 ayat (2) huruf r",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-OPTIONAL-01",
+      "group": "OPTIONAL",
+      "label": "kelautan dan perikanan",
+      "provision": "UU 23/2014 Pasal 12 ayat (3) huruf a",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-OPTIONAL-02",
+      "group": "OPTIONAL",
+      "label": "pariwisata",
+      "provision": "UU 23/2014 Pasal 12 ayat (3) huruf b",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-OPTIONAL-03",
+      "group": "OPTIONAL",
+      "label": "pertanian",
+      "provision": "UU 23/2014 Pasal 12 ayat (3) huruf c",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-OPTIONAL-04",
+      "group": "OPTIONAL",
+      "label": "kehutanan",
+      "provision": "UU 23/2014 Pasal 12 ayat (3) huruf d",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-OPTIONAL-05",
+      "group": "OPTIONAL",
+      "label": "energi dan sumber daya mineral",
+      "provision": "UU 23/2014 Pasal 12 ayat (3) huruf e",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-OPTIONAL-06",
+      "group": "OPTIONAL",
+      "label": "perdagangan",
+      "provision": "UU 23/2014 Pasal 12 ayat (3) huruf f",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-OPTIONAL-07",
+      "group": "OPTIONAL",
+      "label": "perindustrian",
+      "provision": "UU 23/2014 Pasal 12 ayat (3) huruf g",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "CONC-OPTIONAL-08",
+      "group": "OPTIONAL",
+      "label": "transmigrasi",
+      "provision": "UU 23/2014 Pasal 12 ayat (3) huruf h",
+      "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2014/23TAHUN2014UU.htm",
+      "competence": "NOT_ASSESSED",
+      "legal_currency": "AMENDMENT_CHAIN_REVIEW_REQUIRED"
+    }
+  ],
+  "nomenclature": [
+    {
+      "code": "2.11",
+      "label": "Lingkungan Hidup",
+      "level": "BIDANG_URUSAN",
+      "parent_code": null,
+      "affair_id": "CONC-NON_BASIC-05",
+      "year": 2026,
+      "version": "LOCAL_YOG_2026_OBSERVED",
+      "status": "PREFIX_DERIVED_REVIEW_REQUIRED",
+      "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405004.pdf",
+      "locator": "Prefix of the official local program code, not directly verified as national master",
+      "sha256": null,
+      "national_master_verified": false
+    },
+    {
+      "code": "2.11.11",
+      "label": "PROGRAM PENGELOLAAN PERSAMPAHAN",
+      "level": "PROGRAM",
+      "parent_code": "2.11",
+      "affair_id": "CONC-NON_BASIC-05",
+      "year": 2026,
+      "version": "LOCAL_YOG_2026_OBSERVED",
+      "status": "OBSERVED_LOCAL_DOCUMENT",
+      "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405004.pdf",
+      "locator": "Program section in municipal document",
+      "sha256": null,
+      "national_master_verified": false
+    },
+    {
+      "code": "2.11.11.2.01",
+      "label": "Pengelolaan Sampah",
+      "level": "KEGIATAN",
+      "parent_code": "2.11.11",
+      "affair_id": "CONC-NON_BASIC-05",
+      "year": 2026,
+      "version": "LOCAL_YOG_2026_OBSERVED",
+      "status": "OBSERVED_LOCAL_DOCUMENT",
+      "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405004.pdf",
+      "locator": "Activity section in municipal document",
+      "sha256": null,
+      "national_master_verified": false
+    },
+    {
+      "code": "2.11.11.2.01.0004",
+      "label": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+      "level": "SUB_KEGIATAN",
+      "parent_code": "2.11.11.2.01",
+      "affair_id": "CONC-NON_BASIC-05",
+      "year": 2026,
+      "version": "LOCAL_YOG_2026_OBSERVED",
+      "status": "OBSERVED_LOCAL_DOCUMENT",
+      "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405004.pdf",
+      "locator": "Subactivity .0004 and community participation indicator",
+      "sha256": null,
+      "national_master_verified": false
+    },
+    {
+      "code": "2.11.11.2.01.0008",
+      "label": "Penyusunan Rencana, Kebijakan dan Strategi Daerah Pengelolaan Sampah kabupaten/kota",
+      "level": "SUB_KEGIATAN",
+      "parent_code": "2.11.11.2.01",
+      "affair_id": "CONC-NON_BASIC-05",
+      "year": 2026,
+      "version": "LOCAL_YOG_2026_OBSERVED",
+      "status": "OBSERVED_LOCAL_DOCUMENT",
+      "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405004.pdf",
+      "locator": "Subactivity .0008 in municipal document",
+      "sha256": null,
+      "national_master_verified": false
+    },
+    {
+      "code": "2.11.11.2.01.0017",
+      "label": "Penanganan sampah melalui pemilahan dan pengolahan sampah di instalasi pengolahan sampah TPS3R, PDU, TPST, TPS, SPA, PSEL/PLTSa, RDF, pusat pengomposan, biodigester, Bank Sampah dan fasilitas lainnya sesuai dengan peraturan perundangan",
+      "level": "SUB_KEGIATAN",
+      "parent_code": "2.11.11.2.01",
+      "affair_id": "CONC-NON_BASIC-05",
+      "year": 2026,
+      "version": "LOCAL_YOG_2026_OBSERVED",
+      "status": "OBSERVED_LOCAL_DOCUMENT",
+      "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405004.pdf",
+      "locator": "Subactivity .0017 in municipal document",
+      "sha256": null,
+      "national_master_verified": false
+    }
+  ],
+  "sources": [
+    {
+      "id": "PMD90-2019",
+      "url": "https://peraturan.bpk.go.id/Details/139075/permendagri-no-90-tahun-2019",
+      "admission": "STRUCTURE_REFERENCE_ONLY"
+    },
+    {
+      "id": "KMD-900.1-861-2026",
+      "url": "https://bkad.kepriprov.go.id/pengumuman/kodefikasi-dan-nomenklatur-keuangan-daerah-kembali-dimutakhirkan",
+      "admission": "OFFICIAL_NEWS_METADATA_ONLY_NO_NATIONAL_ANNEX"
+    },
+    {
+      "id": "YOG-DOCUMENT-2026",
+      "url": "https://jdih.jogjakota.go.id/asset/naskah/2026pw3405004.pdf",
+      "admission": "LOCAL_OBSERVATION_SOURCE_BYTES_NOT_PINNED"
+    }
+  ],
+  "sectoral_triggers": [
+    {
+      "affair_id": "CONC-NON_BASIC-05",
+      "code_prefix": "2.11.11",
+      "topic": "persampahan",
+      "source_candidates": [
+        {
+          "title": "UU 18 Tahun 2008",
+          "url": "https://peraturan.bpk.go.id/Download/28462/UU%20Nomor%2018%20Tahun%202008.pdf"
+        },
+        {
+          "title": "PP 81 Tahun 2012",
+          "url": "https://www.peraturan.go.id/files/pp81-2012bt.pdf"
+        }
+      ],
+      "status": "DISCOVERY_CANDIDATE_NOT_LEGAL_DETERMINATION"
+    }
+  ],
+  "gates": {
+    "legal_harmonization": "NOT_ASSESSED",
+    "numeric_comparison": "BLOCKED",
+    "review_decision": "NO_ACTIVE_DECISION",
+    "production_admission": "DENIED",
+    "national_nomenclature": "INCOMPLETE"
+  },
+  "planning_observations": [
+    {
+      "id": "YOG-DLH-RENSTRA-OBS-0004-20261206",
+      "jurisdiction_id": "ID-DIY-YOG",
+      "organization_label": "Dinas Lingkungan Hidup Kota Yogyakarta",
+      "artifact_type": "RENSTRA",
+      "artifact_stage": "UNVERIFIED_PUBLIC_COPY",
+      "document_label": "Renstra DLH Kota Yogyakarta 2025–2029",
+      "document_version": "PUBLIC_COPY_OBSERVED_20261206",
+      "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+      "source_sha256": null,
+      "observed_on": "2026-12-06",
+      "evidence_state": "OFFICIAL_PUBLIC_PDF_VISUAL_OBSERVATION_UNPINNED",
+      "rights": "NOT_ASSESSED",
+      "locator": "pdf#page=101; printed page 90; table target dan pagu indikatif; subactivity .0004 row and following output row; 2026/2027 target columns",
+      "hierarchy_locator": "pdf#page=105; printed page 94; priority 7 program/activity and subactivity .0004",
+      "code": "2.11.11.2.01.0004",
+      "parent_code": "2.11.11.2.01",
+      "level": "SUB_KEGIATAN",
+      "label": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+      "indicator_label_summary": "Kelompok masyarakat dan pihak lain yang aktif dalam pengelolaan sampah berbasis masyarakat",
+      "indicator_role": "PLANNED_OUTPUT",
+      "unit": "Kelompok",
+      "periods": [
+        {
+          "year": 2026,
+          "target_literal": "45"
+        },
+        {
+          "year": 2027,
+          "target_literal": "45"
+        }
+      ],
+      "scope_note": "Cover 2025–2029, table columns 2026–2030. Only the two explicitly inspected 2026/2027 cells are recorded. No proof of final adoption, annual Renja, fiscal admission, operational definition, actual results, or independent native extraction.",
+      "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+      "table_stage": "INDICATIVE_TARGET_TABLE_OBSERVED",
+      "selected_literal_evidence": {
+        "schema": "PI_SELECTED_LITERAL_EVIDENCE_V1",
+        "state": "INDEPENDENT_SELECTED_SCOPE_MATCH",
+        "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+        "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+        "page": 101,
+        "observed_on": "2026-12-06",
+        "code": "2.11.11.2.01.0004",
+        "unit": "Kelompok",
+        "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+        "document_stage": "UNVERIFIED_PUBLIC_COPY",
+        "source_policy": "PUBLIC_OFFICIAL_INTERNAL_USE",
+        "fresh_run": 47607913314,
+        "replay_run": 47607913379,
+        "archive_run": 47609618335,
+        "archive_bundle_id": "F582BE4EFDF0C9340BD2CD0C0E770A5AD55107C628E07F658507726DD43DBD26",
+        "qualification_receipt": "qualification/dlh-planning-20261206/native-raster-qualification-observation.json",
+        "periods": [
+          {
+            "year": 2026,
+            "target_literal": "45",
+            "anchor_row": 7,
+            "value_row": 8,
+            "column": 4,
+            "value_word_ids": [
+              "D871E41A132F370D3DB7CF2BDF355A7541A8A9DF8A2CBF09A6AAD64024B3940D"
+            ]
+          },
+          {
+            "year": 2027,
+            "target_literal": "45",
+            "anchor_row": 7,
+            "value_row": 8,
+            "column": 6,
+            "value_word_ids": [
+              "90B9F1BB595C5F0BA1610E81D4F26190C18B74C4C5FBA8B09096F750C11E6C4D"
+            ]
+          }
+        ],
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      }
+    },
+    {
+      "id": "YOG-DLH-RENJA-OBS-0004-20261206",
+      "jurisdiction_id": "ID-DIY-YOG",
+      "organization_label": "Dinas Lingkungan Hidup Kota Yogyakarta",
+      "artifact_type": "RENJA",
+      "artifact_stage": "UNVERIFIED_PUBLIC_COPY",
+      "document_label": "Renja DLH Kota Yogyakarta 2026",
+      "document_version": "PUBLIC_COPY_OBSERVED_20261206_RENJA_2026",
+      "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+      "source_sha256": null,
+      "observed_on": "2026-12-06",
+      "evidence_state": "OFFICIAL_PUBLIC_PDF_VISUAL_OBSERVATION_UNPINNED",
+      "rights": "NOT_ASSESSED",
+      "locator": "pdf#page=58; printed page 59; Tabel 2.4 .0004 and following output row; target 2026 column 8",
+      "hierarchy_locator": "pdf#page=58; printed page 59; program 7 and activity 2.11.11.2.01; table header pdf#page=50 printed 51",
+      "code": "2.11.11.2.01.0004",
+      "parent_code": "2.11.11.2.01",
+      "level": "SUB_KEGIATAN",
+      "label": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+      "indicator_label_summary": "Kelompok masyarakat dan pihak lain yang aktif dalam pengelolaan sampah berbasis masyarakat",
+      "indicator_role": "PLANNED_OUTPUT",
+      "unit": "Kelompok",
+      "periods": [
+        {
+          "year": 2026,
+          "target_literal": "27"
+        }
+      ],
+      "scope_note": "Table 2.4 header combines Rancangan Awal and Final; section is review of initial RKPD. Physical page 8 (printed 7) contains unfilled Perwali numbers. Neither final adoption nor latest amendment verified. Selected planned output cell only; no fiscal or actual-result admission.",
+      "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+      "table_stage": "RANCANGAN_AWAL_LABEL_OBSERVED",
+      "selected_region_evidence": {
+        "schema": "PI_SELECTED_REGION_LITERAL_EVIDENCE_V1",
+        "state": "INDEPENDENT_SELECTED_REGION_MATCH",
+        "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+        "physical_pages": 82,
+        "page": 58,
+        "header_page": 50,
+        "observed_on": "2026-12-06",
+        "code": "2.11.11.2.01.0004",
+        "indicator_text": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+        "unit": "Kelompok",
+        "document_stage": "UNVERIFIED_PUBLIC_COPY",
+        "qualification_run": 47605449949,
+        "qualification_job": 145942891128,
+        "qualification_commit": "ad824d2c17a1f7c70bdfc2cc4923e8dac9789214",
+        "qualification_receipt": "qualification/dlh-planning-20261206/coordinate-hosted-observation.json",
+        "qualification_scope": "FROZEN_VISUAL_REGIONS_NATIVE_WORD_MATCH",
+        "header_continuation": "MANUALLY_REFERENCED_NOT_AUTOMATICALLY_VERIFIED",
+        "archive_replay": "NOT_QUALIFIED",
+        "periods": [
+          {
+            "year": 2026,
+            "target_literal": "27",
+            "column": 8
+          }
+        ],
+        "regions": [
+          {
+            "id": "code_1",
+            "page": 58,
+            "preview_box": [
+              86,
+              551,
+              108,
+              575
+            ],
+            "actual": "2",
+            "word_ids": [
+              "ECA47B21652099A07E53463592F6A8658CEC819A04ACAE3D9BE20397A92D3117"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "code_2",
+            "page": 58,
+            "preview_box": [
+              108,
+              551,
+              136,
+              575
+            ],
+            "actual": "11",
+            "word_ids": [
+              "C181B350E73AFD3509FB7ECA5E14DCEC6C3B50AA8D996FDE09FBC239BCC44E8C"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "code_3",
+            "page": 58,
+            "preview_box": [
+              136,
+              551,
+              164,
+              575
+            ],
+            "actual": "11",
+            "word_ids": [
+              "DA7C828AFB4D8BF934BF91ECE069979A01D4AA856544250EA1D743B6F986ACA4"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "code_4",
+            "page": 58,
+            "preview_box": [
+              164,
+              551,
+              198,
+              575
+            ],
+            "actual": "2.01",
+            "word_ids": [
+              "8940F26426C31AC54CAE71E91981D14B01B469A660EDCDD42DF2462DE0B1D961"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "code_5",
+            "page": 58,
+            "preview_box": [
+              198,
+              551,
+              235,
+              575
+            ],
+            "actual": "0004",
+            "word_ids": [
+              "226F340E2A79BB49B3E476C443A21A84DFA919D808E37E9C926EC48600AFC60B"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "indicator",
+            "page": 58,
+            "preview_box": [
+              337,
+              575,
+              493,
+              653
+            ],
+            "actual": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+            "word_ids": [
+              "163ED9604CC0AC5ED4BAD3E339184F0368C922470CBDFE26D23EABBBAB96EE42",
+              "D093BE2B60F18A0AC78BEAD8E6A0B2AF702150CDE8666C36DC059A2BE25140D1",
+              "5D7B959A727791168BB4EBE1050EDCB627D7EAB956DDA4BE5E9822C4C5815FB2",
+              "681A739052FC62A246A96C36765DEF1E50568A7C14AF56A69A8ADE4EC25A5080",
+              "564523A8A53741730F8C4C0A58C61FC9A5E403FB161B660D83B70D3111C45255",
+              "7DDF8B8907961337751C9458AB946A28455AF3699459FDAD4876A088F0A90550",
+              "B2A4743AC5F4153EF981858E012C6DC08CBEF1260C0DC59A6168616DE50361DF",
+              "79469A4E64E4C85E8B5BCD88EC90A8839EEE39FFC1B92D15C28B02529FC267D7",
+              "64C9356B53A8E3D30184D928724702F6A8D5DE351DC6D469AE2BA3C44932B5D0",
+              "A3C2812C57EFD2465D97AB4FDD31C827948F8FD8757FE71B7CE04FF7A68E4733",
+              "5BAA7D7F2215B9340164DC1796C5ED83F7E5E249CE09B55736A2A650227D858E",
+              "F6FE804AF7500AA4AE478F1748BD6427DFA693A7A491412F8CC8201658C91E04",
+              "B32BC698F2F42B18B26CD6A47C7E9DACEF0A7764609D27901023C00BC6159DA9",
+              "E68B18B5DDD3193B46C374034741CA536A87D0E141376DB3E637DE988F56AA9A",
+              "57331367D430800B82E821AC37253B56A193A62BCC25AB97446F0E113A78484C",
+              "09E9EE57B741BA0E5E6FA2FC95FC73D6ADC6673E59D9339014817DBA59AEAB8D",
+              "B8D859AE48EC94627D8BAF570E5776E13D9082085D0CB2F263B0F3E5AFDF3404"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "target",
+            "page": 58,
+            "preview_box": [
+              681,
+              575,
+              750,
+              653
+            ],
+            "actual": "27 Kelompok",
+            "word_ids": [
+              "A6936CBB903862CBFE94D62B82ED72902204EF6AC339717D21AC65BB24CF29F3",
+              "F5C4454161292CC25AE359332F86653A3174E65BB979D60D8EDC822ADD3DD4B4"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "year_role_header",
+            "page": 50,
+            "preview_box": [
+              681,
+              229,
+              750,
+              282
+            ],
+            "actual": "Target 2026",
+            "word_ids": [
+              "1517E303AAEBB79F9D0E73913B1E54BD9271EC399E4A3F93B8E82AA07FCBB6C3",
+              "3E453A36358D35D92A8CD5015E52112447C6FA96A2E8B71737F4E1DBBC7903D4"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          },
+          {
+            "id": "header_number",
+            "page": 50,
+            "preview_box": [
+              681,
+              282,
+              750,
+              308
+            ],
+            "actual": "8",
+            "word_ids": [
+              "6F879411F9B28CDC684CC50371924F7EA3547BF48B4C314D9F9AE4BBE5435472"
+            ],
+            "boundary_word_ids": [],
+            "state": "SELECTED_REGION_MATCH"
+          }
+        ],
+        "numeric_admission": 0,
+        "production_admission": "DENIED"
+      },
+      "legal_annex_literal_evidence": {
+        "schema": "PI_LEGAL_ANNEX_LITERAL_CANDIDATE_V1",
+        "state": "DUAL_PARSER_SELECTED_LITERAL_MATCH",
+        "observed_on": "2026-12-14",
+        "source_sha256": "6594EF5EDC6B439DAC4A5D19735F9B34E911980C5AA33C6B2F5EC7BE85E5938F",
+        "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf",
+        "original_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "page": 2027,
+        "row": 10,
+        "column": 12,
+        "candidate_year": 2026,
+        "literal": "27 Kelompok",
+        "literal_sha256": "B0EFC8F3F7D20B658A848FB4A8A0A310EE2B3D6EAD0F25BEB762EDB88E9FCB96",
+        "indicator": "Jumlah Masyarakat, Kelompok Masyarakat atau Para Pihak Lainnya yang Terlibat Aktif dalam Kegiatan Pengelolaan Sampah Berbasis Masyarakat",
+        "qualification_receipt": "qualification/legal-annex-20261214/renja-selected-target-receipt.json",
+        "code_year_binding": "NOT_ESTABLISHED",
+        "legal_adoption": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "selected_components": {
+          "state": "SELECTED_CONTIGUOUS_COLUMN_REVIEW_REQUIRED",
+          "pages": [
+            {
+              "page": 2019,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 5,
+              "table_bbox": [
+                42.24023449999999,
+                152.9297655,
+                1004.8602344999999,
+                417.25976549999996
+              ]
+            },
+            {
+              "page": 2020,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2021,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 6,
+              "table_bbox": [
+                42.24023449999999,
+                72.25976550000001,
+                1004.8602344999999,
+                434.81076550000006
+              ]
+            },
+            {
+              "page": 2022,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2023,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2024,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2025,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 7,
+              "table_bbox": [
+                42.24023449999999,
+                72.25976550000001,
+                1004.8602344999999,
+                439.37024224999993
+              ]
+            },
+            {
+              "page": 2026,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0
+            },
+            {
+              "page": 2027,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 7,
+              "table_bbox": [
+                42.24023449999999,
+                72.25976550000001,
+                1004.8602344999999,
+                446.08976549999994
+              ]
+            }
+          ],
+          "code_cells": [
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 2,
+              "literal": "2",
+              "bbox": [
+                60.503734500000014,
+                365.41976549999987,
+                74.66423450000002,
+                381.0197655000001
+              ]
+            },
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 3,
+              "literal": "11",
+              "bbox": [
+                74.66423450000002,
+                365.41976549999987,
+                92.18373450000001,
+                381.0197655000001
+              ]
+            },
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 4,
+              "literal": "11",
+              "bbox": [
+                92.18373450000001,
+                365.41976549999987,
+                109.70025774999999,
+                381.0197655000001
+              ]
+            },
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 5,
+              "literal": "2.01",
+              "bbox": [
+                109.70025774999999,
+                365.41976549999987,
+                131.77923449999997,
+                381.0197655000001
+              ]
+            },
+            {
+              "page": 2027,
+              "row": 9,
+              "column": 6,
+              "literal": "0004",
+              "bbox": [
+                131.77923449999997,
+                365.41976549999987,
+                156.01973450000008,
+                381.0197655000001
+              ]
+            }
+          ],
+          "code_candidate": {
+            "literal": "2.11.11.2.01.0004",
+            "references": [
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 2,
+                "literal": "2",
+                "bbox": [
+                  60.503734500000014,
+                  365.41976549999987,
+                  74.66423450000002,
+                  381.0197655000001
+                ]
+              },
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 3,
+                "literal": "11",
+                "bbox": [
+                  74.66423450000002,
+                  365.41976549999987,
+                  92.18373450000001,
+                  381.0197655000001
+                ]
+              },
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 4,
+                "literal": "11",
+                "bbox": [
+                  92.18373450000001,
+                  365.41976549999987,
+                  109.70025774999999,
+                  381.0197655000001
+                ]
+              },
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 5,
+                "literal": "2.01",
+                "bbox": [
+                  109.70025774999999,
+                  365.41976549999987,
+                  131.77923449999997,
+                  381.0197655000001
+                ]
+              },
+              {
+                "page": 2027,
+                "row": 9,
+                "column": 6,
+                "literal": "0004",
+                "bbox": [
+                  131.77923449999997,
+                  365.41976549999987,
+                  156.01973450000008,
+                  381.0197655000001
+                ]
+              }
+            ],
+            "binding": "ADJACENT_ROW_REVIEW_REQUIRED"
+          },
+          "header_year_role": {
+            "page": 2019,
+            "row": 2,
+            "column": 12,
+            "literal": "Target 2026",
+            "bbox": [
+              440.2597345000001,
+              168.31076549999992,
+              483.95975775000016,
+              202.62974224999994
+            ]
+          },
+          "target_literal": {
+            "page": 2027,
+            "row": 10,
+            "column": 12,
+            "literal": "27 Kelompok",
+            "bbox": [
+              440.2597345000001,
+              381.0197655000001,
+              483.95975775000016,
+              430.49026549999985
+            ]
+          },
+          "physical_column_continuation": "NOT_ESTABLISHED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED",
+          "semantic_identity": "NOT_ESTABLISHED"
+        },
+        "component_receipt": "qualification/legal-annex-20261214/renja-target-component-receipt.json",
+        "axis_supplement": {
+          "schema": "PI_LEGAL_TARGET_AXIS_SUPPLEMENT_RECEIPT_V1",
+          "observed_on": "2026-12-14",
+          "run_id": 49204002054,
+          "job_id": 151367882857,
+          "qualification_commit": "a9dc9196911d3c8e5bcb5188ed6520bcb200f460",
+          "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf",
+          "source_sha256": "6594EF5EDC6B439DAC4A5D19735F9B34E911980C5AA33C6B2F5EC7BE85E5938F",
+          "physical_pages": 5736,
+          "selected_pages": [
+            {
+              "page": 2019,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 5,
+              "table_bbox": [
+                42.24023449999999,
+                152.9297655,
+                1004.8602344999999,
+                417.25976549999996
+              ]
+            },
+            {
+              "page": 2020,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0,
+              "independent_axis_review": {
+                "state": "DUAL_PARSER_SELECTED_AXIS_STROKE_CANDIDATE",
+                "x_positions": [
+                  440.2597345,
+                  483.95975775
+                ],
+                "common_y_intervals": [
+                  [
+                    72.025634765625,
+                    121.00999999999999
+                  ],
+                  [
+                    137.08612060546875,
+                    211.2695
+                  ],
+                  [
+                    227.38095092773438,
+                    274.42
+                  ],
+                  [
+                    290.5197,
+                    337.32049560546875
+                  ],
+                  [
+                    359.42,
+                    409.82049560546875
+                  ],
+                  [
+                    425.6894,
+                    447.7695
+                  ]
+                ],
+                "common_vertical_extent": 289.488,
+                "native_intervals": [
+                  [
+                    [
+                      72.025634765625,
+                      121.010009765625
+                    ],
+                    [
+                      137.08612060546875,
+                      211.26950073242188
+                    ],
+                    [
+                      227.38095092773438,
+                      274.4200134277344
+                    ],
+                    [
+                      290.5196838378906,
+                      337.32049560546875
+                    ],
+                    [
+                      359.41998291015625,
+                      409.82049560546875
+                    ],
+                    [
+                      425.68939208984375,
+                      447.7695007324219
+                    ]
+                  ],
+                  [
+                    [
+                      72.025634765625,
+                      121.010009765625
+                    ],
+                    [
+                      137.08612060546875,
+                      211.26950073242188
+                    ],
+                    [
+                      227.38095092773438,
+                      274.4200134277344
+                    ],
+                    [
+                      290.5196838378906,
+                      337.32049560546875
+                    ],
+                    [
+                      359.41998291015625,
+                      409.82049560546875
+                    ],
+                    [
+                      425.68939208984375,
+                      447.7695007324219
+                    ]
+                  ]
+                ],
+                "independent_intervals": [
+                  [
+                    [
+                      72.02559999999994,
+                      121.00999999999999
+                    ],
+                    [
+                      137.0861,
+                      211.2695
+                    ],
+                    [
+                      227.38094999999998,
+                      274.42
+                    ],
+                    [
+                      290.5197,
+                      337.3205
+                    ],
+                    [
+                      359.42,
+                      409.82050000000004
+                    ],
+                    [
+                      425.6894,
+                      447.7695
+                    ]
+                  ],
+                  [
+                    [
+                      72.02559999999994,
+                      121.00999999999999
+                    ],
+                    [
+                      137.0861,
+                      211.2695
+                    ],
+                    [
+                      227.38094999999998,
+                      274.42
+                    ],
+                    [
+                      290.5197,
+                      337.3205
+                    ],
+                    [
+                      359.42,
+                      409.82050000000004
+                    ],
+                    [
+                      425.6894,
+                      447.7695
+                    ]
+                  ]
+                ],
+                "native_shape_counts": {
+                  "stroked": 1,
+                  "thin_filled_rectangle": 194,
+                  "thin_filled_path": 194
+                },
+                "header_binding": "NOT_ESTABLISHED"
+              }
+            },
+            {
+              "page": 2021,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 6,
+              "table_bbox": [
+                42.24023449999999,
+                72.25976550000001,
+                1004.8602344999999,
+                434.81076550000006
+              ]
+            },
+            {
+              "page": 2022,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0,
+              "independent_axis_review": {
+                "state": "DUAL_PARSER_SELECTED_AXIS_STROKE_CANDIDATE",
+                "x_positions": [
+                  440.2597345,
+                  483.95975775
+                ],
+                "common_y_intervals": [
+                  [
+                    72.025634765625,
+                    121.00999999999999
+                  ],
+                  [
+                    137.08589999999998,
+                    180.31048583984375
+                  ],
+                  [
+                    196.15631103515625,
+                    242.98049926757812
+                  ],
+                  [
+                    259.0565,
+                    337.32049560546875
+                  ],
+                  [
+                    353.15631103515625,
+                    400.9395
+                  ]
+                ],
+                "common_vertical_extent": 265.08,
+                "native_intervals": [
+                  [
+                    [
+                      72.025634765625,
+                      121.010009765625
+                    ],
+                    [
+                      137.08587646484375,
+                      180.31048583984375
+                    ],
+                    [
+                      196.15631103515625,
+                      242.98049926757812
+                    ],
+                    [
+                      259.0564880371094,
+                      337.32049560546875
+                    ],
+                    [
+                      353.15631103515625,
+                      400.93951416015625
+                    ]
+                  ],
+                  [
+                    [
+                      72.025634765625,
+                      121.010009765625
+                    ],
+                    [
+                      137.08587646484375,
+                      180.31048583984375
+                    ],
+                    [
+                      196.15631103515625,
+                      242.98049926757812
+                    ],
+                    [
+                      259.0564880371094,
+                      337.32049560546875
+                    ],
+                    [
+                      353.15631103515625,
+                      400.93951416015625
+                    ]
+                  ]
+                ],
+                "independent_intervals": [
+                  [
+                    [
+                      72.02559999999994,
+                      121.00999999999999
+                    ],
+                    [
+                      137.08589999999998,
+                      180.3105
+                    ],
+                    [
+                      196.1563,
+                      242.9805
+                    ],
+                    [
+                      259.0565,
+                      337.3205
+                    ],
+                    [
+                      353.1563,
+                      400.9395
+                    ]
+                  ],
+                  [
+                    [
+                      72.02559999999994,
+                      121.00999999999999
+                    ],
+                    [
+                      137.08589999999998,
+                      180.3105
+                    ],
+                    [
+                      196.1563,
+                      242.9805
+                    ],
+                    [
+                      259.0565,
+                      337.3205
+                    ],
+                    [
+                      353.1563,
+                      400.9395
+                    ]
+                  ]
+                ],
+                "native_shape_counts": {
+                  "stroked": 1,
+                  "thin_filled_rectangle": 172,
+                  "thin_filled_path": 172
+                },
+                "header_binding": "NOT_ESTABLISHED"
+              }
+            },
+            {
+              "page": 2023,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0,
+              "independent_axis_review": {
+                "state": "DUAL_PARSER_SELECTED_AXIS_STROKE_CANDIDATE",
+                "x_positions": [
+                  440.2597345,
+                  483.95975775
+                ],
+                "common_y_intervals": [
+                  [
+                    72.025634765625,
+                    121.00999999999999
+                  ],
+                  [
+                    137.08612060546875,
+                    224.739990234375
+                  ],
+                  [
+                    240.8202,
+                    288.0994873046875
+                  ],
+                  [
+                    303.9611511230469,
+                    425.449
+                  ]
+                ],
+                "common_vertical_extent": 305.405,
+                "native_intervals": [
+                  [
+                    [
+                      72.025634765625,
+                      121.010009765625
+                    ],
+                    [
+                      137.08612060546875,
+                      224.739990234375
+                    ],
+                    [
+                      240.8201904296875,
+                      288.0994873046875
+                    ],
+                    [
+                      303.9611511230469,
+                      425.4490051269531
+                    ]
+                  ],
+                  [
+                    [
+                      72.025634765625,
+                      121.010009765625
+                    ],
+                    [
+                      137.08612060546875,
+                      224.739990234375
+                    ],
+                    [
+                      240.8201904296875,
+                      288.0994873046875
+                    ],
+                    [
+                      303.9611511230469,
+                      425.4490051269531
+                    ]
+                  ]
+                ],
+                "independent_intervals": [
+                  [
+                    [
+                      72.02559999999994,
+                      121.00999999999999
+                    ],
+                    [
+                      137.0861,
+                      224.74
+                    ],
+                    [
+                      240.8202,
+                      288.0995
+                    ],
+                    [
+                      303.96115,
+                      425.449
+                    ]
+                  ],
+                  [
+                    [
+                      72.02559999999994,
+                      121.00999999999999
+                    ],
+                    [
+                      137.0861,
+                      224.74
+                    ],
+                    [
+                      240.8202,
+                      288.0995
+                    ],
+                    [
+                      303.96115,
+                      425.449
+                    ]
+                  ]
+                ],
+                "native_shape_counts": {
+                  "stroked": 1,
+                  "thin_filled_rectangle": 186,
+                  "thin_filled_path": 186
+                },
+                "header_binding": "NOT_ESTABLISHED"
+              }
+            },
+            {
+              "page": 2024,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0,
+              "independent_axis_review": {
+                "state": "DUAL_PARSER_SELECTED_AXIS_STROKE_CANDIDATE",
+                "x_positions": [
+                  440.2597345,
+                  483.95975775
+                ],
+                "common_y_intervals": [
+                  [
+                    72.025634765625,
+                    162.07049560546875
+                  ],
+                  [
+                    177.91580200195312,
+                    319.8009948730469
+                  ],
+                  [
+                    335.6365051269531,
+                    451.8494873046875
+                  ]
+                ],
+                "common_vertical_extent": 348.143,
+                "native_intervals": [
+                  [
+                    [
+                      72.025634765625,
+                      162.07049560546875
+                    ],
+                    [
+                      177.91580200195312,
+                      319.8009948730469
+                    ],
+                    [
+                      335.6365051269531,
+                      451.8494873046875
+                    ]
+                  ],
+                  [
+                    [
+                      72.025634765625,
+                      162.07049560546875
+                    ],
+                    [
+                      177.91580200195312,
+                      319.8009948730469
+                    ],
+                    [
+                      335.6365051269531,
+                      451.8494873046875
+                    ]
+                  ]
+                ],
+                "independent_intervals": [
+                  [
+                    [
+                      72.02559999999994,
+                      162.07049999999998
+                    ],
+                    [
+                      177.9158,
+                      319.801
+                    ],
+                    [
+                      335.6365,
+                      451.84950000000003
+                    ]
+                  ],
+                  [
+                    [
+                      72.02559999999994,
+                      162.07049999999998
+                    ],
+                    [
+                      177.9158,
+                      319.801
+                    ],
+                    [
+                      335.6365,
+                      451.84950000000003
+                    ]
+                  ]
+                ],
+                "native_shape_counts": {
+                  "stroked": 1,
+                  "thin_filled_rectangle": 192,
+                  "thin_filled_path": 192
+                },
+                "header_binding": "NOT_ESTABLISHED"
+              }
+            },
+            {
+              "page": 2025,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 7,
+              "table_bbox": [
+                42.24023449999999,
+                72.25976550000001,
+                1004.8602344999999,
+                439.37024224999993
+              ]
+            },
+            {
+              "page": 2026,
+              "state": "TABLE_SCOPE_HOLD",
+              "candidates": 0,
+              "independent_axis_review": {
+                "state": "DUAL_PARSER_SELECTED_AXIS_STROKE_CANDIDATE",
+                "x_positions": [
+                  440.2597345,
+                  483.95975775
+                ],
+                "common_y_intervals": [
+                  [
+                    72.02618408203125,
+                    346.199
+                  ],
+                  [
+                    362.3070068359375,
+                    458.57049560546875
+                  ]
+                ],
+                "common_vertical_extent": 370.436,
+                "native_intervals": [
+                  [
+                    [
+                      72.02618408203125,
+                      346.1990051269531
+                    ],
+                    [
+                      362.3070068359375,
+                      458.57049560546875
+                    ]
+                  ],
+                  [
+                    [
+                      72.02618408203125,
+                      346.1990051269531
+                    ],
+                    [
+                      362.3070068359375,
+                      458.57049560546875
+                    ]
+                  ]
+                ],
+                "independent_intervals": [
+                  [
+                    [
+                      72.02615000000003,
+                      346.199
+                    ],
+                    [
+                      362.307,
+                      458.57050000000004
+                    ]
+                  ],
+                  [
+                    [
+                      72.02615000000003,
+                      346.199
+                    ],
+                    [
+                      362.307,
+                      458.57050000000004
+                    ]
+                  ]
+                ],
+                "native_shape_counts": {
+                  "stroked": 1,
+                  "thin_filled_rectangle": 118,
+                  "thin_filled_path": 118
+                },
+                "header_binding": "NOT_ESTABLISHED"
+              }
+            },
+            {
+              "page": 2027,
+              "state": "EXACT_SELECTED_COLUMN_CELLS",
+              "columns": [
+                12
+              ],
+              "exact_cells": 7,
+              "table_bbox": [
+                42.24023449999999,
+                72.25976550000001,
+                1004.8602344999999,
+                446.08976549999994
+              ]
+            }
+          ],
+          "physical_axis_scope": "NINE_PAGES_MIXED_GRID_AND_DRAWN_AXIS_OBSERVATIONS",
+          "header_binding": "NOT_ESTABLISHED",
+          "semantic_identity": "NOT_ESTABLISHED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED"
+        },
+        "cell_parity_supplement": {
+          "schema": "PI_LEGAL_TARGET_CELL_PARITY_SUPPLEMENT_V1",
+          "run_id": 49205654864,
+          "job_id": 151373287741,
+          "qualification_commit": "f1c8eb842e0061fa49a5f12fa2fa1d572dd53de8",
+          "source_url": "https://jdih.jogjakota.go.id/asset/naskah/2025pw3405042.pdf",
+          "source_sha256": "6594EF5EDC6B439DAC4A5D19735F9B34E911980C5AA33C6B2F5EC7BE85E5938F",
+          "observed_on": "2026-12-14",
+          "pages": [
+            {
+              "page": 2020,
+              "original_state": "TABLE_SCOPE_HOLD",
+              "cell_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 161,
+                "exact_geometry_and_literal": 161,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 2,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 3,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      136.84976550000005,
+                      483.95975775000016,
+                      184.87024225000005
+                    ],
+                    "literal_sha256": "D8124880CB69A0E17F55B06CE1A247F1141733CCE340C7A2708BF41CA6BD905D"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 5,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 6,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      227.14076550000001,
+                      483.95975775000016,
+                      274.6602654999998
+                    ],
+                    "literal_sha256": "70DEA809DD1E6E38ECB7D1BAD1802E86C956B75245DA1C8E20DD08E730B30A89"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 7,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 8,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      290.2792655000002,
+                      483.95975775000016,
+                      337.56076549999983
+                    ],
+                    "literal_sha256": "C6AA402166518CB36D3158D5C32A300B3FE9D001F3FED15017DB5AF793D52654"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 9,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 10,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      359.17976550000003,
+                      483.95975775000016,
+                      410.06076549999983
+                    ],
+                    "literal_sha256": "B410BCF3D19AC73385F39CE9A5CFF115D02F9FCFFCAC907ED9142792259F4B91"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 11,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 12,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      425.45024225000003,
+                      483.95975775000016,
+                      448.00976550000007
+                    ],
+                    "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              },
+              "strict_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 161,
+                "exact_geometry_and_literal": 161,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 2,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 3,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      136.84976550000005,
+                      483.95975775000016,
+                      184.87024225000005
+                    ],
+                    "literal_sha256": "D8124880CB69A0E17F55B06CE1A247F1141733CCE340C7A2708BF41CA6BD905D"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 5,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 6,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      227.14076550000001,
+                      483.95975775000016,
+                      274.6602654999998
+                    ],
+                    "literal_sha256": "70DEA809DD1E6E38ECB7D1BAD1802E86C956B75245DA1C8E20DD08E730B30A89"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 7,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 8,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      290.2792655000002,
+                      483.95975775000016,
+                      337.56076549999983
+                    ],
+                    "literal_sha256": "C6AA402166518CB36D3158D5C32A300B3FE9D001F3FED15017DB5AF793D52654"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 9,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 10,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      359.17976550000003,
+                      483.95975775000016,
+                      410.06076549999983
+                    ],
+                    "literal_sha256": "B410BCF3D19AC73385F39CE9A5CFF115D02F9FCFFCAC907ED9142792259F4B91"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 11,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 12,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      425.45024225000003,
+                      483.95975775000016,
+                      448.00976550000007
+                    ],
+                    "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              }
+            },
+            {
+              "page": 2022,
+              "original_state": "TABLE_SCOPE_HOLD",
+              "cell_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 140,
+                "exact_geometry_and_literal": 140,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 2,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 3,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      136.84976550000005,
+                      483.9597577500001,
+                      180.54974224999984
+                    ],
+                    "literal_sha256": "ACF2E72531B2292D3A6868FE0B4561EA6B5FD7296AB8A496EDC0D157D70F0CE5"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 4,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 5,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      195.91026549999987,
+                      483.9597577500001,
+                      243.22076549999997
+                    ],
+                    "literal_sha256": "1013B3E4CF249AA2E888841B55FF07A570E257F5F9ED457E262E9E459D6DCA7E"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 6,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 7,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      258.8202654999997,
+                      483.9597577500001,
+                      306.3592655000001
+                    ],
+                    "literal_sha256": "0FDA9C33AAC0C385FC551FAFF8BB24E19811D56F44462DA8C068F0A6259EBB9F"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 7,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 8,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      306.3592655000001,
+                      483.9597577500001,
+                      337.56076549999983
+                    ],
+                    "literal_sha256": "6E133D7BF13C3975F6498BFDE5BE9A07572785D282A32AF353CA6484C2B6A2AB"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 9,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 10,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      352.91976549999987,
+                      483.9597577500001,
+                      401.1797655
+                    ],
+                    "literal_sha256": "24296D612F88E8E8378DA0032615F9EDC678BC8F2F284953A0BDAC5ACCB1FE92"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              },
+              "strict_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 140,
+                "exact_geometry_and_literal": 140,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 2,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 3,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      136.84976550000005,
+                      483.9597577500001,
+                      180.54974224999984
+                    ],
+                    "literal_sha256": "ACF2E72531B2292D3A6868FE0B4561EA6B5FD7296AB8A496EDC0D157D70F0CE5"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 4,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 5,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      195.91026549999987,
+                      483.9597577500001,
+                      243.22076549999997
+                    ],
+                    "literal_sha256": "1013B3E4CF249AA2E888841B55FF07A570E257F5F9ED457E262E9E459D6DCA7E"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 6,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 7,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      258.8202654999997,
+                      483.9597577500001,
+                      306.3592655000001
+                    ],
+                    "literal_sha256": "0FDA9C33AAC0C385FC551FAFF8BB24E19811D56F44462DA8C068F0A6259EBB9F"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 7,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 8,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      306.3592655000001,
+                      483.9597577500001,
+                      337.56076549999983
+                    ],
+                    "literal_sha256": "6E133D7BF13C3975F6498BFDE5BE9A07572785D282A32AF353CA6484C2B6A2AB"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 9,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 10,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      352.91976549999987,
+                      483.9597577500001,
+                      401.1797655
+                    ],
+                    "literal_sha256": "24296D612F88E8E8378DA0032615F9EDC678BC8F2F284953A0BDAC5ACCB1FE92"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              }
+            },
+            {
+              "page": 2023,
+              "original_state": "TABLE_SCOPE_HOLD",
+              "cell_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 154,
+                "exact_geometry_and_literal": 154,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 2,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 3,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      136.84976550000005,
+                      483.95975775000016,
+                      184.87024225000005
+                    ],
+                    "literal_sha256": "24296D612F88E8E8378DA0032615F9EDC678BC8F2F284953A0BDAC5ACCB1FE92"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 3,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 4,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      184.87024225000005,
+                      483.95975775000016,
+                      224.98026550000006
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 5,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 6,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      240.58026549999983,
+                      483.95975775000016,
+                      288.33976549999994
+                    ],
+                    "literal_sha256": "01F8B1EBAB84972CB4188F15B3534C387CC6348D440F91D5FB8ACCA3BD79C633"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 7,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 8,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      303.7207654999998,
+                      483.95975775000016,
+                      350.99976549999985
+                    ],
+                    "literal_sha256": "01F8B1EBAB84972CB4188F15B3534C387CC6348D440F91D5FB8ACCA3BD79C633"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 8,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 9,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      350.99976549999985,
+                      483.95975775000016,
+                      382.9392655000001
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 9,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 10,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      382.9392655000001,
+                      483.95975775000016,
+                      425.68926550000003
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              },
+              "strict_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 154,
+                "exact_geometry_and_literal": 154,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 2,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 3,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      136.84976550000005,
+                      483.95975775000016,
+                      184.87024225000005
+                    ],
+                    "literal_sha256": "24296D612F88E8E8378DA0032615F9EDC678BC8F2F284953A0BDAC5ACCB1FE92"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 3,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 4,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      184.87024225000005,
+                      483.95975775000016,
+                      224.98026550000006
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 5,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 6,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      240.58026549999983,
+                      483.95975775000016,
+                      288.33976549999994
+                    ],
+                    "literal_sha256": "01F8B1EBAB84972CB4188F15B3534C387CC6348D440F91D5FB8ACCA3BD79C633"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 7,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 8,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      303.7207654999998,
+                      483.95975775000016,
+                      350.99976549999985
+                    ],
+                    "literal_sha256": "01F8B1EBAB84972CB4188F15B3534C387CC6348D440F91D5FB8ACCA3BD79C633"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 8,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 9,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      350.99976549999985,
+                      483.95975775000016,
+                      382.9392655000001
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 9,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 10,
+                    "native_column": 12,
+                    "bbox": [
+                      440.2597345000001,
+                      382.9392655000001,
+                      483.95975775000016,
+                      425.68926550000003
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              }
+            },
+            {
+              "page": 2024,
+              "original_state": "TABLE_SCOPE_HOLD",
+              "cell_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 161,
+                "exact_geometry_and_literal": 161,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 1,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 2,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      121.24976550000002,
+                      483.95975775000016,
+                      162.3107655000001
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 3,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 4,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      177.66976549999987,
+                      483.95975775000016,
+                      225.45974224999992
+                    ],
+                    "literal_sha256": "FAE6F717405BD618AA68726DB3DFC3FAEB9A0D73B4A05DDE65E4D343EBBBE9F5"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 4,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 5,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      225.45974224999992,
+                      483.95975775000016,
+                      279.4597422499999
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 5,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 6,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      279.4597422499999,
+                      483.95975775000016,
+                      320.04024224999995
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 7,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 8,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      335.4002654999999,
+                      483.95975775000016,
+                      387.74026549999974
+                    ],
+                    "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 8,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 9,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      387.74026549999974,
+                      483.95975775000016,
+                      416.2997422500001
+                    ],
+                    "literal_sha256": "1013B3E4CF249AA2E888841B55FF07A570E257F5F9ED457E262E9E459D6DCA7E"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 9,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 10,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      416.2997422500001,
+                      483.95975775000016,
+                      452.0897655000001
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              },
+              "strict_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 161,
+                "exact_geometry_and_literal": 161,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 1,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 2,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      121.24976550000002,
+                      483.95975775000016,
+                      162.3107655000001
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 3,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 4,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      177.66976549999987,
+                      483.95975775000016,
+                      225.45974224999992
+                    ],
+                    "literal_sha256": "FAE6F717405BD618AA68726DB3DFC3FAEB9A0D73B4A05DDE65E4D343EBBBE9F5"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 4,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 5,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      225.45974224999992,
+                      483.95975775000016,
+                      279.4597422499999
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 5,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 6,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      279.4597422499999,
+                      483.95975775000016,
+                      320.04024224999995
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 7,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 8,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      335.4002654999999,
+                      483.95975775000016,
+                      387.74026549999974
+                    ],
+                    "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 8,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 9,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      387.74026549999974,
+                      483.95975775000016,
+                      416.2997422500001
+                    ],
+                    "literal_sha256": "1013B3E4CF249AA2E888841B55FF07A570E257F5F9ED457E262E9E459D6DCA7E"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 9,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 10,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000015,
+                      416.2997422500001,
+                      483.95975775000016,
+                      452.0897655000001
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              }
+            },
+            {
+              "page": 2026,
+              "original_state": "TABLE_SCOPE_HOLD",
+              "cell_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 91,
+                "exact_geometry_and_literal": 91,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 1,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 2,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000004,
+                      98.68976549999991,
+                      483.95975775000005,
+                      190.87024225000005
+                    ],
+                    "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 2,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 3,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000004,
+                      190.87024225000005,
+                      483.95975775000005,
+                      267.70024225
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 3,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 4,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000004,
+                      267.70024225,
+                      483.95975775000005,
+                      346.4392655000001
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 5,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 6,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000004,
+                      362.0607654999998,
+                      483.95975775000005,
+                      458.8107654999999
+                    ],
+                    "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              },
+              "strict_parity": {
+                "native_tables": 1,
+                "reference_tables": 1,
+                "reference_cells": 91,
+                "exact_geometry_and_literal": 91,
+                "geometry_only": 0,
+                "unmatched": 0,
+                "ambiguous": 0,
+                "selected_target_column": [
+                  {
+                    "reference_table": 1,
+                    "reference_row": 1,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 2,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000004,
+                      98.68976549999991,
+                      483.95975775000005,
+                      190.87024225000005
+                    ],
+                    "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 2,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 3,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000004,
+                      190.87024225000005,
+                      483.95975775000005,
+                      267.70024225
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 3,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 4,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000004,
+                      267.70024225,
+                      483.95975775000005,
+                      346.4392655000001
+                    ],
+                    "literal_sha256": "3973E022E93220F9212C18D0D0C543AE7C309E46640DA93A4A0314DE999F5112"
+                  },
+                  {
+                    "reference_table": 1,
+                    "reference_row": 5,
+                    "reference_column": 12,
+                    "native_table": 1,
+                    "native_row": 6,
+                    "native_column": 12,
+                    "bbox": [
+                      440.25973450000004,
+                      362.0607654999998,
+                      483.95975775000005,
+                      458.8107654999999
+                    ],
+                    "literal_sha256": "599A1B1FEA6EDF469E1FAB2C866B7BC3A520B40A5C071EF7064A8736BC384CA5"
+                  }
+                ],
+                "state": "SELECTED_CELL_PARITY_REVIEW_REQUIRED"
+              }
+            }
+          ],
+          "totals": {
+            "refs": 707,
+            "exact": 707,
+            "unmatched": 0,
+            "ambiguous": 0,
+            "geometry_only": 0
+          },
+          "full_table_partition": "NOT_ESTABLISHED",
+          "header_binding": "NOT_ESTABLISHED",
+          "semantic_identity": "NOT_ESTABLISHED",
+          "numeric_admission": 0,
+          "production_admission": "DENIED"
+        }
+      },
+      "stated_artifact_relation_evidence": {
+        "schema": "PI_STATED_PLANNING_ARTIFACT_RELATION_RECEIPT_V1",
+        "run_id": 49194961494,
+        "job_id": 151338619642,
+        "qualification_commit": "ca8d5ef3d1e99170ea90588445d406a1327c6620",
+        "observed_on": "2026-12-14",
+        "source": "https://lingkunganhidup.jogjakota.go.id/resources/download/renja-kuning-355.pdf",
+        "source_sha256_expected": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "state": "PINNED_RELATION_AND_VERSION_REVIEW",
+        "artifact_identity": "NOT_ESTABLISHED",
+        "legal_adoption": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "source_sha256": "4BF584C0C53680AE2DB7543EBC5B3603654951DD4C75ACAB82AA80AACF514901",
+        "references": [
+          {
+            "kind": "UNFILLED_PREFACE_DATE",
+            "page": 3,
+            "literal_sha256": "1BA33C93985AAB7FB9E06ECD26D9D53073A9D77AFADB1C4F7ABBA4DE9F01CB0C",
+            "native_text_sha256": "B666415700CFEBE0621829237E65E57408F8C8E684F5CCB447659988858B3CFD",
+            "independent_text_sha256": "48343DF67881544534C7C3959BB5813D6AB6F56DC4B2FA91F82F54745FEFCB83",
+            "state": "DUAL_PARSER_LITERAL_OBSERVED"
+          },
+          {
+            "kind": "RENSTRA_REFERENCE",
+            "page": 81,
+            "literal_sha256": "3DFA8AECEA4C05AF8C94E2C64D0C12F00829A60A4C0B2990BB5EAE30AC400C64",
+            "native_text_sha256": "074F240E574D43C282FC0C96949FB72D7C840FBD33183389328911DAC732DD92",
+            "independent_text_sha256": "56D4ACCBD35A4BB18F16AA88D63B79D614E4D3A3BE681B89DA818C93561E0487",
+            "state": "DUAL_PARSER_LITERAL_OBSERVED"
+          },
+          {
+            "kind": "RKPD_REFERENCE",
+            "page": 81,
+            "literal_sha256": "913215BA2D21C01CB2FEEB341F1F1D02A259E4FE1DA603FF77B2D900B6A6592E",
+            "native_text_sha256": "074F240E574D43C282FC0C96949FB72D7C840FBD33183389328911DAC732DD92",
+            "independent_text_sha256": "56D4ACCBD35A4BB18F16AA88D63B79D614E4D3A3BE681B89DA818C93561E0487",
+            "state": "DUAL_PARSER_LITERAL_OBSERVED"
+          },
+          {
+            "kind": "YEAR_REFERENCE_REVIEW",
+            "page": 81,
+            "literal_sha256": "CFF8EEF61A85E919D955B01D284FB0FB7A0C615A6D9DBAEC6006024A49471893",
+            "native_text_sha256": "074F240E574D43C282FC0C96949FB72D7C840FBD33183389328911DAC732DD92",
+            "independent_text_sha256": "56D4ACCBD35A4BB18F16AA88D63B79D614E4D3A3BE681B89DA818C93561E0487",
+            "state": "DUAL_PARSER_LITERAL_OBSERVED"
+          }
+        ],
+        "stated_artifact_relation": "RENSTRA_AND_RKPD_REFERENCES_OBSERVED",
+        "version_warning": "UNFILLED_DOCUMENT_FIELDS_OBSERVED",
+        "target_year_warning": "PRIOR_YEAR_REFERENCE_OBSERVED",
+        "referenced_artifact_bytes_identity": "NOT_ESTABLISHED"
+      }
+    }
+  ],
+  "selected_official_hierarchy_evidence": {
+    "schema": "PI_SELECTED_OFFICIAL_HIERARCHY_EVIDENCE_V1",
+    "observed_on": "2026-12-14",
+    "run_id": 49200656288,
+    "job_id": 151357187172,
+    "qualification_commit": "e5e046f8b82becb8c0ec8c38b75a27eed27ec8de",
+    "source_url": "https://rkpd.salatiga.go.id/wp-content/uploads/2024/10/Kepmendagri-No-900.1.15.5-3406-Tahun-2024_476_1.pdf",
+    "source_sha256": "3371D4ACD57C4B28D51FC613E6CA36F1DCBD334D41129A4A3D086868AA4A2A65",
+    "physical_pages": 2748,
+    "observations": [
+      {
+        "kind": "PROGRAM",
+        "code": "2.11.11",
+        "page": 1475,
+        "row": 5,
+        "cells": [
+          {
+            "column": 1,
+            "literal": "2",
+            "bbox": [
+              28.349999999999998,
+              341.900005,
+              45.849999999999994,
+              370.700005
+            ],
+            "literal_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35"
+          },
+          {
+            "column": 2,
+            "literal": "11",
+            "bbox": [
+              45.849999999999994,
+              341.900005,
+              72.85000000000001,
+              370.700005
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 3,
+            "literal": "11",
+            "bbox": [
+              72.85000000000001,
+              341.900005,
+              97.05,
+              370.700005
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 6,
+            "literal": "PROGRAM PENGELOLAAN PERSAMPAHAN",
+            "bbox": [
+              160.080005,
+              341.900005,
+              374.97001,
+              370.700005
+            ],
+            "literal_sha256": "A70CAEC0BE935799B6F4FA0F7DB1567CCC24A3CC30B376B811CA464CD2BAC106"
+          }
+        ],
+        "state": "EXACT_DUAL_PARSER_SELECTED_ROW"
+      },
+      {
+        "kind": "ACTIVITY",
+        "code": "2.11.11.2.01",
+        "page": 1475,
+        "row": 6,
+        "cells": [
+          {
+            "column": 1,
+            "literal": "2",
+            "bbox": [
+              28.349999999999998,
+              370.700005,
+              45.849999999999994,
+              399.500005
+            ],
+            "literal_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35"
+          },
+          {
+            "column": 2,
+            "literal": "11",
+            "bbox": [
+              45.849999999999994,
+              370.700005,
+              72.85000000000001,
+              399.500005
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 3,
+            "literal": "11",
+            "bbox": [
+              72.85000000000001,
+              370.700005,
+              97.05,
+              399.500005
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 4,
+            "literal": "2.01",
+            "bbox": [
+              97.05,
+              370.700005,
+              126.94999999999999,
+              399.500005
+            ],
+            "literal_sha256": "218E49716A0E9C5BE7A49DDB0FD5190A94D4BD69B5F2C4009C6A5EC045661F1E"
+          },
+          {
+            "column": 6,
+            "literal": "Pengelolaan Sampah",
+            "bbox": [
+              160.080005,
+              370.700005,
+              374.97001,
+              399.500005
+            ],
+            "literal_sha256": "369901F0DFC9FE207CEEADE448F3863AA96946DA01A6581699305AB09825B252"
+          }
+        ],
+        "state": "EXACT_DUAL_PARSER_SELECTED_ROW"
+      },
+      {
+        "kind": "SUBACTIVITY",
+        "code": "2.11.11.2.01.0004",
+        "page": 1475,
+        "row": 7,
+        "cells": [
+          {
+            "column": 1,
+            "literal": "2",
+            "bbox": [
+              28.349999999999998,
+              399.500005,
+              45.849999999999994,
+              471.63000500000004
+            ],
+            "literal_sha256": "D4735E3A265E16EEE03F59718B9B5D03019C07D8B6C51F90DA3A666EEC13AB35"
+          },
+          {
+            "column": 2,
+            "literal": "11",
+            "bbox": [
+              45.849999999999994,
+              399.500005,
+              72.85000000000001,
+              471.63000500000004
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 3,
+            "literal": "11",
+            "bbox": [
+              72.85000000000001,
+              399.500005,
+              97.05,
+              471.63000500000004
+            ],
+            "literal_sha256": "4FC82B26AECB47D2868C4EFBE3581732A3E7CBCC6C2EFB32062C08170A05EEB8"
+          },
+          {
+            "column": 4,
+            "literal": "2.01",
+            "bbox": [
+              97.05,
+              399.500005,
+              126.94999999999999,
+              471.63000500000004
+            ],
+            "literal_sha256": "218E49716A0E9C5BE7A49DDB0FD5190A94D4BD69B5F2C4009C6A5EC045661F1E"
+          },
+          {
+            "column": 5,
+            "literal": "0004",
+            "bbox": [
+              126.94999999999999,
+              399.500005,
+              160.080005,
+              471.63000500000004
+            ],
+            "literal_sha256": "0591B59C1BDD9ACD2847A202DDD02C3F14F9B5A049A5707C3279C1E967745ED4"
+          },
+          {
+            "column": 6,
+            "literal": "Peningkatan Peran Serta Masyarakat dalam Pengelolaan Persampahan",
+            "bbox": [
+              160.080005,
+              399.500005,
+              374.97001,
+              471.63000500000004
+            ],
+            "literal_sha256": "0EEB105D2FAAD45B6A317D9E8A717A1E6CF71234A78460E38F979AAA54078280"
+          }
+        ],
+        "state": "EXACT_DUAL_PARSER_SELECTED_ROW"
+      }
+    ],
+    "national_master_verified": false,
+    "hierarchy_membership": "NOT_VERIFIED",
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "instrument_id": "KMD-3406-2024",
+    "qualification_receipt": "qualification/legal-annex-20261214/official-hierarchy-receipt.json"
+  },
+  "selected_indicator_definition_formula_evidence": [
+    {
+      "schema": "PI_SELECTED_INDICATOR_DEFINITION_FORMULA_RECEIPT_V1",
+      "run_id": 49214653501,
+      "job_id": 151402147550,
+      "qualification_commit": "4460b8401104db86a24ce33e22970084c24e7c05",
+      "observed_on": "2026-12-14",
+      "source_url": "https://lingkunganhidup.jogjakota.go.id/resources/download/narasi-renstra-kuning-354.pdf",
+      "source_sha256": "836241DC4E412AC0798ECA3F9471F1B54A0A7A8F7B85CD7F4ACDEF9B30F895DD",
+      "jurisdiction": "YOGYAKARTA",
+      "physical_pages": 124,
+      "page": 123,
+      "observations": [
+        {
+          "indicator": {
+            "row": 5,
+            "column": 8,
+            "bbox": [
+              371.03001000000006,
+              80.70000499999998,
+              418.07001,
+              117.80000000000001
+            ],
+            "literal_sha256": "E53B46693BDE56804FAC51852FA5B195393002D55235E2B6CB639EE67B176D2F",
+            "literal": "Tonase pengurangan sampah"
+          },
+          "definition": {
+            "row": 5,
+            "column": 9,
+            "bbox": [
+              418.07001,
+              80.70000499999998,
+              468.22999500000003,
+              117.80000000000001
+            ],
+            "literal_sha256": "D0F77FF9B9674A6E73F27DC3FD83CE868D5C1D599BEBC0F5928F377966AFC512",
+            "literal": "Volume sampah yang terkurangi dari kegiatan daur ulang"
+          },
+          "formula": {
+            "row": 5,
+            "column": 10,
+            "bbox": [
+              468.22999500000003,
+              80.70000499999998,
+              546.4899949999999,
+              98.94
+            ],
+            "literal_sha256": "F113D6B11F5B34B4F8F29C9AFEF5AA9A35711F9D9C5743458FE9CC64840A00AA",
+            "literal": "Jumlah sampah yang terkurangi dari kegiatan daur ulang dalam satu tahun"
+          },
+          "headers": [
+            {
+              "row": 1,
+              "column": 8,
+              "bbox": [
+                371.03001000000006,
+                57.18000000000001,
+                418.07001,
+                68.47199999999998
+              ],
+              "literal_sha256": "B5C93D0B8BA596C86BD3FFEE1804EB7F64400BC5CE76411F0B396B70A721721E",
+              "literal": "Indikator Kinerja"
+            },
+            {
+              "row": 1,
+              "column": 9,
+              "bbox": [
+                418.07001,
+                57.18000000000001,
+                468.22999500000003,
+                68.47199999999998
+              ],
+              "literal_sha256": "8AA2F68B02BAC29FC73F60D8CAF75D587C394C8FA2252EBA2411B520CB844D5B",
+              "literal": "Definisi Operasional"
+            },
+            {
+              "row": 1,
+              "column": 10,
+              "bbox": [
+                468.22999500000003,
+                57.18000000000001,
+                546.4899949999999,
+                68.47199999999998
+              ],
+              "literal_sha256": "2660DEADD84774B31F9A70C6ECCF7C2A9946003DD82ABBF5FA7BD8CE177E4148",
+              "literal": "Formula Perhitungan"
+            }
+          ],
+          "state": "EXACT_SELECTED_DEFINITION_FORMULA_CELL_SCOPE",
+          "indicator_identity": "NOT_ESTABLISHED",
+          "measurement_applicability": "NOT_ESTABLISHED"
+        },
+        {
+          "indicator": {
+            "row": 8,
+            "column": 8,
+            "bbox": [
+              371.03001000000006,
+              117.80000000000001,
+              418.07001,
+              171.2
+            ],
+            "literal_sha256": "49F204C976EF1B6934924D2AC554F6142124B7DE4AAC904FF2220989ABBA8010",
+            "literal": "Tonase penanganan sampah"
+          },
+          "definition": {
+            "row": 8,
+            "column": 9,
+            "bbox": [
+              418.07001,
+              117.80000000000001,
+              468.22999500000003,
+              171.2
+            ],
+            "literal_sha256": "B0BD7E52D309E1A846FA7DD40E400F24178846E417AE260FF63E5E2BC0A6617E",
+            "literal": "Besarnya sampah yang tertangani dari kegiatan pemilahan, pengumpulan, pengangkutan, pengolahan, dan pemrosesan akhir sampah"
+          },
+          "formula": {
+            "row": 8,
+            "column": 10,
+            "bbox": [
+              468.22999500000003,
+              117.80000000000001,
+              546.4899949999999,
+              148.27999999999997
+            ],
+            "literal_sha256": "A2E26ECA3950FAB77E8AEE1DECC1B932A194236D88D31349094EAAF300930AB7",
+            "literal": "Jumlah sampah yang tertangani dari pemilahan, pengumpulan, pengangkutan, pengolahan, dan pemrosesan akhir sampah dalam satu tahun"
+          },
+          "headers": [
+            {
+              "row": 1,
+              "column": 8,
+              "bbox": [
+                371.03001000000006,
+                57.18000000000001,
+                418.07001,
+                68.47199999999998
+              ],
+              "literal_sha256": "B5C93D0B8BA596C86BD3FFEE1804EB7F64400BC5CE76411F0B396B70A721721E",
+              "literal": "Indikator Kinerja"
+            },
+            {
+              "row": 1,
+              "column": 9,
+              "bbox": [
+                418.07001,
+                57.18000000000001,
+                468.22999500000003,
+                68.47199999999998
+              ],
+              "literal_sha256": "8AA2F68B02BAC29FC73F60D8CAF75D587C394C8FA2252EBA2411B520CB844D5B",
+              "literal": "Definisi Operasional"
+            },
+            {
+              "row": 1,
+              "column": 10,
+              "bbox": [
+                468.22999500000003,
+                57.18000000000001,
+                546.4899949999999,
+                68.47199999999998
+              ],
+              "literal_sha256": "2660DEADD84774B31F9A70C6ECCF7C2A9946003DD82ABBF5FA7BD8CE177E4148",
+              "literal": "Formula Perhitungan"
+            }
+          ],
+          "state": "EXACT_SELECTED_DEFINITION_FORMULA_CELL_SCOPE",
+          "indicator_identity": "NOT_ESTABLISHED",
+          "measurement_applicability": "NOT_ESTABLISHED"
+        }
+      ],
+      "indicator_identity": "NOT_ESTABLISHED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED"
+    }
+  ]
+}

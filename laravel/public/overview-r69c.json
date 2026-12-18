@@ -1,0 +1,101 @@
+{
+  "schema": "PI_R69C_INSTITUTIONAL_HOME_EVIDENCE_V1",
+  "jurisdiction": "ID-DIY-YOG",
+  "period": "2026",
+  "source_evidence_sha256": "B284F79C091B428C63A33B42EB7281F6C18C956FD22908CD2573C3BC99BA7FFB",
+  "documents": [
+    {
+      "id": "RPJMD",
+      "title": "RPJMD Kota Yogyakarta 2025–2029",
+      "pdf_available": true,
+      "pdf_href": "sources_r67/r67_yog_rpjmd_selected_pages.pdf#page=1"
+    },
+    {
+      "id": "RENSTRA",
+      "title": "Renstra DLH Kota Yogyakarta 2025–2029",
+      "pdf_available": true,
+      "pdf_href": "sources_r67/r67_yog_renstra_dlh_selected_pages.pdf#page=1"
+    },
+    {
+      "id": "RKPD",
+      "title": "RKPD Kota Yogyakarta 2026",
+      "pdf_available": true,
+      "pdf_href": "sources_r67/r67_yog_rkpd_selected_pages.pdf#page=1"
+    },
+    {
+      "id": "RENJA",
+      "title": "Perwali Kota Yogyakarta Nomor 42 Tahun 2025 · Rencana Kerja PD Tahun 2026",
+      "pdf_available": true,
+      "pdf_href": "sources_r68/r68_yog_renja_dlh_selected_pages.pdf#page=1"
+    },
+    {
+      "id": "APBD",
+      "title": "Perda Kota Yogyakarta Nomor 11 Tahun 2025 · APBD 2026",
+      "pdf_available": true,
+      "pdf_href": "sources_r68/r68_yog_apbd_selected_pages.pdf#page=1"
+    },
+    {
+      "id": "PENJABARAN",
+      "title": "Perwali Kota Yogyakarta Nomor 74 Tahun 2025 · Penjabaran APBD 2026 (versi dasar)",
+      "pdf_available": true,
+      "pdf_href": "sources_r68/r68_yog_penjabaran_apbd_selected_pages.pdf#page=1"
+    }
+  ],
+  "stages": [
+    {
+      "type": "SASARAN DAN PROGRAM PD",
+      "title": "Renstra 2025–2029",
+      "summary": "Sasaran pengelolaan persampahan dan subkegiatan .0004",
+      "pdf_available": true,
+      "pdf_href": "sources_r67/r67_yog_renstra_dlh_selected_pages.pdf#page=6"
+    },
+    {
+      "type": "RENCANA TAHUNAN PD",
+      "title": "Renja DLH 2026",
+      "summary": "Subkegiatan .0004 serta indikator keterlibatan masyarakat",
+      "pdf_available": true,
+      "pdf_href": "sources_r68/r68_yog_renja_dlh_selected_pages.pdf#page=5"
+    },
+    {
+      "type": "DASAR PENGANGGARAN",
+      "title": "APBD 2026",
+      "summary": "Subkegiatan .0004 dan indikator keluaran dalam lampiran Perda",
+      "pdf_available": true,
+      "pdf_href": "sources_r68/r68_yog_apbd_selected_pages.pdf#page=2"
+    },
+    {
+      "type": "RINCIAN VERSI DASAR",
+      "title": "Penjabaran APBD",
+      "summary": "Kode rekening di dalam subkegiatan .0004",
+      "pdf_available": true,
+      "pdf_href": "sources_r68/r68_yog_penjabaran_apbd_selected_pages.pdf#page=2"
+    }
+  ],
+  "findings": [
+    {
+      "id": "YOG-R68-F01",
+      "title": "Kode subkegiatan .0004 muncul di Renstra, Renja, APBD, dan Penjabaran",
+      "assessment": "Tingkatkan status dari gap dokumen menjadi keberadaan rantai bukti kode. Kecocokan kode bukan persetujuan keselarasan sasaran, target, pagu, atau realisasi.",
+      "first_available_pdf": "sources_r67/r67_yog_renstra_dlh_selected_pages.pdf#page=6"
+    },
+    {
+      "id": "YOG-R68-F02",
+      "title": "Dua tabel Renja menunjukkan nilai 27 dan 45 kelompok pada kode sama",
+      "assessment": "Perbedaan halaman, kolom dan tahapan penyusunan adalah kemungkinan penjelasan, bukan bukti kesalahan. Reviewer harus membaca header kedua tabel dan menetapkan apakah nilainya dapat dibandingkan.",
+      "first_available_pdf": "sources_r68/r68_yog_renja_dlh_selected_pages.pdf#page=4"
+    },
+    {
+      "id": "YOG-R68-F03",
+      "title": "Penjabaran APBD versi dasar memiliki perubahan regulasi tahun 2026",
+      "assessment": "Jangan menganggap angka dasar sebagai nilai final/terkini. Konfirmasi lampiran perubahan yang berdampak pada baris .0004 sebelum telaah konsistensi anggaran.",
+      "first_available_pdf": "sources_r68/r68_yog_penjabaran_apbd_selected_pages.pdf#page=2"
+    }
+  ],
+  "human_decisions_confirmed": 0,
+  "guards": {
+    "numeric_comparison": "BLOCKED",
+    "substantive_alignment": "NOT_ASSESSED",
+    "production_admission": "DENIED",
+    "tenant_authentication": "NOT_IMPLEMENTED_IN_QA"
+  }
+}

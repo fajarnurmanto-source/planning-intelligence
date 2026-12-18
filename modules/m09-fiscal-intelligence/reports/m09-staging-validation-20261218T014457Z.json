@@ -1,0 +1,53 @@
+{
+  "module": "M09",
+  "validator": "validate-m09-staging.py",
+  "timestamp_utc": "2026-12-18T01:44:58.397992+00:00",
+  "status": "PASS_UNADMITTED",
+  "qualified": false,
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "operational_status": "OPERATIONAL_HOLD",
+  "counted_gate": "CLOSED",
+  "frozen_protocol": "CB22-v1.0",
+  "summary": {
+    "total_files": 5,
+    "total_records": 26,
+    "reconciled_keys": 11,
+    "error_count": 0,
+    "warning_count": 0
+  },
+  "checked_files": [
+    {
+      "path": "aggregate/dpa_murni_2026_dukcapil_aggregate.json",
+      "expected_tier": "aggregate",
+      "sha256": "686fa4201a3d78336a7d920eb0afe0b8ccbb14868b5f3f2ac29db17cf823380e",
+      "record_count": 3
+    },
+    {
+      "path": "aggregate/perda_11_2025_apbd_2026_dukcapil_aggregate.json",
+      "expected_tier": "aggregate",
+      "sha256": "6694a190cd5b259c3c7c0c741f1c765ae47434a2d95267133a4a70441b6b20fa",
+      "record_count": 3
+    },
+    {
+      "path": "detail/dpa_murni_2026_dukcapil_detail.json",
+      "expected_tier": "detail",
+      "sha256": "d217201f2ee5e58b233d0d4bc7b7e80e2e29d84edda1bc59cece5d09aa31e56e",
+      "record_count": 8
+    },
+    {
+      "path": "detail/perda_11_2025_apbd_2026_dukcapil_detail.json",
+      "expected_tier": "detail",
+      "sha256": "248e7a98c384fde06636597b06b051fac314fb57815ecd3bb08552357f373709",
+      "record_count": 8
+    },
+    {
+      "path": "cost-units/kepwal_437_2025_shs_2026.json",
+      "expected_tier": "cost-units",
+      "sha256": "35398ba45ca4311e19ffcb4d237c5bd22191a715b9d4b292215c38309c6e2bda",
+      "record_count": 4
+    }
+  ],
+  "issues": [],
+  "warnings": []
+}

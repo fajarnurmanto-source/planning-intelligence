@@ -1,0 +1,620 @@
+{
+  "acquisition_channel_policy": {
+    "access_control_circumvention": false,
+    "browser_only_if_necessary": true,
+    "credential_borrowing": false,
+    "permission_still_required": true,
+    "preference_order": [
+      "OFFICIAL_API",
+      "OFFICIAL_PUBLIC_EXPORT",
+      "RSS_OR_ATOM",
+      "SITEMAP",
+      "STATIC_HTML",
+      "BROWSER_INTERACTION_IF_NECESSARY_AND_PERMITTED"
+    ],
+    "security_bypass": false
+  },
+  "admission_zones": {
+    "Z0": {
+      "meaning": "Use is prohibited by explicit rights, confidentiality, privacy, security, authority, or other binding control.",
+      "name": "PROHIBITED",
+      "production_evidence": false,
+      "research_use": false
+    },
+    "Z1": {
+      "meaning": "May be used only for controlled research, discovery, or verification triggering; must not support production conclusions.",
+      "name": "RESEARCH_ONLY",
+      "production_evidence": false,
+      "research_use": true
+    },
+    "Z2": {
+      "meaning": "Production usage rights and applicable authority, privacy, confidentiality, retention, and access controls are sufficiently established.",
+      "name": "PRODUCTION_ADMITTED",
+      "production_evidence": true,
+      "research_use": true
+    },
+    "Z3": {
+      "meaning": "Derived output whose use, retention, publication, redistribution, and traceability remain constrained by source and customer controls.",
+      "name": "DERIVED_OUTPUT",
+      "production_evidence": false,
+      "research_use": false
+    }
+  },
+  "amendment_rule": "Future rights assessments, registry entries, admission decisions, and source-specific classifications must be additive point-in-time records and must not rewrite the sealed V0.1A predecessor or retroactively reinterpret historical technical qualification.",
+  "approved_contract_candidate": {
+    "acquisition_channel_policy": {
+      "access_control_circumvention": false,
+      "browser_only_if_necessary": true,
+      "credential_borrowing": false,
+      "permission_still_required": true,
+      "preference_order": [
+        "OFFICIAL_API",
+        "OFFICIAL_PUBLIC_EXPORT",
+        "RSS_OR_ATOM",
+        "SITEMAP",
+        "STATIC_HTML",
+        "BROWSER_INTERACTION_IF_NECESSARY_AND_PERMITTED"
+      ],
+      "security_bypass": false
+    },
+    "admission_zones": {
+      "Z0": {
+        "meaning": "Use is prohibited by explicit rights, confidentiality, privacy, security, authority, or other binding control.",
+        "name": "PROHIBITED",
+        "production_evidence": false,
+        "research_use": false
+      },
+      "Z1": {
+        "meaning": "May be used only for controlled research, discovery, or verification triggering; must not support production conclusions.",
+        "name": "RESEARCH_ONLY",
+        "production_evidence": false,
+        "research_use": true
+      },
+      "Z2": {
+        "meaning": "Production usage rights and applicable authority, privacy, confidentiality, retention, and access controls are sufficiently established.",
+        "name": "PRODUCTION_ADMITTED",
+        "production_evidence": true,
+        "research_use": true
+      },
+      "Z3": {
+        "meaning": "Derived output whose use, retention, publication, redistribution, and traceability remain constrained by source and customer controls.",
+        "name": "DERIVED_OUTPUT",
+        "production_evidence": false,
+        "research_use": false
+      }
+    },
+    "authority_anchors": {
+      "sealed_v0_1a_freeze_record_semantic_sha256": "BA8487E266D3AE022A9DC3D052925CC528D5508889A73B2A4E1E69291A68779A",
+      "successor_foundation_control_plane_gap_adjudication_sha256": "790A5FBA2EF49F408274BA58A766BCF469C8A327AD89D30FD774464F59A87824",
+      "successor_state_and_gap_audit_sha256": "17BCA0762784AE60355F60D4C37B6526C24BA338CE4E1F8EC7537D00C5085BFA",
+      "v0_1a_post_freeze_verification_sha256": "D88E4714A13ED078744DA1EC658E97849E613470B25F3F1C54B3F8234FD058D6"
+    },
+    "candidate_state": "CANDIDATE",
+    "candidate_version": "SUCCESSOR-DATA-RIGHTS-EVIDENCE-ADMISSION-CONTRACT-CANDIDATE-v1",
+    "carry_forward_obligations": {
+      "Q-GT-001": "DEFERRED",
+      "Q-REPRO-001": "DEFERRED"
+    },
+    "contract_candidate_only": true,
+    "contract_family": "DATA_RIGHTS_AND_EVIDENCE_ADMISSION_CONTRACT",
+    "contract_written": false,
+    "control_plane": "SUCCESSOR_FOUNDATION_CONTROL_PLANE",
+    "deterministic_admission_rules": [
+      {
+        "effect": "NOT_Z2",
+        "id": "DR-EA-001",
+        "rule": "NO_CLEAR_PRODUCTION_USAGE_RIGHT_NO_PRODUCTION_EVIDENCE"
+      },
+      {
+        "effect": "RIGHTS_REVIEW_REQUIRED",
+        "id": "DR-EA-002",
+        "rule": "PUBLIC_ACCESS_NOT_EQUAL_PRODUCTION_REUSE_RIGHT"
+      },
+      {
+        "effect": "RIGHTS_REVIEW_REQUIRED",
+        "id": "DR-EA-003",
+        "rule": "OFFICIAL_PUBLICATION_NOT_EQUAL_AUTOMATIC_COMMERCIAL_REUSE_RIGHT"
+      },
+      {
+        "effect": "Z1_OR_REVIEW_REQUIRED",
+        "id": "DR-EA-004",
+        "rule": "UNKNOWN_RIGHTS_STATE_NOT_PRODUCTION_ADMITTED"
+      },
+      {
+        "effect": "Z0",
+        "id": "DR-EA-005",
+        "rule": "EXPLICIT_PROHIBITION_BLOCKS_USE"
+      },
+      {
+        "effect": "Z0",
+        "id": "DR-EA-006",
+        "rule": "SECURITY_BYPASS_PROHIBITED"
+      },
+      {
+        "effect": "NOT_Z2",
+        "id": "DR-EA-007",
+        "rule": "PRIVILEGED_FOUNDER_ACCESS_WITHOUT_EQUIVALENT_INDEPENDENT_RIGHT_BLOCKS_PRODUCTION"
+      },
+      {
+        "effect": "Z1",
+        "id": "DR-EA-008",
+        "rule": "RESEARCH_SIGNAL_MAY_TRIGGER_VERIFICATION_NOT_PRODUCTION_CONCLUSION"
+      },
+      {
+        "effect": "NOT_Z2_UNTIL_CONTROLS_PASS",
+        "id": "DR-EA-009",
+        "rule": "PERSONAL_DATA_REQUIRES_PURPOSE_AUTHORITY_RETENTION_AND_ACCESS_CONTROLS"
+      },
+      {
+        "effect": "Z3_GOVERNED",
+        "id": "DR-EA-010",
+        "rule": "DERIVED_OUTPUT_INHERITS_APPLICABLE_SOURCE_AND_CUSTOMER_RESTRICTIONS"
+      },
+      {
+        "effect": "SEPARATE_FIELDS_REQUIRED",
+        "id": "DR-EA-011",
+        "rule": "RIGHTS_JURISDICTION_SEPARATE_FROM_RELEVANCE_GEOGRAPHY"
+      },
+      {
+        "effect": "NO_COMPOSITE_STATUS",
+        "id": "DR-EA-012",
+        "rule": "RIGHTS_ADMISSION_SEPARATE_FROM_EVIDENCE_QUALITY"
+      }
+    ],
+    "implementation_boundary": {
+      "customer_private_data_ingestion_active": false,
+      "existing_sources_assessed": false,
+      "production_admission_active": false,
+      "rights_registry_created": false,
+      "successor_activated": false,
+      "successor_capability_implementation_authorised": false,
+      "z2_source_count": 0
+    },
+    "objective": "MAXIMUM_DEFENSIBLE_PLANNING_DECISION_VALUE",
+    "personal_data_policy": {
+      "citizen_profiling_engine": false,
+      "default": "AGGREGATE_FIRST",
+      "identifiable_data_requires": [
+        "DEFINED_DECISION_PURPOSE",
+        "LAWFUL_OR_AUTHORISED_BASIS",
+        "PURPOSE_LIMITATION",
+        "RETENTION_RULE",
+        "ACCESS_CONTROL",
+        "JURISDICTION_REVIEW"
+      ],
+      "individual_profiling_default": false,
+      "processing_order": [
+        "AGGREGATE",
+        "DEIDENTIFY_IF_POSSIBLE",
+        "PSEUDONYMISE_IF_NECESSARY",
+        "IDENTIFIABLE_ONLY_IF_DECISION_PURPOSE_REQUIRES"
+      ]
+    },
+    "point_in_time_policy": {
+      "assessment_as_of_required": true,
+      "historical_assessment_overwrite_allowed": false,
+      "latest_rights_state_may_rewrite_past_state": false,
+      "provenance_reference_required": true,
+      "review_timestamp_required": true,
+      "rights_assessment_version_required": true,
+      "rights_change_requires_new_assessment": true
+    },
+    "predecessor_protection": {
+      "a4_1_freeze_rewrite_allowed": false,
+      "a4_2_freeze_rewrite_allowed": false,
+      "existing_corpus_auto_z2": false,
+      "existing_corpus_default_rights_state": "UNASSESSED",
+      "existing_technical_qualification_reinterpreted": false,
+      "manifest_rewrite_allowed": false,
+      "overlay_key": "EXISTING_SOURCE_IDENTITY",
+      "rights_qualification_separate_dimension": true,
+      "technical_source_registry_rewrite_allowed": false,
+      "v0_1a_freeze_rewrite_allowed": false
+    },
+    "production_admission_logic": {
+      "all_applicable_requirements_must_pass": true,
+      "human_or_authorised_review_required_for_ambiguous_case": true,
+      "partial_rights_clearance_equals_z2": false,
+      "rights_score_used": false,
+      "unknown_requirement_defaults_to_pass": false,
+      "weighted_composite_used": false
+    },
+    "production_admission_requirements": [
+      "USAGE_RIGHT_SUPPORTS_PRODUCTION",
+      "COMMERCIAL_USE_STATE_COMPATIBLE_WITH_DEPLOYMENT_CONTEXT",
+      "REDISTRIBUTION_STATE_COMPATIBLE_WITH_OUTPUT_BEHAVIOR",
+      "DERIVATIVE_USE_STATE_COMPATIBLE_WITH_TRANSFORMATION",
+      "NO_PROHIBITED_CONFIDENTIALITY_STATE",
+      "PERSONAL_DATA_CONTROLS_PASS_IF_APPLICABLE",
+      "CUSTOMER_AUTHORITY_VERIFIED_IF_APPLICABLE",
+      "NO_FOUNDER_PRIVILEGED_DEPENDENCY",
+      "NO_SECURITY_BYPASS",
+      "RETENTION_RULE_DEFINED_IF_REQUIRED",
+      "ACCESS_CONTROL_DEFINED_IF_REQUIRED",
+      "POINT_IN_TIME_ASSESSMENT_RECORDED",
+      "PROVENANCE_REFERENCE_PRESENT"
+    ],
+    "proposed_contract_path": "00_CONTROL/SUCCESSOR/FOUNDATION/DATA_RIGHTS_AND_EVIDENCE_ADMISSION_CONTRACT.json",
+    "purpose": "Control whether a source or data item may enter research, production evidence, or derived-output workflows based on explicit rights, authority, privacy, confidentiality, retention, security, provenance, and point-in-time assessment.",
+    "repository_mutated": false,
+    "research_boundary": {
+      "frozen_predecessor_evidence_r_and_d_allowed": true,
+      "synthetic_data_r_and_d_allowed": true,
+      "z1_may_support_production_conclusion": false,
+      "z1_may_trigger_verification": true
+    },
+    "rights_overlay_schema": [
+      "source_identity",
+      "source_identity_type",
+      "rights_assessment_version",
+      "assessment_as_of",
+      "public_access_status",
+      "usage_right_status",
+      "commercial_use_status",
+      "redistribution_status",
+      "derivative_use_status",
+      "rights_jurisdiction",
+      "personal_data_state",
+      "confidentiality_state",
+      "founder_privileged_access_flag",
+      "customer_authority_state",
+      "purpose_limitation_state",
+      "retention_rule",
+      "access_control_state",
+      "security_bypass_flag",
+      "acquisition_channel",
+      "admission_zone",
+      "admission_reason",
+      "legal_review_state",
+      "provenance_reference",
+      "reviewed_at",
+      "reviewed_by_role"
+    ],
+    "separation_principles": [
+      "SOURCE_RIGHTS_NOT_EQUAL_EVIDENCE_QUALITY",
+      "SOURCE_RIGHTS_NOT_EQUAL_DOCUMENTARY_COHERENCE",
+      "SOURCE_RIGHTS_NOT_EQUAL_CAUSAL_COHERENCE",
+      "SOURCE_RIGHTS_NOT_EQUAL_EMPIRICAL_EFFECTIVENESS",
+      "SOURCE_RIGHTS_NOT_EQUAL_PUBLIC_VALUE",
+      "RIGHTS_JURISDICTION_NOT_EQUAL_RELEVANCE_GEOGRAPHY",
+      "PUBLIC_ACCESS_NOT_EQUAL_COMMERCIAL_USE_RIGHT",
+      "TECHNICAL_QUALIFICATION_NOT_EQUAL_RIGHTS_QUALIFICATION"
+    ],
+    "state_semantics": {
+      "commercial_use_status": [
+        "PERMITTED",
+        "CONDITIONALLY_PERMITTED",
+        "PROHIBITED",
+        "NOT_APPLICABLE",
+        "UNKNOWN"
+      ],
+      "confidentiality_state": [
+        "PUBLIC",
+        "CUSTOMER_CONFIDENTIAL",
+        "INSTITUTIONAL_CONFIDENTIAL",
+        "LEGALLY_RESTRICTED",
+        "UNKNOWN"
+      ],
+      "customer_authority_state": [
+        "NOT_APPLICABLE",
+        "VERIFIED",
+        "CONDITIONAL",
+        "ABSENT",
+        "UNKNOWN"
+      ],
+      "derivative_use_status": [
+        "PERMITTED",
+        "CONDITIONALLY_PERMITTED",
+        "PROHIBITED",
+        "NOT_APPLICABLE",
+        "UNKNOWN"
+      ],
+      "legal_review_state": [
+        "NOT_REQUIRED",
+        "PENDING",
+        "CLEARED",
+        "RESTRICTED",
+        "REJECTED"
+      ],
+      "personal_data_state": [
+        "NONE_IDENTIFIED",
+        "AGGREGATED",
+        "DEIDENTIFIED",
+        "PSEUDONYMISED",
+        "IDENTIFIABLE",
+        "UNKNOWN"
+      ],
+      "public_access_status": [
+        "PUBLIC",
+        "AUTHENTICATED_PUBLIC",
+        "RESTRICTED",
+        "PRIVATE",
+        "UNKNOWN"
+      ],
+      "redistribution_status": [
+        "PERMITTED",
+        "CONDITIONALLY_PERMITTED",
+        "PROHIBITED",
+        "NOT_APPLICABLE",
+        "UNKNOWN"
+      ],
+      "usage_right_status": [
+        "EXPLICITLY_PERMITTED",
+        "CONDITIONALLY_PERMITTED",
+        "RESEARCH_ONLY",
+        "PROHIBITED",
+        "UNKNOWN"
+      ]
+    }
+  },
+  "approved_contract_candidate_sha256": "0D3390A5BA4D1B1888F73FB193319AA0A27EA855EF8868F4B0CEEB9A2F1F2CAA",
+  "authority_anchors": {
+    "sealed_v0_1a_freeze_record_semantic_sha256": "BA8487E266D3AE022A9DC3D052925CC528D5508889A73B2A4E1E69291A68779A",
+    "successor_foundation_control_plane_gap_adjudication_sha256": "790A5FBA2EF49F408274BA58A766BCF469C8A327AD89D30FD774464F59A87824",
+    "successor_state_and_gap_audit_sha256": "17BCA0762784AE60355F60D4C37B6526C24BA338CE4E1F8EC7537D00C5085BFA",
+    "v0_1a_post_freeze_verification_sha256": "D88E4714A13ED078744DA1EC658E97849E613470B25F3F1C54B3F8234FD058D6"
+  },
+  "carry_forward_obligations": {
+    "Q-GT-001": "DEFERRED",
+    "Q-REPRO-001": "DEFERRED"
+  },
+  "contract_candidate_adjudication_sha256": "8C7BA6932E486A96E81CFED77F388F05DCE3597122DB553DA0101F3367B9A652",
+  "contract_family": "DATA_RIGHTS_AND_EVIDENCE_ADMISSION_CONTRACT",
+  "control_plane": "SUCCESSOR_FOUNDATION_CONTROL_PLANE",
+  "deterministic_admission_rules": [
+    {
+      "effect": "NOT_Z2",
+      "id": "DR-EA-001",
+      "rule": "NO_CLEAR_PRODUCTION_USAGE_RIGHT_NO_PRODUCTION_EVIDENCE"
+    },
+    {
+      "effect": "RIGHTS_REVIEW_REQUIRED",
+      "id": "DR-EA-002",
+      "rule": "PUBLIC_ACCESS_NOT_EQUAL_PRODUCTION_REUSE_RIGHT"
+    },
+    {
+      "effect": "RIGHTS_REVIEW_REQUIRED",
+      "id": "DR-EA-003",
+      "rule": "OFFICIAL_PUBLICATION_NOT_EQUAL_AUTOMATIC_COMMERCIAL_REUSE_RIGHT"
+    },
+    {
+      "effect": "Z1_OR_REVIEW_REQUIRED",
+      "id": "DR-EA-004",
+      "rule": "UNKNOWN_RIGHTS_STATE_NOT_PRODUCTION_ADMITTED"
+    },
+    {
+      "effect": "Z0",
+      "id": "DR-EA-005",
+      "rule": "EXPLICIT_PROHIBITION_BLOCKS_USE"
+    },
+    {
+      "effect": "Z0",
+      "id": "DR-EA-006",
+      "rule": "SECURITY_BYPASS_PROHIBITED"
+    },
+    {
+      "effect": "NOT_Z2",
+      "id": "DR-EA-007",
+      "rule": "PRIVILEGED_FOUNDER_ACCESS_WITHOUT_EQUIVALENT_INDEPENDENT_RIGHT_BLOCKS_PRODUCTION"
+    },
+    {
+      "effect": "Z1",
+      "id": "DR-EA-008",
+      "rule": "RESEARCH_SIGNAL_MAY_TRIGGER_VERIFICATION_NOT_PRODUCTION_CONCLUSION"
+    },
+    {
+      "effect": "NOT_Z2_UNTIL_CONTROLS_PASS",
+      "id": "DR-EA-009",
+      "rule": "PERSONAL_DATA_REQUIRES_PURPOSE_AUTHORITY_RETENTION_AND_ACCESS_CONTROLS"
+    },
+    {
+      "effect": "Z3_GOVERNED",
+      "id": "DR-EA-010",
+      "rule": "DERIVED_OUTPUT_INHERITS_APPLICABLE_SOURCE_AND_CUSTOMER_RESTRICTIONS"
+    },
+    {
+      "effect": "SEPARATE_FIELDS_REQUIRED",
+      "id": "DR-EA-011",
+      "rule": "RIGHTS_JURISDICTION_SEPARATE_FROM_RELEVANCE_GEOGRAPHY"
+    },
+    {
+      "effect": "NO_COMPOSITE_STATUS",
+      "id": "DR-EA-012",
+      "rule": "RIGHTS_ADMISSION_SEPARATE_FROM_EVIDENCE_QUALITY"
+    }
+  ],
+  "governance": {
+    "canonical_ontology_freeze_authorised": false,
+    "contract_authoritative_for_successor_foundation": true,
+    "contract_established": true,
+    "customer_private_data_ingestion_active": false,
+    "customer_private_data_ingestion_authorised": false,
+    "existing_corpus_auto_z2": false,
+    "existing_corpus_default_rights_state": "UNASSESSED",
+    "existing_sources_assessed": false,
+    "next_control_family": "INSTITUTIONAL_INDEPENDENCE_CONTRACT",
+    "next_stage": "SUCCESSOR_DATA_RIGHTS_EVIDENCE_ADMISSION_CONTRACT_VERIFICATION",
+    "production_evidence_admission_active": false,
+    "production_evidence_admission_authorised": false,
+    "rights_registry_created": false,
+    "rights_registry_write_authorised": false,
+    "successor_activated": false,
+    "successor_capability_implementation_authorised": false,
+    "z2_source_count": 0
+  },
+  "personal_data_policy": {
+    "citizen_profiling_engine": false,
+    "default": "AGGREGATE_FIRST",
+    "identifiable_data_requires": [
+      "DEFINED_DECISION_PURPOSE",
+      "LAWFUL_OR_AUTHORISED_BASIS",
+      "PURPOSE_LIMITATION",
+      "RETENTION_RULE",
+      "ACCESS_CONTROL",
+      "JURISDICTION_REVIEW"
+    ],
+    "individual_profiling_default": false,
+    "processing_order": [
+      "AGGREGATE",
+      "DEIDENTIFY_IF_POSSIBLE",
+      "PSEUDONYMISE_IF_NECESSARY",
+      "IDENTIFIABLE_ONLY_IF_DECISION_PURPOSE_REQUIRES"
+    ]
+  },
+  "point_in_time_policy": {
+    "assessment_as_of_required": true,
+    "historical_assessment_overwrite_allowed": false,
+    "latest_rights_state_may_rewrite_past_state": false,
+    "provenance_reference_required": true,
+    "review_timestamp_required": true,
+    "rights_assessment_version_required": true,
+    "rights_change_requires_new_assessment": true
+  },
+  "predecessor_protection": {
+    "a4_1_freeze_rewrite_allowed": false,
+    "a4_2_freeze_rewrite_allowed": false,
+    "existing_corpus_auto_z2": false,
+    "existing_corpus_default_rights_state": "UNASSESSED",
+    "existing_technical_qualification_reinterpreted": false,
+    "manifest_rewrite_allowed": false,
+    "overlay_key": "EXISTING_SOURCE_IDENTITY",
+    "rights_qualification_separate_dimension": true,
+    "technical_source_registry_rewrite_allowed": false,
+    "v0_1a_freeze_rewrite_allowed": false
+  },
+  "production_admission_logic": {
+    "all_applicable_requirements_must_pass": true,
+    "human_or_authorised_review_required_for_ambiguous_case": true,
+    "partial_rights_clearance_equals_z2": false,
+    "rights_score_used": false,
+    "unknown_requirement_defaults_to_pass": false,
+    "weighted_composite_used": false
+  },
+  "production_admission_requirements": [
+    "USAGE_RIGHT_SUPPORTS_PRODUCTION",
+    "COMMERCIAL_USE_STATE_COMPATIBLE_WITH_DEPLOYMENT_CONTEXT",
+    "REDISTRIBUTION_STATE_COMPATIBLE_WITH_OUTPUT_BEHAVIOR",
+    "DERIVATIVE_USE_STATE_COMPATIBLE_WITH_TRANSFORMATION",
+    "NO_PROHIBITED_CONFIDENTIALITY_STATE",
+    "PERSONAL_DATA_CONTROLS_PASS_IF_APPLICABLE",
+    "CUSTOMER_AUTHORITY_VERIFIED_IF_APPLICABLE",
+    "NO_FOUNDER_PRIVILEGED_DEPENDENCY",
+    "NO_SECURITY_BYPASS",
+    "RETENTION_RULE_DEFINED_IF_REQUIRED",
+    "ACCESS_CONTROL_DEFINED_IF_REQUIRED",
+    "POINT_IN_TIME_ASSESSMENT_RECORDED",
+    "PROVENANCE_REFERENCE_PRESENT"
+  ],
+  "record_state": "ACTIVE",
+  "record_type": "SUCCESSOR_FOUNDATION_CONTROL_CONTRACT",
+  "record_version": "SUCCESSOR-DATA-RIGHTS-EVIDENCE-ADMISSION-CONTRACT-v1",
+  "research_boundary": {
+    "frozen_predecessor_evidence_r_and_d_allowed": true,
+    "synthetic_data_r_and_d_allowed": true,
+    "z1_may_support_production_conclusion": false,
+    "z1_may_trigger_verification": true
+  },
+  "rights_overlay_schema": [
+    "source_identity",
+    "source_identity_type",
+    "rights_assessment_version",
+    "assessment_as_of",
+    "public_access_status",
+    "usage_right_status",
+    "commercial_use_status",
+    "redistribution_status",
+    "derivative_use_status",
+    "rights_jurisdiction",
+    "personal_data_state",
+    "confidentiality_state",
+    "founder_privileged_access_flag",
+    "customer_authority_state",
+    "purpose_limitation_state",
+    "retention_rule",
+    "access_control_state",
+    "security_bypass_flag",
+    "acquisition_channel",
+    "admission_zone",
+    "admission_reason",
+    "legal_review_state",
+    "provenance_reference",
+    "reviewed_at",
+    "reviewed_by_role"
+  ],
+  "separation_principles": [
+    "SOURCE_RIGHTS_NOT_EQUAL_EVIDENCE_QUALITY",
+    "SOURCE_RIGHTS_NOT_EQUAL_DOCUMENTARY_COHERENCE",
+    "SOURCE_RIGHTS_NOT_EQUAL_CAUSAL_COHERENCE",
+    "SOURCE_RIGHTS_NOT_EQUAL_EMPIRICAL_EFFECTIVENESS",
+    "SOURCE_RIGHTS_NOT_EQUAL_PUBLIC_VALUE",
+    "RIGHTS_JURISDICTION_NOT_EQUAL_RELEVANCE_GEOGRAPHY",
+    "PUBLIC_ACCESS_NOT_EQUAL_COMMERCIAL_USE_RIGHT",
+    "TECHNICAL_QUALIFICATION_NOT_EQUAL_RIGHTS_QUALIFICATION"
+  ],
+  "state_semantics": {
+    "commercial_use_status": [
+      "PERMITTED",
+      "CONDITIONALLY_PERMITTED",
+      "PROHIBITED",
+      "NOT_APPLICABLE",
+      "UNKNOWN"
+    ],
+    "confidentiality_state": [
+      "PUBLIC",
+      "CUSTOMER_CONFIDENTIAL",
+      "INSTITUTIONAL_CONFIDENTIAL",
+      "LEGALLY_RESTRICTED",
+      "UNKNOWN"
+    ],
+    "customer_authority_state": [
+      "NOT_APPLICABLE",
+      "VERIFIED",
+      "CONDITIONAL",
+      "ABSENT",
+      "UNKNOWN"
+    ],
+    "derivative_use_status": [
+      "PERMITTED",
+      "CONDITIONALLY_PERMITTED",
+      "PROHIBITED",
+      "NOT_APPLICABLE",
+      "UNKNOWN"
+    ],
+    "legal_review_state": [
+      "NOT_REQUIRED",
+      "PENDING",
+      "CLEARED",
+      "RESTRICTED",
+      "REJECTED"
+    ],
+    "personal_data_state": [
+      "NONE_IDENTIFIED",
+      "AGGREGATED",
+      "DEIDENTIFIED",
+      "PSEUDONYMISED",
+      "IDENTIFIABLE",
+      "UNKNOWN"
+    ],
+    "public_access_status": [
+      "PUBLIC",
+      "AUTHENTICATED_PUBLIC",
+      "RESTRICTED",
+      "PRIVATE",
+      "UNKNOWN"
+    ],
+    "redistribution_status": [
+      "PERMITTED",
+      "CONDITIONALLY_PERMITTED",
+      "PROHIBITED",
+      "NOT_APPLICABLE",
+      "UNKNOWN"
+    ],
+    "usage_right_status": [
+      "EXPLICITLY_PERMITTED",
+      "CONDITIONALLY_PERMITTED",
+      "RESEARCH_ONLY",
+      "PROHIBITED",
+      "UNKNOWN"
+    ]
+  }
+}

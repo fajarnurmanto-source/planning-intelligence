@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telaah Fiskal — Planning Intelligence</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;background:#f4f6f8;color:#172b3c;margin:0}header{background:#19394e;color:white;padding:18px max(20px,calc((100% - 1100px)/2))}header a{color:white;text-decoration:none}main{max-width:1100px;margin:28px auto;padding:0 18px}h1{margin:0;font-size:27px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px}section{background:white;border:1px solid #dce3e8;border-radius:10px;padding:20px;margin:18px 0}.note{color:#4d5e6b}.hold{background:#fff4db;border:1px solid #efdaaf;color:#654b20;padding:12px;border-radius:6px}button{background:#205e73;color:white;border:0;padding:10px 18px;font:inherit;font-weight:600;border-radius:6px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}input,select{width:100%;font:inherit;padding:9px;border:1px solid #bccbd4;border-radius:5px;color:#172b3c;background:white}label{display:block;margin:5px 0;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;margin:12px 0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #dce3e8;text-align:left;padding:8px;vertical-align:top}th{background:#eef3f6}small{overflow-wrap:anywhere}a{color:#17647b}details{margin:9px 0}summary{cursor:pointer;font-weight:600}.metric{font-size:21px;font-weight:700} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}code{overflow-wrap:anywhere}
+</style>
+<script defer src="fiscal-review-workspace.js"></script>
+</head>
+<body>
+<header><a href="/development-case-r85.html">← Kasus Pembangunan Terpadu</a></header>
+<main>
+<h1>Telaah fiskal</h1><p class="note">Planning Intelligence · M09 · pemeriksaan lokal sesuai kebutuhan</p>
+<p class="hold">Pemeriksaan bukti dan aritmetika tidak menetapkan APBD berlaku, kepatuhan, atau persetujuan alokasi. Penerimaan angka dan produksi tetap diblokir.</p>
+<section><h2>Riwayat versi APBD 2026</h2>
+<p>Subkegiatan percontohan 2.11.11.2.01.0004 · Pengelolaan persampahan. Membaca PDF asli dalam registri resmi PI, bukan receipt lama.</p>
+<button id="official-run" disabled>Periksa versi APBD</button><p id="official-status" role="status">Memeriksa sesi…</p><div id="official-result"></div></section>
+<section><h2>Rantai dokumen fiskal</h2>
+<p>Pilih dokumen yang sudah tersimpan di arsip native. Tahun, organisasi, subkegiatan, peran dokumen dan bukti nominal akan diperiksa; pemilihan tidak otomatis membuktikan kesesuaian.</p>
+<form id="institution-form">
+<div class="grid"><label>Tahun anggaran<input id="year" type="number" min="2000" max="2100" value="2026" required></label><label>Kode organisasi<input id="org" placeholder="2.16.2.20.2.21.01.0000" pattern="[0-9.]{6,60}" required></label><label>Kode subkegiatan<input id="code" placeholder="2.16.02.2.01.0029" pattern="[0-9.]{6,50}" required></label></div>
+<button type="button" id="load-archives" disabled>Muat arsip native</button><p id="inventory-status" role="status"></p>
+<div class="grid" id="archives"></div>
+<button id="institution-run" disabled>Periksa rantai fiskal</button></form>
+<p id="institution-status" role="status"></p><div id="institution-result"></div>
+<details><summary>Simulasi biaya satuan (aritmetika)</summary><p class="note">Pilih satu rincian RKA yang terbukti memiliki volume × harga satuan. Tidak menyetujui standar harga, pajak, atau pagu.</p>
+<form id="scenario-form"><div class="grid"><label>Rincian teramati<select id="cost-row"><option value="">Periksa RKA dahulu</option></select></label><label>Volume simulasi<input id="quantity" type="number" min="0" max="10000000" required value="1"></label></div><button id="scenario-run" disabled>Hitung simulasi</button></form><p id="scenario-status" role="status"></p></details>
+</section>
+</main></body></html>

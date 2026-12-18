@@ -1,0 +1,77 @@
+{
+  "template_id": "PI-M09-SOURCE-QUALIFICATION-CHECKLIST",
+  "version": "2.0.0",
+  "module": "M09",
+  "frozen_protocol": "CB22-v1.0",
+  "operational_status": "OPERATIONAL_HOLD",
+  "counted_gate": "CLOSED",
+  "instructions": "Isi secara prospektif untuk satu irisan fiskal yang kompatibel. Jangan melakukan otorisasi retroaktif atau mencampur tier agregat dan detail.",
+  "target_slice": {
+    "fiscal_year": null,
+    "skpd_scope": null,
+    "program_scope": null,
+    "currency": "IDR",
+    "cutoff_date": null
+  },
+  "chain_artifacts": [
+    {
+      "stage": "KUA-PPAS",
+      "source_file": null,
+      "sha256": null,
+      "granularity_tier": null,
+      "reported_at": null,
+      "qualified": false
+    },
+    {
+      "stage": "RKA",
+      "source_file": null,
+      "sha256": null,
+      "granularity_tier": null,
+      "reported_at": null,
+      "qualified": false
+    },
+    {
+      "stage": "APBD",
+      "source_file": null,
+      "sha256": null,
+      "granularity_tier": null,
+      "reported_at": null,
+      "qualified": false
+    },
+    {
+      "stage": "DPA",
+      "source_file": null,
+      "sha256": null,
+      "granularity_tier": null,
+      "reported_at": null,
+      "qualified": false
+    },
+    {
+      "stage": "REALISASI",
+      "source_file": null,
+      "sha256": null,
+      "granularity_tier": null,
+      "reported_at": null,
+      "qualified": false
+    }
+  ],
+  "cost_unit_references": [
+    {
+      "reference_type": "SSH/SBU/HSPK/ASB",
+      "source_file": null,
+      "sha256": null,
+      "fiscal_year": null,
+      "qualified": false
+    }
+  ],
+  "governance_gates": {
+    "m07_closure_intact": false,
+    "cb22_9_canonical_sterile": false,
+    "no_aggregate_to_detail_substitution": false,
+    "official_nomenclature_qualified": false,
+    "pdf_job_inventory_regression_checked": false,
+    "workspace_integration_fiscal_planning_scan_amendment_checked": false,
+    "ethics_and_data_retention_access_control_resolved": false,
+    "independent_audit_completed": false
+  }
+}

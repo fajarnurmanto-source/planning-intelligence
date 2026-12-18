@@ -1,0 +1,86 @@
+{
+  "package_id": "PI_M09_INSTALL_PACKAGE",
+  "package_version": "2.0.0",
+  "module": "M09",
+  "name": "Fiscal Intelligence",
+  "status": "BLOCKED",
+  "operational_status": "OPERATIONAL_HOLD",
+  "mode": "REPRESENTATIVE_CAPABILITY_ONLY",
+  "frozen_protocol": "CB22-v1.0",
+  "canonical_config_ref": "CB22_9",
+  "counted_gate": "CLOSED",
+  "snapshot_date": "2026-12-18",
+  "guards": {
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "legal_applicability": "NOT_ASSESSED",
+    "legal_harmonization": "NOT_ASSESSED",
+    "allow_db_migration": false,
+    "allow_db_reset": false,
+    "allow_app_key_mutation": false,
+    "allow_credential_mutation": false,
+    "allow_scheduler": false,
+    "allow_daily_monitoring": false,
+    "allow_paid_apis": false,
+    "allow_destructive_git": false,
+    "allow_retroactive_authorization": false,
+    "allow_historical_artifact_mutation": false,
+    "allow_aggregate_to_detail_substitution": false,
+    "allow_partial_deploy_without_tests": false,
+    "fail_closed": true
+  },
+  "baseline": {
+    "audit_head": "1bdc901ecabdf09ec66a59a1d319e3a2db5611d2",
+    "project_root": "D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0",
+    "laravel_subdir": "laravel",
+    "runtime_url": "http://127.0.0.1:8820",
+    "install_subdir": "modules\\m09-fiscal-intelligence",
+    "acceptance_subdir": "docs\\acceptance\\m09-fiscal-intelligence",
+    "recovery_root": "C:\\Users\\fajar\\AppData\\Local\\PI_Protected_Recovery",
+    "protected_m07": {
+      "closure_zip": "PI_M07_Protected_Final_Closure.zip",
+      "closure_zip_sha256": "1d14ba03372a2474fcac435244f9769ffdc58c0a335a6c9cdd8ffbaecc3bd8f6",
+      "recovery_dir": "C:\\Users\\fajar\\AppData\\Local\\PI_Protected_Recovery\\M07_CLOSURE_bc31dc6b176941d1a3720d3ffcd81f5e",
+      "observed_receipt": "docs/acceptance/m07-regulatory-intelligence-20261218/observed-receipt.json",
+      "closure_mode": "REPRESENTATIVE_CAPABILITY_ONLY"
+    },
+    "deferred_milestones": [
+      "M10"
+    ],
+    "protected_milestones": [
+      "M01",
+      "M02",
+      "M03",
+      "M04",
+      "M05",
+      "M06",
+      "M07",
+      "M08"
+    ]
+  },
+  "expected_chain": [
+    "KUA-PPAS",
+    "RKA",
+    "APBD",
+    "DPA",
+    "REALISASI"
+  ],
+  "evidence_tiers": [
+    "aggregate",
+    "detail",
+    "cost-units"
+  ],
+  "known_preflight_watchpoints": [
+    "Verify workspace integrations (fiscal, planning, scan, amendment) prior to any operational gate review",
+    "Verify PDF job inventory and recovery regression status before relying on PDF extraction inputs",
+    "Verify official nomenclature source qualification and account/subactivity code hierarchy",
+    "Verify document successor and independent held-grid review artifacts remain consistent",
+    "Maintain CB22_9 canonical config sterility and fail-closed posture until governance/retention sign-off"
+  ],
+  "runtime_policy": {
+    "execution_mode": "ON_DEMAND_UI_OR_CLI_ONLY",
+    "cost_model": "ZERO_COST_LOCAL_FIRST",
+    "redundant_json_upload": false,
+    "notes": "Installation creates an isolated, unadmitted M09 workspace only. It does NOT modify Laravel core, database, .env, APP_KEY, M01-M08 closures, or open the counted gate."
+  }
+}

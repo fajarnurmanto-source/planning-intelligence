@@ -1,0 +1,238 @@
+{
+  "31ca28ddfa4ca837e8209a6c72f82159fb88ae7f3e82a2a3c83fd23524660274": {
+    "source_id": "PERMENDAGRI-10-2025",
+    "source_url": "https://peraturan.bpk.go.id/Download/383215/Permendagri%20Nomor%2010%20Tahun%202025.pdf",
+    "observed_on": "2026-12-17",
+    "effective_on": "2025-06-23",
+    "references": [
+      {
+        "to": "PERMENDAGRI-86-2017",
+        "page": 1,
+        "excerpt": "Peraturan Menteri Dalam Negeri Nomor 86 Tahun 2017",
+        "excerpt_sha256": "6630932F0FFF2665160F3056B59C5B80EED8628EC479A5458B2E663F84C40F58"
+      },
+      {
+        "to": "UU-39-2008",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 39 Tahun 2008",
+        "excerpt_sha256": "3BB2888DA9042D8C8E11F75BF4E1B8F80794B08F4C7B1620D8E257EB58E74D24"
+      },
+      {
+        "to": "UU-61-2024",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 61 Tahun 2024",
+        "excerpt_sha256": "F3A1C379503553EA1CAAB8D7B4DCF6B3FD48E0815E2793687951958CC68C8E05"
+      },
+      {
+        "to": "UU-23-2014",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 23 Tahun 2014",
+        "excerpt_sha256": "795CF83421F2220612FFF47ECC7958CA10207995BEFDD747BA5DC5FB943D6FFB"
+      },
+      {
+        "to": "UU-2-2022",
+        "page": 2,
+        "excerpt": "Undang-Undang Nomor 2 Tahun 2022",
+        "excerpt_sha256": "C84DB7038239E7861E89FFF4E31BB2988FF731B1800789A5BC064FF889788CC9"
+      },
+      {
+        "to": "UU-59-2024",
+        "page": 2,
+        "excerpt": "Undang-Undang Nomor 59 Tahun 2024",
+        "excerpt_sha256": "33DEE1FEB11147061E1F79030C8FC1A8A4E4E1E828AC95AD43B73D9CFBD39E42"
+      },
+      {
+        "to": "PERPRES-149-2024",
+        "page": 2,
+        "excerpt": "Peraturan Presiden Nomor 149 Tahun 2024",
+        "excerpt_sha256": "A55EC465FB23D2089A9EE7135A5BF999DCA15150EAD488A5F0A6AFDC69C099C6"
+      },
+      {
+        "to": "PERPRES-12-2025",
+        "page": 2,
+        "excerpt": "Peraturan Presiden Nomor 12 Tahun 2025",
+        "excerpt_sha256": "4DC46D9540CC8765E56B24C1B2CF5CD4D4023B9542EE83360FB7449CF16DE9A4"
+      },
+      {
+        "to": "PERMENDAGRI-90-2019",
+        "page": 2,
+        "excerpt": "Peraturan Menteri Dalam Negeri Nomor 90 Tahun 2019",
+        "excerpt_sha256": "47D2A01C69D646248B9BFFAC9B0F2B15AD43314479E90C4AC545A4B9F173518C"
+      },
+      {
+        "to": "PERMENDAGRI-9-2025",
+        "page": 2,
+        "excerpt": "Peraturan Menteri Dalam Negeri Nomor 9 Tahun 2025",
+        "excerpt_sha256": "2F3BE25AEA40999353BA2FEE9B27FDAE2A3DEDAE8FCD2904BDD2A39FAD5C38DB"
+      }
+    ]
+  },
+  "6175d5dfdeaff3bebbc16d32b1a8b3612624b733459c72647535bf08388778cb": {
+    "source_id": "PERMENDAGRI-14-2026",
+    "source_url": "https://peraturan.bpk.go.id/Download/421769/permendagri_no_14_tahun_2026.pdf",
+    "observed_on": "2026-12-17",
+    "effective_on": "2026-06-17",
+    "references": [
+      {
+        "to": "PERMENDAGRI-86-2017",
+        "page": 1,
+        "excerpt": "Peraturan Menteri Dalam Negeri Nomor 86 Tahun 2017",
+        "excerpt_sha256": "6630932F0FFF2665160F3056B59C5B80EED8628EC479A5458B2E663F84C40F58"
+      },
+      {
+        "to": "UU-39-2008",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 39 Tahun 2008",
+        "excerpt_sha256": "3BB2888DA9042D8C8E11F75BF4E1B8F80794B08F4C7B1620D8E257EB58E74D24"
+      },
+      {
+        "to": "UU-23-2014",
+        "page": 2,
+        "excerpt": "Undang-Undang Nomor 23 Tahun 2014",
+        "excerpt_sha256": "795CF83421F2220612FFF47ECC7958CA10207995BEFDD747BA5DC5FB943D6FFB"
+      },
+      {
+        "to": "UU-2-2022",
+        "page": 2,
+        "excerpt": "Undang-Undang Nomor 2 Tahun 2022",
+        "excerpt_sha256": "C84DB7038239E7861E89FFF4E31BB2988FF731B1800789A5BC064FF889788CC9"
+      },
+      {
+        "to": "UU-59-2024",
+        "page": 2,
+        "excerpt": "Undang-Undang Nomor 59 Tahun 2024",
+        "excerpt_sha256": "33DEE1FEB11147061E1F79030C8FC1A8A4E4E1E828AC95AD43B73D9CFBD39E42"
+      },
+      {
+        "to": "PERPRES-149-2024",
+        "page": 2,
+        "excerpt": "Peraturan Presiden Nomor 149 Tahun 2024",
+        "excerpt_sha256": "A55EC465FB23D2089A9EE7135A5BF999DCA15150EAD488A5F0A6AFDC69C099C6"
+      },
+      {
+        "to": "PERPRES-12-2025",
+        "page": 2,
+        "excerpt": "Peraturan Presiden Nomor 12 Tahun 2025",
+        "excerpt_sha256": "4DC46D9540CC8765E56B24C1B2CF5CD4D4023B9542EE83360FB7449CF16DE9A4"
+      },
+      {
+        "to": "PERMENDAGRI-90-2019",
+        "page": 2,
+        "excerpt": "Peraturan Menteri Dalam Negeri Nomor 90 Tahun 2019",
+        "excerpt_sha256": "47D2A01C69D646248B9BFFAC9B0F2B15AD43314479E90C4AC545A4B9F173518C"
+      },
+      {
+        "to": "PERMENDAGRI-9-2025",
+        "page": 2,
+        "excerpt": "Peraturan Menteri Dalam Negeri Nomor 9 Tahun 2025",
+        "excerpt_sha256": "2F3BE25AEA40999353BA2FEE9B27FDAE2A3DEDAE8FCD2904BDD2A39FAD5C38DB"
+      }
+    ]
+  },
+  "113adaeb8436987cef99333e8bbda48e66f289f9db61137f1c05b855e4f8b205": {
+    "source_id": "PERMENDAGRI-14-2025",
+    "source_url": "https://peraturan.bpk.go.id/Download/393217/Permendagri%20No.%2014%20Tahun%202025.pdf",
+    "observed_on": "2026-12-17",
+    "effective_on": "2025-09-30",
+    "references": [
+      {
+        "to": "PP-12-2019",
+        "page": 1,
+        "excerpt": "Peraturan Pemerintah Nomor 12 Tahun 2019",
+        "excerpt_sha256": "EF92595EE506105E37C2AFBEB2F9A5904F19A94C91A8E68E800DED9D5C8D5E0E"
+      },
+      {
+        "to": "UU-39-2008",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 39 Tahun 2008",
+        "excerpt_sha256": "3BB2888DA9042D8C8E11F75BF4E1B8F80794B08F4C7B1620D8E257EB58E74D24"
+      },
+      {
+        "to": "UU-61-2024",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 61 Tahun 2024",
+        "excerpt_sha256": "F3A1C379503553EA1CAAB8D7B4DCF6B3FD48E0815E2793687951958CC68C8E05"
+      },
+      {
+        "to": "UU-23-2014",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 23 Tahun 2014",
+        "excerpt_sha256": "795CF83421F2220612FFF47ECC7958CA10207995BEFDD747BA5DC5FB943D6FFB"
+      },
+      {
+        "to": "UU-2-2022",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 2 Tahun 2022",
+        "excerpt_sha256": "C84DB7038239E7861E89FFF4E31BB2988FF731B1800789A5BC064FF889788CC9"
+      },
+      {
+        "to": "PP-1-2024",
+        "page": 1,
+        "excerpt": "Peraturan Pemerintah Nomor 1 Tahun 2024",
+        "excerpt_sha256": "5B29BA4857F2F6C6A8A0BD45823BE46C042A392B17AFE68AA3F8099571903D22"
+      },
+      {
+        "to": "PERPRES-149-2024",
+        "page": 2,
+        "excerpt": "Peraturan Presiden Nomor 149 Tahun 2024",
+        "excerpt_sha256": "A55EC465FB23D2089A9EE7135A5BF999DCA15150EAD488A5F0A6AFDC69C099C6"
+      },
+      {
+        "to": "PERMENDAGRI-9-2025",
+        "page": 2,
+        "excerpt": "Peraturan Menteri Dalam Negeri Nomor 9 Tahun 2025",
+        "excerpt_sha256": "2F3BE25AEA40999353BA2FEE9B27FDAE2A3DEDAE8FCD2904BDD2A39FAD5C38DB"
+      }
+    ]
+  },
+  "1000d0b3b5b04e09ddb8ae08f0575be9e491447096f3ab1a303b78875dc6df0e": {
+    "source_id": "PERMENDAGRI-17-2026",
+    "source_url": "https://bpbd.kalbarprov.go.id/files/PERMENDAGRI%20NOMOR%2017%20TAHUN%202026%20TTG%20PEDOMAN%20PENYUSUNAN%20APBD%202027.pdf",
+    "observed_on": "2026-12-17",
+    "effective_on": "2026-08-31",
+    "references": [
+      {
+        "to": "UU-23-2014",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 23 Tahun 2014",
+        "excerpt_sha256": "795CF83421F2220612FFF47ECC7958CA10207995BEFDD747BA5DC5FB943D6FFB"
+      },
+      {
+        "to": "PP-12-2019",
+        "page": 1,
+        "excerpt": "Peraturan Pemerintah Nomor 12 Tahun 2019",
+        "excerpt_sha256": "EF92595EE506105E37C2AFBEB2F9A5904F19A94C91A8E68E800DED9D5C8D5E0E"
+      },
+      {
+        "to": "UU-39-2008",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 39 Tahun 2008",
+        "excerpt_sha256": "3BB2888DA9042D8C8E11F75BF4E1B8F80794B08F4C7B1620D8E257EB58E74D24"
+      },
+      {
+        "to": "UU-61-2024",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 61 Tahun 2024",
+        "excerpt_sha256": "F3A1C379503553EA1CAAB8D7B4DCF6B3FD48E0815E2793687951958CC68C8E05"
+      },
+      {
+        "to": "UU-2-2022",
+        "page": 1,
+        "excerpt": "Undang-Undang Nomor 2 Tahun 2022",
+        "excerpt_sha256": "C84DB7038239E7861E89FFF4E31BB2988FF731B1800789A5BC064FF889788CC9"
+      },
+      {
+        "to": "PERPRES-149-2024",
+        "page": 2,
+        "excerpt": "Peraturan Presiden Nomor 149 Tahun 2024",
+        "excerpt_sha256": "A55EC465FB23D2089A9EE7135A5BF999DCA15150EAD488A5F0A6AFDC69C099C6"
+      },
+      {
+        "to": "PERMENDAGRI-9-2025",
+        "page": 2,
+        "excerpt": "Peraturan Menteri Dalam Negeri Nomor 9 Tahun 2025",
+        "excerpt_sha256": "2F3BE25AEA40999353BA2FEE9B27FDAE2A3DEDAE8FCD2904BDD2A39FAD5C38DB"
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "rulepack_id": "PI-M09-FISCAL-RULEPACK",
+  "version": "0.2.0",
+  "status": "UNADMITTED_FAIL_CLOSED",
+  "frozen_protocol": "CB22-v1.0",
+  "counted_gate_requirement": "CLOSED_UNTIL_GOVERNANCE_AND_AUDIT_SIGNOFF",
+  "numeric_admission_effect": "NONE_REMAINS_ZERO",
+  "granularity_policy": {
+    "allow_aggregate_to_detail_substitution": false,
+    "valid_tiers": [
+      "aggregate",
+      "detail",
+      "cost-units"
+    ],
+    "tier_isolation": {
+      "aggregate": "Macro/portal summaries only; MUST NOT validate or replace subactivity/transaction lines",
+      "detail": "Subactivity/account/transaction-level records sharing compatible hierarchy codes",
+      "cost-units": "Unit cost references (e.g., SSH/SBU/HSPK/ASB) matched by fiscal_year and account/item code"
+    }
+  },
+  "chain_order": [
+    "KUA-PPAS",
+    "RKA",
+    "APBD",
+    "DPA",
+    "REALISASI"
+  ],
+  "exit_codes": {
+    "0": "PASS_STRUCTURAL_ONLY_NOT_ADMITTED",
+    "1": "RUNTIME_OR_USAGE_ERROR",
+    "2": "FAIL_CLOSED_POLICY_OR_RECONCILIATION_VIOLATION"
+  },
+  "checks": [
+    {
+      "id": "CHK-01",
+      "name": "Ceiling Consistency (KUA-PPAS -> RKA -> APBD)",
+      "scope": "Per compatible key (fiscal_year, skpd_code, program_code, activity_code, subactivity_code, account_code) within identical granularity_tier",
+      "rule": "RKA <= KUA-PPAS ceiling and APBD consistent with reconciled ceiling or explicitly flagged variance",
+      "exact_arithmetic": "decimal_no_float",
+      "fail_closed": true
+    },
+    {
+      "id": "CHK-02",
+      "name": "Appropriation Alignment (APBD -> DPA)",
+      "scope": "Per compatible key within identical granularity_tier",
+      "rule": "DPA amount MUST equal APBD appropriation for matched scope and key",
+      "exact_arithmetic": "decimal_no_float",
+      "fail_closed": true
+    },
+    {
+      "id": "CHK-03",
+      "name": "Realization Variance (DPA -> REALISASI)",
+      "scope": "Per compatible key within identical granularity_tier",
+      "rule": "Compute variance = REALISASI - DPA; flag over-realization (REALISASI > DPA) and negative amounts fail-closed",
+      "exact_arithmetic": "decimal_no_float",
+      "fail_closed": true
+    },
+    {
+      "id": "CHK-04",
+      "name": "Nomenclature & Hierarchy Code Presence",
+      "scope": "All staged records",
+      "rule": "Require non-empty fiscal_year, stage, skpd_code, program_code, activity_code, subactivity_code, account_code, source_file, reported_at",
+      "fail_closed": true
+    },
+    {
+      "id": "CHK-05",
+      "name": "No Aggregate-to-Detail Substitution",
+      "scope": "Staging directory vs declared granularity_tier",
+      "rule": "Files under staging/aggregate MUST contain only tier='aggregate'; files under staging/detail MUST contain only tier='detail'; cross-tier comparison fails closed",
+      "fail_closed": true
+    },
+    {
+      "id": "CHK-06",
+      "name": "Operational Hold & Counted Gate Lock",
+      "scope": "Package manifest & runtime guard",
+      "rule": "numeric_admission MUST be 0, production_admission MUST be 'DENIED', operational_status MUST be 'OPERATIONAL_HOLD', counted_gate MUST be 'CLOSED', frozen_protocol MUST be 'CB22-v1.0'",
+      "fail_closed": true
+    }
+  ]
+}

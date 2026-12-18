@@ -28,3 +28,13 @@ Thumbs.db
 *.log
 # Real-document benchmark corpus
 data/benchmark_corpus/
+
+backend/.venv/
+laravel/.env
+laravel/vendor/
+laravel/node_modules/
+laravel/storage/logs/*.log
+laravel/storage/framework/cache/
+laravel/storage/framework/sessions/
+laravel/storage/framework/views/
+laravel/.env.backup*

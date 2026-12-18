@@ -1,0 +1,19 @@
+{
+  "module": "M09",
+  "receipt_type": "PROSPECTIVE_OBSERVED_RECEIPT_TEMPLATE",
+  "stage": "UNADMITTED",
+  "timestamp_iso": null,
+  "audit_head_ref": "1bdc901ecabdf09ec66a59a1d319e3a2db5611d2",
+  "frozen_protocol": "CB22-v1.0",
+  "canonical_config_ref": "CB22_9",
+  "operational_status": "OPERATIONAL_HOLD",
+  "counted_gate": "CLOSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "legal_applicability": "NOT_ASSESSED",
+  "retroactive_authorization": false,
+  "m07_recovery_verified": false,
+  "package_sha256sums_verified": false,
+  "tests_passed": null,
+  "notes": "Template prospektif untuk pencatatan observasi M09. Jangan diubah menjadi klaim kesiapan produksi atau kepatuhan hukum."
+}

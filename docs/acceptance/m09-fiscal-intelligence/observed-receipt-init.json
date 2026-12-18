@@ -1,0 +1,21 @@
+{
+    "module":  "M09",
+    "package_version":  "2.0.0",
+    "stage":  "INSTALLED_UNADMITTED_OPERATIONAL_HOLD",
+    "timestamp_iso":  "2026-12-18T08:13:05.7113722+07:00",
+    "audit_head_ref":  "1bdc901ecabdf09ec66a59a1d319e3a2db5611d2",
+    "frozen_protocol":  "CB22-v1.0",
+    "canonical_config_ref":  "CB22_9",
+    "operational_status":  "OPERATIONAL_HOLD",
+    "counted_gate":  "CLOSED",
+    "numeric_admission":  0,
+    "production_admission":  "DENIED",
+    "legal_applicability":  "NOT_ASSESSED",
+    "retroactive_auth":  false,
+    "manifest_sha256":  "cbd247f3e4d8e9024dc4dc875fc81eb1bf4475873639ef2f099fdb97c28ccbc4",
+    "package_sha256sums_hash":  "541a57e425f3cee7a2325a6814f63047a1843a4e5166d15edb05525cb025cd2a",
+    "m07_recovery_intact":  true,
+    "env_metadata_untouched":  true,
+    "backup_location":  "C:\\Users\\fajar\\AppData\\Local\\PI_Protected_Recovery\\M09_INSTALL_BACKUP_20261218_081305",
+    "notes":  "Ruang kerja M09 v2.0 terpasang secara lokal tanpa migrasi DB, tanpa mutasi APP_KEY/.env, tanpa scheduler, tanpa mutasi M01-M08."
+}

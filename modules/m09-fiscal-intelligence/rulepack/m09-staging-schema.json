@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.planning-intelligence/schemas/m09-staging-record-v0.2.json",
+  "title": "PI M09 Fiscal Intelligence Staging Record",
+  "description": "Schema kontrak rekaman staging M09 untuk pemisahan tier agregat vs detail serta jejak provenance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fiscal_year",
+    "stage",
+    "skpd_code",
+    "program_code",
+    "activity_code",
+    "subactivity_code",
+    "account_code",
+    "amount",
+    "granularity_tier",
+    "source_file",
+    "reported_at"
+  ],
+  "properties": {
+    "fiscal_year": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2100
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "KUA-PPAS",
+        "RKA",
+        "APBD",
+        "DPA",
+        "REALISASI"
+      ]
+    },
+    "skpd_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "program_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "activity_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subactivity_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "account_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]{1,2})?$",
+      "description": "Exact non-negative decimal string without thousands separators"
+    },
+    "granularity_tier": {
+      "type": "string",
+      "enum": [
+        "aggregate",
+        "detail",
+        "cost-units"
+      ]
+    },
+    "source_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reported_at": {
+      "type": "string",
+      "description": "ISO date (YYYY-MM-DD) or ISO timestamp"
+    },
+    "nomenclature_ref": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

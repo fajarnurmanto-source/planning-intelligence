@@ -1,0 +1,77 @@
+{
+  "schema": "PI_CORE_W1_PUBLIC_CORPUS_V1",
+  "purpose": "Read-only public source qualification; observed hashes are not authenticated source pins; no redistribution, legal or numeric admission",
+  "documents": [
+    {
+      "id": "YOG-DINSOS-RENJA-2026",
+      "format": "pdf",
+      "publisher": "Dinsosnakertrans Kota Yogyakarta",
+      "publication_url": "https://dinsosnakertrans.jogjakota.go.id/page/index/dokumen-perencanaan",
+      "url": "https://dinsosnakertrans.jogjakota.go.id/assets/instansi/dinsosnakertrans/files/renja-2026-22259.pdf",
+      "expected_pages": 141,
+      "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED",
+      "reference": {
+        "kind": "AI_ASSISTED_VISUAL_PAGE_SAMPLE_PRE_PREDICTION",
+        "source": "Official PDF preview; physical page numbers require confirmation against downloaded cover and layout",
+        "scope": "SELECTED_PAGE_PHRASES_IN_CATALOGUED_MARKER_EXCERPTS",
+        "checks": [
+          {
+            "page": 5,
+            "phrase": "DAFTAR TABEL",
+            "present": true
+          },
+          {
+            "page": 6,
+            "phrase": "BAB I",
+            "present": true
+          },
+          {
+            "page": 6,
+            "phrase": "Landasan Hukum",
+            "present": true
+          },
+          {
+            "page": 6,
+            "phrase": "Latar Belakang",
+            "present": true
+          },
+          {
+            "page": 6,
+            "phrase": "Pasal 99",
+            "present": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "BERAU-IPKD",
+      "format": "xlsx",
+      "publisher": "BPKAD Kabupaten Berau",
+      "publication_url": "https://data.kaltimprov.go.id/sv/dataset/indeks-pengelolaan-keuangan-daerah1",
+      "url": "https://data.beraukab.go.id/dataset/ad8442f6-073b-44fc-847f-4d8c4a101352/resource/89b33bc9-3bec-40e7-9409-a6b3b11c21cb/download/indeks-pengelolaan-keuangan-daerah.xlsx",
+      "rights": "CATALOGUE_CC_BY_RECORDED_REFERENCE_PENDING"
+    },
+    {
+      "id": "BENGKULU-PK-2025",
+      "format": "docx",
+      "publisher": "Disperindag Provinsi Bengkulu",
+      "publication_url": "https://disperindag.bengkuluprov.go.id/dokumen?page=3",
+      "url": "https://disperindag.bengkuluprov.go.id/storage/documents/3f5WGVvjf2sMEU4YHUdqEMkWftjvbjQM9tGVptgt.docx",
+      "rights": "PUBLICATION_OBSERVED_REUSE_NOT_ASSESSED"
+    },
+    {
+      "id": "KALTIM-BERAU-IPKD-METADATA",
+      "format": "html",
+      "publisher": "Satu Data Provinsi Kalimantan Timur",
+      "publication_url": "https://data.kaltimprov.go.id/en/dataset/indeks-pengelolaan-keuangan-daerah1",
+      "url": "https://data.kaltimprov.go.id/en/dataset/indeks-pengelolaan-keuangan-daerah1",
+      "rights": "PUBLIC_METADATA_OBSERVED_NO_REDISTRIBUTION",
+      "html_reference": {
+        "label": "Source",
+        "value": "Badan Pengelolaan Keuangan dan Aset Daerah",
+        "kind": "INDEPENDENT_PUBLIC_RENDERED_ROW_SELECTED_SCOPE",
+        "source": "Public rendered English catalogue page checked before extraction; live bytes not pre-pinned."
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+[
+    {
+        "fiscal_year":  2026,
+        "stage":  "APBD",
+        "skpd_code":  "2.12.0.00.0.00.01.0000",
+        "program_code":  "ALL_PROGRAM",
+        "activity_code":  "ALL_ACTIVITY",
+        "subactivity_code":  "ALL_SUBACTIVITY",
+        "account_code":  "5",
+        "amount":  "7654611500.00",
+        "granularity_tier":  "aggregate",
+        "source_file":  "staging/sources/perda_11_2025_apbd_2026.pdf",
+        "source_sha256":  "f1b0656bfc594abbaec954be2a3f7c2294827f526920b4578e4fb9befe8d346e",
+        "reported_at":  "2025-12-29",
+        "nomenclature_ref":  "Perda Kota Yogyakarta No. 11 Tahun 2025 (hal. ~18)",
+        "notes":  "Total Belanja SKPD Dindukcapil TA 2026 (Belanja Operasi 7479924000.00 + Belanja Modal 174687500.00)"
+    },
+    {
+        "fiscal_year":  2026,
+        "stage":  "APBD",
+        "skpd_code":  "2.12.0.00.0.00.01.0000",
+        "program_code":  "2.12.01",
+        "activity_code":  "ALL_ACTIVITY",
+        "subactivity_code":  "ALL_SUBACTIVITY",
+        "account_code":  "5",
+        "amount":  "5925876000.00",
+        "granularity_tier":  "aggregate",
+        "source_file":  "staging/sources/perda_11_2025_apbd_2026.pdf",
+        "source_sha256":  "f1b0656bfc594abbaec954be2a3f7c2294827f526920b4578e4fb9befe8d346e",
+        "reported_at":  "2025-12-29",
+        "nomenclature_ref":  "Perda Kota Yogyakarta No. 11 Tahun 2025 (hal. ~1266 \u0026 ~1334)",
+        "notes":  "Program Penunjang Urusan Pemerintahan Daerah Kabupaten/Kota"
+    },
+    {
+        "fiscal_year":  2026,
+        "stage":  "APBD",
+        "skpd_code":  "2.12.0.00.0.00.01.0000",
+        "program_code":  "2.12.01",
+        "activity_code":  "2.12.01.2.01",
+        "subactivity_code":  "ALL_SUBACTIVITY",
+        "account_code":  "5",
+        "amount":  "9855000.00",
+        "granularity_tier":  "aggregate",
+        "source_file":  "staging/sources/perda_11_2025_apbd_2026.pdf",
+        "source_sha256":  "f1b0656bfc594abbaec954be2a3f7c2294827f526920b4578e4fb9befe8d346e",
+        "reported_at":  "2025-12-29",
+        "nomenclature_ref":  "Perda Kota Yogyakarta No. 11 Tahun 2025 (hal. 227-228)",
+        "notes":  "Perencanaan, Penganggaran, dan Evaluasi Kinerja Perangkat Daerah (penjumlahan 8 subkegiatan 2.12.01.2.01)"
+    }
+]

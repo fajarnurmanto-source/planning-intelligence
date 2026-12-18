@@ -1,0 +1,77 @@
+{
+    "template_id":  "PI-M09-SOURCE-QUALIFICATION-CHECKLIST",
+    "version":  "2.0.0",
+    "module":  "M09",
+    "frozen_protocol":  "CB22-v1.0",
+    "operational_status":  "OPERATIONAL_HOLD",
+    "counted_gate":  "CLOSED",
+    "instructions":  "Isi secara prospektif untuk satu irisan fiskal yang kompatibel. Jangan melakukan otorisasi retroaktif atau mencampur tier agregat dan detail.",
+    "target_slice":  {
+                         "fiscal_year":  2026,
+                         "skpd_scope":  "2.12.0.00.0.00.01.0000",
+                         "program_scope":  "2.12.01",
+                         "currency":  "IDR",
+                         "cutoff_date":  "2025-12-30"
+                     },
+    "chain_artifacts":  [
+                            {
+                                "stage":  "KUA-PPAS",
+                                "source_file":  null,
+                                "sha256":  null,
+                                "granularity_tier":  null,
+                                "reported_at":  null,
+                                "qualified":  false
+                            },
+                            {
+                                "stage":  "RKA",
+                                "source_file":  null,
+                                "sha256":  null,
+                                "granularity_tier":  null,
+                                "reported_at":  null,
+                                "qualified":  false
+                            },
+                            {
+                                "stage":  "APBD",
+                                "source_file":  "staging/sources/perda_11_2025_apbd_2026.pdf",
+                                "sha256":  "f1b0656bfc594abbaec954be2a3f7c2294827f526920b4578e4fb9befe8d346e",
+                                "granularity_tier":  "detail",
+                                "reported_at":  "2025-12-29",
+                                "qualified":  false
+                            },
+                            {
+                                "stage":  "DPA",
+                                "source_file":  "staging/sources/dpa_murni_2026_dukcapil.pdf",
+                                "sha256":  "9a1846a51f2d4a06aaccf770f3be153028d2669edc036106a1f623536afe7e49",
+                                "granularity_tier":  "detail",
+                                "reported_at":  "2025-12-30",
+                                "qualified":  false
+                            },
+                            {
+                                "stage":  "REALISASI",
+                                "source_file":  null,
+                                "sha256":  null,
+                                "granularity_tier":  null,
+                                "reported_at":  null,
+                                "qualified":  false
+                            }
+                        ],
+    "cost_unit_references":  [
+                                 {
+                                     "reference_type":  "SSH/SBU/HSPK/ASB",
+                                     "source_file":  "staging/sources/kepwal_437_2025_shs_2026.pdf",
+                                     "sha256":  "b83d23e8ad79da541bdb07d23b04cf41a10c79dc9f745fdeade024c14739dddf",
+                                     "fiscal_year":  2026,
+                                     "qualified":  false
+                                 }
+                             ],
+    "governance_gates":  {
+                             "m07_closure_intact":  false,
+                             "cb22_9_canonical_sterile":  false,
+                             "no_aggregate_to_detail_substitution":  false,
+                             "official_nomenclature_qualified":  false,
+                             "pdf_job_inventory_regression_checked":  false,
+                             "workspace_integration_fiscal_planning_scan_amendment_checked":  false,
+                             "ethics_and_data_retention_access_control_resolved":  false,
+                             "independent_audit_completed":  false
+                         }
+}

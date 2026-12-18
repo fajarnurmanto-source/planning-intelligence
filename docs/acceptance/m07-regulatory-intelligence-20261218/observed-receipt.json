@@ -1,0 +1,85 @@
+{
+  "schema": "PI_M07_REGULATORY_INTELLIGENCE_CLOSURE_RECEIPT_V1",
+  "observed_on": "2026-12-18",
+  "status": "CLOSED",
+  "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+  "technical_acceptance": {
+    "schema": "PI_M07_PROTECTED_OWNER_ACCEPTANCE_V2",
+    "checks": {
+      "SERVED_JS_PIN": "PASS",
+      "UNAUTHENTICATED_REQUEST_REJECTED": "PASS",
+      "AUTHENTICATED_BROWSER": "PASS",
+      "NATIVE_ARCHIVE_INVENTORY": "PASS",
+      "TYPED_ARCHIVE_SELECTION": "PASS",
+      "ARCHIVE_UI_BOUND_WITH_GENEALOGY": "PASS",
+      "SUBSTANTIVE_REVALIDATION_AND_STAGE_GUARD": "PASS",
+      "REPRESENTATIVE_CLOSURE_UI": "PASS",
+      "KNOWN_NATIVE_RKPD_SOURCE_PIN": "PASS",
+      "CURRENT_LOCAL_DATE_FRESHNESS": "PASS",
+      "UNKNOWN_TARGET_FAIL_CLOSED": "PASS",
+      "ACTUAL_ARCHIVE_WRONG_YEAR_HOLD": "PASS",
+      "UNKNOWN_ARCHIVE_FAIL_CLOSED": "PASS"
+    },
+    "technical_acceptance": "PASS_REAL_RUNTIME_M07_REPRESENTATIVE_CLOSURE",
+    "formal_closure": "ELIGIBLE_FOR_PROTECTED_PROMOTION",
+    "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "archive_diagnostics": {
+      "status": "Telaah selesai; hasil harus ditinjau.",
+      "completed": true,
+      "state": "ARCHIVE_BOUND_SUBSTANTIVE_SCREEN_REVIEW_REQUIRED",
+      "bound": true,
+      "knownPin": true,
+      "coverage": true,
+      "genealogy": true,
+      "temporal": true,
+      "guard": true,
+      "revalidation": true,
+      "lexical_topics": 4,
+      "closure_ready": true,
+      "closure_passes": 8,
+      "stage_not_forged": true
+    },
+    "archive_ui_state": "ARCHIVE_BOUND_SUBSTANTIVE_SCREEN_REVIEW_REQUIRED",
+    "current_date_screen": {
+      "date": "2026-12-17",
+      "status": 200,
+      "state": "CLAUSE_REVIEW_REQUIRED",
+      "diagnostic": {
+        "review_state": "SOURCE_CANDIDATE_REVIEW_REQUIRED",
+        "freshness_state": null,
+        "observation": null
+      },
+      "clauses": 5,
+      "freshness": true,
+      "guard": true
+    },
+    "substantive_acceptance": "PASS_SELECTED_ARCHIVE_RULES_AND_REVALIDATION",
+    "limitations": [
+      "representative capability, not exhaustive legal census",
+      "legal applicability and harmonization remain reviewer decisions",
+      "numeric admission remains zero and production admission remains denied"
+    ]
+  },
+  "representative_probe_output": [
+    "M07_REPRESENTATIVE_CLOSURE={\"schema\":\"PI_M07_REPRESENTATIVE_CLOSURE_EVIDENCE_V1\",\"state\":\"REPRESENTATIVE_CAPABILITY_READY\",\"closure_scope\":\"REPRESENTATIVE_CAPABILITY_ONLY\",\"checks\":{\"ANNUAL_GUIDANCE_TWO_YEARS_TWO_FAMILIES\":{\"state\":\"PASS\",\"evidence\":{\"sources\":[{\"year\":2026,\"family\":\"RKPD\",\"state\":\"SOURCE_CANDIDATE_REVIEW_REQUIRED\",\"instrument\":\"Permendagri 10/2025\",\"sha256\":\"31ca28ddfa4ca837e8209a6c72f82159fb88ae7f3e82a2a3c83fd23524660274\",\"clause_count\":5,\"annex_page\":13},{\"year\":2027,\"family\":\"RKPD\",\"state\":\"SOURCE_CANDIDATE_REVIEW_REQUIRED\",\"instrument\":\"Permendagri 14/2026\",\"sha256\":\"6175d5dfdeaff3bebbc16d32b1a8b3612624b733459c72647535bf08388778cb\",\"clause_count\":6,\"annex_page\":15},{\"year\":2026,\"family\":\"APBD\",\"state\":\"SOURCE_CANDIDATE_REVIEW_REQUIRED\",\"instrument\":\"Permendagri 14/2025\",\"sha256\":\"113adaeb8436987cef99333e8bbda48e66f289f9db61137f1c05b855e4f8b205\",\"clause_count\":4,\"annex_page\":5},{\"year\":2027,\"family\":\"APBD\",\"state\":\"SOURCE_CANDIDATE_REVIEW_REQUIRED\",\"instrument\":\"Permendagri 17/2026\",\"sha256\":\"1000d0b3b5b04e09ddb8ae08f0575be9e491447096f3ab1a303b78875dc6df0e\",\"clause_count\":4,\"annex_page\":8}]}},\"DRAFT_STAGE_AND_CORRECT_YEAR_CONTROLS\":{\"state\":\"PASS\",\"evidence\":{\"draft_correct\":\"TARGET_YEAR_REFERENCE_CANDIDATE\",\"draft_wrong_year\":\"WRONG_TARGET_YEAR_REFERENCE_HOLD\",\"final_stage\":\"NOT_DRAFT_REVIEW\"}},\"NORMATIVE_ROOT_HIERARCHY\":{\"state\":\"PASS\",\"evidence\":{\"UUD\":1,\"UU\":3,\"PP\":4,\"PERPRES\":5,\"PERDA_KABKOTA\":7}},\"AUTHORITY_DELEGATION_GRAPH\":{\"state\":\"PASS\",\"evidence\":{\"root\":\"PP-81-2012\",\"node_count\":3,\"edge_count\":2}},\"AMENDMENT_PROVISION_GRAPH\":{\"state\":\"PASS\",\"evidence\":{\"root\":\"UU-12-2011\",\"node_count\":5,\"edge_count\":4}},\"TRANSITIONAL_DATE_AND_SCOPE_CONTROLS\":{\"state\":\"PASS\",\"evidence\":{\"before\":\"BEFORE_DECLARED_EFFECTIVE_DATE\",\"effective_date\":\"POTENTIAL_CONFLICT_REVIEW\"}},\"REPEAL_AMENDMENT_AND_REQUIRED_REFERENCE_CENSUS\":{\"state\":\"PASS\",\"evidence\":{\"edge_types\":[\"AUTHORITY_CONTEXT\",\"REVOKES\",\"AMENDS_LIMITED_ANNEX\",\"NORMATIVE_CONTEXT\",\"REQUIRED_REFERENCE\",\"ORGANIZATION_CONTEXT\",\"SAME_CODE_SECTION_EVIDENCE\"]}},\"HISTORICAL_APPLICABILITY_AND_HARMONIZATION\":{\"state\":\"PASS\",\"evidence\":{\"state\":\"SCOPED_REVIEW_REQUIRED\",\"timeline_count\":6,\"finding_count\":3}}},\"legal_applicability\":\"NOT_ASSESSED\",\"legal_harmonization\":\"NOT_ASSESSED\",\"effective_version_selected\":false,\"numeric_admission\":0,\"production_admission\":\"DENIED\",\"formal_closure\":\"NOT_PROMOTED_BY_APPLICATION\"}",
+    "M07_REPRESENTATIVE_CLOSURE_PROBE=PASS"
+  ],
+  "installed_files": {
+    "app/Http/Controllers/Api/M07ArchiveReviewController.php": "056b71e854539ed9bccc90e609b1a1f903f8349108c75ed604daec18647e0dac",
+    "app/Services/Pi/Regulatory/M07Freshness.php": "efd229196f3f5c986656035028dda07866234249a86f1bd212ad8b305e0e0482",
+    "app/Services/Pi/Regulatory/M07RepresentativeClosure.php": "8623381d979378c326d7d7a31bd057896f49c35c8db8b520023157fb35c6a3cf",
+    "public/annual-policy-workspace.js": "d780e4ad22787fe7b5108c6d78b80fd0762a73c6cb2e1abd0385d996bded3044"
+  },
+  "legal_applicability": "NOT_ASSESSED",
+  "legal_harmonization": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "limitations": [
+    "Representative official corpus and deterministic controls, not an exhaustive legal census.",
+    "No automatic legal-compliance conclusion or official approval.",
+    "No scheduler, paid API, database migration, archive mutation, or account/configuration mutation."
+  ]
+}

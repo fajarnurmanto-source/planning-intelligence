@@ -1,0 +1,128 @@
+{
+    "generated_at_utc":  "2026-12-18T01:38:16.9147064Z",
+    "module":  "M09",
+    "status":  "DRAFT_UNQUALIFIED",
+    "qualified":  false,
+    "template_ref":  "templates/source-qualification-checklist.json",
+    "checklist_base":  {
+                           "template_id":  "PI-M09-SOURCE-QUALIFICATION-CHECKLIST",
+                           "version":  "2.0.0",
+                           "module":  "M09",
+                           "frozen_protocol":  "CB22-v1.0",
+                           "operational_status":  "OPERATIONAL_HOLD",
+                           "counted_gate":  "CLOSED",
+                           "instructions":  "Isi secara prospektif untuk satu irisan fiskal yang kompatibel. Jangan melakukan otorisasi retroaktif atau mencampur tier agregat dan detail.",
+                           "target_slice":  {
+                                                "fiscal_year":  null,
+                                                "skpd_scope":  null,
+                                                "program_scope":  null,
+                                                "currency":  "IDR",
+                                                "cutoff_date":  null
+                                            },
+                           "chain_artifacts":  [
+                                                   {
+                                                       "stage":  "KUA-PPAS",
+                                                       "source_file":  null,
+                                                       "sha256":  null,
+                                                       "granularity_tier":  null,
+                                                       "reported_at":  null,
+                                                       "qualified":  false
+                                                   },
+                                                   {
+                                                       "stage":  "RKA",
+                                                       "source_file":  null,
+                                                       "sha256":  null,
+                                                       "granularity_tier":  null,
+                                                       "reported_at":  null,
+                                                       "qualified":  false
+                                                   },
+                                                   {
+                                                       "stage":  "APBD",
+                                                       "source_file":  null,
+                                                       "sha256":  null,
+                                                       "granularity_tier":  null,
+                                                       "reported_at":  null,
+                                                       "qualified":  false
+                                                   },
+                                                   {
+                                                       "stage":  "DPA",
+                                                       "source_file":  null,
+                                                       "sha256":  null,
+                                                       "granularity_tier":  null,
+                                                       "reported_at":  null,
+                                                       "qualified":  false
+                                                   },
+                                                   {
+                                                       "stage":  "REALISASI",
+                                                       "source_file":  null,
+                                                       "sha256":  null,
+                                                       "granularity_tier":  null,
+                                                       "reported_at":  null,
+                                                       "qualified":  false
+                                                   }
+                                               ],
+                           "cost_unit_references":  [
+                                                        {
+                                                            "reference_type":  "SSH/SBU/HSPK/ASB",
+                                                            "source_file":  null,
+                                                            "sha256":  null,
+                                                            "fiscal_year":  null,
+                                                            "qualified":  false
+                                                        }
+                                                    ],
+                           "governance_gates":  {
+                                                    "m07_closure_intact":  false,
+                                                    "cb22_9_canonical_sterile":  false,
+                                                    "no_aggregate_to_detail_substitution":  false,
+                                                    "official_nomenclature_qualified":  false,
+                                                    "pdf_job_inventory_regression_checked":  false,
+                                                    "workspace_integration_fiscal_planning_scan_amendment_checked":  false,
+                                                    "ethics_and_data_retention_access_control_resolved":  false,
+                                                    "independent_audit_completed":  false
+                                                }
+                       },
+    "sources":  [
+                    {
+                        "file_name":  "dpa_murni_2026_dukcapil.pdf",
+                        "relative_path":  "staging/sources/dpa_murni_2026_dukcapil.pdf",
+                        "doc_type":  "DPA",
+                        "fiscal_year":  2026,
+                        "institution":  "Dinas Kependudukan dan Pencatatan Sipil Kota Yogyakarta",
+                        "reference_number":  "DPA/A.1/2.12.0.00.0.00.01.0000/001/2026",
+                        "source_url":  "https://simoneva.jogjakota.go.id/library/upload/dpa/2026_04_07_02_26_59_DPA%20MURNI%202026%20DUKCAPIL.pdf",
+                        "sha256":  "9a1846a51f2d4a06aaccf770f3be153028d2669edc036106a1f623536afe7e49",
+                        "size_bytes":  3117911,
+                        "pages":  116,
+                        "qualification_status":  "DRAFT_PENDING_REVIEW",
+                        "notes":  "Tercatat di indeks JSON SAKIP Kota Yogyakarta (UnitKerjaId 10, FileId 47, Tanggal 07/04/2026)"
+                    },
+                    {
+                        "file_name":  "dpa_skpd_2026_rsud.pdf",
+                        "relative_path":  "staging/sources/dpa_skpd_2026_rsud.pdf",
+                        "doc_type":  "DPA",
+                        "fiscal_year":  2026,
+                        "institution":  "RSUD Kota Yogyakarta (BLUD)",
+                        "reference_number":  "DPA_SKPD_2026_RSUD_Kota_Yogyakarta",
+                        "source_url":  "https://rumahsakitjogja.jogjakota.go.id/assets/images/69d358549d32d-DPA_SKPD_2026_RSUD_Kota_Yogyakarta.pdf",
+                        "sha256":  "9bb3c1b05affa4eb54e49e6d17bbe2e276d181b055e95ad464863c1cac987950",
+                        "size_bytes":  7366719,
+                        "pages":  67,
+                        "qualification_status":  "DRAFT_PENDING_REVIEW",
+                        "notes":  "Dokumen pembanding BLUD TA 2026; belum diekstrak ke tier staging/detail"
+                    },
+                    {
+                        "file_name":  "kepwal_437_2025_shs_2026.pdf",
+                        "relative_path":  "staging/sources/kepwal_437_2025_shs_2026.pdf",
+                        "doc_type":  "SHS",
+                        "fiscal_year":  2026,
+                        "institution":  "Pemerintah Kota Yogyakarta",
+                        "reference_number":  "Keputusan Wali Kota Yogyakarta Nomor 437 Tahun 2025",
+                        "source_url":  "https://lingkunganhidup.jogjakota.go.id/resources/download/standard-harga-anggaran-2026-268.pdf",
+                        "sha256":  "b83d23e8ad79da541bdb07d23b04cf41a10c79dc9f745fdeade024c14739dddf",
+                        "size_bytes":  633088,
+                        "pages":  86,
+                        "qualification_status":  "DRAFT_PENDING_REVIEW",
+                        "notes":  "Standar Harga Satuan Jasa TA 2026; sudah diekstrak sebagian ke staging/cost-units"
+                    }
+                ]
+}
