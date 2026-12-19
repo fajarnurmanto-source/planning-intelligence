@@ -1,0 +1,559 @@
+{
+  "schema": "PI_STATE_CAPSULE_HANDOFF_V1",
+  "as_of": "2026-12-20",
+  "provenance": "Owner terminal confirms M09 representative closure on 2026-12-19. Historical bridge retained as history only.",
+  "registry_audit_head": "e62f92d5 (pre-M09 closure commit; changes not yet committed)",
+  "milestones": [
+    {
+      "id": "M01",
+      "name": "Document discovery & acquisition",
+      "milestone": "F1",
+      "urgency": "CRITICAL",
+      "status": "CLOSED",
+      "scope": "PDDI registry; official index adapters; autonomous crawl; secure download; version and historical backfill; fallback; monitoring"
+    },
+    {
+      "id": "M02",
+      "name": "Universal document reading",
+      "milestone": "F1",
+      "urgency": "CRITICAL",
+      "status": "CLOSED",
+      "scope": "Native/scanned/hybrid PDF; OCR; XLSX/DOCX; CSV/TSV; HTML; JSON/XML; images; encoding and rotation"
+    },
+    {
+      "id": "M03",
+      "name": "Structural reconstruction",
+      "milestone": "F1",
+      "urgency": "CRITICAL",
+      "status": "CLOSED",
+      "scope": "25 table scenarios T01-T25; merged cells; row/page continuation; headers; split values/codes; geometry; arithmetic",
+      "closure_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+      "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
+    },
+    {
+      "id": "M04",
+      "name": "Semantic intelligence",
+      "milestone": "F1/F3/F4",
+      "urgency": "CRITICAL",
+      "status": "CLOSED",
+      "scope": "Value role, year, unit, missingness, narrative scope, references and legal annexes",
+      "closure_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+      "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
+    },
+    {
+      "id": "M05",
+      "name": "Evidence integrity and accuracy",
+      "milestone": "F1/F7",
+      "urgency": "CRITICAL",
+      "status": "CLOSED",
+      "scope": "No silent loss; duplicate/conflict guards; exact baseline tuples; independent gold; calibrated abstention"
+    },
+    {
+      "id": "M06",
+      "name": "Hierarchy and taxonomy",
+      "milestone": "F3",
+      "urgency": "HIGH",
+      "status": "CLOSED",
+      "scope": "Versioned jurisdiction/OPD/program/activity/subactivity/account/indicator hierarchy and crosswalk"
+    },
+    {
+      "id": "M07",
+      "name": "Regulatory intelligence",
+      "milestone": "F2",
+      "urgency": "CRITICAL",
+      "status": "CLOSED",
+      "scope": "Normative root, authority/delegation, amendment/transitional chains, historical applicability and harmonization",
+      "closure_receipt": "docs/acceptance/m07-regulatory-intelligence-20261218/observed-receipt.json",
+      "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
+    },
+    {
+      "id": "M08",
+      "name": "Cross-document intelligence",
+      "milestone": "F3/F4/F6",
+      "urgency": "HIGH",
+      "status": "CLOSED",
+      "scope": "N-document N-year identity, version and relation evidence"
+    },
+    {
+      "id": "M09",
+      "name": "Fiscal intelligence",
+      "milestone": "F4",
+      "urgency": "CRITICAL",
+      "status": "CLOSED",
+      "scope": "KUA-PPAS/RKA/APBD/DPA/realisasi chain; fiscal rulepack; validated numeric and scenario gates",
+      "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+      "receipt": "docs/acceptance/m09-fiscal-intelligence-20261219/observed-receipt.json"
+    },
+    {
+      "id": "M10",
+      "name": "Performance and evaluation",
+      "milestone": "F5",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Indicator equivalence, longitudinal target/actual, output/outcome, causal limits"
+    },
+    {
+      "id": "M11",
+      "name": "Hybrid AI reasoning",
+      "milestone": "F2-F6",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Grounding, context retrieval, provider fallback, prompt injection, cost, explanation and drift"
+    },
+    {
+      "id": "M12",
+      "name": "Architecture and integration",
+      "milestone": "F0/F6",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Branch reconciliation, Laravel parity, persistence, queue, specialist integration and source/runtime identity"
+    },
+    {
+      "id": "M13",
+      "name": "Operations and resilience",
+      "milestone": "F7",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Cross-platform dependencies, isolated bridge, receipt transport, scale, retry, backup/restore and observability"
+    },
+    {
+      "id": "M14",
+      "name": "Security, rights and governance",
+      "milestone": "F0/F7",
+      "urgency": "CRITICAL",
+      "status": "PARTIAL",
+      "scope": "SSRF, untrusted files, isolation, secrets, tenant/RBAC, data rights, privacy and audit"
+    },
+    {
+      "id": "M15",
+      "name": "Quality, UX and productization",
+      "milestone": "F7-F9",
+      "urgency": "HIGH",
+      "status": "PARTIAL",
+      "scope": "Independent benchmark, browser/reviewer/export, portability, licensing, deployment and market evidence"
+    }
+  ],
+  "closure_counts": {
+    "closed": 9,
+    "partial": 6,
+    "blocked": 0,
+    "total": 15,
+    "closed_group_ratio_percent": 60,
+    "scope": "Unweighted milestone closure ratio, not production readiness"
+  },
+  "active_priority": "GITHUB_SNAPSHOT_THEN_PDF_OPTIMIZATION",
+  "runtime": {
+    "root": "D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0",
+    "laravel_subdir": "laravel",
+    "url": "http://127.0.0.1:8820",
+    "baseline": "M09 final integrated and representative closure owner PASS",
+    "previous_laravel_version": "13.44.1",
+    "hardware": "i5-1035G1, RAM 16GB, Radeon 620",
+    "fitz": "NATIVE_INDEX_ONLY in deploy Python; existing PI PyMuPDF runtime previously available; do not install automatically"
+  },
+  "last_acceptance": {
+    "status": "CLOSED",
+    "scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+    "receipt": "docs/acceptance/m09-fiscal-intelligence-20261219/observed-receipt.json",
+    "acceptance": "Owner-reported M09_FINAL_INTEGRATED_PASS; actual APBD-DPA and decimal scenario; synthetic full fiscal chain; missing absorption HTTP guard.",
+    "limitations": [
+      "Actual KUA-PPAS, RKA and realisasi not qualified",
+      "Cost standard compliance and lawful allocation not certified",
+      "Cross-year fiscal acceptance not established",
+      "No exhaustive coverage or legal certification"
+    ],
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "owner_log_sha256": "0ede06af663752b549c93d1b357c6ed87a16e7d8ea76bea8cb9349272b9e0ca3",
+    "terminal": "M09_REPRESENTATIVE_CLOSURE_PASS; CLOSED=9/15"
+  },
+  "baseline_recovery": "%LOCALAPPDATA%/PI_Protected_Recovery/M09_CLOSURE_rzysxl3x",
+  "next_actions": [
+    "Publish verified local snapshot to separate GitHub branch; preserve remote history.",
+    "PDF: read-only timing audit; adaptive native-first mapping target <10 minutes for 124 pages; selective heavy extraction; compare exact source values and pages, rollback on regression.",
+    "UI: approve six-screen task flow; implement alongside capabilities; automated acceptance, novice usability testing.",
+    "M10: map regional periods and versions; evaluate past targets and actuals; draft next annual and medium-term plans; check coherence and export.",
+    "M11 evidence-grounded advice; M12 integration; M13/M14 operational resilience and security; M15 full Yogyakarta then DIY acceptance."
+  ],
+  "constraints": [
+    "No scheduler; on-demand UI",
+    "No paid API or billing",
+    "No DB migrations/reset, archive mutation, credential or APP_KEY changes without authorization",
+    "No git reset/clean/pull/add-all; laravel previously untracked in parent",
+    "Native archive reuse, no redundant JSON upload",
+    "No partial deployment cycles; automate tests and rollback",
+    "No claim of legal compliance from lexical matches or incomplete genealogy",
+    "Automated upload and testing; manual login only",
+    "One protected package with rollback; no blind staging or force push",
+    "No scheduler, paid API or new engine by default"
+  ],
+  "source_files": [
+    {
+      "filename": "PI_M07_Annual_Policy_On_Demand_V2(1).zip",
+      "sha256": "4f527049065ebe36306e7f58b79de8f3fa6bffab613f3d7623abcfefcf1ca59e"
+    },
+    {
+      "filename": "PI_M07_Discovery_Hardening_V4.zip",
+      "sha256": "1408160e297d9c1d97408a59216a0f9bb0ca6fcda2bbf3674fba66a76d1fcd8c"
+    },
+    {
+      "filename": "PI_M07_Evidence_First_V5.zip",
+      "sha256": "d5469b04869a8317de7a56a2ab7bad2b05e921e7735569de936e424ea6333fc3"
+    },
+    {
+      "filename": "PI_M07_Guidance_Review_Integrated_V2.zip",
+      "sha256": "8bc3d655e603928f0f79739839de54e3af5aaca4dfcfc6dcbd53d388cb01970f"
+    },
+    {
+      "filename": "PI_M07_Guidance_Review_Staged_V1(1).zip",
+      "sha256": "4849369e3701c281b1b2844caad79676219421e3fa63db26701638070680c8e7"
+    },
+    {
+      "filename": "PI_M07_Guidance_Review_Staged_V1.zip",
+      "sha256": "4849369e3701c281b1b2844caad79676219421e3fa63db26701638070680c8e7"
+    },
+    {
+      "filename": "PI_M07_Implementation_Source_20261217_211828.zip",
+      "sha256": "b1464521cc0d89ebfc808fd4d5cc2d689e8a0c456143292ecf8c9ff0aa4e43ff"
+    },
+    {
+      "filename": "PI_M07_Integrated_Checkpoint_2.zip",
+      "sha256": "ba16f54a5a905832145a6b8686569976a07edb658b4332f5cd2f3dc877db45ac"
+    },
+    {
+      "filename": "PI_M07_Integrated_Development_Checkpoint.zip",
+      "sha256": "62f8564a0cc5e3365f0a8e76a340e750b9d5c462acf5da879bdc8db8ae7536e6"
+    },
+    {
+      "filename": "PI_M07_Protected_Integrated_RouteRepair.zip",
+      "sha256": "d4157865631d410f67c1c3bb9b50733e2e266f002da365b7a5916982535d0bdf"
+    },
+    {
+      "filename": "PI_M07_Regulatory_Workspace_UX_V3.zip",
+      "sha256": "cfa60bac246e46262e192c329bfe12b8c191ee9ac811c2a80e91cfecca797ff1"
+    },
+    {
+      "filename": "PI_M07_Temporal_Alternative_V6.zip",
+      "sha256": "5b2fd4c86051e16b4389e6be204fb190a0c1182776bb901b3f4a7db6f5e090d8"
+    },
+    {
+      "filename": "PI_M07_Transient_Acquisition_V7.zip",
+      "sha256": "53544085f346f9115cb98a1ecf778165b1239f96db38eed42f9225c7c6ce99b0"
+    },
+    {
+      "filename": "PI_M07_UI_Integration_20261217_212321.zip",
+      "sha256": "626729b651c35cd85db8b33d393e1208b09b7c954d0edf2740549762aa63a133"
+    },
+    {
+      "filename": "PI_M07_Witness_Development.zip",
+      "sha256": "ecadee9ecf1737c26f614d7c9239116b22a5af6cd3f9ab8431a6316d806f6a99"
+    },
+    {
+      "filename": "Pasted text(20261217-164445).txt",
+      "sha256": "94f355c5965d9f99224e0bd5b7ed13e087d497ee5bbb140ddfae4d6d54401926",
+      "role": "owner runtime log; final acceptance lines 728–765"
+    },
+    {
+      "filename": "PI_M07_Protected_Final_Closure.zip",
+      "sha256": "1d14ba03372a2474fcac435244f9769ffdc58c0a335a6c9cdd8ffbaecc3bd8f6",
+      "role": "protected deployment that promoted M07 after actual owner-runtime acceptance"
+    },
+    {
+      "filename": "Pasted text(20261217-225558).txt",
+      "role": "owner runtime closure log containing the promoted registry terminal"
+    },
+    {
+      "filename": "PI_MASTER_ROADMAP_M09_PRIORITY.md",
+      "sha256": "bce0fc3b3afe5918c080c1dac7b462467d7fed9014178edf618afe45f4dc3302"
+    },
+    {
+      "filename": "PI_CAPSULE_STATE_M09_PRIORITY.json",
+      "sha256": "760dbef6c18d7ac1395cbe69aa249504dd1f912fd08b4eb52c2cf007c3b317cf"
+    },
+    {
+      "filename": "Pasted text(20261219-033046).txt",
+      "sha256": "aa330074572409d051c395fa8738b439aa0d80f9af31da2c328f6b714ca65a50"
+    },
+    {
+      "filename": "PI_M09_EBR_Regulatory_Bridge_Recovery(1).zip",
+      "sha256": "00d9a8afc6f1414cf520715b7ad7928fb64d76d6748059b3a60741b4564e4793"
+    },
+    {
+      "filename": "PI_M09_EBR_Representative_Acceptance.zip",
+      "sha256": "b74f56f79c348d33aa0e303813b01eed9c1d98fccf47f0ba8d59576228a5cf59"
+    }
+  ],
+  "historical_m07_acceptance": {
+    "package": "PI_M07_Protected_Final_Closure.zip",
+    "package_sha256": "1d14ba03372a2474fcac435244f9769ffdc58c0a335a6c9cdd8ffbaecc3bd8f6",
+    "recovery": "%LOCALAPPDATA%\\PI_Protected_Recovery\\M07_CLOSURE_bc31dc6b176941d1a3720d3ffcd81f5e",
+    "checks_pass": [
+      "component assertions including 14 archive, 6 draft, 9 freshness, 5 native stream, 126 pinned citation, 23 V7 and 6 witness assertions",
+      "9 route guard scenarios",
+      "PREFLIGHT_PASS",
+      "route registration with POST/auth/pi.tenant/throttle",
+      "GENEALOGY_DIRECT_WITNESSES=34/34",
+      "M07_REPRESENTATIVE_CLOSURE_PROBE=PASS",
+      "SERVED_JS_PIN",
+      "UNAUTHENTICATED_REQUEST_REJECTED",
+      "AUTHENTICATED_BROWSER",
+      "NATIVE_ARCHIVE_INVENTORY",
+      "TYPED_ARCHIVE_SELECTION",
+      "ARCHIVE_UI_BOUND_WITH_GENEALOGY",
+      "SUBSTANTIVE_REVALIDATION_AND_STAGE_GUARD",
+      "REPRESENTATIVE_CLOSURE_UI",
+      "CURRENT_LOCAL_DATE_FRESHNESS",
+      "ACTUAL_ARCHIVE_WRONG_YEAR_HOLD",
+      "UNKNOWN_TARGET_FAIL_CLOSED",
+      "UNKNOWN_ARCHIVE_FAIL_CLOSED"
+    ],
+    "blocker": null,
+    "technical_acceptance": "PASS_REAL_RUNTIME_M07_REPRESENTATIVE_CLOSURE",
+    "formal_closure": "CLOSED",
+    "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "rollback": "SOURCE_AND_REGISTRY_ROLLBACK=PASS",
+    "legal_applicability": "NOT_ASSESSED",
+    "legal_harmonization": "NOT_ASSESSED",
+    "acceptance_terminal": "M07_FORMAL_CLOSURE_PROMOTED_REPRESENTATIVE_CAPABILITY"
+  },
+  "historical_m07_recovery": "%LOCALAPPDATA%\\PI_Protected_Recovery\\M07_CLOSURE_bc31dc6b176941d1a3720d3ffcd81f5e",
+  "master_roadmap": "PI_MASTER_ROADMAP.md",
+  "handoff_rule": "Current state supersedes historical operational priorities; registry remains authoritative.",
+  "historical_m09_bridge": {
+    "as_of": "2026-12-19",
+    "formal_m09_status": "BLOCKED",
+    "accepted_runtime_package": "PI_M09_EBR_Regulatory_Bridge_Recovery(1).zip",
+    "accepted_package_sha256": "00d9a8afc6f1414cf520715b7ad7928fb64d76d6748059b3a60741b4564e4793",
+    "owner_log": "Pasted text(20261219-033046).txt",
+    "owner_log_sha256": "aa330074572409d051c395fa8738b439aa0d80f9af31da2c328f6b714ca65a50",
+    "recovery": "%LOCALAPPDATA%\\PI_Protected_Recovery\\M09_EBR_BRIDGE_bknhz5zv",
+    "owner_receipt": {
+      "schema": "PI_M09_EBR_REGULATORY_BRIDGE_OWNER_V1",
+      "checks": {
+        "SERVED_JS_PIN": "PASS",
+        "UNAUTHENTICATED_REQUEST_REJECTED": "PASS",
+        "AUTHENTICATED_BROWSER": "PASS",
+        "M09_DISCOVERABLE_NAV": "PASS",
+        "NATIVE_ARCHIVE_INVENTORY": "PASS",
+        "SOURCE_PIN_MODE_SELECTED": "PASS",
+        "EBR_SUBMIT_STARTED": "PASS",
+        "EBR_HTTP_CONTRACT": "PASS",
+        "EBR_NATIVE_UI": "PASS",
+        "NATIVE_SOURCE_PIN_DISCOVERY": "PASS",
+        "REAL_OBSERVED_PAIR_UI": "PASS",
+        "ACTUAL_G4_G5_REGRESSION": "PASS",
+        "ACTUAL_REVIEW_BINDING": "PASS",
+        "ACTUAL_AUTONOMOUS_CANDIDATE": "PASS",
+        "OFFICIAL_AUTHORITY_HISTORY_FAIL_CLOSED": "PASS",
+        "ACTUAL_CONDITIONAL_AMOUNT_AND_GUARDS": "PASS",
+        "ACTUAL_PINNED_AUTHORITY_CONTEXT": "PASS",
+        "ACTUAL_TRACKED_HISTORY_LIMIT": "PASS",
+        "ACTUAL_GENERALIZED_HTTP_UI": "PASS",
+        "ACTUAL_DYNAMIC_LEDGER_FAMILY": "PASS",
+        "ACTUAL_M07_GRAPH_CONTEXT": "PASS",
+        "ACTUAL_SECOND_SUBACTIVITY_CONDITIONAL": "PASS",
+        "UNKNOWN_ARCHIVE_FAIL_CLOSED": "PASS"
+      },
+      "technical_acceptance": "PASS_REAL_OWNER_RUNTIME",
+      "formal_closure": "NOT_PROMOTED",
+      "legal_applicability": "NOT_ASSESSED",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "submit": {
+        "valid": true,
+        "started": true
+      },
+      "ebr": {
+        "state": "ANALYTICAL_CANDIDATE_CONDITIONAL",
+        "guard": "PASS",
+        "pair": true,
+        "head": true,
+        "runState": "COMPLETE",
+        "requestPhase": "COMPLETE",
+        "failurePhase": null,
+        "httpStatus": "200",
+        "apiPhase": "",
+        "apiDiagnostic": "",
+        "apiState": "",
+        "apiSchema": "PI_M09_FISCAL_REVIEW_V1",
+        "apiEbr": "ANALYTICAL_CANDIDATE_CONDITIONAL",
+        "validationFields": "",
+        "archiveCount": "0",
+        "asOf": "2026-01-01",
+        "nativePinState": "PINNED_SOURCE_RECEIPT_MATCH",
+        "nativePinMatches": "1",
+        "nativePinSelected": "1"
+      },
+      "authority_review": {
+        "gates": {
+          "G4_temporal": "PASS",
+          "G5_account": "PASS",
+          "G6_authority": "HOLD",
+          "G7_history": "HOLD"
+        },
+        "remaining": "Hambatan: APPROVAL_SIGNATURE_AUTHENTICITY_UNVERIFIED; NORMATIVE_APPLICABILITY_NOT_ASSESSED; HISTORY_NOT_EXHAUSTIVE",
+        "binding": {
+          "schema": "PI_EBR_AUTHORITY_V1",
+          "tenant": "ID-DIY-YOG",
+          "target": {
+            "year": 2026,
+            "org": "2.16.2.20.2.21.01.0000",
+            "code": "2.16.02.2.01.0014"
+          },
+          "as_of": "2026-01-01",
+          "apbd_history": [
+            {
+              "id": "PERWALI74_2025",
+              "sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+              "date": "2025-12-29"
+            }
+          ],
+          "dpa_history": [
+            {
+              "id": "D17364595EB73F427F57454C1E683FFB9AAC1BB89B9A6AADFA4535C0B92D20C4",
+              "sha256": "4F9FA8A788FD72EC82EDC657D47B5B5540D039770229BBB474DE8229EC0B1793",
+              "date": "2025-12-30"
+            }
+          ],
+          "selected_apbd_sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+          "selected_dpa_sha256": "4F9FA8A788FD72EC82EDC657D47B5B5540D039770229BBB474DE8229EC0B1793",
+          "amount_cents": "8706300000",
+          "candidate_start": "2026-01-01"
+        }
+      },
+      "analytical": {
+        "amount": "8706300000",
+        "asOf": "2026-01-01",
+        "g6": "OBSERVED_PRINTED_CONTEXT",
+        "g7": "TRACKED_CHAIN_OBSERVED_NOT_EXHAUSTIVE",
+        "normativeSha": "17C74A5724943A39763EB2FF4735FEB61A1AB16D9B0B9C70039E452ABD13F7BB",
+        "normativePage": "92",
+        "consentPage": "3",
+        "noEffective": "true",
+        "noExhaustive": "true",
+        "rendered": true,
+        "links": [
+          "/api/document-evidence/D17364595EB73F427F57454C1E683FFB9AAC1BB89B9A6AADFA4535C0B92D20C4/original#page=3",
+          "/api/document-evidence/4DDFE4CA81A3587C64592351AC8CFB4EBD799A6430342A9E62692A0A900032A6/original#page=92",
+          "/api/document-evidence/D17364595EB73F427F57454C1E683FFB9AAC1BB89B9A6AADFA4535C0B92D20C4/original#page=98",
+          "/api/document-evidence/D17364595EB73F427F57454C1E683FFB9AAC1BB89B9A6AADFA4535C0B92D20C4/original#page=99"
+        ]
+      },
+      "generalized": {
+        "state": "ANALYTICAL_CANDIDATE_CONDITIONAL",
+        "runState": "COMPLETE",
+        "status": "200",
+        "guard": "PASS",
+        "family": "TRACKED_LEDGER_FAMILY_OBSERVED",
+        "count": "6",
+        "regulatory": "M07_GRAPH_CANDIDATES_OBSERVED",
+        "regulatoryReason": "",
+        "regulatoryWitnesses": "1",
+        "regulatoryLegal": "NOT_ASSESSED",
+        "regulatoryHistory": "false",
+        "regulatoryCase": "2026-01-01",
+        "amount": "192500000",
+        "noEffective": "true",
+        "noExhaustive": "true",
+        "remaining": "Hambatan: APPROVAL_SIGNATURE_AUTHENTICITY_UNVERIFIED; NORMATIVE_APPLICABILITY_NOT_ASSESSED; HISTORY_NOT_EXHAUSTIVE",
+        "sourceHold": null,
+        "unseen": null
+      },
+      "substantive_acceptance": "CONDITIONAL_ANALYTICAL_TWO_SUBACTIVITIES_SAME_YEAR_ORG_ONLY"
+    },
+    "regulatory_graph": {
+      "state": "M07_GRAPH_CANDIDATES_OBSERVED",
+      "root": "PP-12-2019",
+      "root_found": true,
+      "registry_root_found": false,
+      "relations": [
+        {
+          "from": "PERMENDAGRI-14-2025",
+          "to": "PP-12-2019",
+          "type": "CITES_AS_BASIS",
+          "status": "DIRECT_EVIDENCE_CANDIDATE_REVIEW_REQUIRED",
+          "semantic_scope": "REFERENCE_ONLY",
+          "source_sha256": "113adaeb8436987cef99333e8bbda48e66f289f9db61137f1c05b855e4f8b205",
+          "source_url": "https://peraturan.bpk.go.id/Download/393217/Permendagri%20No.%2014%20Tahun%202025.pdf",
+          "source_locator": "PDF physical page 1",
+          "excerpt_sha256": "EF92595EE506105E37C2AFBEB2F9A5904F19A94C91A8E68E800DED9D5C8D5E0E",
+          "observed_on": "2026-12-17",
+          "effective_on": "2025-09-30",
+          "legal_effect": "NOT_ASSESSED"
+        }
+      ],
+      "verified_reference_count": 1,
+      "case_date": "2026-01-01",
+      "knowledge_date": "2026-12-19",
+      "reason": null,
+      "legal_applicability": "NOT_ASSESSED",
+      "history_complete": false
+    },
+    "candidate_amounts_rupiah": [
+      87063000,
+      1925000
+    ],
+    "candidate_scope": "Two subactivities, same organization and fiscal year 2026; conditional only, not admitted numeric outputs.",
+    "history": [
+      "Native archive selection and source pin recovery; actual pair subsequently confirmed.",
+      "G4/G5 actual PASS; G6/G7 remain HOLD.",
+      "Autonomous analytical candidate accepted on actual runtime.",
+      "Ledger generalization initially rolled back on M07_GRAPH_CONTEXT_HOLD; bridge recovery subsequently accepted."
+    ],
+    "next_package": {
+      "filename": "PI_M09_EBR_Representative_Acceptance.zip",
+      "sha256": "b74f56f79c348d33aa0e303813b01eed9c1d98fccf47f0ba8d59576228a5cf59",
+      "status": "PACKAGE_PREPARED_OWNER_RUNTIME_PENDING",
+      "readme": "# PI M09 EBR Representative Acceptance — phase A\nBaseline: accepted Regulatory Bridge Recovery.\nAdds a read-only representative discovery mode to the existing authenticated fiscal review route. Select 1–3 native DPA archives; server checks tenant inventory, receipt, original SHA and page count. Engine scans bounded PDF text, discovers year/org/subactivity targets, and refuses ambiguous year/org, draft, wrong stage and empty text. UI allows selecting a discovered target for existing ledger review. No automatic exhaustive archive crawl or new authority evidence.\nDeployment: python deploy.py --root \"D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0\" --apply\nExisting protected deployment and rollback retained. Runtime acceptance repeats 23 baseline checks and adds actual discovery of two known targets from the accepted DPA and UI discoverability. Cross-org/year real evidence still pending. No numeric admission, legal applicability, production admission or formal closure promotion.\nManual: load archives, select up to 3 DPA, click Temukan target dari isi DPA terpilih, choose a target, set analysis date and run. Repeat with different OPD/year if available.\n",
+      "reported_build_tests": "24/24 synthetic scripts; 7/7 representative assertions; PHP syntax PASS (prior assistant report, not independently rerun in this update)."
+    },
+    "next_actions": [
+      "Run Representative Acceptance Phase A protected deployment and return complete owner terminal; do not rerun accepted bridge separately.",
+      "Confirm native discovery from actual DPA, authenticated UI selection and all 23 baseline checks; retain rollback if any regression.",
+      "Extend discovery to representative different OPD and year, multiple versions and conflict/missing/draft cases; report unavailable evidence as HOLD, not synthetic real acceptance.",
+      "Resolve G6 with scoped authoritative approval authenticity and normative applicability evidence; reference-only is not legal effect.",
+      "Resolve G7 with bounded authoritative version history, amendments and effective dates; no exhaustive claim without evidence.",
+      "Qualify remaining M09 KUA-PPAS/RKA/APBD/DPA/realisasi, cost-unit and scenario gates; no aggregate-to-detail substitution.",
+      "Promote M09 only after independent substantive and owner-runtime acceptance and authorized registry update; then resume M10, M11–M15."
+    ]
+  },
+  "m09_current": {
+    "status": "CLOSED",
+    "scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+    "receipt": "docs/acceptance/m09-fiscal-intelligence-20261219/observed-receipt.json",
+    "acceptance": "Owner-reported M09_FINAL_INTEGRATED_PASS; actual APBD-DPA and decimal scenario; synthetic full fiscal chain; missing absorption HTTP guard.",
+    "limitations": [
+      "Actual KUA-PPAS, RKA and realisasi not qualified",
+      "Cost standard compliance and lawful allocation not certified",
+      "Cross-year fiscal acceptance not established",
+      "No exhaustive coverage or legal certification"
+    ],
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "owner_log_sha256": "0ede06af663752b549c93d1b357c6ed87a16e7d8ea76bea8cb9349272b9e0ca3",
+    "terminal": "M09_REPRESENTATIVE_CLOSURE_PASS; CLOSED=9/15"
+  },
+  "git": {
+    "local_preclosure": "e62f92d5",
+    "remote": "a5a80e20",
+    "divergence": [
+      1,
+      39
+    ],
+    "snapshot_branch": "snapshot/pi-m09-closed-20261219",
+    "published": false
+  },
+  "product_mandate": "Personal regional planning audit and formulation; RPJPD/RPJMD/RKPD and Renstra/Renja through fiscal chain. Exact source-linked figures; analysis-specific HOLD; no signature authentication requirement; user selects document versions; no legal certification.",
+  "ux_flow": [
+    "Pilih daerah dan periode",
+    "Peta dokumen",
+    "Evaluasi periode lalu",
+    "Draf tahun berikutnya",
+    "Periksa keselarasan",
+    "Tinjau dan ekspor"
+  ]
+}

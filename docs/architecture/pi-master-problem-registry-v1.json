@@ -1,6 +1,6 @@
 {
   "schema": "PI_MASTER_PROBLEM_REGISTRY_V1",
-  "as_of": "2026-12-18",
+  "as_of": "2026-12-19",
   "audit_head": "1bdc901ecabdf09ec66a59a1d319e3a2db5611d2",
   "status": "ACTIVE_OWNER_MANDATE",
   "classification": [
@@ -269,8 +269,11 @@
       "name": "Fiscal intelligence",
       "milestone": "F4",
       "urgency": "CRITICAL",
-      "status": "BLOCKED",
-      "scope": "KUA-PPAS/RKA/APBD/DPA/realisasi chain; fiscal rulepack; validated numeric and scenario gates"
+      "status": "CLOSED",
+      "scope": "KUA-PPAS/RKA/APBD/DPA/realisasi chain; fiscal rulepack; validated numeric and scenario gates",
+      "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+      "closure_receipt": "docs/acceptance/m09-fiscal-intelligence-20261219/observed-receipt.json",
+      "closure_limit": "Actual KUA-PPAS, RKA and realisasi not qualified; Cost standard compliance and lawful allocation not certified; Cross-year fiscal acceptance not established; No exhaustive coverage or legal certification"
     },
     {
       "id": "M10",
@@ -420,7 +423,7 @@
     "P2": "Efficiency and noncritical functionality",
     "P3": "Quality and maintenance"
   },
-  "active_priority": "M07 CLOSED under representative capability acceptance; M09 remains BLOCKED, numeric admission 0 and production admission DENIED. Continue with the next owner-selected PARTIAL milestone without reopening M01–M06/M08.",
+  "active_priority": "M09 CLOSED under representative capability acceptance only; PDF reading optimization next, then M10. Numeric admission 0; production admission DENIED.",
   "current_source_observation": {
     "date": "2026-12-05",
     "starting_head": "f67e20f7b2de4f640c74629b3e22f873cefddf04",
@@ -5071,11 +5074,11 @@
     }
   },
   "milestone_status_count": {
-    "closed": 8,
+    "closed": 9,
     "partial": 6,
-    "blocked": 1,
+    "blocked": 0,
     "total": 15,
-    "closed_group_ratio_percent": 53.333333333333336,
+    "closed_group_ratio_percent": 60.0,
     "scope": "Unweighted M01–M15 closure count only, not product implementation progress or production readiness; no approved aggregate weights and no new aggregate score."
   },
   "autonomous_recovery_owner_reaffirmation_20261206": {
@@ -5415,5 +5418,21 @@
     "legal_harmonization": "NOT_ASSESSED",
     "numeric_admission": 0,
     "production_admission": "DENIED"
+  },
+  "m09_closure_20261219": {
+    "status": "CLOSED",
+    "scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+    "receipt": "docs/acceptance/m09-fiscal-intelligence-20261219/observed-receipt.json",
+    "acceptance": "Owner-reported M09_FINAL_INTEGRATED_PASS; actual APBD-DPA and decimal scenario; synthetic full fiscal chain; missing absorption HTTP guard.",
+    "limitations": [
+      "Actual KUA-PPAS, RKA and realisasi not qualified",
+      "Cost standard compliance and lawful allocation not certified",
+      "Cross-year fiscal acceptance not established",
+      "No exhaustive coverage or legal certification"
+    ],
+    "legal_applicability": "NOT_ASSESSED",
+    "numeric_admission": 0,
+    "production_admission": "DENIED",
+    "owner_log_sha256": "0ede06af663752b549c93d1b357c6ed87a16e7d8ea76bea8cb9349272b9e0ca3"
   }
 }

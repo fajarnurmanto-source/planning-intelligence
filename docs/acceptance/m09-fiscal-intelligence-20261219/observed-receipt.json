@@ -1,0 +1,16 @@
+{
+  "status": "CLOSED",
+  "scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+  "receipt": "docs/acceptance/m09-fiscal-intelligence-20261219/observed-receipt.json",
+  "acceptance": "Owner-reported M09_FINAL_INTEGRATED_PASS; actual APBD-DPA and decimal scenario; synthetic full fiscal chain; missing absorption HTTP guard.",
+  "limitations": [
+    "Actual KUA-PPAS, RKA and realisasi not qualified",
+    "Cost standard compliance and lawful allocation not certified",
+    "Cross-year fiscal acceptance not established",
+    "No exhaustive coverage or legal certification"
+  ],
+  "legal_applicability": "NOT_ASSESSED",
+  "numeric_admission": 0,
+  "production_admission": "DENIED",
+  "owner_log_sha256": "0ede06af663752b549c93d1b357c6ed87a16e7d8ea76bea8cb9349272b9e0ca3"
+}
