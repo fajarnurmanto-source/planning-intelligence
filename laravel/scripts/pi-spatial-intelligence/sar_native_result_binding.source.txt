@@ -1,0 +1,400 @@
+﻿"""Native SAR result binding, synthetic scope only."""
+
+import copy
+import hashlib
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+from analytical_sample_binding import (
+    bind_sample,
+    canonical_hash
+)
+
+from spatial_weights_integration import bind_weights
+from sar_estimation import estimate_sar
+
+from qualification_evidence_registry_r1 import (
+    build_registry
+)
+
+ENGINE = Path(__file__).parent
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def load(path):
+    return json.loads(
+        path.read_text(encoding="utf-8-sig")
+    )
+
+def qualified(receipt,status,count):
+    return (
+        receipt["status"] == status
+        and receipt["passed"] == count
+        and len(receipt["tests"]) == count
+        and all(
+            v is True
+            for v in receipt["tests"].values()
+        )
+    )
+
+def json_value(value):
+
+    if isinstance(value,np.ndarray):
+        return json_value(value.tolist())
+
+    if isinstance(value,np.generic):
+        return json_value(value.item())
+
+    if isinstance(value,dict):
+        if not all(isinstance(k,str) for k in value):
+            raise ValueError("INVALID_OUTPUT_KEY")
+        return {
+            k:json_value(v)
+            for k,v in value.items()
+        }
+
+    if isinstance(value,(list,tuple)):
+        return [json_value(v) for v in value]
+
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise ValueError("NONFINITE_OUTPUT")
+        return value
+
+    if value is None or type(value) in (
+        str,int,bool
+    ):
+        return value
+
+    raise ValueError(
+        "UNSUPPORTED_OUTPUT_TYPE:"+type(value).__name__
+    )
+
+def qualification_context(directory):
+
+    directory = Path(directory)
+
+    registry_path = directory/(
+        "Package_2H3D3C2A_R1V_Acceptance.json"
+    )
+
+    sample_path = directory/(
+        "Package_2H3D3C2B1_R1_Acceptance.json"
+    )
+
+    baseline_path = directory/(
+        "Package_2H3D3C1_Discovery.json"
+    )
+
+    registry = load(registry_path)
+    sample = load(sample_path)
+    baseline = load(baseline_path)
+
+    if not qualified(
+        registry,
+        "M10B6_2H3D3C2A_R1V_REGISTRY_VERIFICATION_PASS",
+        23
+    ):
+        raise ValueError("REGISTRY_NOT_QUALIFIED")
+
+    if not qualified(
+        sample,
+        "M10B6_2H3D3C2B1_R1_SAMPLE_BINDING_RECOVERY_PASS",
+        10
+    ):
+        raise ValueError("SAMPLE_BINDING_NOT_QUALIFIED")
+
+    if (
+        sample["reconciled_assertions"] != 57
+        or sample["registry_verification_sha256"]
+            != digest(registry_path)
+        or registry["discovery_sha256"]
+            != digest(baseline_path)
+        or sample["sample_binding_engine_sha256"]
+            != digest(ENGINE/"analytical_sample_binding.py")
+    ):
+        raise ValueError("QUALIFICATION_HASH_MISMATCH")
+
+    fresh = build_registry(
+        directory,ENGINE,baseline
+    )
+
+    if (
+        fresh["status"] != "QUALIFICATION_REGISTRY_VERIFIED"
+        or fresh["reasons"]
+        or fresh != registry["registry"]
+    ):
+        raise ValueError("REGISTRY_REVERIFICATION_FAILED")
+
+    sar_edges = [
+        r for r in fresh["engine_edges"]
+        if r["source"] == "sar_generalization"
+        and r["verified"] is True
+    ]
+
+    if len(sar_edges) != 1:
+        raise ValueError("SAR_ENGINE_EDGE_NOT_QUALIFIED")
+
+    return {
+        "registry_sha256":digest(registry_path),
+        "sample_qualification_sha256":digest(sample_path),
+        "discovery_sha256":digest(baseline_path),
+        "sar_engine_sha256":digest(
+            ENGINE/"sar_estimation.py"
+        ),
+        "weights_engine_sha256":digest(
+            ENGINE/"spatial_weights_integration.py"
+        ),
+        "binding_engine_sha256":digest(
+            Path(__file__)
+        ),
+        "sar_engine_edge":sar_edges[0]
+    }
+
+def bind_sar_result(
+    directory,
+    matrix,
+    region_ids,
+    dependent,
+    predictors,
+    period,
+    dependent_name,
+    method="LU",
+    alpha=0.05,
+    scope="SYNTHETIC"
+):
+
+    result = {
+        "status":"HOLD",
+        "reason":None,
+        "payload":None,
+        "result_sha256":None,
+        "individual_binding_sha256":None,
+        "individual_result_binding":"HOLD",
+        "evidence_authentication":"NOT_PERFORMED",
+        "generalization":"PENDING",
+        "inferential_calibration":"NOT_QUALIFIED",
+        "actual_inference":"HOLD",
+        "identity_admission":0,
+        "numeric_admission":0,
+        "production_admission":False,
+        "causal_inference":False,
+        "model_selected":False,
+        "forecast_admitted":False,
+        "recommendation_admitted":False,
+        "inferential_admitted":False
+    }
+
+    try:
+
+        if scope != "SYNTHETIC":
+            raise ValueError("SCOPE_NOT_QUALIFIED")
+
+        if method not in ("LU","FULL","ORD"):
+            raise ValueError("INVALID_ESTIMATION_METHOD")
+
+        if (
+            type(alpha) not in (int,float)
+            or not math.isfinite(alpha)
+            or not 0 < alpha < 1
+        ):
+            raise ValueError("INVALID_ALPHA")
+
+        evidence = qualification_context(directory)
+
+        ids = list(region_ids)
+
+        # Own a detached matrix snapshot.
+        adjacency = np.array(matrix,copy=True)
+
+        if (
+            adjacency.ndim != 2
+            or adjacency.shape != (len(ids),len(ids))
+            or not np.all(np.isin(adjacency,[0,1]))
+        ):
+            raise ValueError("INVALID_ADJACENCY")
+
+        weights = bind_weights(
+            adjacency,
+            ids,
+            transformation="ROW_STANDARDIZED",
+            allow_islands=False
+        )
+
+        weights_sha = weights["binding_sha256"]
+
+        sample = bind_sample(
+            region_ids=ids,
+            dependent=dependent,
+            predictors=predictors,
+            period=period,
+            dependent_name=dependent_name,
+            method="SAR",
+            configuration={
+                "method":method,
+                "alpha":alpha,
+                "transformation":"ROW_STANDARDIZED"
+            },
+            weights_sha256=weights_sha,
+            scope=scope
+        )
+
+        if sample["status"] != (
+            "SYNTHETIC_SAMPLE_BINDING_PASS"
+        ):
+            raise ValueError("SAMPLE_BINDING_HOLD")
+
+        # Reconstruct inputs from the bound snapshot.
+        y = dict(zip(
+            ids,sample["sample"]["dependent"]
+        ))
+
+        x = {
+            p["name"]:dict(zip(ids,p["values"]))
+            for p in sample["sample"]["predictors"]
+        }
+
+        native = estimate_sar(
+            adjacency,
+            ids,
+            y,
+            x,
+            scope=scope,
+            method=method,
+            alpha=alpha
+        )
+
+        if (
+            native["status"] !=
+                "SYNTHETIC_SAR_ESTIMATION_PASS"
+            or native["model_estimated"] is not True
+        ):
+            raise ValueError(
+                "NATIVE_ESTIMATION_HOLD:"
+                +str(native.get("reason"))
+            )
+
+        if (
+            list(native["region_ids"]) != ids
+            or list(native["predictor_names"]) != list(x)
+            or native["observations"] != len(ids)
+            or native["model"] != "SAR"
+            or native["scope"] != scope
+            or native["estimation_method"] != method
+            or native["alpha"] != alpha
+        ):
+            raise ValueError("NATIVE_RESULT_MISMATCH")
+
+        native = json_value(native)
+
+        payload = {
+            "schema":"PI_NATIVE_SAR_RESULT_V1",
+            "scope":scope,
+            "sample_binding":sample,
+            "adjacency":adjacency.astype(int).tolist(),
+            "native_result":native,
+            "qualification_evidence":evidence
+        }
+
+        result.update({
+            "status":"SYNTHETIC_SAR_RESULT_BINDING_PASS",
+            "payload":payload,
+            "result_sha256":canonical_hash(native),
+            "individual_binding_sha256":
+                canonical_hash(payload),
+            "individual_result_binding":
+                "SYNTHETIC_EXECUTION_BOUND"
+        })
+
+    except Exception as exc:
+        result["reason"] = (
+            type(exc).__name__+":"+str(exc)
+        )
+
+    return result
+
+def verify_result_binding(record,directory):
+
+    try:
+
+        if record["status"] != (
+            "SYNTHETIC_SAR_RESULT_BINDING_PASS"
+        ):
+            return False
+
+        if (
+            record["actual_inference"] != "HOLD"
+            or record["identity_admission"] != 0
+            or record["numeric_admission"] != 0
+            or record["production_admission"] is not False
+            or record["causal_inference"] is not False
+            or record["inferential_admitted"] is not False
+            or record["model_selected"] is not False
+            or record["forecast_admitted"] is not False
+            or record["recommendation_admitted"] is not False
+            or record["inferential_calibration"]
+                != "NOT_QUALIFIED"
+            or record["generalization"] != "PENDING"
+            or record["evidence_authentication"]
+                != "NOT_PERFORMED"
+            or record["individual_result_binding"]
+                != "SYNTHETIC_EXECUTION_BOUND"
+        ):
+            return False
+
+        payload = record["payload"]
+
+        if (
+            payload["schema"] != "PI_NATIVE_SAR_RESULT_V1"
+            or payload["scope"] != "SYNTHETIC"
+            or canonical_hash(payload)
+                != record["individual_binding_sha256"]
+            or canonical_hash(payload["native_result"])
+                != record["result_sha256"]
+            or payload["qualification_evidence"]
+                != qualification_context(directory)
+        ):
+            return False
+
+        binding = payload["sample_binding"]
+        sample = binding["sample"]
+        config = binding["configuration"]
+
+        ids = sample["region_ids"]
+
+        weights = bind_weights(
+            np.asarray(payload["adjacency"]),
+            ids,
+            transformation="ROW_STANDARDIZED",
+            allow_islands=False
+        )
+
+        reconstructed = bind_sample(
+            region_ids=ids,
+            dependent=dict(zip(
+                ids,sample["dependent"]
+            )),
+            predictors={
+                p["name"]:dict(zip(ids,p["values"]))
+                for p in sample["predictors"]
+            },
+            period=sample["period"],
+            dependent_name=sample["dependent_name"],
+            method=config["method"],
+            configuration=config["configuration"],
+            weights_sha256=weights["binding_sha256"],
+            scope=sample["scope"]
+        )
+
+        return (
+            reconstructed == binding
+            and reconstructed["status"] ==
+                "SYNTHETIC_SAMPLE_BINDING_PASS"
+        )
+
+    except Exception:
+        return False

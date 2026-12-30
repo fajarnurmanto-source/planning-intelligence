@@ -64,6 +64,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(b.identity_state==='DEFERRED_TO_ARCHIVED_IDENTITY_REVIEW')node('p','Telaah identitas regulasi dilakukan melalui arsip final. Identitas belum disimpulkan dari indeks ini.',out);
    }else{
     if(b.schema!=='PI_UNIFIED_WORKSPACE_EVIDENCE_V1'||b.bundle_id!==bundle)throw Error('schema');
+    if(b.format&&b.format!=='pdf'){status.textContent=b.document_id+' - '+b.format.toUpperCase()+' - kandidat bukti';const a=node('a','Unduh dokumen asli',out);a.href='/api/document-evidence/'+bundle+'/original';for(const [key,rows] of Object.entries(b.data)){if(!Array.isArray(rows))continue;node('h3',labels[key]||key,out);if(!rows.length)node('p','Belum ada kandidat terikat.',out);for(const row of rows){const line=node('p',null,out);line.textContent=[row.indicator,row.role,row.year,row.raw,row.unit,row.locator].filter(x=>x!=null).join(' | ');}}out.dataset.workspace=b.workspace;return;}
     status.textContent=b.document_id+' · '+b.selected_pages.length+'/'+b.physical_pages+' halaman dibaca. Data sumber, bukan kesimpulan hukum atau evaluasi.';
    }
    if(b.table_holds?.length){const w=node('p','Struktur tabel pada halaman '+[...new Set(b.table_holds.map(x=>x.page))].join(', ')+' perlu ditelaah; informasi literal disimpan tetapi tabel tersebut tidak digunakan dalam kandidat relasi atau perhitungan.',out);w.setAttribute('role','status');}

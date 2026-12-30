@@ -1,0 +1,459 @@
+﻿"""Individual Local Moran binding before FDR qualification."""
+
+import math
+from pathlib import Path
+
+import numpy as np
+from scipy.sparse.csgraph import connected_components
+
+from analytical_sample_binding import (
+    bind_sample, canonical_hash
+)
+
+from spatial_weights_integration import bind_weights
+from local_moran import local_moran
+
+from global_moran_native_result_binding import (
+    qualification_context as global_context,
+    GUARDS as GLOBAL_GUARDS,
+    digest, load, qualified, json_value
+)
+
+TAIL = "TWO_SIDED_EQUAL_TAIL_CONDITIONAL_PERMUTATION"
+
+GUARDS = {
+    **GLOBAL_GUARDS,
+    "fdr_status":"NOT_APPLIED",
+    "cluster_qualification":"PENDING_FDR"
+}
+
+STATUS = "SYNTHETIC_LOCAL_MORAN_RESULT_BINDING_PASS"
+
+def qualification_context(directory):
+
+    directory = Path(directory)
+
+    context = global_context(directory)
+
+    path = directory/(
+        "Package_2H3D3C2B2B3A_Acceptance.json"
+    )
+
+    receipt = load(path)
+
+    if not qualified(
+        receipt,
+        "M10B6_2H3D3C2B2B3A_GLOBAL_MORAN_RESULT_BINDING_PASS",
+        43
+    ):
+        raise ValueError("GLOBAL_BINDING_NOT_QUALIFIED")
+
+    if (
+        receipt["deterministic_replay"] != "PASS"
+        or receipt["actual_inference"] != "HOLD"
+        or receipt["production_admission"] is not False
+        or type(receipt["numeric_admission"]) is not int
+        or receipt["numeric_admission"] != 0
+        or type(receipt["identity_admission"]) is not int
+        or receipt["identity_admission"] != 0
+    ):
+        raise ValueError("GLOBAL_RECEIPT_GUARD_MISMATCH")
+
+    for filename,sha in receipt["protected_hashes"].items():
+
+        path_item = Path(filename)
+
+        if (
+            not path_item.is_file()
+            or digest(path_item) != sha
+        ):
+            raise ValueError(
+                "GLOBAL_PROTECTED_HASH_MISMATCH:"
+                +path_item.name
+            )
+
+    return {
+        "shared_context":context,
+        "global_binding_receipt_sha256":digest(path),
+        "local_binding_engine_sha256":digest(Path(__file__)),
+        "generalization_evidence_scope":
+            "METHOD_LEVEL_CHARACTERIZATION_ONLY",
+        "individual_sample_evidence":
+            "NATIVE_EXECUTION_AND_REPLAY",
+        "fdr_evidence":"NOT_APPLIED"
+    }
+
+def reconstruct_sample(
+    matrix,ids,observations,period,
+    dependent_name,configuration
+):
+
+    if set(configuration) != {
+        "transformation","permutations",
+        "seed","p_value_method"
+    }:
+        raise ValueError("CONFIGURATION_FIELDS_MISMATCH")
+
+    p = configuration["permutations"]
+    seed = configuration["seed"]
+
+    if configuration["transformation"] != "ROW_STANDARDIZED":
+        raise ValueError("TRANSFORMATION_NOT_QUALIFIED")
+
+    if configuration["p_value_method"] != TAIL:
+        raise ValueError("TAIL_METHOD_MISMATCH")
+
+    if type(p) is not int or not 99 <= p <= 99999:
+        raise ValueError("INVALID_PERMUTATIONS")
+
+    if type(seed) is not int or not 0 <= seed < 2**32:
+        raise ValueError("INVALID_SEED")
+
+    if len(ids) < 4:
+        raise ValueError("INSUFFICIENT_OBSERVATIONS")
+
+    if len(ids)*p > 10000000:
+        raise ValueError("PERMUTATION_MEMORY_BUDGET_EXCEEDED")
+
+    weights = bind_weights(
+        matrix,ids,
+        transformation="ROW_STANDARDIZED",
+        allow_islands=False
+    )
+
+    components,_ = connected_components(
+        weights["weights"].sparse,
+        directed=False
+    )
+
+    if components != 1:
+        raise ValueError("DISCONNECTED_WEIGHTS")
+
+    sample = bind_sample(
+        region_ids=ids,
+        dependent=observations,
+        predictors={},
+        period=period,
+        dependent_name=dependent_name,
+        method="LOCAL_MORAN",
+        configuration=configuration,
+        weights_sha256=weights["binding_sha256"],
+        scope="SYNTHETIC"
+    )
+
+    if sample["status"] != "SYNTHETIC_SAMPLE_BINDING_PASS":
+        raise ValueError("SAMPLE_BINDING_HOLD")
+
+    y = np.asarray(
+        sample["sample"]["dependent"],dtype=float
+    )
+
+    scale = np.max(np.abs(y))
+
+    if not np.isfinite(scale) or scale == 0:
+        raise ValueError("INVALID_OBSERVATION_SCALE")
+
+    if np.std(y/scale) <= np.finfo(float).eps:
+        raise ValueError("NEAR_CONSTANT_OBSERVATIONS")
+
+    return sample,weights
+
+def execute_native(matrix,sample):
+
+    s = sample["sample"]
+    c = sample["configuration"]["configuration"]
+
+    return json_value(local_moran(
+        matrix,
+        s["region_ids"],
+        dict(zip(s["region_ids"],s["dependent"])),
+        scope="SYNTHETIC",
+        transformation=c["transformation"],
+        permutations=c["permutations"],
+        seed=c["seed"]
+    ))
+
+def validate_native(native,sample,weights):
+
+    s = sample["sample"]
+    c = sample["configuration"]["configuration"]
+    ids = s["region_ids"]
+    n = len(ids)
+
+    if (
+        native["status"] != "SYNTHETIC_LOCAL_INFERENCE_PASS"
+        or native["scope"] != "SYNTHETIC"
+        or native["reason"] is not None
+        or type(native["observations"]) is not int
+        or native["observations"] != n
+        or native["binding_sha256"] != weights["binding_sha256"]
+        or native["p_value_method"] != TAIL
+        or native["fdr_status"] != "NOT_APPLIED"
+        or native["cluster_qualification"] != "PENDING_FDR"
+    ):
+        raise ValueError("NATIVE_CONTRACT_MISMATCH")
+
+    for key in (
+        "permutations","seed","transformation"
+    ):
+        if (
+            type(native[key]) is not type(c[key])
+            or native[key] != c[key]
+        ):
+            raise ValueError("NATIVE_CONFIG_MISMATCH:"+key)
+
+    for key in (
+        "identity_admitted",
+        "numeric_admitted",
+        "production_admitted"
+    ):
+        if native[key] is not False:
+            raise ValueError("NATIVE_ADMISSION_OVERCLAIM")
+
+    rows = native["rows"]
+
+    if (
+        not isinstance(rows,list)
+        or len(rows) != n
+        or [r["region_id"] for r in rows] != ids
+    ):
+        raise ValueError("LOCAL_REGION_ORDER_MISMATCH")
+
+    y = np.asarray(s["dependent"],dtype=float)
+    y = y/np.max(np.abs(y))
+    z = y-y.mean()
+
+    lag = weights["weights"].sparse@z
+
+    expected_local = (
+        (n-1)*z*lag/float(z@z)
+    )
+
+    valid = 0
+    held = 0
+
+    denominator = c["permutations"]+1
+
+    for i,row in enumerate(rows):
+
+        if set(row) != {
+            "region_id","local_i","quadrant",
+            "raw_p","inference_status","reason",
+            "adjusted_p","qualified_cluster"
+        }:
+            raise ValueError("LOCAL_ROW_SCHEMA_MISMATCH")
+
+        if (
+            row["adjusted_p"] is not None
+            or row["qualified_cluster"] is not None
+        ):
+            raise ValueError("PREMATURE_FDR_ADMISSION")
+
+        statistic = row["local_i"]
+
+        if (
+            type(statistic) not in (int,float)
+            or not math.isfinite(statistic)
+            or not math.isclose(
+                statistic,float(expected_local[i]),
+                rel_tol=1e-9,abs_tol=1e-11
+            )
+        ):
+            raise ValueError(
+                "LOCAL_STATISTIC_MISMATCH:"+ids[i]
+            )
+
+        status = row["inference_status"]
+        p = row["raw_p"]
+
+        if status == "HOLD":
+
+            if p is not None:
+                raise ValueError("HELD_ROW_HAS_P_VALUE")
+
+            if (
+                not isinstance(row["reason"],str)
+                or not row["reason"].strip()
+            ):
+                raise ValueError("HELD_ROW_REASON_MISSING")
+
+            held += 1
+            continue
+
+        if status != "RAW_P_AVAILABLE":
+            raise ValueError("UNKNOWN_LOCAL_STATUS")
+
+        if (
+            type(p) not in (int,float)
+            or not math.isfinite(p)
+            or not 2/denominator <= p <= 1
+        ):
+            raise ValueError("INVALID_LOCAL_P_VALUE")
+
+        # Equal-tail p = min(1, 2*k/(P+1)).
+        # The capped value 1 is always permitted.
+        if p != 1.0 and not math.isclose(
+            p*denominator/2,
+            round(p*denominator/2),
+            rel_tol=0,abs_tol=1e-8
+        ):
+            raise ValueError("LOCAL_P_RESOLUTION_MISMATCH")
+
+        valid += 1
+
+    if (
+        valid < 1
+        or type(native["valid_local_tests"]) is not int
+        or type(native["held_local_tests"]) is not int
+        or native["valid_local_tests"] != valid
+        or native["held_local_tests"] != held
+        or valid+held != n
+    ):
+        raise ValueError("LOCAL_TEST_COUNT_MISMATCH")
+
+    return True
+
+def bind_local_result(
+    directory,matrix,region_ids,observations,
+    period,dependent_name,
+    permutations=999,seed=42,
+    scope="SYNTHETIC"
+):
+
+    result = {
+        **GUARDS,
+        "status":"HOLD",
+        "reason":None,
+        "payload":None,
+        "result_sha256":None,
+        "individual_binding_sha256":None,
+        "individual_result_binding":"HOLD"
+    }
+
+    try:
+
+        if scope != "SYNTHETIC":
+            raise ValueError("SCOPE_NOT_QUALIFIED")
+
+        evidence = qualification_context(directory)
+
+        matrix = np.array(matrix,copy=True)
+        ids = list(region_ids)
+
+        configuration = {
+            "transformation":"ROW_STANDARDIZED",
+            "permutations":permutations,
+            "seed":seed,
+            "p_value_method":TAIL
+        }
+
+        sample,weights = reconstruct_sample(
+            matrix,ids,observations,period,
+            dependent_name,configuration
+        )
+
+        native = execute_native(matrix,sample)
+
+        if native.get("status") != "SYNTHETIC_LOCAL_INFERENCE_PASS":
+            raise ValueError(
+                "NATIVE_HOLD:"+str(native.get("reason"))
+            )
+
+        validate_native(native,sample,weights)
+
+        payload = {
+            "schema":"PI_NATIVE_LOCAL_MORAN_RESULT_V1",
+            "scope":"SYNTHETIC",
+            "sample_binding":sample,
+            "adjacency":matrix.astype(int).tolist(),
+            "native_result":native,
+            "qualification_evidence":evidence
+        }
+
+        result.update({
+            "status":STATUS,
+            "payload":payload,
+            "result_sha256":canonical_hash(native),
+            "individual_binding_sha256":
+                canonical_hash(payload),
+            "individual_result_binding":
+                "SYNTHETIC_LOCAL_MORAN_EXECUTION_BOUND"
+        })
+
+    except Exception as exc:
+
+        result["reason"] = (
+            type(exc).__name__+":"+str(exc)
+        )
+
+    return result
+
+def verify_local_result_binding(
+    record,directory,replay=False
+):
+
+    try:
+
+        if record["status"] != STATUS:
+            return False
+
+        if any(
+            type(record.get(k)) is not type(v)
+            or record.get(k) != v
+            for k,v in GUARDS.items()
+        ):
+            return False
+
+        if record["individual_result_binding"] != (
+            "SYNTHETIC_LOCAL_MORAN_EXECUTION_BOUND"
+        ):
+            return False
+
+        p = record["payload"]
+
+        if (
+            p["schema"] != "PI_NATIVE_LOCAL_MORAN_RESULT_V1"
+            or p["scope"] != "SYNTHETIC"
+            or canonical_hash(p)
+                != record["individual_binding_sha256"]
+            or canonical_hash(p["native_result"])
+                != record["result_sha256"]
+            or p["qualification_evidence"]
+                != qualification_context(directory)
+        ):
+            return False
+
+        b = p["sample_binding"]
+        s = b["sample"]
+        c = b["configuration"]
+
+        if c["method"] != "LOCAL_MORAN":
+            return False
+
+        matrix = np.asarray(p["adjacency"])
+
+        rebuilt,weights = reconstruct_sample(
+            matrix,
+            s["region_ids"],
+            dict(zip(s["region_ids"],s["dependent"])),
+            s["period"],
+            s["dependent_name"],
+            c["configuration"]
+        )
+
+        if canonical_hash(rebuilt) != canonical_hash(b):
+            return False
+
+        validate_native(p["native_result"],b,weights)
+
+        if replay:
+
+            fresh = execute_native(matrix,rebuilt)
+
+            if canonical_hash(fresh) != record["result_sha256"]:
+                return False
+
+        return True
+
+    except Exception:
+        return False

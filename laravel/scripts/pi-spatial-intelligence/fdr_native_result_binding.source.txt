@@ -1,0 +1,494 @@
+﻿"""FDR and permutation resolution binding, synthetic only."""
+
+import copy
+import inspect
+import math
+from pathlib import Path
+
+import numpy as np
+
+from analytical_sample_binding import canonical_hash
+from spatial_fdr import qualify_clusters
+from permutation_resolution import plan_resolution
+
+from local_moran_native_result_binding import (
+    qualification_context as local_context,
+    verify_local_result_binding,
+    GUARDS as LOCAL_GUARDS,
+    digest,load,qualified,json_value
+)
+
+ENGINE = Path(__file__).parent
+
+STATUS = "SYNTHETIC_FDR_RESULT_BINDING_PASS"
+
+GUARDS = {
+    **LOCAL_GUARDS,
+    "fdr_status":"SYNTHETIC_FDR_BOUND",
+    "cluster_qualification":"SYNTHETIC_ONLY",
+    "cluster_admission":False,
+    "absence_claim_admitted":False,
+    "preferred_fdr_method":"NOT_SELECTED"
+}
+
+def qualification_context(directory):
+
+    directory = Path(directory)
+
+    context = local_context(directory)
+
+    path = directory/(
+        "Package_2H3D3C2B2B3B_Acceptance.json"
+    )
+
+    receipt = load(path)
+
+    if not qualified(
+        receipt,
+        "M10B6_2H3D3C2B2B3B_LOCAL_MORAN_RESULT_BINDING_PASS",
+        48
+    ):
+        raise ValueError("LOCAL_BINDING_NOT_QUALIFIED")
+
+    if (
+        receipt["deterministic_replay"] != "PASS"
+        or receipt["actual_inference"] != "HOLD"
+        or receipt["production_admission"] is not False
+        or receipt["fdr_status"] != "NOT_APPLIED"
+    ):
+        raise ValueError("LOCAL_RECEIPT_GUARD_MISMATCH")
+
+    for filename,sha in receipt["protected_hashes"].items():
+
+        item = Path(filename)
+
+        if not item.is_file() or digest(item) != sha:
+            raise ValueError(
+                "LOCAL_PROTECTED_HASH_MISMATCH:"+item.name
+            )
+
+    return {
+        "shared_context":context,
+        "local_binding_receipt_sha256":digest(path),
+        "fdr_engine_sha256":digest(
+            ENGINE/"spatial_fdr.py"
+        ),
+        "resolution_engine_sha256":digest(
+            ENGINE/"permutation_resolution.py"
+        ),
+        "binding_engine_sha256":digest(Path(__file__)),
+        "fdr_signature":str(
+            inspect.signature(qualify_clusters)
+        ),
+        "resolution_signature":str(
+            inspect.signature(plan_resolution)
+        ),
+        "generalization_evidence_scope":
+            "METHOD_LEVEL_CHARACTERIZATION_ONLY"
+    }
+
+def validate_configuration(method,alpha):
+
+    if method not in ("BH","BY"):
+        raise ValueError("INVALID_FDR_METHOD")
+
+    if (
+        type(alpha) not in (int,float)
+        or not math.isfinite(alpha)
+        or not 0 < alpha < 1
+    ):
+        raise ValueError("INVALID_ALPHA")
+
+def independent_adjustment(rows,method):
+
+    # Held hypotheses remain in the full family.
+    p = np.asarray([
+        r["raw_p"]
+        if r["inference_status"] == "RAW_P_AVAILABLE"
+        else 1.0
+        for r in rows
+    ],dtype=float)
+
+    n = len(p)
+
+    order = np.argsort(p,kind="stable")
+    ranks = np.arange(1,n+1,dtype=float)
+
+    factor = (
+        math.fsum(1/i for i in range(1,n+1))
+        if method == "BY" else 1.0
+    )
+
+    sorted_adjusted = (
+        p[order]*n*factor/ranks
+    )
+
+    sorted_adjusted = np.minimum.accumulate(
+        sorted_adjusted[::-1]
+    )[::-1]
+
+    adjusted = np.empty(n,dtype=float)
+
+    adjusted[order] = np.clip(
+        sorted_adjusted,0,1
+    )
+
+    return adjusted
+
+def resolution_reference(n,permutations,method,alpha):
+
+    factor = (
+        math.fsum(1/i for i in range(1,n+1))
+        if method == "BY" else 1.0
+    )
+
+    minimum_p = 2/(permutations+1)
+
+    ranks = [
+        rank for rank in range(1,n+1)
+        if minimum_p <= alpha*rank/(n*factor)
+    ]
+
+    return {
+        "family_size":n,
+        "permutations":permutations,
+        "method":method,
+        "alpha":alpha,
+        "minimum_raw_p":minimum_p,
+        "minimum_reachable_rank":
+            ranks[0] if ranks else None,
+        "rank_one_required_permutations":
+            math.ceil(2*n*factor/alpha)-1
+    }
+
+def execute_resolution(n,p,method,alpha):
+
+    # Resolve explicit parameter names from the
+    # existing native function signature.
+    aliases = {
+        "family_size":n,
+        "n":n,
+        "n_tests":n,
+        "permutations":p,
+        "requested_permutations":p,
+        "method":method,
+        "fdr_method":method,
+        "alpha":alpha,
+        "rank":1,
+        "target_rank":1,
+        "desired_rank":1
+    }
+
+    signature = inspect.signature(plan_resolution)
+
+    args = {}
+
+    for name,param in signature.parameters.items():
+
+        if name in aliases:
+
+            if param.kind == inspect.Parameter.POSITIONAL_ONLY:
+                raise ValueError(
+                    "POSITIONAL_RESOLUTION_CONTRACT:"+name
+                )
+
+            args[name] = aliases[name]
+
+        elif (
+            param.default is inspect.Parameter.empty
+            and param.kind not in (
+                inspect.Parameter.VAR_POSITIONAL,
+                inspect.Parameter.VAR_KEYWORD
+            )
+        ):
+            raise ValueError(
+                "UNKNOWN_RESOLUTION_PARAMETER:"+name
+            )
+
+    return json_value(plan_resolution(**args))
+
+def validate_resolution(native,reference):
+
+    if not isinstance(native,dict):
+        raise ValueError("INVALID_RESOLUTION_RESULT")
+
+    if not math.isclose(
+        float(native["minimum_raw_p"]),
+        reference["minimum_raw_p"],
+        rel_tol=1e-12,
+        abs_tol=1e-12
+    ):
+        raise ValueError("MINIMUM_RAW_P_MISMATCH")
+
+    rank = native["minimum_reachable_rank"]
+
+    if rank != reference["minimum_reachable_rank"]:
+        raise ValueError("REACHABLE_RANK_MISMATCH")
+
+    return True
+
+def validate_fdr(native,local,method,alpha):
+
+    source_rows = local["rows"]
+
+    n = len(source_rows)
+
+    if (
+        type(native["family_size"]) is not int
+        or native["family_size"] != n
+    ):
+        raise ValueError("FDR_FAMILY_SIZE_MISMATCH")
+
+    rows = native["rows"]
+
+    if (
+        len(rows) != n
+        or [r["region_id"] for r in rows]
+            != [r["region_id"] for r in source_rows]
+    ):
+        raise ValueError("FDR_REGION_ORDER_MISMATCH")
+
+    expected = independent_adjustment(
+        source_rows,method
+    )
+
+    discoveries = 0
+
+    for i,(source,row) in enumerate(
+        zip(source_rows,rows)
+    ):
+
+        for field in (
+            "region_id","local_i",
+            "quadrant","raw_p"
+        ):
+            if row[field] != source[field]:
+                raise ValueError(
+                    "FDR_SOURCE_ROW_MISMATCH:"+field
+                )
+
+        adjusted = row["adjusted_p"]
+        cluster = row["qualified_cluster"]
+
+        if source["inference_status"] == "HOLD":
+
+            if adjusted not in (None,1.0):
+                raise ValueError(
+                    "HELD_ADJUSTED_P_MISMATCH"
+                )
+
+            if cluster not in (
+                None,"HOLD","NOT_QUALIFIED"
+            ):
+                raise ValueError(
+                    "HELD_CLUSTER_OVERCLAIM"
+                )
+
+            continue
+
+        if (
+            type(adjusted) not in (int,float)
+            or not math.isfinite(adjusted)
+            or not math.isclose(
+                adjusted,float(expected[i]),
+                rel_tol=1e-10,
+                abs_tol=1e-12
+            )
+        ):
+            raise ValueError(
+                "ADJUSTED_P_MISMATCH:"+row["region_id"]
+            )
+
+        if adjusted <= alpha:
+
+            if cluster != source["quadrant"]:
+                raise ValueError(
+                    "SIGNIFICANT_CLUSTER_MISMATCH"
+                )
+
+            discoveries += 1
+
+        elif cluster not in (
+            None,
+            "NOT_SIGNIFICANT",
+            "NOT_QUALIFIED",
+            "NS"
+        ):
+            raise ValueError(
+                "NONSIGNIFICANT_CLUSTER_OVERCLAIM"
+            )
+
+    return discoveries
+
+def execute_fdr(local,method,alpha):
+
+    return json_value(
+        qualify_clusters(
+            copy.deepcopy(local),
+            method=method,
+            alpha=alpha
+        )
+    )
+
+def bind_fdr_result(
+    directory,local_record,
+    method="BY",alpha=0.05,
+    scope="SYNTHETIC"
+):
+
+    result = {
+        **GUARDS,
+        "status":"HOLD",
+        "reason":None,
+        "payload":None,
+        "result_sha256":None,
+        "individual_binding_sha256":None,
+        "individual_result_binding":"HOLD"
+    }
+
+    try:
+
+        if scope != "SYNTHETIC":
+            raise ValueError("SCOPE_NOT_QUALIFIED")
+
+        validate_configuration(method,alpha)
+
+        evidence = qualification_context(directory)
+
+        # Bind the accepted local execution receipt,
+        # not an arbitrary self-rehashed local result.
+        receipt = load(
+            Path(directory)/
+            "Package_2H3D3C2B2B3B_Acceptance.json"
+        )
+
+        if canonical_hash(local_record) != canonical_hash(
+            receipt["reference_binding"]
+        ):
+            raise ValueError(
+                "LOCAL_REFERENCE_RECEIPT_MISMATCH"
+            )
+
+        if not verify_local_result_binding(
+            local_record,directory,replay=False
+        ):
+            raise ValueError("LOCAL_BINDING_HOLD")
+
+        local = copy.deepcopy(
+            local_record["payload"]["native_result"]
+        )
+
+        n = len(local["rows"])
+
+        p = local_record["payload"][
+            "sample_binding"
+        ]["configuration"]["configuration"][
+            "permutations"
+        ]
+
+        native = execute_fdr(local,method,alpha)
+
+        discoveries = validate_fdr(
+            native,local,method,alpha
+        )
+
+        resolution = execute_resolution(
+            n,p,method,alpha
+        )
+
+        reference = resolution_reference(
+            n,p,method,alpha
+        )
+
+        validate_resolution(resolution,reference)
+
+        payload = {
+            "schema":"PI_NATIVE_FDR_RESULT_V1",
+            "scope":"SYNTHETIC",
+            "local_binding_sha256":
+                local_record["individual_binding_sha256"],
+            "local_result_sha256":
+                local_record["result_sha256"],
+            "configuration":{
+                "method":method,
+                "alpha":alpha,
+                "family_size":n,
+                "permutations":p,
+                "held_policy":"CONSERVATIVE_ONE"
+            },
+            "native_result":native,
+            "native_resolution":resolution,
+            "resolution_reference":reference,
+            "synthetic_discoveries":discoveries,
+            "qualification_evidence":evidence
+        }
+
+        result.update({
+            "status":STATUS,
+            "payload":payload,
+            "result_sha256":canonical_hash(native),
+            "individual_binding_sha256":
+                canonical_hash(payload),
+            "individual_result_binding":
+                "SYNTHETIC_FDR_EXECUTION_BOUND"
+        })
+
+    except Exception as exc:
+
+        result["reason"] = (
+            type(exc).__name__+":"+str(exc)
+        )
+
+    return result
+
+def verify_fdr_result_binding(
+    record,directory,local_record
+):
+
+    try:
+
+        if record["status"] != STATUS:
+            return False
+
+        if any(
+            type(record.get(k)) is not type(v)
+            or record.get(k) != v
+            for k,v in GUARDS.items()
+        ):
+            return False
+
+        if record["individual_result_binding"] != (
+            "SYNTHETIC_FDR_EXECUTION_BOUND"
+        ):
+            return False
+
+        p = record["payload"]
+
+        if (
+            p["schema"] != "PI_NATIVE_FDR_RESULT_V1"
+            or p["scope"] != "SYNTHETIC"
+            or canonical_hash(p)
+                != record["individual_binding_sha256"]
+            or canonical_hash(p["native_result"])
+                != record["result_sha256"]
+        ):
+            return False
+
+        c = p["configuration"]
+
+        # Replay deterministic FDR and resolution only.
+        # No additional Local Moran permutations.
+        fresh = bind_fdr_result(
+            directory,local_record,
+            method=c["method"],
+            alpha=c["alpha"]
+        )
+
+        return (
+            fresh["status"] == STATUS
+            and canonical_hash(fresh["payload"])
+                == canonical_hash(p)
+        )
+
+    except Exception:
+        return False

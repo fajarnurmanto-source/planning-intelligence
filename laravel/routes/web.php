@@ -172,3 +172,53 @@ Route::prefix('api')->group(function (): void {
             ->name('pi.regulatory.evidence');
     });
 });
+
+
+// PI M10A scoped document map (local evidence snapshot).
+\Illuminate\Support\Facades\Route::middleware(['web','auth','pi.tenant'])->group(function () {
+    \Illuminate\Support\Facades\Route::get('/pi/m10a/document-map', function () {
+        abort_unless(in_array(request()->ip(), ['127.0.0.1','::1'], true), 403);
+        $dir=storage_path('app/private/pi-m10a-yog-2026');
+        abort_unless(is_file($dir.'/acceptance.json'), 404);
+        $data=json_decode(file_get_contents($dir.'/acceptance.json'),true,512,JSON_THROW_ON_ERROR);
+        abort_unless(($data['tenant']??null)===config('pi.tenant_id'),403);
+        require_once app_path('Services/Pi/Development/M10VersionReview.php');
+        $data=m10validate($data);
+        $h=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
+        $body='<h1>Peta dokumen Kota Yogyakarta 2026</h1><p>Snapshot bukti lokal. Keselarasan indikator belum dinilai.</p><a href="/development-case-r85.html">Kembali ke kasus pembangunan</a>';
+        foreach($data['edges'] as $e){
+            $body.='<section data-edge><h2>'.$h($e['from'].' → '.$e['to']).'</h2><p>'.$h($e['status']).'</p><ul>';
+            foreach($e['legal_bases'] as $r) $body.='<li>'.$h($r['locator'].' — '.$r['status']).'</li>';
+            $body.='</ul>';
+            foreach($e['version_flags'] as $f) $body.='<p data-version-flag>'.$h($f['code']).' - <a data-source href="/pi/m10a/source/'.$h($e['to']).'#page='.(int)$f['page'].'">Halaman '.(int)$f['page'].'</a> - '.$h($f['text']).'</p>';
+
+            foreach($e['references'] as $r) $body.='<p><a data-source href="/pi/m10a/source/'.$h($e['to']).'#page='.(int)$r['page'].'">Halaman '.(int)$r['page'].'</a> — '.$h($r['text']).'</p>';
+            $body.='</section>';
+        }
+        return response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Peta dokumen</title><style>body{font:16px system-ui;max-width:960px;margin:32px auto;padding:16px}section{border-top:1px solid #aaa;padding:16px 0}a{color:#1459a0}</style>'.$body.'</html>')->header('Cache-Control','no-store');
+    });
+    \Illuminate\Support\Facades\Route::get('/pi/m10a/source/{type}', function (string $type) {
+        abort_unless(in_array(request()->ip(), ['127.0.0.1','::1'], true),403);
+        $dir=storage_path('app/private/pi-m10a-yog-2026');
+        $data=json_decode(file_get_contents($dir.'/acceptance.json'),true,512,JSON_THROW_ON_ERROR);
+        abort_unless(($data['tenant']??null)===config('pi.tenant_id'),403);
+        abort_unless(in_array($type,['RPJPD','RPJMD','RKPD','RENSTRA','RENJA'],true),404);
+        $p=$dir.'/'.$type.'.pdf';
+        abort_unless(is_file($p),404);
+        return response()->file($p,['Content-Type'=>'application/pdf','Cache-Control'=>'no-store']);
+    });
+});
+
+require __DIR__ . '/pi-m10-preview.php';
+
+require __DIR__ . '/pi-m10-analysis.php';
+
+require __DIR__ . '/pi-m10-extended.php';
+
+require __DIR__ . '/pi-m10-product.php';
+
+require __DIR__."/pi-legacy-native.php";
+
+require __DIR__ . '/pi-m10-operational.php';
+
+require __DIR__.'/pi-m11-analysis.php';

@@ -1,8 +1,11 @@
 {
-  "schema": "PI_STATE_CAPSULE_HANDOFF_V1",
-  "as_of": "2026-12-20",
-  "provenance": "Owner terminal confirms M09 representative closure on 2026-12-19. Historical bridge retained as history only.",
-  "registry_audit_head": "e62f92d5 (pre-M09 closure commit; changes not yet committed)",
+  "schema": "PI_STATE_CAPSULE_HANDOFF_V2",
+  "as_of": "2026-12-30",
+  "active_priority": "M12",
+  "decision": "M11_CLOSED_OWNER_APPROVED_LOCAL_SCOPE",
+  "production_admission": "DENIED",
+  "formal_registry_promotion": false,
+  "registry_head_current": null,
   "milestones": [
     {
       "id": "M01",
@@ -81,24 +84,39 @@
       "urgency": "CRITICAL",
       "status": "CLOSED",
       "scope": "KUA-PPAS/RKA/APBD/DPA/realisasi chain; fiscal rulepack; validated numeric and scenario gates",
-      "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY",
-      "receipt": "docs/acceptance/m09-fiscal-intelligence-20261219/observed-receipt.json"
+      "closure_scope": "HISTORICAL_CLOSURE_PRESERVED_R21_RUNTIME_CONFIRMED",
+      "closure_receipt": "R21 SUMMARY.json: m09=CLOSED; formal_roadmap=9/15 (not new closure or remote registry mutation)"
     },
     {
       "id": "M10",
       "name": "Performance and evaluation",
       "milestone": "F5",
       "urgency": "HIGH",
-      "status": "PARTIAL",
-      "scope": "Indicator equivalence, longitudinal target/actual, output/outcome, causal limits"
+      "status": "CLOSED",
+      "scope": "Indicator equivalence, longitudinal target/actual, output/outcome, causal limits",
+      "operational_status": "CLOSED_SCOPED",
+      "operational_receipt": "PI_M10_OPERATIONAL_20261228-063001-578-EVIDENCE.zip",
+      "formal_status": "CLOSED",
+      "closure_scope": "REPRESENTATIVE_LOCAL_OPERATIONAL_CAPABILITY_ONLY",
+      "closure_receipt": "docs/acceptance/m10-operational-closure-20261228/owner-decision.json"
     },
     {
       "id": "M11",
       "name": "Hybrid AI reasoning",
       "milestone": "F2-F6",
       "urgency": "HIGH",
-      "status": "PARTIAL",
-      "scope": "Grounding, context retrieval, provider fallback, prompt injection, cost, explanation and drift"
+      "status": "CLOSED",
+      "scope": "Grounding, context retrieval, provider fallback, prompt injection, cost, explanation and drift",
+      "formal_status": "CLOSED",
+      "closure_scope": "REPRESENTATIVE_LOCAL_OPERATIONAL_CAPABILITY_ONLY",
+      "closure_receipt": "docs/acceptance/m11-operational-closure-20261230/owner-decision.json",
+      "limitations": [
+        "Publisher provenance HOLD 12/12; six upstream receipt identifiers only",
+        "Generative synthesis limited to question; reference relevance incomplete",
+        "R13 browser interaction, cross-region/period, forecast and spatial narrative not tested",
+        "Provider fallback, injection, cost and drift not fully qualified by these receipts",
+        "Human review required; no production admission"
+      ]
     },
     {
       "id": "M12",
@@ -134,47 +152,87 @@
     }
   ],
   "closure_counts": {
-    "closed": 9,
-    "partial": 6,
+    "closed": 11,
+    "partial": 4,
     "blocked": 0,
     "total": 15,
-    "closed_group_ratio_percent": 60,
-    "scope": "Unweighted milestone closure ratio, not production readiness"
+    "closed_group_ratio_percent": 73.3333333333,
+    "scope": "Unweighted historical formal milestone closure count, not product implementation progress or production readiness."
   },
-  "active_priority": "GITHUB_SNAPSHOT_THEN_PDF_OPTIMIZATION",
   "runtime": {
     "root": "D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0",
     "laravel_subdir": "laravel",
-    "url": "http://127.0.0.1:8820",
-    "baseline": "M09 final integrated and representative closure owner PASS",
-    "previous_laravel_version": "13.44.1",
-    "hardware": "i5-1035G1, RAM 16GB, Radeon 620",
-    "fitz": "NATIVE_INDEX_ONLY in deploy Python; existing PI PyMuPDF runtime previously available; do not install automatically"
+    "last_known_url": "http://127.0.0.1:8820",
+    "current_runtime_verified": true,
+    "current_runtime_verified_scope": "R21_RECEIPT_LOCAL_ISOLATED_SCOPED_NOT_PRODUCTION_OR_INDEPENDENT_REMOTE_CHECK",
+    "last_verified_local_git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70"
   },
-  "last_acceptance": {
-    "status": "CLOSED",
-    "scope": "REPRESENTATIVE_CAPABILITY_ONLY",
-    "receipt": "docs/acceptance/m09-fiscal-intelligence-20261219/observed-receipt.json",
-    "acceptance": "Owner-reported M09_FINAL_INTEGRATED_PASS; actual APBD-DPA and decimal scenario; synthetic full fiscal chain; missing absorption HTTP guard.",
-    "limitations": [
-      "Actual KUA-PPAS, RKA and realisasi not qualified",
-      "Cost standard compliance and lawful allocation not certified",
-      "Cross-year fiscal acceptance not established",
-      "No exhaustive coverage or legal certification"
-    ],
-    "legal_applicability": "NOT_ASSESSED",
-    "numeric_admission": 0,
-    "production_admission": "DENIED",
-    "owner_log_sha256": "0ede06af663752b549c93d1b357c6ed87a16e7d8ea76bea8cb9349272b9e0ca3",
-    "terminal": "M09_REPRESENTATIVE_CLOSURE_PASS; CLOSED=9/15"
+  "repository": "fajarnurmanto-source/planning-intelligence",
+  "last_known_branch": "codex/pi-core-w1-document-intelligence",
+  "m09_status": "CLOSED_HISTORICAL_CLOSURE_PRESERVED",
+  "m10b_1": "MANDATED_ACCEPTANCE_UNCONFIRMED",
+  "m10b_2_to_5": "INTEGRATED_SCOPED_PASS_REPORTED_RECEIPTS_PENDING",
+  "m10b_6": {
+    "runtime_dependencies": "PASS_REPORTED",
+    "geometry_count": 519,
+    "single_identity_candidates": 511,
+    "identity_hold": 8,
+    "weights": {
+      "source_sha256": "041c26ec86a53c3c4e0c479a8d1511fa95783e709e341a5dfd7da6d45b1d010b",
+      "method": "Queen exact shared vertices",
+      "nodes": 519,
+      "edges": 1018,
+      "components": 51,
+      "islands": [
+        "22746128B1117135414899",
+        "22746128B2571336805106",
+        "22746128B78411617556279",
+        "22746128B38340908247842",
+        "22746128B99951880476592",
+        "22746128B17511076551422",
+        "22746128B86355072671334",
+        "22746128B32802105420608",
+        "22746128B28296608330436",
+        "22746128B1615833901652",
+        "22746128B63742079715926",
+        "22746128B81791072961966",
+        "22746128B45484540858108",
+        "22746128B96094928872069",
+        "22746128B22870517920414",
+        "22746128B16651418017337",
+        "22746128B78398648082643",
+        "22746128B97983454808676",
+        "22746128B36781349389855",
+        "22746128B79752231805890",
+        "22746128B62947944336237",
+        "22746128B88480653802061",
+        "22746128B6545713511337",
+        "22746128B78864950196660",
+        "22746128B6637644559706",
+        "22746128B67952855762127",
+        "22746128B98781354669228",
+        "22746128B61006797400672",
+        "22746128B67076907647447",
+        "22746128B24839603722983",
+        "22746128B32199422560180",
+        "22746128B42553963392557"
+      ],
+      "identity_admission": 0,
+      "topology_status": "EXPLORATORY_RAW_GEOMETRY"
+    },
+    "terminal": "WEIGHTS_SCOPED_PASS; IDENTITY_ADMISSION=0",
+    "exit_code": 0
   },
-  "baseline_recovery": "%LOCALAPPDATA%/PI_Protected_Recovery/M09_CLOSURE_rzysxl3x",
+  "m10c": "MANDATED",
   "next_actions": [
-    "Publish verified local snapshot to separate GitHub branch; preserve remote history.",
-    "PDF: read-only timing audit; adaptive native-first mapping target <10 minutes for 124 pages; selective heavy extraction; compare exact source values and pages, rollback on regression.",
-    "UI: approve six-screen task flow; implement alongside capabilities; automated acceptance, novice usability testing.",
-    "M10: map regional periods and versions; evaluate past targets and actuals; draft next annual and medium-term plans; check coherence and export.",
-    "M11 evidence-grounded advice; M12 integration; M13/M14 operational resilience and security; M15 full Yogyakarta then DIY acceptance."
+    "M12 architecture integration; preserve all historical HOLD obligations.",
+    "Retain R21 technical baseline. Do not rerun the same tests absent code, data, or environment change.",
+    "G01: review original M10A/U1â€“U5/M10B.1â€“6 receipts where historical raw evidence remains unresolved; distinguish report, contract and actual run.",
+    "G02: use task-specific official geometry, reviewed identity mapping and compatible regional observations, not mandatory nationwide data loading.",
+    "G03: bind verified actual forecast series where useful (existing 90 BPS observations and 24 forecasts already scoped-pass); qualify uncertainty and actual SAE only with direct estimates, sampling variances and matched covariates.",
+    "G04â€“G06: bind actual treatment/comparator evidence, authoritative applicable catalog and intervention/outcome evidence, comparable benefits/costs and approved budget. Do not infer from indicative pagu.",
+    "G07â€“G10: preserve passed local service, browser and regression; production security, tenant object isolation, data rights and generalization remain separately gated.",
+    "Do not promote M10, reset development, or change closure count unless documented acceptance requirements are actually met. Retain generic selected-region and period mandate."
   ],
   "constraints": [
     "No scheduler; on-demand UI",
@@ -184,153 +242,168 @@
     "Native archive reuse, no redundant JSON upload",
     "No partial deployment cycles; automate tests and rollback",
     "No claim of legal compliance from lexical matches or incomplete genealogy",
-    "Automated upload and testing; manual login only",
-    "One protected package with rollback; no blind staging or force push",
-    "No scheduler, paid API or new engine by default"
+    "Generic engine, source adapters and test fixtures separated; no hardcoded region/indicator/period/target",
+    "Authenticity user responsibility; preserve evidence and admission guards",
+    "Clipboard complete test output including errors; large reports to Downloads"
   ],
-  "source_files": [
-    {
-      "filename": "PI_M07_Annual_Policy_On_Demand_V2(1).zip",
-      "sha256": "4f527049065ebe36306e7f58b79de8f3fa6bffab613f3d7623abcfefcf1ca59e"
-    },
-    {
-      "filename": "PI_M07_Discovery_Hardening_V4.zip",
-      "sha256": "1408160e297d9c1d97408a59216a0f9bb0ca6fcda2bbf3674fba66a76d1fcd8c"
-    },
-    {
-      "filename": "PI_M07_Evidence_First_V5.zip",
-      "sha256": "d5469b04869a8317de7a56a2ab7bad2b05e921e7735569de936e424ea6333fc3"
-    },
-    {
-      "filename": "PI_M07_Guidance_Review_Integrated_V2.zip",
-      "sha256": "8bc3d655e603928f0f79739839de54e3af5aaca4dfcfc6dcbd53d388cb01970f"
-    },
-    {
-      "filename": "PI_M07_Guidance_Review_Staged_V1(1).zip",
-      "sha256": "4849369e3701c281b1b2844caad79676219421e3fa63db26701638070680c8e7"
-    },
-    {
-      "filename": "PI_M07_Guidance_Review_Staged_V1.zip",
-      "sha256": "4849369e3701c281b1b2844caad79676219421e3fa63db26701638070680c8e7"
-    },
-    {
-      "filename": "PI_M07_Implementation_Source_20261217_211828.zip",
-      "sha256": "b1464521cc0d89ebfc808fd4d5cc2d689e8a0c456143292ecf8c9ff0aa4e43ff"
-    },
-    {
-      "filename": "PI_M07_Integrated_Checkpoint_2.zip",
-      "sha256": "ba16f54a5a905832145a6b8686569976a07edb658b4332f5cd2f3dc877db45ac"
-    },
-    {
-      "filename": "PI_M07_Integrated_Development_Checkpoint.zip",
-      "sha256": "62f8564a0cc5e3365f0a8e76a340e750b9d5c462acf5da879bdc8db8ae7536e6"
-    },
-    {
-      "filename": "PI_M07_Protected_Integrated_RouteRepair.zip",
-      "sha256": "d4157865631d410f67c1c3bb9b50733e2e266f002da365b7a5916982535d0bdf"
-    },
-    {
-      "filename": "PI_M07_Regulatory_Workspace_UX_V3.zip",
-      "sha256": "cfa60bac246e46262e192c329bfe12b8c191ee9ac811c2a80e91cfecca797ff1"
-    },
-    {
-      "filename": "PI_M07_Temporal_Alternative_V6.zip",
-      "sha256": "5b2fd4c86051e16b4389e6be204fb190a0c1182776bb901b3f4a7db6f5e090d8"
-    },
-    {
-      "filename": "PI_M07_Transient_Acquisition_V7.zip",
-      "sha256": "53544085f346f9115cb98a1ecf778165b1239f96db38eed42f9225c7c6ce99b0"
-    },
-    {
-      "filename": "PI_M07_UI_Integration_20261217_212321.zip",
-      "sha256": "626729b651c35cd85db8b33d393e1208b09b7c954d0edf2740549762aa63a133"
-    },
-    {
-      "filename": "PI_M07_Witness_Development.zip",
-      "sha256": "ecadee9ecf1737c26f614d7c9239116b22a5af6cd3f9ab8431a6316d806f6a99"
-    },
-    {
-      "filename": "Pasted text(20261217-164445).txt",
-      "sha256": "94f355c5965d9f99224e0bd5b7ed13e087d497ee5bbb140ddfae4d6d54401926",
-      "role": "owner runtime log; final acceptance lines 728–765"
-    },
-    {
-      "filename": "PI_M07_Protected_Final_Closure.zip",
-      "sha256": "1d14ba03372a2474fcac435244f9769ffdc58c0a335a6c9cdd8ffbaecc3bd8f6",
-      "role": "protected deployment that promoted M07 after actual owner-runtime acceptance"
-    },
-    {
-      "filename": "Pasted text(20261217-225558).txt",
-      "role": "owner runtime closure log containing the promoted registry terminal"
-    },
-    {
-      "filename": "PI_MASTER_ROADMAP_M09_PRIORITY.md",
-      "sha256": "bce0fc3b3afe5918c080c1dac7b462467d7fed9014178edf618afe45f4dc3302"
-    },
-    {
-      "filename": "PI_CAPSULE_STATE_M09_PRIORITY.json",
-      "sha256": "760dbef6c18d7ac1395cbe69aa249504dd1f912fd08b4eb52c2cf007c3b317cf"
-    },
-    {
-      "filename": "Pasted text(20261219-033046).txt",
-      "sha256": "aa330074572409d051c395fa8738b439aa0d80f9af31da2c328f6b714ca65a50"
-    },
-    {
-      "filename": "PI_M09_EBR_Regulatory_Bridge_Recovery(1).zip",
-      "sha256": "00d9a8afc6f1414cf520715b7ad7928fb64d76d6748059b3a60741b4564e4793"
-    },
-    {
-      "filename": "PI_M09_EBR_Representative_Acceptance.zip",
-      "sha256": "b74f56f79c348d33aa0e303813b01eed9c1d98fccf47f0ba8d59576228a5cf59"
-    }
-  ],
-  "historical_m07_acceptance": {
-    "package": "PI_M07_Protected_Final_Closure.zip",
-    "package_sha256": "1d14ba03372a2474fcac435244f9769ffdc58c0a335a6c9cdd8ffbaecc3bd8f6",
-    "recovery": "%LOCALAPPDATA%\\PI_Protected_Recovery\\M07_CLOSURE_bc31dc6b176941d1a3720d3ffcd81f5e",
-    "checks_pass": [
-      "component assertions including 14 archive, 6 draft, 9 freshness, 5 native stream, 126 pinned citation, 23 V7 and 6 witness assertions",
-      "9 route guard scenarios",
-      "PREFLIGHT_PASS",
-      "route registration with POST/auth/pi.tenant/throttle",
-      "GENEALOGY_DIRECT_WITNESSES=34/34",
-      "M07_REPRESENTATIVE_CLOSURE_PROBE=PASS",
-      "SERVED_JS_PIN",
-      "UNAUTHENTICATED_REQUEST_REJECTED",
-      "AUTHENTICATED_BROWSER",
-      "NATIVE_ARCHIVE_INVENTORY",
-      "TYPED_ARCHIVE_SELECTION",
-      "ARCHIVE_UI_BOUND_WITH_GENEALOGY",
-      "SUBSTANTIVE_REVALIDATION_AND_STAGE_GUARD",
-      "REPRESENTATIVE_CLOSURE_UI",
-      "CURRENT_LOCAL_DATE_FRESHNESS",
-      "ACTUAL_ARCHIVE_WRONG_YEAR_HOLD",
-      "UNKNOWN_TARGET_FAIL_CLOSED",
-      "UNKNOWN_ARCHIVE_FAIL_CLOSED"
-    ],
-    "blocker": null,
-    "technical_acceptance": "PASS_REAL_RUNTIME_M07_REPRESENTATIVE_CLOSURE",
-    "formal_closure": "CLOSED",
-    "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY",
-    "numeric_admission": 0,
-    "production_admission": "DENIED",
-    "rollback": "SOURCE_AND_REGISTRY_ROLLBACK=PASS",
-    "legal_applicability": "NOT_ASSESSED",
-    "legal_harmonization": "NOT_ASSESSED",
-    "acceptance_terminal": "M07_FORMAL_CLOSURE_PROMOTED_REPRESENTATIVE_CAPABILITY"
-  },
-  "historical_m07_recovery": "%LOCALAPPDATA%\\PI_Protected_Recovery\\M07_CLOSURE_bc31dc6b176941d1a3720d3ffcd81f5e",
   "master_roadmap": "PI_MASTER_ROADMAP.md",
-  "handoff_rule": "Current state supersedes historical operational priorities; registry remains authoritative.",
-  "historical_m09_bridge": {
+  "master_roadmap_sha256": "7d242566d9f63af9af36ffae97d00e864c0d77e6a16602e931b8e943c0e1657f",
+  "handoff_rule": "Effective top-level fields and post-R21 reconciliation govern current state; all old overlays retained, modified legacy fields archived. No formal registry mutation or new admission.",
+  "historical_baseline_20261219": {
+    "schema": "PI_STATE_CAPSULE_HANDOFF_V1",
     "as_of": "2026-12-19",
-    "formal_m09_status": "BLOCKED",
-    "accepted_runtime_package": "PI_M09_EBR_Regulatory_Bridge_Recovery(1).zip",
-    "accepted_package_sha256": "00d9a8afc6f1414cf520715b7ad7928fb64d76d6748059b3a60741b4564e4793",
-    "owner_log": "Pasted text(20261219-033046).txt",
-    "owner_log_sha256": "aa330074572409d051c395fa8738b439aa0d80f9af31da2c328f6b714ca65a50",
-    "recovery": "%LOCALAPPDATA%\\PI_Protected_Recovery\\M09_EBR_BRIDGE_bknhz5zv",
-    "owner_receipt": {
+    "provenance": "Handoff reconciliation: full M09-priority baseline capsule and registry, actual bridge owner log, and prepared Phase A ZIP. Not a repository mutation or independent legal/production certification.",
+    "registry_audit_head": "1bdc901ecabdf09ec66a59a1d319e3a2db5611d2",
+    "milestones": [
+      {
+        "id": "M01",
+        "name": "Document discovery & acquisition",
+        "milestone": "F1",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "PDDI registry; official index adapters; autonomous crawl; secure download; version and historical backfill; fallback; monitoring"
+      },
+      {
+        "id": "M02",
+        "name": "Universal document reading",
+        "milestone": "F1",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "Native/scanned/hybrid PDF; OCR; XLSX/DOCX; CSV/TSV; HTML; JSON/XML; images; encoding and rotation"
+      },
+      {
+        "id": "M03",
+        "name": "Structural reconstruction",
+        "milestone": "F1",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "25 table scenarios T01-T25; merged cells; row/page continuation; headers; split values/codes; geometry; arithmetic",
+        "closure_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+        "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
+      },
+      {
+        "id": "M04",
+        "name": "Semantic intelligence",
+        "milestone": "F1/F3/F4",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "Value role, year, unit, missingness, narrative scope, references and legal annexes",
+        "closure_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+        "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
+      },
+      {
+        "id": "M05",
+        "name": "Evidence integrity and accuracy",
+        "milestone": "F1/F7",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "No silent loss; duplicate/conflict guards; exact baseline tuples; independent gold; calibrated abstention"
+      },
+      {
+        "id": "M06",
+        "name": "Hierarchy and taxonomy",
+        "milestone": "F3",
+        "urgency": "HIGH",
+        "status": "CLOSED",
+        "scope": "Versioned jurisdiction/OPD/program/activity/subactivity/account/indicator hierarchy and crosswalk"
+      },
+      {
+        "id": "M07",
+        "name": "Regulatory intelligence",
+        "milestone": "F2",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "Normative root, authority/delegation, amendment/transitional chains, historical applicability and harmonization",
+        "closure_receipt": "docs/acceptance/m07-regulatory-intelligence-20261218/observed-receipt.json",
+        "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
+      },
+      {
+        "id": "M08",
+        "name": "Cross-document intelligence",
+        "milestone": "F3/F4/F6",
+        "urgency": "HIGH",
+        "status": "CLOSED",
+        "scope": "N-document N-year identity, version and relation evidence"
+      },
+      {
+        "id": "M09",
+        "name": "Fiscal intelligence",
+        "milestone": "F4",
+        "urgency": "CRITICAL",
+        "status": "BLOCKED",
+        "scope": "KUA-PPAS/RKA/APBD/DPA/realisasi chain; fiscal rulepack; validated numeric and scenario gates"
+      },
+      {
+        "id": "M10",
+        "name": "Performance and evaluation",
+        "milestone": "F5",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Indicator equivalence, longitudinal target/actual, output/outcome, causal limits"
+      },
+      {
+        "id": "M11",
+        "name": "Hybrid AI reasoning",
+        "milestone": "F2-F6",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Grounding, context retrieval, provider fallback, prompt injection, cost, explanation and drift"
+      },
+      {
+        "id": "M12",
+        "name": "Architecture and integration",
+        "milestone": "F0/F6",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Branch reconciliation, Laravel parity, persistence, queue, specialist integration and source/runtime identity"
+      },
+      {
+        "id": "M13",
+        "name": "Operations and resilience",
+        "milestone": "F7",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Cross-platform dependencies, isolated bridge, receipt transport, scale, retry, backup/restore and observability"
+      },
+      {
+        "id": "M14",
+        "name": "Security, rights and governance",
+        "milestone": "F0/F7",
+        "urgency": "CRITICAL",
+        "status": "PARTIAL",
+        "scope": "SSRF, untrusted files, isolation, secrets, tenant/RBAC, data rights, privacy and audit"
+      },
+      {
+        "id": "M15",
+        "name": "Quality, UX and productization",
+        "milestone": "F7-F9",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Independent benchmark, browser/reviewer/export, portability, licensing, deployment and market evidence"
+      }
+    ],
+    "closure_counts": {
+      "closed": 8,
+      "partial": 6,
+      "blocked": 1,
+      "total": 15,
+      "closed_group_ratio_percent": 53.333333333333336,
+      "scope": "Unweighted M01â€“M15 closure count only, not product implementation progress or production readiness; no approved aggregate weights and no new aggregate score."
+    },
+    "active_priority": "M09",
+    "runtime": {
+      "root": "D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0",
+      "laravel_subdir": "laravel",
+      "url": "http://127.0.0.1:8820",
+      "baseline": "M09 Regulatory Bridge Recovery applied; 23/23 actual owner checks PASS; M07 formal closure preserved",
+      "previous_laravel_version": "13.44.1",
+      "hardware": "i5-1035G1, RAM 16GB, Radeon 620",
+      "fitz": "NATIVE_INDEX_ONLY in deploy Python; existing PI PyMuPDF runtime previously available; do not install automatically"
+    },
+    "last_acceptance": {
+      "package": "PI_M09_EBR_Regulatory_Bridge_Recovery(1).zip",
+      "package_sha256": "00d9a8afc6f1414cf520715b7ad7928fb64d76d6748059b3a60741b4564e4793",
+      "recovery": "C:\\Users\\fajar\\AppData\\Local\\PI_Protected_Recovery\\M09_EBR_BRIDGE_bknhz5zv",
       "schema": "PI_M09_EBR_REGULATORY_BRIDGE_OWNER_V1",
       "checks": {
         "SERVED_JS_PIN": "PASS",
@@ -464,52 +537,7 @@
       },
       "substantive_acceptance": "CONDITIONAL_ANALYTICAL_TWO_SUBACTIVITIES_SAME_YEAR_ORG_ONLY"
     },
-    "regulatory_graph": {
-      "state": "M07_GRAPH_CANDIDATES_OBSERVED",
-      "root": "PP-12-2019",
-      "root_found": true,
-      "registry_root_found": false,
-      "relations": [
-        {
-          "from": "PERMENDAGRI-14-2025",
-          "to": "PP-12-2019",
-          "type": "CITES_AS_BASIS",
-          "status": "DIRECT_EVIDENCE_CANDIDATE_REVIEW_REQUIRED",
-          "semantic_scope": "REFERENCE_ONLY",
-          "source_sha256": "113adaeb8436987cef99333e8bbda48e66f289f9db61137f1c05b855e4f8b205",
-          "source_url": "https://peraturan.bpk.go.id/Download/393217/Permendagri%20No.%2014%20Tahun%202025.pdf",
-          "source_locator": "PDF physical page 1",
-          "excerpt_sha256": "EF92595EE506105E37C2AFBEB2F9A5904F19A94C91A8E68E800DED9D5C8D5E0E",
-          "observed_on": "2026-12-17",
-          "effective_on": "2025-09-30",
-          "legal_effect": "NOT_ASSESSED"
-        }
-      ],
-      "verified_reference_count": 1,
-      "case_date": "2026-01-01",
-      "knowledge_date": "2026-12-19",
-      "reason": null,
-      "legal_applicability": "NOT_ASSESSED",
-      "history_complete": false
-    },
-    "candidate_amounts_rupiah": [
-      87063000,
-      1925000
-    ],
-    "candidate_scope": "Two subactivities, same organization and fiscal year 2026; conditional only, not admitted numeric outputs.",
-    "history": [
-      "Native archive selection and source pin recovery; actual pair subsequently confirmed.",
-      "G4/G5 actual PASS; G6/G7 remain HOLD.",
-      "Autonomous analytical candidate accepted on actual runtime.",
-      "Ledger generalization initially rolled back on M07_GRAPH_CONTEXT_HOLD; bridge recovery subsequently accepted."
-    ],
-    "next_package": {
-      "filename": "PI_M09_EBR_Representative_Acceptance.zip",
-      "sha256": "b74f56f79c348d33aa0e303813b01eed9c1d98fccf47f0ba8d59576228a5cf59",
-      "status": "PACKAGE_PREPARED_OWNER_RUNTIME_PENDING",
-      "readme": "# PI M09 EBR Representative Acceptance — phase A\nBaseline: accepted Regulatory Bridge Recovery.\nAdds a read-only representative discovery mode to the existing authenticated fiscal review route. Select 1–3 native DPA archives; server checks tenant inventory, receipt, original SHA and page count. Engine scans bounded PDF text, discovers year/org/subactivity targets, and refuses ambiguous year/org, draft, wrong stage and empty text. UI allows selecting a discovered target for existing ledger review. No automatic exhaustive archive crawl or new authority evidence.\nDeployment: python deploy.py --root \"D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0\" --apply\nExisting protected deployment and rollback retained. Runtime acceptance repeats 23 baseline checks and adds actual discovery of two known targets from the accepted DPA and UI discoverability. Cross-org/year real evidence still pending. No numeric admission, legal applicability, production admission or formal closure promotion.\nManual: load archives, select up to 3 DPA, click Temukan target dari isi DPA terpilih, choose a target, set analysis date and run. Repeat with different OPD/year if available.\n",
-      "reported_build_tests": "24/24 synthetic scripts; 7/7 representative assertions; PHP syntax PASS (prior assistant report, not independently rerun in this update)."
-    },
+    "baseline_recovery": "C:\\Users\\fajar\\AppData\\Local\\PI_Protected_Recovery\\M09_EBR_BRIDGE_bknhz5zv",
     "next_actions": [
       "Run Representative Acceptance Phase A protected deployment and return complete owner terminal; do not rerun accepted bridge separately.",
       "Confirm native discovery from actual DPA, authenticated UI selection and all 23 baseline checks; retain rollback if any regression.",
@@ -517,27 +545,2492 @@
       "Resolve G6 with scoped authoritative approval authenticity and normative applicability evidence; reference-only is not legal effect.",
       "Resolve G7 with bounded authoritative version history, amendments and effective dates; no exhaustive claim without evidence.",
       "Qualify remaining M09 KUA-PPAS/RKA/APBD/DPA/realisasi, cost-unit and scenario gates; no aggregate-to-detail substitution.",
-      "Promote M09 only after independent substantive and owner-runtime acceptance and authorized registry update; then resume M10, M11–M15."
+      "Promote M09 only after independent substantive and owner-runtime acceptance and authorized registry update; then resume M10, M11â€“M15."
+    ],
+    "constraints": [
+      "No scheduler; on-demand UI",
+      "No paid API or billing",
+      "No DB migrations/reset, archive mutation, credential or APP_KEY changes without authorization",
+      "No git reset/clean/pull/add-all; laravel previously untracked in parent",
+      "Native archive reuse, no redundant JSON upload",
+      "No partial deployment cycles; automate tests and rollback",
+      "No claim of legal compliance from lexical matches or incomplete genealogy"
+    ],
+    "source_files": [
+      {
+        "filename": "PI_M07_Annual_Policy_On_Demand_V2(1).zip",
+        "sha256": "4f527049065ebe36306e7f58b79de8f3fa6bffab613f3d7623abcfefcf1ca59e"
+      },
+      {
+        "filename": "PI_M07_Discovery_Hardening_V4.zip",
+        "sha256": "1408160e297d9c1d97408a59216a0f9bb0ca6fcda2bbf3674fba66a76d1fcd8c"
+      },
+      {
+        "filename": "PI_M07_Evidence_First_V5.zip",
+        "sha256": "d5469b04869a8317de7a56a2ab7bad2b05e921e7735569de936e424ea6333fc3"
+      },
+      {
+        "filename": "PI_M07_Guidance_Review_Integrated_V2.zip",
+        "sha256": "8bc3d655e603928f0f79739839de54e3af5aaca4dfcfc6dcbd53d388cb01970f"
+      },
+      {
+        "filename": "PI_M07_Guidance_Review_Staged_V1(1).zip",
+        "sha256": "4849369e3701c281b1b2844caad79676219421e3fa63db26701638070680c8e7"
+      },
+      {
+        "filename": "PI_M07_Guidance_Review_Staged_V1.zip",
+        "sha256": "4849369e3701c281b1b2844caad79676219421e3fa63db26701638070680c8e7"
+      },
+      {
+        "filename": "PI_M07_Implementation_Source_20261217_211828.zip",
+        "sha256": "b1464521cc0d89ebfc808fd4d5cc2d689e8a0c456143292ecf8c9ff0aa4e43ff"
+      },
+      {
+        "filename": "PI_M07_Integrated_Checkpoint_2.zip",
+        "sha256": "ba16f54a5a905832145a6b8686569976a07edb658b4332f5cd2f3dc877db45ac"
+      },
+      {
+        "filename": "PI_M07_Integrated_Development_Checkpoint.zip",
+        "sha256": "62f8564a0cc5e3365f0a8e76a340e750b9d5c462acf5da879bdc8db8ae7536e6"
+      },
+      {
+        "filename": "PI_M07_Protected_Integrated_RouteRepair.zip",
+        "sha256": "d4157865631d410f67c1c3bb9b50733e2e266f002da365b7a5916982535d0bdf"
+      },
+      {
+        "filename": "PI_M07_Regulatory_Workspace_UX_V3.zip",
+        "sha256": "cfa60bac246e46262e192c329bfe12b8c191ee9ac811c2a80e91cfecca797ff1"
+      },
+      {
+        "filename": "PI_M07_Temporal_Alternative_V6.zip",
+        "sha256": "5b2fd4c86051e16b4389e6be204fb190a0c1182776bb901b3f4a7db6f5e090d8"
+      },
+      {
+        "filename": "PI_M07_Transient_Acquisition_V7.zip",
+        "sha256": "53544085f346f9115cb98a1ecf778165b1239f96db38eed42f9225c7c6ce99b0"
+      },
+      {
+        "filename": "PI_M07_UI_Integration_20261217_212321.zip",
+        "sha256": "626729b651c35cd85db8b33d393e1208b09b7c954d0edf2740549762aa63a133"
+      },
+      {
+        "filename": "PI_M07_Witness_Development.zip",
+        "sha256": "ecadee9ecf1737c26f614d7c9239116b22a5af6cd3f9ab8431a6316d806f6a99"
+      },
+      {
+        "filename": "Pasted text(20261217-164445).txt",
+        "sha256": "94f355c5965d9f99224e0bd5b7ed13e087d497ee5bbb140ddfae4d6d54401926",
+        "role": "owner runtime log; final acceptance lines 728â€“765"
+      },
+      {
+        "filename": "PI_M07_Protected_Final_Closure.zip",
+        "sha256": "1d14ba03372a2474fcac435244f9769ffdc58c0a335a6c9cdd8ffbaecc3bd8f6",
+        "role": "protected deployment that promoted M07 after actual owner-runtime acceptance"
+      },
+      {
+        "filename": "Pasted text(20261217-225558).txt",
+        "role": "owner runtime closure log containing the promoted registry terminal"
+      },
+      {
+        "filename": "PI_MASTER_ROADMAP_M09_PRIORITY.md",
+        "sha256": "bce0fc3b3afe5918c080c1dac7b462467d7fed9014178edf618afe45f4dc3302"
+      },
+      {
+        "filename": "PI_CAPSULE_STATE_M09_PRIORITY.json",
+        "sha256": "760dbef6c18d7ac1395cbe69aa249504dd1f912fd08b4eb52c2cf007c3b317cf"
+      },
+      {
+        "filename": "Pasted text(20261219-033046).txt",
+        "sha256": "aa330074572409d051c395fa8738b439aa0d80f9af31da2c328f6b714ca65a50"
+      },
+      {
+        "filename": "PI_M09_EBR_Regulatory_Bridge_Recovery(1).zip",
+        "sha256": "00d9a8afc6f1414cf520715b7ad7928fb64d76d6748059b3a60741b4564e4793"
+      },
+      {
+        "filename": "PI_M09_EBR_Representative_Acceptance.zip",
+        "sha256": "b74f56f79c348d33aa0e303813b01eed9c1d98fccf47f0ba8d59576228a5cf59"
+      }
+    ],
+    "historical_m07_acceptance": {
+      "package": "PI_M07_Protected_Final_Closure.zip",
+      "package_sha256": "1d14ba03372a2474fcac435244f9769ffdc58c0a335a6c9cdd8ffbaecc3bd8f6",
+      "recovery": "C:\\Users\\fajar\\AppData\\Local\\PI_Protected_Recovery\\M07_CLOSURE_bc31dc6b176941d1a3720d3ffcd81f5e",
+      "checks_pass": [
+        "component assertions including 14 archive, 6 draft, 9 freshness, 5 native stream, 126 pinned citation, 23 V7 and 6 witness assertions",
+        "9 route guard scenarios",
+        "PREFLIGHT_PASS",
+        "route registration with POST/auth/pi.tenant/throttle",
+        "GENEALOGY_DIRECT_WITNESSES=34/34",
+        "M07_REPRESENTATIVE_CLOSURE_PROBE=PASS",
+        "SERVED_JS_PIN",
+        "UNAUTHENTICATED_REQUEST_REJECTED",
+        "AUTHENTICATED_BROWSER",
+        "NATIVE_ARCHIVE_INVENTORY",
+        "TYPED_ARCHIVE_SELECTION",
+        "ARCHIVE_UI_BOUND_WITH_GENEALOGY",
+        "SUBSTANTIVE_REVALIDATION_AND_STAGE_GUARD",
+        "REPRESENTATIVE_CLOSURE_UI",
+        "CURRENT_LOCAL_DATE_FRESHNESS",
+        "ACTUAL_ARCHIVE_WRONG_YEAR_HOLD",
+        "UNKNOWN_TARGET_FAIL_CLOSED",
+        "UNKNOWN_ARCHIVE_FAIL_CLOSED"
+      ],
+      "blocker": null,
+      "technical_acceptance": "PASS_REAL_RUNTIME_M07_REPRESENTATIVE_CLOSURE",
+      "formal_closure": "CLOSED",
+      "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY",
+      "numeric_admission": 0,
+      "production_admission": "DENIED",
+      "rollback": "SOURCE_AND_REGISTRY_ROLLBACK=PASS",
+      "legal_applicability": "NOT_ASSESSED",
+      "legal_harmonization": "NOT_ASSESSED",
+      "acceptance_terminal": "M07_FORMAL_CLOSURE_PROMOTED_REPRESENTATIVE_CAPABILITY"
+    },
+    "historical_m07_recovery": "C:\\Users\\fajar\\AppData\\Local\\PI_Protected_Recovery\\M07_CLOSURE_bc31dc6b176941d1a3720d3ffcd81f5e",
+    "m09_current": {
+      "as_of": "2026-12-19",
+      "formal_m09_status": "BLOCKED",
+      "accepted_runtime_package": "PI_M09_EBR_Regulatory_Bridge_Recovery(1).zip",
+      "accepted_package_sha256": "00d9a8afc6f1414cf520715b7ad7928fb64d76d6748059b3a60741b4564e4793",
+      "owner_log": "Pasted text(20261219-033046).txt",
+      "owner_log_sha256": "aa330074572409d051c395fa8738b439aa0d80f9af31da2c328f6b714ca65a50",
+      "recovery": "C:\\Users\\fajar\\AppData\\Local\\PI_Protected_Recovery\\M09_EBR_BRIDGE_bknhz5zv",
+      "owner_receipt": {
+        "schema": "PI_M09_EBR_REGULATORY_BRIDGE_OWNER_V1",
+        "checks": {
+          "SERVED_JS_PIN": "PASS",
+          "UNAUTHENTICATED_REQUEST_REJECTED": "PASS",
+          "AUTHENTICATED_BROWSER": "PASS",
+          "M09_DISCOVERABLE_NAV": "PASS",
+          "NATIVE_ARCHIVE_INVENTORY": "PASS",
+          "SOURCE_PIN_MODE_SELECTED": "PASS",
+          "EBR_SUBMIT_STARTED": "PASS",
+          "EBR_HTTP_CONTRACT": "PASS",
+          "EBR_NATIVE_UI": "PASS",
+          "NATIVE_SOURCE_PIN_DISCOVERY": "PASS",
+          "REAL_OBSERVED_PAIR_UI": "PASS",
+          "ACTUAL_G4_G5_REGRESSION": "PASS",
+          "ACTUAL_REVIEW_BINDING": "PASS",
+          "ACTUAL_AUTONOMOUS_CANDIDATE": "PASS",
+          "OFFICIAL_AUTHORITY_HISTORY_FAIL_CLOSED": "PASS",
+          "ACTUAL_CONDITIONAL_AMOUNT_AND_GUARDS": "PASS",
+          "ACTUAL_PINNED_AUTHORITY_CONTEXT": "PASS",
+          "ACTUAL_TRACKED_HISTORY_LIMIT": "PASS",
+          "ACTUAL_GENERALIZED_HTTP_UI": "PASS",
+          "ACTUAL_DYNAMIC_LEDGER_FAMILY": "PASS",
+          "ACTUAL_M07_GRAPH_CONTEXT": "PASS",
+          "ACTUAL_SECOND_SUBACTIVITY_CONDITIONAL": "PASS",
+          "UNKNOWN_ARCHIVE_FAIL_CLOSED": "PASS"
+        },
+        "technical_acceptance": "PASS_REAL_OWNER_RUNTIME",
+        "formal_closure": "NOT_PROMOTED",
+        "legal_applicability": "NOT_ASSESSED",
+        "numeric_admission": 0,
+        "production_admission": "DENIED",
+        "submit": {
+          "valid": true,
+          "started": true
+        },
+        "ebr": {
+          "state": "ANALYTICAL_CANDIDATE_CONDITIONAL",
+          "guard": "PASS",
+          "pair": true,
+          "head": true,
+          "runState": "COMPLETE",
+          "requestPhase": "COMPLETE",
+          "failurePhase": null,
+          "httpStatus": "200",
+          "apiPhase": "",
+          "apiDiagnostic": "",
+          "apiState": "",
+          "apiSchema": "PI_M09_FISCAL_REVIEW_V1",
+          "apiEbr": "ANALYTICAL_CANDIDATE_CONDITIONAL",
+          "validationFields": "",
+          "archiveCount": "0",
+          "asOf": "2026-01-01",
+          "nativePinState": "PINNED_SOURCE_RECEIPT_MATCH",
+          "nativePinMatches": "1",
+          "nativePinSelected": "1"
+        },
+        "authority_review": {
+          "gates": {
+            "G4_temporal": "PASS",
+            "G5_account": "PASS",
+            "G6_authority": "HOLD",
+            "G7_history": "HOLD"
+          },
+          "remaining": "Hambatan: APPROVAL_SIGNATURE_AUTHENTICITY_UNVERIFIED; NORMATIVE_APPLICABILITY_NOT_ASSESSED; HISTORY_NOT_EXHAUSTIVE",
+          "binding": {
+            "schema": "PI_EBR_AUTHORITY_V1",
+            "tenant": "ID-DIY-YOG",
+            "target": {
+              "year": 2026,
+              "org": "2.16.2.20.2.21.01.0000",
+              "code": "2.16.02.2.01.0014"
+            },
+            "as_of": "2026-01-01",
+            "apbd_history": [
+              {
+                "id": "PERWALI74_2025",
+                "sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+                "date": "2025-12-29"
+              }
+            ],
+            "dpa_history": [
+              {
+                "id": "D17364595EB73F427F57454C1E683FFB9AAC1BB89B9A6AADFA4535C0B92D20C4",
+                "sha256": "4F9FA8A788FD72EC82EDC657D47B5B5540D039770229BBB474DE8229EC0B1793",
+                "date": "2025-12-30"
+              }
+            ],
+            "selected_apbd_sha256": "E4AAA45F33B7254FDB7BBE3A0BC456999FD2CE3E19D8C07B874C640A5E1DEE24",
+            "selected_dpa_sha256": "4F9FA8A788FD72EC82EDC657D47B5B5540D039770229BBB474DE8229EC0B1793",
+            "amount_cents": "8706300000",
+            "candidate_start": "2026-01-01"
+          }
+        },
+        "analytical": {
+          "amount": "8706300000",
+          "asOf": "2026-01-01",
+          "g6": "OBSERVED_PRINTED_CONTEXT",
+          "g7": "TRACKED_CHAIN_OBSERVED_NOT_EXHAUSTIVE",
+          "normativeSha": "17C74A5724943A39763EB2FF4735FEB61A1AB16D9B0B9C70039E452ABD13F7BB",
+          "normativePage": "92",
+          "consentPage": "3",
+          "noEffective": "true",
+          "noExhaustive": "true",
+          "rendered": true,
+          "links": [
+            "/api/document-evidence/D17364595EB73F427F57454C1E683FFB9AAC1BB89B9A6AADFA4535C0B92D20C4/original#page=3",
+            "/api/document-evidence/4DDFE4CA81A3587C64592351AC8CFB4EBD799A6430342A9E62692A0A900032A6/original#page=92",
+            "/api/document-evidence/D17364595EB73F427F57454C1E683FFB9AAC1BB89B9A6AADFA4535C0B92D20C4/original#page=98",
+            "/api/document-evidence/D17364595EB73F427F57454C1E683FFB9AAC1BB89B9A6AADFA4535C0B92D20C4/original#page=99"
+          ]
+        },
+        "generalized": {
+          "state": "ANALYTICAL_CANDIDATE_CONDITIONAL",
+          "runState": "COMPLETE",
+          "status": "200",
+          "guard": "PASS",
+          "family": "TRACKED_LEDGER_FAMILY_OBSERVED",
+          "count": "6",
+          "regulatory": "M07_GRAPH_CANDIDATES_OBSERVED",
+          "regulatoryReason": "",
+          "regulatoryWitnesses": "1",
+          "regulatoryLegal": "NOT_ASSESSED",
+          "regulatoryHistory": "false",
+          "regulatoryCase": "2026-01-01",
+          "amount": "192500000",
+          "noEffective": "true",
+          "noExhaustive": "true",
+          "remaining": "Hambatan: APPROVAL_SIGNATURE_AUTHENTICITY_UNVERIFIED; NORMATIVE_APPLICABILITY_NOT_ASSESSED; HISTORY_NOT_EXHAUSTIVE",
+          "sourceHold": null,
+          "unseen": null
+        },
+        "substantive_acceptance": "CONDITIONAL_ANALYTICAL_TWO_SUBACTIVITIES_SAME_YEAR_ORG_ONLY"
+      },
+      "regulatory_graph": {
+        "state": "M07_GRAPH_CANDIDATES_OBSERVED",
+        "root": "PP-12-2019",
+        "root_found": true,
+        "registry_root_found": false,
+        "relations": [
+          {
+            "from": "PERMENDAGRI-14-2025",
+            "to": "PP-12-2019",
+            "type": "CITES_AS_BASIS",
+            "status": "DIRECT_EVIDENCE_CANDIDATE_REVIEW_REQUIRED",
+            "semantic_scope": "REFERENCE_ONLY",
+            "source_sha256": "113adaeb8436987cef99333e8bbda48e66f289f9db61137f1c05b855e4f8b205",
+            "source_url": "https://peraturan.bpk.go.id/Download/393217/Permendagri%20No.%2014%20Tahun%202025.pdf",
+            "source_locator": "PDF physical page 1",
+            "excerpt_sha256": "EF92595EE506105E37C2AFBEB2F9A5904F19A94C91A8E68E800DED9D5C8D5E0E",
+            "observed_on": "2026-12-17",
+            "effective_on": "2025-09-30",
+            "legal_effect": "NOT_ASSESSED"
+          }
+        ],
+        "verified_reference_count": 1,
+        "case_date": "2026-01-01",
+        "knowledge_date": "2026-12-19",
+        "reason": null,
+        "legal_applicability": "NOT_ASSESSED",
+        "history_complete": false
+      },
+      "candidate_amounts_rupiah": [
+        87063000,
+        1925000
+      ],
+      "candidate_scope": "Two subactivities, same organization and fiscal year 2026; conditional only, not admitted numeric outputs.",
+      "history": [
+        "Native archive selection and source pin recovery; actual pair subsequently confirmed.",
+        "G4/G5 actual PASS; G6/G7 remain HOLD.",
+        "Autonomous analytical candidate accepted on actual runtime.",
+        "Ledger generalization initially rolled back on M07_GRAPH_CONTEXT_HOLD; bridge recovery subsequently accepted."
+      ],
+      "next_package": {
+        "filename": "PI_M09_EBR_Representative_Acceptance.zip",
+        "sha256": "b74f56f79c348d33aa0e303813b01eed9c1d98fccf47f0ba8d59576228a5cf59",
+        "status": "PACKAGE_PREPARED_OWNER_RUNTIME_PENDING",
+        "readme": "# PI M09 EBR Representative Acceptance â€” phase A\nBaseline: accepted Regulatory Bridge Recovery.\nAdds a read-only representative discovery mode to the existing authenticated fiscal review route. Select 1â€“3 native DPA archives; server checks tenant inventory, receipt, original SHA and page count. Engine scans bounded PDF text, discovers year/org/subactivity targets, and refuses ambiguous year/org, draft, wrong stage and empty text. UI allows selecting a discovered target for existing ledger review. No automatic exhaustive archive crawl or new authority evidence.\nDeployment: python deploy.py --root \"D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0\" --apply\nExisting protected deployment and rollback retained. Runtime acceptance repeats 23 baseline checks and adds actual discovery of two known targets from the accepted DPA and UI discoverability. Cross-org/year real evidence still pending. No numeric admission, legal applicability, production admission or formal closure promotion.\nManual: load archives, select up to 3 DPA, click Temukan target dari isi DPA terpilih, choose a target, set analysis date and run. Repeat with different OPD/year if available.\n",
+        "reported_build_tests": "24/24 synthetic scripts; 7/7 representative assertions; PHP syntax PASS (prior assistant report, not independently rerun in this update)."
+      },
+      "next_actions": [
+        "Run Representative Acceptance Phase A protected deployment and return complete owner terminal; do not rerun accepted bridge separately.",
+        "Confirm native discovery from actual DPA, authenticated UI selection and all 23 baseline checks; retain rollback if any regression.",
+        "Extend discovery to representative different OPD and year, multiple versions and conflict/missing/draft cases; report unavailable evidence as HOLD, not synthetic real acceptance.",
+        "Resolve G6 with scoped authoritative approval authenticity and normative applicability evidence; reference-only is not legal effect.",
+        "Resolve G7 with bounded authoritative version history, amendments and effective dates; no exhaustive claim without evidence.",
+        "Qualify remaining M09 KUA-PPAS/RKA/APBD/DPA/realisasi, cost-unit and scenario gates; no aggregate-to-detail substitution.",
+        "Promote M09 only after independent substantive and owner-runtime acceptance and authorized registry update; then resume M10, M11â€“M15."
+      ]
+    },
+    "master_roadmap": "PI_MASTER_ROADMAP_20261219.md",
+    "handoff_rule": "Latest M09 delta supersedes stale operational priority only; embedded historical registry remains unchanged. No new formal closure."
+  },
+  "latest_scoped_transition_20261225": {
+    "status": "SCOPED_FUNCTIONAL_EVIDENCE_COMPLETE",
+    "formal_roadmap": "9/15",
+    "qualified_assertions_baseline": 4948,
+    "new_assertions": 32,
+    "actual_inference": "HOLD",
+    "generalization": "PENDING",
+    "2H4E": "HOLD",
+    "2H5": "HOLD",
+    "identity_admission": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "causal_inference": false,
+    "forecast": "NOT_QUALIFIED",
+    "recommendation": "NOT_QUALIFIED",
+    "model_selection": "NOT_QUALIFIED",
+    "preferred_weights": "NOT_SELECTED",
+    "next": "PAKET_3_PRODUCT_INTEGRATION",
+    "sources": {
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_Final_Closure_R1_Recovery_R2\\manifest.json": "b500a067791febd137bc68ce75a60c8b011f70ec927b38b0ead706e44e72e6bf",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3A_20261225-084247-201\\SUMMARY.json": "0c43c13f0394cc903ec6038781f859322aaaabfa1df945108c41d2bd80abadc5",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3B_20261225-084507-522\\SUMMARY.json": "63081171c0314182c7457eefba106586680135aba3d1da237b6e705238488418",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3C_20261225-085402-792\\SUMMARY.json": "71e598b35ad9af3b074f51fa1af1c96f7c5d393fe4020cc5767d805bd9cfbf41",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3D_R1_20261225-090454-997\\SUMMARY.json": "4ecbfc2c854d5105da32b638b218d098b2e272c461f0a180df89f1568cf3b2e9",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3D_R1_20261225-090454-997\\R3B_corrected\\SUMMARY.json": "63081171c0314182c7457eefba106586680135aba3d1da237b6e705238488418",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3D_R1_20261225-090454-997\\exception_probe\\SUMMARY.json": "a96854d2aa7b4e4b9cc66f8a140e3228105d4e9a5f107c9ba9c43c0ec1af47fd",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3D_R1_20261225-090454-997\\accept_integrated_regression_replay.json": "715d9122d43c8f2377ac1a6bbadc26fe39be8bbaf6d9ff3881aedd54fe461634",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3D_R1_20261225-090454-997\\accept_integrated_autocorrelation_replay_r2.json": "18dac40df5485dea66f50e5dcba69dc7c2ed588865c1b0a8d069a694c27d4836",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3D_R1_20261225-090454-997\\accept_integrated_analytical_replay.json": "8b84d1a754ea493266853ee147e550468d7b1c78969c3c5c57bb787c318232a0",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3D_R1_20261225-090454-997\\accept_integrated_inferential_policy_r1.json": "b2a8d65634e8c6460fd52df5d67e7f2bd61f1449e3750a49e69291acbc9556fe",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\Package_2A_Integrated_Acceptance.json": "3146a1e6978d5b052e34fc1249b8a9cb66fc8fa80c1d3770d2b5d5137faa61cc",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\Package_2B3_Acceptance.json": "2c71eb804bb5af8d6e954ecc850ff8089337c9164fe8bb8e2a2aca2ba0e5397a",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\Package_2C_Integrated_Acceptance.json": "b1fb56fed0ee96100ae030b9ae40b6c381972bf3668de9bd348fc376a6c5a9b6",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\Package_2D_Integrated_R2_Acceptance.json": "b909884e9caa4bb6fb190689c33cb3bdf802aa8c406d2f976078a576247b7d35",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\Package_2E_Integrated_Acceptance.json": "1fa37bf31188ce024e02a13101933172abdb4cb60ec24147442284cc56ff6cd3",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\Package_2F_Integrated_Acceptance.json": "642ddccceccea2396c5bbcc5a170678bb9d3d9c6b92042b390fd09ab396793a5",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\Package_2G_Integrated_Acceptance.json": "1cd378a149fcbacdf1ccad5c619f6a1694a86bf74e9604e336aec809e8be5d69",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3B_20261225-084507-522\\RECONCILIATION.json": "e0d1c5c34938ef0937a24caf50c9bfe61becc853d4d5911ac0deb48dcfc693b9",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3C_20261225-085402-792\\QUALIFICATION.json": "30505f2643a0574d15bf4ed2c544aeb6e8f4ce8a0e894bc4f4a6a2c32f87dcc0",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3D_R1_20261225-090454-997\\R3B_corrected\\RECONCILIATION.json": "e0d1c5c34938ef0937a24caf50c9bfe61becc853d4d5911ac0deb48dcfc693b9",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_Final_Closure_R1_Recovery_R2\\calibration.json": "fd15eb96b594c450e26694684325a6423aeaa45c8f87b9dbf61be96a4f18e6bf",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_Final_Closure_R1_Recovery_R2\\SUMMARY.json": "b5215009c1da789a04303a53926de0f73186badf5a925e4304fca74727a7051e"
+    },
+    "watches": [
+      {
+        "parameter": "W_X1",
+        "status": "CONFIRMED_SCOPED_BIAS_SIGNAL",
+        "direction": "POSITIVE",
+        "equivalence": "NOT_ESTABLISHED",
+        "action": "RETAIN_INFERENTIAL_WATCH"
+      },
+      {
+        "parameter": "INTERCEPT",
+        "status": "SECONDARY_BIAS_SIGNAL",
+        "direction": "POSITIVE",
+        "action": "RETAIN_INFERENTIAL_WATCH"
+      },
+      {
+        "parameter": "RHO",
+        "status": "SECONDARY_BIAS_SIGNAL",
+        "direction": "NEGATIVE",
+        "action": "RETAIN_INFERENTIAL_WATCH"
+      }
+    ],
+    "limitations": [
+      "Synthetic normal rook n=100/225; 30 replications per cell; 1/12 screen pass",
+      "Actual region identity and numeric admission not qualified",
+      "Representative replay only, not exhaustive full-suite regression",
+      "R3B historical runner preserved; corrected copy verified",
+      "R3A historical runner also contains finally return; not remediated here"
+    ],
+    "new_estimations": 0,
+    "qualified_assertions_after": 4980
+  },
+  "m10_reconciliation_overlay_20261225": {
+    "scope": "ROADMAP_CAPSULE_OVERLAY_ONLY",
+    "formal_roadmap": "9/15",
+    "m10": "PARTIAL",
+    "qualified_assertions_baseline": 5659,
+    "qualified_assertions_after_if_pass": 5669,
+    "actual_inference": "HOLD",
+    "generalization": "PENDING",
+    "production_admission": false,
+    "history": [
+      {
+        "stage": "Paket 2",
+        "receipt": "2H_R3E_20261225-091337-418",
+        "assertions": 32,
+        "after": 4980
+      },
+      {
+        "stage": "Paket 3",
+        "receipt": "P3F_20261225-093856-162",
+        "assertions": 127,
+        "after": 5107
+      },
+      {
+        "stage": "Paket 4",
+        "receipt": "P4H_20261225-114035-384",
+        "assertions": 462,
+        "after": 5569
+      },
+      {
+        "stage": "Paket 5",
+        "receipt": "P5F_20261225-115217-173",
+        "assertions": 70,
+        "after": 5639
+      },
+      {
+        "stage": "M10-R1",
+        "receipt": "M10_R1_20261225-115532-591",
+        "assertions": 10,
+        "after": 5649
+      },
+      {
+        "stage": "M10-R2",
+        "receipt": "M10_R2_20261225-115709-743",
+        "assertions": 10,
+        "after": 5659
+      }
+    ],
+    "gaps": [
+      {
+        "id": "G01",
+        "gap": "Paket 1 raw receipt reconciliation",
+        "proposed_owner": "M10",
+        "exit_criterion": "Collect and reconcile original receipts; no synthetic substitute",
+        "status": "OPEN",
+        "closure_blocker": true
+      },
+      {
+        "id": "G02",
+        "gap": "Spatial identity, numeric admission and 2H4E/2H5",
+        "proposed_owner": "M10",
+        "exit_criterion": "Resolve crosswalk and independently qualify applicable inference designs",
+        "status": "OPEN",
+        "closure_blocker": true
+      },
+      {
+        "id": "G03",
+        "gap": "Statistical generalization, forecast and SAE uncertainty",
+        "proposed_owner": "M10",
+        "exit_criterion": "Predeclare calibration criteria and validate independent designs; retain method-specific holds",
+        "status": "OPEN",
+        "closure_blocker": true
+      },
+      {
+        "id": "G04",
+        "gap": "Causal identification and uncertainty",
+        "proposed_owner": "M10",
+        "exit_criterion": "Validate actual design assumptions and method-specific diagnostics",
+        "status": "OPEN",
+        "closure_blocker": true
+      },
+      {
+        "id": "G05",
+        "gap": "Official catalog and actual intervention evidence",
+        "proposed_owner": "M10",
+        "exit_criterion": "Bind versioned authoritative nomenclature, jurisdiction and evidence",
+        "status": "OPEN",
+        "closure_blocker": true
+      },
+      {
+        "id": "G06",
+        "gap": "Portfolio optimization",
+        "proposed_owner": "M10",
+        "exit_criterion": "Implement constrained portfolio with overlap and fiscal rules",
+        "status": "OPEN",
+        "closure_blocker": true
+      },
+      {
+        "id": "G07",
+        "gap": "Runtime orchestration and Laravel navigation",
+        "proposed_owner": "M12",
+        "exit_criterion": "Wire guarded services into main application and test end to end",
+        "status": "OPEN",
+        "closure_blocker": true
+      },
+      {
+        "id": "G08",
+        "gap": "Task-oriented visual acceptance",
+        "proposed_owner": "M15",
+        "exit_criterion": "Browser acceptance for regional selection, evaluation, drafting and review/export",
+        "status": "OPEN",
+        "closure_blocker": true
+      },
+      {
+        "id": "G09",
+        "gap": "Historical R3A finally-return debt",
+        "proposed_owner": "M13",
+        "exit_criterion": "Correct in new version and verify exception propagation; preserve original",
+        "status": "OPEN",
+        "closure_blocker": true
+      },
+      {
+        "id": "G10",
+        "gap": "Production and rights admission",
+        "proposed_owner": "M14/M15",
+        "exit_criterion": "Validate authorization, provenance, isolation and actual product acceptance",
+        "status": "OPEN",
+        "closure_blocker": true
+      }
+    ],
+    "owner_assignments": "PROPOSED_NOT_APPROVED",
+    "next": "M10_G01_RAW_RECEIPT_DISCOVERY",
+    "source_sha256": {
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3E_20261225-091337-418\\SUMMARY.json": "670fdb90f54d84c9927b4289428d7e67475f20c443cd62c4b7468f784700e214",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P3F_20261225-093856-162\\SUMMARY.json": "4dad8dca92578d210d8abc21a2f62f0f60e34890d9c9ec6e5a38fbdba4d94835",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4H_20261225-114035-384\\SUMMARY.json": "d820761f38683f7176e63d2a7b32e8c9a3d964e50d8f2baefa09444884e9d0d9",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5F_20261225-115217-173\\SUMMARY.json": "6d6f00828673990429730c6298e485f5eb5e821c213db18875fbcb4fd0466d74",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5F_20261225-115217-173\\REGISTRY.json": "238961bbaa3522f7fcf79e83f0cbd40c3826c1ef671ab44fdedb954f7685ef69",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4C4_20261225-101730-199\\SUMMARY.json": "249c4c8790fb1483b45692014bfafaf2df5b5967ebd7819798801b8ef1b4f9c9",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D5D_20261225-103711-932\\SUMMARY.json": "33a37229d5ba6df30b34610448c0b13edba76cb56fedf13bfeecabf9a2c0a269",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4E4_20261225-104535-519\\SUMMARY.json": "9724cff98d32e01ee2cd775f0addd96c762f2f5202bb05c8a3283e301a051ff3",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G6_20261225-113710-923\\SUMMARY.json": "8f1e8cdfeb9e0ac6fabba26bd44c992fdbac3d981a4905ec0896c900706b5013",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D3_20261225-102400-158\\SUMMARY.json": "8104ff3b71074a27e0d59b5d9fab64ddbce06a6c6aea61420d46de87419ca63d",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D4_R2_20261225-102853-299\\SUMMARY.json": "c3e83be3a3a4fed4d6f4abbfb2e885805f11c2969e5e5a523908013aca6c3b5a",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D5B_20261225-103255-615\\SUMMARY.json": "eeb360e3ac004e5d579d0480e07330439bd22c2d4ebea2cdadc23e8a44209881",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4C4_20261225-101730-199\\ELIGIBILITY.json": "de50d29f3a210349a26548363182c4935ef600e5f6c573d2d1b6647d91fff5af",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D5D_20261225-103711-932\\ELIGIBILITY.json": "ccb379f163c033f62a340a8e8902a935a45e33dda8f2589f4b8b1260614434be",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G6_20261225-113710-923\\REGISTRY.json": "2d6d349dac85578413c213156c3524212db6c80884d11ad9b48bbde5865b7743",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4E4_20261225-104535-519\\TRANSITION.json": "0bf5fc6e3fdcfa9ea282f3191db9c0b96656e2eeca06871ec1c358e99ea2a18a",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F1_20261225-104714-672\\SUMMARY.json": "1afdc0765b6bf7e860e2c0912d869802c9d56368fc4e81e05cc6c35c670f4736",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F1_20261225-104714-672\\NUMERICAL.json": "cc334a648d94bbc5aad85979ae4728d1244d99cd3a9a08932b64b5c73c28a04a",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F2_20261225-104924-066\\SUMMARY.json": "099b9acc0d524df1b0ed41fa52fe01b361b30af9aa036a103d59a20b5777038f",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F2_20261225-104924-066\\NUMERICAL.json": "6a9354edac4e56ed5b538cf73d61200ae3677719c8346bd9cbda8eac0ce26df3",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F3_20261225-105234-826\\SUMMARY.json": "2819c20c9311a4ca39a0d1ff01e71beca4bf08e9e2ab2a2ae059155de8354dc1",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F3_20261225-105234-826\\NUMERICAL.json": "740798bf0b66844ded8525e59f7bc6ddf663ad2191079a262a259eac465b79e1",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F4_20261225-105443-067\\SUMMARY.json": "a038ae827098d12bb6cc887df7164f859fa903cf84629cb097bcf9a0342339b4",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F4_20261225-105443-067\\NUMERICAL.json": "75971379ff04ea9f8aa2f45d4f3a3578d5d09bcbc2dbcd2dfcf8345a22560905",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F5_20261225-105603-659\\SUMMARY.json": "a20392224e00e0b80543ef0328704416ed5649970b6195f30ea1681954341363",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F5_20261225-105603-659\\NUMERICAL.json": "fdbdfc0f169bc22c945965a32c92d6f02dcdb9e77d846d4ac8aea103fc7dfdeb",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F6_20261225-105728-177\\SUMMARY.json": "a7d7f9a2fc45cdb90d9bb77dd9888f15653b0051106748f4f35443876848096e",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F6_20261225-105728-177\\NUMERICAL.json": "2b10c014393d92bfcf865518c728ee30e5355b0a8c9e2118b0a1b33fb1fa9edb",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F7_20261225-105941-849\\SUMMARY.json": "e6828dc3931d0d84d7c584bfdc0caff9ffa060047aed639733e46389e1794dd7",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F7_20261225-105941-849\\NUMERICAL.json": "5e09090445a96251990bc33875cfb77523bf3cf62ab872dba9058c0a2c2be102",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F8_20261225-110152-859\\SUMMARY.json": "ea3707e024ac952cc3cae68190da8aa599e035ebef9a062ac2e71adcb6fac6ab",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4F8_20261225-110152-859\\REGISTRY.json": "4c40122e6825525b4ac5191f6588e12b44c0d2bd7939ae7c11cc5deac25cf230",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G1_20261225-110336-334\\SUMMARY.json": "e6853d84d683f4a75f99bfdb2b18ae49fb0421931a6f13cd9ae842a9c08bb7f3",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G1_20261225-110336-334\\DIAGNOSTICS.json": "4b6963a09e4a3494ab510488816550053963f56e45c7f38b5c3a82a680b7539c",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G2_20261225-112124-105\\SUMMARY.json": "635813473e4fbed6b8370d765685fe228d979dccaa166fc36f9def28de4afd0b",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G2_20261225-112124-105\\DIAGNOSTICS.json": "1fff1f17b448c5fd841e63473e8df0dfb3bf0d6143fdb9ec73c101b4112184cd",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G3_20261225-112259-393\\SUMMARY.json": "f9553cb684ca4c98ce287303630abd0dca27d60caa04c4a99a50b36143ac8d91",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G3_20261225-112259-393\\DIAGNOSTICS.json": "c8f66f03de6b4947b6024e68e5e56fb3e5612af87f91f64f384cf3b62b63404a",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G4_20261225-112444-673\\SUMMARY.json": "3dda6da1840f4500d2c4977ab1cb79848b2718c3cac49c3c79115782f9d0575c",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G4_20261225-112444-673\\DIAGNOSTICS.json": "ee52032e163577141585e18d1917db1e1de3a102123e5561ecec8ced269dbae5",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5A_20261225-112611-375\\SUMMARY.json": "5e0e654f8bd4825eda19f0df0d57bc4ce14ba67b5081f0a70fe8eb23300861e6",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5A_20261225-112611-375\\DIAGNOSTICS.json": "2ae7c99505357a1e46695198583cfc062208b6e3c92e8fa2f769b191d623367e",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5B_20261225-112744-143\\SUMMARY.json": "e666b637a57e333975a68c8141b9804fdda087c0f0b4e6e2193a8fdaa45f45a2",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5B_20261225-112744-143\\DIAGNOSTICS.json": "29fa44c423143ec0606bccc5383b7e15468330192cec02eb66bd37cb642c28fa",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5C_20261225-113032-352\\SUMMARY.json": "940e69a1a7fb7ef180ea480c97117870c154a84af5c77a32f30f3c9def758282",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5C_20261225-113032-352\\DIAGNOSTICS.json": "5d83e0ef86cf8a070ee59814b920a1e6e4a1ccbcb34e7bb6672603baef7f1504",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5A_20261225-112611-375\\DESIGN.json": "85523e67cbb2e496366df2ae68cb8d329623d18d4d17f8a90dfa5c5daaf23f8d",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5A_20261225-112611-375\\TRIALS.json": "6ff776eea3fb9182cecb59ebbd57e5d24d96f234a1b1b659b1f5ace13816cb3d",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5B_20261225-112744-143\\DESIGN.json": "cd06eae9966ceb15fb43ee208abeb164ea0b1a398354fb54615548fec94220d5",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5B_20261225-112744-143\\TRIALS.json": "a869d01fb9a93748c8a12917f5efe5769a0375e2992c2fd1dfe08ab0c7d2aee4",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5C_20261225-113032-352\\DESIGN.json": "d31c710730fd42f6f125409dadde372e5b3e603e72d4914e2d412e91f42c394b",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5C_20261225-113032-352\\TRIALS.json": "4480b08bdbba390b4ace0d7fe47a27b132d6bb8f094d36d920df9336e4f441bf",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5D_20261225-113219-154\\SUMMARY.json": "cce031826cfd4acf74c112aad73ef04345e9da0e84b99aab88b3cccaa17bb586",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5D_20261225-113219-154\\DIAGNOSTICS.json": "c88bd4fcbfde6a296c744741a76738d6d2273648a39d1993c656d607ff7c8712",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5D_20261225-113219-154\\DESIGN.json": "c73243afbec9353f66f478ec6c20d2404329cd8a7a292219c6719135a7d4b80f",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5D_20261225-113219-154\\TRIALS.json": "dcde246901fe3626ac29364b945093f556236ac4ef19a390a95365a1b3781b20",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5E_20261225-113505-984\\SUMMARY.json": "a3f48021f33ba089ccedf3e6c0324e4dab7538ba05564254abf5d29e1f24f3ea",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4G5E_20261225-113505-984\\DIAGNOSTICS.json": "082689cfb41ef2ca0c644f6e229154b56b9718f08cc2a708d8dd1b25bdb3ee7e",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4C3_20261225-101351-971\\SUMMARY.json": "ffadfb1454b592f2f1ca85ddaf1943157c5a3f14a89cf7a74a11683cd2ecf13f",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4C3_20261225-101351-971\\DESIGN.json": "64e5e0fc2c71b603201cc463c90277ba1fd2c0e8b7977db4375e6dfec724a7f2",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4C3_20261225-101351-971\\TRIALS.jsonl": "eb928393494b464c6d0a5d54abb90c34d0cd8005f25f0cb7ab8990553b40aaec",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4C3_20261225-101351-971\\CALIBRATION.json": "af75a233663e023c7289ff29728c8b1bb3e0ba05c0092c7277b917b7dbd965a0",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D5C_20261225-103441-782\\SUMMARY.json": "186fa8d53f97e6f474d40929b010b88c934c75446c62924b294b5f6ec8eab320",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D5C_20261225-103441-782\\DESIGN.json": "1501212005d178a16dc0facac7d7492fa8137ae69273a3521734c705fcc799a4",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D5C_20261225-103441-782\\TRIALS.jsonl": "66a569842530998ec1ef10cfa62ffceb6e95d02ab5212e428f124abea589cca5",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D5C_20261225-103441-782\\CHARACTERIZATION.json": "6489b338958ec06e402b404956dac4f8c94193dc3bf5aebffafdbfa5909ef10c",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D3_20261225-102400-158\\NUMERICAL.json": "f103ccbaded6a948d5fc88ffd521dc9d413fec3312e3dab45dcf717a86f86271",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D4_R2_20261225-102853-299\\EMPIRICAL_BAYES.json": "2aaa0daae1a9f92a3fa0b735c05095f00f1c7e934ff63281be8f35855063de0e",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4D5B_20261225-103255-615\\NUMERICAL.json": "707855f11570a636bfccb522760b3e81af9c1512eeb4d353050ff0a9b8ae52a1",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4E2_20261225-104030-749\\SUMMARY.json": "b54aaf53b91510b5be09288532d45437b5e50dd477a774fcf80c47c8aa39d259",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4E2_20261225-104030-749\\ELIGIBILITY.json": "63437e42fccce8b1a1bd67373dbecb2c067a35e9e55cedcb20d9a8766af250ad",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4E1_20261225-103851-703\\BINDING.json": "5d2765489c8a58c16443e9bf63460cb271488a450db51b236a4cd3e13c21b0d7",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4E3_20261225-104305-803\\SUMMARY.json": "7d0fd8f2bc94fd733056a628a9609a21dec5d244bb143753f08dcebaa1a9f96f",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4E3_20261225-104305-803\\INVENTORY.json": "749d12d4ba94616fc493bfd558769b05978f0faf694d88a1e6c276863213557d",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4E3_20261225-104305-803\\REGISTRY.json": "e197299acc89b7fa98e0cbd9a977752c7d0dd997bd9613ffa88f5244c50bf46c",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P4H_20261225-114035-384\\TRANSITION.json": "4d80d2985e48109f44b6f9acb9963232357663246c21b2823f037cef383dde0c",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5A_20261225-114223-139\\SUMMARY.json": "e60dbec41ad77a6f654b00dbd370a909b0213afead06caea9a242f9d557948c5",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5A_20261225-114223-139\\REGISTRY.json": "8e3c38f01d989fe530bdfa6d172d45c4da7681e889229ccb0f6e3fd91c085943",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5B_20261225-114439-849\\SUMMARY.json": "013e72ee370e3b0f875f29e00b0471825e41ef1568e68bda0cdf13a86bb3556e",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5B_20261225-114439-849\\REGISTRY.json": "5a66eea38f71950e3e2acf7f303a16f0729415c953dc149e8b061adccb5e1dc0",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5C_20261225-114642-266\\SUMMARY.json": "ec97131135e214e54453986711d2da147c4dd60b8ecb4c1a10204e232f6dd398",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5C_20261225-114642-266\\REGISTRY.json": "decfbd043444503fcfed3deefb39923e250f295693ba65546a2813b6999dca34",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5D_20261225-114845-724\\SUMMARY.json": "8185966ea742a37ea7582ffa0f1773bf51b51b24c9f63a49d501d0887874229f",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5D_20261225-114845-724\\REGISTRY.json": "c5ffa6b744c22ba6e024e246367c14acc892d2e38bd9dda701f6925d8d41188a",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5E_20261225-115042-333\\SUMMARY.json": "3606d40dc083fe0797959889397fcedf44f5802a8f773248249b317ffd48dec1",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\P5E_20261225-115042-333\\REGISTRY.json": "f3c86101bec6229d3739b7fd102f3a786daa16d7d726d1232a0b1de5a4b0050a",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\M10_R1_20261225-115532-591\\SUMMARY.json": "8cab354fc1789e67416a0fc5d018080d647848f6186bfe4ac820a7878f136abd",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\M10_R1_20261225-115532-591\\REGISTRY.json": "b55e7902b4a8b32e814e6cca3861a5c2b9270d2105f5a87ec6b93f38cd588fa0",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3E_20261225-091337-418\\TRANSITION.json": "bf3a5e6c88c3f660e247cca21c9ead926a2e1b174c4185efaf85d3c453f3c8a8",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3E_20261225-091337-418\\PI_MASTER_ROADMAP_20261225.md": "5948f98e5291802f85b2eeb7e26144591ef219623cd031b1a59b7b2f63d87cb6",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\2H_R3E_20261225-091337-418\\PI_CAPSULE_STATE_20261225.json": "432deebe42b71dffb552d543be8995779253d39034334a6c801c57e33139f460",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\M10_R2_20261225-115709-743\\SUMMARY.json": "b132f173030897f386a8b7bd5e54644834cc3f9e98ab4417a8eb23ce2e588cf6",
+      "C:\\Users\\fajar\\Downloads\\PI_M10B6\\M10_R2_20261225-115709-743\\REGISTRY.json": "6c2211a344fc85b04feca95e62c14cb1fa487e400b3f43e4803b85f5940aafaa"
+    },
+    "limitations": [
+      "R3E local capsule baseline is not verified against the larger reconciled Library capsule",
+      "Historical roadmap preserved byte for byte; old active statements superseded by this overlay",
+      "No gap resolved by this reconciliation"
     ]
   },
-  "m09_current": {
-    "status": "CLOSED",
-    "scope": "REPRESENTATIVE_CAPABILITY_ONLY",
-    "receipt": "docs/acceptance/m09-fiscal-intelligence-20261219/observed-receipt.json",
-    "acceptance": "Owner-reported M09_FINAL_INTEGRATED_PASS; actual APBD-DPA and decimal scenario; synthetic full fiscal chain; missing absorption HTTP guard.",
-    "limitations": [
-      "Actual KUA-PPAS, RKA and realisasi not qualified",
-      "Cost standard compliance and lawful allocation not certified",
-      "Cross-year fiscal acceptance not established",
-      "No exhaustive coverage or legal certification"
-    ],
-    "legal_applicability": "NOT_ASSESSED",
+  "m10_closure_batch_overlay": {
+    "status": "M10_CLOSURE_BATCH_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
     "numeric_admission": 0,
-    "production_admission": "DENIED",
-    "owner_log_sha256": "0ede06af663752b549c93d1b357c6ed87a16e7d8ea76bea8cb9349272b9e0ca3",
-    "terminal": "M09_REPRESENTATIVE_CLOSURE_PASS; CLOSED=9/15"
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_unchanged": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "INVENTORY": "DISCOVERY_ONLY",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_WEIGHTS_INFERENCE": "HOLD",
+      "G03": "HOLD",
+      "G04": "HOLD",
+      "G05": "HOLD",
+      "G06": "HOLD",
+      "G07": "HOLD",
+      "G08": "HOLD",
+      "G09": "REPLAY_SCOPED_PASS",
+      "G10": "HOLD",
+      "G02_EXCEPTION_AND_NATIONAL_BRIDGE": "REVIEW_REQUIRED"
+    },
+    "closure_blockers": [
+      "INVENTORY",
+      "G02_WEIGHTS_INFERENCE",
+      "G03",
+      "G04",
+      "G05",
+      "G06",
+      "G07",
+      "G08",
+      "G09",
+      "G10",
+      "G02_EXCEPTION_AND_NATIONAL_BRIDGE"
+    ]
   },
-  "git": {
+  "m10_recovery_r1_overlay": {
+    "status": "M10_R1_RECOVERY_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_unchanged": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "BOUND_CANDIDATES_REVIEW_REQUIRED",
+      "G03_ACTUAL_DATA": "HOLD_REVIEW_REQUIRED",
+      "G03_CALIBRATION": "SYNTHETIC_STRESS_REVIEW_REQUIRED",
+      "G04": "HOLD",
+      "G05": "HOLD",
+      "G06": "HOLD",
+      "G07": "GATEWAY_SCOPED_PASS_ROUTE_WIRING_PENDING",
+      "G08": "HOLD",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "HOLD",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD"
+    }
+  },
+  "m10_recovery_r2_overlay": {
+    "status": "M10_R2_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "stages": {
+      "G03_ACTUAL": "HOLD",
+      "G03_STRESS": "REVIEW_REQUIRED",
+      "G02_NATIONAL": "HOLD",
+      "G04": "HOLD_NOT_IMPLEMENTED_IN_R2",
+      "G05": "HOLD_NOT_IMPLEMENTED_IN_R2",
+      "G06": "HOLD_NOT_IMPLEMENTED_IN_R2",
+      "G07": "HOLD_NOT_IMPLEMENTED_IN_R2",
+      "G08": "HOLD_NOT_IMPLEMENTED_IN_R2",
+      "G10": "HOLD_NOT_IMPLEMENTED_IN_R2"
+    }
+  },
+  "m10_recovery_r3_overlay": {
+    "status": "M10_R3_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_unchanged": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "AUTO_BINDING": "BOUND_CANDIDATES_REVIEW_REQUIRED",
+      "G03_ACTUAL": "ACTUAL_DIAGNOSTICS_REVIEW_REQUIRED",
+      "G04": "HOLD_ACTUAL_PANEL_MISSING",
+      "DOCUMENT_BINDING": "HOLD",
+      "G05": "HOLD_VERSIONED_CATALOG_OR_EVIDENCE_MISSING",
+      "G06": "HOLD_COST_BENEFIT_BUDGET_MISSING",
+      "G07": "IN_MEMORY_LARAVEL_ROUTE_SCOPED_PASS_PERSISTENT_WIRING_PENDING",
+      "G08": "OFFLINE_TASK_REVIEW_PREVIEW_READY_BROWSER_ACCEPTANCE_PENDING",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "SECURITY_INVENTORY_SCOPED_PASS_TENANT_ACCEPTANCE_PENDING",
+      "G03_STRESS": "SYNTHETIC_STRESS_REVIEW_REQUIRED",
+      "G02_NATIONAL": "HOLD_INCOMPLETE_GEOMETRY",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE"
+    }
+  },
+  "m10_r3_receipt_correction": {
+    "G07": "HOLD_EXCEPTION_IN_STDOUT_FALSE_PASS",
+    "G02_valid_objects": 516,
+    "G02_complete_groups": 510,
+    "G03_scoped_screens": 7
+  },
+  "m10_recovery_r4_overlay": {
+    "status": "M10_R4_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_unchanged": false,
+    "git_head_unchanged": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "AUTO_BINDING": "BOUND_CANDIDATES_REVIEW_REQUIRED",
+      "G03_ACTUAL": "ACTUAL_DIAGNOSTICS_REVIEW_REQUIRED",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "PUBLIC_EVIDENCE": "PUBLIC_SOURCE_ACQUISITION_REVIEW_REQUIRED",
+      "G04": "HOLD_PI_ACTUAL_PANEL_MISSING",
+      "DOCUMENT_BINDING": "DOCUMENT_CANDIDATES_REVIEW_REQUIRED",
+      "DOCUMENT_CANDIDATE_JOIN": "TOKEN_MATCH_REVIEW_REQUIRED",
+      "G05": "HOLD_VERSIONED_CATALOG_OR_EVIDENCE_MISSING",
+      "G06": "HOLD_COST_BENEFIT_BUDGET_MISSING",
+      "G07": "IN_MEMORY_LARAVEL_ROUTE_SCOPED_PASS_PERSISTENT_WIRING_PENDING",
+      "PRODUCT_INSTALL": "PERSISTENT_LOCAL_ROUTE_REGISTERED_AUTHENTICATED_EXECUTION_PENDING",
+      "G08": "OFFLINE_TASK_REVIEW_PREVIEW_READY_BROWSER_ACCEPTANCE_PENDING",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "HOLD_ANONYMOUS_DENIAL_NOT_PROVEN",
+      "G02_NATIONAL": "CANDIDATE_GEOMETRY_REVIEW_REQUIRED",
+      "G02_REFERENCE_BRIDGE": "HOLD_BPS_REFERENCE_ACQUISITION",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE"
+    }
+  },
+  "m10_recovery_r5_overlay": {
+    "status": "M10_R5_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "baseline_pass": true,
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "git_unchanged": false,
+    "git_status_after": {
+      "exit_code": 0,
+      "stdout": " M docs/development/PI_MASTER_ROADMAP.md\n M docs/development/PI_STATE_CAPSULE.json\n M laravel/app/Http/Controllers/Api/DocumentEvidenceArchiveController.php\n M laravel/app/Services/Pi/Development/DocumentEvidenceCatalogue.php\n M laravel/app/Services/Pi/Development/DocumentEvidenceReplay.php\n M laravel/app/Services/Pi/Development/PlanningHeaderColumnEvidence.php\n M laravel/app/Services/Pi/Development/UnifiedWorkspaceEvidence.php\n M laravel/bootstrap/providers.php\n M laravel/public/document-evidence-archive.js\n M laravel/public/regulatory-sources-r70b.html\n M laravel/public/unified-workspace-evidence.js\n M laravel/routes/console.php\n M laravel/routes/web.php\n M laravel/scripts/pi-unified-pdf.py\n?? laravel/app/Providers/PiM10R4ServiceProvider.php\n?? laravel/app/Services/Pi/Development/M10DocumentMap.php\n?? laravel/app/Services/Pi/Development/M10StatisticalAcquisition.php\n?? laravel/app/Services/Pi/Development/M10StatisticalHarmonization.php\n?? laravel/app/Services/Pi/Development/M10VersionReview.php\n?? laravel/app/Services/Pi/Development/MultiformatWorkspaceEvidence.php\n?? laravel/resources/views/pi-m10-r5/\n?? laravel/scripts/pi-analytical-gateway-p3a/\n?? laravel/scripts/pi-causal-foundation-p4e1/\n?? laravel/scripts/pi-causal-foundation-p4e2/\n?? laravel/scripts/pi-complex-runtime/\n?? laravel/scripts/pi-docling-isolated-worker.py\n?? laravel/scripts/pi-evaluation-p3d/\n?? laravel/scripts/pi-m10-r4/\n?? laravel/scripts/pi-native-first-shadow.py\n?? laravel/scripts/pi-native-first-shadow.py.feeda357cf444e31b935f9c19d7824c5.bak\n?? laravel/scripts/pi-native-map.ps1\n?? laravel/scripts/pi-native-r59.py\n?? laravel/scripts/pi-orchestration-p3c/\n?? laravel/scripts/pi-regional-binding-p3b/\n?? laravel/scripts/pi-sae-area-p4b/\n?? laravel/scripts/pi-sae-foundation-p4a/\n?? laravel/scripts/pi-sae-unit-p4d2/\n?? laravel/scripts/pi-spartan-worker.py\n?? laravel/scripts/pi-spatial-intelligence/\n?? laravel/scripts/pi-statistical-integration/\n?? laravel/scripts/pi-workspace-p3e/\n?? laravel/scripts/pi_hybrid.py\n?? laravel/scripts/pi_hybrid_compare.py\n?? laravel/scripts/pi_native_guard.py\n?? laravel/scripts/pi_reconcile.py\n",
+      "stderr": ""
+    },
+    "stages": {
+      "BASELINE": "PASS",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "AUTO_BINDING": "TYPED_INPUTS_REVIEW_REQUIRED",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_DIAGNOSTIC_SOURCE_REPLAY_REVIEW_REQUIRED",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "PRODUCT_INSTALL": "PERSISTENT_FORECAST_UI_REGISTERED_BROWSER_ACCEPTANCE_PENDING",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "G07": "PERSISTENT_ROUTE_REGISTERED_AUTHENTICATED_EXECUTION_PENDING",
+      "G08": "PERSISTENT_FORECAST_UI_BROWSER_ACCEPTANCE_PENDING",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "DOCUMENT_BINDING": "HIERARCHICAL_CODE_CANDIDATES_REVIEW_REQUIRED",
+      "G05": "HOLD_VERSIONED_CATALOG_OR_EVIDENCE_MISSING",
+      "G06": "HOLD_COST_BENEFIT_BUDGET_MISSING",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL"
+    }
+  },
+  "m10_r4_finalization_correction": {
+    "runtime_receipt_present": true,
+    "roadmap_finalization_failed": true,
+    "process_exit_unavailable": true,
+    "cause": "R3 roadmap omitted from R4 package",
+    "r4_status_preserved": {
+      "status": "M10_R4_REVIEW_REQUIRED",
+      "formal_roadmap": "9/15",
+      "m09": "CLOSED",
+      "m10": "PARTIAL",
+      "qualified_assertions_after": 5669,
+      "new_qualified_assertions": 0,
+      "actual_inference": "HOLD",
+      "identity_admitted": 0,
+      "numeric_admission": 0,
+      "production_admission": false,
+      "generalization": "PENDING",
+      "protected_unchanged": true,
+      "git_unchanged": false,
+      "git_head_unchanged": true,
+      "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+      "stages": {
+        "BASELINE": "PASS",
+        "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+        "AUTO_BINDING": "BOUND_CANDIDATES_REVIEW_REQUIRED",
+        "G03_ACTUAL": "ACTUAL_DIAGNOSTICS_REVIEW_REQUIRED",
+        "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+        "PUBLIC_EVIDENCE": "PUBLIC_SOURCE_ACQUISITION_REVIEW_REQUIRED",
+        "G04": "HOLD_PI_ACTUAL_PANEL_MISSING",
+        "DOCUMENT_BINDING": "DOCUMENT_CANDIDATES_REVIEW_REQUIRED",
+        "DOCUMENT_CANDIDATE_JOIN": "TOKEN_MATCH_REVIEW_REQUIRED",
+        "G05": "HOLD_VERSIONED_CATALOG_OR_EVIDENCE_MISSING",
+        "G06": "HOLD_COST_BENEFIT_BUDGET_MISSING",
+        "G07": "IN_MEMORY_LARAVEL_ROUTE_SCOPED_PASS_PERSISTENT_WIRING_PENDING",
+        "PRODUCT_INSTALL": "PERSISTENT_LOCAL_ROUTE_REGISTERED_AUTHENTICATED_EXECUTION_PENDING",
+        "G08": "OFFLINE_TASK_REVIEW_PREVIEW_READY_BROWSER_ACCEPTANCE_PENDING",
+        "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+        "G10": "HOLD_ANONYMOUS_DENIAL_NOT_PROVEN",
+        "G02_NATIONAL": "CANDIDATE_GEOMETRY_REVIEW_REQUIRED",
+        "G02_REFERENCE_BRIDGE": "HOLD_BPS_REFERENCE_ACQUISITION",
+        "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE"
+      }
+    }
+  },
+  "m10_recovery_r6_overlay": {
+    "status": "M10_R6_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_INPUTS_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "HOLD",
+      "PRODUCT_INSTALL": "PERSISTENT_PRODUCT_HASH_AND_ROUTE_REPLAY_PASS",
+      "G08_BROWSER": "HOLD_BROWSER_EXECUTION_RECEIPT_MISSING",
+      "G07": "PERSISTENT_ROUTE_AND_SOURCE_REPLAY_PASS_AUTHENTICATED_ACCEPTANCE_PENDING",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "DOCUMENT_BINDING": "TABLE_CELL_EVIDENCE_REVIEW_REQUIRED",
+      "G05": "HOLD_VERSIONED_CATALOG_OR_EVIDENCE_MISSING",
+      "G06": "HOLD_COST_BENEFIT_BUDGET_MISSING",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL"
+    }
+  },
+  "m10_recovery_r7_overlay": {
+    "status": "M10_R7_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_INPUTS_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "PRODUCT_INSTALL": "PERSISTENT_PRODUCT_HASH_AND_ROUTE_REPLAY_PASS",
+      "G08_BROWSER": "HOLD_BROWSER_EXECUTION_RECEIPT_MISSING",
+      "G07": "PERSISTENT_ROUTE_AND_SOURCE_REPLAY_PASS_AUTHENTICATED_ACCEPTANCE_PENDING",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "G05": "CATALOG_JURISDICTION_CODE_NAME_BOUND_REVIEW_REQUIRED",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL"
+    }
+  },
+  "m10_recovery_r8_overlay": {
+    "status": "M10_R8_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": true,
+    "intended_existing_view_update": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_INPUTS_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "PERSISTENT_BPS_PRESET_UI_INSTALLED_BROWSER_PENDING",
+      "G08_BROWSER": "HOLD_BROWSER_EXECUTION_RECEIPT_MISSING",
+      "G07": "PERSISTENT_ROUTE_AND_SOURCE_REPLAY_PASS_AUTHENTICATED_ACCEPTANCE_PENDING",
+      "G05_CATALOG_TARGET_RECOVERY": "TARGETED_CATALOG_RECOVERY_REVIEW_REQUIRED",
+      "G05": "CATALOG_TARGET_RECOVERY_REVIEW_REQUIRED",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND"
+    }
+  },
+  "m10_recovery_r9_overlay": {
+    "status": "M10_R9_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": true,
+    "intended_existing_view_update": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_INPUTS_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R9_FOUR_OPERATION_UI_INSTALLED_BROWSER_PENDING",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "HOLD_R9_BROWSER_ACCEPTANCE_PENDING",
+      "G07": "ROUTE_SOURCE_REPLAY_AND_FORECAST_CLIENT_RECEIPT_SCOPED_OTHER_UI_AND_AUTH_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND"
+    }
+  },
+  "latest_runtime_overlay": "m10_recovery_r21_overlay",
+  "m10_recovery_r10_overlay": {
+    "status": "M10_R10_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": true,
+    "intended_existing_view_update": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_INPUTS_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R10_BROWSER_SELFTEST_AND_CSV_UI_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "HOLD_R9_BROWSER_ACCEPTANCE_PENDING",
+      "G07": "ROUTE_SOURCE_REPLAY_AND_FORECAST_CLIENT_RECEIPT_SCOPED_OTHER_UI_AND_AUTH_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "HOLD_ONE_CLICK_BROWSER_RECEIPT_PENDING"
+    }
+  },
+  "m10_r10_browser_receipt_reconciliation": {
+    "as_of": "2026-12-25T21:57:44.785+07:00",
+    "scope": "POST_RUNTIME_RECEIPT_RECONCILIATION_NOT_NEW_WINDOWS_RUN",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "git_head_last_observed": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "git_head_current_independently_verified": false,
+    "r10_runtime_evidence": {
+      "file": "PI_M10_Recovery_R10_Evidence_20261225-215630-998.zip",
+      "sha256": "32c36ae789a301a60f329149a6a3e4ab5d5f11e5f2d6f74afcfbbdaf92b99294",
+      "exit_receipt": {
+        "application_exit_code": 1,
+        "scope": "REVIEW_REQUIRED_NOT_CLOSURE",
+        "summary_sha256": "db3fe4b10360f113cc05eabe5266d37657d1d6d385bf3bc8731e07657c1cea7d",
+        "roadmap_sha256": "57975f3a4cd4fe885c134e1c4e12931852201de754f479a4d028620f4738f76b",
+        "capsule_sha256": "2ee1559fab16606de4e56724aa1ce40d69f0eda17a19caaa8d090802db71f1ce"
+      }
+    },
+    "r10_browser_receipt": {
+      "file": "PI_M10_R10_browser_acceptance (1).json",
+      "sha256": "df2a5464341cfd2c671e9341b13555553894552c66df2acc9d7d607b640d096c",
+      "library_file_id": "libfile_05de578d24c08191aadc360419e51ee3",
+      "checks": {
+        "status": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+        "checks": {
+          "sae": true,
+          "did": true,
+          "portfolio": true
+        },
+        "passed": 3,
+        "expected": 3,
+        "actual_inference": "HOLD",
+        "production_admission": false,
+        "tenant_isolation": false,
+        "scope": "CLIENT_EXPORT_NOT_SERVER_SIGNED"
+      },
+      "response_results": [
+        {
+          "operation": "sae",
+          "http": 200,
+          "passed": true,
+          "response": {
+            "operation": "sae",
+            "result": {
+              "A": 0,
+              "pred": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "mse": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ],
+              "lower": [
+                0.020000000000000018,
+                1.02,
+                2.02,
+                3.02,
+                4.02,
+                5.02
+              ],
+              "upper": [
+                1.98,
+                2.98,
+                3.98,
+                4.98,
+                5.98,
+                6.98
+              ],
+              "method": "DIRECT_FALLBACK_AT_BOUNDARY",
+              "reps": 99
+            },
+            "actual_inference": "HOLD",
+            "production_admission": false
+          }
+        },
+        {
+          "operation": "did",
+          "http": 200,
+          "passed": true,
+          "response": {
+            "operation": "did",
+            "result": {
+              "estimate": 3,
+              "treated": 3,
+              "control": 3,
+              "welch_se": 0.816496580927726,
+              "interval": [
+                0.7330420644724809,
+                5.266957935527519
+              ],
+              "identification": "NOT_ESTABLISHED",
+              "warning": "Two-period change comparison; no pretrend, interference, assignment or confounding validation."
+            },
+            "actual_inference": "HOLD",
+            "production_admission": false
+          }
+        },
+        {
+          "operation": "portfolio",
+          "http": 200,
+          "passed": true,
+          "response": {
+            "operation": "portfolio",
+            "result": {
+              "status": "OPTIMAL_FOR_SUPPLIED_INPUT_ONLY",
+              "selection": [
+                "test-a",
+                "test-c"
+              ],
+              "cost": 8,
+              "objective": 13,
+              "mip_gap": 0,
+              "scope": "NOT_FISCAL_OR_POLICY_APPROVAL"
+            },
+            "actual_inference": "HOLD",
+            "production_admission": false
+          }
+        }
+      ]
+    },
+    "forecast_browser": "HISTORICAL_ACTUAL_BPS_SCOPED_PASS",
+    "reconciled_stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_INPUTS_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R10_BROWSER_SELFTEST_AND_CSV_UI_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "FOUR_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS_SERVER_AUTH_AND_TENANT_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS"
+    },
+    "remaining": [
+      "Tenant isolation and server-authenticated route acceptance; avoid substituting client export for server receipt.",
+      "Typed actual source binding and generic automatic acquisition with evidence/period/unit provenance; do not fabricate direct estimates, sampling variances, treatment assignment or comparable benefits.",
+      "Official spatial vintage and reviewed identity bridge/weights; retain generic architecture, do not equate national inventory with product closure.",
+      "Actual SAE, causal panel, legal catalog/intervention links, approved budget and comparable benefits.",
+      "Task-oriented end-to-end UI integration for all statistical capabilities; protected regression and registry promotion only on evidence."
+    ],
+    "do_not_repeat": [
+      "R10 three synthetic gateway functional tests unless implementation changes",
+      "R8/R9 BPS forecast receipt unless its code or dataset changes",
+      "Previous national geometry acquisition or historical synthetic stress tests without a specific evidence gap"
+    ],
+    "previous_active_priority": "M10 G01 raw receipt discovery",
+    "previous_master_roadmap": "PI_MASTER_ROADMAP_20261222.md",
+    "previous_master_roadmap_sha256": "9569d360dd28b4a313d163245897a7b994669b841b3de646388ba8d73e973039"
+  },
+  "latest_reconciliation_overlay": "post_r21_state_reconciliation_20261225",
+  "next_actions_latest": [
+    "Preserve accepted operational baseline; no repeat regression unless material change.",
+    "Resolve M10 substantive holds by task when authoritative evidence becomes available; retain formal G01-G10 requirements.",
+    "M11 sequencing may proceed separately with owner agreement; no M10 formal closure implied.",
+    "No production admission or remote Git promotion."
+  ],
+  "m10_recovery_r11_overlay": {
+    "status": "M10_R11_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": false,
+    "intended_existing_view_update": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R11_LOCAL_SOURCE_PIPELINE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "FOUR_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS_SERVER_AUTH_AND_TENANT_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED"
+    },
+    "intended_new_pipeline_install": true
+  },
+  "m10_recovery_r12_overlay": {
+    "status": "M10_R12_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": false,
+    "intended_existing_view_update": false,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R12_TASK_PIPELINE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "FOUR_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS_SERVER_AUTH_AND_TENANT_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "HOLD",
+      "P3A_REGISTRY": "P3A_NATIVE_BINDER_REGISTRY_EXECUTED_SCOPED",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_TASK_WORKSPACE_GENERATED"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true
+  },
+  "m10_recovery_r13_overlay": {
+    "status": "M10_R13_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": false,
+    "intended_existing_view_update": false,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R13_EVIDENCE_RECOVERY_PIPELINE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "FOUR_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS_SERVER_AUTH_AND_TENANT_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "P3A_REGISTRY": "P3A_NATIVE_BINDER_REGISTRY_EXECUTED_SCOPED",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_TASK_WORKSPACE_GENERATED",
+      "TARGET_ACTUAL_BINDING": "HOLD",
+      "REGIONAL_METHODS_REBOUND": "SIX_REGIONAL_METHODS_HISTORICAL_RAW_SOURCE_CHAIN_REBOUND",
+      "PANEL_METHODS_REBOUND": "PANEL_25_ROWS_FOUR_HISTORICAL_MODELS_RAW_SOURCE_CHAIN_REBOUND",
+      "UNRESOLVED_EVIDENCE": "REMAINING_ACTUAL_PREREQUISITES_EXPLICIT"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true,
+    "intended_new_recovery_pipeline_install": true
+  },
+  "m10_recovery_r14_overlay": {
+    "status": "M10_R14_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": false,
+    "intended_existing_view_update": false,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ANONYMOUS_NEGATIVE_SCOPED_PASS_TENANT_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R14_NATIVE_REEXECUTION_PIPELINE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "FOUR_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS_SERVER_AUTH_AND_TENANT_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "P3A_REGISTRY": "P3A_NATIVE_BINDER_REGISTRY_EXECUTED_SCOPED",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_EVALUATION_WORKSPACE_GENERATED",
+      "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_METHODS_REBOUND": "SIX_REGIONAL_METHODS_HISTORICAL_RAW_SOURCE_CHAIN_REBOUND",
+      "PANEL_METHODS_REBOUND": "PANEL_25_ROWS_FOUR_HISTORICAL_MODELS_RAW_SOURCE_CHAIN_REBOUND",
+      "UNRESOLVED_EVIDENCE": "REMAINING_ACTUAL_PREREQUISITES_EXPLICIT",
+      "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true,
+    "intended_new_recovery_pipeline_install": true,
+    "intended_new_r14_pipeline_install": true
+  },
+  "m10_recovery_r15_overlay": {
+    "status": "M10_R15_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": false,
+    "intended_existing_view_update": true,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "KERNEL_SECURITY_ACCEPTANCE_PARTIAL_HOLD",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R15_PRIVATE_EVALUATION_SNAPSHOT_LINK_AND_ROUTE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "KERNEL_OPERATION_ACCEPTANCE_PARTIAL_HOLD",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "P3A_REGISTRY": "P3A_NATIVE_BINDER_REGISTRY_EXECUTED_SCOPED",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_EVALUATION_WORKSPACE_GENERATED",
+      "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_METHODS_REBOUND": "SIX_REGIONAL_METHODS_HISTORICAL_RAW_SOURCE_CHAIN_REBOUND",
+      "PANEL_METHODS_REBOUND": "PANEL_25_ROWS_FOUR_HISTORICAL_MODELS_RAW_SOURCE_CHAIN_REBOUND",
+      "UNRESOLVED_EVIDENCE": "REMAINING_ACTUAL_PREREQUISITES_EXPLICIT",
+      "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "KERNEL_ACCEPTANCE": "LOCAL_KERNEL_ACCEPTANCE_PARTIAL_HOLD",
+      "G08_R15": "SERVER_RENDER_ACCEPTANCE_HOLD"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true,
+    "intended_new_recovery_pipeline_install": true,
+    "intended_new_r14_pipeline_install": true,
+    "intended_new_r15_private_snapshot_install": true
+  },
+  "m10_recovery_r16_overlay": {
+    "status": "M10_R16_CLOSURE_BLOCKED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": true,
+    "intended_existing_view_update": false,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "LOCAL_KERNEL_GET_POST_ANONYMOUS_WRONG_TENANT_CSRF_SCOPED_PASS_PERSISTENT_LOGIN_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R15_PRIVATE_EVALUATION_SNAPSHOT_LINK_AND_ROUTE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "FOUR_OPERATION_REAL_KERNEL_SYNTHETIC_PRINCIPAL_SCOPED_PASS_LOGIN_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "P3A_REGISTRY": "P3A_NATIVE_BINDER_REGISTRY_EXECUTED_SCOPED",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_EVALUATION_WORKSPACE_GENERATED",
+      "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_METHODS_REBOUND": "SIX_REGIONAL_METHODS_HISTORICAL_RAW_SOURCE_CHAIN_REBOUND",
+      "PANEL_METHODS_REBOUND": "PANEL_25_ROWS_FOUR_HISTORICAL_MODELS_RAW_SOURCE_CHAIN_REBOUND",
+      "UNRESOLVED_EVIDENCE": "REMAINING_ACTUAL_PREREQUISITES_EXPLICIT",
+      "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "KERNEL_ACCEPTANCE": "LOCAL_KERNEL_ACCEPTANCE_PARTIAL_HOLD",
+      "G08_R15": "SERVER_RENDER_ACCEPTANCE_HOLD",
+      "PRODUCT_VERIFICATION": "R15_PRODUCT_EXACT_BYTES_AND_R16_PROBE_LINT_VERIFIED",
+      "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+      "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+      "CLOSURE_GATE_MATRIX": "M10_CLOSURE_BLOCKED_SUBSTANTIVE_REQUIREMENTS"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true,
+    "intended_new_recovery_pipeline_install": true,
+    "intended_new_r14_pipeline_install": true,
+    "intended_new_r15_private_snapshot_install": true,
+    "intended_new_r16_product_install": false
+  },
+  "m10_recovery_r17_overlay": {
+    "status": "M10_R17_CLOSURE_BLOCKED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": false,
+    "intended_existing_view_update": false,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "LOCAL_KERNEL_GET_POST_ANONYMOUS_WRONG_TENANT_CSRF_SCOPED_PASS_PERSISTENT_LOGIN_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R17_STREAMED_SNAPSHOT_PROVIDER_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "FOUR_OPERATION_REAL_KERNEL_SYNTHETIC_PRINCIPAL_SCOPED_PASS_LOGIN_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "P3A_REGISTRY": "P3A_NATIVE_BINDER_REGISTRY_EXECUTED_SCOPED",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_EVALUATION_WORKSPACE_GENERATED",
+      "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_METHODS_REBOUND": "SIX_REGIONAL_METHODS_HISTORICAL_RAW_SOURCE_CHAIN_REBOUND",
+      "PANEL_METHODS_REBOUND": "PANEL_25_ROWS_FOUR_HISTORICAL_MODELS_RAW_SOURCE_CHAIN_REBOUND",
+      "UNRESOLVED_EVIDENCE": "REMAINING_ACTUAL_PREREQUISITES_EXPLICIT",
+      "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "KERNEL_ACCEPTANCE": "ELEVEN_LOCAL_KERNEL_CHECKS_SCOPED_PASS",
+      "G08_R15": "SERVER_RENDER_AND_NAVIGATION_SCOPED_PASS_BROWSER_PENDING",
+      "PRODUCT_VERIFICATION": "R15_PRODUCT_EXACT_BYTES_AND_R16_PROBE_LINT_VERIFIED",
+      "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+      "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+      "CLOSURE_GATE_MATRIX": "M10_CLOSURE_BLOCKED_SUBSTANTIVE_REQUIREMENTS",
+      "G08_OFFLINE_BROWSER": "EXACT_SNAPSHOT_OFFLINE_BROWSER_DOM_SCOPED_PASS",
+      "TARGETED_SOURCE_DISCOVERY": "TARGETED_INPUT_CANDIDATES_REVIEW_REQUIRED"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true,
+    "intended_new_recovery_pipeline_install": true,
+    "intended_new_r14_pipeline_install": true,
+    "intended_new_r15_private_snapshot_install": true,
+    "intended_new_r16_product_install": false,
+    "intended_r17_provider_update": true
+  },
+  "m10_recovery_r18_overlay": {
+    "status": "M10_R18_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": false,
+    "intended_existing_view_update": false,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "LOCAL_KERNEL_GET_POST_ANONYMOUS_WRONG_TENANT_CSRF_SCOPED_PASS_PERSISTENT_LOGIN_PENDING",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R18_SOURCE_FIRST_DIAGNOSTIC_PIPELINE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "FOUR_OPERATION_REAL_KERNEL_SYNTHETIC_PRINCIPAL_SCOPED_PASS_LOGIN_PENDING",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "P3A_REGISTRY": "P3A_NATIVE_BINDER_REGISTRY_EXECUTED_SCOPED",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_EVALUATION_WORKSPACE_GENERATED",
+      "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_METHODS_REBOUND": "SIX_REGIONAL_METHODS_HISTORICAL_RAW_SOURCE_CHAIN_REBOUND",
+      "PANEL_METHODS_REBOUND": "PANEL_25_ROWS_FOUR_HISTORICAL_MODELS_RAW_SOURCE_CHAIN_REBOUND",
+      "UNRESOLVED_EVIDENCE": "REMAINING_ACTUAL_PREREQUISITES_EXPLICIT",
+      "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "KERNEL_ACCEPTANCE": "ELEVEN_LOCAL_KERNEL_CHECKS_SCOPED_PASS",
+      "G08_R15": "SERVER_RENDER_AND_NAVIGATION_SCOPED_PASS_BROWSER_PENDING",
+      "PRODUCT_VERIFICATION": "R15_PRODUCT_EXACT_BYTES_AND_R16_PROBE_LINT_VERIFIED",
+      "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+      "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+      "CLOSURE_GATE_MATRIX": "M10_CLOSURE_BLOCKED_SUBSTANTIVE_REQUIREMENTS",
+      "G08_OFFLINE_BROWSER": "EXACT_SNAPSHOT_OFFLINE_BROWSER_DOM_SCOPED_PASS",
+      "TARGETED_SOURCE_DISCOVERY": "TARGETED_INPUT_CANDIDATES_REVIEW_REQUIRED",
+      "R17_TECHNICAL_RECEIPTS": "R17_ELEVEN_KERNEL_AND_TWO_OFFLINE_DOM_RECEIPTS_VERIFIED_HISTORICAL",
+      "FORECAST_ACTUAL_BATCH": "SIX_REGION_FOUR_HORIZON_ACTUAL_NATIVE_ROLLING_DIAGNOSTICS_SCOPED_PASS",
+      "CATALOG_EXACT_CODE_SOURCE_SEARCH": "HOLD_EXACT_CODE_NOT_FOUND_IN_SOURCE_TEXT",
+      "CONTENT_SOURCE_DISCOVERY": "CONTENT_SCHEMA_DISCOVERY_REVIEW_REQUIRED",
+      "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+      "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+      "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true,
+    "intended_new_recovery_pipeline_install": true,
+    "intended_new_r14_pipeline_install": true,
+    "intended_new_r15_private_snapshot_install": true,
+    "intended_new_r16_product_install": false,
+    "intended_r17_provider_update": true,
+    "intended_new_r18_pipeline_install": true
+  },
+  "m10_recovery_r19_overlay": {
+    "status": "M10_R19_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": false,
+    "intended_existing_view_update": false,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ISOLATED_PERSISTENT_LOGIN_SECURITY_SCOPED_PASS",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R19_TASK_SERVICE_AND_AUTHENTICATED_WORKSPACE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "TASK_SERVICE_AND_ISOLATED_PERSISTENT_LOGIN_SCOPED_PASS",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "P3A_REGISTRY": "P3A_SIX_NATIVE_BINDER_REGISTRY_REPLAY_SCOPED_PASS",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_EVALUATION_WORKSPACE_GENERATED",
+      "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_METHODS_REBOUND": "SIX_REGIONAL_METHODS_HISTORICAL_RAW_SOURCE_CHAIN_REBOUND",
+      "PANEL_METHODS_REBOUND": "PANEL_25_ROWS_FOUR_HISTORICAL_MODELS_RAW_SOURCE_CHAIN_REBOUND",
+      "UNRESOLVED_EVIDENCE": "REMAINING_ACTUAL_PREREQUISITES_EXPLICIT",
+      "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "KERNEL_ACCEPTANCE": "ELEVEN_LOCAL_KERNEL_CHECKS_SCOPED_PASS",
+      "G08_R15": "SERVER_RENDER_AND_NAVIGATION_SCOPED_PASS_BROWSER_PENDING",
+      "PRODUCT_VERIFICATION": "R15_PRODUCT_EXACT_BYTES_AND_R16_PROBE_LINT_VERIFIED",
+      "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+      "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+      "CLOSURE_GATE_MATRIX": "M10_CLOSURE_BLOCKED_SUBSTANTIVE_REQUIREMENTS",
+      "G08_OFFLINE_BROWSER": "EXACT_SNAPSHOT_OFFLINE_BROWSER_DOM_SCOPED_PASS",
+      "TARGETED_SOURCE_DISCOVERY": "TARGETED_INPUT_CANDIDATES_REVIEW_REQUIRED",
+      "R17_TECHNICAL_RECEIPTS": "R17_ELEVEN_KERNEL_AND_TWO_OFFLINE_DOM_RECEIPTS_VERIFIED_HISTORICAL",
+      "FORECAST_ACTUAL_BATCH": "SIX_REGION_FOUR_HORIZON_ACTUAL_NATIVE_ROLLING_DIAGNOSTICS_SCOPED_PASS",
+      "CATALOG_EXACT_CODE_SOURCE_SEARCH": "HOLD_EXACT_CODE_NOT_FOUND_IN_SOURCE_TEXT",
+      "CONTENT_SOURCE_DISCOVERY": "CONTENT_SCHEMA_DISCOVERY_REVIEW_REQUIRED",
+      "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+      "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+      "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE",
+      "METHOD_DISPATCH_ACCEPTANCE": "R19_METHOD_DISPATCH_SCOPED_PASS",
+      "PERSISTENT_AUTH_ACCEPTANCE": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+      "G08_R19": "TASK_WORKSPACE_INSTALLED_BROWSER_ACCEPTANCE_PENDING"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true,
+    "intended_new_recovery_pipeline_install": true,
+    "intended_new_r14_pipeline_install": true,
+    "intended_new_r15_private_snapshot_install": true,
+    "intended_new_r16_product_install": false,
+    "intended_r17_provider_update": true,
+    "intended_new_r18_pipeline_install": true,
+    "intended_r19_task_service_install": true
+  },
+  "m10_recovery_r20_overlay": {
+    "status": "M10_R20_REVIEW_REQUIRED",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": false,
+    "intended_existing_view_update": false,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_EVIDENCE_RECONCILED",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "REPLAY_SCOPED_PASS_HISTORICAL",
+      "G10": "ISOLATED_PERSISTENT_LOGIN_SECURITY_SCOPED_PASS",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R20_SIX_STEP_TASK_WORKSPACE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "R19_TASK_SERVICE_PERSISTENT_AUTH_AND_R20_WORKFLOW_SCOPED_PASS",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G04": "HOLD_PI_TREATMENT_PANEL_MISSING",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "HOLD_BENEFIT_AND_APPROVED_BUDGET_MISSING_INDICATIVE_PAGU_BOUND",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "P3A_REGISTRY": "P3A_SIX_NATIVE_BINDER_REGISTRY_REPLAY_SCOPED_PASS",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_EVALUATION_WORKSPACE_GENERATED",
+      "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_METHODS_REBOUND": "SIX_REGIONAL_METHODS_HISTORICAL_RAW_SOURCE_CHAIN_REBOUND",
+      "PANEL_METHODS_REBOUND": "PANEL_25_ROWS_FOUR_HISTORICAL_MODELS_RAW_SOURCE_CHAIN_REBOUND",
+      "UNRESOLVED_EVIDENCE": "REMAINING_ACTUAL_PREREQUISITES_EXPLICIT",
+      "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "KERNEL_ACCEPTANCE": "ELEVEN_LOCAL_KERNEL_CHECKS_SCOPED_PASS",
+      "G08_R15": "SERVER_RENDER_AND_NAVIGATION_SCOPED_PASS_BROWSER_PENDING",
+      "PRODUCT_VERIFICATION": "R20_VIEW_BYTES_VERIFIED",
+      "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+      "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+      "CLOSURE_GATE_MATRIX": "M10_CLOSURE_BLOCKED_SUBSTANTIVE_REQUIREMENTS",
+      "G08_OFFLINE_BROWSER": "EXACT_SNAPSHOT_OFFLINE_BROWSER_DOM_SCOPED_PASS",
+      "TARGETED_SOURCE_DISCOVERY": "TARGETED_INPUT_CANDIDATES_REVIEW_REQUIRED",
+      "R17_TECHNICAL_RECEIPTS": "R17_ELEVEN_KERNEL_AND_TWO_OFFLINE_DOM_RECEIPTS_VERIFIED_HISTORICAL",
+      "FORECAST_ACTUAL_BATCH": "SIX_REGION_FOUR_HORIZON_ACTUAL_NATIVE_ROLLING_DIAGNOSTICS_SCOPED_PASS",
+      "CATALOG_EXACT_CODE_SOURCE_SEARCH": "HOLD_EXACT_CODE_NOT_FOUND_IN_SOURCE_TEXT",
+      "CONTENT_SOURCE_DISCOVERY": "CONTENT_SCHEMA_DISCOVERY_REVIEW_REQUIRED",
+      "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+      "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+      "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE",
+      "METHOD_DISPATCH_ACCEPTANCE": "R19_METHOD_DISPATCH_SCOPED_PASS",
+      "PERSISTENT_AUTH_ACCEPTANCE": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+      "G08_R19": "TASK_WORKSPACE_INSTALLED_BROWSER_ACCEPTANCE_PENDING",
+      "R19_ACCEPTANCE": "R19_41_METHOD_19_AUTH_CHECKS_HISTORICAL_SCOPED_PASS",
+      "G08_R20_BROWSER": "R20_AUTHENTICATED_SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+      "G08": "AUTHENTICATED_SIX_STEP_WORKFLOW_DESKTOP_MOBILE_SCOPED_PASS"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true,
+    "intended_new_recovery_pipeline_install": true,
+    "intended_new_r14_pipeline_install": true,
+    "intended_new_r15_private_snapshot_install": true,
+    "intended_new_r16_product_install": false,
+    "intended_r17_provider_update": true,
+    "intended_new_r18_pipeline_install": true,
+    "intended_r19_task_service_install": true,
+    "intended_r20_view_update": true
+  },
+  "m10_recovery_r21_overlay": {
+    "status": "M10_R21_TECHNICAL_REGRESSION_SCOPED_PASS_SUBSTANTIVE_HOLD",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "actual_inference": "HOLD",
+    "identity_admitted": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "protected_unchanged": true,
+    "git_head_unchanged": true,
+    "git_unchanged": true,
+    "intended_existing_view_update": false,
+    "git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "stages": {
+      "BASELINE": "PASS",
+      "AUTO_BINDING": "TYPED_SOURCES_BOUND_REVIEW_REQUIRED",
+      "G01": "HISTORICAL_RECEIPTS_RECONCILED_SCOPE_REVIEW_PENDING",
+      "G02_NATIONAL": "CANDIDATE_WEIGHTS_REPLAY_REVIEW_REQUIRED",
+      "G02_OFFICIAL_WEIGHTS": "HOLD_OFFICIAL_VINTAGE_AND_REVIEWED_BRIDGE",
+      "G03_STRESS": "HISTORICAL_7_OF_7_SYNTHETIC_SCREEN_PASS",
+      "G03_ACTUAL": "ACTUAL_BPS_EXACT_SOURCE_FORECAST_REPLAY_SCOPED_PASS",
+      "G09": "CURRENT_INTEGRATED_REGRESSION_SCOPED_PASS",
+      "G10": "ISOLATED_PERSISTENT_AUTH_SECURITY_SCOPED_PASS",
+      "DOCUMENT_BINDING": "SOURCE_CELL_BINDING_SCOPED_PASS_REVIEW_REQUIRED",
+      "PRODUCT_INSTALL": "R20_SIX_STEP_TASK_WORKSPACE_INSTALLED",
+      "G08_BROWSER": "FORECAST_BROWSER_FUNCTIONAL_SCOPED_PASS",
+      "G08_R9_UI": "SUPERSEDED_BY_R10_VISIBLE_RENDER_AND_THREE_OPERATION_CLIENT_RECEIPT_FULL_TASK_ACCEPTANCE_PENDING",
+      "G07": "LOCAL_TASK_SERVICE_AUTH_WORKFLOW_SCOPED_PASS",
+      "G05_CATALOG_RECONCILIATION": "CATALOG_73_REVIEW_CANDIDATES_1_SOURCE_HOLD",
+      "G05": "PARTIAL_CATALOG_SOURCE_REVIEW",
+      "G04": "HOLD_ACTUAL_CAUSAL_IDENTIFICATION",
+      "SAE_ACTUAL": "HOLD_ACTUAL_SAE_DIRECT_VARIANCE_COVARIATES_MISSING",
+      "G06": "PARTIAL_INDICATIVE_PAGU_ONLY",
+      "G08_R9_RENDER": "USER_SCREENSHOT_RENDER_SCOPED_CONFIRMED",
+      "G08_R10_CLIENT": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "R10_ACCEPTANCE": "THREE_OPERATION_CLIENT_ROUTE_FUNCTIONAL_SCOPED_PASS",
+      "BPS_AUTO_BIND": "EXACT_BPS_90_OBSERVATIONS_AUTO_BOUND_AND_DESCRIBED",
+      "BPS_CANDIDATE_DISCOVERY": "LOCAL_BPS_FORMAT_CANDIDATES_REVIEW_REQUIRED",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "ANALYTICAL_ORCHESTRATION": "ACTUAL_TYPED_TASK_ROUTING_EXECUTED",
+      "ENGINE_INVENTORY": "EXISTING_ENGINE_CAPABILITY_INVENTORY_SCOPED",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "P3A_REGISTRY": "P3A_SIX_NATIVE_BINDER_REGISTRY_REPLAY_SCOPED_PASS",
+      "TASK_METHOD_PLAN": "TASK_METHOD_READINESS_PLAN_EXECUTED",
+      "TASK_WORKSPACE": "LOCAL_EVALUATION_WORKSPACE_GENERATED",
+      "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_METHODS_REBOUND": "SIX_REGIONAL_METHODS_HISTORICAL_RAW_SOURCE_CHAIN_REBOUND",
+      "PANEL_METHODS_REBOUND": "PANEL_25_ROWS_FOUR_HISTORICAL_MODELS_RAW_SOURCE_CHAIN_REBOUND",
+      "UNRESOLVED_EVIDENCE": "REMAINING_ACTUAL_PREREQUISITES_EXPLICIT",
+      "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "KERNEL_ACCEPTANCE": "ELEVEN_LOCAL_KERNEL_CHECKS_SCOPED_PASS",
+      "G08_R15": "SERVER_RENDER_AND_NAVIGATION_SCOPED_PASS_BROWSER_PENDING",
+      "PRODUCT_VERIFICATION": "R20_VIEW_BYTES_VERIFIED",
+      "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+      "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+      "CLOSURE_GATE_MATRIX": "M10_CLOSURE_BLOCKED_SUBSTANTIVE_REQUIREMENTS",
+      "G08_OFFLINE_BROWSER": "EXACT_SNAPSHOT_OFFLINE_BROWSER_DOM_SCOPED_PASS",
+      "TARGETED_SOURCE_DISCOVERY": "TARGETED_INPUT_CANDIDATES_REVIEW_REQUIRED",
+      "R17_TECHNICAL_RECEIPTS": "R17_ELEVEN_KERNEL_AND_TWO_OFFLINE_DOM_RECEIPTS_VERIFIED_HISTORICAL",
+      "FORECAST_ACTUAL_BATCH": "SIX_REGION_FOUR_HORIZON_ACTUAL_NATIVE_ROLLING_DIAGNOSTICS_SCOPED_PASS",
+      "CATALOG_EXACT_CODE_SOURCE_SEARCH": "HOLD_EXACT_CODE_NOT_FOUND_IN_SOURCE_TEXT",
+      "CONTENT_SOURCE_DISCOVERY": "CONTENT_SCHEMA_DISCOVERY_REVIEW_REQUIRED",
+      "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+      "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+      "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE",
+      "METHOD_DISPATCH_ACCEPTANCE": "R19_METHOD_DISPATCH_SCOPED_PASS",
+      "PERSISTENT_AUTH_ACCEPTANCE": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+      "G08_R19": "TASK_WORKSPACE_INSTALLED_BROWSER_ACCEPTANCE_PENDING",
+      "R19_ACCEPTANCE": "R19_41_METHOD_19_AUTH_CHECKS_HISTORICAL_SCOPED_PASS",
+      "G08_R20_BROWSER": "R20_AUTHENTICATED_SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+      "G08": "SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+      "FORECAST_REGRESSION": "ACTUAL_24_FORECASTS_NATIVE_REPLAY_SCOPED_PASS",
+      "TPT_REPLAY": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "TARGET_REPLAY": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_REGRESSION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_REGRESSION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "FISCAL_REPLAY": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "RELATIONSHIP_REPLAY": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "METHOD_DISPATCH_REGRESSION": "R19_METHOD_DISPATCH_SCOPED_PASS",
+      "PERSISTENT_AUTH_REGRESSION": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+      "BROWSER_REGRESSION": "R20_AUTHENTICATED_SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+      "NEGATIVE_CONTRACTS": "NEGATIVE_CONTRACTS_SCOPED_PASS",
+      "INTEGRITY_FINAL": "PASS",
+      "G02": "HOLD_OFFICIAL_SPATIAL_ADMISSION",
+      "G03": "ACTUAL_FORECAST_REPLAY_SCOPED_PASS_SAE_UNCERTAINTY_HOLD"
+    },
+    "intended_new_pipeline_install": true,
+    "intended_new_task_pipeline_install": true,
+    "intended_new_recovery_pipeline_install": true,
+    "intended_new_r14_pipeline_install": true,
+    "intended_new_r15_private_snapshot_install": true,
+    "intended_new_r16_product_install": false,
+    "intended_r17_provider_update": true,
+    "intended_new_r18_pipeline_install": true,
+    "intended_r19_task_service_install": true,
+    "intended_r20_view_update": true,
+    "intended_r21_product_install": false,
+    "closure_allowed": false,
+    "technical_regression_scoped_pass": true
+  },
+  "m10_r21_closure_gate_matrix": {
+    "status": "SUPERSEDED_FOR_MILESTONE_CLOSURE_ONLY",
+    "formal_roadmap": "10/15",
+    "m09": "CLOSED",
+    "m10": "CLOSED",
+    "closure_allowed": true,
+    "gates": [
+      {
+        "gate": "G01",
+        "scope": "Historical receipts M10A / M10B.1â€“6",
+        "prior_status": "HISTORICAL_RECONCILED",
+        "status": "HISTORICAL_RECEIPTS_RECONCILED_SCOPE_REVIEW_PENDING",
+        "remaining": [
+          "Historical M10A/M10B.1â€“6 substantive acceptance not promoted from report/contract to actual receipt"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G02",
+        "scope": "Spatial identity, vintage, weights and inference",
+        "prior_status": "HOLD",
+        "status": "HOLD_OFFICIAL_SPATIAL_ADMISSION",
+        "remaining": [
+          "Reviewed official boundary vintage and identity bridge for selected task, aligned regional observations and qualified inference; no nationwide preloading mandate"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G03",
+        "scope": "Forecast / SAE actual diagnostics and uncertainty",
+        "prior_status": "PARTIAL",
+        "status": "ACTUAL_FORECAST_REPLAY_SCOPED_PASS_SAE_UNCERTAINTY_HOLD",
+        "remaining": [
+          "Actual SAE design-based sampling variances, direct estimates, aligned covariates; actual uncertainty calibration and applicability"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G04",
+        "scope": "Actual causal identification",
+        "prior_status": "HOLD",
+        "status": "HOLD_ACTUAL_CAUSAL_IDENTIFICATION",
+        "remaining": [
+          "Actual intervention/treatment assignment, comparison panel, identification and uncertainty"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G05",
+        "scope": "Catalog and intervention evidence",
+        "prior_status": "PARTIAL",
+        "status": "PARTIAL_CATALOG_SOURCE_REVIEW",
+        "remaining": [
+          "Versioned applicable catalog, 73 candidates/1 source HOLD, intervention eligibility and outcome evidence"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G06",
+        "scope": "Portfolio",
+        "prior_status": "PARTIAL",
+        "status": "PARTIAL_INDICATIVE_PAGU_ONLY",
+        "remaining": [
+          "Comparable verified benefits, eligible costs, approved budget; indicative pagu not approval"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G07",
+        "scope": "Integrated authenticated analytical service",
+        "prior_status": "SCOPED_KERNEL_PASS",
+        "status": "LOCAL_TASK_SERVICE_AUTH_WORKFLOW_SCOPED_PASS",
+        "remaining": [
+          "Production account/deployment qualification and methods beyond exposed scoped diagnostics; no fabricated PASS"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G08",
+        "scope": "Task-oriented product workflow",
+        "prior_status": "SERVER_RENDER_SCOPED_PASS",
+        "status": "SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+        "remaining": [
+          "Task workflow tested using real local routes and isolated accounts, not production user acceptance; substantive alignment not certified"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G09",
+        "scope": "Replay and regression",
+        "prior_status": "HISTORICAL_SCOPED_PASS",
+        "status": "CURRENT_INTEGRATED_REGRESSION_SCOPED_PASS",
+        "remaining": [
+          "Full production regression/generalization and substantive data admission not established"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G10",
+        "scope": "Authorization, tenancy, rights and deployment",
+        "prior_status": "LOCAL_KERNEL_SCOPED_PASS",
+        "status": "ISOLATED_PERSISTENT_AUTH_SECURITY_SCOPED_PASS",
+        "remaining": [
+          "Production deployment, object-level tenant isolation beyond tested routes, rights and actual evidence acceptance"
+        ],
+        "formal_gate_closed": false
+      }
+    ],
+    "substantive_admission": false
+  },
+  "pre_r21_final_reconciliation_top_level_archive": {
+    "as_of": "2026-12-25",
+    "active_priority": "M10 actual-source acquisition and generic statistical orchestration; authenticated and tenant acceptance; product task integration",
+    "decision": "CONTINUE_SCOPED_DEVELOPMENT_NO_RESET",
+    "milestones": [
+      {
+        "id": "M01",
+        "name": "Document discovery & acquisition",
+        "milestone": "F1",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "PDDI registry; official index adapters; autonomous crawl; secure download; version and historical backfill; fallback; monitoring"
+      },
+      {
+        "id": "M02",
+        "name": "Universal document reading",
+        "milestone": "F1",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "Native/scanned/hybrid PDF; OCR; XLSX/DOCX; CSV/TSV; HTML; JSON/XML; images; encoding and rotation"
+      },
+      {
+        "id": "M03",
+        "name": "Structural reconstruction",
+        "milestone": "F1",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "25 table scenarios T01-T25; merged cells; row/page continuation; headers; split values/codes; geometry; arithmetic",
+        "closure_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+        "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
+      },
+      {
+        "id": "M04",
+        "name": "Semantic intelligence",
+        "milestone": "F1/F3/F4",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "Value role, year, unit, missingness, narrative scope, references and legal annexes",
+        "closure_receipt": "qualification/owner-m03-m04-20261214/observed-receipt.json",
+        "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
+      },
+      {
+        "id": "M05",
+        "name": "Evidence integrity and accuracy",
+        "milestone": "F1/F7",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "No silent loss; duplicate/conflict guards; exact baseline tuples; independent gold; calibrated abstention"
+      },
+      {
+        "id": "M06",
+        "name": "Hierarchy and taxonomy",
+        "milestone": "F3",
+        "urgency": "HIGH",
+        "status": "CLOSED",
+        "scope": "Versioned jurisdiction/OPD/program/activity/subactivity/account/indicator hierarchy and crosswalk"
+      },
+      {
+        "id": "M07",
+        "name": "Regulatory intelligence",
+        "milestone": "F2",
+        "urgency": "CRITICAL",
+        "status": "CLOSED",
+        "scope": "Normative root, authority/delegation, amendment/transitional chains, historical applicability and harmonization",
+        "closure_receipt": "docs/acceptance/m07-regulatory-intelligence-20261218/observed-receipt.json",
+        "closure_scope": "REPRESENTATIVE_CAPABILITY_ONLY"
+      },
+      {
+        "id": "M08",
+        "name": "Cross-document intelligence",
+        "milestone": "F3/F4/F6",
+        "urgency": "HIGH",
+        "status": "CLOSED",
+        "scope": "N-document N-year identity, version and relation evidence"
+      },
+      {
+        "id": "M09",
+        "name": "Fiscal intelligence",
+        "milestone": "F4",
+        "urgency": "CRITICAL",
+        "status": "BLOCKED",
+        "scope": "KUA-PPAS/RKA/APBD/DPA/realisasi chain; fiscal rulepack; validated numeric and scenario gates"
+      },
+      {
+        "id": "M10",
+        "name": "Performance and evaluation",
+        "milestone": "F5",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Indicator equivalence, longitudinal target/actual, output/outcome, causal limits"
+      },
+      {
+        "id": "M11",
+        "name": "Hybrid AI reasoning",
+        "milestone": "F2-F6",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Grounding, context retrieval, provider fallback, prompt injection, cost, explanation and drift"
+      },
+      {
+        "id": "M12",
+        "name": "Architecture and integration",
+        "milestone": "F0/F6",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Branch reconciliation, Laravel parity, persistence, queue, specialist integration and source/runtime identity"
+      },
+      {
+        "id": "M13",
+        "name": "Operations and resilience",
+        "milestone": "F7",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Cross-platform dependencies, isolated bridge, receipt transport, scale, retry, backup/restore and observability"
+      },
+      {
+        "id": "M14",
+        "name": "Security, rights and governance",
+        "milestone": "F0/F7",
+        "urgency": "CRITICAL",
+        "status": "PARTIAL",
+        "scope": "SSRF, untrusted files, isolation, secrets, tenant/RBAC, data rights, privacy and audit"
+      },
+      {
+        "id": "M15",
+        "name": "Quality, UX and productization",
+        "milestone": "F7-F9",
+        "urgency": "HIGH",
+        "status": "PARTIAL",
+        "scope": "Independent benchmark, browser/reviewer/export, portability, licensing, deployment and market evidence"
+      }
+    ],
+    "closure_counts": {
+      "closed": 8,
+      "partial": 6,
+      "blocked": 1,
+      "total": 15,
+      "closed_group_ratio_percent": 53.333333333333336,
+      "scope": "Unweighted M01â€“M15 closure count only, not product implementation progress or production readiness; no approved aggregate weights and no new aggregate score."
+    },
+    "runtime": {
+      "root": "D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0",
+      "laravel_subdir": "laravel",
+      "last_known_url": "http://127.0.0.1:8820",
+      "current_runtime_verified": false
+    },
+    "m09_status": "BLOCKED_LAST_EVIDENCED_FORMAL_STATUS",
+    "next_actions_latest": [
+      "Tenant isolation and server-authenticated route acceptance; avoid substituting client export for server receipt.",
+      "Typed actual source binding and generic automatic acquisition with evidence/period/unit provenance; do not fabricate direct estimates, sampling variances, treatment assignment or comparable benefits.",
+      "Official spatial vintage and reviewed identity bridge/weights; retain generic architecture, do not equate national inventory with product closure.",
+      "Actual SAE, causal panel, legal catalog/intervention links, approved budget and comparable benefits.",
+      "Task-oriented end-to-end UI integration for all statistical capabilities; protected regression and registry promotion only on evidence."
+    ],
+    "next_actions": [
+      "Topology diagnostics",
+      "Compare true Queen/Rook and justified alternative weights",
+      "Synthetic Global Moran and LISA acceptance",
+      "Eligible spatial regression",
+      "Laravel protected integration",
+      "Cross-case generalization",
+      "Reconcile M09 and missing M10B receipts"
+    ],
+    "latest_reconciliation_overlay": "m10_r10_browser_receipt_reconciliation",
+    "master_roadmap": "PI_MASTER_ROADMAP_M10_R21.md",
+    "master_roadmap_sha256": "244070743025329ccc36b8ab9af42caafa91716ad27bbeebbbc5c97ce8acfb00",
+    "handoff_rule": "Current overlay supersedes historical operational priority; no formal registry promotion. Historical baseline preserved in full below."
+  },
+  "post_r21_state_reconciliation_20261225": {
+    "status": "M10_R21_TECHNICAL_REGRESSION_SCOPED_PASS_SUBSTANTIVE_HOLD",
+    "source_zip": "PI_M10_Recovery_R21_Evidence_20261225-231540-092.zip",
+    "source_zip_sha256": "55fb3b48b0ba3912f5687aabe3daabf3e8723c34203f2fff0ea310e459f85f70",
+    "source_receipt_hashes": {
+      "application_exit_code": 1,
+      "scope": "REVIEW_REQUIRED_NOT_CLOSURE",
+      "summary_sha256": "bbc7865c29530ecb7a7b3f35cb160029867ad8f53c7b8fd7b28b1e5ef70bfa9e",
+      "roadmap_sha256": "244070743025329ccc36b8ab9af42caafa91716ad27bbeebbbc5c97ce8acfb00",
+      "capsule_sha256": "e6efe8898151cd6e888331df0d59e98a862c94ffd06d67e6585063fe8326447d"
+    },
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "technical_regression_scoped_pass": true,
+    "closure_allowed": false,
+    "qualified_assertions": 5669,
+    "actual_inference": "HOLD",
+    "identity_admission": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "generalization": "PENDING",
+    "last_verified_local_git_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "remote_git_head_verified": false,
+    "protected_files": 420,
+    "integrated_files_verified": 33,
+    "acceptance": {
+      "method_dispatch": "41/41",
+      "persistent_auth": "19/19",
+      "desktop_browser": "14/14",
+      "mobile_browser": "14/14",
+      "negative_contracts": "7/7"
+    },
+    "typed_input_missing": [
+      "causal_panel",
+      "forecast_series",
+      "intervention_evidence",
+      "national_geometry",
+      "official_catalog",
+      "portfolio",
+      "regional_values",
+      "reviewed_identity_bridge",
+      "sae_area"
+    ],
+    "typed_input_note": "Missing declared intake inputs only. Historical actual BPS forecasts and observations remain valid at their scoped level.",
+    "next_actions": [
+      "Retain R21 technical baseline. Do not rerun the same tests absent code, data, or environment change.",
+      "G01: review original M10A/U1â€“U5/M10B.1â€“6 receipts where historical raw evidence remains unresolved; distinguish report, contract and actual run.",
+      "G02: use task-specific official geometry, reviewed identity mapping and compatible regional observations, not mandatory nationwide data loading.",
+      "G03: bind verified actual forecast series where useful (existing 90 BPS observations and 24 forecasts already scoped-pass); qualify uncertainty and actual SAE only with direct estimates, sampling variances and matched covariates.",
+      "G04â€“G06: bind actual treatment/comparator evidence, authoritative applicable catalog and intervention/outcome evidence, comparable benefits/costs and approved budget. Do not infer from indicative pagu.",
+      "G07â€“G10: preserve passed local service, browser and regression; production security, tenant object isolation, data rights and generalization remain separately gated.",
+      "Do not promote M10, reset development, or change closure count unless documented acceptance requirements are actually met. Retain generic selected-region and period mandate."
+    ],
+    "formal_registry_mutated": false
+  },
+  "m10_operational_acceptance": {
+    "schema": "PI_M10_OPERATIONAL_ACCEPTANCE_V1",
+    "status": "OPERATIONAL_SCOPED_PASS_FORMAL_HOLD",
+    "installed": true,
+    "formal_m10": "PARTIAL",
+    "production_admission": false,
+    "m01_m09": "PRESERVED_REPORTED_CLOSURE",
+    "r3": "PRESERVED_SCOPED",
+    "prior_run": "20261228-061226-740",
+    "regression": "PASS_202",
+    "browser": "OPERATIONAL_SCOPED_PASS",
+    "gates": {
+      "O01_source_integrity": "PASS",
+      "O02_identity_scope": "PASS",
+      "O03_forecast": "DIAGNOSTIC_PASS_EXTERNAL_HOLD",
+      "O04_sae": "DIAGNOSTIC_PASS_EXTERNAL_HOLD",
+      "O05_spatial": "DIAGNOSTIC_PASS_EXTERNAL_HOLD",
+      "O06_target_actual": "SCOPED_PASS_EXTERNAL_HOLD",
+      "O07_recommendation_causal_portfolio": "ABSTAIN_AND_FIXTURE_PASS",
+      "O08_integrated_route": "KERNEL_PASS",
+      "O09_browser_concurrency_regression": "PASS_SCOPED",
+      "O10_preservation": "PASS"
+    },
+    "external_holds": [
+      "forecast_actual_period",
+      "forecast_independent_prospective",
+      "sae_independent",
+      "sae_national_district",
+      "spatial_boundary_period",
+      "m10a_definition_period",
+      "m10c_effect_cost_authority",
+      "causal_identification",
+      "portfolio_verified_benefit"
+    ],
+    "rollback": null,
+    "failure": null
+  },
+  "local_cutover_reconciled_20261227": {
+    "initial": "R3B10_HOLD: Actual backup parity HOLD",
+    "superseding": "R3B10_LARAVEL_ONLY_LOCAL_CUTOVER_PASS",
+    "native_backup": true,
+    "actual_restore_candidate": true,
+    "historical_rows": 141089,
+    "total_rows": 141090,
+    "tables": 36,
+    "documents": 3,
+    "scope_checked": 354,
+    "active_references": 0,
+    "active_source_remaining": 0,
+    "native_routes": 18,
+    "cp06": "CP06_FINAL_PRODUCT_SCOPED_PASS",
+    "kernel_checks": 98,
+    "browser_checks": 15,
+    "concurrent_http_200": 12,
+    "formal_m10": "PARTIAL",
+    "production_admission": "DENIED",
+    "receipt_sha256": {
+      "m10-cp06-ui-20261227-162452-960/acceptance.json": "8be528243b065764e79678c26151e3cbb357c4b57c018d80d8d96d46f8a77ced",
+      "m10-cp06-ui-20261227-162452-960/SUMMARY.json": "3cd7a87143aee663d699468bf7c948f46799de8434bd05366dc28154cb97de95",
+      "r3b10-closure-20261227-155752-025/SUMMARY.json": "b044ba3d1dbabecd4b467a869fb1949bb86e79cfe687609bd2e35de61b517fb5",
+      "r3b10-closure-r2-20261227-161339-685/actual-historical-parity.json": "80495a2f2d8d589ad2bb8e8df009d45f8f0d9c6dd332819b8cd858ee69337ef0",
+      "r3b10-closure-r2-20261227-161339-685/cp06-native-kernel.json": "3da61408370eff4cbc2fa89665ed9dc5934510f2407220f6d802e8efc1ddaa97",
+      "r3b10-closure-r2-20261227-161339-685/preflight-after-m10.json": "6b1f7d33e86ae083cf080f414b6cb649a7070307aa512465e22b75eab05af5a5",
+      "r3b10-closure-r2-20261227-161339-685/scope-after-m10.json": "11ab9468a370267b14f95ac1c1e991b4e95ecca0d512d3cb1b6b656dc3ab7dc5",
+      "r3b10-closure-r2-20261227-161339-685/SUMMARY.json": "695f469575b02eaed58e1c8e58c6d41aca0354cad0fd37943d0810e050b019e5"
+    },
+    "limits": "Local scoped acceptance only; no new substantive statistical admission, full restore execution claim, or M12/M13 formal closure. Later M10 receipts not reconciled here."
+  },
+  "runtime_reconciled_20261227": {
+    "root": "D:\\Research\\PlanningIntelligence\\planning-intelligence-v0.0-starter\\planning-intelligence-v0.0",
+    "laravel_subdir": "laravel",
+    "url": "http://127.0.0.1:8820",
+    "baseline": "R3B10_LARAVEL_ONLY_LOCAL_CUTOVER_PASS",
+    "previous_laravel_version": "13.44.1",
+    "hardware": "i5-1035G1, RAM 16GB, Radeon 620",
+    "architecture": "Laravel/PHP only within verified local active scope",
+    "python_active_references": 0,
+    "python_runtime_dirs_remaining": 0
+  },
+  "git_observed_20261227": {
     "local_preclosure": "e62f92d5",
     "remote": "a5a80e20",
     "divergence": [
@@ -545,15 +3038,639 @@
       39
     ],
     "snapshot_branch": "snapshot/pi-m09-closed-20261219",
-    "published": false
+    "published": false,
+    "observed_local_head": "6a01ee89fa80db4edcd66e409d1eb97ecfe9ff70",
+    "observed_branch": "snapshot/pi-m09-closed-20261219",
+    "working_tree": "DIRTY",
+    "post_cutover_commit": "NOT_VERIFIED",
+    "remote_state": "NOT_RECHECKED"
   },
-  "product_mandate": "Personal regional planning audit and formulation; RPJPD/RPJMD/RKPD and Renstra/Renja through fiscal chain. Exact source-linked figures; analysis-specific HOLD; no signature authentication requirement; user selects document versions; no legal certification.",
-  "ux_flow": [
-    "Pilih daerah dan periode",
-    "Peta dokumen",
-    "Evaluasi periode lalu",
-    "Draf tahun berikutnya",
-    "Periksa keselarasan",
-    "Tinjau dan ekspor"
-  ]
+  "m10_closure_reconciliation_20261228": {
+    "schema": "PI_M10_CLOSURE_RECONCILIATION_V1",
+    "as_of": "2026-12-28",
+    "status": "OPERATIONAL_CLOSURE_SCOPED_ACCEPTED",
+    "formal_m10": "PARTIAL",
+    "formal_closure_allowed": false,
+    "formal_registry_mutated": false,
+    "formal_closed": "9/15",
+    "production_admission": false,
+    "source_run": "20261228-063001-578",
+    "source_zip": "PI_M10_OPERATIONAL_20261228-063001-578-EVIDENCE.zip",
+    "source_zip_sha256": "3df0f7829e958d18778e5bf11de506449c87a8dfaf2a79992fbdcf6a39c47f2b",
+    "source_summary_sha256": "7a16bdd6a811809c5da7193c1b2c56739a6c976491961065653b8c7a853b8fd7",
+    "verified_manifest_entries": 31,
+    "checks": {
+      "functional": 20,
+      "native_replay": 5,
+      "operational_kernel": 25,
+      "cp06_regression": 202,
+      "browser_concurrency": 15
+    },
+    "checks_total": 267,
+    "http_200": 12,
+    "runtime_files_expected": 65,
+    "local_fingerprint_reverification": "PENDING_LOCAL_INSTALLER",
+    "operational_gates": {
+      "O01_source_integrity": "PASS",
+      "O02_identity_scope": "PASS",
+      "O03_forecast": "DIAGNOSTIC_PASS_EXTERNAL_HOLD",
+      "O04_sae": "DIAGNOSTIC_PASS_EXTERNAL_HOLD",
+      "O05_spatial": "DIAGNOSTIC_PASS_EXTERNAL_HOLD",
+      "O06_target_actual": "SCOPED_PASS_EXTERNAL_HOLD",
+      "O07_recommendation_causal_portfolio": "ABSTAIN_AND_FIXTURE_PASS",
+      "O08_integrated_route": "KERNEL_PASS",
+      "O09_browser_concurrency_regression": "PASS_SCOPED",
+      "O10_preservation": "PASS"
+    },
+    "external_holds": [
+      {
+        "id": "forecast_actual_period",
+        "roadmap_gate": "G03",
+        "method": "Forecast",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Observed official survey/reference period for selected regional series; bind exact value, unit and release/period metadata.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "forecast_independent_prospective",
+        "roadmap_gate": "G03",
+        "method": "Forecast",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Forecast timestamped before actual release; matched out-of-sample actuals and calibrated error/interval assessment.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "sae_independent",
+        "roadmap_gate": "G03",
+        "method": "SAE",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Independent observed comparison and design-aware uncertainty/validation; direct estimate is not latent truth.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "sae_national_district",
+        "roadmap_gate": "G03",
+        "method": "SAE",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Matched direct estimates, sampling variance/RSE, covariates and identity for intended area; national only if national claim requested.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "spatial_boundary_period",
+        "roadmap_gate": "G02",
+        "method": "Spatial",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Official geometry vintage, reviewed identity mapping, compatible observations and inference diagnostics.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "m10a_definition_period",
+        "roadmap_gate": "G01/G03",
+        "method": "M10A",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Authoritative target definition, unit, period and equivalent actual; task-specific match.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "m10c_effect_cost_authority",
+        "roadmap_gate": "G05",
+        "method": "M10C",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Applicable catalogue, authority, intervention evidence, comparable effect and cost; abstain until verified.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "causal_identification",
+        "roadmap_gate": "G04",
+        "method": "Causal",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Real treatment/comparator panel, identification assumptions and uncertainty.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "portfolio_verified_benefit",
+        "roadmap_gate": "G06",
+        "method": "Portfolio",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Verified benefit and eligible cost, approved budget and overlap/fiscal constraints.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      }
+    ],
+    "formal_gate_matrix": {
+      "status": "M10_CLOSURE_BLOCKED_SUBSTANTIVE_REQUIREMENTS",
+      "formal_roadmap": "9/15",
+      "m09": "CLOSED",
+      "m10": "PARTIAL",
+      "closure_allowed": false,
+      "gates": [
+        {
+          "gate": "G01",
+          "scope": "Historical receipts M10A / M10B.1â€“6",
+          "prior_status": "HISTORICAL_RECONCILED",
+          "status": "HISTORICAL_RECEIPTS_RECONCILED_SCOPE_REVIEW_PENDING",
+          "remaining": [
+            "Historical M10A/M10B.1â€“6 substantive acceptance not promoted from report/contract to actual receipt"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G02",
+          "scope": "Spatial identity, vintage, weights and inference",
+          "prior_status": "HOLD",
+          "status": "HOLD_OFFICIAL_SPATIAL_ADMISSION",
+          "remaining": [
+            "Reviewed official boundary vintage and identity bridge for selected task, aligned regional observations and qualified inference; no nationwide preloading mandate"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G03",
+          "scope": "Forecast / SAE actual diagnostics and uncertainty",
+          "prior_status": "PARTIAL",
+          "status": "ACTUAL_FORECAST_REPLAY_SCOPED_PASS_SAE_UNCERTAINTY_HOLD",
+          "remaining": [
+            "Actual SAE design-based sampling variances, direct estimates, aligned covariates; actual uncertainty calibration and applicability"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G04",
+          "scope": "Actual causal identification",
+          "prior_status": "HOLD",
+          "status": "HOLD_ACTUAL_CAUSAL_IDENTIFICATION",
+          "remaining": [
+            "Actual intervention/treatment assignment, comparison panel, identification and uncertainty"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G05",
+          "scope": "Catalog and intervention evidence",
+          "prior_status": "PARTIAL",
+          "status": "PARTIAL_CATALOG_SOURCE_REVIEW",
+          "remaining": [
+            "Versioned applicable catalog, 73 candidates/1 source HOLD, intervention eligibility and outcome evidence"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G06",
+          "scope": "Portfolio",
+          "prior_status": "PARTIAL",
+          "status": "PARTIAL_INDICATIVE_PAGU_ONLY",
+          "remaining": [
+            "Comparable verified benefits, eligible costs, approved budget; indicative pagu not approval"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G07",
+          "scope": "Integrated authenticated analytical service",
+          "prior_status": "SCOPED_KERNEL_PASS",
+          "status": "LOCAL_TASK_SERVICE_AUTH_WORKFLOW_SCOPED_PASS",
+          "remaining": [
+            "Production account/deployment qualification and methods beyond exposed scoped diagnostics; no fabricated PASS"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G08",
+          "scope": "Task-oriented product workflow",
+          "prior_status": "SERVER_RENDER_SCOPED_PASS",
+          "status": "SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+          "remaining": [
+            "Task workflow tested using real local routes and isolated accounts, not production user acceptance; substantive alignment not certified"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G09",
+          "scope": "Replay and regression",
+          "prior_status": "HISTORICAL_SCOPED_PASS",
+          "status": "CURRENT_INTEGRATED_REGRESSION_SCOPED_PASS",
+          "remaining": [
+            "Full production regression/generalization and substantive data admission not established"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G10",
+          "scope": "Authorization, tenancy, rights and deployment",
+          "prior_status": "LOCAL_KERNEL_SCOPED_PASS",
+          "status": "ISOLATED_PERSISTENT_AUTH_SECURITY_SCOPED_PASS",
+          "remaining": [
+            "Production deployment, object-level tenant isolation beyond tested routes, rights and actual evidence acceptance"
+          ],
+          "formal_gate_closed": false
+        }
+      ],
+      "typed_input_missing": [
+        "causal_panel",
+        "forecast_series",
+        "intervention_evidence",
+        "national_geometry",
+        "official_catalog",
+        "portfolio",
+        "regional_values",
+        "reviewed_identity_bridge",
+        "sae_area"
+      ],
+      "actual_inference": "HOLD",
+      "identity_admission": 0,
+      "numeric_admission": 0,
+      "production_admission": false,
+      "qualified_assertions_after": 5669,
+      "new_qualified_assertions": 0,
+      "r18_diagnostics": {
+        "BASELINE": "PASS",
+        "R17_TECHNICAL_RECEIPTS": "R17_ELEVEN_KERNEL_AND_TWO_OFFLINE_DOM_RECEIPTS_VERIFIED_HISTORICAL",
+        "PRODUCT_INSTALL": "R18_SOURCE_FIRST_DIAGNOSTIC_PIPELINE_INSTALLED",
+        "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+        "FORECAST_ACTUAL_BATCH": "SIX_REGION_FOUR_HORIZON_ACTUAL_NATIVE_ROLLING_DIAGNOSTICS_SCOPED_PASS",
+        "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+        "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+        "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+        "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+        "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+        "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+        "CATALOG_EXACT_CODE_SOURCE_SEARCH": "HOLD_EXACT_CODE_NOT_FOUND_IN_SOURCE_TEXT",
+        "CONTENT_SOURCE_DISCOVERY": "CONTENT_SCHEMA_DISCOVERY_REVIEW_REQUIRED",
+        "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+        "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+        "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+        "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE"
+      },
+      "r18_typed_operations": {
+        "forecast_series": {
+          "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+        },
+        "sae_area": {
+          "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+        },
+        "causal_panel": {
+          "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+        },
+        "portfolio": {
+          "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+        }
+      },
+      "r17_kernel_historical": true,
+      "r19_diagnostics": {
+        "BASELINE": "PASS",
+        "PRODUCT_INSTALL": "R19_TASK_SERVICE_AND_AUTHENTICATED_WORKSPACE_INSTALLED",
+        "P3A_REGISTRY": "P3A_SIX_NATIVE_BINDER_REGISTRY_REPLAY_SCOPED_PASS",
+        "METHOD_DISPATCH_ACCEPTANCE": "R19_METHOD_DISPATCH_SCOPED_PASS",
+        "PERSISTENT_AUTH_ACCEPTANCE": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+        "G07": "TASK_SERVICE_AND_ISOLATED_PERSISTENT_LOGIN_SCOPED_PASS",
+        "G10": "ISOLATED_PERSISTENT_LOGIN_SECURITY_SCOPED_PASS",
+        "G08_R19": "TASK_WORKSPACE_INSTALLED_BROWSER_ACCEPTANCE_PENDING"
+      },
+      "r20_diagnostics": {
+        "BASELINE": "PASS",
+        "R19_ACCEPTANCE": "R19_41_METHOD_19_AUTH_CHECKS_HISTORICAL_SCOPED_PASS",
+        "PRODUCT_INSTALL": "R20_SIX_STEP_TASK_WORKSPACE_INSTALLED",
+        "G08_R20_BROWSER": "R20_AUTHENTICATED_SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+        "PRODUCT_VERIFICATION": "R20_VIEW_BYTES_VERIFIED",
+        "G08": "AUTHENTICATED_SIX_STEP_WORKFLOW_DESKTOP_MOBILE_SCOPED_PASS",
+        "G07": "R19_TASK_SERVICE_PERSISTENT_AUTH_AND_R20_WORKFLOW_SCOPED_PASS"
+      },
+      "technical_regression_scoped_pass": true,
+      "typed_input_bound": {},
+      "typed_input_recheck_executed": true,
+      "r21_diagnostics": {
+        "BASELINE": "PASS",
+        "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+        "FORECAST_REGRESSION": "ACTUAL_24_FORECASTS_NATIVE_REPLAY_SCOPED_PASS",
+        "TPT_REPLAY": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+        "TARGET_REPLAY": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+        "REGIONAL_REGRESSION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+        "PANEL_REGRESSION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+        "FISCAL_REPLAY": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+        "RELATIONSHIP_REPLAY": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+        "P3A_REGISTRY": "P3A_SIX_NATIVE_BINDER_REGISTRY_REPLAY_SCOPED_PASS",
+        "METHOD_DISPATCH_REGRESSION": "R19_METHOD_DISPATCH_SCOPED_PASS",
+        "PERSISTENT_AUTH_REGRESSION": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+        "BROWSER_REGRESSION": "R20_AUTHENTICATED_SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+        "NEGATIVE_CONTRACTS": "NEGATIVE_CONTRACTS_SCOPED_PASS",
+        "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+        "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+        "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+        "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE",
+        "INTEGRITY_FINAL": "PASS"
+      }
+    },
+    "decision": "Do not repeat passed operational testing absent material change. Preserve M01-M09 and R3. M11 may be scheduled as separate development work subject to owner sequencing; no formal promotion inferred.",
+    "scope_limits": [
+      "Local Laravel scoped acceptance; no new actual data acquisition or independent certification",
+      "Concurrency test uses existing local PHP server; not production load/load scaling certification",
+      "Formal G01-G10 gate matrix remains historical with all unresolved entries retained",
+      "No remote registry or Git write"
+    ]
+  },
+  "m10_owner_revised_closure_20261228": {
+    "schema": "PI_M10_OWNER_REVISED_CLOSURE_V1",
+    "status": "CLOSED",
+    "scope": "REPRESENTATIVE_LOCAL_OPERATIONAL_CAPABILITY_ONLY",
+    "owner_approval": "2026-12-28: jalankan sesuai rekomendasi Anda",
+    "checks_total": 267,
+    "source_receipt_sha256": "2e0577a70a9114f6bb5c306a12b770c7181415c522c548e2dd9994abc7c22f8e",
+    "production_admission": false,
+    "external_holds": [
+      {
+        "id": "forecast_actual_period",
+        "roadmap_gate": "G03",
+        "method": "Forecast",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Observed official survey/reference period for selected regional series; bind exact value, unit and release/period metadata.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "forecast_independent_prospective",
+        "roadmap_gate": "G03",
+        "method": "Forecast",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Forecast timestamped before actual release; matched out-of-sample actuals and calibrated error/interval assessment.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "sae_independent",
+        "roadmap_gate": "G03",
+        "method": "SAE",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Independent observed comparison and design-aware uncertainty/validation; direct estimate is not latent truth.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "sae_national_district",
+        "roadmap_gate": "G03",
+        "method": "SAE",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Matched direct estimates, sampling variance/RSE, covariates and identity for intended area; national only if national claim requested.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "spatial_boundary_period",
+        "roadmap_gate": "G02",
+        "method": "Spatial",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Official geometry vintage, reviewed identity mapping, compatible observations and inference diagnostics.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "m10a_definition_period",
+        "roadmap_gate": "G01/G03",
+        "method": "M10A",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Authoritative target definition, unit, period and equivalent actual; task-specific match.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "m10c_effect_cost_authority",
+        "roadmap_gate": "G05",
+        "method": "M10C",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Applicable catalogue, authority, intervention evidence, comparable effect and cost; abstain until verified.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "causal_identification",
+        "roadmap_gate": "G04",
+        "method": "Causal",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Real treatment/comparator panel, identification assumptions and uncertainty.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      },
+      {
+        "id": "portfolio_verified_benefit",
+        "roadmap_gate": "G06",
+        "method": "Portfolio",
+        "state": "HOLD_SUBSTANTIVE",
+        "required_evidence": "Verified benefit and eligible cost, approved budget and overlap/fiscal constraints.",
+        "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+      }
+    ],
+    "historical_gate_matrix": {
+      "status": "M10_CLOSURE_BLOCKED_SUBSTANTIVE_REQUIREMENTS",
+      "formal_roadmap": "9/15",
+      "m09": "CLOSED",
+      "m10": "PARTIAL",
+      "closure_allowed": false,
+      "gates": [
+        {
+          "gate": "G01",
+          "scope": "Historical receipts M10A / M10B.1â€“6",
+          "prior_status": "HISTORICAL_RECONCILED",
+          "status": "HISTORICAL_RECEIPTS_RECONCILED_SCOPE_REVIEW_PENDING",
+          "remaining": [
+            "Historical M10A/M10B.1â€“6 substantive acceptance not promoted from report/contract to actual receipt"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G02",
+          "scope": "Spatial identity, vintage, weights and inference",
+          "prior_status": "HOLD",
+          "status": "HOLD_OFFICIAL_SPATIAL_ADMISSION",
+          "remaining": [
+            "Reviewed official boundary vintage and identity bridge for selected task, aligned regional observations and qualified inference; no nationwide preloading mandate"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G03",
+          "scope": "Forecast / SAE actual diagnostics and uncertainty",
+          "prior_status": "PARTIAL",
+          "status": "ACTUAL_FORECAST_REPLAY_SCOPED_PASS_SAE_UNCERTAINTY_HOLD",
+          "remaining": [
+            "Actual SAE design-based sampling variances, direct estimates, aligned covariates; actual uncertainty calibration and applicability"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G04",
+          "scope": "Actual causal identification",
+          "prior_status": "HOLD",
+          "status": "HOLD_ACTUAL_CAUSAL_IDENTIFICATION",
+          "remaining": [
+            "Actual intervention/treatment assignment, comparison panel, identification and uncertainty"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G05",
+          "scope": "Catalog and intervention evidence",
+          "prior_status": "PARTIAL",
+          "status": "PARTIAL_CATALOG_SOURCE_REVIEW",
+          "remaining": [
+            "Versioned applicable catalog, 73 candidates/1 source HOLD, intervention eligibility and outcome evidence"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G06",
+          "scope": "Portfolio",
+          "prior_status": "PARTIAL",
+          "status": "PARTIAL_INDICATIVE_PAGU_ONLY",
+          "remaining": [
+            "Comparable verified benefits, eligible costs, approved budget; indicative pagu not approval"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G07",
+          "scope": "Integrated authenticated analytical service",
+          "prior_status": "SCOPED_KERNEL_PASS",
+          "status": "LOCAL_TASK_SERVICE_AUTH_WORKFLOW_SCOPED_PASS",
+          "remaining": [
+            "Production account/deployment qualification and methods beyond exposed scoped diagnostics; no fabricated PASS"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G08",
+          "scope": "Task-oriented product workflow",
+          "prior_status": "SERVER_RENDER_SCOPED_PASS",
+          "status": "SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+          "remaining": [
+            "Task workflow tested using real local routes and isolated accounts, not production user acceptance; substantive alignment not certified"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G09",
+          "scope": "Replay and regression",
+          "prior_status": "HISTORICAL_SCOPED_PASS",
+          "status": "CURRENT_INTEGRATED_REGRESSION_SCOPED_PASS",
+          "remaining": [
+            "Full production regression/generalization and substantive data admission not established"
+          ],
+          "formal_gate_closed": false
+        },
+        {
+          "gate": "G10",
+          "scope": "Authorization, tenancy, rights and deployment",
+          "prior_status": "LOCAL_KERNEL_SCOPED_PASS",
+          "status": "ISOLATED_PERSISTENT_AUTH_SECURITY_SCOPED_PASS",
+          "remaining": [
+            "Production deployment, object-level tenant isolation beyond tested routes, rights and actual evidence acceptance"
+          ],
+          "formal_gate_closed": false
+        }
+      ],
+      "typed_input_missing": [
+        "causal_panel",
+        "forecast_series",
+        "intervention_evidence",
+        "national_geometry",
+        "official_catalog",
+        "portfolio",
+        "regional_values",
+        "reviewed_identity_bridge",
+        "sae_area"
+      ],
+      "actual_inference": "HOLD",
+      "identity_admission": 0,
+      "numeric_admission": 0,
+      "production_admission": false,
+      "qualified_assertions_after": 5669,
+      "new_qualified_assertions": 0,
+      "r18_diagnostics": {
+        "BASELINE": "PASS",
+        "R17_TECHNICAL_RECEIPTS": "R17_ELEVEN_KERNEL_AND_TWO_OFFLINE_DOM_RECEIPTS_VERIFIED_HISTORICAL",
+        "PRODUCT_INSTALL": "R18_SOURCE_FIRST_DIAGNOSTIC_PIPELINE_INSTALLED",
+        "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+        "FORECAST_ACTUAL_BATCH": "SIX_REGION_FOUR_HORIZON_ACTUAL_NATIVE_ROLLING_DIAGNOSTICS_SCOPED_PASS",
+        "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+        "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+        "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+        "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+        "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+        "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+        "CATALOG_EXACT_CODE_SOURCE_SEARCH": "HOLD_EXACT_CODE_NOT_FOUND_IN_SOURCE_TEXT",
+        "CONTENT_SOURCE_DISCOVERY": "CONTENT_SCHEMA_DISCOVERY_REVIEW_REQUIRED",
+        "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+        "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+        "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+        "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE"
+      },
+      "r18_typed_operations": {
+        "forecast_series": {
+          "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+        },
+        "sae_area": {
+          "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+        },
+        "causal_panel": {
+          "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+        },
+        "portfolio": {
+          "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+        }
+      },
+      "r17_kernel_historical": true,
+      "r19_diagnostics": {
+        "BASELINE": "PASS",
+        "PRODUCT_INSTALL": "R19_TASK_SERVICE_AND_AUTHENTICATED_WORKSPACE_INSTALLED",
+        "P3A_REGISTRY": "P3A_SIX_NATIVE_BINDER_REGISTRY_REPLAY_SCOPED_PASS",
+        "METHOD_DISPATCH_ACCEPTANCE": "R19_METHOD_DISPATCH_SCOPED_PASS",
+        "PERSISTENT_AUTH_ACCEPTANCE": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+        "G07": "TASK_SERVICE_AND_ISOLATED_PERSISTENT_LOGIN_SCOPED_PASS",
+        "G10": "ISOLATED_PERSISTENT_LOGIN_SECURITY_SCOPED_PASS",
+        "G08_R19": "TASK_WORKSPACE_INSTALLED_BROWSER_ACCEPTANCE_PENDING"
+      },
+      "r20_diagnostics": {
+        "BASELINE": "PASS",
+        "R19_ACCEPTANCE": "R19_41_METHOD_19_AUTH_CHECKS_HISTORICAL_SCOPED_PASS",
+        "PRODUCT_INSTALL": "R20_SIX_STEP_TASK_WORKSPACE_INSTALLED",
+        "G08_R20_BROWSER": "R20_AUTHENTICATED_SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+        "PRODUCT_VERIFICATION": "R20_VIEW_BYTES_VERIFIED",
+        "G08": "AUTHENTICATED_SIX_STEP_WORKFLOW_DESKTOP_MOBILE_SCOPED_PASS",
+        "G07": "R19_TASK_SERVICE_PERSISTENT_AUTH_AND_R20_WORKFLOW_SCOPED_PASS"
+      },
+      "technical_regression_scoped_pass": true,
+      "typed_input_bound": {},
+      "typed_input_recheck_executed": true,
+      "r21_diagnostics": {
+        "BASELINE": "PASS",
+        "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+        "FORECAST_REGRESSION": "ACTUAL_24_FORECASTS_NATIVE_REPLAY_SCOPED_PASS",
+        "TPT_REPLAY": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+        "TARGET_REPLAY": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+        "REGIONAL_REGRESSION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+        "PANEL_REGRESSION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+        "FISCAL_REPLAY": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+        "RELATIONSHIP_REPLAY": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+        "P3A_REGISTRY": "P3A_SIX_NATIVE_BINDER_REGISTRY_REPLAY_SCOPED_PASS",
+        "METHOD_DISPATCH_REGRESSION": "R19_METHOD_DISPATCH_SCOPED_PASS",
+        "PERSISTENT_AUTH_REGRESSION": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+        "BROWSER_REGRESSION": "R20_AUTHENTICATED_SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+        "NEGATIVE_CONTRACTS": "NEGATIVE_CONTRACTS_SCOPED_PASS",
+        "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+        "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+        "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+        "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE",
+        "INTEGRITY_FINAL": "PASS"
+      }
+    },
+    "formal_closed": "10/15",
+    "next": "M11"
+  },
+  "m11_scoped_closure": {
+    "status": "M11_CLOSED_SCOPED",
+    "scope": "REPRESENTATIVE_LOCAL_OPERATIONAL_CAPABILITY_ONLY",
+    "approval": "Explicit installer confirmation required",
+    "limits": [
+      "Publisher provenance HOLD 12/12; six upstream receipt identifiers only",
+      "Generative synthesis limited to question; reference relevance incomplete",
+      "R13 browser interaction, cross-region/period, forecast and spatial narrative not tested",
+      "Provider fallback, injection, cost and drift not fully qualified by these receipts",
+      "Human review required; no production admission"
+    ],
+    "evidence": {
+      "PI_M11_20261230-091045-607-EVIDENCE.zip": "fb756e483a5d4b22e36aa1af28292c9739787733dfe086753da7a75a91358528",
+      "PI_M11_R13_LIVE_RECEIPT.json": "7e334bd46b9d3ae2970c9db85d726154f1e2d6a6c151f69eb290afe46eb6ed9c"
+    },
+    "production_admission": false,
+    "registry_mutated": false
+  }
 }

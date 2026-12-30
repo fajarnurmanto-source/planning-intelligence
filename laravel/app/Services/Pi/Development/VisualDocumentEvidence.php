@@ -32,7 +32,7 @@ final class VisualDocumentEvidence
             return $real;
         }
         $finder=new ExecutableFinder;
-        foreach($name==='python'?(DIRECTORY_SEPARATOR==='\\'?['python','python3']:['python3','python']):[$name] as $command){
+        foreach([$name] as $command){
             $found=$finder->find($command);
             // App Execution Aliases are launchers, not a qualified interpreter.
             if($found!==null&&!preg_match('~[\\\\/]Microsoft[\\\\/]WindowsApps[\\\\/]~i',$found))return $found;
@@ -82,9 +82,8 @@ final class VisualDocumentEvidence
         $hold=static fn($reason)=>['state'=>'HOLD','reason'=>$reason,'source_sha256'=>$sha,'page'=>$page,
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
         $source=realpath($path);
-        $renderer=$this->executable('pdftoppm');$info=$this->executable('pdfinfo');$python=$this->executable('python');
-        $adapter=dirname(__DIR__,5).DIRECTORY_SEPARATOR.'scripts'.DIRECTORY_SEPARATOR.'pi-raster-grid.py';
-        if(!$source||!$renderer||!$info||!$python||!is_file($adapter)||is_link($adapter))
+        $renderer=$this->executable('pdftoppm');$info=$this->executable('pdfinfo');
+        if(!$source||!$renderer||!$info)
             return $hold('GRID_ENGINE_UNAVAILABLE');
         $work=rtrim(sys_get_temp_dir(),DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'pi-native-grid-'.bin2hex(random_bytes(16));
         if(!mkdir($work,0700))throw new RuntimeException('PI_NATIVE_GRID_TEMP_HOLD');
@@ -100,8 +99,8 @@ final class VisualDocumentEvidence
             [$width,$height]=$this->imageDimensions($raster,'png');
             $rasterSha=strtoupper(hash_file('sha256',$raster));
             if(abs($width/$height-$p['width']/$p['height'])>0.015)return $hold('NATIVE_RENDER_FRAME_HOLD');
-            try{$grid=json_decode($this->run([$python,$adapter,$raster,$rasterSha,$cleaned],30,262144),true,32,JSON_THROW_ON_ERROR);}
-            catch(\JsonException){return $hold('GRID_ENGINE_FORMAT_HOLD');}
+            try{$grid=NativeVisualRasterAdapter::grid($raster,$rasterSha,$cleaned);}
+            catch(RuntimeException){return $hold('GRID_ENGINE_EXECUTION_HOLD');}
             if(!is_array($grid)||($grid['state']??null)!=='CLOSED_RECTANGULAR_GRID_CANDIDATE')return $hold('GRID_STRUCTURE_HOLD');
             if(($grid['raster_sha256']??null)!==$rasterSha||($grid['width']??null)!==$width||($grid['height']??null)!==$height
                 ||$this->imageDimensions($cleaned,'png')!==[$width,$height]
@@ -131,6 +130,7 @@ final class VisualDocumentEvidence
     /** Only unrotated, origin-zero, equal media/crop boxes; no guessed transform. */
     public static function nativeFrameMatches(string $raw,int $page,int $pages,float $width,float $height):bool
     {
+        $raw=str_replace("\r\n","\n",$raw);
         if(strlen($raw)>65536||$page<1||$page>$pages||!is_finite($width)||!is_finite($height)||$width<=0||$height<=0
             ||preg_match_all('/^Pages:\h+(\d+)\h*$/m',$raw,$a)!==1||(int)$a[1][0]!==$pages
             ||preg_match_all('/^Page\h+'.preg_quote((string)$page,'/').'\h+rot:\h+(-?\d+)\h*$/m',$raw,$a)!==1||(int)$a[1][0]!==0)return false;
@@ -191,14 +191,10 @@ final class VisualDocumentEvidence
                 if(!in_array($lang,$languages,true))throw new RuntimeException('PI_VISUAL_LANGUAGE_UNAVAILABLE_HOLD');
             $psm=$detectGrid?11:($autoOrientation?1:3);
             $grid=null;$ocrRaster=$raster;$ocrSha=$rasterSha;
+            $jpegDecoder=in_array($ext,['jpg','jpeg'],true)?fn($pdf)=>$this->decodeJpegPgm($pdf,$work):null;
             if($detectGrid){
-                $python=$this->executable('python');
-                $adapter=dirname(__DIR__,5).DIRECTORY_SEPARATOR.'scripts'.DIRECTORY_SEPARATOR.'pi-raster-grid.py';
-                if($python===null||!is_file($adapter)||is_link($adapter))$grid=['state'=>'GRID_ENGINE_UNAVAILABLE_HOLD'];
-                else{
-                    try{$grid=json_decode($this->run([$python,$adapter,$raster,$rasterSha,$cleaned],30,262144),true,32,JSON_THROW_ON_ERROR);}
-                    catch(RuntimeException|\JsonException){$grid=['state'=>'GRID_ENGINE_EXECUTION_HOLD'];}
-                }
+                try{$grid=NativeVisualRasterAdapter::grid($raster,$rasterSha,$cleaned,$jpegDecoder);}
+                catch(RuntimeException $e){$grid=['state'=>'GRID_ENGINE_EXECUTION_HOLD','reason'=>$e->getMessage()];}
                 if(($grid['state']??null)==='CLOSED_RECTANGULAR_GRID_CANDIDATE'){
                     if($this->imageDimensions($cleaned,'png')!==[$width,$height]
                         ||($grid['raster_sha256']??null)!==$rasterSha)
@@ -207,11 +203,32 @@ final class VisualDocumentEvidence
                     if(($grid['ocr_input_raster_sha256']??null)!==$ocrSha)
                         throw new RuntimeException('PI_RASTER_GRID_DERIVATIVE_PIN_HOLD');
                     $ocrRaster=$cleaned;
+                    // Lossy raster noise may defeat sparse segmentation. JPEG tables
+                    // use block segmentation first; the original pixels remain pinned.
+                    if(in_array($ext,['jpg','jpeg'],true))$psm=6;
                 }
             }
             // The derivative retains original coordinates. It removes detected rule pixels,
             // not words by inference. Touching text can still be lost: no completeness claim.
-            $tsv=$this->run([$tess,$ocrRaster,'stdout','-l','ind+eng','--psm',(string)$psm,'tsv'],75,self::MAX_TSV_BYTES);
+            $tsv=$this->run([$tess,$ocrRaster,'stdout','-l','ind+eng','--psm',(string)$psm,'-c','tessedit_create_tsv=1'],75,self::MAX_TSV_BYTES);
+            $inventory=$this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image',$detectGrid,$ocrSha);
+            $attempts=[['psm'=>$psm,'fragment_count'=>$inventory['fragment_count']]];
+            // An independently closed grid with no uniquely mapped page words remains HOLD.
+            // Try one alternative segmentation on the same pinned pixels, not cell/text substitution.
+            if(($grid['state']??null)==='CLOSED_RECTANGULAR_GRID_CANDIDATE'){
+                $initial=$this->reconstructGrid($inventory+['grid_observation'=>$grid]);
+                $attempts[0]['mapped_words']=$initial['mapped_words'];
+                if($initial['state']==='HOLD'&&$initial['reason']==='NO_MAPPED_WORDS'){
+                    $retryMode=$psm===11?6:11;
+                    try{
+                        $retryTsv=$this->run([$tess,$ocrRaster,'stdout','-l','ind+eng','--psm',(string)$retryMode,'-c','tessedit_create_tsv=1'],75,self::MAX_TSV_BYTES);
+                        $retry=$this->parse($retryTsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image',$detectGrid,$ocrSha);
+                        $retryTable=$this->reconstructGrid($retry+['grid_observation'=>$grid]);
+                        $attempts[]=['psm'=>$retryMode,'fragment_count'=>$retry['fragment_count'],'mapped_words'=>$retryTable['mapped_words']];
+                        if($retryTable['state']==='POSITION_CANDIDATE'){$inventory=$retry;$psm=$retryMode;}
+                    }catch(RuntimeException $e){$attempts[]=['psm'=>$retryMode,'state'=>'HOLD','reason'=>$e->getMessage()];}
+                }
+            }
             if(!hash_equals($sha,strtoupper((string)hash_file('sha256',$source)))
                 ||!hash_equals($rasterSha,strtoupper((string)hash_file('sha256',$raster)))
                 ||!hash_equals($ocrSha,strtoupper((string)hash_file('sha256',$ocrRaster)))){
@@ -219,20 +236,16 @@ final class VisualDocumentEvidence
             }
             $alternate=null;
             if($cellView&&($grid['state']??null)==='CLOSED_RECTANGULAR_GRID_CANDIDATE'){
-                $adapter=dirname(__DIR__,5).DIRECTORY_SEPARATOR.'scripts'.DIRECTORY_SEPARATOR.'pi-raster-cell-ocr.py';
                 try{
-                    if(!is_file($adapter)||is_link($adapter)||$python===null)throw new RuntimeException('PI_CELL_ADAPTER_UNAVAILABLE_HOLD');
                     $original=$cellProfile==='ORIGINAL_GRAYSCALE';
-                    $args=[$python,$adapter,$original?$raster:$ocrRaster,$original?$rasterSha:$ocrSha,json_encode($grid,JSON_THROW_ON_ERROR),$tess];
-                    if($original)$args[]=$cellProfile;
-                    $raw=$this->run($args,115,4*1024*1024);
-                    $alternate=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
-                }catch(RuntimeException|\JsonException){$alternate=['state'=>'CELL_ADAPTER_HOLD'];}
+                    $alternate=NativeVisualRasterAdapter::cells($original?$raster:$ocrRaster,$original?$rasterSha:$ocrSha,
+                        $grid,$cellProfile,$work,fn($f,$mode,$timeout,$limit)=>$this->run([$tess,$f,'stdout','-l','ind+eng','--psm',$mode,'-c','tessedit_create_tsv=1'],$timeout,$limit),$jpegDecoder);
+                }catch(RuntimeException $e){$alternate=['state'=>'CELL_ADAPTER_HOLD','reason'=>$e->getMessage()];}
                 if($ocrSha!==strtoupper((string)hash_file('sha256',$ocrRaster))||$rasterSha!==strtoupper((string)hash_file('sha256',$raster))
                     ||$sha!==strtoupper((string)hash_file('sha256',$source)))throw new RuntimeException('PI_CELL_INPUT_DRIFT_HOLD');
             }
-            return $this->parse($tsv,$sha,$rasterSha,$page,$documentPages,$width,$height,$ext==='pdf'?'pdf':'image',$detectGrid,$ocrSha)
-                +['engine_version'=>$match[0],'language'=>'ind+eng','page_segmentation_mode'=>$psm,'rotation_correction'=>$autoOrientation?'ENGINE_OSD_ENABLED_UNVERIFIED':'NOT_PERFORMED',
+            return $inventory
+                +['engine_version'=>$match[0],'language'=>'ind+eng','page_segmentation_mode'=>$psm,'page_segmentation_attempts'=>$attempts,'rotation_correction'=>$autoOrientation?'ENGINE_OSD_ENABLED_UNVERIFIED':'NOT_PERFORMED',
                     'grid_observation'=>$grid,'cell_ocr_observation'=>$alternate,'language_model_pin'=>'NOT_VERIFIED','render_scale_max_pixels'=>$ext==='pdf'?3200:null]
                 +($cellProfile==='ORIGINAL_GRAYSCALE'?['cell_ocr_profile'=>$cellProfile]:[]);
         }finally{
@@ -367,6 +380,25 @@ final class VisualDocumentEvidence
         }
         return ['state'=>'OBJECT_INVENTORY_CANDIDATE','pages'=>array_values($pages),
             'spatial_coverage'=>'NOT_ASSESSED','text_presence'=>'NOT_ASSESSED'];
+    }
+
+    /** Decode JPEG via the existing Poppler executable, using a private inert wrapper. */
+    private function decodeJpegPgm(string $pdf,string $work):string
+    {
+        $renderer=$this->executable('pdftoppm');
+        if($renderer===null)throw new RuntimeException('PI_NATIVE_JPEG_POPPLER_UNAVAILABLE_HOLD');
+        $prefix=$work.DIRECTORY_SEPARATOR.'jpeg-'.bin2hex(random_bytes(8));
+        $wrapper=$prefix.'.pdf';$pgm=$prefix.'.pgm';
+        try{
+            if(file_put_contents($wrapper,$pdf,LOCK_EX)!==strlen($pdf))throw new RuntimeException('PI_NATIVE_JPEG_WRAPPER_WRITE_HOLD');
+            $pin=strtoupper(hash('sha256',$pdf));
+            $this->run([$renderer,'-f','1','-l','1','-r','72','-gray','-singlefile',$wrapper,$prefix],45,65536);
+            if(strtoupper(hash_file('sha256',$wrapper))!==$pin)throw new RuntimeException('PI_NATIVE_JPEG_WRAPPER_PIN_HOLD');
+            if(!is_file($pgm)||is_link($pgm)||filesize($pgm)>12001024)throw new RuntimeException('PI_NATIVE_JPEG_PGM_HOLD');
+            $raw=file_get_contents($pgm);
+            if($raw===false)throw new RuntimeException('PI_NATIVE_JPEG_PGM_HOLD');
+            return $raw;
+        }finally{foreach([$wrapper,$pgm] as $f)if(is_file($f))unlink($f);}
     }
 
     private function imageDimensions(string $path,string $ext):array

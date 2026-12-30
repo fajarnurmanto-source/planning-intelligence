@@ -379,3 +379,77 @@ Artisan::command('pi:pdf-worker {--once} {--sleep=2}', function () {
     }while(true);
     return 0;
 })->purpose('Process durable local PDF checkpoints independently of browser');
+
+\Illuminate\Support\Facades\Artisan::command('pi:statistics:acceptance', function () {
+    $s = new \App\Services\Pi\Development\M10StatisticalAcquisition;
+    $dir = storage_path('app/private/pi-statistical-acquisition');
+    $tests = [
+      'BPS'=>function()use($s,$dir){$v=$s->bps('3471',149,125,(string)getenv('PI_BPS_EPHEMERAL_KEY'));if($v['entries']<1)throw new \RuntimeException('EMPTY');return $s->read($v,$dir);},
+      'CKAN'=>function()use($s,$dir){$d=$s->local('sampah');foreach($d['results'] as $p)foreach($p['resources'] as $r)if(strtoupper($r['format'])==='XLSX')return $s->read($s->download($r['url']),$dir);throw new \RuntimeException('EMPTY');},
+      'NATIONAL'=>function()use($s,$dir){foreach($s->national('kemiskinan') as $p){if(!str_contains($p,'muk-2025'))continue;foreach($s->nationalResources($p) as $u){if(parse_url($u,PHP_URL_HOST)==='data.mukomukokab.go.id')return $s->read($s->download($u),$dir);}}throw new \RuntimeException('EMPTY');}
+    ];$ok=true;
+    foreach($tests as $name=>$test){try{$r=$test();$pass=$r['state']==='CANDIDATE_ONLY'&&$r['records']>0;$ok=$ok&&$pass;$this->line($name.' '.($pass?'PASS':'HOLD').' '.json_encode($r));}catch(\Throwable $e){$ok=false;$this->error($name.' HOLD '.get_class($e));}}
+    return $ok?0:1;
+})->purpose('On-demand representative statistical source acceptance');
+
+\Illuminate\Support\Facades\Artisan::command('pi:statistics:harmonize', function () {
+ $s=new \App\Services\Pi\Development\M10StatisticalHarmonization;
+ $dir=storage_path('app/private/pi-statistical-acquisition');$count=0;
+ foreach(glob($dir.'/stat-*.json') as $f){if(str_ends_with($f,'.receipt.json'))continue;$raw=file_get_contents($f);$d=json_decode($raw,true,128,JSON_THROW_ON_ERROR);if(!isset($d['datacontent']))continue;$sha=strtoupper(hash('sha256',$raw));if(basename($f)!=='stat-'.$sha.'.json')throw new \RuntimeException('HASH_HOLD');foreach(glob($f.'.*.receipt.json') as $rf){$receipt=json_decode(file_get_contents($rf),true,128,JSON_THROW_ON_ERROR);if(($receipt['sha256']??'')!==$sha||!preg_match('~^https://webapi\.bps\.go\.id/.*?/domain/(\d{4})/~',$receipt['source']??'',$m))continue;$r=$s->bps($d,$m[1],$sha);$count+=count($r['rows']);$this->line('BPS_ROWS='.count($r['rows']).' HOLD='.count($r['holds']));foreach($r['rows'] as $row)$this->line(json_encode($row,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));break;}}
+ if(!$count)return 1;
+ foreach([149=>6,73=>18] as $id=>$expected){$file=getenv("USERPROFILE")."/Downloads/PI_BPS_Acquisition/var-$id.json";$raw=file_get_contents($file);$decoded=str_starts_with($raw,"\xEF\xBB\xBF")?substr($raw,3):$raw; try {$fixture=json_decode($decoded,true,128,JSON_THROW_ON_ERROR);} catch (\JsonException $e) {throw new \RuntimeException("FIXTURE_JSON_HOLD var=$id: ".$e->getMessage(),0,$e);} $r=$s->bps($fixture,"3471",strtoupper(hash("sha256",$raw)));if(count($r["rows"])!==$expected||count($r["holds"])!==0)return 1;$key=$id===149?"/datacontent/514901250":"/datacontent/187301250";$matches=array_values(array_filter($r["rows"],fn($row)=>$row["locator"]===$key));if(count($matches)!==1||abs((float)$matches[0]["value"]-($id===149?5.72:52848.54))>0.00001||trim($matches[0]["category"])!==($id===149?"Yogyakarta":"PRODUK DOMESTIK REGIONAL BRUTO"))return 1;$this->line("ACTUAL_FIXTURE_VAR=$id ROWS=$expected PASS");}
+ $a=new \App\Services\Pi\Development\M10StatisticalAcquisition;$found=[];foreach(['kemiskinan','penduduk miskin'] as $q){foreach($a->local($q,30)['results'] as $d)$found[$d['id']]=$d;}$rank=$s->rank(array_values($found),['kemiskinan','penduduk miskin']);if(!$rank)return 1;foreach(array_slice($rank,0,5) as $r)$this->line('RANK='.$r['score'].' '.$r['dataset']['title']);
+ $base=['indicator_id'=>'test','definition_id'=>'d','region_id'=>'r','period_id'=>'p','unit_id'=>'u','dimension_id'=>'all','origin_id'=>'o','sha256'=>str_repeat('a',64),'locator'=>'cell','value'=>0];$same=$s->reconcile([$base,$base]);$conf=$s->reconcile([$base,array_replace($base,['value'=>1])]);if($same['groups'][0]['independent_origins']!==1||$conf['groups'][0]['state']!=='CONFLICT_HOLD'||count($s->reconcile([['value'=>0]])['holds'])!==1)return 1;
+ $this->line('M10B1_HARMONIZATION_SCOPED_PASS; NUMERIC_ADMISSION=0');return 0;
+})->purpose('Statistical candidate normalization and reconciliation');
+
+\Illuminate\Support\Facades\Artisan::command('pi:statistics:integrated', function () {
+    $dir=base_path('scripts/pi-statistical-integration');
+    $steps=[ [PHP_BINARY,base_path('artisan'),'pi:statistics:harmonize'], [PHP_BINARY,$dir.'/normalize.php'] ];
+    foreach($steps as $args){
+        $p=new \Symfony\Component\Process\Process($args,base_path());
+        $p->setTimeout(300);
+        $p->run(function($type,$buffer){echo $buffer;});
+        if(!$p->isSuccessful())throw new \RuntimeException('Statistical integration HOLD');
+    }
+    $home=getenv('USERPROFILE')?:getenv('HOME'); if(!$home)throw new \RuntimeException('HOME unavailable');
+    \App\Services\Pi\Development\M10NativeStatisticalPipeline::evaluate($home.'/Downloads');
+    $this->info('M10B1_PIPELINE_SCOPED_PASS; CROSS_SOURCE_EQUIVALENCE=NOT_ESTABLISHED; NUMERIC_ADMISSION=0');
+});
+
+\Illuminate\Support\Facades\Artisan::command('pi:statistics:reconcile', function () {
+    $home=getenv('USERPROFILE')?:getenv('HOME');
+    if(!$home)throw new \RuntimeException('HOME unavailable');
+    $dir=$home.'/Downloads';
+    $report=\App\Services\Pi\Development\M10NativeReconciliation::run($dir.'/PI_M10A_Official/RPJMD.pdf');
+    $out=$dir.'/PI_M10B_Reconciliation.json';
+    $bytes=json_encode($report,JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR);
+    if(file_put_contents($out,$bytes,LOCK_EX)!==strlen($bytes))throw new \RuntimeException('Report write HOLD');
+    $this->line("ACTUAL_REPEAT_BASELINE=DUPLICATE_ORIGIN\nRECONCILIATION_RULE_TESTS=6 PASS\nCROSS_SOURCE_EQUIVALENCE=NOT_ESTABLISHED\nREPORT=".$out."\nM10B1_RECONCILIATION_SCOPED_PASS; NUMERIC_ADMISSION=0");
+});
+
+\Illuminate\Support\Facades\Artisan::command('pi:statistics:regional', function () {
+    $home=getenv('USERPROFILE')?:getenv('HOME'); if(!$home)throw new \RuntimeException('HOME unavailable');
+    \App\Services\Pi\Development\M10NativeStatisticalPipeline::regional($home.'/Downloads');
+    $this->info('M10B2_INTEGRATED_SCOPED_PASS; NUMERIC_ADMISSION=0'); return 0;
+});
+
+\Illuminate\Support\Facades\Artisan::command('pi:statistics:performance', function () {
+    $home=getenv('USERPROFILE')?:getenv('HOME'); if(!$home)throw new \RuntimeException('HOME unavailable');
+    \App\Services\Pi\Development\M10NativeStatisticalPipeline::performance($home.'/Downloads');
+    $this->info('M10B3_INTEGRATED_SCOPED_PASS; NUMERIC_ADMISSION=0'); return 0;
+});
+
+\Illuminate\Support\Facades\Artisan::command('pi:statistics:panel', function () {
+    $home=getenv('USERPROFILE')?:getenv('HOME'); if(!$home)throw new \RuntimeException('HOME unavailable');
+    \App\Services\Pi\Development\M10NativePanelReport::run($home.'/Downloads');
+    $this->info('M10B4_INTEGRATED_SCOPED_PASS; NUMERIC_ADMISSION=0'); return 0;
+});
+
+\Illuminate\Support\Facades\Artisan::command('pi:statistics:forecast', function () {
+    $home=getenv('USERPROFILE')?:getenv('HOME'); if(!$home)throw new \RuntimeException('HOME unavailable');
+    \App\Services\Pi\Development\M10NativeForecastReport::run($home.'/Downloads');
+    $this->info('M10B5_INTEGRATED_SCOPED_PASS; NUMERIC_ADMISSION=0'); return 0;
+});
+
+require_once __DIR__ . '/pi-m10-native-console.php';

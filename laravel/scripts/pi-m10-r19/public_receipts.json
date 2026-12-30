@@ -1,0 +1,1588 @@
+{
+  "scope": "PUBLIC_SOURCE_SCOPED_R18_RECEIPTS",
+  "growth": [
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2011,
+      "value": 5.21,
+      "locator": "/datacontent/340038301110",
+      "sha256": "0e77bd51a95a490c463bcb241f370731827860bc61637b218800d8d2c2664898"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2011,
+      "value": 4.23,
+      "locator": "/datacontent/340138301110",
+      "sha256": "0e77bd51a95a490c463bcb241f370731827860bc61637b218800d8d2c2664898"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2011,
+      "value": 5.07,
+      "locator": "/datacontent/340238301110",
+      "sha256": "0e77bd51a95a490c463bcb241f370731827860bc61637b218800d8d2c2664898"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2011,
+      "value": 4.52,
+      "locator": "/datacontent/340338301110",
+      "sha256": "0e77bd51a95a490c463bcb241f370731827860bc61637b218800d8d2c2664898"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2011,
+      "value": 5.42,
+      "locator": "/datacontent/340438301110",
+      "sha256": "0e77bd51a95a490c463bcb241f370731827860bc61637b218800d8d2c2664898"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2011,
+      "value": 5.84,
+      "locator": "/datacontent/347138301110",
+      "sha256": "0e77bd51a95a490c463bcb241f370731827860bc61637b218800d8d2c2664898"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2012,
+      "value": 5.37,
+      "locator": "/datacontent/340038301120",
+      "sha256": "7130dbff4d3381990e807018c09af97a82d83ee5ccfa9b489a8ff7724f50b14f"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2012,
+      "value": 4.37,
+      "locator": "/datacontent/340138301120",
+      "sha256": "7130dbff4d3381990e807018c09af97a82d83ee5ccfa9b489a8ff7724f50b14f"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2012,
+      "value": 5.33,
+      "locator": "/datacontent/340238301120",
+      "sha256": "7130dbff4d3381990e807018c09af97a82d83ee5ccfa9b489a8ff7724f50b14f"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2012,
+      "value": 4.84,
+      "locator": "/datacontent/340338301120",
+      "sha256": "7130dbff4d3381990e807018c09af97a82d83ee5ccfa9b489a8ff7724f50b14f"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2012,
+      "value": 5.79,
+      "locator": "/datacontent/340438301120",
+      "sha256": "7130dbff4d3381990e807018c09af97a82d83ee5ccfa9b489a8ff7724f50b14f"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2012,
+      "value": 5.4,
+      "locator": "/datacontent/347138301120",
+      "sha256": "7130dbff4d3381990e807018c09af97a82d83ee5ccfa9b489a8ff7724f50b14f"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2013,
+      "value": 5.47,
+      "locator": "/datacontent/340038301130",
+      "sha256": "2ac793a81656123d22df8eb8af4041efe2363d29943118e2b0ed12f3b09648ad"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2013,
+      "value": 4.87,
+      "locator": "/datacontent/340138301130",
+      "sha256": "2ac793a81656123d22df8eb8af4041efe2363d29943118e2b0ed12f3b09648ad"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2013,
+      "value": 5.46,
+      "locator": "/datacontent/340238301130",
+      "sha256": "2ac793a81656123d22df8eb8af4041efe2363d29943118e2b0ed12f3b09648ad"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2013,
+      "value": 4.97,
+      "locator": "/datacontent/340338301130",
+      "sha256": "2ac793a81656123d22df8eb8af4041efe2363d29943118e2b0ed12f3b09648ad"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2013,
+      "value": 5.89,
+      "locator": "/datacontent/340438301130",
+      "sha256": "2ac793a81656123d22df8eb8af4041efe2363d29943118e2b0ed12f3b09648ad"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2013,
+      "value": 5.47,
+      "locator": "/datacontent/347138301130",
+      "sha256": "2ac793a81656123d22df8eb8af4041efe2363d29943118e2b0ed12f3b09648ad"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2014,
+      "value": 5.17,
+      "locator": "/datacontent/340038301140",
+      "sha256": "fd085900078ffa1b4e5b5ba674d332de3894b453dd19995362e0ea45592ecb78"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2014,
+      "value": 4.57,
+      "locator": "/datacontent/340138301140",
+      "sha256": "fd085900078ffa1b4e5b5ba674d332de3894b453dd19995362e0ea45592ecb78"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2014,
+      "value": 5.04,
+      "locator": "/datacontent/340238301140",
+      "sha256": "fd085900078ffa1b4e5b5ba674d332de3894b453dd19995362e0ea45592ecb78"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2014,
+      "value": 4.54,
+      "locator": "/datacontent/340338301140",
+      "sha256": "fd085900078ffa1b4e5b5ba674d332de3894b453dd19995362e0ea45592ecb78"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2014,
+      "value": 5.3,
+      "locator": "/datacontent/340438301140",
+      "sha256": "fd085900078ffa1b4e5b5ba674d332de3894b453dd19995362e0ea45592ecb78"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2014,
+      "value": 5.28,
+      "locator": "/datacontent/347138301140",
+      "sha256": "fd085900078ffa1b4e5b5ba674d332de3894b453dd19995362e0ea45592ecb78"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2015,
+      "value": 4.95,
+      "locator": "/datacontent/340038301150",
+      "sha256": "53888be402eea2f609ddc1062bd6fbac5b763d0c61bbbf6749e7bf8653a11b3f"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2015,
+      "value": 4.62,
+      "locator": "/datacontent/340138301150",
+      "sha256": "53888be402eea2f609ddc1062bd6fbac5b763d0c61bbbf6749e7bf8653a11b3f"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2015,
+      "value": 4.97,
+      "locator": "/datacontent/340238301150",
+      "sha256": "53888be402eea2f609ddc1062bd6fbac5b763d0c61bbbf6749e7bf8653a11b3f"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2015,
+      "value": 4.82,
+      "locator": "/datacontent/340338301150",
+      "sha256": "53888be402eea2f609ddc1062bd6fbac5b763d0c61bbbf6749e7bf8653a11b3f"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2015,
+      "value": 5.18,
+      "locator": "/datacontent/340438301150",
+      "sha256": "53888be402eea2f609ddc1062bd6fbac5b763d0c61bbbf6749e7bf8653a11b3f"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2015,
+      "value": 5.09,
+      "locator": "/datacontent/347138301150",
+      "sha256": "53888be402eea2f609ddc1062bd6fbac5b763d0c61bbbf6749e7bf8653a11b3f"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2016,
+      "value": 5.05,
+      "locator": "/datacontent/340038301160",
+      "sha256": "04407a7e01de68931f66290ca2595b9addc604863e063693e4dc38221ee68a99"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2016,
+      "value": 4.76,
+      "locator": "/datacontent/340138301160",
+      "sha256": "04407a7e01de68931f66290ca2595b9addc604863e063693e4dc38221ee68a99"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2016,
+      "value": 5.05,
+      "locator": "/datacontent/340238301160",
+      "sha256": "04407a7e01de68931f66290ca2595b9addc604863e063693e4dc38221ee68a99"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2016,
+      "value": 4.88,
+      "locator": "/datacontent/340338301160",
+      "sha256": "04407a7e01de68931f66290ca2595b9addc604863e063693e4dc38221ee68a99"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2016,
+      "value": 5.22,
+      "locator": "/datacontent/340438301160",
+      "sha256": "04407a7e01de68931f66290ca2595b9addc604863e063693e4dc38221ee68a99"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2016,
+      "value": 5.11,
+      "locator": "/datacontent/347138301160",
+      "sha256": "04407a7e01de68931f66290ca2595b9addc604863e063693e4dc38221ee68a99"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2017,
+      "value": 5.26,
+      "locator": "/datacontent/340038301170",
+      "sha256": "cb29c893576088120ed22d2791dfb772d4039a754d7cc2040614261c44eaefca"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2017,
+      "value": 5.97,
+      "locator": "/datacontent/340138301170",
+      "sha256": "cb29c893576088120ed22d2791dfb772d4039a754d7cc2040614261c44eaefca"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2017,
+      "value": 5.1,
+      "locator": "/datacontent/340238301170",
+      "sha256": "cb29c893576088120ed22d2791dfb772d4039a754d7cc2040614261c44eaefca"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2017,
+      "value": 5.01,
+      "locator": "/datacontent/340338301170",
+      "sha256": "cb29c893576088120ed22d2791dfb772d4039a754d7cc2040614261c44eaefca"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2017,
+      "value": 5.34,
+      "locator": "/datacontent/340438301170",
+      "sha256": "cb29c893576088120ed22d2791dfb772d4039a754d7cc2040614261c44eaefca"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2017,
+      "value": 5.24,
+      "locator": "/datacontent/347138301170",
+      "sha256": "cb29c893576088120ed22d2791dfb772d4039a754d7cc2040614261c44eaefca"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2018,
+      "value": 6.2,
+      "locator": "/datacontent/340038301180",
+      "sha256": "3a61953325078d16428a3283e67795da0185e2f1a2479652aee3c2c4fd6860c1"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2018,
+      "value": 10.83,
+      "locator": "/datacontent/340138301180",
+      "sha256": "3a61953325078d16428a3283e67795da0185e2f1a2479652aee3c2c4fd6860c1"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2018,
+      "value": 5.47,
+      "locator": "/datacontent/340238301180",
+      "sha256": "3a61953325078d16428a3283e67795da0185e2f1a2479652aee3c2c4fd6860c1"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2018,
+      "value": 5.16,
+      "locator": "/datacontent/340338301180",
+      "sha256": "3a61953325078d16428a3283e67795da0185e2f1a2479652aee3c2c4fd6860c1"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2018,
+      "value": 6.42,
+      "locator": "/datacontent/340438301180",
+      "sha256": "3a61953325078d16428a3283e67795da0185e2f1a2479652aee3c2c4fd6860c1"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2018,
+      "value": 5.49,
+      "locator": "/datacontent/347138301180",
+      "sha256": "3a61953325078d16428a3283e67795da0185e2f1a2479652aee3c2c4fd6860c1"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2019,
+      "value": 6.59,
+      "locator": "/datacontent/340038301190",
+      "sha256": "07717ff8dd0c06aa8383558fa748bd9a38f52c5e969fee6eaa505a77963ec55f"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2019,
+      "value": 13.49,
+      "locator": "/datacontent/340138301190",
+      "sha256": "07717ff8dd0c06aa8383558fa748bd9a38f52c5e969fee6eaa505a77963ec55f"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2019,
+      "value": 5.53,
+      "locator": "/datacontent/340238301190",
+      "sha256": "07717ff8dd0c06aa8383558fa748bd9a38f52c5e969fee6eaa505a77963ec55f"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2019,
+      "value": 5.34,
+      "locator": "/datacontent/340338301190",
+      "sha256": "07717ff8dd0c06aa8383558fa748bd9a38f52c5e969fee6eaa505a77963ec55f"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2019,
+      "value": 6.48,
+      "locator": "/datacontent/340438301190",
+      "sha256": "07717ff8dd0c06aa8383558fa748bd9a38f52c5e969fee6eaa505a77963ec55f"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2019,
+      "value": 5.96,
+      "locator": "/datacontent/347138301190",
+      "sha256": "07717ff8dd0c06aa8383558fa748bd9a38f52c5e969fee6eaa505a77963ec55f"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2020,
+      "value": -2.67,
+      "locator": "/datacontent/340038301200",
+      "sha256": "457fbffff57c6bd177c63809cc67e3b659b61425746c1e8c9cae09f60b2040b6"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2020,
+      "value": -3.45,
+      "locator": "/datacontent/340138301200",
+      "sha256": "457fbffff57c6bd177c63809cc67e3b659b61425746c1e8c9cae09f60b2040b6"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2020,
+      "value": -1.65,
+      "locator": "/datacontent/340238301200",
+      "sha256": "457fbffff57c6bd177c63809cc67e3b659b61425746c1e8c9cae09f60b2040b6"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2020,
+      "value": -0.68,
+      "locator": "/datacontent/340338301200",
+      "sha256": "457fbffff57c6bd177c63809cc67e3b659b61425746c1e8c9cae09f60b2040b6"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2020,
+      "value": -4.05,
+      "locator": "/datacontent/340438301200",
+      "sha256": "457fbffff57c6bd177c63809cc67e3b659b61425746c1e8c9cae09f60b2040b6"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2020,
+      "value": -2.42,
+      "locator": "/datacontent/347138301200",
+      "sha256": "457fbffff57c6bd177c63809cc67e3b659b61425746c1e8c9cae09f60b2040b6"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2021,
+      "value": 5.58,
+      "locator": "/datacontent/340038301210",
+      "sha256": "6a721cfbb14617d3c6604ea04cf7788fb80c4d1b7b4b351dbe58069db79bcc24"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2021,
+      "value": 4.37,
+      "locator": "/datacontent/340138301210",
+      "sha256": "6a721cfbb14617d3c6604ea04cf7788fb80c4d1b7b4b351dbe58069db79bcc24"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2021,
+      "value": 5,
+      "locator": "/datacontent/340238301210",
+      "sha256": "6a721cfbb14617d3c6604ea04cf7788fb80c4d1b7b4b351dbe58069db79bcc24"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2021,
+      "value": 5.31,
+      "locator": "/datacontent/340338301210",
+      "sha256": "6a721cfbb14617d3c6604ea04cf7788fb80c4d1b7b4b351dbe58069db79bcc24"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2021,
+      "value": 5.61,
+      "locator": "/datacontent/340438301210",
+      "sha256": "6a721cfbb14617d3c6604ea04cf7788fb80c4d1b7b4b351dbe58069db79bcc24"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2021,
+      "value": 5.16,
+      "locator": "/datacontent/347138301210",
+      "sha256": "6a721cfbb14617d3c6604ea04cf7788fb80c4d1b7b4b351dbe58069db79bcc24"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2022,
+      "value": 5.15,
+      "locator": "/datacontent/340038301220",
+      "sha256": "3f2addf52f27e8219546a76168d1c42e974660650c9f5c4e78f8ea5a491cca59"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2022,
+      "value": 6.58,
+      "locator": "/datacontent/340138301220",
+      "sha256": "3f2addf52f27e8219546a76168d1c42e974660650c9f5c4e78f8ea5a491cca59"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2022,
+      "value": 5.19,
+      "locator": "/datacontent/340238301220",
+      "sha256": "3f2addf52f27e8219546a76168d1c42e974660650c9f5c4e78f8ea5a491cca59"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2022,
+      "value": 5.37,
+      "locator": "/datacontent/340338301220",
+      "sha256": "3f2addf52f27e8219546a76168d1c42e974660650c9f5c4e78f8ea5a491cca59"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2022,
+      "value": 5.15,
+      "locator": "/datacontent/340438301220",
+      "sha256": "3f2addf52f27e8219546a76168d1c42e974660650c9f5c4e78f8ea5a491cca59"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2022,
+      "value": 5.12,
+      "locator": "/datacontent/347138301220",
+      "sha256": "3f2addf52f27e8219546a76168d1c42e974660650c9f5c4e78f8ea5a491cca59"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2023,
+      "value": 5.07,
+      "locator": "/datacontent/340038301230",
+      "sha256": "3a5990278ddd74e1a151a576081a8d79497b3de240881d711c04d677d7bc856a"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2023,
+      "value": 5.65,
+      "locator": "/datacontent/340138301230",
+      "sha256": "3a5990278ddd74e1a151a576081a8d79497b3de240881d711c04d677d7bc856a"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2023,
+      "value": 5.06,
+      "locator": "/datacontent/340238301230",
+      "sha256": "3a5990278ddd74e1a151a576081a8d79497b3de240881d711c04d677d7bc856a"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2023,
+      "value": 5.04,
+      "locator": "/datacontent/340338301230",
+      "sha256": "3a5990278ddd74e1a151a576081a8d79497b3de240881d711c04d677d7bc856a"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2023,
+      "value": 5.09,
+      "locator": "/datacontent/340438301230",
+      "sha256": "3a5990278ddd74e1a151a576081a8d79497b3de240881d711c04d677d7bc856a"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2023,
+      "value": 5.08,
+      "locator": "/datacontent/347138301230",
+      "sha256": "3a5990278ddd74e1a151a576081a8d79497b3de240881d711c04d677d7bc856a"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2024,
+      "value": 5.03,
+      "locator": "/datacontent/340038301240",
+      "sha256": "ae448324b35e3fb3d582deec518b47dfa4e6cb2ad0c83d505d6bc638dc4de4d5"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2024,
+      "value": 4.77,
+      "locator": "/datacontent/340138301240",
+      "sha256": "ae448324b35e3fb3d582deec518b47dfa4e6cb2ad0c83d505d6bc638dc4de4d5"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2024,
+      "value": 5.04,
+      "locator": "/datacontent/340238301240",
+      "sha256": "ae448324b35e3fb3d582deec518b47dfa4e6cb2ad0c83d505d6bc638dc4de4d5"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2024,
+      "value": 4.81,
+      "locator": "/datacontent/340338301240",
+      "sha256": "ae448324b35e3fb3d582deec518b47dfa4e6cb2ad0c83d505d6bc638dc4de4d5"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2024,
+      "value": 5.19,
+      "locator": "/datacontent/340438301240",
+      "sha256": "ae448324b35e3fb3d582deec518b47dfa4e6cb2ad0c83d505d6bc638dc4de4d5"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2024,
+      "value": 5.05,
+      "locator": "/datacontent/347138301240",
+      "sha256": "ae448324b35e3fb3d582deec518b47dfa4e6cb2ad0c83d505d6bc638dc4de4d5"
+    },
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "year": 2025,
+      "value": 5.49,
+      "locator": "/datacontent/340038301250",
+      "sha256": "e3f188117758b47dd0a6428ba2ee2d9a59772b723c1f72ae37cd69a7edad6c10"
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "year": 2025,
+      "value": 4.36,
+      "locator": "/datacontent/340138301250",
+      "sha256": "e3f188117758b47dd0a6428ba2ee2d9a59772b723c1f72ae37cd69a7edad6c10"
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "year": 2025,
+      "value": 4.92,
+      "locator": "/datacontent/340238301250",
+      "sha256": "e3f188117758b47dd0a6428ba2ee2d9a59772b723c1f72ae37cd69a7edad6c10"
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "year": 2025,
+      "value": 5.47,
+      "locator": "/datacontent/340338301250",
+      "sha256": "e3f188117758b47dd0a6428ba2ee2d9a59772b723c1f72ae37cd69a7edad6c10"
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "year": 2025,
+      "value": 6.53,
+      "locator": "/datacontent/340438301250",
+      "sha256": "e3f188117758b47dd0a6428ba2ee2d9a59772b723c1f72ae37cd69a7edad6c10"
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "year": 2025,
+      "value": 4.95,
+      "locator": "/datacontent/347138301250",
+      "sha256": "e3f188117758b47dd0a6428ba2ee2d9a59772b723c1f72ae37cd69a7edad6c10"
+    }
+  ],
+  "forecasts": [
+    {
+      "region": "3400",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 1,
+      "period": 2026,
+      "observations": 15,
+      "folds": 7,
+      "mae": 2.701428571428571,
+      "naive_mae": 2.701428571428571,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "local_mean",
+      "prediction": 5.1850000000000005,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3400",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 2,
+      "period": 2027,
+      "observations": 15,
+      "folds": 6,
+      "mae": 3.125,
+      "naive_mae": 3.125,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 5.49,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3400",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 3,
+      "period": 2028,
+      "observations": 15,
+      "folds": 5,
+      "mae": 2.1380000000000003,
+      "naive_mae": 2.1380000000000003,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 5.49,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3400",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 4,
+      "period": 2029,
+      "observations": 15,
+      "folds": 4,
+      "mae": 2.59,
+      "naive_mae": 2.59,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 5.49,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3401",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 1,
+      "period": 2026,
+      "observations": 15,
+      "folds": 7,
+      "mae": 4.550000000000001,
+      "naive_mae": 4.550000000000001,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "local_linear",
+      "prediction": 2.6439285714285647,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3401",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 2,
+      "period": 2027,
+      "observations": 15,
+      "folds": 6,
+      "mae": 6.3016666666666685,
+      "naive_mae": 6.3016666666666685,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 4.36,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3401",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 3,
+      "period": 2028,
+      "observations": 15,
+      "folds": 5,
+      "mae": 5.018,
+      "naive_mae": 5.018,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 4.36,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3401",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 4,
+      "period": 2029,
+      "observations": 15,
+      "folds": 4,
+      "mae": 5.08,
+      "naive_mae": 5.08,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 4.36,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3402",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 1,
+      "period": 2026,
+      "observations": 15,
+      "folds": 7,
+      "mae": 2.0500000000000003,
+      "naive_mae": 2.0500000000000003,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "local_mean",
+      "prediction": 5.0525,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3402",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 2,
+      "period": 2027,
+      "observations": 15,
+      "folds": 6,
+      "mae": 2.4733333333333327,
+      "naive_mae": 2.4733333333333327,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 4.92,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3402",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 3,
+      "period": 2028,
+      "observations": 15,
+      "folds": 5,
+      "mae": 1.5659999999999998,
+      "naive_mae": 1.5659999999999998,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 4.92,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3402",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 4,
+      "period": 2029,
+      "observations": 15,
+      "folds": 4,
+      "mae": 1.88,
+      "naive_mae": 1.88,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 4.92,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3403",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 1,
+      "period": 2026,
+      "observations": 15,
+      "folds": 7,
+      "mae": 1.9242857142857142,
+      "naive_mae": 1.9242857142857142,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "local_mean",
+      "prediction": 5.172499999999999,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3403",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 2,
+      "period": 2027,
+      "observations": 15,
+      "folds": 6,
+      "mae": 2.1966666666666668,
+      "naive_mae": 2.1966666666666668,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 5.47,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3403",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 3,
+      "period": 2028,
+      "observations": 15,
+      "folds": 5,
+      "mae": 1.2999999999999998,
+      "naive_mae": 1.2999999999999998,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 5.47,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3403",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 4,
+      "period": 2029,
+      "observations": 15,
+      "folds": 4,
+      "mae": 1.5399999999999998,
+      "naive_mae": 1.5399999999999998,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 5.47,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3404",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 1,
+      "period": 2026,
+      "observations": 15,
+      "folds": 7,
+      "mae": 3.1728571428571435,
+      "naive_mae": 3.1728571428571435,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "local_mean",
+      "prediction": 5.49,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3404",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 2,
+      "period": 2027,
+      "observations": 15,
+      "folds": 6,
+      "mae": 3.7566666666666664,
+      "naive_mae": 3.7566666666666664,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 6.53,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3404",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 3,
+      "period": 2028,
+      "observations": 15,
+      "folds": 5,
+      "mae": 2.6160000000000005,
+      "naive_mae": 2.6160000000000005,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 6.53,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3404",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 4,
+      "period": 2029,
+      "observations": 15,
+      "folds": 4,
+      "mae": 3.205,
+      "naive_mae": 3.205,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 6.53,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3471",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 1,
+      "period": 2026,
+      "observations": 15,
+      "folds": 7,
+      "mae": 2.3771428571428572,
+      "naive_mae": 2.3771428571428572,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "local_mean",
+      "prediction": 5.05,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3471",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 2,
+      "period": 2027,
+      "observations": 15,
+      "folds": 6,
+      "mae": 2.7549999999999994,
+      "naive_mae": 2.7549999999999994,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 4.95,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3471",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 3,
+      "period": 2028,
+      "observations": 15,
+      "folds": 5,
+      "mae": 1.7900000000000003,
+      "naive_mae": 1.7900000000000003,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 4.95,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    },
+    {
+      "region": "3471",
+      "indicator": "PDRB_ADHK_GROWTH",
+      "horizon": 4,
+      "period": 2029,
+      "observations": 15,
+      "folds": 4,
+      "mae": 2.2325,
+      "naive_mae": 2.2325,
+      "coverage": null,
+      "interval_folds": 0,
+      "model": "naive",
+      "prediction": 4.95,
+      "interval": null,
+      "uncertainty": "HOLD_INSUFFICIENT_OUT_OF_SAMPLE_CALIBRATION",
+      "scope": "ACTUAL_DIAGNOSTIC_ONLY"
+    }
+  ],
+  "regional": {
+    "2023": {
+      "Williamson": 0.5750928623039724,
+      "Theil": 0.12714367345135139
+    },
+    "2024": {
+      "Williamson": 0.5782130694384995,
+      "Theil": 0.12812417140265075
+    },
+    "klassen": {
+      "3401": "IV",
+      "3402": "III",
+      "3403": "IV",
+      "3404": "I",
+      "3471": "I"
+    },
+    "descriptive": {
+      "count": 5,
+      "mean": 38242.4,
+      "median": 23413,
+      "minimum": 21945,
+      "maximum": 87723
+    },
+    "lq": {
+      "A": 0.014180295649537692,
+      "B": 0.0069183121174473975,
+      "C": 1.0224036876035971,
+      "D": 1.5719822061595758,
+      "E": 1.4711043800315395,
+      "F": 0.59567205396856,
+      "G": 0.8772847737144593,
+      "H": 0.8277524476763184,
+      "I": 1.2688493651520358,
+      "J": 1.2750058355743021,
+      "K": 1.7040263089820356,
+      "L": 1.3453664827918896,
+      "M,N": 1.0523048880217412,
+      "O": 1.2892545168363372,
+      "P": 1.1290257127218333,
+      "Q": 1.5704147973784965,
+      "R,S,T,U": 1.0376854381671097
+    },
+    "shift_share": {
+      "A": {
+        "regional": 2.312040924484983,
+        "industry": 0.5069903971612085,
+        "competitive": -1.839031321646182,
+        "change": 0.980000000000004
+      },
+      "B": {
+        "regional": 0.04780122633797375,
+        "industry": 0.007816854179639579,
+        "competitive": -0.08561808051761333,
+        "change": -0.030000000000000027
+      },
+      "C": {
+        "regional": 207.9139064342412,
+        "industry": -36.70561118772271,
+        "competitive": 35.61170475348126,
+        "change": 206.8199999999997
+      },
+      "D": {
+        "regional": 4.575181743865602,
+        "industry": -0.7789163307225001,
+        "competitive": 0.11373458685690707,
+        "change": 3.910000000000011
+      },
+      "E": {
+        "regional": 2.4406097401526368,
+        "industry": -2.685695846154981,
+        "competitive": 0.8550861060023465,
+        "change": 0.6099999999999994
+      },
+      "F": {
+        "regional": 110.8642304229578,
+        "industry": 47.024620611270386,
+        "competitive": -126.0888510342279,
+        "change": 31.800000000000182
+      },
+      "G": {
+        "regional": 113.95537639281345,
+        "industry": -4.094735078440817,
+        "competitive": -3.2206413143726422,
+        "change": 106.63999999999987
+      },
+      "H": {
+        "regional": 69.96011666223215,
+        "industry": 0.44600679591452813,
+        "competitive": 5.753876541853288,
+        "change": 76.16000000000008
+      },
+      "I": {
+        "regional": 208.499059377344,
+        "industry": 41.493194405402285,
+        "competitive": -21.552253782745993,
+        "change": 228.4399999999996
+      },
+      "J": {
+        "regional": 332.1124812479609,
+        "industry": -83.43930179340873,
+        "competitive": 23.746820545447918,
+        "change": 272.4200000000001
+      },
+      "K": {
+        "regional": 112.61913981288296,
+        "industry": -80.73208970687601,
+        "competitive": 5.492949893993227,
+        "change": 37.38000000000011
+      },
+      "L": {
+        "regional": 156.8852731593794,
+        "industry": -41.22822505986684,
+        "competitive": 6.942951900487515,
+        "change": 122.59999999999991
+      },
+      "M,N": {
+        "regional": 20.158930969428237,
+        "industry": -2.989390288729205,
+        "competitive": 1.0104593193009919,
+        "change": 18.180000000000007
+      },
+      "O": {
+        "regional": 147.69260283914218,
+        "industry": 17.099324339010973,
+        "competitive": 5.698072821846836,
+        "change": 170.49000000000024
+      },
+      "P": {
+        "regional": 179.5304173377655,
+        "industry": -0.41456374421758807,
+        "competitive": -21.30585359354791,
+        "change": 157.80999999999995
+      },
+      "Q": {
+        "regional": 87.84381914584948,
+        "industry": 28.239851081779385,
+        "competitive": 9.676329772371218,
+        "change": 125.75999999999999
+      },
+      "R,S,T,U": {
+        "regional": 53.77912682713644,
+        "industry": 17.98761894177723,
+        "competitive": -0.5467457689135244,
+        "change": 71.22000000000003
+      }
+    }
+  },
+  "panel": {
+    "CEM": {
+      "coefficients": {
+        "const": -28.566165401767183,
+        "growth": -0.149640859178721,
+        "log_pc": 3.237676597275972
+      },
+      "r2": 0.7767898572045318,
+      "nobs": 25,
+      "df_resid": 22
+    },
+    "FEM": {
+      "coefficients": {
+        "const": 99.3000592369366,
+        "growth": 0.02894329258416678,
+        "log_pc": -9.241726578663974
+      },
+      "r2": 0.5326014160299082,
+      "nobs": 25,
+      "df_resid": 18
+    },
+    "REM": {
+      "coefficients": {
+        "const": -21.835668372530712,
+        "growth": -0.137229958973739,
+        "log_pc": 2.5797292882359497
+      },
+      "r2": 0.35947079352366884,
+      "nobs": 25,
+      "df_resid": 22
+    },
+    "FEM_YEAR": {
+      "coefficients": {
+        "const": 391.8732520358832,
+        "growth": -0.16452849601798797,
+        "log_pc": -37.58236954730847
+      },
+      "r2": 0.2011315818487207,
+      "nobs": 25,
+      "df_resid": 14
+    }
+  },
+  "targets": [
+    {
+      "indicator": "TPT",
+      "actual": 5.72,
+      "lower": 5.42,
+      "upper": 5.8,
+      "status": "WITHIN_RANGE",
+      "gap_to_range": 0.0,
+      "target_2029_upper": 5.41,
+      "gap_to_2029_upper": 0.31,
+      "direction": "lower",
+      "required_improvement_pp_per_year_to_2029": 0.0775,
+      "recent_improvement_pp": 0.08,
+      "forecast_status": "HOLD_MINIMUM_12"
+    },
+    {
+      "indicator": "PDRB_ADHK_GROWTH",
+      "actual": 4.95,
+      "lower": 5.05,
+      "upper": 6.02,
+      "status": "BELOW_RANGE",
+      "gap_to_range": 0.1,
+      "direction": "higher"
+    }
+  ],
+  "relationships": [
+    {
+      "region": "3400",
+      "name": "D.I. Yogyakarta",
+      "period": "2020–2025",
+      "n": 6,
+      "tpt_mean": 3.9699999999999998,
+      "growth_mean": 3.941666666666667,
+      "pearson": -0.5483839752815377
+    },
+    {
+      "region": "3401",
+      "name": "Kulonprogo",
+      "period": "2020–2025",
+      "n": 6,
+      "tpt_mean": 2.7916666666666665,
+      "growth_mean": 3.7133333333333334,
+      "pearson": -0.5855709954460181
+    },
+    {
+      "region": "3402",
+      "name": "Bantul",
+      "period": "2020–2025",
+      "n": 6,
+      "tpt_mean": 3.84,
+      "growth_mean": 3.9266666666666667,
+      "pearson": -0.48732482802428806
+    },
+    {
+      "region": "3403",
+      "name": "Gunungkidul",
+      "period": "2020–2025",
+      "n": 6,
+      "tpt_mean": 2.14,
+      "growth_mean": 4.22,
+      "pearson": -0.21298962827587947
+    },
+    {
+      "region": "3404",
+      "name": "Sleman",
+      "period": "2020–2025",
+      "n": 6,
+      "tpt_mean": 4.618333333333333,
+      "growth_mean": 3.9200000000000004,
+      "pearson": -0.5216476711759876
+    },
+    {
+      "region": "3471",
+      "name": "Kota Yogyakarta",
+      "period": "2020–2025",
+      "n": 6,
+      "tpt_mean": 7.176666666666667,
+      "growth_mean": 3.8233333333333333,
+      "pearson": -0.5875716872862085
+    }
+  ],
+  "fiscal": [
+    {
+      "code": "2.11.01",
+      "name": "PROGRAM PENUNJANG URUSAN PEMERINTAHAN DAERAH KABUPATEN/KOTA",
+      "context": "SECTION_START_UNKNOWN",
+      "indicative_2026_rp": "21052221670.00",
+      "indicative_2027_rp": "23344322464.00",
+      "difference_rp": "2292100794.00",
+      "indicator": "Nilai IKM Dinas Lingkungan Hidup Nilai SAKIP Dinas Lingkungan Hidup Nilai SPIP Dinas Lingkungan Hidup",
+      "target_2026": "79,677 Nilai A Nilai 89,96 Nilai",
+      "catalog_status": "GENERIC_TEMPLATE_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 568,
+        "table": 0,
+        "row": 4,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    },
+    {
+      "code": "2.11.02",
+      "name": "PROGRAM PERENCANAAN LINGKUNGAN HIDUP",
+      "context": "SECTION_START_UNKNOWN",
+      "indicative_2026_rp": "447345000.00",
+      "indicative_2027_rp": "392545000.00",
+      "difference_rp": "-54800000.00",
+      "indicator": "Rerata penilaian kesesuaian dokumen perencanaan pembangunan dengan dokumen perencanaan lingkungan hidup",
+      "target_2026": "79,5 %",
+      "catalog_status": "DIRECT_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 570,
+        "table": 0,
+        "row": 10,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    },
+    {
+      "code": "2.11.03",
+      "name": "PROGRAM PENGENDALIAN PENCEMARAN DAN/ATAU KERUSAKAN LINGKUNGAN HIDUP",
+      "context": "SECTION_START_UNKNOWN",
+      "indicative_2026_rp": "2538366200.00",
+      "indicative_2027_rp": "415367500.00",
+      "difference_rp": "-2122998700.00",
+      "indicator": "Persentase pemantauan kualitas air dan udara sesuai standar atau ketentuan yang berlaku Presentase pengendalian pencemaran lingkungan hidup",
+      "target_2026": "61,40 % 84,17 %",
+      "catalog_status": "DIRECT_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 570,
+        "table": 0,
+        "row": 17,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    },
+    {
+      "code": "2.11.04",
+      "name": "PROGRAM PENGELOLAAN KEANEKARAGAMAN HAYATI (KEHATI)",
+      "context": "SECTION_START_UNKNOWN",
+      "indicative_2026_rp": "14999719077.00",
+      "indicative_2027_rp": "15187529105.00",
+      "difference_rp": "187810028.00",
+      "indicator": "Presentase Ruang Terbuka Hijau",
+      "target_2026": "23,334 %",
+      "catalog_status": "DIRECT_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 571,
+        "table": 0,
+        "row": 9,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    },
+    {
+      "code": "2.11.05",
+      "name": "PROGRAM PENGENDALIAN BAHAN BERBAHAYA DAN BERACUN (B3) DAN LIMBAH BAHAN BERBAHAYA DAN BERACUN (LIMBAH B3)",
+      "context": "SECTION_START_UNKNOWN",
+      "indicative_2026_rp": "30662500.00",
+      "indicative_2027_rp": "30662500.00",
+      "difference_rp": "0.00",
+      "indicator": "Persentase pemenuhan komitmen izin penyimpanan sementara limbah B3 dan/atau Rincian Teknis penyimpanan Limbah B3",
+      "target_2026": "19,07 %",
+      "catalog_status": "DIRECT_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 571,
+        "table": 0,
+        "row": 15,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    },
+    {
+      "code": "2.11.06",
+      "name": "PROGRAM PEMBINAAN DAN PENGAWASAN TERHADAP IZIN LINGKUNGAN DAN IZIN PERLINDUNGAN DAN PENGELOLAAN LINGKUNGAN HIDUP (PPLH)",
+      "context": "SECTION_START_UNKNOWN",
+      "indicative_2026_rp": "495231000.00",
+      "indicative_2027_rp": "516234000.00",
+      "difference_rp": "21003000.00",
+      "indicator": "Persentase kepatuhan usaha dan/atau kegiatan melakukan pengelolaan lingkungan hidup Persentase usaha yang memiliki rekomendasi dan atau Persetujuan Teknis, Persetujuan Lingkungan, dan Surat Kelayakan Operasi yang diterbitkan",
+      "target_2026": "33,43 % 78,04 %",
+      "catalog_status": "DIRECT_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 571,
+        "table": 0,
+        "row": 19,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    },
+    {
+      "code": "2.11.08",
+      "name": "PROGRAM PENINGKATAN PENDIDIKAN, PELATIHAN DAN PENYULUHAN LINGKUNGAN HIDUP UNTUK MASYARAKAT",
+      "context": "SECTION_START_UNKNOWN",
+      "indicative_2026_rp": "1363481500.00",
+      "indicative_2027_rp": "1713249000.00",
+      "difference_rp": "349767500.00",
+      "indicator": "Presentase kampung ProKlim Presentase sekolah berwawasan lingkungan dan sekolah adiwiyata",
+      "target_2026": "68,05 % 79,68 %",
+      "catalog_status": "DIRECT_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 572,
+        "table": 0,
+        "row": 5,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    },
+    {
+      "code": "2.11.11",
+      "name": "PROGRAM PENGELOLAAN PERSAMPAHAN",
+      "context": "SECTION_START_UNKNOWN",
+      "indicative_2026_rp": "61383409967.00",
+      "indicative_2027_rp": "66495941967.00",
+      "difference_rp": "5112532000.00",
+      "indicator": "Persentase sampah yang terkurangi Persentase sampah yang tertangani",
+      "target_2026": "19,16 % 67,16 %",
+      "catalog_status": "DIRECT_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 572,
+        "table": 0,
+        "row": 9,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    },
+    {
+      "code": "2.11.03",
+      "name": "PROGRAM PENGENDALIAN PENCEMARAN DAN/ATAU KERUSAKAN LINGKUNGAN HIDUP",
+      "context": "UPT Laboratorium Lingkungan",
+      "indicative_2026_rp": "1059308540.00",
+      "indicative_2027_rp": "1067804540.00",
+      "difference_rp": "8496000.00",
+      "indicator": "Persentase pemantauan kualitas air dan udara sesuai standar atau ketentuan yang berlaku Presentase pengendalian pencemaran lingkungan hidup",
+      "target_2026": "61,4 % 84,17 %",
+      "catalog_status": "DIRECT_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 573,
+        "table": 0,
+        "row": 8,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    },
+    {
+      "code": "2.11.01",
+      "name": "PROGRAM PENUNJANG URUSAN PEMERINTAHAN DAERAH KABUPATEN/KOTA",
+      "context": "UPT Pemeliharaan Sarana Prasarana Dan Perbengkelan",
+      "indicative_2026_rp": "3248658502.00",
+      "indicative_2027_rp": "3834170300.00",
+      "difference_rp": "585511798.00",
+      "indicator": "Nilai IKM Dinas Lingkungan Hidup",
+      "target_2026": "79,67 Nilai",
+      "catalog_status": "GENERIC_TEMPLATE_EXACT_CANDIDATE",
+      "source_locator": {
+        "page": 573,
+        "table": 0,
+        "row": 15,
+        "source_sha256": "56397218c338b0c44915141d58e5733b653b466bc5f54c78c06372c1d5c68e90"
+      }
+    }
+  ],
+  "source_receipts": {
+    "BPS_RAW_REPLAY": "9fae4cc52228ef26f1ad617c0e498362a0aac2d1db7885fdad9568e66c0de2b7",
+    "FORECAST_ACTUAL_BATCH": "990899a20cb3730bce0df0898a908e4ca3d2c992ce007b1dd5f78d24bae43e16",
+    "REGIONAL_NATIVE_REEXECUTION": "3db2b58e5eaa737f845e3257ca5c198daa57d1550377b4ecee601c26f20ab111",
+    "PANEL_NATIVE_REEXECUTION": "37e1249ebf46317b7db98e48365ed77b192f87c9b5432d6d2c80acdae9d2150f",
+    "TARGET_ACTUAL_BINDING": "0100638fe5435e67d3c8f503eec7378f0bf32f6a4442e6b032c3dcecacb8a3d8",
+    "RELATIONSHIP_DESCRIPTIVE": "9042b563deae20ca031bfc7732c9035f870a0052018847e7c747e1a0dfd77026",
+    "FISCAL_AUTO_BIND": "9c9613d84f651e18cacb5aefb1e69c6a2829063106a7c0723ee62437f8f19ff4"
+  },
+  "actual_inference": "HOLD",
+  "production_admission": false
+}

@@ -421,6 +421,7 @@ final class UnifiedWorkspaceEvidence
         $reader=new DocumentEvidenceReplay;
         $root=$reader->tenantArchiveRoot((string)$request->user()->tenant_id);
         $b=$reader->inspectDocument($root,$v['bundle']);
+        if(($b['format']??null)!=='pdf')return (new MultiformatWorkspaceEvidence)->read($root,$b,$workspace);
         if(($b['extraction_scope']??null)!=='PDF_UNIFIED')throw new RuntimeException('PI_UNIFIED_WORKSPACE_SCOPE');
         // The archived interpretation remains immutable; consumers use the current
         // domain interpretation of the same verified observations.

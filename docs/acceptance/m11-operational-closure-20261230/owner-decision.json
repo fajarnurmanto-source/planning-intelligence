@@ -1,0 +1,18 @@
+{
+  "status": "M11_CLOSED_SCOPED",
+  "scope": "REPRESENTATIVE_LOCAL_OPERATIONAL_CAPABILITY_ONLY",
+  "approval": "Explicit installer confirmation required",
+  "limits": [
+    "Publisher provenance HOLD 12/12; six upstream receipt identifiers only",
+    "Generative synthesis limited to question; reference relevance incomplete",
+    "R13 browser interaction, cross-region/period, forecast and spatial narrative not tested",
+    "Provider fallback, injection, cost and drift not fully qualified by these receipts",
+    "Human review required; no production admission"
+  ],
+  "evidence": {
+    "PI_M11_20261230-091045-607-EVIDENCE.zip": "fb756e483a5d4b22e36aa1af28292c9739787733dfe086753da7a75a91358528",
+    "PI_M11_R13_LIVE_RECEIPT.json": "7e334bd46b9d3ae2970c9db85d726154f1e2d6a6c151f69eb290afe46eb6ed9c"
+  },
+  "production_admission": false,
+  "registry_mutated": false
+}

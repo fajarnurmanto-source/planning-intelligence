@@ -1,0 +1,288 @@
+{
+  "schema": "PI_M10_OWNER_REVISED_CLOSURE_V1",
+  "status": "CLOSED",
+  "scope": "REPRESENTATIVE_LOCAL_OPERATIONAL_CAPABILITY_ONLY",
+  "owner_approval": "2026-12-28: jalankan sesuai rekomendasi Anda",
+  "checks_total": 267,
+  "source_receipt_sha256": "2e0577a70a9114f6bb5c306a12b770c7181415c522c548e2dd9994abc7c22f8e",
+  "production_admission": false,
+  "external_holds": [
+    {
+      "id": "forecast_actual_period",
+      "roadmap_gate": "G03",
+      "method": "Forecast",
+      "state": "HOLD_SUBSTANTIVE",
+      "required_evidence": "Observed official survey/reference period for selected regional series; bind exact value, unit and release/period metadata.",
+      "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+    },
+    {
+      "id": "forecast_independent_prospective",
+      "roadmap_gate": "G03",
+      "method": "Forecast",
+      "state": "HOLD_SUBSTANTIVE",
+      "required_evidence": "Forecast timestamped before actual release; matched out-of-sample actuals and calibrated error/interval assessment.",
+      "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+    },
+    {
+      "id": "sae_independent",
+      "roadmap_gate": "G03",
+      "method": "SAE",
+      "state": "HOLD_SUBSTANTIVE",
+      "required_evidence": "Independent observed comparison and design-aware uncertainty/validation; direct estimate is not latent truth.",
+      "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+    },
+    {
+      "id": "sae_national_district",
+      "roadmap_gate": "G03",
+      "method": "SAE",
+      "state": "HOLD_SUBSTANTIVE",
+      "required_evidence": "Matched direct estimates, sampling variance/RSE, covariates and identity for intended area; national only if national claim requested.",
+      "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+    },
+    {
+      "id": "spatial_boundary_period",
+      "roadmap_gate": "G02",
+      "method": "Spatial",
+      "state": "HOLD_SUBSTANTIVE",
+      "required_evidence": "Official geometry vintage, reviewed identity mapping, compatible observations and inference diagnostics.",
+      "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+    },
+    {
+      "id": "m10a_definition_period",
+      "roadmap_gate": "G01/G03",
+      "method": "M10A",
+      "state": "HOLD_SUBSTANTIVE",
+      "required_evidence": "Authoritative target definition, unit, period and equivalent actual; task-specific match.",
+      "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+    },
+    {
+      "id": "m10c_effect_cost_authority",
+      "roadmap_gate": "G05",
+      "method": "M10C",
+      "state": "HOLD_SUBSTANTIVE",
+      "required_evidence": "Applicable catalogue, authority, intervention evidence, comparable effect and cost; abstain until verified.",
+      "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+    },
+    {
+      "id": "causal_identification",
+      "roadmap_gate": "G04",
+      "method": "Causal",
+      "state": "HOLD_SUBSTANTIVE",
+      "required_evidence": "Real treatment/comparator panel, identification assumptions and uncertainty.",
+      "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+    },
+    {
+      "id": "portfolio_verified_benefit",
+      "roadmap_gate": "G06",
+      "method": "Portfolio",
+      "state": "HOLD_SUBSTANTIVE",
+      "required_evidence": "Verified benefit and eligible cost, approved budget and overlap/fiscal constraints.",
+      "effect": "Blocks only unqualified claim/task; not other eligible local processing"
+    }
+  ],
+  "historical_gate_matrix": {
+    "status": "M10_CLOSURE_BLOCKED_SUBSTANTIVE_REQUIREMENTS",
+    "formal_roadmap": "9/15",
+    "m09": "CLOSED",
+    "m10": "PARTIAL",
+    "closure_allowed": false,
+    "gates": [
+      {
+        "gate": "G01",
+        "scope": "Historical receipts M10A / M10B.1â€“6",
+        "prior_status": "HISTORICAL_RECONCILED",
+        "status": "HISTORICAL_RECEIPTS_RECONCILED_SCOPE_REVIEW_PENDING",
+        "remaining": [
+          "Historical M10A/M10B.1â€“6 substantive acceptance not promoted from report/contract to actual receipt"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G02",
+        "scope": "Spatial identity, vintage, weights and inference",
+        "prior_status": "HOLD",
+        "status": "HOLD_OFFICIAL_SPATIAL_ADMISSION",
+        "remaining": [
+          "Reviewed official boundary vintage and identity bridge for selected task, aligned regional observations and qualified inference; no nationwide preloading mandate"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G03",
+        "scope": "Forecast / SAE actual diagnostics and uncertainty",
+        "prior_status": "PARTIAL",
+        "status": "ACTUAL_FORECAST_REPLAY_SCOPED_PASS_SAE_UNCERTAINTY_HOLD",
+        "remaining": [
+          "Actual SAE design-based sampling variances, direct estimates, aligned covariates; actual uncertainty calibration and applicability"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G04",
+        "scope": "Actual causal identification",
+        "prior_status": "HOLD",
+        "status": "HOLD_ACTUAL_CAUSAL_IDENTIFICATION",
+        "remaining": [
+          "Actual intervention/treatment assignment, comparison panel, identification and uncertainty"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G05",
+        "scope": "Catalog and intervention evidence",
+        "prior_status": "PARTIAL",
+        "status": "PARTIAL_CATALOG_SOURCE_REVIEW",
+        "remaining": [
+          "Versioned applicable catalog, 73 candidates/1 source HOLD, intervention eligibility and outcome evidence"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G06",
+        "scope": "Portfolio",
+        "prior_status": "PARTIAL",
+        "status": "PARTIAL_INDICATIVE_PAGU_ONLY",
+        "remaining": [
+          "Comparable verified benefits, eligible costs, approved budget; indicative pagu not approval"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G07",
+        "scope": "Integrated authenticated analytical service",
+        "prior_status": "SCOPED_KERNEL_PASS",
+        "status": "LOCAL_TASK_SERVICE_AUTH_WORKFLOW_SCOPED_PASS",
+        "remaining": [
+          "Production account/deployment qualification and methods beyond exposed scoped diagnostics; no fabricated PASS"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G08",
+        "scope": "Task-oriented product workflow",
+        "prior_status": "SERVER_RENDER_SCOPED_PASS",
+        "status": "SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+        "remaining": [
+          "Task workflow tested using real local routes and isolated accounts, not production user acceptance; substantive alignment not certified"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G09",
+        "scope": "Replay and regression",
+        "prior_status": "HISTORICAL_SCOPED_PASS",
+        "status": "CURRENT_INTEGRATED_REGRESSION_SCOPED_PASS",
+        "remaining": [
+          "Full production regression/generalization and substantive data admission not established"
+        ],
+        "formal_gate_closed": false
+      },
+      {
+        "gate": "G10",
+        "scope": "Authorization, tenancy, rights and deployment",
+        "prior_status": "LOCAL_KERNEL_SCOPED_PASS",
+        "status": "ISOLATED_PERSISTENT_AUTH_SECURITY_SCOPED_PASS",
+        "remaining": [
+          "Production deployment, object-level tenant isolation beyond tested routes, rights and actual evidence acceptance"
+        ],
+        "formal_gate_closed": false
+      }
+    ],
+    "typed_input_missing": [
+      "causal_panel",
+      "forecast_series",
+      "intervention_evidence",
+      "national_geometry",
+      "official_catalog",
+      "portfolio",
+      "regional_values",
+      "reviewed_identity_bridge",
+      "sae_area"
+    ],
+    "actual_inference": "HOLD",
+    "identity_admission": 0,
+    "numeric_admission": 0,
+    "production_admission": false,
+    "qualified_assertions_after": 5669,
+    "new_qualified_assertions": 0,
+    "r18_diagnostics": {
+      "BASELINE": "PASS",
+      "R17_TECHNICAL_RECEIPTS": "R17_ELEVEN_KERNEL_AND_TWO_OFFLINE_DOM_RECEIPTS_VERIFIED_HISTORICAL",
+      "PRODUCT_INSTALL": "R18_SOURCE_FIRST_DIAGNOSTIC_PIPELINE_INSTALLED",
+      "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+      "FORECAST_ACTUAL_BATCH": "SIX_REGION_FOUR_HORIZON_ACTUAL_NATIVE_ROLLING_DIAGNOSTICS_SCOPED_PASS",
+      "TPT_BINDING": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "TARGET_ACTUAL_BINDING": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_NATIVE_REEXECUTION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_NATIVE_REEXECUTION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "RELATIONSHIP_DESCRIPTIVE": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "FISCAL_AUTO_BIND": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "CATALOG_EXACT_CODE_SOURCE_SEARCH": "HOLD_EXACT_CODE_NOT_FOUND_IN_SOURCE_TEXT",
+      "CONTENT_SOURCE_DISCOVERY": "CONTENT_SCHEMA_DISCOVERY_REVIEW_REQUIRED",
+      "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+      "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+      "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+      "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE"
+    },
+    "r18_typed_operations": {
+      "forecast_series": {
+        "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+      },
+      "sae_area": {
+        "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+      },
+      "causal_panel": {
+        "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+      },
+      "portfolio": {
+        "status": "HOLD_TYPED_SOURCE_NOT_BOUND"
+      }
+    },
+    "r17_kernel_historical": true,
+    "r19_diagnostics": {
+      "BASELINE": "PASS",
+      "PRODUCT_INSTALL": "R19_TASK_SERVICE_AND_AUTHENTICATED_WORKSPACE_INSTALLED",
+      "P3A_REGISTRY": "P3A_SIX_NATIVE_BINDER_REGISTRY_REPLAY_SCOPED_PASS",
+      "METHOD_DISPATCH_ACCEPTANCE": "R19_METHOD_DISPATCH_SCOPED_PASS",
+      "PERSISTENT_AUTH_ACCEPTANCE": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+      "G07": "TASK_SERVICE_AND_ISOLATED_PERSISTENT_LOGIN_SCOPED_PASS",
+      "G10": "ISOLATED_PERSISTENT_LOGIN_SECURITY_SCOPED_PASS",
+      "G08_R19": "TASK_WORKSPACE_INSTALLED_BROWSER_ACCEPTANCE_PENDING"
+    },
+    "r20_diagnostics": {
+      "BASELINE": "PASS",
+      "R19_ACCEPTANCE": "R19_41_METHOD_19_AUTH_CHECKS_HISTORICAL_SCOPED_PASS",
+      "PRODUCT_INSTALL": "R20_SIX_STEP_TASK_WORKSPACE_INSTALLED",
+      "G08_R20_BROWSER": "R20_AUTHENTICATED_SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+      "PRODUCT_VERIFICATION": "R20_VIEW_BYTES_VERIFIED",
+      "G08": "AUTHENTICATED_SIX_STEP_WORKFLOW_DESKTOP_MOBILE_SCOPED_PASS",
+      "G07": "R19_TASK_SERVICE_PERSISTENT_AUTH_AND_R20_WORKFLOW_SCOPED_PASS"
+    },
+    "technical_regression_scoped_pass": true,
+    "typed_input_bound": {},
+    "typed_input_recheck_executed": true,
+    "r21_diagnostics": {
+      "BASELINE": "PASS",
+      "BPS_RAW_REPLAY": "ACTUAL_BPS_90_RAW_ROWS_SOURCE_REPLAY_PASS",
+      "FORECAST_REGRESSION": "ACTUAL_24_FORECASTS_NATIVE_REPLAY_SCOPED_PASS",
+      "TPT_REPLAY": "TPT_42_HISTORICAL_SOURCE_HASH_AND_TABLE_DOMAIN_BOUND_SCOPED",
+      "TARGET_REPLAY": "TWO_INDICATOR_ACTUAL_TARGET_BOUND_SCOPED",
+      "REGIONAL_REGRESSION": "SIX_REGIONAL_METHODS_NATIVE_ACTUAL_REEXECUTION_SCOPED_PASS",
+      "PANEL_REGRESSION": "FOUR_PANEL_MODELS_NATIVE_ACTUAL_REEXECUTION_EXPLORATORY_SCOPED_PASS",
+      "FISCAL_REPLAY": "PROGRAM_INDICATIVE_PLAN_COMPARISON_AUTO_BOUND_SCOPED",
+      "RELATIONSHIP_REPLAY": "ACTUAL_SIX_YEAR_WITHIN_REGION_ASSOCIATION_DESCRIPTIVE_ONLY",
+      "P3A_REGISTRY": "P3A_SIX_NATIVE_BINDER_REGISTRY_REPLAY_SCOPED_PASS",
+      "METHOD_DISPATCH_REGRESSION": "R19_METHOD_DISPATCH_SCOPED_PASS",
+      "PERSISTENT_AUTH_REGRESSION": "ISOLATED_PERSISTENT_LOGIN_TENANT_TASK_ACCEPTANCE_SCOPED_PASS",
+      "BROWSER_REGRESSION": "R20_AUTHENTICATED_SIX_STEP_DESKTOP_MOBILE_SCOPED_PASS",
+      "NEGATIVE_CONTRACTS": "NEGATIVE_CONTRACTS_SCOPED_PASS",
+      "TYPED_INPUT_RECHECK": "TYPED_INPUT_RECHECK_COMPLETE_REVIEW_REQUIRED",
+      "TYPED_ACTUAL_DIAGNOSTICS": "TYPED_DIAGNOSTICS_REVIEW_REQUIRED",
+      "G02_SCOPED_SPATIAL": "HOLD_OFFICIAL_GEOMETRY_AND_REVIEWED_BRIDGE",
+      "G05_VERSIONED_CATALOG": "HOLD_VERSIONED_CATALOG_OR_INTERVENTION_EVIDENCE",
+      "INTEGRITY_FINAL": "PASS"
+    }
+  },
+  "formal_closed": "10/15",
+  "next": "M11"
+}

@@ -145,8 +145,7 @@ final class UnifiedPdfJob
         }
         $n=$m['physical_pages'];$start=$done+1;
         if(!$this->adaptive($m))return range(max(1,$done),min($done+self::BATCH,$n));
-        $p=new \Symfony\Component\Process\Process([getenv('PI_UNIFIED_PYTHON')?:'python',base_path('scripts/pi-pdf-window.py'),$source,(string)$start],base_path(),null,null,30);
-        $p->mustRun();$d=json_decode($p->getOutput(),true,16,JSON_THROW_ON_ERROR);
+        $d=(new NativeUnifiedPdfPipeline)->window($source,$m['source_sha256'],$n,$start);
         $pages=$d['pages']??[];
         if(($d['schema']??null)!=='PI_PDF_WINDOW_V1'||($d['physical_pages']??null)!==$n||!is_array($pages)||!$pages
             ||end($pages)<$start||end($pages)>min($start+15,$n)||$pages!==range(max(1,$done),end($pages)))
@@ -885,13 +884,24 @@ final class UnifiedPdfJob
         }
         return $next;
     }
+    /** Never append a changed extraction engine to a retained partial job.
+     * Completed old jobs may still finalize or reopen without re-extraction. */
+    private function assertResumeEngine(string $dir,?int $previousStart):void
+    {
+        if($previousStart===null)return;
+        $prior=$this->read($dir.'/batch-'.$previousStart.'.json');
+        if(($prior['engines'][NativeUnifiedPdfPipeline::ENGINE]??null)!==NativeUnifiedPdfPipeline::VERSION)
+            throw new RuntimeException('PI_PDF_JOB_ENGINE_RESTART_REQUIRED');
+    }
+
     /** Compute the next observations outside the tenant capacity lock.
      * Caller holds the per-job worker lock; commit rechecks current scope. */
     public function prepare(string $root,string $job,?callable $progress=null,?int $maxNewPages=null):?array
     {
         [$dir,$m,$source]=$this->inputs($root,$job);
-        $done=$this->completed($dir,$m);$n=$m['physical_pages'];
+        $previousStart=null;$done=$this->completed($dir,$m,$previousStart);$n=$m['physical_pages'];
         if($done===$this->target($m)||is_file($dir.'/complete.json'))return null;
+        $this->assertResumeEngine($dir,$previousStart);
         return (new UnifiedPdfEvidence)->observations($m['document_id'],$source,$m['source_sha256'],$n,$this->nextWindow($source,$m,$done,$maxNewPages),$progress);
     }
     public function advance(string $root,string $job,callable $reserve,?array $prepared=null):array{
@@ -899,6 +909,11 @@ final class UnifiedPdfJob
         $reader=new DocumentEvidenceReplay;
         if(is_file($dir.'/complete.json'))return $this->completedReceipt($root,$job);
         $previousStart=null;$done=$this->completed($dir,$m,$previousStart);$n=$m['physical_pages'];$engine=new UnifiedPdfEvidence;
+        if($done<$this->target($m)){
+            $this->assertResumeEngine($dir,$previousStart);
+            if($prepared!==null&&($prepared['engines'][NativeUnifiedPdfPipeline::ENGINE]??null)!==NativeUnifiedPdfPipeline::VERSION)
+                throw new RuntimeException('PI_PDF_JOB_ENGINE_RESTART_REQUIRED');
+        }
         if($done<$this->target($m)&&$this->contiguous($m)){
             $start=$this->nextStart($m,$done);$window=$this->nextWindow($source,$m,$done);$end=end($window);
             $o=$prepared??$engine->observations($m['document_id'],$source,$m['source_sha256'],$n,$window);

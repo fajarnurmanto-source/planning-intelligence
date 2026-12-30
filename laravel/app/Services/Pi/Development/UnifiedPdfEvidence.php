@@ -34,10 +34,15 @@ final class UnifiedPdfEvidence
     public function resourceStatus():array
     {
         try{
-            $python=getenv('PI_UNIFIED_PYTHON')?:'python';
-            $p=new Process([$python,'-c','import psutil; print(psutil.virtual_memory().available)'],base_path(),null,null,4);
-            $p->mustRun();
-            $raw=trim($p->getOutput());
+            // OS advisory only; unknown on unsupported platforms.
+            $raw='';
+            if(PHP_OS_FAMILY==='Linux'&&is_readable('/proc/meminfo')){
+                $info=file_get_contents('/proc/meminfo');
+                if(preg_match('/^MemAvailable:\s+(\d+) kB$/m',$info,$m))$raw=(string)((int)$m[1]*1024);
+            }elseif(PHP_OS_FAMILY==='Windows'){
+                $p=new Process(['powershell.exe','-NoProfile','-NonInteractive','-Command','[Console]::Write((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory * 1024)'],base_path(),null,null,4);
+                $p->mustRun();$raw=trim($p->getOutput());
+            }
             if(!ctype_digit($raw))throw new RuntimeException('PI_RAM_PROBE_INVALID');
             $available=(int)$raw;
             return ['state'=>$available<4*1024**3?'LOW':'AVAILABLE','available_bytes'=>$available,'advisory_only'=>true];
@@ -48,40 +53,15 @@ final class UnifiedPdfEvidence
 
     public function observations(string $id,string $path,string $sha,int $physicalPages,array $selected=[],?callable $progress=null):array
     {
-        $script=base_path('scripts/pi-unified-pdf.py');
-        $python=getenv('PI_UNIFIED_PYTHON')?:'python';
-        $out=tempnam(sys_get_temp_dir(),'pi-unified-');
-        if($out===false)throw new RuntimeException('PI_UNIFIED_TEMP_UNAVAILABLE');
-        try{
-            $args=[$python,$script,$path,$out];
-            if($selected)$args=array_merge($args,['--pages'],array_map('strval',$selected));
-            $p=new Process($args,base_path(),null,null,1800);
-            if($progress!==null||getenv('PI_UNIFIED_DIAGNOSTICS')==='true'){
-                // Only adapter timing/page-count markers, never engine text or PDF data.
-                $pending='';
-                $p->mustRun(static function(string $type,string $chunk)use(&$pending,$progress):void{
-                    if($type!==Process::OUT)return;
-                    $pending.=$chunk;
-                    $lines=explode("\n",$pending);$pending=array_pop($lines);
-                    if(strlen($pending)>32768)$pending='';
-                    foreach($lines as $line){
-                        if(strlen($line)>32768||!preg_match('/\A(PI_PDF_ROUTE|PI_PDF_GROUP_START|PI_PDF_GROUP_DONE)=(.+)\z/D',trim($line),$m))continue;
-                        $data=json_decode($m[2],true,16);
-                        if(!is_array($data))continue;
-                        if(getenv('PI_UNIFIED_DIAGNOSTICS')==='true')\Illuminate\Support\Facades\Log::info($m[1],['observation'=>$data]);
-                        if($progress!==null)$progress($m[1],$data);
-                    }
-                });
-            }else{$p->disableOutput();$p->mustRun();}
-            if(!is_file($out)||filesize($out)>24*1024*1024)throw new RuntimeException('PI_UNIFIED_OUTPUT_SIZE');
-            $d=json_decode(file_get_contents($out),true,96,JSON_THROW_ON_ERROR);
-            if(($d['schema']??null)!=='PI_UNIFIED_PDF_V1'||($d['source_sha256']??null)!==$sha
-                ||($d['physical_pages']??null)!==$physicalPages
-                ||$d['selected_pages']!==($selected?:range(1,$physicalPages))
-                ||array_column($d['pages'],'page')!==$d['selected_pages'])
-                throw new RuntimeException('PI_UNIFIED_OUTPUT_SCOPE');
-            return $d;
-        }finally{if(is_file($out))unlink($out);}
+        $resource=$this->resourceStatus();
+        $callback=$progress;
+        if(getenv('PI_UNIFIED_DIAGNOSTICS')==='true'){
+            $callback=static function(string $marker,array $data)use($progress):void{
+                \Illuminate\Support\Facades\Log::info($marker,['observation'=>$data]);
+                if($progress!==null)$progress($marker,$data);
+            };
+        }
+        return (new NativeUnifiedPdfPipeline)->observe($path,$sha,$physicalPages,$selected,$callback,$resource['available_bytes']);
     }
 
     public function read(string $id,string $path,string $sha,int $physicalPages,array $selected=[]):array
@@ -100,7 +80,7 @@ final class UnifiedPdfEvidence
     public function catalogueSegment(string $id,array $d,?array &$lastTable):array
     {
         $sha=$d['source_sha256'];$physicalPages=$d['physical_pages'];
-            $records=[];$tables=[];$tableHolds=[];
+            $records=[];$tables=[];$tableHolds=[];$pageReviews=[];
             $add=function(string $locator,string $text,string $kind,array $metadata)use(&$records,$id,$sha):void{
                 $records[]=['document_id'=>$id,'source_sha256'=>$sha,'locator'=>$locator,'text'=>$text,'kind'=>$kind,
                     'text_sha256'=>strtoupper(hash('sha256',$text)),'evidence_id'=>strtoupper(hash('sha256',$sha."\0".$locator)),
@@ -108,9 +88,13 @@ final class UnifiedPdfEvidence
             };
             foreach($d['pages'] as $page){
                 $n=$page['page'];
+                if(isset($page['review']))$pageReviews[]=['page'=>$n,'review'=>$page['review'],'coverage'=>$page['coverage']];
                 foreach($page['blocks'] as $i=>$b){
                     $loc='pdf#page='.$n.'/block='.($i+1);
                     $meta=['page'=>$n,'engine'=>$page['engine'],'bbox'=>$b['bbox']??null,'coordinate_space'=>$b['coordinate_space']??null];
+                    if(isset($b['structure_state']))$meta['structure_state']=$b['structure_state'];
+                    if(isset($b['geometry_evidence']))$meta['geometry_evidence']=$b['geometry_evidence'];
+                    if(isset($b['word_evidence']))$meta['word_evidence']=$b['word_evidence'];
                     if($b['kind']!=='table'){
                         if(trim($b['text']??'')!=='')$add($loc,$b['text'],'pdf_engine_text',$meta+['label'=>$b['kind']]);
                         continue;
@@ -174,6 +158,10 @@ final class UnifiedPdfEvidence
                     'engines'=>$d['engines'],'tables'=>$tables,'resource_advisories'=>$d['resource_advisories']],
                 'source_rights'=>'NOT_ASSESSED','semantic_verification'=>'NOT_PERFORMED','numeric_admission'=>0,
                 'production_admission'=>'DENIED','records'=>$records];
+            if($pageReviews){
+                $catalogue['coverage']['page_reviews']=$pageReviews;
+                $catalogue['coverage']['structural_coverage']='PARTIAL_REVIEW_REQUIRED';
+            }
             if($tableHolds){
                 $catalogue['coverage']['table_holds']=$tableHolds;
                 $catalogue['coverage']['structural_coverage']='PARTIAL_REVIEW_REQUIRED';

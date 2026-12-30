@@ -1,4 +1,4 @@
-$root=Split-Path -Parent $PSScriptRoot
-Set-Location $root
-docker compose stop
-Write-Host "Aplikasi berhenti. Data tetap tersimpan di folder data." -ForegroundColor Green
+$ErrorActionPreference='Stop'
+$launcher=Join-Path (Split-Path -Parent $PSScriptRoot) 'laravel\HENTIKAN-PI-LARAVEL.ps1'
+if(!(Test-Path -LiteralPath $launcher)){throw 'Laravel launcher missing'}
+& $launcher

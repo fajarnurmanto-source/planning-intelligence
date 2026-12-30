@@ -1,9 +1,5 @@
+param([switch]$NoBrowser)
 $ErrorActionPreference='Stop'
-$root=Split-Path -Parent $PSScriptRoot
-Set-Location $root
-Write-Host "Menyalakan aplikasi..." -ForegroundColor Cyan
-docker compose up -d --build
-Write-Host "Menunggu service..."; Start-Sleep -Seconds 6
-docker compose ps
-Write-Host "Buka browser: http://localhost:8080" -ForegroundColor Green
-Start-Process "http://localhost:8080"
+$launcher=Join-Path (Split-Path -Parent $PSScriptRoot) 'laravel\BUKA-PI-LARAVEL.ps1'
+if(!(Test-Path -LiteralPath $launcher)){throw 'Laravel launcher missing'}
+& $launcher -NoBrowser:$NoBrowser

@@ -553,6 +553,8 @@ $uh=$label($u,'SATUAN');$jh=$label($j,'JUMLAH');if($uh===null||$jh===null)contin
             if($label==='SATUAN')$unit[]=$c;
             if(preg_match('/\A(BASELINE|TARGET|REALISASI) (?:TAHUN )?(20\d{2})\z/D',$label,$m))
                 $roles[]=['header'=>$c,'role'=>$m[1],'year'=>(int)$m[2]];
+            elseif(preg_match('/\APAGU (20\d{2}) \(RP\)\z/D',$label,$m))
+                $roles[]=['header'=>$c,'role'=>'PAGU','year'=>(int)$m[1]];
         }
         if(count($indicator)!==1||count($unit)>1||!$roles)return null;
         if(!$unit&&$indicator[0]['column']===1)return null; // Keep existing combined-value route for first-column indicator tables.
@@ -575,11 +577,12 @@ $uh=$label($u,'SATUAN');$jh=$label($j,'JUMLAH');if($uh===null||$jh===null)contin
                 $inlinePercent=$uc===null&&preg_match('/\A-?\d+(?:[.,]\d+)*\h*%\z/uD',$raw)===1;
                 $lexical=$inlinePercent||($uc!==null&&preg_match('/\A-?\d+(?:[.,]\d+)*\z/D',$raw)===1);
                 $unitRaw=$uc===null?($inlinePercent?'%':null):($u['text']??null);
+                if($role['role']==='PAGU'){$unitRaw='Rp';$lexical=preg_match('/\A\d+(?:[.,]\d+)*\z/D',$raw)===1;}
                 $ev=array_values(array_unique(array_merge($ic['word_ids'],$uc['word_ids']??[],$h['word_ids'],$i['word_ids']??[],$u['word_ids']??[],$v['word_ids'])));
                 foreach($ev as $eid){if(!isset($ids[$eid]))throw new RuntimeException('PI_UNIT_ROW_EVIDENCE_HOLD');$used[$eid]=true;}
                 $relations[]=['indicator_locator'=>$i['locator']??null,'indicator_raw'=>$i['text']??null,
                     'value_locator'=>$v['locator'],'value_evidence_id'=>$v['word_ids'][0],
-                    'indicator_evidence_id'=>$i['word_ids'][0]??null,'unit_evidence_id'=>$inlinePercent?$v['word_ids'][0]:($u['word_ids'][0]??null),
+                    'indicator_evidence_id'=>$i['word_ids'][0]??null,'unit_evidence_id'=>$role['role']==='PAGU'?$h['word_ids'][0]:($inlinePercent?$v['word_ids'][0]:($u['word_ids'][0]??null)),
                     'unit_header_evidence_id'=>$uc['word_ids'][0]??null,'indicator_header_evidence_id'=>$ic['word_ids'][0],
                     'header_word_ids'=>$h['word_ids'],'role_candidate'=>$role['role'],'year_candidate'=>$role['year'],
                     'unit_candidate'=>$ok&&$unitRaw!==null?$norm($unitRaw):null,'unit_raw'=>$unitRaw,'raw'=>$raw,'value_state'=>$state,

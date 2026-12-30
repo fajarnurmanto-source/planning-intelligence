@@ -1,0 +1,521 @@
+﻿"""SDM native result binding. Synthetic scope only."""
+
+import ast
+import math
+from pathlib import Path
+
+import numpy as np
+
+from analytical_sample_binding import (
+    bind_sample,
+    canonical_hash
+)
+
+from spatial_weights_integration import bind_weights
+from sdm_estimation import estimate_sdm
+
+from sar_native_result_binding import (
+    json_value,
+    digest,
+    load,
+    qualified
+)
+
+from sem_native_result_binding_r1 import (
+    sem_context,
+    GUARDS
+)
+
+ENGINE = Path(__file__).parent
+
+def discover_contract():
+
+    path = ENGINE/"sdm_estimation.py"
+
+    tree = ast.parse(
+        path.read_text(encoding="utf-8-sig")
+    )
+
+    functions = [
+        node for node in tree.body
+        if isinstance(node,ast.FunctionDef)
+        and node.name == "estimate_sdm"
+    ]
+
+    if len(functions) != 1:
+        raise ValueError("SDM_FUNCTION_NOT_UNIQUE")
+
+    candidates = []
+
+    for node in ast.walk(functions[0]):
+
+        if not isinstance(node,ast.Dict):
+            continue
+
+        fields = {
+            k.value:ast.unparse(v)
+            for k,v in zip(node.keys,node.values)
+            if isinstance(k,ast.Constant)
+            and isinstance(k.value,str)
+        }
+
+        if fields.get("status") == (
+            "'SYNTHETIC_SDM_ESTIMATION_PASS'"
+        ):
+            candidates.append(fields)
+
+    if len(candidates) != 1:
+        raise ValueError("SDM_SUCCESS_CONTRACT_NOT_UNIQUE")
+
+    fields = candidates[0]
+
+    required = {
+        "status","scope","model","model_estimated",
+        "observations","region_ids","predictor_names",
+        "lagged_predictor_names","binding_sha256",
+        "rho","beta","theta","intercept",
+        "parameters","parameter_order","covariance",
+        "conditional_fitted","residuals","alpha"
+    }
+
+    if not required.issubset(fields):
+        raise ValueError(
+            "SDM_CONTRACT_FIELDS_MISSING:"
+            +str(sorted(required-set(fields)))
+        )
+
+    method_fields = [
+        k for k in ("method","estimation_method")
+        if k in fields and fields[k] == "method"
+    ]
+
+    if len(method_fields) != 1:
+        raise ValueError(
+            "SDM_METHOD_CONTRACT_AMBIGUOUS"
+        )
+
+    return {
+        "source_sha256":digest(path),
+        "method_field":method_fields[0],
+        "fields":sorted(fields),
+        "binding_expression":fields["binding_sha256"]
+    }
+
+def sdm_context(directory):
+
+    directory = Path(directory)
+
+    shared = sem_context(directory)
+
+    registry_path = directory/(
+        "Package_2H3D3C2A_R1V_Acceptance.json"
+    )
+
+    registry = load(registry_path)["registry"]
+
+    sem_path = directory/(
+        "Package_2H3D3C2B2B1_R1_Acceptance.json"
+    )
+
+    sem = load(sem_path)
+
+    if not qualified(
+        sem,
+        "M10B6_2H3D3C2B2B1_R1_SEM_BINDING_RECOVERY_PASS",
+        23
+    ):
+        raise ValueError("SEM_BINDING_NOT_QUALIFIED")
+
+    if sem["reconciled_assertions"] != 30:
+        raise ValueError("SEM_MANIFEST_MISMATCH")
+
+    if (
+        sem["recovery_module_sha256"]
+        != digest(
+            ENGINE/"sem_native_result_binding_r1.py"
+        )
+    ):
+        raise ValueError("SEM_BINDING_HASH_MISMATCH")
+
+    edges = [
+        r for r in registry["engine_edges"]
+        if r["source"] == "sdm_generalization"
+        and r["verified"] is True
+    ]
+
+    if (
+        len(edges) != 1
+        or edges[0]["target"] != "sdm_estimation.py"
+    ):
+        raise ValueError("SDM_ENGINE_EDGE_NOT_QUALIFIED")
+
+    reconciliation_path = directory/(
+        "Package_2H3D2C_Acceptance.json"
+    )
+
+    reconciliation = load(reconciliation_path)
+
+    if not qualified(
+        reconciliation,
+        "M10B6_2H3D2C_STATISTICAL_RECONCILIATION_PASS",
+        21
+    ):
+        raise ValueError("SDM_WATCH_RECONCILIATION_HOLD")
+
+    return {
+        "shared_context":shared,
+        "native_contract":discover_contract(),
+        "sdm_engine_edge":edges[0],
+        "sdm_engine_sha256":digest(
+            ENGINE/"sdm_estimation.py"
+        ),
+        "sem_binding_acceptance_sha256":digest(sem_path),
+        "statistical_reconciliation_sha256":
+            digest(reconciliation_path),
+        "sdm_binding_engine_sha256":
+            digest(Path(__file__)),
+        "historical_bias_watch":"RETAINED",
+        "bias_correction":"NOT_ADMITTED",
+        "fallback_integration":"NOT_ADMITTED"
+    }
+
+def validate_native(native,sample,weights,contract):
+
+    s = sample["sample"]
+    c = sample["configuration"]["configuration"]
+
+    ids = s["region_ids"]
+    names = [p["name"] for p in s["predictors"]]
+    lagged_names = ["W_"+name for name in names]
+
+    if (
+        native["status"] != "SYNTHETIC_SDM_ESTIMATION_PASS"
+        or native["model_estimated"] is not True
+        or native["scope"] != "SYNTHETIC"
+        or native["model"] != "SDM"
+        or native["region_ids"] != ids
+        or native["predictor_names"] != names
+        or native["lagged_predictor_names"] != lagged_names
+        or native["observations"] != len(ids)
+        or native[contract["method_field"]] != c["method"]
+        or native["alpha"] != c["alpha"]
+        or native["binding_sha256"]
+            != weights["binding_sha256"]
+    ):
+        raise ValueError("NATIVE_SDM_CONTRACT_MISMATCH")
+
+    order = [
+        "INTERCEPT",*names,*lagged_names,"RHO"
+    ]
+
+    if native["parameter_order"] != order:
+        raise ValueError("PARAMETER_ORDER_MISMATCH")
+
+    parameters = native["parameters"]
+
+    if [p["parameter"] for p in parameters] != order:
+        raise ValueError("PARAMETER_ROWS_MISMATCH")
+
+    coefficients = np.asarray(
+        [p["coefficient"] for p in parameters],
+        dtype=float
+    )
+
+    k = len(names)
+    n = len(ids)
+
+    rho = float(native["rho"])
+    intercept = float(native["intercept"])
+
+    beta = np.asarray(native["beta"],dtype=float)
+    theta = np.asarray(native["theta"],dtype=float)
+
+    if (
+        beta.shape != (k,)
+        or theta.shape != (k,)
+        or not np.isfinite(coefficients).all()
+        or not math.isfinite(rho)
+        or abs(rho) >= 0.999
+    ):
+        raise ValueError("INVALID_NATIVE_PARAMETERS")
+
+    if not np.allclose(
+        coefficients,
+        np.r_[intercept,beta,theta,rho],
+        rtol=1e-8,atol=1e-8
+    ):
+        raise ValueError("COEFFICIENT_IDENTITY_MISMATCH")
+
+    covariance = np.asarray(
+        native["covariance"],dtype=float
+    )
+
+    if (
+        covariance.shape != (len(order),len(order))
+        or not np.isfinite(covariance).all()
+        or not np.allclose(
+            covariance,covariance.T,
+            rtol=1e-8,atol=1e-10
+        )
+        or np.min(np.linalg.eigvalsh(covariance)) <= 0
+    ):
+        raise ValueError("INVALID_NATIVE_COVARIANCE")
+
+    y = np.asarray(s["dependent"],dtype=float)
+
+    x = np.column_stack([
+        p["values"] for p in s["predictors"]
+    ])
+
+    w = weights["weights"].sparse
+
+    expected_fitted = (
+        intercept
+        +x@beta
+        +(w@x)@theta
+        +rho*(w@y)
+    )
+
+    fitted = np.asarray(
+        native["conditional_fitted"],dtype=float
+    ).reshape(-1)
+
+    residuals = np.asarray(
+        native["residuals"],dtype=float
+    ).reshape(-1)
+
+    if (
+        len(fitted) != n
+        or len(residuals) != n
+        or not np.isfinite(fitted).all()
+        or not np.isfinite(residuals).all()
+    ):
+        raise ValueError("INVALID_NATIVE_RESIDUALS")
+
+    if not np.allclose(
+        fitted,expected_fitted,
+        rtol=1e-8,atol=1e-8
+    ):
+        raise ValueError("SDM_FITTED_IDENTITY_MISMATCH")
+
+    if not np.allclose(
+        residuals,y-fitted,
+        rtol=1e-8,atol=1e-8
+    ):
+        raise ValueError("SDM_RESIDUAL_IDENTITY_MISMATCH")
+
+    return True
+
+def bind_sdm_result(
+    directory,
+    matrix,
+    region_ids,
+    dependent,
+    predictors,
+    period,
+    dependent_name,
+    method="LU",
+    alpha=0.05,
+    scope="SYNTHETIC"
+):
+
+    result = {
+        **GUARDS,
+        "status":"HOLD",
+        "reason":None,
+        "payload":None,
+        "result_sha256":None,
+        "individual_binding_sha256":None,
+        "individual_result_binding":"HOLD"
+    }
+
+    try:
+
+        if scope != "SYNTHETIC":
+            raise ValueError("SCOPE_NOT_QUALIFIED")
+
+        if method not in ("LU","FULL","ORD"):
+            raise ValueError("INVALID_ESTIMATION_METHOD")
+
+        if (
+            type(alpha) not in (int,float)
+            or not math.isfinite(alpha)
+            or not 0 < alpha < 1
+        ):
+            raise ValueError("INVALID_ALPHA")
+
+        evidence = sdm_context(directory)
+
+        ids = list(region_ids)
+        adjacency = np.array(matrix,copy=True)
+
+        if (
+            adjacency.ndim != 2
+            or adjacency.shape != (len(ids),len(ids))
+            or not np.all(np.isin(adjacency,[0,1]))
+        ):
+            raise ValueError("INVALID_ADJACENCY")
+
+        weights = bind_weights(
+            adjacency,ids,
+            transformation="ROW_STANDARDIZED",
+            allow_islands=False
+        )
+
+        sample = bind_sample(
+            region_ids=ids,
+            dependent=dependent,
+            predictors=predictors,
+            period=period,
+            dependent_name=dependent_name,
+            method="SDM",
+            configuration={
+                "method":method,
+                "alpha":alpha,
+                "transformation":"ROW_STANDARDIZED"
+            },
+            weights_sha256=weights["binding_sha256"],
+            scope=scope
+        )
+
+        if sample["status"] != (
+            "SYNTHETIC_SAMPLE_BINDING_PASS"
+        ):
+            raise ValueError("SAMPLE_BINDING_HOLD")
+
+        s = sample["sample"]
+
+        y = dict(zip(ids,s["dependent"]))
+
+        x = {
+            p["name"]:dict(zip(ids,p["values"]))
+            for p in s["predictors"]
+        }
+
+        native = json_value(
+            estimate_sdm(
+                adjacency,ids,y,x,
+                scope=scope,
+                method=method,
+                alpha=alpha
+            )
+        )
+
+        if native.get("status") != (
+            "SYNTHETIC_SDM_ESTIMATION_PASS"
+        ):
+            raise ValueError(
+                "NATIVE_ESTIMATION_HOLD:"
+                +str(native.get("reason"))
+            )
+
+        validate_native(
+            native,sample,weights,
+            evidence["native_contract"]
+        )
+
+        payload = {
+            "schema":"PI_NATIVE_SDM_RESULT_V1",
+            "scope":scope,
+            "sample_binding":sample,
+            "adjacency":adjacency.astype(int).tolist(),
+            "native_result":native,
+            "qualification_evidence":evidence
+        }
+
+        result.update({
+            "status":"SYNTHETIC_SDM_RESULT_BINDING_PASS",
+            "payload":payload,
+            "result_sha256":canonical_hash(native),
+            "individual_binding_sha256":
+                canonical_hash(payload),
+            "individual_result_binding":
+                "SYNTHETIC_EXECUTION_BOUND"
+        })
+
+    except Exception as exc:
+        result["reason"] = (
+            type(exc).__name__+":"+str(exc)
+        )
+
+    return result
+
+def verify_sdm_result_binding(record,directory):
+
+    try:
+
+        if record["status"] != (
+            "SYNTHETIC_SDM_RESULT_BINDING_PASS"
+        ):
+            return False
+
+        if any(
+            type(record.get(k)) is not type(v)
+            or record.get(k) != v
+            for k,v in GUARDS.items()
+        ):
+            return False
+
+        if record["individual_result_binding"] != (
+            "SYNTHETIC_EXECUTION_BOUND"
+        ):
+            return False
+
+        p = record["payload"]
+
+        if (
+            p["schema"] != "PI_NATIVE_SDM_RESULT_V1"
+            or p["scope"] != "SYNTHETIC"
+            or canonical_hash(p)
+                != record["individual_binding_sha256"]
+            or canonical_hash(p["native_result"])
+                != record["result_sha256"]
+            or p["qualification_evidence"]
+                != sdm_context(directory)
+        ):
+            return False
+
+        binding = p["sample_binding"]
+        s = binding["sample"]
+        c = binding["configuration"]
+        ids = s["region_ids"]
+
+        if c["method"] != "SDM":
+            return False
+
+        weights = bind_weights(
+            np.asarray(p["adjacency"]),
+            ids,
+            transformation="ROW_STANDARDIZED",
+            allow_islands=False
+        )
+
+        reconstructed = bind_sample(
+            region_ids=ids,
+            dependent=dict(zip(ids,s["dependent"])),
+            predictors={
+                x["name"]:dict(zip(ids,x["values"]))
+                for x in s["predictors"]
+            },
+            period=s["period"],
+            dependent_name=s["dependent_name"],
+            method=c["method"],
+            configuration=c["configuration"],
+            weights_sha256=weights["binding_sha256"],
+            scope=s["scope"]
+        )
+
+        if (
+            reconstructed != binding
+            or reconstructed["status"] !=
+                "SYNTHETIC_SAMPLE_BINDING_PASS"
+        ):
+            return False
+
+        return validate_native(
+            p["native_result"],binding,weights,
+            p["qualification_evidence"]["native_contract"]
+        )
+
+    except Exception:
+        return False

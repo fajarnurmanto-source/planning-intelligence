@@ -46,6 +46,34 @@ final class M07NativeArchive
         return ['pages'=>$pages,'observed_pages'=>$ids];
     }
 
+    public static function originalPages(string $path,string $sha,int $count):array
+    {
+        if(!is_file($path)||is_link($path)||filesize($path)>64*1024*1024||$count<1||$count>1500||!hash_equals($sha,hash_file('sha256',$path)))throw new RuntimeException('ARCHIVE_PIN_HOLD');
+        $tmp=tempnam(sys_get_temp_dir(),'pi-m07-');
+        if($tmp===false)throw new RuntimeException('TEXT_OUTPUT_HOLD');
+        try {
+            (new \App\Services\Pi\Development\UnifiedPdfNativeTextIndex)->generate($path,['physical_pages'=>$count,'source_sha256'=>strtoupper($sha)],$tmp);
+            $f=fopen($tmp,'rb');if(!$f)throw new RuntimeException('TEXT_OUTPUT_HOLD');
+            try {
+                $h=json_decode(fgets($f),true,32,JSON_THROW_ON_ERROR);
+                if(($h['source_sha256']??null)!==strtoupper($sha)||($h['physical_pages']??null)!==$count)throw new RuntimeException('TEXT_SCOPE_HOLD');
+                $pages=[];$size=0;
+                for($i=1;$i<=$count;$i++){
+                    $line=fgets($f,4*1024*1024+1);
+                    if($line===false||!str_ends_with($line,"\n"))throw new RuntimeException('TEXT_ROW_HOLD: page '.$i);
+                    $r=json_decode($line,true,32,JSON_THROW_ON_ERROR);$t=$r['text']??null;
+                    if(($r['page']??null)!==$i||($r['locator']??null)!=='pdf#page='.$i||!is_string($t)||($r['text_sha256']??null)!==strtoupper(hash('sha256',$t)))throw new RuntimeException('TEXT_INTEGRITY_HOLD: page '.$i);
+                    if(strlen($t)>200000)throw new RuntimeException('TEXT_PAGE_LIMIT_HOLD: page '.$i.' bytes '.strlen($t));
+                    if(($size+=strlen($t))>64*1024*1024)throw new RuntimeException('TEXT_TOTAL_LIMIT_HOLD: page '.$i.' bytes '.$size);
+                    $pages[]=$t;
+                }
+                $end=json_decode(fgets($f),true,32,JSON_THROW_ON_ERROR);
+                if(($end['schema']??null)!=='PI_NATIVE_TEXT_INDEX_END_V1'||($end['pages']??null)!==$count||fgetc($f)!==false||!array_filter($pages,fn($v)=>trim($v)!=='')||!hash_equals($sha,hash_file('sha256',$path)))throw new RuntimeException('TEXT_SCOPE_HOLD');
+                return $pages;
+            } finally {fclose($f);}
+        } finally {unlink($tmp);}
+    }
+
     public function read(string $tenant,string $id):array
     {
         if(!preg_match('/^[A-F0-9]{64}$/D',$id)||$tenant==='')throw new RuntimeException('ARCHIVE_SELECTION_HOLD');
@@ -59,19 +87,10 @@ final class M07NativeArchive
         $path=$jobs->independentOriginal($root,$id);
         if(!is_file($path)||is_link($path)||!hash_equals($sha,hash_file('sha256',$path)))throw new RuntimeException('ARCHIVE_BYTES_HOLD');
         $pages=null;$observed=[];$basis='VERIFIED_ARCHIVE_ORIGINAL_LOCAL_TEXT';
-        // Use the exact configured existing PI runtime before system Python. No installation, no remote fetch.
-        $python=array_values(array_unique(array_filter([getenv('PI_UNIFIED_PYTHON'),getenv('PI_NATIVE_GRID_PYTHON'),'python'],fn($v)=>is_string($v)&&$v!=='')));
-        foreach($python as $exe){
-            try{
-                $process=new Process([$exe,'-I',resource_path('pi/m07/read_archive.py'),$path,$sha]);
-                $process->setTimeout(35);$process->mustRun();
-                $raw=$process->getOutput();
-                if(strlen($raw)>48*1024*1024)throw new RuntimeException('TEXT_OUTPUT_HOLD');
-                $r=json_decode($raw,true,32,JSON_THROW_ON_ERROR);
-                if(($r['sha256']??null)!==$sha||!is_array($r['pages']??null)||count($r['pages'])!==$count||!array_is_list($r['pages'])||!array_filter($r['pages'],fn($v)=>is_string($v)&&trim($v)!==''))continue;
-                $pages=$r['pages'];$observed=range(1,$count);break;
-            }catch(\Throwable){ /* Native stored evidence remains the read-only fallback. */ }
-        }
+        try {
+            $pages=self::originalPages($path,$sha,$count);
+            $observed=range(1,$count);
+        } catch (\Throwable) { /* Preserve verified retained-evidence fallback. */ }
         if($pages===null){
             $basis='VERIFIED_RETAINED_STRUCTURAL_OBSERVATIONS';
             $retained=self::retainedPages($jobs->streamStructuralSnapshot($jobRoot,$job,$snapshot),$count,(int)$snapshot['completed_pages']);

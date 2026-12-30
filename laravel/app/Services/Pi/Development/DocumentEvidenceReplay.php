@@ -1903,7 +1903,7 @@ final class DocumentEvidenceReplay
             return $this->inspectQuarantinedOriginal($dir,$id,$b,$rederive);
         if(($b['schema']??null)!=='PI_DOCUMENT_ARCHIVE_V1'||($b['numeric_admission']??null)!==0
             ||($b['production_admission']??null)!=='DENIED'||($b['minimum_retention_days']??null)!==365
-            ||!in_array($b['format']??null,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true)
+            ||!in_array($b['format']??null,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm','txt'],true)
             ||($b['catalogue']['source_sha256']??null)!==($b['source_sha256']??null))throw new RuntimeException('PI_ARCHIVE_CONTRACT_HOLD');
         $scope=$b['extraction_scope']??'NATIVE_DEFAULT';
         if(!in_array($scope,['NATIVE_DEFAULT','HTML_TABLES','PDF_NATIVE_TABLES','PDF_UNIFIED'],true)
@@ -2022,38 +2022,13 @@ final class DocumentEvidenceReplay
                 static fn($h)=>($h['page']??null)===$page&&($h['state']??null)==='STRUCTURE_REVIEW_REQUIRED'));
         }
         if(!$holds&&$borderlessClip===null)throw new RuntimeException('PI_NATIVE_GRID_SCOPE_HOLD');
-        $python=getenv('PI_NATIVE_GRID_PYTHON');
-        if(!$python||!is_file($python)||!is_readable($python)||realpath($python)===false
-            ||!(DIRECTORY_SEPARATOR==='\\'?preg_match('~\A[A-Za-z]:[\\\\/]~D',$python):str_starts_with($python,'/')))
-            throw new RuntimeException('PI_NATIVE_GRID_ENGINE_UNAVAILABLE');
         $source=$independent?$jobs->independentOriginal($root,$id):$this->archivePath($root,$id).DIRECTORY_SEPARATOR.'source.pdf';
-        $script=base_path('scripts/pi-pdf-native-grid-candidate.py');
-        if(!is_file($script)||is_link($script))throw new RuntimeException('PI_NATIVE_GRID_ENGINE_UNAVAILABLE');
-        // Native PDF libraries can emit diagnostics on stdout. Use a private
-        // bounded result file, as the existing unified adapter does, rather
-        // than interpreting the entire diagnostic stream as JSON.
-        $out=tempnam(sys_get_temp_dir(),'pi-native-grid-');
-        if($out===false)throw new RuntimeException('PI_NATIVE_GRID_TEMP_HOLD');
-        try{
-            $this->privateFile($out);
-            $command=[$python,$script,$source,(string)$page,$b['source_sha256'],$out];
-            if($includeTrace)$command[]='--include-trace';
-            if($borderlessClip!==null){$command[]='--borderless-clip';foreach($borderlessClip as $n)$command[]=(string)$n;}
-            if($gutters)$command[]='--borderless-gutters';
-            if($filledRules)$command[]='--filled-rules';
-            $this->boundedWorkerOutput($command,45,65536);
-            clearstatcache(true,$out);
-            if(is_link($out)||!is_file($out)||filesize($out)>12*1024*1024)
-                throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
-            $raw=file_get_contents($out,false,null,0,12*1024*1024+1);
-            if(!is_string($raw)||strlen($raw)>12*1024*1024)throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
-            $d=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
-        }finally{
-            if(is_file($out)&&!is_link($out))unlink($out);
-        }
+        $d=(new NativePdfGridCandidate)->observe($source,$b['source_sha256'],$page,$b['physical_pages'],$includeTrace,$borderlessClip,$gutters,$filledRules);
+        $raw=$this->encode($d);
+        if(strlen($raw)>12*1024*1024)throw new RuntimeException('PI_NATIVE_GRID_OUTPUT_HOLD');
         if(($d['schema']??null)!==($borderlessClip===null?'PI_NATIVE_GRID_CANDIDATE_V1':'PI_NATIVE_BORDERLESS_GRID_CANDIDATE_V1')||($d['source_sha256']??null)!==$b['source_sha256']
             ||($d['physical_pages']??null)!==$b['physical_pages']||($d['physical_page']??null)!==$page
-            ||($d['engine_version']??null)!=='1.26.7'||($d['coordinate_space']??null)!=='PYMUPDF_PAGE_POINTS'
+            ||($d['engine_version']??null)!==NativePdfGridCandidate::VERSION||($d['coordinate_space']??null)!==NativePdfGridCandidate::SPACE
             ||($d['numeric_admission']??null)!==0||($d['production_admission']??null)!=='DENIED'
             ||($d['replacement_authorized']??null)!==false||!is_array($d['tables']??null)
             ||!array_is_list($d['tables'])||count($d['tables'])>20)

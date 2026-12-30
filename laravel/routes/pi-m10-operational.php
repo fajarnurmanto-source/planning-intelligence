@@ -1,0 +1,20 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use App\Services\Pi\Development\M10Operational;
+Route::get('/pi/m10-operational',function(Request $r){
+ abort_unless(app()->environment('local')&&in_array($r->server('REMOTE_ADDR'),['127.0.0.1','::1'],true),403);
+ $task=$r->query('task','data');$region=$r->query('region','3471');$year=$r->query('year','2025');$scope=$r->query('scope','district');
+ abort_unless(is_string($task)&&is_string($region)&&is_string($year)&&preg_match('/^[0-9]{4}$/D',$year)&&is_string($scope),422);
+ try{$q=M10Operational::run(storage_path('app/pi-m10'),$task,$region,(int)$year,$scope);}
+ catch(InvalidArgumentException $e){abort(422);}
+ catch(Throwable $e){$q=['status'=>'TECHNICAL_HOLD','task'=>$task,'region'=>$region,'year'=>$year,'scope'=>$scope,'message'=>'Integritas sumber atau mesin belum memenuhi syarat.','rows'=>[],'context'=>[],'formal_m10'=>'PARTIAL','production_admission'=>false,'certified'=>false];}
+ if($r->query('format')==='json')return response()->json($q,$q['status']==='TECHNICAL_HOLD'?503:200)->header('Cache-Control','no-store');
+ $esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+ $options='';foreach(M10Operational::TASKS as $k=>$label)$options.='<option value="'.$esc($k).'"'.($task===$k?' selected':'').'>'.$esc($label).'</option>';
+ $scopes='';foreach(['district'=>'Kabupaten/kota','province'=>'Provinsi','national'=>'Nasional'] as $k=>$label)$scopes.='<option value="'.$k.'"'.($scope===$k?' selected':'').'>'.$label.'</option>';
+ $h='<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PI — Analisis pembangunan</title><style>body{font:16px system-ui;background:#f5f7fa;color:#18293a;margin:0}main{max-width:960px;margin:auto;padding:24px}form,section{background:white;padding:20px;border:1px solid #dbe2e9;border-radius:8px;margin:16px 0}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}label{display:grid;gap:6px}input,select,button{font:inherit;border:1px solid #b7c5d1;padding:10px;border-radius:5px;width:100%;box-sizing:border-box}button{background:#174c74;color:white;align-self:end;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}a{color:#175d91}h1{font-size:26px}summary{cursor:pointer}article{border-bottom:1px solid #ddd;padding:8px 0}</style><main><nav><a href="/pi/m10-product">Evaluasi PI</a> / Analisis operasional</nav><h1>Analisis pembangunan</h1><p>Pilih tugas, wilayah dan tahun. Keterbatasan satu tugas tidak menutup tugas lain.</p><form method="get"><label>Tugas<select name="task">'.$options.'</select></label><label>Wilayah (kode BPS)<input name="region" pattern="[0-9]{4}" required value="'.$esc($region).'"></label><label>Tingkat<select name="scope">'.$scopes.'</select></label><label>Tahun<input name="year" type="number" min="1900" max="2100" required value="'.$esc($year).'"></label><button>Analisis</button></form><section><h2>'.$esc(M10Operational::TASKS[$task]??$task).'</h2><p id="status">'.$esc($q['status']).' — '.$esc($q['message']).'</p><p>Formal M10: PARTIAL. Tidak ada pengesahan produksi.</p><p>Jumlah hasil: '.count($q['rows']).'</p>';
+ foreach($q['rows'] as $row){$h.='<article><details><summary>'.$esc($row['indicator']??$row['code']??(isset($row['key'])?implode(' / ',$row['key']):'Hasil analisis')).'</summary><pre>'.$esc(json_encode($row,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE)).'</pre></details></article>';}
+ $h.='<details><summary>Bukti dan batas penggunaan</summary><pre>'.$esc(json_encode($q['context'],JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE)).'</pre></details><p><a href="?'.$esc(http_build_query(['task'=>$task,'region'=>$region,'year'=>$year,'scope'=>$scope,'format'=>'json'])).'">Unduh / lihat hasil JSON</a></p></section></main></html>';
+ return response($h,$q['status']==='TECHNICAL_HOLD'?503:200)->header('Content-Type','text/html; charset=utf-8')->header('Cache-Control','no-store');
+});

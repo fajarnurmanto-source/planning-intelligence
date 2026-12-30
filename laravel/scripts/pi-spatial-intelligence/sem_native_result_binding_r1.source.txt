@@ -1,0 +1,391 @@
+"""SEM native execution binding. Synthetic scope only."""
+
+import math
+from pathlib import Path
+
+import numpy as np
+
+from analytical_sample_binding import (
+    bind_sample,
+    canonical_hash
+)
+
+from spatial_weights_integration import bind_weights
+from sem_estimation_r1 import estimate_sem
+
+from sar_native_result_binding import (
+    qualification_context,
+    json_value,
+    digest,
+    load,
+    qualified
+)
+
+ENGINE = Path(__file__).parent
+
+def sem_context(directory):
+
+    directory = Path(directory)
+
+    shared = qualification_context(directory)
+
+    registry_path = directory/(
+        "Package_2H3D3C2A_R1V_Acceptance.json"
+    )
+
+    registry = load(registry_path)["registry"]
+
+    sar_path = directory/(
+        "Package_2H3D3C2B2A_Acceptance.json"
+    )
+
+    sar = load(sar_path)
+
+    if not qualified(
+        sar,
+        "M10B6_2H3D3C2B2A_SAR_RESULT_BINDING_PASS",
+        25
+    ):
+        raise ValueError("SAR_BINDING_BASELINE_HOLD")
+
+    if (
+        sar["actual_inference"] != "HOLD"
+        or sar["numeric_admission"] != 0
+        or sar["production_admission"] is not False
+    ):
+        raise ValueError("BASELINE_GUARD_MISMATCH")
+
+    edges = [
+        r for r in registry["engine_edges"]
+        if r["source"] == "sem_generalization"
+        and r["verified"] is True
+    ]
+
+    if len(edges) != 1:
+        raise ValueError("SEM_ENGINE_EDGE_NOT_QUALIFIED")
+
+    if edges[0]["target"] != "sem_estimation_r1.py":
+        raise ValueError("SEM_ENGINE_TARGET_MISMATCH")
+
+    sem_path = directory/(
+        "Package_2H3B_R1_Acceptance.json"
+    )
+
+    sem = load(sem_path)
+
+    if not qualified(
+        sem,
+        "M10B6_2H3B_R1_SEM_RECONCILIATION_PASS",
+        24
+    ):
+        raise ValueError("SEM_RECONCILIATION_HOLD")
+
+    return {
+        "shared_context":shared,
+        "sem_engine_edge":edges[0],
+        "sem_engine_sha256":digest(
+            ENGINE/"sem_estimation_r1.py"
+        ),
+        "sem_reconciliation_sha256":digest(sem_path),
+        "sar_binding_acceptance_sha256":digest(sar_path),
+        "sem_binding_engine_sha256":digest(
+            Path(__file__)
+        )
+    }
+
+GUARDS = {
+    "evidence_authentication":"NOT_PERFORMED",
+    "generalization":"PENDING",
+    "inferential_calibration":"NOT_QUALIFIED",
+    "actual_inference":"HOLD",
+    "identity_admission":0,
+    "numeric_admission":0,
+    "production_admission":False,
+    "causal_inference":False,
+    "model_selected":False,
+    "forecast_admitted":False,
+    "recommendation_admitted":False,
+    "inferential_admitted":False
+}
+
+def validate_native(native,sample,weights_sha):
+
+    s = sample["sample"]
+    c = sample["configuration"]["configuration"]
+
+    if (
+        native["status"] != "SYNTHETIC_SEM_ESTIMATION_PASS"
+        or native["model_estimated"] is not True
+        or native["model"] != "SEM"
+        or native["scope"] != "SYNTHETIC"
+        or native["region_ids"] != s["region_ids"]
+        or native["predictor_names"] != [
+            p["name"] for p in s["predictors"]
+        ]
+        or native["observations"] != len(s["region_ids"])
+        or native["method"] != c["method"]
+        or native["alpha"] != c["alpha"]
+        or native["binding_sha256"] != weights_sha
+    ):
+        raise ValueError("NATIVE_CONTRACT_MISMATCH")
+
+    lam = float(native["lambda"])
+
+    if not math.isfinite(lam) or abs(lam) >= 0.999:
+        raise ValueError("SPATIAL_PARAMETER_BOUNDARY")
+
+    n = len(s["region_ids"])
+
+    residuals = np.asarray(
+        native["structural_residuals"],dtype=float
+    ).reshape(-1)
+
+    innovations = np.asarray(
+        native["filtered_innovations"],dtype=float
+    ).reshape(-1)
+
+    fitted = np.asarray(
+        native["fitted_values"],dtype=float
+    ).reshape(-1)
+
+    if (
+        any(len(v) != n for v in (
+            residuals,innovations,fitted
+        ))
+        or not all(np.isfinite(v).all() for v in (
+            residuals,innovations,fitted
+        ))
+    ):
+        raise ValueError("INVALID_NATIVE_RESIDUALS")
+
+    if not np.allclose(
+        np.asarray(s["dependent"])-fitted,
+        residuals,
+        rtol=1e-8,
+        atol=1e-8
+    ):
+        raise ValueError("STRUCTURAL_RESIDUAL_MISMATCH")
+
+    return residuals,innovations,lam
+
+def validate_innovations(native,sample,weights):
+
+    residuals,innovations,lam = validate_native(
+        native,sample,weights["binding_sha256"]
+    )
+
+    expected = (
+        residuals
+        -lam*(weights["weights"].sparse @ residuals)
+    )
+
+    if not np.allclose(
+        innovations,expected,
+        rtol=1e-8,atol=1e-8
+    ):
+        raise ValueError("FILTERED_INNOVATION_MISMATCH")
+
+    return True
+
+def bind_sem_result(
+    directory,
+    matrix,
+    region_ids,
+    dependent,
+    predictors,
+    period,
+    dependent_name,
+    method="LU",
+    alpha=0.05,
+    scope="SYNTHETIC"
+):
+
+    result = {
+        **GUARDS,
+        "status":"HOLD",
+        "reason":None,
+        "payload":None,
+        "result_sha256":None,
+        "individual_binding_sha256":None,
+        "individual_result_binding":"HOLD"
+    }
+
+    try:
+
+        if scope != "SYNTHETIC":
+            raise ValueError("SCOPE_NOT_QUALIFIED")
+
+        if method not in ("LU","FULL","ORD"):
+            raise ValueError("INVALID_ESTIMATION_METHOD")
+
+        if (
+            type(alpha) not in (int,float)
+            or not math.isfinite(alpha)
+            or not 0 < alpha < 1
+        ):
+            raise ValueError("INVALID_ALPHA")
+
+        evidence = sem_context(directory)
+
+        ids = list(region_ids)
+        adjacency = np.array(matrix,copy=True)
+
+        if (
+            adjacency.ndim != 2
+            or adjacency.shape != (len(ids),len(ids))
+            or not np.all(np.isin(adjacency,[0,1]))
+        ):
+            raise ValueError("INVALID_ADJACENCY")
+
+        weights = bind_weights(
+            adjacency,ids,
+            transformation="ROW_STANDARDIZED",
+            allow_islands=False
+        )
+
+        sample = bind_sample(
+            region_ids=ids,
+            dependent=dependent,
+            predictors=predictors,
+            period=period,
+            dependent_name=dependent_name,
+            method="SEM",
+            configuration={
+                "method":method,
+                "alpha":alpha,
+                "transformation":"ROW_STANDARDIZED"
+            },
+            weights_sha256=weights["binding_sha256"],
+            scope=scope
+        )
+
+        if sample["status"] != (
+            "SYNTHETIC_SAMPLE_BINDING_PASS"
+        ):
+            raise ValueError("SAMPLE_BINDING_HOLD")
+
+        s = sample["sample"]
+
+        y = dict(zip(ids,s["dependent"]))
+
+        x = {
+            p["name"]:dict(zip(ids,p["values"]))
+            for p in s["predictors"]
+        }
+
+        native = estimate_sem(
+            adjacency,ids,y,x,
+            scope=scope,
+            method=method,
+            alpha=alpha
+        )
+
+        native = json_value(native)
+
+        validate_innovations(native,sample,weights)
+
+        payload = {
+            "schema":"PI_NATIVE_SEM_RESULT_V1",
+            "scope":scope,
+            "sample_binding":sample,
+            "adjacency":adjacency.astype(int).tolist(),
+            "native_result":native,
+            "qualification_evidence":evidence
+        }
+
+        result.update({
+            "status":"SYNTHETIC_SEM_RESULT_BINDING_PASS",
+            "payload":payload,
+            "result_sha256":canonical_hash(native),
+            "individual_binding_sha256":
+                canonical_hash(payload),
+            "individual_result_binding":
+                "SYNTHETIC_EXECUTION_BOUND"
+        })
+
+    except Exception as exc:
+        result["reason"] = (
+            type(exc).__name__+":"+str(exc)
+        )
+
+    return result
+
+def verify_sem_result_binding(record,directory):
+
+    try:
+
+        if record["status"] != (
+            "SYNTHETIC_SEM_RESULT_BINDING_PASS"
+        ):
+            return False
+
+        if any(
+            type(record.get(k)) is not type(v)
+            or record.get(k) != v
+            for k,v in GUARDS.items()
+        ):
+            return False
+
+        if record["individual_result_binding"] != (
+            "SYNTHETIC_EXECUTION_BOUND"
+        ):
+            return False
+
+        p = record["payload"]
+
+        if (
+            p["schema"] != "PI_NATIVE_SEM_RESULT_V1"
+            or p["scope"] != "SYNTHETIC"
+            or canonical_hash(p)
+                != record["individual_binding_sha256"]
+            or canonical_hash(p["native_result"])
+                != record["result_sha256"]
+            or p["qualification_evidence"]
+                != sem_context(directory)
+        ):
+            return False
+
+        binding = p["sample_binding"]
+        s = binding["sample"]
+        c = binding["configuration"]
+
+        ids = s["region_ids"]
+
+        if c["method"] != "SEM":
+            return False
+
+        weights = bind_weights(
+            np.asarray(p["adjacency"]),
+            ids,
+            transformation="ROW_STANDARDIZED",
+            allow_islands=False
+        )
+
+        reconstructed = bind_sample(
+            region_ids=ids,
+            dependent=dict(zip(ids,s["dependent"])),
+            predictors={
+                x["name"]:dict(zip(ids,x["values"]))
+                for x in s["predictors"]
+            },
+            period=s["period"],
+            dependent_name=s["dependent_name"],
+            method=c["method"],
+            configuration=c["configuration"],
+            weights_sha256=weights["binding_sha256"],
+            scope=s["scope"]
+        )
+
+        if (
+            reconstructed != binding
+            or reconstructed["status"] !=
+                "SYNTHETIC_SAMPLE_BINDING_PASS"
+        ):
+            return False
+
+        return validate_innovations(
+            p["native_result"],binding,weights
+        )
+
+    except Exception:
+        return False

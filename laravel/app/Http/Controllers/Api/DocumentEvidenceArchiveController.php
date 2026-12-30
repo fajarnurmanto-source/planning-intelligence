@@ -39,7 +39,7 @@ final class DocumentEvidenceArchiveController extends Controller
             'extraction_scope'=>['nullable','in:NATIVE_DEFAULT,HTML_TABLES,PDF_NATIVE_TABLES,PDF_UNIFIED_SELECTED,PDF_UNIFIED_RANGE'],
             'native_table_pages'=>['sometimes','array','min:1','max:'.($r->input('extraction_scope')==='PDF_UNIFIED_RANGE'?16:4)],'native_table_pages.*'=>['required','integer','min:1','max:10000','distinct']]);
         $ext=strtolower($r->file('file')->getClientOriginalExtension());
-        abort_unless(in_array($ext,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm'],true),422,'DOCUMENT_FORMAT_UNSUPPORTED');
+        abort_unless(in_array($ext,['pdf','docx','xlsx','csv','tsv','json','xml','html','htm','txt'],true),422,'DOCUMENT_FORMAT_UNSUPPORTED');
         $scope=$v['extraction_scope']??'NATIVE_DEFAULT';
         abort_if($scope==='HTML_TABLES'&&!in_array($ext,['html','htm'],true),422,'DOCUMENT_SCOPE_INVALID');
         $selection=array_map('intval',$v['native_table_pages']??[]);

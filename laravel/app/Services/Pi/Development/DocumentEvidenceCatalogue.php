@@ -18,6 +18,7 @@ final class DocumentEvidenceCatalogue
     public function read(string $id,string $path,string $sha,?int $expectedPages=null,bool $includeFootnotes=false):array
     {
         $format=strtolower(pathinfo($path,PATHINFO_EXTENSION));
+        if($format==='txt')return $this->readPlainText($id,$path,$sha);
         $inventory=match($format){
             'pdf'=>(new FullDocumentInventory)->read($path,strtoupper($sha),$expectedPages??0,null,false,null,true),
             'docx','xlsx'=>(new OfficeDocumentEvidence)->read($path,$sha,$includeFootnotes),
@@ -155,6 +156,18 @@ final class DocumentEvidenceCatalogue
             'numeric_admission'=>0,'production_admission'=>'DENIED'];
     }
 
+    private function readPlainText(string $id,string $path,string $sha):array
+    {
+        $sha=strtoupper($sha);
+        if(!is_file($path)||is_link($path)||!preg_match('/\A[A-F0-9]{64}\z/D',$sha))throw new RuntimeException('PI_TXT_SOURCE_HOLD');
+        $raw=file_get_contents($path,false,null,0,8388609);
+        if(!is_string($raw)||strlen($raw)>8388608||strtoupper(hash('sha256',$raw))!==$sha)throw new RuntimeException('PI_TXT_SOURCE_HOLD');
+        $text=str_starts_with($raw,"\xEF\xBB\xBF")?substr($raw,3):$raw;
+        if($text===''||!preg_match('//u',$text)||preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/',$text))throw new RuntimeException('PI_TXT_ENCODING_HOLD');
+        $lines=preg_split('/\r\n|\n|\r/',$text);
+        return $this->fromInventory($id,['schema'=>'PI_TXT_INVENTORY_V1','source_sha256'=>$sha,'numeric_admission'=>0,'production_admission'=>'DENIED','lines'=>$lines]);
+    }
+
     public function fromInventory(string $id,array $inventory):array
     {
         $sha=$inventory['source_sha256']??null;
@@ -179,7 +192,15 @@ final class DocumentEvidenceCatalogue
                 'status'=>'EXTRACTED_CANDIDATE','metadata'=>$metadata,
             ];
         };
-        if($schema==='PI_RDI_01A_PAGE_INVENTORY_V2'){
+        if($schema==='PI_TXT_INVENTORY_V1'){
+            $format='txt';$lines=$inventory['lines']??null;
+            if(!is_array($lines)||!array_is_list($lines)||!count($lines)||count($lines)>self::MAX_RECORDS)throw new RuntimeException('PI_TXT_LINES_HOLD');
+            foreach($lines as $i=>$line){
+                if(!is_string($line))throw new RuntimeException('PI_TXT_LINE_HOLD');
+                $add('txt#line='.($i+1),$line,'plain_text_line',['line'=>$i+1]);
+            }
+            $coverage=['scope'=>'ALL_UTF8_TEXT_LINES','line_count'=>count($lines),'structure_semantics'=>'NOT_INFERRED'];
+        }elseif($schema==='PI_RDI_01A_PAGE_INVENTORY_V2'){
             $format='pdf';$pages=$inventory['pages']??null;
             if(!is_array($pages)||count($pages)!==($inventory['expected_pages']??null)
                 ||count($pages)!==($inventory['inventoried_pages']??null)||!count($pages)){
