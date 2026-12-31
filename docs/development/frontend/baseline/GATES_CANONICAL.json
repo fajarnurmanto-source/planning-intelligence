@@ -1,0 +1,66 @@
+[
+  {
+    "id": "G01",
+    "name": "Ketercakupan produk",
+    "evidence_required": "Inventaris aktual dan mapping semua kemampuan lama ke tugas baru atau administrasi; tidak ada fitur hilang tanpa keputusan eksplisit.",
+    "status": "NOT_RUN",
+    "static_or_runtime_support": "Inventory and candidate mapping only; no gate accepted",
+    "browser": "NOT_RUN"
+  },
+  {
+    "id": "G02",
+    "name": "Familiar dan intuitif",
+    "evidence_required": "Uji tugas skenario perencana nyata dan pengguna pemula tanpa pelatihan teknis; observasi keberhasilan, kebingungan, waktu, bantuan dan langkah berikutnya; perbaiki masalah material.",
+    "status": "NOT_RUN",
+    "static_or_runtime_support": "Inventory and candidate mapping only; no gate accepted",
+    "browser": "NOT_RUN"
+  },
+  {
+    "id": "G03",
+    "name": "Premium visual",
+    "evidence_required": "Review desain oleh pemilik terhadap standar produk analitik matang, screenshot nyata desktop/responsif, konsistensi, aksesibilitas, kualitas grafik/peta/narasi, loading/error/empty states; tidak cukup hanya modern secara kosmetik.",
+    "status": "NOT_RUN",
+    "static_or_runtime_support": "Inventory and candidate mapping only; no gate accepted",
+    "browser": "NOT_RUN"
+  },
+  {
+    "id": "G04",
+    "name": "Pipeline dan konteks",
+    "evidence_required": "End-to-end browser aktual pada enam tahap representatif, jalur langsung profesional, konteks konsisten, bukti dan hasil dapat ditelusuri, tanpa wizard kaku.",
+    "status": "NOT_RUN",
+    "static_or_runtime_support": "Inventory and candidate mapping only; no gate accepted",
+    "browser": "NOT_RUN"
+  },
+  {
+    "id": "G05",
+    "name": "Kedalaman analitik dan regresi",
+    "evidence_required": "Bandingkan hasil engine sebelum/sesudah pada input setara, fungsi M01–M14, akses, isolasi dan BPS credential preservation; tidak menghapus HOLD atau mengklaim hasil belum terbukti.",
+    "status": "NOT_RUN",
+    "static_or_runtime_support": "Inventory and candidate mapping only; no gate accepted",
+    "browser": "NOT_RUN"
+  },
+  {
+    "id": "G06",
+    "name": "Pemisahan teknis",
+    "evidence_required": "Review frontend pengguna vs admin dan backend, role/tenant authorization, konfigurasi sensitif tidak terekspos; akses teknis tetap tersedia hanya untuk yang berwenang.",
+    "status": "NOT_RUN",
+    "static_or_runtime_support": "Inventory and candidate mapping only; no gate accepted",
+    "browser": "NOT_RUN"
+  },
+  {
+    "id": "G07",
+    "name": "Kualitas dan productization asli",
+    "evidence_required": "Rekonsiliasi semua scope M15 awal: independent benchmark, browser/reviewer/export, portability, licensing, deployment and market evidence. Catat HOLD dengan jujur; tidak otomatis menghapus atau mempersempit target.",
+    "status": "NOT_RUN",
+    "static_or_runtime_support": "Inventory and candidate mapping only; no gate accepted",
+    "browser": "NOT_RUN"
+  },
+  {
+    "id": "G08",
+    "name": "Persetujuan pemilik",
+    "evidence_required": "Bukti nyata untuk desain, UX, kemampuan, integrasi dan regresi; pemilik menilai hasil dan memutuskan scope closure. Larangan promosi otomatis atas bukti yang tidak ada.",
+    "status": "NOT_RUN",
+    "static_or_runtime_support": "Inventory and candidate mapping only; no gate accepted",
+    "browser": "NOT_RUN"
+  }
+]

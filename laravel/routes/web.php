@@ -222,3 +222,7 @@ require __DIR__."/pi-legacy-native.php";
 require __DIR__ . '/pi-m10-operational.php';
 
 require __DIR__.'/pi-m11-analysis.php';
+
+require __DIR__.'/pi-m12-integration.php';
+
+require __DIR__ . '/pi-m15-product.php';

@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->appendToGroup('web', \App\Http\Middleware\M14SecurityBoundary::class);
         $middleware->prepend(\App\Http\Middleware\LoginDiagnostics::class);
         $middleware->alias(['pi.tenant' => EnsurePiTenantAccess::class]);
         // This app uses a static sign-in page, not a named Laravel "login" route.

@@ -1,0 +1,130 @@
+{
+  "scope": "VERIFIED_SOURCE_SNAPSHOT_ONLY",
+  "base_commit": "2d9476c01fca211c5b92ae12c3d0417ae61c15ca",
+  "source_inventory_560": {
+    "exact_remote": 426,
+    "normalized_remote": 107,
+    "additional_remote_hash_verified": 4,
+    "source_changes_verified": 20,
+    "canonical_documents_pending": 2,
+    "local_tool_config_excluded": 1
+  },
+  "source": [
+    {
+      "path": "laravel/app/Http/Controllers/Api/AiCloudInferenceController.php",
+      "sha256": "7faa90bd29ded1a947e875124e492b51ef7c550038d299b7b4cc034194353613",
+      "bytes": 10435
+    },
+    {
+      "path": "laravel/app/Http/Controllers/M12WorkspaceController.php",
+      "sha256": "19f4a32047dbbc710b7cd772f13ebdfe902a497362776a515face79683f9210b",
+      "bytes": 11646
+    },
+    {
+      "path": "laravel/app/Http/Middleware/M14SecurityBoundary.php",
+      "sha256": "87bf03588efd6c258ff81ab5db89578fef56d17dc7f8585802da0cfbaf1824bd",
+      "bytes": 2677
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/M12Integration.php",
+      "sha256": "a3d466006018e9a18ffc47a7fee5c3d15cba484c54ba1614a7df4fb573f78fa4",
+      "bytes": 12032
+    },
+    {
+      "path": "laravel/app/Services/Pi/Development/M15DraftStore.php",
+      "sha256": "ccba6f0f73ab852bb33e6ea141bcc57c38b7d21994602cd8951a1c7154bfad17",
+      "bytes": 3636
+    },
+    {
+      "path": "laravel/app/Services/Pi/Security/SecurityPolicy.php",
+      "sha256": "525ec9c892f26359d38e556650322c71b57289a9a71b9089ae1a5a5f4c9329fa",
+      "bytes": 1792
+    },
+    {
+      "path": "laravel/bootstrap/app.php",
+      "sha256": "4ab533ace2107f31aa1afaa8f340d73b9ce280d20a825b1c807952a4b80e2826",
+      "bytes": 1208
+    },
+    {
+      "path": "laravel/public/index.html",
+      "sha256": "a5f383780e85ad4f047946a3d5d1212dac76ef1afc5435c5a259ea7a1e00a778",
+      "bytes": 456
+    },
+    {
+      "path": "laravel/public/pi-product/integration.js",
+      "sha256": "851a0ffa541dc8d494c336ef6b6953f1dd7556f21a0bd631ff26badf7705adac",
+      "bytes": 18523
+    },
+    {
+      "path": "laravel/public/pi-product/product.css",
+      "sha256": "488366891fd8600489e38b4ff2e647941ecfa6ede4e6cb769cf3e89c71901970",
+      "bytes": 22733
+    },
+    {
+      "path": "laravel/public/pi-product/product.js",
+      "sha256": "3428c5355d1d7b9db3408b60f29b166294b2d35ba524adee9d7c27a8486eb63b",
+      "bytes": 6322
+    },
+    {
+      "path": "laravel/resources/views/pi-m12-workspace-r3.blade.php",
+      "sha256": "90cc30e0a5370acffd157a488a83206bdd74301b3eed12b83d1605c2e542fb06",
+      "bytes": 16130
+    },
+    {
+      "path": "laravel/resources/views/pi-m12-workspace.blade.php",
+      "sha256": "049d4cb71d3f7bf363b3d4a476e2ba259a91469e8642f3a290cec0725f2b7c9d",
+      "bytes": 14303
+    },
+    {
+      "path": "laravel/resources/views/pi-m15-product.blade.php",
+      "sha256": "84ed404feffe452ad01bec90a52821f5a6fe4477afb85a008f9ea00f26e973a0",
+      "bytes": 17745
+    },
+    {
+      "path": "laravel/routes/pi-m11-analysis.php",
+      "sha256": "b51172f5ae97c482aa9a52f11106d75ae20882eec36040a169c099867309e129",
+      "bytes": 8476
+    },
+    {
+      "path": "laravel/routes/pi-m12-integration.php",
+      "sha256": "7cfe634b0db0b3301088f52e206b759b9bb39273b4cdf2c6ddbc8c07ebc8b892",
+      "bytes": 245
+    },
+    {
+      "path": "laravel/routes/pi-m15-product.php",
+      "sha256": "e1c36f598508e70e5eb17a796dc43a8872c06df30c6bf96c80a67a5c78d30b1d",
+      "bytes": 4689
+    },
+    {
+      "path": "laravel/routes/web.php",
+      "sha256": "dfe8c820a50b69e3b45f3b45e77f40d590e8a74148a17f681e4fb544c9179155",
+      "bytes": 21401
+    },
+    {
+      "path": "scripts/pi-m13/Run-PI-M13.ps1",
+      "sha256": "9f7ec0d603e7ba64d45fe188c306fae032eebe557bcd69353fe1c50e3fffed04",
+      "bytes": 2114
+    },
+    {
+      "path": "scripts/pi-m13/operations.php",
+      "sha256": "8a1d49b6db9b85948fadcade27e1433d590a4309771be7c1052488ade628e1bf",
+      "bytes": 8017
+    }
+  ],
+  "pending_documents": [
+    {
+      "path": "docs/development/PI_MASTER_ROADMAP.md",
+      "sha256": "38deac72255785fcab7c12dab868313256a0e51b7037b029bae90a1771f73290"
+    },
+    {
+      "path": "docs/development/PI_STATE_CAPSULE.json",
+      "sha256": "cc8dfac4e7101dd2c41c2e95bec7a09674edad29efaa82604f971d94070ab79d"
+    }
+  ],
+  "historical_local_milestones_closed": 14,
+  "formal_m15": "PARTIAL",
+  "production_admission": "DENIED",
+  "browser_acceptance": "NOT_RUN",
+  "actual_route_count": 110,
+  "source_only_no_database_or_credentials": true
+}
