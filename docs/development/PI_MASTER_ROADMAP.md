@@ -1,3 +1,229 @@
+# CURRENT FE08 reconciliation — 2026-12-31
+
+M15 ACTIVE/PARTIAL; 14/15 historical scoped closures (93.33% unweighted); production DENIED. This overlay supersedes stale M15 implementation next actions only; all historical roadmap bytes follow unchanged.
+
+## Frontend implementation sequence
+
+- FE01: Frontend audit and reconciliation.
+- FE02: Unified application shell.
+- FE03: Design system and unified shell.
+- DUALWORK_R2: Shared dashboard and separate Auditor/Planner workspaces.
+- FE04: Persistent isolated studies and historical region catalogue.
+- FE05: Data and evidence references.
+- FE06: Analytical task receipts and private analytical references.
+- FE07: Declared performance graph, formula calculations, RKA/output/outcome mapping.
+- FE08: Private decision alternatives, governance preparation and follow-up.
+
+FE08 receipt: 2026-12-31T08:22:43.4175367Z; FE08_DECISION_WORKSPACE_INSTALLED_BROWSER_ACCEPTANCE_PENDING; 24/24 checks PASS; 560 source baseline; 110 routes; 150 presentation fixtures; rollback NOT_NEEDED; no database schema, Git or BPS configuration change. FE07 receipt 22/22; FE06 receipt 20/20. Installation evidence is not product acceptance. Shared dashboard and separate professional workspaces retain common engines and isolated studies. FE07 graph is user-assisted; FE08 prepares decisions, not institutional approval.
+
+## Outstanding qualification
+
+- Actual authenticated browser and engine regression NOT_RUN
+- Legacy page migration incomplete
+- Independent review NOT_PERFORMED; decision authorization false
+- POB semantic join, fiscal amount and causal effect HOLD
+- All prior scoped closures, substantive HOLDs and eight M15 gates preserved
+- No production admission; no automatic closure
+
+## Next actions
+
+- FE09: comprehensive integration, legacy page migration and actual browser/product acceptance against all eight canonical gates
+- FE10: remediate acceptance gaps and seek explicit owner decision; no automatic closure
+
+Git local observed HEAD 2d9476c01fca211c5b92ae12c3d0417ae61c15ca; branch snapshot/pi-m11-closed-20261230. Proposed snapshot/pi-fe08-source-20261231 is not yet pushed or verified.
+
+---
+
+# CURRENT M15 product mandate — 2026-12-30
+
+14/15 milestone closures (93.33% unweighted count); M15 ACTIVE/PARTIAL, production admission DENIED. Every prior acceptance scope and HOLD remains. This is an owner-confirmed requirements update, not implementation or closure. All prior roadmap bytes follow unchanged.
+
+PI menjadi produk intelijen perencanaan pembangunan yang utuh, canggih secara substansi, modern dan premium secara visual, intuitif secara operasional, serta meyakinkan secara profesional. Kesederhanaan penggunaan tidak boleh mengurangi kemampuan, kualitas visual, maupun kedalaman analisis.
+
+## Lima pilar wajib
+
+- **P1 — Human-Centric Planning Workflow**: Pipeline familiar bagi perencana, dapat dipahami pemula tanpa pengetahuan teknis; task-first, bantuan kontekstual, alur fleksibel.
+- **P2 — Premium Visual Experience**: Desain modern, elegan, profesional, khas PI; kualitas presentasi dashboard, grafik, peta tematik, relasi dokumen, narasi AI dan interaksi sekelas produk analitik matang. Bukan salinan antarmuka produk lain.
+- **P3 — Unified Product Architecture**: Kemampuan M01–M14 terintegrasi menjadi satu ruang kerja; menu, konteks, istilah, status dan pola interaksi konsisten; hindari halaman terfragmentasi.
+- **P4 — Intelligent Interaction**: Bimbing pengguna memilih pertanyaan, data, metode, langkah berikutnya dan interpretasi; jelaskan keterbatasan dan bukti; kontrol manusia atas keputusan.
+- **P5 — Enterprise-Grade Functionality**: Jaga kemampuan mesin, analisis lanjutan, kualitas hasil, keamanan, keterlacakan bukti, pengujian, dan acceptance scope M01–M14; tidak mengganti atau menyederhanakan engine hanya demi UI.
+
+## Pipeline operasional familiar dan fleksibel
+
+- **1 — Tentukan konteks**: Tentukan wilayah, periode, sektor, tujuan dan persoalan pembangunan.
+- **2 — Kenali kondisi**: Himpun dan telaah dokumen, regulasi, statistik dan informasi relevan; tampilkan sumber dan kelengkapan.
+- **3 — Pahami permasalahan**: Pahami tren, kesenjangan, pencapaian, ketimpangan, risiko dan prediksi beserta keterbatasannya.
+- **4 — Evaluasi perencanaan**: Nilai konsistensi dokumen, program, anggaran, target dan realisasi dengan bukti yang tersedia; tidak mengklaim nominal atau semantic join yang belum terbukti.
+- **5 — Rumuskan tindak lanjut**: Sajikan alternatif, prioritas dan rekomendasi yang ditopang bukti; abstain jika bukti tidak cukup.
+- **6 — Susun hasil kajian**: Susun narasi pembangunan, diagram, peta, dashboard dan bahan laporan yang jelas, terhubung dengan sumber.
+
+## Tahapan M15
+
+- **M15.1 — Audit produk**: Inventaris nyata halaman, fungsi, rute, peran, data, navigasi, alur tugas, masalah UI, batas akses dan regresi; baseline before.
+- **M15.2 — Arsitektur informasi**: Peta fitur ke tugas pengguna, klasifikasi frontend/backend/admin, navigasi dan konteks bersama; mapping fitur lama ke tujuan baru tanpa hilang.
+- **M15.3 — Desain pipeline operasional**: Alur enam langkah fleksibel, jalur novice/profesional, skenario tugas dan prototipe interaksi; persetujuan pemilik.
+- **M15.4 — Desain produk premium**: Design system khas PI, prototipe desktop dan layout responsif, dashboard, grafik/peta, narasi dan status; review visual terhadap kelas produk analitik matang.
+- **M15.5 — Implementasi terintegrasi**: Integrasi Laravel pada engine existing, fitur lama terpetakan, kontrol teknis dipisahkan, pengujian lintas modul dan perlindungan akses dipertahankan.
+- **M15.6 — Acceptance dan closure**: Pengujian browser aktual, pengguna pemula/profesional, evaluasi visual, regresi, benchmark, ekspor/reviewer, portabilitas, lisensi, deployment dan market evidence sesuai scope roadmap awal; persetujuan pemilik.
+
+## Acceptance gates — semua menunggu bukti
+
+- **G01 — Ketercakupan produk**: Inventaris aktual dan mapping semua kemampuan lama ke tugas baru atau administrasi; tidak ada fitur hilang tanpa keputusan eksplisit.
+- **G02 — Familiar dan intuitif**: Uji tugas skenario perencana nyata dan pengguna pemula tanpa pelatihan teknis; observasi keberhasilan, kebingungan, waktu, bantuan dan langkah berikutnya; perbaiki masalah material.
+- **G03 — Premium visual**: Review desain oleh pemilik terhadap standar produk analitik matang, screenshot nyata desktop/responsif, konsistensi, aksesibilitas, kualitas grafik/peta/narasi, loading/error/empty states; tidak cukup hanya modern secara kosmetik.
+- **G04 — Pipeline dan konteks**: End-to-end browser aktual pada enam tahap representatif, jalur langsung profesional, konteks konsisten, bukti dan hasil dapat ditelusuri, tanpa wizard kaku.
+- **G05 — Kedalaman analitik dan regresi**: Bandingkan hasil engine sebelum/sesudah pada input setara, fungsi M01–M14, akses, isolasi dan BPS credential preservation; tidak menghapus HOLD atau mengklaim hasil belum terbukti.
+- **G06 — Pemisahan teknis**: Review frontend pengguna vs admin dan backend, role/tenant authorization, konfigurasi sensitif tidak terekspos; akses teknis tetap tersedia hanya untuk yang berwenang.
+- **G07 — Kualitas dan productization asli**: Rekonsiliasi semua scope M15 awal: independent benchmark, browser/reviewer/export, portability, licensing, deployment and market evidence. Catat HOLD dengan jujur; tidak otomatis menghapus atau mempersempit target.
+- **G08 — Persetujuan pemilik**: Bukti nyata untuk desain, UX, kemampuan, integrasi dan regresi; pemilik menilai hasil dan memutuskan scope closure. Larangan promosi otomatis atas bukti yang tidak ada.
+
+## Aturan operasional dan pemisahan frontend/backend
+
+- Pengguna pemula mendapat panduan kontekstual dan langkah berikutnya; pengguna profesional dapat langsung ke tugas yang diperlukan tanpa wizard kaku.
+- Konteks wilayah, periode, pekerjaan dan bukti konsisten lintas aktivitas; pengguna tidak harus memasukkan ulang konteks yang sama.
+- Gunakan bahasa pembangunan; jangan tampilkan istilah internal, milestone, identifier engine, log, atau kontrol pengujian pada alur sehari-hari.
+- Pisahkan konfigurasi API, pemeliharaan, audit teknis, operasi engine dan diagnostik ke ruang administrasi berotorisasi; tampilkan hanya informasi status dan batasan yang bermakna bagi pengguna.
+- Kualitas UI premium dan kemudahan operasional sama-sama wajib; kedalaman hasil analitis tidak boleh diturunkan. Tidak ada acceptance palsu, data fabrikasi atau penghapusan HOLD.
+
+## Standar visual premium
+
+- Identitas visual khas PI: sistem desain, tipografi, warna, ikon, jarak, hierarki, navigasi dan keadaan komponen konsisten.
+- Dashboard dan visualisasi statistik interaktif profesional: label, satuan, konteks waktu/wilayah, sumber, filter, penjelasan dan batasan yang jelas.
+- Peta tematik dan hubungan dokumen/regulasi/program/indikator bila data dan bukti tersedia; tidak membuat peta atau hubungan semu.
+- Narasi analisis dan rekomendasi terintegrasi dengan hasil, bukan halaman teknis terpisah.
+- Respons interaksi, loading, progres, kosong, gagal dan pemulihan yang jelas; layout responsif dan aksesibel; hindari dekorasi berlebihan dan kesan mesin tambal sulam.
+
+## Batasan dan preservasi
+
+- Laravel/PHP existing workflow; zero Python runtime; reuse engine existing; tidak menambah micro-package atau scope tanpa persetujuan.
+- Pertahankan M01–M14 dan bukti historisnya, BPS/AI credentials, data dan keamanan. Tidak ada Git atau perubahan database otomatis untuk pembaruan dokumen ini.
+- M15 tetap PARTIAL dan aktif, 14/15 milestone CLOSED scoped; production admission DENIED. Semua HOLD historis tetap berlaku.
+- Mandat ini menambahkan target produk, tidak mengurangi scope M15 awal: Independent benchmark, browser/reviewer/export, portability, licensing, deployment and market evidence.
+
+## Scope M15 asli (tetap berlaku)
+
+Independent benchmark, browser/reviewer/export, portability, licensing, deployment and market evidence
+
+## Baseline historis
+
+M14 receipt SHA256: a85992100a3c8e39e102aa8693936b9b45c3498c1c333939db84c395c06b8bd0
+
+Mandate SHA256: 528292477cff588bf6661ce042af8cb6f326ccd5a5790ce170936387924c3d96
+
+---
+## Roadmap sebelumnya (byte-for-byte)
+
+# CURRENT controlling M14 scoped closure — 2026-12-30
+
+Owner approval recorded at 2026-12-30T13:58:50.8205680Z. M14 CLOSED under REPRESENTATIVE_LOCAL_SECURITY_CONTROL_CAPABILITY_ONLY. M01–M13 retain their recorded statuses and limitations. 14/15 closed (93.33% milestone count), M15 active, M15 PARTIAL. Production admission DENIED. This documentary decision does not alter application code or runtime receipts.
+
+Owner decision: docs/acceptance/m14-security-closure-20261230/owner-decision.json
+
+## M15 product mandate
+
+Prioritize an integrated, intuitive work experience: task-first navigation, coherent layout and language, consolidated features, progressive disclosure, and technical configuration separated from end-user workflows. Preserve existing engines and acceptance limits.
+
+## Retained HOLDs
+- Actual authenticated browser roles and tenant-object isolation not tested.
+- Full database and document security, malware scanning and all outbound SSRF/DNS/rebind defenses not qualified.
+- AI provider redirects disabled in two selected paths; live egress, content confidentiality and injection resistance not qualified.
+- Production TLS, cookies, deployment/network perimeter, rights/privacy audit and sustained security tests not qualified.
+- All M01–M13 prior limitations and HOLDs remain, including PDF, whole-database recovery and external services; production admission denied.
+- No full authenticated request pipeline or browser session qualification; boundary fixtures use synthetic identities and a dummy continuation. No proof of downstream object authorization or data classification.
+- No comprehensive security or legal/privacy compliance certification.
+
+## Evidence hashes
+- M14_INSTALL.json: 1f8d7c9b1e948cf860fc3b2910b5173fe9a12972a111ca32a9b04b557094ce23
+- M13_CLOSURE.json: 23d37c01c156f3f40c9b89cf958e043f5c2906e9275532881e7b6df3d7558fd4
+- M14_PACKAGE_MANIFEST.json: 62bdef669dcfe19ce3bd6d95344ef592ee58d752ba9e41c17ef060d5f443af52
+- M14_INSTALLED_PACKAGE_SHA256: 9e6ed9dea17424ad6103b04ca47622927e26241f1ad38af3b4dbdde65cbe5d1b
+- M13_PROMOTION_PACKAGE_SHA256: 7ebc9cf170f588c7230e92b09aceb8de24c7207b300e9b473c7becf72c81bb1c
+- LOCAL_POLICY_TESTS.txt: 53bf173d74e2ae5f1a958f69c40d17dbe9517109b427303c4a6dc87f4c9c834f
+- LOCAL_BOUNDARY_TESTS.txt: b257bd1236e91f2a4530df0d7d55b3da8f26dca062c54dacca3ffa3b900352f5
+- LOCAL_M13_REGRESSION.txt: 28f39ad8af6b450c1b7ddf03a56b1bf8a96ab71bb247723fbc14cef7d1b83e10
+- LOCAL_PROCESS_REPLAY.json: 16a01941eb78dcbea5d27d6cf2b25c6209fbc70120768a96f11f883e0e7956a6
+- LOCAL_SOURCE_BEFORE.json: 2bf869f0ca9146ed0f676f8e109a2d9a2e0ddfa0006fd61eb132951b779e7876
+- LOCAL_SOURCE_AFTER.json: 2bf869f0ca9146ed0f676f8e109a2d9a2e0ddfa0006fd61eb132951b779e7876
+- LOCAL_REGRESSION.txt: 7205d91c692cf52aeb8c8263544b08dfaa40f8032be535793473171c2db916fa
+- LOCAL_ROUTES_BEFORE.json: 1c1686490057f3fe1d51b91f5faa15384c1e4e992d35fb7ec1bfa0ecf56b3be2
+
+---
+## Previous roadmap retained byte-for-byte
+
+# CURRENT controlling M13 scoped closure — 2026-12-30
+
+Owner approval recorded at 2026-12-30T13:41:10.3645555Z. M13 CLOSED under REPRESENTATIVE_LOCAL_OPERATIONAL_CAPABILITY_ONLY. M01–M12 retain their recorded statuses and limitations. 13/15 closed (86.67% milestone count), M14 active, M14–M15 PARTIAL. Production admission DENIED. This documentary decision does not alter application code or runtime receipts.
+
+Owner decision: docs/acceptance/m13-operational-closure-20261230/owner-decision.json
+
+## Retained HOLDs
+- PDF processing queue, checkpoint/resume and browser integration not qualified by M13 CLI tests.
+- Whole database, document archive, full-instance disaster recovery and off-device backup not qualified; isolated restore covers M10 analytical input files only.
+- Live BPS/AI service outage, retry/rate limiting and provider fallback not qualified; no live external API called.
+- Sustained load, real power loss, cross-platform Windows/Linux parity, distributed or multi-user concurrency, and full Laravel web workflow not qualified.
+- Memory limits apply to worker only; adaptive Windows low-memory branches and peak system RAM under load not qualified. No automatic daemon or scheduler.
+- Queue is local and on-demand: source version selected at execution, not pinned at enqueue. Cache guards selected engine files, source files and PHP version, not every transitive dependency; local hashes are integrity checks, not authenticated signatures.
+- Backup storage on the same drive is not disaster protection. Receipt and result retention require owner management.
+- All M01-M12 historic limits and substantive HOLDs remain; production admission DENIED.
+
+## Evidence hashes
+- BUILD_M13_REGRESSION.txt: a88a421372288d4927e7f525d24f3bb3859784f35f264774acccab740f78d583
+- M12_CLOSURE.json: 6d9c3b1c7a1dbcade04c3f42c237af9190919bd9c3a1cfad72842a41ea90b92a
+- M13_ORIGINAL_BUILD_TESTS.txt: f0ec851a4bff3a3c2dc9b764e5ccaae79fa09980a8dfe6da3f3b3e3ab8de776d
+- M13_PACKAGE_MANIFEST.json: a5040b8746f3c6cc265060784b42588789d8eb0e3f6d8d80b49494344b015579
+- BUILD_M12_REGRESSION.txt: 920859b218a0780984a2ac856977ac69171b4bd9b89dfa84f140fc6394e347dc
+- BUILD_PROCESS_REPLAY.json: 1fabb2b05dd12a50964b8ae34a79e54ccb2cfb842eb02687e097fdf7043c81d0
+- M13_INSTALL.json: 2a3f4f87d154a87a75f9b89f65e11a7785c50595e32c7baa41332a2714ad7d45
+- M13_INSTALLED_PACKAGE_SHA256: 2e101fd9a2fa97ee3f8d85a377fd1fe3316da3029faf5f80de50ad771cc36d0e
+- M12_PROMOTION_PACKAGE_SHA256: ddbb8b5ed92b734c3a3f1df41e486c3bc429bebc7319a79bbd2a0837a2a7065c
+- LOCAL_M13_REGRESSION.txt: 04bf770898051b0425ec1a2b738efdef33ad7f74f47be0b9586fc771844549f6
+- LOCAL_PROCESS_REPLAY.json: 1ef1c053d19a4655dcdbc3aec759dd4e81377d9ebb1692bd46ddf095ee21cb6d
+- LOCAL_SOURCE_BEFORE.json: 2bf869f0ca9146ed0f676f8e109a2d9a2e0ddfa0006fd61eb132951b779e7876
+- LOCAL_SOURCE_AFTER.json: 2bf869f0ca9146ed0f676f8e109a2d9a2e0ddfa0006fd61eb132951b779e7876
+- LOCAL_REGRESSION.txt: 7205d91c692cf52aeb8c8263544b08dfaa40f8032be535793473171c2db916fa
+- LOCAL_ROUTES_BEFORE.json: 1c1686490057f3fe1d51b91f5faa15384c1e4e992d35fb7ec1bfa0ecf56b3be2
+
+---
+## Previous roadmap retained byte-for-byte
+
+# CURRENT controlling M12 scoped closure — 2026-12-30
+
+Owner approval recorded at 2026-12-30T12:41:27.9486725Z. This controlling section supersedes older M12 PARTIAL and milestone count/priority statements only. M01–M11 retain their existing individual closure scopes and all historical obligations. M12 CLOSED under REPRESENTATIVE_LOCAL_OPERATIONAL_CAPABILITY_ONLY; 12/15 CLOSED (80% unweighted milestone count, not implementation or production readiness). M13 active; M13–M15 PARTIAL. Production admission DENIED; no remote registry promotion. Runtime receipts remain historical PARTIAL; this is a local documentary promotion, not an engine modification.
+
+Owner decision: docs/acceptance/m12-operational-closure-20261230/owner-decision.json
+
+| Gate | Scoped status | Actual evidence | Unresolved |
+|---|---|---|---|
+| A01 | SCOPED_PASS | R3 authenticated HTML contract 17/17; 12 facts and charts. | Authenticated root redirect and refresh across sessions not independently replayed. |
+| A02 | SCOPED_PASS | R3 separate CLI workers 2025/2024, 12/7 facts and different context hashes. Planning/fiscal 2026 same context. | Two live browser tabs and all steps not proven. |
+| A03 | PARTIAL_HOLD | Nine authorized archive options; fixture scoped search, R2 anonymous search denied. | Authenticated live result/locator and PI-wide drafts, files and all objects search not proven. |
+| A04 | PARTIAL_HOLD | Planning/fiscal same archive, source, job and snapshot; both bindings null. | Five-projection binding, semantic equivalence, verified numerical values and complete document coverage HOLD. |
+| A05 | PARTIAL_HOLD | Six-step navigation DOM contract; actual planning step 3 and fiscal step 4. | All six steps in actual authenticated workflow and cross-module transitions not proven. |
+| A06 | SCOPED_PASS | Nine native task engines respond preserving original gates; institution_admin planning/fiscal access. | Other roles and cross-tenant object authorization not proven; no unlock override. |
+| A07 | SCOPED_PASS | M10 trend 8, forecast 2, evaluation 4, recommendation 1 REVIEW_ONLY_ABSTAIN; five other tasks HOLD. M11 chart contract 12. | Live M11 handoff, LLM inference and cross-module end-to-end not rerun; no new substantive admission. |
+| A08 | SCOPED_PASS | Named region render and nine archive options; actual DPA archive selected. | National named coverage and broader authorized archive samples not qualified. |
+| A09 | PARTIAL_HOLD | R3 15 checks; route 108/108; CLI concurrency PASS; R2 anonymous four 401 and home 200. | R3 anonymous HTTP not repeated, browser/HTTP concurrency, multi-role/multi-tenant and comprehensive regression not certified. |
+| A10 | CLOSED_SCOPED_BY_OWNER | Local explicit approval, guarded document promotion and receipt. | No production, remote registry or substantive certification. |
+
+## Retained HOLDs
+- Semantic join and five-projection binding HOLD; both actual binding fields null.
+- Fiscal nominal HOLD: page 99 candidate amount repeats account code 5.1.02.02.001.00043; numeric admission 0; no verified budget amount.
+- Document scope HOLD: 3/159 pages (1,98,99), selected scope complete only; planning targets and nomenclature empty.
+- Authenticated search results and PI-wide search coverage HOLD.
+- All six live workflow steps, full cross-module M10/M11 handoff, browser/HTTP concurrency, role/tenant isolation and broad regression HOLD.
+- All historical M01-M11 substantive limitations and production denial retained.
+
+## Evidence SHA256
+- R3_INSTALL.json: `9dd384a4633be107206e415cb2d4d98b12cfa7199e20701513553702305a345f`
+- R2_ANONYMOUS.json: `8081e4c48781de34b7f510eddf9367f2bac711afd7991ed7cdd171c51cb77dbe`
+- R3_AUTHENTICATED_RENDER.json: `026380021ae5315046695a1ed572d1f6aa114eb305062d7933343d4fdd97fd91`
+- WORKSPACE_PLANNING_2025.json: `bb222e02e4caf0137fcc032668fc5bcd0423cf8e10a92f657ac04f338e37846a`
+- WORKSPACE_PLANNING_2026.json: `bf7186b80eac68db24609e0663f99b6b53148722d1fea3579c68b93a0e637cbb`
+- WORKSPACE_FISCAL_2026.json: `fff59ae0117ba203381b38f4a31430b7d15406c6923d7daef785927f33dcd904`
+
+---
+## Prior roadmap, retained byte-for-byte after this prefix
+
 # PI master roadmap — operational closure reconciliation, 2026-12-28
 
 This section supersedes older runtime priorities and operational HOLD labels, but does not waive formal gate requirements.

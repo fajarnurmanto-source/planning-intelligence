@@ -98,9 +98,9 @@ final class AiCloudInferenceController extends Controller
                 .'Kutipan terpotong bukan bukti lengkap. Jika informasi kurang, pilih ABSTAIN. '
                 .'Jangan menyimpulkan legalitas atau kesesuaian angka.';
             if ($provider === 'gemini') {
-                $response = Http::connectTimeout(5)->timeout(35)->acceptJson()
+                $response = Http::withoutRedirecting()->connectTimeout(5)->timeout(35)->acceptJson()
                     ->withHeaders(['x-goog-api-key' => $apiKey])
-                    ->post('https://generativelanguage.googleapis.com/v1beta/models/'.$model.':generateContent', [
+                    ->post('https://generativelanguage.googleapis.com/v1beta/models/'.rawurlencode(preg_replace('~^models/~','',$model)).':generateContent', [
                         'systemInstruction' => ['parts' => [['text' => $instruction]]],
                         'contents' => [['role' => 'user', 'parts' => [['text' => $context]]]],
                         'generationConfig' => ['temperature' => 0.1, 'maxOutputTokens' => 3072, 'responseMimeType' => 'application/json'],
@@ -113,7 +113,7 @@ final class AiCloudInferenceController extends Controller
                     'openrouter' => 'https://openrouter.ai/api/v1/chat/completions',
                     'openai' => 'https://api.openai.com/v1/chat/completions',
                 };
-                $response = Http::connectTimeout(5)->timeout(35)->acceptJson()->withToken($apiKey)
+                $response = Http::withoutRedirecting()->connectTimeout(5)->timeout(35)->acceptJson()->withToken($apiKey)
                     ->post($url, [
                         'model' => $model,
                         'messages' => [
@@ -186,7 +186,7 @@ final class AiCloudInferenceController extends Controller
                 'production_admission' => 'DENIED',
             ])->header('Cache-Control', 'private, no-store');
         } catch (Throwable $error) {
-            report($error);
+            try { \Illuminate\Support\Facades\Log::notice('PI_CLOUD_AI_UNAVAILABLE'); } catch (\Throwable) {}
             return $this->reject('CLOUD_AI_UNAVAILABLE', 503);
         }
     }
